@@ -28,6 +28,8 @@ const UpGameKeyEventHandler = @import("org/allbinary/game/input/event/UpGameKeyE
 pub const GameKeyEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.event.GameKeyEventHandler";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     pressGameKeyEventHandler: ?*PressGameKeyEventHandler = null,
@@ -80,9 +82,9 @@ pub const GameKeyEventHandler = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.receiver(self.pressGameKeyEventHandler.?, "removeAllListeners").removeAllListeners();
-        _ = Inheritance.receiver(self.upGameKeyEventHandler.?, "removeAllListeners").removeAllListeners();
-        _ = Inheritance.receiver(self.downGameKeyEventHandler.?, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.pressGameKeyEventHandler.?, "removeAllListeners", .{  });
+        _ = Inheritance.call(self.upGameKeyEventHandler.?, "removeAllListeners", .{  });
+        _ = Inheritance.call(self.downGameKeyEventHandler.?, "removeAllListeners", .{  });
     }
     
 

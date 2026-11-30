@@ -26,6 +26,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const OpenGLImageFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLImageFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_OPENGL_IMAGE_FACTORY: ?*OpenGLImageFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

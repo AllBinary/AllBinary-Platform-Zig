@@ -29,7 +29,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ExitRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.midlet.ExitRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Runnable };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     midlet: ?*AllBinaryMidlet = null,
@@ -68,14 +70,14 @@ pub const ExitRunnable = struct {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self.midlet.?, "destroyAppInRunnable", .{ false, self.isProgress });
             _ = Inheritance.call(self.midlet.?, "setDisplay", .{ (jclinit_N66200: { Inheritance.clinit(NullCanvas); break :jclinit_N66200 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
-            _ = Inheritance.receiver(self.midlet.?, "notifyDestroyed").notifyDestroyed();
+            _ = Inheritance.call(self.midlet.?, "notifyDestroyed", .{  });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
-            _ = self.processor.?.process();
+            _ = Inheritance.call(self.processor.?, "process", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
 //             { // try
-//                 _ = self.processor.?.process();
+//                 _ = Inheritance.call(self.processor.?, "process", .{  });
 //             }
 //             // catch (Exception e2):
 // //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });

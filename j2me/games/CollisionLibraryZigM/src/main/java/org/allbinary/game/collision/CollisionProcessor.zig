@@ -11,6 +11,8 @@ const AllBinaryLayer = @import("org/allbinary/layer/AllBinaryLayer.zig").AllBina
 pub const CollisionProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.CollisionProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

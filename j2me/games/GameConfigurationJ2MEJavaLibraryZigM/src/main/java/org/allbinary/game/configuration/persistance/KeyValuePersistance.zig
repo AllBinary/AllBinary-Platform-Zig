@@ -86,9 +86,9 @@ pub const KeyValuePersistance = struct {
             var recordAsBytes: []i8 = &.{};
             var byteArrayInputStream: ?*ByteArrayInputStream = null;
             var inputStream: ?*DataInputStream = null;
-            while (recordEnum.?.hasNextElement()) {
-                const id: i32 = recordEnum.?.nextRecordId();
-                _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            while (Inheritance.call(recordEnum.?, "hasNextElement", .{  })) {
+                const id: i32 = Inheritance.call(recordEnum.?, "nextRecordId", .{  });
+                _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "LOADING_ID").* }).?, "appendint", .{ id }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "LOAD_ALL").* });
                 recordAsBytes = Inheritance.upcast(@TypeOf(recordAsBytes), Inheritance.call(self.tsUtil.?, "getRecord", .{ recordStore, id }));
                 if (!Object.isNull(recordAsBytes)) {
@@ -98,9 +98,9 @@ pub const KeyValuePersistance = struct {
                     {
                         var index: i32 = 0;
                         while (index < size) : (index += 1) {
-                        name = Inheritance.upcast(@TypeOf(name), inputStream.?.readUTF());
-                        _ = inputStream.?.readUTF();
-                        value = Inheritance.upcast(@TypeOf(value), inputStream.?.readUTF());
+                        name = Inheritance.upcast(@TypeOf(name), Inheritance.call(inputStream.?, "readUTF", .{  }));
+                        _ = Inheritance.call(inputStream.?, "readUTF", .{  });
+                        value = Inheritance.upcast(@TypeOf(value), Inheritance.call(inputStream.?, "readUTF", .{  }));
                         _ = Inheritance.call(hashtable.?, "put", .{ name, value });
                         }
                     }
@@ -114,7 +114,7 @@ pub const KeyValuePersistance = struct {
         { // finally
             if (!Object.isNull(recordStore)) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "CLOSING_RECORDSTORE").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "LOAD_ALL").* });
-                _ = recordStore.?.closeRecordStore();
+                _ = Inheritance.call(recordStore.?, "closeRecordStore", .{  });
             }
         }
     }
@@ -152,7 +152,7 @@ pub const KeyValuePersistance = struct {
         { // finally
             if (!Object.isNull(recordStore)) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "CLOSING_RECORDSTORE").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "SAVE").* });
-                _ = recordStore.?.closeRecordStore();
+                _ = Inheritance.call(recordStore.?, "closeRecordStore", .{  });
             }
         }
     }

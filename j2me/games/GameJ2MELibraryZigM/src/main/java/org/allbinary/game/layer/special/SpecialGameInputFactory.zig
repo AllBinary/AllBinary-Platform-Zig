@@ -23,6 +23,8 @@ const SpecialGameInput = @import("org/allbinary/game/layer/special/SpecialGameIn
 pub const SpecialGameInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.special.SpecialGameInputFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NO_SPECIAL_GAME_INPUT: ?*SpecialGameInput = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

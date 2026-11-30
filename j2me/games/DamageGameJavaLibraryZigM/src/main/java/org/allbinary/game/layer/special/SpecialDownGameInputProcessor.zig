@@ -49,7 +49,7 @@ pub const SpecialDownGameInputProcessor = struct {
     pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = allbinaryLayerManager;
         _ = gameKeyEvent;
-        _ = Inheritance.receiver(Inheritance.fieldPointer(self, "collidableDestroyableDamageableLayer").*.?, "down").down();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "collidableDestroyableDamageableLayer").*.?, "down", .{  });
     }
 };
 

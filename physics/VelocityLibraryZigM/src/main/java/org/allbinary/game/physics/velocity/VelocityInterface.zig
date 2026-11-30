@@ -84,23 +84,23 @@ pub const VelocityInterface = struct {
             }
             fn getMaxForwardVelocity(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getMaxForwardVelocity").getMaxForwardVelocity();
+                return Inheritance.call(implementation, "getMaxForwardVelocity", .{  });
             }
             fn getMaxReverseVelocity(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getMaxReverseVelocity").getMaxReverseVelocity();
+                return Inheritance.call(implementation, "getMaxReverseVelocity", .{  });
             }
             fn limitMaxXYForwardVelocity(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "limitMaxXYForwardVelocity").limitMaxXYForwardVelocity();
+                return Inheritance.call(implementation, "limitMaxXYForwardVelocity", .{  });
             }
             fn limitMaxXYReverseVelocity(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "limitMaxXYReverseVelocity").limitMaxXYReverseVelocity();
+                return Inheritance.call(implementation, "limitMaxXYReverseVelocity", .{  });
             }
             fn limitXYToForwardAndReverseMaxVelocity(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "limitXYToForwardAndReverseMaxVelocity").limitXYToForwardAndReverseMaxVelocity();
+                return Inheritance.call(implementation, "limitXYToForwardAndReverseMaxVelocity", .{  });
             }
             fn limitMaxXYVelocity(interface_pointer: *anyopaque, maxVelocity: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -116,7 +116,7 @@ pub const VelocityInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicVelocityInterface.of(object).?.*, .toStringFn = Methods.toString, .getMaxForwardVelocityFn = Methods.getMaxForwardVelocity, .getMaxReverseVelocityFn = Methods.getMaxReverseVelocity, .limitMaxXYForwardVelocityFn = Methods.limitMaxXYForwardVelocity, .limitMaxXYReverseVelocityFn = Methods.limitMaxXYReverseVelocity, .limitXYToForwardAndReverseMaxVelocityFn = Methods.limitXYToForwardAndReverseMaxVelocity, .limitMaxXYVelocityFn = Methods.limitMaxXYVelocity, .setMaxForwardVelocityFn = Methods.setMaxForwardVelocity, .setMaxReverseVelocityFn = Methods.setMaxReverseVelocity };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = BasicVelocityInterface.of(object).?.*, .toStringFn = Methods.toString, .getMaxForwardVelocityFn = Methods.getMaxForwardVelocity, .getMaxReverseVelocityFn = Methods.getMaxReverseVelocity, .limitMaxXYForwardVelocityFn = Methods.limitMaxXYForwardVelocity, .limitMaxXYReverseVelocityFn = Methods.limitMaxXYReverseVelocity, .limitXYToForwardAndReverseMaxVelocityFn = Methods.limitXYToForwardAndReverseMaxVelocity, .limitMaxXYVelocityFn = Methods.limitMaxXYVelocity, .setMaxForwardVelocityFn = Methods.setMaxForwardVelocity, .setMaxReverseVelocityFn = Methods.setMaxReverseVelocity };
         return this;
     }
 };

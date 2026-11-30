@@ -134,9 +134,9 @@ pub const BasicAI = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" LastKey: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.callStatic(CanvasUtil, "getKeyName", .{ self.getLastKey() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.callStatic(CanvasUtil, "getKeyName", .{ Inheritance.call(self, "getLastKey", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

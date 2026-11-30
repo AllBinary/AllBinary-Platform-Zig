@@ -43,7 +43,7 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
 
     // throws Exception
     pub fn createFactoryDX(image: ?*Image, dx: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*OneRowSpriteIndexedAnimationFactory {
-        const oneRowSpriteIndexedAnimationFactory: ?*OneRowSpriteIndexedAnimationFactory = Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getHeight(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
+        const oneRowSpriteIndexedAnimationFactory: ?*OneRowSpriteIndexedAnimationFactory = Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), Inheritance.call(image.?, "getHeight", .{  }), Inheritance.call(image.?, "getHeight", .{  }), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(oneRowSpriteIndexedAnimationFactory.?, "initW", .{ dx });
         return Inheritance.upcast(?*OneRowSpriteIndexedAnimationFactory, oneRowSpriteIndexedAnimationFactory);
     }
@@ -51,7 +51,7 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
 
     // throws Exception
     pub fn createFactoryDXY(image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*OneRowSpriteIndexedAnimationFactory {
-        const oneRowSpriteIndexedAnimationFactory: ?*OneRowSpriteIndexedAnimationFactory = Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getHeight(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
+        const oneRowSpriteIndexedAnimationFactory: ?*OneRowSpriteIndexedAnimationFactory = Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), Inheritance.call(image.?, "getHeight", .{  }), Inheritance.call(image.?, "getHeight", .{  }), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(oneRowSpriteIndexedAnimationFactory.?, "init", .{ dx, dy });
         return Inheritance.upcast(?*OneRowSpriteIndexedAnimationFactory, oneRowSpriteIndexedAnimationFactory);
     }
@@ -65,7 +65,7 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
 
     // throws Exception
     pub fn createFactory(image: ?*Image, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*OneRowSpriteIndexedAnimationFactory {
-        return Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getHeight(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
+        return Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), Inheritance.call(image.?, "getHeight", .{  }), Inheritance.call(image.?, "getHeight", .{  }), 0, 0, animationBehaviorFactory });
     }
     
 
@@ -100,11 +100,11 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        const sprite: ?*Sprite = Inheritance.upcast(?*Sprite, Inheritance.call(self.animationFactorySpriteScaleUtil.?, "createImage", .{ Inheritance.receiver(self, "getImage").getImage(), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "width").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "height").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "scaleProperties").*.?, "scaleWidth").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "scaleProperties").*.?, "scaleHeight").* }));
+        const sprite: ?*Sprite = Inheritance.upcast(?*Sprite, Inheritance.call(self.animationFactorySpriteScaleUtil.?, "createImage", .{ Inheritance.call(self, "getImage", .{  }), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "width").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "height").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "scaleProperties").*.?, "scaleWidth").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "scaleProperties").*.?, "scaleHeight").* }));
         if (Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").* != 0 or Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").* != 0) {
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedSpriteIndexedAnimation, "create6", .{ sprite, Inheritance.receiver(self, "getImage").getImage(), Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").*, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedSpriteIndexedAnimation, "create6", .{ sprite, Inheritance.call(self, "getImage", .{  }), Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").*, Inheritance.call(Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?, "getOrCreateInstance", .{  }) }));
         } else {
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(SpriteIndexedAnimation, "create4", .{ sprite, Inheritance.receiver(self, "getImage").getImage(), Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(SpriteIndexedAnimation, "create4", .{ sprite, Inheritance.call(self, "getImage", .{  }), Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, Inheritance.call(Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?, "getOrCreateInstance", .{  }) }));
         }
     }
 };

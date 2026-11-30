@@ -73,17 +73,17 @@ pub const HighScoreTextBox = struct {
         Inheritance.construct(&this.base, "create8", .{ cmdListener, String.literal("New High Score Enter Name:"), name, 12, (jclinit_N66497: { Inheritance.clinit(TextField); break :jclinit_N66497 Inheritance.Declaring(TextField, "ANY").ANY; }), Font.getDefaultFont(), backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         this.highScoreUtil = Inheritance.callStatic(HighScoreUtil, "create7", .{ highScoresFactoryInterface, highScoresHelper, abeClientInformation, gameInfo, cmdListener, name, highScore });
-        const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
-        if (operatingSystemInterface.?.isOverScan()) {
-            const username: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(InApplicationPurchaseFactory.getInstance().?, "getUserName").getUserName());
-            _ = Inheritance.call(Inheritance.receiver(this, "getTextFieldItem").getTextFieldItem().?, "setString", .{ username });
+        const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
+        if (Inheritance.call(operatingSystemInterface.?, "isOverScan", .{  })) {
+            const username: ?*String = Inheritance.upcast(?*String, Inheritance.call(InApplicationPurchaseFactory.getInstance().?, "getUserName", .{  }));
+            _ = Inheritance.call(Inheritance.call(this, "getTextFieldItem", .{  }).?, "setString", .{ username });
         }
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(PostGameCommandFactory.getInstance().?, "addCommands", .{ self });
         _ = Inheritance.call(self, "addCommand", .{ (jclinit_N67136: { Inheritance.clinit(HighScoreUtil); break :jclinit_N67136 Inheritance.Declaring(HighScoreUtil, "SUBMIT_TEXTBOX_COMMAND").SUBMIT_TEXTBOX_COMMAND; }) });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
@@ -91,22 +91,22 @@ pub const HighScoreTextBox = struct {
     
 
     pub fn open(self: *Self) void {
-        _ = Inheritance.receiver(self.virtualKeyboardEventHandler.?, "open").open();
+        _ = Inheritance.call(self.virtualKeyboardEventHandler.?, "open", .{  });
         self.paintable = Inheritance.upcast(@TypeOf(self.paintable), NullPaintable.getInstance());
-        _ = Inheritance.receiver(&self.base, "open").open();
+        _ = Inheritance.callSuper(&self.base, "open", .{  });
     }
     
 
     // throws Exception
     pub fn close(self: *Self) void {
-        _ = Inheritance.receiver(self.virtualKeyboardEventHandler.?, "close").close();
+        _ = Inheritance.call(self.virtualKeyboardEventHandler.?, "close", .{  });
         self.paintable = self.pleaseWait;
         _ = Inheritance.call(Inheritance.fieldPointer(self, "repaintBehavior").*.?, "onChangeRepaint", .{ self });
-        _ = Inheritance.receiver(&self.base, "close").close();
+        _ = Inheritance.callSuper(&self.base, "close", .{  });
         _ = Inheritance.call(self, "removeCommand", .{ (jclinit_N67460: { Inheritance.clinit(HighScoreUtil); break :jclinit_N67460 Inheritance.Declaring(HighScoreUtil, "SUBMIT_TEXTBOX_COMMAND").SUBMIT_TEXTBOX_COMMAND; }) });
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
         if (self.submitted) {
-            _ = self.highScoreUtil.?.saveHighScore();
+            _ = Inheritance.call(self.highScoreUtil.?, "saveHighScore", .{  });
         } else {
         }
         self.paintable = Inheritance.upcast(@TypeOf(self.paintable), NullPaintable.getInstance());
@@ -116,9 +116,9 @@ pub const HighScoreTextBox = struct {
 
     // throws Exception
     pub fn update(self: *Self) void {
-        const name: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(Inheritance.receiver(self, "getTextFieldItem").getTextFieldItem().?, "getString").getString());
+        const name: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.call(self, "getTextFieldItem", .{  }).?, "getString", .{  }));
         _ = Inheritance.call(self.highScoreUtil.?, "update", .{ name });
-        _ = Inheritance.receiver(&self.base, "update").update();
+        _ = Inheritance.callSuper(&self.base, "update", .{  });
     }
     
 
@@ -129,7 +129,7 @@ pub const HighScoreTextBox = struct {
     
 
     pub fn saveHighScore(self: *Self) void {
-        _ = self.highScoreUtil.?.saveHighScore();
+        _ = Inheritance.call(self.highScoreUtil.?, "saveHighScore", .{  });
     }
     
 

@@ -54,11 +54,11 @@ pub const FeatureResourceAnimationInterfaceFactoryInterface = struct {
             }
             fn getHashtable(interface_pointer: *anyopaque) ?*ABHashtable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ABHashtable, Inheritance.receiver(implementation, "getHashtable").getHashtable());
+                return Inheritance.upcast(?*ABHashtable, Inheritance.call(implementation, "getHashtable", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = ResourceAnimationInterfaceFactoryInterface.of(object).?.*, .base2 = RectangleResourceFactoryInterface.of(object).?.*, .base3 = GameFeatureControlledInterface.of(object).?.*, .toStringFn = Methods.toString, .getHashtableFn = Methods.getHashtable };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = ResourceAnimationInterfaceFactoryInterface.of(object).?.*, .base2 = RectangleResourceFactoryInterface.of(object).?.*, .base3 = GameFeatureControlledInterface.of(object).?.*, .toStringFn = Methods.toString, .getHashtableFn = Methods.getHashtable };
         return this;
     }
 };

@@ -59,16 +59,16 @@ pub const SequenceAI = struct {
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        _ = Inheritance.call(Inheritance.receiver(self, "getArtificialIntelligenceInterface").getArtificialIntelligenceInterface()[@intCast(self.index)].?, "processAI", .{ allBinaryLayerManager });
+        _ = Inheritance.call(Inheritance.call(self, "getArtificialIntelligenceInterface", .{  })[@intCast(self.index)].?, "processAI", .{ allBinaryLayerManager });
     }
     
 
     pub fn next(self: *Self) void {
         self.index += 1;
-        const artificialIntelligenceInterface: ?*ArtificialIntelligenceInterface = Inheritance.upcast(?*ArtificialIntelligenceInterface, self.getSelectedArtificialIntelligenceInterface());
-        if (Object.same(Inheritance.receiver(artificialIntelligenceInterface.?, "getId").getId(), (jclinit_N66275: { Inheritance.clinit(ArtificialIntelligence); break :jclinit_N66275 Inheritance.Declaring(ArtificialIntelligence, "AI_ID").AI_ID; }))) {
+        const artificialIntelligenceInterface: ?*ArtificialIntelligenceInterface = Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.call(self, "getSelectedArtificialIntelligenceInterface", .{  }));
+        if (Object.same(Inheritance.call(artificialIntelligenceInterface.?, "getId", .{  }), (jclinit_N66275: { Inheritance.clinit(ArtificialIntelligence); break :jclinit_N66275 Inheritance.Declaring(ArtificialIntelligence, "AI_ID").AI_ID; }))) {
             const artificialIntelligenceTransitionInterface: ?*ArtificialIntelligenceTransitionInterface = Inheritance.upcast(?*ArtificialIntelligenceTransitionInterface, Inheritance.cast(?*ArtificialIntelligenceTransitionInterface, artificialIntelligenceInterface));
-            _ = artificialIntelligenceTransitionInterface.?.transition();
+            _ = Inheritance.call(artificialIntelligenceTransitionInterface.?, "transition", .{  });
         }
     }
     
@@ -84,7 +84,7 @@ pub const SequenceAI = struct {
     
 
     pub fn getSelectedArtificialIntelligenceInterface(self: *Self) ?*ArtificialIntelligenceInterface {
-        return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.receiver(self, "getArtificialIntelligenceInterface").getArtificialIntelligenceInterface()[@intCast(self.index)]);
+        return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.call(self, "getArtificialIntelligenceInterface", .{  })[@intCast(self.index)]);
     }
     
 
@@ -98,7 +98,7 @@ pub const SequenceAI = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Selected AI: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.getSelectedArtificialIntelligenceInterface() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(self, "getSelectedArtificialIntelligenceInterface", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

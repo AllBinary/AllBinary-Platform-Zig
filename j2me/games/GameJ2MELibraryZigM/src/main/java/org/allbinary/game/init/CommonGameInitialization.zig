@@ -62,17 +62,17 @@ pub const CommonGameInitialization = struct {
     pub fn init(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, level: i32) void {
         _ = Inheritance.callSuper(&self.base, "init", .{ abeClientInformation, commandListener, level });
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-        if (!Inheritance.receiver(self, "isGameInitialized").isGameInitialized() and level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel()) {
+        if (!Inheritance.call(self, "isGameInitialized", .{  }) and level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel", .{  })) {
             _ = Inheritance.call(self, "setGameInitialized", .{ true });
             const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
-            _ = Inheritance.receiverOf(SmallIntegerSingletonFactory.getInstance().?, "init").init();
+            _ = Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "init", .{  });
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ 50, String.literal("Integers") });
-            _ = Inheritance.receiverOf(PointFactory.getInstance().?, "init").init();
+            _ = Inheritance.call(PointFactory.getInstance().?, "init", .{  });
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ 50, String.literal("Points") });
             _ = AngleFactory.getInstance();
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ 50, String.literal("Angles") });
-            _ = self.initGame();
-            _ = Inheritance.receiver(Inheritance.fieldPointer(self, "resourceInitializationArray").*[@intCast(Inheritance.fieldPointer(self, "GAME_RESOURCES").*)].?, "init").init();
+            _ = Inheritance.call(self, "initGame", .{  });
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "resourceInitializationArray").*[@intCast(Inheritance.fieldPointer(self, "GAME_RESOURCES").*)].?, "init", .{  });
         }
         _ = Inheritance.callSuper(&self.base, "resourceInitialization", .{ level });
     }

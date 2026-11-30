@@ -139,6 +139,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DemoCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.DemoCanvas";
+    pub const java_numeric_methods = .{ .{ "run3", "run3" }, };
     pub const java_interfaces = .{ GameCanvasRunnableInterface, MenuListener, DisplayChangeEventListener, DemoPaintableInterface };
     base: RunnableCanvas = undefined,
     basicColorFactory: ?*BasicColorFactory = null,

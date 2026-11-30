@@ -67,8 +67,8 @@ pub const DownGameKeyEventHandlerBase = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -90,7 +90,7 @@ pub const DownGameKeyEventHandlerBase = struct {
     // throws Exception
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66611: { index -= 1; break :value_N66611 index; } >= 0) {
             { // try
                 const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
@@ -116,9 +116,9 @@ pub const DownGameKeyEventHandlerBase = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ DownGameKeyEventHandlerBase.TOTAL_LISTENERS });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.list.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.list.?, "size", .{  }) });
         var eventListenerInterface: ?*EventListenerInterface = null;
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         var index: i32 = 0;
         while (index < size) {
             { // try

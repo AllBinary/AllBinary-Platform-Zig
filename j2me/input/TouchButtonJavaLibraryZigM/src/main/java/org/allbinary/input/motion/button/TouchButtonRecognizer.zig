@@ -39,6 +39,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TouchButtonRecognizer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonRecognizer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     rectangleCollisionUtil: ?*RectangleCollisionUtil = null,
     upGameKeyEventHandler: ?*UpGameKeyEventHandler = null,
@@ -69,7 +71,7 @@ pub const TouchButtonRecognizer = struct {
     pub fn jinit(this: *Self) void {
         _ = &this;
         this.initFields();
-        if (Inheritance.receiverOf(TouchScreenFactory.getInstance().?, "isMultiTouch").isMultiTouch()) {
+        if (Inheritance.call(TouchScreenFactory.getInstance().?, "isMultiTouch", .{  })) {
             this.releaseHelper = Inheritance.upcast(@TypeOf(this.releaseHelper), Inheritance.callStatic(MultitouchReleaseHelper, "create1", .{ this }));
         } else {
             this.releaseHelper = Inheritance.callStatic(ReleaseHelper, "create1", .{ this });
@@ -80,7 +82,7 @@ pub const TouchButtonRecognizer = struct {
     // throws Exception
     pub fn processRelease(self: *Self, touchButtonInput: ?*TouchButtonInput, deviceId: i32) void {
         _ = Inheritance.call(self.releaseHelper.?, "release", .{ touchButtonInput, deviceId });
-        const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.receiver(touchButtonInput.?, "getGameKeyEvent").getGameKeyEvent());
+        const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.call(touchButtonInput.?, "getGameKeyEvent", .{  }));
         _ = Inheritance.call(self.upGameKeyEventHandler.?, "fireEvent", .{ gameKeyEvent });
         _ = Inheritance.call(Inheritance.call(self.upGameKeyEventHandler.?, "getInstanceForDevice", .{ deviceId }).?, "fireEvent", .{ gameKeyEvent });
         _ = Inheritance.call(self.currentlyPressedTouchButtonSingleton.?, "remove", .{ touchButtonInput });
@@ -98,18 +100,18 @@ pub const TouchButtonRecognizer = struct {
             _ = Inheritance.call(self, "processRelease", .{ touchButtonInput, deviceId });
             return true;
         } else {
-            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(TouchButtonFactory.getInstance().?, "getList").getList());
+            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(TouchButtonFactory.getInstance().?, "getList", .{  }));
             var rectangle: ?*Rectangle = null;
             var point: ?*GPoint = null;
             var touchButton: ?*TouchButton = null;
             {
-                var index: i32 = list.?.size() - 1;
+                var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
                 while (index >= 0) : (index -= 1) {
                 touchButton = Inheritance.upcast(@TypeOf(touchButton), Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-                rectangle = Inheritance.upcast(@TypeOf(rectangle), Inheritance.receiver(touchButton.?, "getRectangle").getRectangle());
-                point = Inheritance.upcast(@TypeOf(point), Inheritance.receiver(rectangle.?, "getPoint").getPoint());
-                if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ point.?.getX(), point.?.getY(), Inheritance.receiver(rectangle.?, "getMaxX").getMaxX(), Inheritance.receiver(rectangle.?, "getMaxY").getMaxY(), x, y })) {
-                    touchButtonInput = Inheritance.upcast(@TypeOf(touchButtonInput), Inheritance.receiver(touchButton.?, "getTouchButtonInput").getTouchButtonInput());
+                rectangle = Inheritance.upcast(@TypeOf(rectangle), Inheritance.call(touchButton.?, "getRectangle", .{  }));
+                point = Inheritance.upcast(@TypeOf(point), Inheritance.call(rectangle.?, "getPoint", .{  }));
+                if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ Inheritance.call(point.?, "getX", .{  }), Inheritance.call(point.?, "getY", .{  }), Inheritance.call(rectangle.?, "getMaxX", .{  }), Inheritance.call(rectangle.?, "getMaxY", .{  }), x, y })) {
+                    touchButtonInput = Inheritance.upcast(@TypeOf(touchButtonInput), Inheritance.call(touchButton.?, "getTouchButtonInput", .{  }));
                     _ = Inheritance.call(self, "processRelease", .{ touchButtonInput, deviceId });
                     return true;
                 }
@@ -125,25 +127,25 @@ pub const TouchButtonRecognizer = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(TouchButtonFactory.getInstance().?, "getList").getList());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(TouchButtonFactory.getInstance().?, "getList", .{  }));
         var rectangle: ?*Rectangle = null;
         var point: ?*GPoint = null;
         var touchButton: ?*TouchButton = null;
         var touchButtonInput: ?*TouchButtonInput = null;
         var gameKeyEvent: ?*GameKeyEvent = null;
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             touchButton = Inheritance.upcast(@TypeOf(touchButton), Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            rectangle = Inheritance.upcast(@TypeOf(rectangle), Inheritance.receiver(touchButton.?, "getRectangle").getRectangle());
-            point = Inheritance.upcast(@TypeOf(point), Inheritance.receiver(rectangle.?, "getPoint").getPoint());
-            if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ point.?.getX(), point.?.getY(), Inheritance.receiver(rectangle.?, "getMaxX").getMaxX(), Inheritance.receiver(rectangle.?, "getMaxY").getMaxY(), x, y })) {
-                touchButtonInput = Inheritance.upcast(@TypeOf(touchButtonInput), Inheritance.receiver(touchButton.?, "getTouchButtonInput").getTouchButtonInput());
+            rectangle = Inheritance.upcast(@TypeOf(rectangle), Inheritance.call(touchButton.?, "getRectangle", .{  }));
+            point = Inheritance.upcast(@TypeOf(point), Inheritance.call(rectangle.?, "getPoint", .{  }));
+            if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ Inheritance.call(point.?, "getX", .{  }), Inheritance.call(point.?, "getY", .{  }), Inheritance.call(rectangle.?, "getMaxX", .{  }), Inheritance.call(rectangle.?, "getMaxY", .{  }), x, y })) {
+                touchButtonInput = Inheritance.upcast(@TypeOf(touchButtonInput), Inheritance.call(touchButton.?, "getTouchButtonInput", .{  }));
                 if (!Inheritance.call(self.currentlyPressedTouchButtonSingleton.?, "contains", .{ touchButtonInput })) {
                     _ = Inheritance.call(self.releaseHelper.?, "release", .{ touchButtonInput, deviceId });
                     self.lastPressedTouchButtonInput = touchButtonInput;
                     _ = Inheritance.call(self.currentlyPressedTouchButtonSingleton.?, "add", .{ touchButtonInput });
-                    gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.receiver(touchButtonInput.?, "getGameKeyEvent").getGameKeyEvent());
+                    gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.call(touchButtonInput.?, "getGameKeyEvent", .{  }));
                     _ = Inheritance.call(self.downGameKeyEventHandler.?, "fireEvent", .{ gameKeyEvent });
                     _ = Inheritance.call(Inheritance.call(self.downGameKeyEventHandler.?, "getInstanceForDevice", .{ deviceId }).?, "fireEvent", .{ gameKeyEvent });
                 }

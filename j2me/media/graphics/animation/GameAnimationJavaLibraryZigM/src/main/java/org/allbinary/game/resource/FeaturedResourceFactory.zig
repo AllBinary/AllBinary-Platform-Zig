@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FeaturedResourceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.resource.FeaturedResourceFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
     commonStrings: ?*CommonStrings = null,
@@ -80,13 +82,13 @@ pub const FeaturedResourceFactory = struct {
 
     // throws Exception
     pub fn init(self: *Self, level: i32) void {
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const featureInterface: ?*GameFeatureControlledInterface = Inheritance.upcast(?*GameFeatureControlledInterface, Inheritance.cast(?*GameFeatureControlledInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             const isLoadingLevel: bool = Inheritance.call(featureInterface.?, "isLoadingLevel", .{ level });
-            const isFeature: bool = featureInterface.?.isFeature();
+            const isFeature: bool = Inheritance.call(featureInterface.?, "isFeature", .{  });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.GAME_FEATURE_CONTROLLED }).?, "append", .{ Object.toString(Object.of(featureInterface)) }).?, "append", .{ self.IS_LOADING_LEVEL_LABEL }).?, "append", .{ Inheritance.call(ResourceLoadingLevelFactory.getInstance().?, "getLevelString", .{ level }) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").* }).?, "appendboolean", .{ isLoadingLevel }).?, "append", .{ self.IS_FEATURE }).?, "appendboolean", .{ isFeature }))), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
             if (isLoadingLevel and isFeature) {
                 _ = Inheritance.call(featureInterface.?, "init", .{ level });
@@ -102,7 +104,7 @@ pub const FeaturedResourceFactory = struct {
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(graphicsFeatureFactory.?, "IMAGE_GRAPHICS").* }) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(graphicsFeatureFactory.?, "IMAGE_GRAPHICS").* })) {
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.IMAGE_GRAPHICS_ARRAY });
             _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(graphicsFeatureFactory.?, "IMAGE_TO_ARRAY_GRAPHICS").* }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.IMAGE_GRAPHICS_ROTATION });
@@ -117,7 +119,7 @@ pub const FeaturedResourceFactory = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 

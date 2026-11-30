@@ -24,6 +24,8 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 pub const VectorAnimationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.VectorAnimationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*VectorAnimationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -60,8 +62,8 @@ pub const VectorAnimationUtil = struct {
     
 
     pub fn toAnimationArrayFromListOfPointListWithPointsPerFrame(self: *Self, vector: ?*BasicArrayList, pointsPerFrame: i32) [][][]i32 {
-        const size: i32 = vector.?.size();
-        const points: [][][]i32 = array_N65822: { const array_N65822_array = allocator.alloc([][]i32, @intCast(size)) catch unreachable; for (array_N65822_array) |*array_N65822_row| { array_N65822_row.* = allocator.alloc([]i32, @intCast(pointsPerFrame)) catch unreachable; for (array_N65822_row.*) |*array_N65822_cell| { array_N65822_cell.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N65822_cell.*, 0); } } break :array_N65822 array_N65822_array; };
+        const size: i32 = Inheritance.call(vector.?, "size", .{  });
+        const points: [][][]i32 = array_N65822: { const array_N65822_array = Inheritance.allocateArray([][]i32, @intCast(size)) catch unreachable; for (array_N65822_array) |*array_N65822_row| { array_N65822_row.* = Inheritance.allocateArray([]i32, @intCast(pointsPerFrame)) catch unreachable; for (array_N65822_row.*) |*array_N65822_cell| { array_N65822_cell.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N65822_cell.*, 0); } } break :array_N65822 array_N65822_array; };
         var nextBasicArrayList: ?*BasicArrayList = null;
         var framePoints: [][]i32 = &.{};
         {
@@ -83,8 +85,8 @@ pub const VectorAnimationUtil = struct {
     
 
     pub fn toAnimationArrayFromListOfPointList(self: *Self, vector: ?*BasicArrayList) [][][]i32 {
-        const size: i32 = vector.?.size();
-        const points: [][][]i32 = array_N66522: { const array_N66522_array = allocator.alloc([][]i32, @intCast(size)) catch unreachable; for (array_N66522_array) |*array_N66522_row| { array_N66522_row.* = allocator.alloc([]i32, @intCast(0)) catch unreachable; for (array_N66522_row.*) |*array_N66522_cell| { array_N66522_cell.* = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N66522_cell.*, 0); } } break :array_N66522 array_N66522_array; };
+        const size: i32 = Inheritance.call(vector.?, "size", .{  });
+        const points: [][][]i32 = array_N66522: { const array_N66522_array = Inheritance.allocateArray([][]i32, @intCast(size)) catch unreachable; for (array_N66522_array) |*array_N66522_row| { array_N66522_row.* = Inheritance.allocateArray([]i32, @intCast(0)) catch unreachable; for (array_N66522_row.*) |*array_N66522_cell| { array_N66522_cell.* = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N66522_cell.*, 0); } } break :array_N66522 array_N66522_array; };
         var nextBasicArrayList: ?*BasicArrayList = null;
         var framePoints: [][]i32 = &.{};
         {
@@ -92,7 +94,7 @@ pub const VectorAnimationUtil = struct {
             while (index < size) : (index += 1) {
             nextBasicArrayList = Inheritance.upcast(@TypeOf(nextBasicArrayList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(vector.?, "objectArray").*[@intCast(index)]));
             framePoints = Inheritance.upcast(@TypeOf(framePoints), Inheritance.call(self, "toFrameArrayFromPointBasicArrayList", .{ nextBasicArrayList }));
-            points[@intCast(index)] = Inheritance.upcast(@TypeOf(points[@intCast(index)]), array_N66779: { const array_N66779_array = allocator.alloc([]i32, @intCast(@as(i32, @intCast(framePoints.len)))) catch unreachable; for (array_N66779_array) |*array_N66779_row| { array_N66779_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N66779_row.*, 0); } break :array_N66779 array_N66779_array; });
+            points[@intCast(index)] = Inheritance.upcast(@TypeOf(points[@intCast(index)]), array_N66779: { const array_N66779_array = Inheritance.allocateArray([]i32, @intCast(@as(i32, @intCast(framePoints.len)))) catch unreachable; for (array_N66779_array) |*array_N66779_row| { array_N66779_row.* = Inheritance.allocateArray(i32, @intCast(2)) catch unreachable; @memset(array_N66779_row.*, 0); } break :array_N66779 array_N66779_array; });
             {
                 var pointIndex: i32 = 0;
                 while (pointIndex < @as(i32, @intCast(framePoints.len))) : (pointIndex += 1) {
@@ -108,14 +110,14 @@ pub const VectorAnimationUtil = struct {
 
     pub fn toFrameArrayFromPointBasicArrayList(self: *Self, list: ?*BasicArrayList) [][]i32 {
         _ = &self;
-        const points: [][]i32 = array_N67217: { const array_N67217_array = allocator.alloc([]i32, @intCast(list.?.size())) catch unreachable; for (array_N67217_array) |*array_N67217_row| { array_N67217_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N67217_row.*, 0); } break :array_N67217 array_N67217_array; };
-        const size: i32 = list.?.size();
+        const points: [][]i32 = array_N67217: { const array_N67217_array = Inheritance.allocateArray([]i32, @intCast(Inheritance.call(list.?, "size", .{  }))) catch unreachable; for (array_N67217_array) |*array_N67217_row| { array_N67217_row.* = Inheritance.allocateArray(i32, @intCast(2)) catch unreachable; @memset(array_N67217_row.*, 0); } break :array_N67217 array_N67217_array; };
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const nextPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.cast(?*GPoint, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            points[@intCast(index)][@intCast(0)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(0)]), nextPoint.?.getX());
-            points[@intCast(index)][@intCast(1)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(1)]), nextPoint.?.getY());
+            points[@intCast(index)][@intCast(0)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(0)]), Inheritance.call(nextPoint.?, "getX", .{  }));
+            points[@intCast(index)][@intCast(1)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(1)]), Inheritance.call(nextPoint.?, "getY", .{  }));
             }
         }
         return points;

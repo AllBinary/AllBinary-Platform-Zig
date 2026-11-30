@@ -62,7 +62,7 @@ pub const GameFeatureControlledInterface = struct {
             }
             fn isFeature(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isFeature").isFeature();
+                return Inheritance.call(implementation, "isFeature", .{  });
             }
             fn isLoadingLevel(interface_pointer: *anyopaque, level: i32) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -70,7 +70,7 @@ pub const GameFeatureControlledInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .isFeatureFn = Methods.isFeature, .isLoadingLevelFn = Methods.isLoadingLevel };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .isFeatureFn = Methods.isFeature, .isLoadingLevelFn = Methods.isLoadingLevel };
         return this;
     }
 };

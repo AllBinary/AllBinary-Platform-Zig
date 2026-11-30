@@ -27,7 +27,10 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SpecialGameInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.special.SpecialGameInput";
+    pub const java_numeric_methods = .{ .{ "special1", "special1" }, .{ "special2", "special2" }, .{ "special3", "special3" }, .{ "special4", "special4" }, .{ "special5", "special5" }, };
+    pub const java_virtual = true;
     pub const java_interfaces = .{ SpecialGameInputInterface };
+    jdynamic: ?Object = null,
     // Implements SpecialGameInputInterface
 
     pub fn create() *Self {

@@ -21,6 +21,8 @@ const System = @import("java/lang/System.zig").System;
 pub const BasicArrayList = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.BasicArrayList";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     arrayUtil: ?*ArrayUtil = null,
     objectArray: []?Object = &.{},
     currentIndex: i32 = 0,
@@ -58,7 +60,7 @@ pub const BasicArrayList = struct {
             std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.IndexOutOfBoundsException; }});
         }
         _ = Inheritance.call(self, "ensureCapacity", .{ self.currentIndex + 1 });
-        _ = @memmove(self.objectArray[@intCast(index + 1)..@intCast(index + 1 + self.currentIndex - index)], self.objectArray[@intCast(index)..@intCast(index + self.currentIndex - index)]);
+        _ = Inheritance.arraycopy(self.objectArray, index, self.objectArray, index + 1, self.currentIndex - index);
         self.objectArray[@intCast(index)] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(index)]), element);
         self.currentIndex += 1;
     }
@@ -83,7 +85,7 @@ pub const BasicArrayList = struct {
         const oldValue: ?Object = Inheritance.upcast(?Object, self.objectArray[@intCast(index)]);
         const numMoved: i32 = self.currentIndex - index - 1;
         if (numMoved > 0) {
-            _ = @memmove(self.objectArray[@intCast(index)..@intCast(index + numMoved)], self.objectArray[@intCast(index + 1)..@intCast(index + 1 + numMoved)]);
+            _ = Inheritance.arraycopy(self.objectArray, index + 1, self.objectArray, index, numMoved);
         }
         self.objectArray[@intCast(value_N67233: { self.currentIndex -= 1; break :value_N67233 self.currentIndex; })] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(value_N67233: { self.currentIndex -= 1; break :value_N67233 self.currentIndex; })]), null);
         return Inheritance.upcast(?Object, oldValue);
@@ -98,7 +100,7 @@ pub const BasicArrayList = struct {
                 if (Object.isNull(self.objectArray[@intCast(index)])) {
                     const numMoved: i32 = self.currentIndex - index - 1;
                     if (numMoved > 0) {
-                        _ = @memmove(self.objectArray[@intCast(index)..@intCast(index + numMoved)], self.objectArray[@intCast(index + 1)..@intCast(index + 1 + numMoved)]);
+                        _ = Inheritance.arraycopy(self.objectArray, index + 1, self.objectArray, index, numMoved);
                     }
                     self.objectArray[@intCast(value_N67994: { self.currentIndex -= 1; break :value_N67994 self.currentIndex; })] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(value_N67994: { self.currentIndex -= 1; break :value_N67994 self.currentIndex; })]), null);
                     return true;
@@ -112,7 +114,7 @@ pub const BasicArrayList = struct {
                 if (Object.same(anyType, self.objectArray[@intCast(index)]) or Object.equals(Object.of(anyType), self.objectArray[@intCast(index)])) {
                     const numMoved: i32 = self.currentIndex - index - 1;
                     if (numMoved > 0) {
-                        _ = @memmove(self.objectArray[@intCast(index)..@intCast(index + numMoved)], self.objectArray[@intCast(index + 1)..@intCast(index + 1 + numMoved)]);
+                        _ = Inheritance.arraycopy(self.objectArray, index + 1, self.objectArray, index, numMoved);
                     }
                     self.objectArray[@intCast(value_N67644: { self.currentIndex -= 1; break :value_N67644 self.currentIndex; })] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(value_N67644: { self.currentIndex -= 1; break :value_N67644 self.currentIndex; })]), null);
                     return true;
@@ -126,7 +128,7 @@ pub const BasicArrayList = struct {
 
     pub fn removeAll2(self: *Self, list: ?*BasicArrayList) bool {
         var result: bool = true;
-        const size_: i32 = list.?.size();
+        const size_: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size_) : (index += 1) {
@@ -154,7 +156,7 @@ pub const BasicArrayList = struct {
     
 
     pub fn addAllList(self: *Self, list: ?*BasicArrayList) bool {
-        const newObjectArray: []?Object = list.?.toArray();
+        const newObjectArray: []?Object = Inheritance.call(list.?, "toArray", .{  });
         return Inheritance.call(self, "addAll", .{ newObjectArray });
     }
     
@@ -162,7 +164,7 @@ pub const BasicArrayList = struct {
     pub fn addAll(self: *Self, newObjectArray: []?Object) bool {
         const numSize: i32 = @as(i32, @intCast(newObjectArray.len));
         _ = Inheritance.call(self, "ensureCapacity", .{ self.currentIndex + numSize });
-        _ = @memmove(self.objectArray[@intCast(self.currentIndex)..@intCast(self.currentIndex + numSize)], newObjectArray[@intCast(0)..@intCast(0 + numSize)]);
+        _ = Inheritance.arraycopy(newObjectArray, 0, self.objectArray, self.currentIndex, numSize);
         self.currentIndex += numSize;
         return numSize != 0;
     }
@@ -299,7 +301,7 @@ pub const BasicArrayList = struct {
         if (@as(i32, @intCast(objectArray.len)) < self.currentIndex) {
             return Inheritance.call(self.arrayUtil.?, "copyOfType", .{ self.objectArray, self.currentIndex, @as(?*anyopaque, @ptrCast(@constCast(Object.of(objectArray).?.class))) });
         }
-        _ = @memmove(objectArray[@intCast(0)..@intCast(0 + self.currentIndex)], self.objectArray[@intCast(0)..@intCast(0 + self.currentIndex)]);
+        _ = Inheritance.arraycopy(self.objectArray, 0, objectArray, 0, self.currentIndex);
         if (@as(i32, @intCast(objectArray.len)) > self.currentIndex) {
             objectArray[@intCast(self.currentIndex)] = Inheritance.upcast(@TypeOf(objectArray[@intCast(self.currentIndex)]), null);
         }
@@ -308,7 +310,7 @@ pub const BasicArrayList = struct {
     
 
     pub fn clone(self: *Self) ?Object {
-        const size_: i32 = self.size();
+        const size_: i32 = Inheritance.call(self, "size", .{  });
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ size_ }));
         var anyType: ?Object = null;
         {

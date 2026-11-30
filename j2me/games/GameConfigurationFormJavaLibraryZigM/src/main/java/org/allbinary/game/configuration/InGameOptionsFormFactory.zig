@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const InGameOptionsFormFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.InGameOptionsFormFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     SINGLETON: ?*CommandForm = null,
     var instance: ?Object = null;
@@ -79,7 +81,7 @@ pub const InGameOptionsFormFactory = struct {
     pub fn init(self: *Self, commandListener: ?*CommandListener, initInterface: ?*Init, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
         { // try
             if (Object.same(self.SINGLETON, CommandForm.getNullCommandForm())) {
-                _ = initInterface.?.init();
+                _ = Inheritance.call(initInterface.?, "init", .{  });
                 self.SINGLETON = Inheritance.upcast(@TypeOf(self.SINGLETON), Inheritance.callStatic(InGameOptionsForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }));
             }
         }

@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicGraphicsPipeline = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.pipeline.BasicGraphicsPipeline";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pointBasicArrayList: ?*BasicArrayList = null,
     noDecimalTrigTable: ?*NoDecimalTrigTable = null,
 
@@ -66,15 +68,15 @@ pub const BasicGraphicsPipeline = struct {
     // throws Exception
     pub fn translate(self: *Self, x: i32, y: i32) void {
         const newBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const size: i32 = self.pointBasicArrayList.?.size();
+        const size: i32 = Inheritance.call(self.pointBasicArrayList.?, "size", .{  });
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
         var secondPoint: ?*GPoint = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             secondPoint = Inheritance.upcast(@TypeOf(secondPoint), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]));
-            if (secondPoint.?.getX() != 1000) {
-                _ = Inheritance.call(newBasicArrayList.?, "add", .{ Inheritance.call(pointFactory.?, "createXY", .{ secondPoint.?.getX() + x, secondPoint.?.getY() + y }) });
+            if (Inheritance.call(secondPoint.?, "getX", .{  }) != 1000) {
+                _ = Inheritance.call(newBasicArrayList.?, "add", .{ Inheritance.call(pointFactory.?, "createXY", .{ Inheritance.call(secondPoint.?, "getX", .{  }) + x, Inheritance.call(secondPoint.?, "getY", .{  }) + y }) });
             } else {
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ secondPoint });
             }
@@ -86,7 +88,7 @@ pub const BasicGraphicsPipeline = struct {
 
     // throws Exception
     pub fn rotateToAngle(self: *Self, angle: ?*Angle) void {
-        _ = Inheritance.call(self, "rotate", .{ Inheritance.number(i32, angle.?.getValue()) });
+        _ = Inheritance.call(self, "rotate", .{ Inheritance.number(i32, Inheritance.call(angle.?, "getValue", .{  })) });
     }
     
 
@@ -99,19 +101,19 @@ pub const BasicGraphicsPipeline = struct {
         var secondY: i64 = 0;
         var point: ?*GPoint = null;
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        const size: i32 = self.pointBasicArrayList.?.size();
+        const size: i32 = Inheritance.call(self.pointBasicArrayList.?, "size", .{  });
         var sin: i64 = 0;
         var cos: i64 = 0;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             secondPoint = Inheritance.upcast(@TypeOf(secondPoint), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]));
-            if (secondPoint.?.getX() != 1000) {
+            if (Inheritance.call(secondPoint.?, "getX", .{  }) != 1000) {
                 sin = Inheritance.call(self.noDecimalTrigTable.?, "sin", .{ angle });
                 cos = Inheritance.call(self.noDecimalTrigTable.?, "cos", .{ angle });
-                y = Inheritance.arithmetic(.multiply, secondPoint.?.getY(), sin);
-                secondX = Inheritance.arithmetic(.subtract, (Inheritance.arithmetic(.multiply, secondPoint.?.getX(), cos)), y);
-                secondY = Inheritance.plus((Inheritance.arithmetic(.multiply, secondPoint.?.getX(), sin)), (Inheritance.arithmetic(.multiply, secondPoint.?.getY(), cos)));
+                y = Inheritance.arithmetic(.multiply, Inheritance.call(secondPoint.?, "getY", .{  }), sin);
+                secondX = Inheritance.arithmetic(.subtract, (Inheritance.arithmetic(.multiply, Inheritance.call(secondPoint.?, "getX", .{  }), cos)), y);
+                secondY = Inheritance.plus((Inheritance.arithmetic(.multiply, Inheritance.call(secondPoint.?, "getX", .{  }), sin)), (Inheritance.arithmetic(.multiply, Inheritance.call(secondPoint.?, "getY", .{  }), cos)));
                 point = Inheritance.upcast(@TypeOf(point), Inheritance.call(pointFactory.?, "createXY", .{ @divTrunc(Inheritance.number(i32, secondX), 10000), @divTrunc(Inheritance.number(i32, secondY), 10000) }));
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ point });
             } else {
@@ -131,19 +133,19 @@ pub const BasicGraphicsPipeline = struct {
         var secondPoint: ?*GPoint = null;
         var newX: i32 = 0;
         var point: ?*GPoint = null;
-        const size: i32 = self.pointBasicArrayList.?.size();
+        const size: i32 = Inheritance.call(self.pointBasicArrayList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             secondPoint = Inheritance.upcast(@TypeOf(secondPoint), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]));
-            if (secondPoint.?.getX() != 1000) {
+            if (Inheritance.call(secondPoint.?, "getX", .{  }) != 1000) {
                 newX = 0;
-                if (Inheritance.arithmetic(.greater, secondPoint.?.getX(), halfWidth)) {
-                    newX = Inheritance.arithmetic(.subtract, halfWidth, (Inheritance.arithmetic(.subtract, secondPoint.?.getX(), halfWidth)));
+                if (Inheritance.arithmetic(.greater, Inheritance.call(secondPoint.?, "getX", .{  }), halfWidth)) {
+                    newX = Inheritance.arithmetic(.subtract, halfWidth, (Inheritance.arithmetic(.subtract, Inheritance.call(secondPoint.?, "getX", .{  }), halfWidth)));
                 } else {
-                    newX = halfWidth + (Inheritance.arithmetic(.subtract, halfWidth, secondPoint.?.getX()));
+                    newX = halfWidth + (Inheritance.arithmetic(.subtract, halfWidth, Inheritance.call(secondPoint.?, "getX", .{  })));
                 }
-                point = Inheritance.upcast(@TypeOf(point), Inheritance.call(pointFactory.?, "createXY", .{ newX, secondPoint.?.getY() }));
+                point = Inheritance.upcast(@TypeOf(point), Inheritance.call(pointFactory.?, "createXY", .{ newX, Inheritance.call(secondPoint.?, "getY", .{  }) }));
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ point });
             } else {
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ secondPoint });

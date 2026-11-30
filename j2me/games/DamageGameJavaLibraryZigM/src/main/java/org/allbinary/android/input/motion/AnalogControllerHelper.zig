@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AnalogControllerHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.input.motion.AnalogControllerHelper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     reduceTimeFactor: i32 = 0,
     SCALE_VALUE: i32 = 0,
     rightTimeElapsedHelper: ?*TimeDelayHelper = null,
@@ -61,8 +63,8 @@ pub const AnalogControllerHelper = struct {
     // throws Exception
     pub fn right(self: *Self, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer, xAnalogValue: i32) void {
         Inheritance.fieldPointer(self.rightTimeElapsedHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.rightTimeElapsedHelper.?, "delay").*), ((self.SCALE_VALUE - xAnalogValue) >> @intCast(self.reduceTimeFactor)));
-        if (self.rightTimeElapsedHelper.?.isTimeTNT()) {
-            _ = Inheritance.receiver(collidableDestroyableDamageableLayer.?, "right").right();
+        if (Inheritance.call(self.rightTimeElapsedHelper.?, "isTimeTNT", .{  })) {
+            _ = Inheritance.call(collidableDestroyableDamageableLayer.?, "right", .{  });
         }
     }
     
@@ -70,8 +72,8 @@ pub const AnalogControllerHelper = struct {
     // throws Exception
     pub fn left(self: *Self, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer, xAnalogValue: i32) void {
         Inheritance.fieldPointer(self.leftTimeElapsedHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.leftTimeElapsedHelper.?, "delay").*), ((self.SCALE_VALUE + xAnalogValue) >> @intCast(self.reduceTimeFactor)));
-        if (self.leftTimeElapsedHelper.?.isTimeTNT()) {
-            _ = Inheritance.receiver(collidableDestroyableDamageableLayer.?, "left").left();
+        if (Inheritance.call(self.leftTimeElapsedHelper.?, "isTimeTNT", .{  })) {
+            _ = Inheritance.call(collidableDestroyableDamageableLayer.?, "left", .{  });
         }
     }
     
@@ -79,8 +81,8 @@ pub const AnalogControllerHelper = struct {
     // throws Exception
     pub fn up(self: *Self, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer, xAnalogValue: i32) void {
         Inheritance.fieldPointer(self.upTimeElapsedHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.upTimeElapsedHelper.?, "delay").*), ((self.SCALE_VALUE - xAnalogValue) >> @intCast(self.reduceTimeFactor)));
-        if (self.upTimeElapsedHelper.?.isTimeTNT()) {
-            _ = Inheritance.receiver(collidableDestroyableDamageableLayer.?, "up").up();
+        if (Inheritance.call(self.upTimeElapsedHelper.?, "isTimeTNT", .{  })) {
+            _ = Inheritance.call(collidableDestroyableDamageableLayer.?, "up", .{  });
         }
     }
     
@@ -88,8 +90,8 @@ pub const AnalogControllerHelper = struct {
     // throws Exception
     pub fn down(self: *Self, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer, xAnalogValue: i32) void {
         Inheritance.fieldPointer(self.downTimeElapsedHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.downTimeElapsedHelper.?, "delay").*), ((self.SCALE_VALUE + xAnalogValue) >> @intCast(self.reduceTimeFactor)));
-        if (self.downTimeElapsedHelper.?.isTimeTNT()) {
-            _ = Inheritance.receiver(collidableDestroyableDamageableLayer.?, "down").down();
+        if (Inheritance.call(self.downTimeElapsedHelper.?, "isTimeTNT", .{  })) {
+            _ = Inheritance.call(collidableDestroyableDamageableLayer.?, "down", .{  });
         }
     }
 };

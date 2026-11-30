@@ -61,18 +61,18 @@ pub const EndGameProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        if (Inheritance.receiver(self.gameCanvas.?, "isHighScoreSubmitted").isHighScoreSubmitted()) {
-            if (Inheritance.call(Inheritance.receiver(self.gameCanvas.?, "getGameStateTimeHelper").getGameStateTimeHelper().?, "isElapsedTNT", .{ self.WAIT })) {
-                if (Object.same(Inheritance.receiver(self.gameCanvas.?, "getGameState").getGameState(), Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_END_RESULT_GAME_STATE").*)) {
+        if (Inheritance.call(self.gameCanvas.?, "isHighScoreSubmitted", .{  })) {
+            if (Inheritance.call(Inheritance.call(self.gameCanvas.?, "getGameStateTimeHelper", .{  }).?, "isElapsedTNT", .{ self.WAIT })) {
+                if (Object.same(Inheritance.call(self.gameCanvas.?, "getGameState", .{  }), Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_END_RESULT_GAME_STATE").*)) {
                     const highScoresBase: ?*HighScoresHelperBase = Inheritance.upcast(?*HighScoresHelperBase, Inheritance.cast(?*HighScoresHelperBase, Inheritance.fieldPointer(self.gameCanvas.?, "highScoresHelper").*));
-                    const highScores: ?*HighScores = Inheritance.upcast(?*HighScores, highScoresBase.?.getSelectedHighScores());
+                    const highScores: ?*HighScores = Inheritance.upcast(?*HighScores, Inheritance.call(highScoresBase.?, "getSelectedHighScores", .{  }));
                     if (!Object.same(highScores, NullHighScoresSingletonFactory.getInstance())) {
-                        _ = highScoresBase.?.selectHighScores();
-                        _ = Inheritance.call(Inheritance.receiver(self.gameCanvas.?, "getRealHighScoresPaintable").getRealHighScoresPaintable().?, "setHighScores", .{ highScores });
+                        _ = Inheritance.call(highScoresBase.?, "selectHighScores", .{  });
+                        _ = Inheritance.call(Inheritance.call(self.gameCanvas.?, "getRealHighScoresPaintable", .{  }).?, "setHighScores", .{ highScores });
                         _ = Inheritance.call(self.gameCanvas.?, "setGameState", .{ Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_HIGH_SCORE_GAME_STATE").* });
-                        _ = Inheritance.call(self.gameCanvas.?, "setHighScoresPaintable", .{ Inheritance.receiver(self.gameCanvas.?, "getRealHighScoresPaintable").getRealHighScoresPaintable() });
+                        _ = Inheritance.call(self.gameCanvas.?, "setHighScoresPaintable", .{ Inheritance.call(self.gameCanvas.?, "getRealHighScoresPaintable", .{  }) });
                     }
-                } else if (Object.same(Inheritance.receiver(self.gameCanvas.?, "getGameState").getGameState(), Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_HIGH_SCORE_GAME_STATE").*)) {
+                } else if (Object.same(Inheritance.call(self.gameCanvas.?, "getGameState", .{  }), Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_HIGH_SCORE_GAME_STATE").*)) {
                     _ = Inheritance.call(self.gameCanvas.?, "setGameState", .{ Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_END_RESULT_GAME_STATE").* });
                     _ = Inheritance.call(self.gameCanvas.?, "setHighScoresPaintable", .{ NullPaintable.getInstance() });
                 }

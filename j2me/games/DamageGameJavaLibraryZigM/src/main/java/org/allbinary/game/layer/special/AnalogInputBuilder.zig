@@ -37,6 +37,8 @@ const SpecialUpGameInputProcessor = @import("org/allbinary/game/layer/special/Sp
 pub const AnalogInputBuilder = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.special.AnalogInputBuilder";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*AnalogInputBuilder = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

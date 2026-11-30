@@ -74,17 +74,17 @@ pub const SimpleTextPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         self.topScoresWidth = (Inheritance.call(font.?, "stringWidth", .{ self.text }) >> @intCast(1));
-        self.fontHeight = font.?.getHeight();
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const width: i32 = self.displayInfoSingleton.?.getLast()[@intCast(Inheritance.fieldPointer(self.displayInfoSingleton.?, "WIDTH").*)];
-        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(self.getBasicColorP().?, "intValue").intValue() });
+        const width: i32 = Inheritance.call(self.displayInfoSingleton.?, "getLast", .{  })[@intCast(Inheritance.fieldPointer(self.displayInfoSingleton.?, "WIDTH").*)];
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(Inheritance.call(self, "getBasicColorP", .{  }).?, "intValue", .{  }) });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.text, (width >> @intCast(1)) - self.topScoresWidth, self.fontHeight, self.anchor });
     }
     

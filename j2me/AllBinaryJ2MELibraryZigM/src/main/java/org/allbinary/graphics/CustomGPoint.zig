@@ -51,7 +51,7 @@ pub const CustomGPoint = struct {
 
     pub fn getInstance(point: ?*GPoint) ?*CustomGPoint {
         Self.jclinit();
-        return Inheritance.callStatic(CustomGPoint, "create3", .{ point.?.getX(), point.?.getY(), point.?.getZ() });
+        return Inheritance.callStatic(CustomGPoint, "create3", .{ Inheritance.call(point.?, "getX", .{  }), Inheritance.call(point.?, "getY", .{  }), Inheritance.call(point.?, "getZ", .{  }) });
     }
     
 

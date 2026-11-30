@@ -30,6 +30,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageScaleUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageScaleUtil";
+    pub const java_numeric_methods = .{ .{ "createImage2", "createImage2" }, .{ "createImage3", "createImage3" }, .{ "scale2", "scale2" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     imageCopyUtil: ?*ImageCopyUtil = null,
@@ -95,8 +98,8 @@ pub const ImageScaleUtil = struct {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.NO_COPY, self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").* });
             return Inheritance.upcast(?*Image, originalImage);
         }
-        const width: i32 = Inheritance.receiver(originalImage.?, "getWidth").getWidth();
-        const height: i32 = Inheritance.receiver(originalImage.?, "getHeight").getHeight();
+        const width: i32 = Inheritance.call(originalImage.?, "getWidth", .{  });
+        const height: i32 = Inheritance.call(originalImage.?, "getHeight", .{  });
         const scaleX: f32 = scaleNominatorX / scaleDenominatorX;
         const scaleY: f32 = scaleNominatorY / scaleDenominatorY;
         const scaledImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCopyUtil.?, "createImageWH", .{ originalImage, @as(i32, @intFromFloat((scaleX * Inheritance.number(f32, @as(f32, @floatFromInt(width)))))), @as(i32, @intFromFloat((scaleY * Inheritance.number(f32, @as(f32, @floatFromInt(height)))))), mutable }));
@@ -116,8 +119,8 @@ pub const ImageScaleUtil = struct {
         _ = unused;
         _ = maxScaleX;
         _ = maxScaleY;
-        const width: i32 = Inheritance.receiver(originalImage.?, "getWidth").getWidth();
-        const height: i32 = Inheritance.receiver(originalImage.?, "getHeight").getHeight();
+        const width: i32 = Inheritance.call(originalImage.?, "getWidth", .{  });
+        const height: i32 = Inheritance.call(originalImage.?, "getHeight", .{  });
         const scaledImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCopyUtil.?, "createImageWH", .{ originalImage, @as(i32, @intFromFloat((scaleX * Inheritance.number(f32, @as(f32, @floatFromInt(width)))))), @as(i32, @intFromFloat((scaleY * Inheritance.number(f32, @as(f32, @floatFromInt(height)))))), mutable }));
         originalImageArray[@intCast(0)] = Inheritance.upcast(@TypeOf(originalImageArray[@intCast(0)]), scaledImage);
     }

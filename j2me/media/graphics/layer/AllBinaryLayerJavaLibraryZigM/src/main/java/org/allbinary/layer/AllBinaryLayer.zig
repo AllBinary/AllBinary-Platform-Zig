@@ -41,6 +41,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.AllBinaryLayer";
+    pub const java_numeric_methods = .{ .{ "getX2", "getX2" }, .{ "getY2", "getY2" }, .{ "getZ2", "getZ2" }, };
     pub const java_interfaces = .{ LayerInterface };
     base: Layer = undefined,
     viewPositionEvent: ?*ViewPositionEvent = null,
@@ -85,15 +86,15 @@ pub const AllBinaryLayer = struct {
 
     pub fn jinit3(this: *Self, name: ?*String, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create2", .{ Inheritance.receiver(rectangle.?, "getWidth").getWidth(), Inheritance.receiver(rectangle.?, "getHeight").getHeight() });
+        Inheritance.construct(&this.base, "create2", .{ Inheritance.call(rectangle.?, "getWidth", .{  }), Inheritance.call(rectangle.?, "getHeight", .{  }) });
         this.initFields();
         var localName: ?*String = null;
         localName = Inheritance.upcast(@TypeOf(localName), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ name }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ this }))))}) catch unreachable) }))));
         this.name = localName;
-        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(rectangle.?, "getPoint").getPoint());
-        _ = Inheritance.call(this, "setPosition", .{ point.?.getX(), point.?.getY(), point.?.getZ() });
-        _ = Inheritance.call(this, "setHalfWidth", .{ (this.getWidth() >> @intCast(1)) });
-        _ = Inheritance.call(this, "setHalfHeight", .{ (this.getHeight() >> @intCast(1)) });
+        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(rectangle.?, "getPoint", .{  }));
+        _ = Inheritance.call(this, "setPosition", .{ Inheritance.call(point.?, "getX", .{  }), Inheritance.call(point.?, "getY", .{  }), Inheritance.call(point.?, "getZ", .{  }) });
+        _ = Inheritance.call(this, "setHalfWidth", .{ (Inheritance.call(this, "getWidth", .{  }) >> @intCast(1)) });
+        _ = Inheritance.call(this, "setHalfHeight", .{ (Inheritance.call(this, "getHeight", .{  }) >> @intCast(1)) });
         this.viewPosition = viewPosition;
         _ = Inheritance.call(this.viewPosition.?, "setAllbinaryLayer", .{ this });
         Inheritance.bindOverrides(this);
@@ -111,27 +112,27 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn getXP(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getXP").getXP();
+        return Inheritance.callSuper(&self.base, "getXP", .{  });
     }
     
 
     pub fn getYP(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getYP").getYP();
+        return Inheritance.callSuper(&self.base, "getYP", .{  });
     }
     
 
     pub fn getZP(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getZP").getZP();
+        return Inheritance.callSuper(&self.base, "getZP", .{  });
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getWidth").getWidth();
+        return Inheritance.callSuper(&self.base, "getWidth", .{  });
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getHeight").getHeight();
+        return Inheritance.callSuper(&self.base, "getHeight", .{  });
     }
     
 
@@ -141,7 +142,7 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn isVisible(self: *Self) bool {
-        return Inheritance.receiver(&self.base, "isVisible").isVisible();
+        return Inheritance.callSuper(&self.base, "isVisible", .{  });
     }
     
 
@@ -164,17 +165,17 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn getX2(self: *Self) i32 {
-        return self.getXP() + self.getWidth();
+        return Inheritance.call(self, "getXP", .{  }) + Inheritance.call(self, "getWidth", .{  });
     }
     
 
     pub fn getY2(self: *Self) i32 {
-        return self.getYP() + self.getHeight();
+        return Inheritance.call(self, "getYP", .{  }) + Inheritance.call(self, "getHeight", .{  });
     }
     
 
     pub fn getZ2(self: *Self) i32 {
-        return Inheritance.number(i32, (self.getZP() + Inheritance.receiver(self, "getDepth").getDepth()));
+        return Inheritance.number(i32, (Inheritance.call(self, "getZP", .{  }) + Inheritance.call(self, "getDepth", .{  })));
     }
     
 
@@ -204,7 +205,7 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn getHalfDepth(self: *Self) i32 {
-        return @divTrunc(Inheritance.number(i32, Inheritance.receiver(self, "getDepth").getDepth()), 2);
+        return @divTrunc(Inheritance.number(i32, Inheritance.call(self, "getDepth", .{  })), 2);
     }
     
 
@@ -250,7 +251,7 @@ pub const AllBinaryLayer = struct {
 
     pub fn implementsThreedInterface(self: *Self) bool {
         _ = &self;
-        return Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed();
+        return Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  });
     }
     
 
@@ -270,25 +271,25 @@ pub const AllBinaryLayer = struct {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const positionStrings: ?*PositionStrings = Inheritance.upcast(?*PositionStrings, PositionStrings.getInstance());
         const commonLabels: ?*CommonLabels = Inheritance.upcast(?*CommonLabels, CommonLabels.getInstance());
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COLON").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ AllBinaryLayer.TYPE });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getType() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getType", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(positionStrings.?, "X_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getXP() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getXP", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(positionStrings.?, "Y_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getYP() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getYP", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(positionStrings.?, "Z_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getZP() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getZP", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "WIDTH_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getWidth() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getWidth", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "HEIGHT_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getHeight() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getHeight", .{  }) });
     }
     
 

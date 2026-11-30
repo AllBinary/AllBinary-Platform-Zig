@@ -50,11 +50,11 @@ pub const PlayerGameInputCompositeInterface = struct {
             }
             fn getPlayerGameInput(interface_pointer: *anyopaque) ?*PlayerGameInput {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PlayerGameInput, Inheritance.receiver(implementation, "getPlayerGameInput").getPlayerGameInput());
+                return Inheritance.upcast(?*PlayerGameInput, Inheritance.call(implementation, "getPlayerGameInput", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = GameInputInterface.of(object).?.*, .toStringFn = Methods.toString, .getPlayerGameInputFn = Methods.getPlayerGameInput };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = GameInputInterface.of(object).?.*, .toStringFn = Methods.toString, .getPlayerGameInputFn = Methods.getPlayerGameInput };
         return this;
     }
 };

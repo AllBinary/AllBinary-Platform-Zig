@@ -49,11 +49,11 @@ pub const ArtificialIntelligenceCompositeInterface = struct {
             }
             fn getArtificialIntelligenceInterface(interface_pointer: *anyopaque) ?*ArtificialIntelligenceInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.receiver(implementation, "getArtificialIntelligenceInterface").getArtificialIntelligenceInterface());
+                return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.call(implementation, "getArtificialIntelligenceInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getArtificialIntelligenceInterfaceFn = Methods.getArtificialIntelligenceInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getArtificialIntelligenceInterfaceFn = Methods.getArtificialIntelligenceInterface };
         return this;
     }
 };

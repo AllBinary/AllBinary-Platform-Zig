@@ -95,9 +95,9 @@ pub const CommandForm = struct {
         _ = foregroundBasicColor;
         Inheritance.construct(&this.base, "create1", .{ formTitle });
         this.initFields();
-        this.commandStack = Inheritance.upcast(@TypeOf(this.commandStack), Inheritance.receiverOf(StdUtil.getInstance().?, "createStack").createStack());
+        this.commandStack = Inheritance.upcast(@TypeOf(this.commandStack), Inheritance.call(StdUtil.getInstance().?, "createStack", .{  }));
         { // try
-            _ = this.repaintProcessor.?.process();
+            _ = Inheritance.call(this.repaintProcessor.?, "process", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(this.commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, e });
@@ -124,7 +124,7 @@ pub const CommandForm = struct {
 
     // throws Exception
     pub fn update(self: *Self) void {
-        _ = self.repaintProcessor.?.process();
+        _ = Inheritance.call(self.repaintProcessor.?, "process", .{  });
     }
     
 
@@ -141,11 +141,11 @@ pub const CommandForm = struct {
     
 
     pub fn removeAllCommands(self: *Self) void {
-        const size: i32 = Inheritance.receiver(self.commandStack.?, "size").size();
+        const size: i32 = Inheritance.call(self.commandStack.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            _ = Inheritance.callSuper(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.receiver(self.commandStack.?, "pop").pop()) });
+            _ = Inheritance.callSuper(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.call(self.commandStack.?, "pop", .{  })) });
             }
         }
     }

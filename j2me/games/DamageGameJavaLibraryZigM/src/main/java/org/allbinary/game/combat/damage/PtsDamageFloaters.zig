@@ -48,7 +48,7 @@ pub const PtsDamageFloaters = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        basicColorArrayIndexer = Inheritance.callStatic(BasicColorArrayIndexer, "create1", .{ @constCast(&[_]?*BasicColor{ Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "YELLOW").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLUE").*) })[0..] });
+        basicColorArrayIndexer = Inheritance.callStatic(BasicColorArrayIndexer, "create1", .{ (allocator.dupe(?*BasicColor, &[_]?*BasicColor{ Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "YELLOW").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLUE").*) }) catch unreachable) });
     }
 
     var jclinit_done: bool = false;
@@ -62,9 +62,9 @@ pub const PtsDamageFloaters = struct {
     fn initFields(this: *Self) void {
         this.basicSetColorUtil = Inheritance.upcast(?*BasicColorSetUtil, BasicColorSetUtil.getInstance());
         
-        this.lastDamage = array_N66034: { const array_N66034_array = allocator.alloc(i32, @intCast(5)) catch unreachable; @memset(array_N66034_array, 0); break :array_N66034 array_N66034_array; };
-        this.lastDamageString = array_N66088: { const array_N66088_array = allocator.alloc([]u16, @intCast(5)) catch unreachable; for (array_N66088_array) |*array_N66088_row| { array_N66088_row.* = allocator.alloc(u16, @intCast(0)) catch unreachable; @memset(array_N66088_row.*, 0); } break :array_N66088 array_N66088_array; };
-        this.lastDamageStringSizeArray = array_N66151: { const array_N66151_array = allocator.alloc(i32, @intCast(5)) catch unreachable; @memset(array_N66151_array, 0); break :array_N66151 array_N66151_array; };
+        this.lastDamage = array_N66034: { const array_N66034_array = Inheritance.allocateArray(i32, @intCast(5)) catch unreachable; @memset(array_N66034_array, 0); break :array_N66034 array_N66034_array; };
+        this.lastDamageString = array_N66088: { const array_N66088_array = Inheritance.allocateArray([]u16, @intCast(5)) catch unreachable; for (array_N66088_array) |*array_N66088_row| { array_N66088_row.* = Inheritance.allocateArray(u16, @intCast(0)) catch unreachable; @memset(array_N66088_row.*, 0); } break :array_N66088 array_N66088_array; };
+        this.lastDamageStringSizeArray = array_N66151: { const array_N66151_array = Inheritance.allocateArray(i32, @intCast(5)) catch unreachable; @memset(array_N66151_array, 0); break :array_N66151 array_N66151_array; };
         this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 5 }));
         
         this.myRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
@@ -86,7 +86,7 @@ pub const PtsDamageFloaters = struct {
         this.initFields();
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ 100000 }));
         this.layerInterface = layerInterface;
-        const CHAR_ARRAY: []u16 = Inheritance.receiverOf(CharArrayFactory.getInstance().?, "getZeroCharArray").getZeroCharArray();
+        const CHAR_ARRAY: []u16 = Inheritance.call(CharArrayFactory.getInstance().?, "getZeroCharArray", .{  });
         {
             var index: i32 = @as(i32, @intCast(this.lastDamageString.len)) - 1;
             while (index >= 0) : (index -= 1) {
@@ -98,26 +98,26 @@ pub const PtsDamageFloaters = struct {
     
 
     pub fn add(self: *Self, damage: i32) void {
-        const index: i32 = self.circularIndexUtil.?.getIndex();
+        const index: i32 = Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
         self.lastDamage[@intCast(index)] = damage;
         self.lastDamageString[@intCast(index)] = Inheritance.upcast(@TypeOf(self.lastDamageString[@intCast(index)]), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ self.lastDamage[@intCast(index)] }));
-        self.lastDamageStringSizeArray[@intCast(index)] = self.primitiveLongUtil.?.getCurrentTotalDigits();
-        _ = self.circularIndexUtil.?.next();
+        self.lastDamageStringSizeArray[@intCast(index)] = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  });
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self.layerInterface.?, "getViewPosition").getViewPosition());
-        const x: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-        const y: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self.layerInterface.?, "getViewPosition", .{  }));
+        const x: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+        const y: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
         {
             var index: i32 = @as(i32, @intCast(self.lastDamage.len)) - 1;
             while (index >= 0) : (index -= 1) {
             if (self.lastDamage[@intCast(index)] != 0) {
                 const delta: i32 = 10 * (index + 2);
-                _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.receiverOf(PtsDamageFloaters.basicColorArrayIndexer.?, "get").get() });
+                _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.call(PtsDamageFloaters.basicColorArrayIndexer.?, "get", .{  }) });
                 _ = Inheritance.call(graphics.?, "drawChars", .{ self.lastDamageString[@intCast(index)], 0, self.lastDamageStringSizeArray[@intCast(index)], Inheritance.arithmetic(.subtract, x, Inheritance.call(self.myRandomFactory.?, "getNextInt", .{ delta })), y - delta, 0 });
-                _ = Inheritance.receiverOf(PtsDamageFloaters.basicColorArrayIndexer.?, "next").next();
+                _ = Inheritance.call(PtsDamageFloaters.basicColorArrayIndexer.?, "next", .{  });
             }
             self.lastDamage[@intCast(index)] = 0;
             }

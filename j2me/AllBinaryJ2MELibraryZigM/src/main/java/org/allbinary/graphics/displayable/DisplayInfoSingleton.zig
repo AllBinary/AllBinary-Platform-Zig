@@ -43,6 +43,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DisplayInfoSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.DisplayInfoSingleton";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonLabels: ?*CommonLabels = null,
     commonSeps: ?*CommonSeps = null,
@@ -103,9 +105,9 @@ pub const DisplayInfoSingleton = struct {
         this.ORIENTATION = String.literal("ORIENTATION");
         this.ADJUSTING_FOR_SCALING_IN_PORTRAIT = String.literal("Adjusting for Scaling in portrait display ratio: ");
         this.ADJUSTING_FOR_SCALING_IN_LANDSCAPE = String.literal("Adjusting for Scaling in landscape display ratio: ");
-        this.last = array_N66560: { const array_N66560_array = allocator.alloc(i32, @intCast(4)) catch unreachable; @memset(array_N66560_array, 0); break :array_N66560 array_N66560_array; };
-        this.lastHalf = array_N66610: { const array_N66610_array = allocator.alloc(i32, @intCast(4)) catch unreachable; @memset(array_N66610_array, 0); break :array_N66610 array_N66610_array; };
-        this.full = array_N66660: { const array_N66660_array = allocator.alloc(i32, @intCast(4)) catch unreachable; @memset(array_N66660_array, 0); break :array_N66660 array_N66660_array; };
+        this.last = array_N66560: { const array_N66560_array = Inheritance.allocateArray(i32, @intCast(4)) catch unreachable; @memset(array_N66560_array, 0); break :array_N66560 array_N66560_array; };
+        this.lastHalf = array_N66610: { const array_N66610_array = Inheritance.allocateArray(i32, @intCast(4)) catch unreachable; @memset(array_N66610_array, 0); break :array_N66610 array_N66610_array; };
+        this.full = array_N66660: { const array_N66660_array = Inheritance.allocateArray(i32, @intCast(4)) catch unreachable; @memset(array_N66660_array, 0); break :array_N66660 array_N66660_array; };
         this.top = 0;
         this.left = 0;
         this.xOffset = 0;
@@ -211,19 +213,19 @@ pub const DisplayInfoSingleton = struct {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "append", .{ reason }))), self, self.SET_LAST_SIZE_METHOD_NAME });
         const aFullWidth: i32 = aLastWidth;
         const aFullHeight: i32 = aLastHeight;
-        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.FULL_WIDTH }).?, "appendint", .{ aFullWidth }).?, "append", .{ self.FULL_HEIGHT }).?, "appendint", .{ aFullHeight }).?, "append", .{ Object.toString(Object.of(self)) }))), self, self.SET_LAST_SIZE_METHOD_NAME });
-        const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
-        if (operatingSystemInterface.?.isOverScan()) {
-            aLastWidth = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastWidth, operatingSystemInterface.?.getOverScanXPercent()), 100);
-            aLastHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastHeight, operatingSystemInterface.?.getOverScanYPercent()), 100);
+        const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
+        if (Inheritance.call(operatingSystemInterface.?, "isOverScan", .{  })) {
+            aLastWidth = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastWidth, Inheritance.call(operatingSystemInterface.?, "getOverScanXPercent", .{  })), 100);
+            aLastHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastHeight, Inheritance.call(operatingSystemInterface.?, "getOverScanYPercent", .{  })), 100);
         }
-        if (operatingSystemInterface.?.isScalable()) {
+        if (Inheritance.call(operatingSystemInterface.?, "isScalable", .{  })) {
             if (Inheritance.call(self, "isPortraitWH", .{ aLastWidth, aLastHeight })) {
                 if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) > self.scaleLargestTo) {
                     self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight)));
                     self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))), self.scaleLargestTo);
-                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_PORTRAIT }).?, "appendfloat", .{ self.displayRatio }))), self, self.SET_LAST_SIZE_METHOD_NAME });
                     aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
                     aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
@@ -236,7 +238,7 @@ pub const DisplayInfoSingleton = struct {
                 if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) > self.scaleLargestTo) {
                     self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth)));
                     self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))), self.scaleLargestTo);
-                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE }).?, "appendfloat", .{ self.displayRatio }))), self, self.SET_LAST_SIZE_METHOD_NAME });
                     aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
                     aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
@@ -247,7 +249,7 @@ pub const DisplayInfoSingleton = struct {
                 }
             }
         }
-        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.LAST_WIDTH }).?, "appendint", .{ aLastWidth }).?, "append", .{ self.LAST_HEIGHT }).?, "appendint", .{ aLastHeight }))), self, self.SET_LAST_SIZE_METHOD_NAME });
         self.xOffset = aFullWidth - aLastWidth;
         self.yOffset = aFullHeight - aLastHeight;
@@ -282,7 +284,7 @@ pub const DisplayInfoSingleton = struct {
     pub fn add(self: *Self, reason: ?*String) void {
         const stringMaker: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.REASON }).?, "append", .{ reason }))), self, self.FIRE_METHOD_NAME });
-        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.call(self, "toStringAppend", .{ stringMaker }), self, self.FIRE_METHOD_NAME });
         _ = Inheritance.call(self.list.?, "add", .{ reason });
     }
@@ -290,10 +292,10 @@ pub const DisplayInfoSingleton = struct {
 
     pub fn process(self: *Self) void {
         { // try
-            if (self.list.?.size() > 0) {
-                _ = self.processForced();
+            if (Inheritance.call(self.list.?, "size", .{  }) > 0) {
+                _ = Inheritance.call(self, "processForced", .{  });
             }
-            _ = self.list.?.clear();
+            _ = Inheritance.call(self.list.?, "clear", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, self.FIRE_METHOD_NAME, e });
@@ -303,10 +305,10 @@ pub const DisplayInfoSingleton = struct {
     pub fn processForced(self: *Self) void {
         { // try
             const swtJOGLProcessor: ?*SWTJOGLProcessor = Inheritance.upcast(?*SWTJOGLProcessor, SWTJOGLProcessor.getInstance());
-            _ = swtJOGLProcessor.?.clear();
+            _ = Inheritance.call(swtJOGLProcessor.?, "clear", .{  });
             _ = Inheritance.call(DisplayChangeEventHandler.getInstance().?, "fireEvent", .{ self.displayChangeEvent });
             _ = Inheritance.call(LastDisplayChangeEventHandler.getInstance().?, "fireEvent", .{ self.displayChangeEvent });
-            _ = swtJOGLProcessor.?.onSurfaceChanged();
+            _ = Inheritance.call(swtJOGLProcessor.?, "onSurfaceChanged", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, self.FIRE_METHOD_NAME, e });
@@ -314,8 +316,8 @@ pub const DisplayInfoSingleton = struct {
     
 
     pub fn update(self: *Self, displayable: ?*Displayable, reason: ?*String) void {
-        var aLastWidth: i32 = displayable.?.getWidth();
-        var aLastHeight: i32 = displayable.?.getHeight();
+        var aLastWidth: i32 = Inheritance.call(displayable.?, "getWidth", .{  });
+        var aLastHeight: i32 = Inheritance.call(displayable.?, "getHeight", .{  });
         const aFullWidth: i32 = aLastWidth;
         const aFullHeight: i32 = aLastHeight;
         const stringMaker: ?*StringMaker = StringMaker.create();
@@ -324,19 +326,19 @@ pub const DisplayInfoSingleton = struct {
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
             if (!Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) or self.last[@intCast(self.WIDTH)] != aLastWidth or self.last[@intCast(self.HEIGHT)] != aLastHeight) {
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(stringMaker.?, "append", .{ self.UPDATE_FROM_ORIENTATION_CHANGE }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
-                const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
-                if (operatingSystemInterface.?.isOverScan()) {
-                    aLastWidth = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastWidth, operatingSystemInterface.?.getOverScanXPercent()), 100);
-                    aLastHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastHeight, operatingSystemInterface.?.getOverScanYPercent()), 100);
+                const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
+                if (Inheritance.call(operatingSystemInterface.?, "isOverScan", .{  })) {
+                    aLastWidth = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastWidth, Inheritance.call(operatingSystemInterface.?, "getOverScanXPercent", .{  })), 100);
+                    aLastHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastHeight, Inheritance.call(operatingSystemInterface.?, "getOverScanYPercent", .{  })), 100);
                 }
-                if (operatingSystemInterface.?.isScalable()) {
+                if (Inheritance.call(operatingSystemInterface.?, "isScalable", .{  })) {
                     if (Inheritance.call(self, "isPortraitWH", .{ aLastWidth, aLastHeight })) {
                         if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) > self.scaleLargestTo) {
                             self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight)));
                             self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))), self.scaleLargestTo);
-                            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_PORTRAIT }).?, "appendfloat", .{ self.displayRatio }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
                             aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
                             aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
@@ -349,7 +351,7 @@ pub const DisplayInfoSingleton = struct {
                         if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) > self.scaleLargestTo) {
                             self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth)));
                             self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))), self.scaleLargestTo);
-                            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE }).?, "appendfloat", .{ self.displayRatio }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
                             aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
                             aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
@@ -360,7 +362,7 @@ pub const DisplayInfoSingleton = struct {
                         }
                     }
                 }
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.UPDATE_FROM_ORIENTATION_CHANGE }).?, "append", .{ self.LAST_WIDTH }).?, "appendint", .{ aLastWidth }).?, "append", .{ self.LAST_HEIGHT }).?, "appendint", .{ aLastHeight }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
                 self.xOffset = aFullWidth - aLastWidth;
                 self.yOffset = aFullHeight - aLastHeight;
@@ -411,7 +413,7 @@ pub const DisplayInfoSingleton = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonLabels.?, "HEIGHT_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.lastHalf[@intCast(self.HEIGHT)] });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ (if (self.isPortrait()) self.PORTRAIT else self.LANDSCAPE) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (if (Inheritance.call(self, "isPortrait", .{  })) self.PORTRAIT else self.LANDSCAPE) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

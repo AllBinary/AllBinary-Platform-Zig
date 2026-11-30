@@ -34,6 +34,8 @@ const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 pub const ResourceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.resource.ResourceUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     path: ?*String = null,
     ext: ?*String = null,
@@ -109,7 +111,7 @@ pub const ResourceUtil = struct {
         _ = startIndex;
         const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.callStatic(FileInputStream, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.path }).?, "append", .{ resource }).?, "append", .{ self.ext }))) }));
         if (!Object.isNull(inputStream)) {
-            const byteArray: []i8 = array_N66728: { const array_N66728_array = allocator.alloc(i8, @intCast(inputStream.?.available())) catch unreachable; @memset(array_N66728_array, 0); break :array_N66728 array_N66728_array; };
+            const byteArray: []i8 = array_N66728: { const array_N66728_array = Inheritance.allocateArray(i8, @intCast(Inheritance.call(inputStream.?, "available", .{  }))) catch unreachable; @memset(array_N66728_array, 0); break :array_N66728 array_N66728_array; };
             _ = Inheritance.call(StreamUtil.getInstance().?, "getByteArray", .{ inputStream, ByteArrayOutputStream.create(), byteArray });
             return Inheritance.upcast(?*InputStream, Inheritance.callStatic(ByteArrayInputStream, "create1", .{ byteArray }));
         }

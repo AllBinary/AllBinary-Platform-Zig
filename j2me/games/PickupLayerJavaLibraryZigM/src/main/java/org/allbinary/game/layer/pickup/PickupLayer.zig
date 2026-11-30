@@ -67,7 +67,7 @@ pub const PickupLayer = struct {
         _ = total;
         Inheritance.construct(&this.base, "create5", .{ remoteInfo, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, name, rectangle, viewPosition });
         this.initFields();
-        _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.receiverOf(CollidableAlwaysPickupNeverCollideBehaviorFactory.getInstance().?, "createBehavior").createBehavior() });
+        _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.call(CollidableAlwaysPickupNeverCollideBehaviorFactory.getInstance().?, "createBehavior", .{  }) });
         _ = Inheritance.call(this, "setLayerWidth", .{ 10 });
         _ = Inheritance.call(this, "setLayerHeight", .{ 10 });
         _ = Inheritance.call(this, "init", .{ pickedUpLayerInterfaceFactoryInterface, animationInterface });
@@ -88,17 +88,17 @@ pub const PickupLayer = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
-        const viewX: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-        const viewY: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self, "getViewPosition", .{  }));
+        const viewX: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+        const viewY: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
         _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, viewX, viewY });
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
-        const viewX: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-        const viewY: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self, "getViewPosition", .{  }));
+        const viewX: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+        const viewY: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
         _ = Inheritance.call(self.animationInterface.?, "paintThreedXYZ", .{ graphics, viewX, viewY, 3 });
     }
     
@@ -120,7 +120,7 @@ pub const PickupLayer = struct {
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
         self.destroyed = destroyed;
-        if (self.isDestroyed()) {
+        if (Inheritance.call(self, "isDestroyed", .{  })) {
             _ = Inheritance.call(DestroyedLayerProcessor.getInstance().?, "add", .{ self });
         }
     }

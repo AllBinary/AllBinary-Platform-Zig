@@ -91,26 +91,26 @@ pub const DirectionalAnalogLocationInputProcessor = struct {
     pub fn process(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, analogLocationInput: ?*AnalogLocationInput) void {
         { // try
             var customGPoint: ?*CustomGPoint = null;
-            customGPoint = Inheritance.upcast(@TypeOf(customGPoint), analogLocationInput.?.getCustomGPoint());
-            const x: i32 = Inheritance.receiver(customGPoint.?, "getX").getX();
-            const y: i32 = Inheritance.receiver(customGPoint.?, "getY").getY();
-            const leftTrigger: i32 = analogLocationInput.?.getLeftTrigger();
-            const rightTrigger: i32 = analogLocationInput.?.getRightTrigger();
+            customGPoint = Inheritance.upcast(@TypeOf(customGPoint), Inheritance.call(analogLocationInput.?, "getCustomGPoint", .{  }));
+            const x: i32 = Inheritance.call(customGPoint.?, "getX", .{  });
+            const y: i32 = Inheritance.call(customGPoint.?, "getY", .{  });
+            const leftTrigger: i32 = Inheritance.call(analogLocationInput.?, "getLeftTrigger", .{  });
+            const rightTrigger: i32 = Inheritance.call(analogLocationInput.?, "getRightTrigger", .{  });
             if (x < 0) {
-                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.receiver(self.leftGameKeyEvent.?, "getKey").getKey())].?, "processAnalog", .{ allbinaryLayerManager, self.leftGameKeyEvent, x });
+                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.call(self.leftGameKeyEvent.?, "getKey", .{  }))].?, "processAnalog", .{ allbinaryLayerManager, self.leftGameKeyEvent, x });
             } else if (x > 0) {
-                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.receiver(self.rightGameKeyEvent.?, "getKey").getKey())].?, "processAnalog", .{ allbinaryLayerManager, self.rightGameKeyEvent, x });
+                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.call(self.rightGameKeyEvent.?, "getKey", .{  }))].?, "processAnalog", .{ allbinaryLayerManager, self.rightGameKeyEvent, x });
             }
             if (y < 0) {
-                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.receiver(self.downGameKeyEvent.?, "getKey").getKey())].?, "processAnalog", .{ allbinaryLayerManager, self.downGameKeyEvent, y });
+                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.call(self.downGameKeyEvent.?, "getKey", .{  }))].?, "processAnalog", .{ allbinaryLayerManager, self.downGameKeyEvent, y });
             } else if (y > 0) {
-                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.receiver(self.upGameKeyEvent.?, "getKey").getKey())].?, "processAnalog", .{ allbinaryLayerManager, self.upGameKeyEvent, y });
+                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.call(self.upGameKeyEvent.?, "getKey", .{  }))].?, "processAnalog", .{ allbinaryLayerManager, self.upGameKeyEvent, y });
             }
             if (leftTrigger > 0) {
-                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.receiver(self.leftTriggerGameKeyEvent.?, "getKey").getKey())].?, "processAnalog", .{ allbinaryLayerManager, self.leftTriggerGameKeyEvent, leftTrigger });
+                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.call(self.leftTriggerGameKeyEvent.?, "getKey", .{  }))].?, "processAnalog", .{ allbinaryLayerManager, self.leftTriggerGameKeyEvent, leftTrigger });
             }
             if (rightTrigger > 0) {
-                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.receiver(self.rightTriggerGameKeyEvent.?, "getKey").getKey())].?, "processAnalog", .{ allbinaryLayerManager, self.rightTriggerGameKeyEvent, rightTrigger });
+                _ = Inheritance.call(self.inputProcessorArray[@intCast(Inheritance.call(self.rightTriggerGameKeyEvent.?, "getKey", .{  }))].?, "processAnalog", .{ allbinaryLayerManager, self.rightTriggerGameKeyEvent, rightTrigger });
             }
         }
         // catch (Exception e):

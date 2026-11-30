@@ -31,7 +31,7 @@ pub const Collision2DProcessor = struct {
 
     pub fn isCollision(self: *Self, myLayer: ?*AllBinaryLayer, myLayer2: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(myLayer2.?, "getXP").getXP(), Inheritance.receiver(myLayer.?, "getX2").getX2()) or Inheritance.arithmetic(.greater_equal, Inheritance.receiver(myLayer2.?, "getYP").getYP(), Inheritance.receiver(myLayer.?, "getY2").getY2()) or Inheritance.arithmetic(.less_equal, Inheritance.receiver(myLayer2.?, "getX2").getX2(), Inheritance.receiver(myLayer.?, "getXP").getXP()) or Inheritance.arithmetic(.less_equal, Inheritance.receiver(myLayer2.?, "getY2").getY2(), Inheritance.receiver(myLayer.?, "getYP").getYP())) {
+        if (Inheritance.arithmetic(.greater_equal, Inheritance.call(myLayer2.?, "getXP", .{  }), Inheritance.call(myLayer.?, "getX2", .{  })) or Inheritance.arithmetic(.greater_equal, Inheritance.call(myLayer2.?, "getYP", .{  }), Inheritance.call(myLayer.?, "getY2", .{  })) or Inheritance.arithmetic(.less_equal, Inheritance.call(myLayer2.?, "getX2", .{  }), Inheritance.call(myLayer.?, "getXP", .{  })) or Inheritance.arithmetic(.less_equal, Inheritance.call(myLayer2.?, "getY2", .{  }), Inheritance.call(myLayer.?, "getYP", .{  }))) {
             return false;
         } else {
             return true;

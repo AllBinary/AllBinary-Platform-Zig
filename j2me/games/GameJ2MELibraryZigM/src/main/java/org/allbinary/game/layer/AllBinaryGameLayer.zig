@@ -149,11 +149,11 @@ pub const AllBinaryGameLayer = struct {
     
 
     pub fn paintDebug(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
-        const viewX: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-        const viewY: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self, "getViewPosition", .{  }));
+        const viewX: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+        const viewY: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
         _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.RED });
-        _ = Inheritance.call(graphics.?, "drawRect", .{ viewX, viewY, Inheritance.receiver(self, "getWidth").getWidth(), Inheritance.receiver(self, "getHeight").getHeight() });
+        _ = Inheritance.call(graphics.?, "drawRect", .{ viewX, viewY, Inheritance.call(self, "getWidth", .{  }), Inheritance.call(self, "getHeight", .{  }) });
     }
     
 

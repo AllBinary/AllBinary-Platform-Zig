@@ -59,7 +59,7 @@ pub const HighScoreCommandsFactory = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create1", .{ @constCast(&[_]?*Command{ Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "PERSONAL").*), Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "WORLD").*) })[0..] });
+        Inheritance.construct(&this.base, "create1", .{ (allocator.dupe(?*Command, &[_]?*Command{ Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "PERSONAL").*), Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "WORLD").*) }) catch unreachable) });
         Inheritance.bindOverrides(this);
     }
 };

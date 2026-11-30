@@ -24,6 +24,8 @@ const GameInputStrings = @import("org/allbinary/game/input/GameInputStrings.zig"
 pub const InputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.InputProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     gameInputStrings: ?*GameInputStrings = null,
 
     fn initFields(this: *Self) void {

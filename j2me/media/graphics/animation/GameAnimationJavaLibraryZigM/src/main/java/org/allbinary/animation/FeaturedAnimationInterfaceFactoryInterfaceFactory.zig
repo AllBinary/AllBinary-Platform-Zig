@@ -86,22 +86,22 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
     // throws Exception
     pub fn getRectangleXY(self: *Self, resource: ?*String, x: i32, y: i32) ?*Rectangle {
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getList").getList());
-        const scale: i32 = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SCALE").*.?, "getValue").getValue().?, "intValue").intValue();
-        const size: i32 = Inheritance.receiverOf(Inheritance.receiver(self, "getList").getList().?, "size").size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getList", .{  }));
+        const scale: i32 = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SCALE").*.?, "getValue", .{  }).?, "intValue", .{  });
+        const size: i32 = Inheritance.call(Inheritance.call(self, "getList", .{  }).?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const featureInterface: ?*FeatureResourceAnimationInterfaceFactoryInterface = Inheritance.upcast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
+            if (Inheritance.call(featureInterface.?, "isFeature", .{  })) {
                 const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.call(featureInterface.?, "getRectangle", .{ resource }));
                 if (!Object.same(rectangle, (jclinit_N66510: { Inheritance.clinit(RectangleFactory); break :jclinit_N66510 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }))) {
-                    return Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x, y }), ((Inheritance.arithmetic(.multiply, Inheritance.receiver(rectangle.?, "getWidth").getWidth(), scale)) >> @intCast(1)), ((Inheritance.arithmetic(.multiply, Inheritance.receiver(rectangle.?, "getHeight").getHeight(), scale)) >> @intCast(1)) });
+                    return Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x, y }), ((Inheritance.arithmetic(.multiply, Inheritance.call(rectangle.?, "getWidth", .{  }), scale)) >> @intCast(1)), ((Inheritance.arithmetic(.multiply, Inheritance.call(rectangle.?, "getHeight", .{  }), scale)) >> @intCast(1)) });
                 }
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("No rectangle available for current feature selection or Resource: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
+        std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("No rectangle available for current feature selection or Resource: ") }).?, "append", .{ resource }))))});
     }
     
 
@@ -119,16 +119,16 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
 
     // throws Exception
     pub fn getBasicAnimationInterfaceFactoryInstance(self: *Self, resource: ?*String) ?*BasicAnimationInterfaceFactoryInterface {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getList").getList());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getList", .{  }));
         const resourceTypeAvailableList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const size: i32 = Inheritance.receiverOf(Inheritance.receiver(self, "getList").getList().?, "size").size();
+        const size: i32 = Inheritance.call(Inheritance.call(self, "getList", .{  }).?, "size", .{  });
         var featureInterface: ?*FeatureResourceAnimationInterfaceFactoryInterface = null;
         var animationInterfaceFactoryInterface: ?*BasicAnimationInterfaceFactoryInterface = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             featureInterface = Inheritance.upcast(@TypeOf(featureInterface), Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
+            if (Inheritance.call(featureInterface.?, "isFeature", .{  })) {
                 _ = Inheritance.call(resourceTypeAvailableList.?, "add", .{ featureInterface });
                 animationInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(animationInterfaceFactoryInterface), Inheritance.call(featureInterface.?, "getBasicAnimationInterfaceFactoryInstance", .{ resource }));
                 if (!Object.same(animationInterfaceFactoryInterface, (jclinit_N67499: { Inheritance.clinit(NullAnimationFactory); break :jclinit_N67499 Inheritance.Declaring(NullAnimationFactory, "NULL_NOT_FOR_USE_ANIMATION_FACTORY").NULL_NOT_FOR_USE_ANIMATION_FACTORY; }))) {
@@ -137,7 +137,7 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
             }
             }
         }
-        if (resourceTypeAvailableList.?.size() > 0) {
+        if (Inheritance.call(resourceTypeAvailableList.?, "size", .{  }) > 0) {
             const NO_ANIMATION_AVAILABLE_FROM: ?*String = String.literal("No animation available from: ");
             const FOR_FACTORIES: ?*String = String.literal(" factories: ");
             const FOR_RESOURCE: ?*String = String.literal(" for Resource: ");
@@ -145,11 +145,11 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
             const RESOURCES_LABEL: ?*String = String.literal(" resources ");
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ NO_ANIMATION_AVAILABLE_FROM });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ resourceTypeAvailableList.?.size() });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(resourceTypeAvailableList.?, "size", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "FORWARD_SLASH").* });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ size });
             _ = Inheritance.call(stringBuffer.?, "append", .{ FOR_FACTORIES });
-            const size2: i32 = resourceTypeAvailableList.?.size();
+            const size2: i32 = Inheritance.call(resourceTypeAvailableList.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size2) : (index += 1) {
@@ -164,15 +164,15 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
                 while (index < size) : (index += 1) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
                 featureInterface = Inheritance.upcast(@TypeOf(featureInterface), Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-                if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
+                if (Inheritance.call(featureInterface.?, "isFeature", .{  })) {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ featureInterface }) });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ HAS_KEY });
-                    _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.receiverOf(Inheritance.receiver(featureInterface.?, "getHashtable").getHashtable().?, "size").size() });
+                    _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(Inheritance.call(featureInterface.?, "getHashtable", .{  }).?, "size", .{  }) });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ RESOURCES_LABEL });
                 }
                 }
             }
-            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(stringBuffer)))});
         } else {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             {
@@ -184,8 +184,8 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
                 }
             }
             const result: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ String.literal("No feature resource type available for Resource: ") }).?, "append", .{ resource }).?, "append", .{ String.literal(" Resource Factories Available: ") }).?, "append", .{ result }))) }; break :exception error.Exception; }});
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ String.literal("No feature resource type available for Resource: ") }).?, "append", .{ resource }).?, "append", .{ String.literal(" Resource Factories Available: ") }).?, "append", .{ result }))))});
         }
     }
 };

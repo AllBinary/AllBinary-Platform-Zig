@@ -24,6 +24,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const NumberInSameGroupSequence = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.NumberInSameGroupSequence";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO: ?*Integer = null,
     NUMBER_ON_SAME_TEAM_SEQUENCE_ONE: ?*Integer = null,
     NUMBER_ON_SAME_TEAM_SEQUENCE_TWO: ?*Integer = null,
@@ -79,7 +81,7 @@ pub const NumberInSameGroupSequence = struct {
         this.NUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 107 }));
         this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 108 }));
         this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 109 }));
-        this.NUMBER_ON_SAME_TEAM_SEQUENCE = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE), @constCast(&[_]?*Integer{ Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_ONE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_THREE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_FOUR), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_FIVE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_SIX), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE) })[0..]);
+        this.NUMBER_ON_SAME_TEAM_SEQUENCE = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE), (allocator.dupe(?*Integer, &[_]?*Integer{ Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_ONE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_THREE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_FOUR), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_FIVE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_SIX), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE) }) catch unreachable));
     }
 };
 

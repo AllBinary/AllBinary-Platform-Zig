@@ -63,9 +63,9 @@ pub const ImmediateCommandFormInputProcessor = struct {
         defer javaMonitor.exit();
         { // try
             _ = Inheritance.callSuper(&self.base, "onPressGameKeyEvent", .{ gameKeyEvent });
-            if (self.timeHelper.?.isTimeTNT()) {
-                _ = Inheritance.receiver(self, "processInputList").processInputList();
-                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
+            if (Inheritance.call(self.timeHelper.?, "isTimeTNT", .{  })) {
+                _ = Inheritance.call(self, "processInputList", .{  });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.call(self, "getCanvas", .{  }) });
             }
         }
         // catch (Exception e):
@@ -79,9 +79,9 @@ pub const ImmediateCommandFormInputProcessor = struct {
         defer javaMonitor.exit();
         { // try
             _ = Inheritance.callSuper(&self.base, "onDownGameKeyEvent", .{ gameKeyEvent });
-            if (self.timeHelper.?.isTimeTNT()) {
-                _ = Inheritance.receiver(self, "processInputList").processInputList();
-                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
+            if (Inheritance.call(self.timeHelper.?, "isTimeTNT", .{  })) {
+                _ = Inheritance.call(self, "processInputList", .{  });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.call(self, "getCanvas", .{  }) });
             }
         }
         // catch (Exception e):
@@ -95,9 +95,9 @@ pub const ImmediateCommandFormInputProcessor = struct {
         defer javaMonitor.exit();
         { // try
             _ = Inheritance.callSuper(&self.base, "onUpGameKeyEvent", .{ gameKeyEvent });
-            if (self.timeHelper.?.isTimeTNT()) {
-                _ = Inheritance.receiver(self, "processInputList").processInputList();
-                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
+            if (Inheritance.call(self.timeHelper.?, "isTimeTNT", .{  })) {
+                _ = Inheritance.call(self, "processInputList", .{  });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.call(self, "getCanvas", .{  }) });
             }
         }
         // catch (Exception e):
@@ -108,9 +108,9 @@ pub const ImmediateCommandFormInputProcessor = struct {
     pub fn onMotionGestureEvent(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         { // try
             _ = Inheritance.callSuper(&self.base, "onMotionGestureEvent", .{ motionGestureEvent });
-            if (self.timeHelper.?.isTimeTNT()) {
-                _ = Inheritance.receiver(self, "processInputList").processInputList();
-                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
+            if (Inheritance.call(self.timeHelper.?, "isTimeTNT", .{  })) {
+                _ = Inheritance.call(self, "processInputList", .{  });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.call(self, "getCanvas", .{  }) });
             }
         }
         // catch (Exception e):

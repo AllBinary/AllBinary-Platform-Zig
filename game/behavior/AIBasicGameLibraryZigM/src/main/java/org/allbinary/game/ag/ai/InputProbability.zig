@@ -27,6 +27,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const InputProbability = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.InputProbability";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     likelyhoodIntegerArray: [][]?*Integer = &.{},
     repeatLikelyhoodIntegerArray: []?*Integer = &.{},
     max: i32 = 0,
@@ -94,7 +96,7 @@ pub const InputProbability = struct {
     
 
     pub fn toHashtable(self: *Self) ?*ABHashtable {
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         _ = Inheritance.call(hashtable.?, "put", .{ InputProbability.INPUT_PROBABILITY, self });
         return Inheritance.upcast(?*ABHashtable, hashtable);
     }

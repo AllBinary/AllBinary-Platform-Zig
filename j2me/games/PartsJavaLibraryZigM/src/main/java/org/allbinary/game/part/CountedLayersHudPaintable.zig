@@ -33,7 +33,9 @@ const PartInterface = @import("org/allbinary/game/part/PartInterface.zig").PartI
 pub const CountedLayersHudPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.CountedLayersHudPaintable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PaintableInterface, UpdateMyFontInterface };
+    jdynamic: ?Object = null,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     partInterfaceArray: []?*PartInterface = &.{},
     countedTotalStringColor: i32 = 0,
@@ -78,9 +80,9 @@ pub const CountedLayersHudPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.height = font.?.getHeight();
-        if (Inheritance.arithmetic(.greater, self.dropSize, font.?.getHeight())) {
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.height = Inheritance.call(font.?, "getHeight", .{  });
+        if (Inheritance.arithmetic(.greater, self.dropSize, Inheritance.call(font.?, "getHeight", .{  }))) {
             self.height = self.dropSize;
         }
         if (CountedLayersHudPaintable.XXStringWidth == 0) {
@@ -93,7 +95,7 @@ pub const CountedLayersHudPaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const lastWidth: i32 = self.displayInfoSingleton.?.getLastWidth();
+        const lastWidth: i32 = Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  });
         const widthEdge: i32 = lastWidth - self.dropSize;
         const size: i32 = @as(i32, @intCast(self.partInterfaceArray.len));
         var count: i32 = 0;
@@ -106,16 +108,16 @@ pub const CountedLayersHudPaintable = struct {
             var index: i32 = self.startIndex;
             while (index < size) : (index += 1) {
             countedLayerInterfaceFactory = Inheritance.upcast(@TypeOf(countedLayerInterfaceFactory), Inheritance.cast(?*CountedLayerInterfaceFactoryPart, self.partInterfaceArray[@intCast(index)]));
-            if (Inheritance.arithmetic(.greater, countedLayerInterfaceFactory.?.getTotal(), 0)) {
-                pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(pickedUpLayerInterfaceFactoryInterface), countedLayerInterfaceFactory.?.getCountedPickedUpLayerInterfaceFactory());
-                layerInterface = Inheritance.upcast(@TypeOf(layerInterface), pickedUpLayerInterfaceFactoryInterface.?.getIconLayer());
+            if (Inheritance.arithmetic(.greater, Inheritance.call(countedLayerInterfaceFactory.?, "getTotal", .{  }), 0)) {
+                pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(pickedUpLayerInterfaceFactoryInterface), Inheritance.call(countedLayerInterfaceFactory.?, "getCountedPickedUpLayerInterfaceFactory", .{  }));
+                layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.call(pickedUpLayerInterfaceFactoryInterface.?, "getIconLayer", .{  }));
                 y = 40 + (count * self.height);
-                _ = Inheritance.call(layerInterface.?, "setPosition", .{ widthEdge, y, Inheritance.receiver(layerInterface.?, "getZP").getZP() });
+                _ = Inheritance.call(layerInterface.?, "setPosition", .{ widthEdge, y, Inheritance.call(layerInterface.?, "getZP", .{  }) });
                 _ = Inheritance.call(layerInterface.?, "paint", .{ graphics });
                 _ = Inheritance.call(graphics.?, "setColor", .{ self.countedTotalStringColor });
                 _ = Inheritance.call(countedLayerInterfaceFactory.?, "paint", .{ graphics });
-                charArray = Inheritance.upcast(@TypeOf(charArray), countedLayerInterfaceFactory.?.getTotalString());
-                _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, 0, @as(i32, @intCast(charArray.len)), Inheritance.arithmetic(.subtract, widthEdge, countedLayerInterfaceFactory.?.getXOffset()), y, 0 });
+                charArray = Inheritance.upcast(@TypeOf(charArray), Inheritance.call(countedLayerInterfaceFactory.?, "getTotalString", .{  }));
+                _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, 0, @as(i32, @intCast(charArray.len)), Inheritance.arithmetic(.subtract, widthEdge, Inheritance.call(countedLayerInterfaceFactory.?, "getXOffset", .{  })), y, 0 });
                 count += 1;
             }
             }

@@ -52,7 +52,7 @@ pub const KeyPressesAI = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        this.keys = Inheritance.upcast(@TypeOf(this.keys), array_N65874: { const array_N65874_array = allocator.alloc(?*Integer, @intCast(Inheritance.receiver(hashtable.?, "size").size())) catch unreachable; @memset(array_N65874_array, null); break :array_N65874 array_N65874_array; });
+        this.keys = Inheritance.upcast(@TypeOf(this.keys), array_N65874: { const array_N65874_array = Inheritance.allocateArray(?*Integer, @intCast(Inheritance.call(hashtable.?, "size", .{  }))) catch unreachable; @memset(array_N65874_array, null); break :array_N65874 array_N65874_array; });
         const objectArray: []?Object = Inheritance.call(HashtableUtil.getInstance().?, "getKeysAsArray", .{ hashtable });
         const size: i32 = @as(i32, @intCast(objectArray.len));
         {
@@ -72,7 +72,7 @@ pub const KeyPressesAI = struct {
             {
                 var index: i32 = 0;
                 while (index < @as(i32, @intCast(self.keys.len))) : (index += 1) {
-                _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ self.keys[@intCast(index)].?.intValue() });
+                _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ Inheritance.call(self.keys[@intCast(index)].?, "intValue", .{  }) });
                 }
             }
         }
@@ -81,7 +81,7 @@ pub const KeyPressesAI = struct {
 
     // throws Exception
     pub fn toggle(self: *Self) void {
-        if (self.isOn()) {
+        if (Inheritance.call(self, "isOn", .{  })) {
             _ = Inheritance.call(self, "setOn", .{ false });
         } else {
             _ = Inheritance.call(self, "setOn", .{ true });

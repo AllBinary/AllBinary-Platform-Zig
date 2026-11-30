@@ -41,6 +41,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PersistentInputMapping = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.mapping.PersistentInputMapping";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     enumerationUtil: ?*EnumerationUtil = null,
@@ -99,7 +101,7 @@ pub const PersistentInputMapping = struct {
     
 
     pub fn getTotalMapped(self: *Self) i32 {
-        return Inheritance.receiverOf(Inheritance.receiverOf(self.getInputMapping().?, "getHashtable").getHashtable().?, "size").size();
+        return Inheritance.call(Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "getHashtable", .{  }).?, "size", .{  });
     }
     
 
@@ -117,8 +119,8 @@ pub const PersistentInputMapping = struct {
 
     // throws Exception
     pub fn setDefault(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        _ = Inheritance.receiverOf(self.getInputMapping().?, "removeAll").removeAll();
-        _ = Inheritance.call(self.getInputMapping().?, "addMapping", .{ self.getDefault() });
+        _ = Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "removeAll", .{  });
+        _ = Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "addMapping", .{ Inheritance.call(self, "getDefault", .{  }) });
         _ = Inheritance.call(self, "save", .{ abeClientInformation });
     }
     
@@ -132,10 +134,10 @@ pub const PersistentInputMapping = struct {
 
     // throws Exception
     pub fn save(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        _ = Inheritance.call(self.inputPersistance.?, "save", .{ abeClientInformation, Inheritance.receiverOf(self.getInputMapping().?, "getHashtable").getHashtable() });
-        _ = Inheritance.call(self.inputMappingEvent.?, "setInputToGameKeyMapping", .{ self.getInputMapping() });
-        if (!Object.isNull(self.getInputMappingEventListenerInterface())) {
-            _ = Inheritance.call(self.getInputMappingEventListenerInterface().?, "onInputMappingEvent", .{ self.inputMappingEvent });
+        _ = Inheritance.call(self.inputPersistance.?, "save", .{ abeClientInformation, Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "getHashtable", .{  }) });
+        _ = Inheritance.call(self.inputMappingEvent.?, "setInputToGameKeyMapping", .{ Inheritance.call(self, "getInputMapping", .{  }) });
+        if (!Object.isNull(Inheritance.call(self, "getInputMappingEventListenerInterface", .{  }))) {
+            _ = Inheritance.call(Inheritance.call(self, "getInputMappingEventListenerInterface", .{  }).?, "onInputMappingEvent", .{ self.inputMappingEvent });
         }
     }
     
@@ -151,9 +153,9 @@ pub const PersistentInputMapping = struct {
 //             _ = Inheritance.call(self.inputPersistance.?, "deleteRecoreStore", .{ abeClientInformation });
 //             _ = Inheritance.call(self, "setDefault", .{ abeClientInformation });
 //             _ = Inheritance.call(self.inputPersistance.?, "loadAll", .{ abeClientInformation });
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self.inputPersistance.?, "getList").getList());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.inputPersistance.?, "getList", .{  }));
         var totalMappedTo: i32 = 0;
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var hashtable: ?*ABHashtable = null;
         var enumeration: ?*Enumeration = null;
         var mappedToInput: ?*Input = null;
@@ -162,18 +164,18 @@ pub const PersistentInputMapping = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             hashtable = Inheritance.upcast(@TypeOf(hashtable), Inheritance.cast(?*ABHashtable, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            enumeration = Inheritance.upcast(@TypeOf(enumeration), Inheritance.receiver(hashtable.?, "keys").keys());
+            enumeration = Inheritance.upcast(@TypeOf(enumeration), Inheritance.call(hashtable.?, "keys", .{  }));
             while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
                 mappedToInput = Inheritance.upcast(@TypeOf(mappedToInput), Inheritance.cast(?*Input, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })));
                 gameActionInput = Inheritance.upcast(@TypeOf(gameActionInput), Inheritance.cast(?*Input, Inheritance.call(hashtable.?, "get", .{ mappedToInput })));
                 totalMappedTo += 1;
-                _ = Inheritance.call(self.getInputMapping().?, "add", .{ gameActionInput, mappedToInput });
+                _ = Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "add", .{ gameActionInput, mappedToInput });
             }
             }
         }
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("End - Total Loaded Keys Mapped: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getTotalMapped() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getTotalMapped", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" to: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ totalMappedTo });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });

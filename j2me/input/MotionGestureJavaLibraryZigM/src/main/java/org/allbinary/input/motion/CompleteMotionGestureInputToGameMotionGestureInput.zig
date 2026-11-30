@@ -40,6 +40,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CompleteMotionGestureInputToGameMotionGestureInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.CompleteMotionGestureInputToGameMotionGestureInput";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*CompleteMotionGestureInputToGameMotionGestureInput = null;
 

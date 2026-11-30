@@ -69,7 +69,7 @@ pub const HighScoresCanvasInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.callSuper(&self.base, "onPressGameKeyEvent", .{ gameKeyEvent });
-        _ = Inheritance.receiver(self, "update").update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
@@ -78,7 +78,7 @@ pub const HighScoresCanvasInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.callSuper(&self.base, "onDownGameKeyEvent", .{ gameKeyEvent });
-        _ = Inheritance.receiver(self, "update").update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
@@ -87,7 +87,7 @@ pub const HighScoresCanvasInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.callSuper(&self.base, "onUpGameKeyEvent", .{ gameKeyEvent });
-        _ = Inheritance.receiver(self, "update").update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 

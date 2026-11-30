@@ -57,7 +57,7 @@ pub const OptimizedTickableLayerProcessor = struct {
 
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.receiver(layerInterface.?, "implmentsTickableInterface").implmentsTickableInterface()) {
+        if (Inheritance.call(layerInterface.?, "implmentsTickableInterface", .{  })) {
             return true;
         } else {
             return false;

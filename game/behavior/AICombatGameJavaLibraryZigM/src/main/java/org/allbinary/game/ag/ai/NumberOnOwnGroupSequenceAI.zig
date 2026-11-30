@@ -58,12 +58,12 @@ pub const NumberOnOwnGroupSequenceAI = struct {
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-        const index: i32 = Inheritance.receiver(self, "getIndex").getIndex();
+        const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
+        const index: i32 = Inheritance.call(self, "getIndex", .{  });
         if (@as(i32, @intCast(self.numberOnSameTeam.len)) > index) {
             const size: i32 = Inheritance.call(GroupLayerManagerListener.getInstance().?, "getGroupSizeFromInterface", .{ layerInterface });
-            if (Inheritance.arithmetic(.greater, self.numberOnSameTeam[@intCast(index)].?.intValue(), size)) {
-                _ = Inheritance.receiver(self, "next").next();
+            if (Inheritance.arithmetic(.greater, Inheritance.call(self.numberOnSameTeam[@intCast(index)].?, "intValue", .{  }), size)) {
+                _ = Inheritance.call(self, "next", .{  });
             }
         }
         _ = Inheritance.callSuper(&self.base, "processAI", .{ allBinaryLayerManager });

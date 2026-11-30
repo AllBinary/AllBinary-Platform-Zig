@@ -30,7 +30,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const HighScoresHelperBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoresHelperBase";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HighScoresHelperBaseInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     highScoresArrayP: []?*HighScores = &.{},
     // Implements HighScoresHelperBaseInterface

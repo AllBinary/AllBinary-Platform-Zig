@@ -100,7 +100,7 @@ pub const WeaponLayer = struct {
 
     pub fn setCollidableInferface(self: *Self, collidableInferface: ?*CollidableBaseBehavior) void {
         _ = Inheritance.callSuper(&self.base, "setCollidableInferface", .{ collidableInferface });
-        self.collidableWeaponBehavior = Inheritance.upcast(@TypeOf(self.collidableWeaponBehavior), Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface()));
+        self.collidableWeaponBehavior = Inheritance.upcast(@TypeOf(self.collidableWeaponBehavior), Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.call(self, "getCollidableInferface", .{  })));
     }
     
 
@@ -116,26 +116,26 @@ pub const WeaponLayer = struct {
     pub fn init(self: *Self, sourceLayerInterface: ?*AllBinaryLayer, angle: i32, otherAngle: i32, weaponProperties: ?*WeaponProperties, scoreable: ?*ScoreableInterface) void {
         _ = Inheritance.call(self, "setWeaponPropertiesP", .{ weaponProperties });
         _ = Inheritance.call(self, "setReadyForExplosion", .{ false });
-        _ = Inheritance.call(self, "setAnimationInterface", .{ self.getInitAnimationInterfaceP() });
+        _ = Inheritance.call(self, "setAnimationInterface", .{ Inheritance.call(self, "getInitAnimationInterfaceP", .{  }) });
         _ = Inheritance.call(self, "setOwnerLayerInterface", .{ sourceLayerInterface });
         _ = Inheritance.call(self.collidableWeaponBehavior.?, "init", .{ sourceLayerInterface });
-        _ = self.setGroupInterfaces();
+        _ = Inheritance.call(self, "setGroupInterfaces", .{  });
         if (!Object.isNull(scoreable)) {
             self.scoreableInterface = scoreable;
         }
         self.totalDamage = 0;
-        self.initDamage = Inheritance.receiver(weaponProperties.?, "getDamage").getDamage();
+        self.initDamage = Inheritance.call(weaponProperties.?, "getDamage", .{  });
         _ = Inheritance.call(self, "setDestroyed", .{ false });
-        _ = Inheritance.call(self.movement.?, "init", .{ Inheritance.receiver(weaponProperties.?, "getSpeed").getSpeed(), angle, otherAngle });
+        _ = Inheritance.call(self.movement.?, "init", .{ Inheritance.call(weaponProperties.?, "getSpeed", .{  }), angle, otherAngle });
     }
     
 
     pub fn setGroupInterfaces(self: *Self) void {
         const basicGroupFactory: ?*BasicGroupFactory = Inheritance.upcast(?*BasicGroupFactory, BasicGroupFactory.getInstance());
-        if (Object.same(Inheritance.receiver(self.sourceLayerInterface.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.fieldPointer(basicGroupFactory.?, "ENEMY").*)) {
+        if (Object.same(Inheritance.call(self.sourceLayerInterface.?, "getGroupInterface", .{  })[@intCast(0)], Inheritance.fieldPointer(basicGroupFactory.?, "ENEMY").*)) {
             _ = Inheritance.call(self, "setGroupInterface", .{ Inheritance.fieldPointer(basicGroupFactory.?, "ENEMY_ARRAY").* });
         } else {
-            _ = Inheritance.call(self, "setGroupInterface", .{ Inheritance.receiver(self.sourceLayerInterface.?, "getGroupInterface").getGroupInterface() });
+            _ = Inheritance.call(self, "setGroupInterface", .{ Inheritance.call(self.sourceLayerInterface.?, "getGroupInterface", .{  }) });
         }
     }
     
@@ -143,20 +143,20 @@ pub const WeaponLayer = struct {
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        if (self.isExhausted() and !self.isDestroyed()) {
-            if (Inheritance.receiver(self, "isReadyForExplosion").isReadyForExplosion()) {
-                const indexedAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.getAnimationInterface()));
-                const currentFrame: i32 = Inheritance.receiver(indexedAnimationInterface.?, "getFrame").getFrame();
-                if (Inheritance.arithmetic(.less, currentFrame, Inheritance.arithmetic(.subtract, Inheritance.receiver(indexedAnimationInterface.?, "getAnimationSize").getAnimationSize(), 1))) {
-                    _ = Inheritance.receiver(indexedAnimationInterface.?, "nextFrame").nextFrame();
+        if (Inheritance.call(self, "isExhausted", .{  }) and !Inheritance.call(self, "isDestroyed", .{  })) {
+            if (Inheritance.call(self, "isReadyForExplosion", .{  })) {
+                const indexedAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, Inheritance.call(self, "getAnimationInterface", .{  })));
+                const currentFrame: i32 = Inheritance.call(indexedAnimationInterface.?, "getFrame", .{  });
+                if (Inheritance.arithmetic(.less, currentFrame, Inheritance.arithmetic(.subtract, Inheritance.call(indexedAnimationInterface.?, "getAnimationSize", .{  }), 1))) {
+                    _ = Inheritance.call(indexedAnimationInterface.?, "nextFrame", .{  });
                 } else {
                     _ = Inheritance.call(self, "setDestroyed", .{ true });
                 }
             } else {
-                const collidableWeaponBehavior: ?*CollidableWeaponBehavior = Inheritance.upcast(?*CollidableWeaponBehavior, Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface()));
-                if (Inheritance.receiver(collidableWeaponBehavior.?, "isCollided").isCollided()) {
+                const collidableWeaponBehavior: ?*CollidableWeaponBehavior = Inheritance.upcast(?*CollidableWeaponBehavior, Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.call(self, "getCollidableInferface", .{  })));
+                if (Inheritance.call(collidableWeaponBehavior.?, "isCollided", .{  })) {
                     _ = Inheritance.call(self, "setAnimationInterface", .{ self.destroyedAnimationInterface });
-                    _ = Inheritance.receiverOf(self.getMovement().?, "stop").stop();
+                    _ = Inheritance.call(Inheritance.call(self, "getMovement", .{  }).?, "stop", .{  });
                     _ = Inheritance.call(self, "setReadyForExplosion", .{ true });
                 } else {
                     _ = Inheritance.call(self, "setDestroyed", .{ true });
@@ -164,7 +164,7 @@ pub const WeaponLayer = struct {
             }
         }
         _ = Inheritance.call(self.movement.?, "process", .{ self });
-        self.totalDamage += Inheritance.receiver(self.weaponProperties.?, "getDissipation").getDissipation();
+        self.totalDamage += Inheritance.call(self.weaponProperties.?, "getDissipation", .{  });
     }
     
 
@@ -180,12 +180,12 @@ pub const WeaponLayer = struct {
     
 
     pub fn givePoints(self: *Self, total: i32) void {
-        _ = Inheritance.call(self.scoreableInterface.?, "addPoints", .{ Inheritance.arithmetic(.multiply, Inheritance.receiverOf(GameConfigurationUtil.getInstance().?, "getCompetitionValue").getCompetitionValue(), total) });
+        _ = Inheritance.call(self.scoreableInterface.?, "addPoints", .{ Inheritance.arithmetic(.multiply, Inheritance.call(GameConfigurationUtil.getInstance().?, "getCompetitionValue", .{  }), total) });
     }
     
 
     pub fn isExhausted(self: *Self) bool {
-        if (self.totalDamage > self.getInitDamage() or self.totalDamage < 0) {
+        if (self.totalDamage > Inheritance.call(self, "getInitDamage", .{  }) or self.totalDamage < 0) {
             return true;
         } else {
             return false;
@@ -195,8 +195,8 @@ pub const WeaponLayer = struct {
 
     pub fn getDamage(self: *Self, damageType: i32) i32 {
         _ = damageType;
-        if (!self.isExhausted()) {
-            const total: i32 = self.getInitDamage() - self.totalDamage;
+        if (!Inheritance.call(self, "isExhausted", .{  })) {
+            const total: i32 = Inheritance.call(self, "getInitDamage", .{  }) - self.totalDamage;
             _ = Inheritance.call(self, "givePoints", .{ total });
             return total;
         }
@@ -206,7 +206,7 @@ pub const WeaponLayer = struct {
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
         self.destroyed = destroyed;
-        if (self.isDestroyed()) {
+        if (Inheritance.call(self, "isDestroyed", .{  })) {
             self.scoreableInterface = Inheritance.upcast(@TypeOf(self.scoreableInterface), NoScoreable.getInstance());
             _ = Inheritance.call(DestroyedLayerProcessor.getInstance().?, "add", .{ self });
         }
@@ -254,14 +254,14 @@ pub const WeaponLayer = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
-        _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, Inheritance.arithmetic(.subtract, Inheritance.receiver(viewPosition.?, "getX").getX(), Inheritance.receiver(self, "getHalfWidth").getHalfWidth()), Inheritance.arithmetic(.subtract, Inheritance.receiver(viewPosition.?, "getY").getY(), Inheritance.receiver(self, "getHalfHeight").getHalfHeight()) });
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self, "getViewPosition", .{  }));
+        _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, Inheritance.arithmetic(.subtract, Inheritance.call(viewPosition.?, "getX", .{  }), Inheritance.call(self, "getHalfWidth", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(viewPosition.?, "getY", .{  }), Inheritance.call(self, "getHalfHeight", .{  })) });
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
-        _ = Inheritance.call(self.animationInterface.?, "paintThreedXYZ", .{ graphics, Inheritance.arithmetic(.subtract, Inheritance.receiver(viewPosition.?, "getX").getX(), Inheritance.receiver(self, "getHalfWidth").getHalfWidth()), Inheritance.arithmetic(.subtract, Inheritance.receiver(viewPosition.?, "getY").getY(), Inheritance.receiver(self, "getHalfHeight").getHalfHeight()), Inheritance.arithmetic(.subtract, Inheritance.receiver(viewPosition.?, "getZ").getZ(), Inheritance.receiver(self, "getHalfDepth").getHalfDepth()) });
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self, "getViewPosition", .{  }));
+        _ = Inheritance.call(self.animationInterface.?, "paintThreedXYZ", .{ graphics, Inheritance.arithmetic(.subtract, Inheritance.call(viewPosition.?, "getX", .{  }), Inheritance.call(self, "getHalfWidth", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(viewPosition.?, "getY", .{  }), Inheritance.call(self, "getHalfHeight", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(viewPosition.?, "getZ", .{  }), Inheritance.call(self, "getHalfDepth", .{  })) });
     }
     
 

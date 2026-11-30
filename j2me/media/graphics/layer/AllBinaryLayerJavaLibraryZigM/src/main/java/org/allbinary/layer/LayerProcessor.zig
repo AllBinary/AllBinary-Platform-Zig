@@ -28,7 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LayerProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.LayerProcessor";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ LayerProcessorInterface };
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     layerManager: ?*LayerManager = null,
     // Implements LayerProcessorInterface
@@ -77,8 +79,8 @@ pub const LayerProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, self.getLayerManager());
-        const size: i32 = layerManager.?.getSize();
+        const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, Inheritance.call(self, "getLayerManager", .{  }));
+        const size: i32 = Inheritance.call(layerManager.?, "getSize", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {

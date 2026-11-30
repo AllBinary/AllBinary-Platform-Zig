@@ -26,6 +26,8 @@ const InputFactory = @import("org/allbinary/game/input/InputFactory.zig").InputF
 pub const GameKeyMappingFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.GameKeyMappingFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     intKeyToGameKey: []?*GameKey = &.{},
     var instance: ?Object = null;
 
@@ -42,7 +44,7 @@ pub const GameKeyMappingFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.intKeyToGameKey = array_N65844: { const array_N65844_array = allocator.alloc(?*GameKey, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N65844_array, null); break :array_N65844 array_N65844_array; };
+        this.intKeyToGameKey = array_N65844: { const array_N65844_array = Inheritance.allocateArray(?*GameKey, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N65844_array, null); break :array_N65844 array_N65844_array; };
     }
     
 
@@ -101,7 +103,7 @@ pub const GameKeyMappingFactory = struct {
     
 
     pub fn setGameKey(self: *Self, gameKey: ?*GameKey) void {
-        self.intKeyToGameKey[@intCast(Inheritance.receiver(gameKey.?, "getId").getId())] = Inheritance.upcast(@TypeOf(self.intKeyToGameKey[@intCast(Inheritance.receiver(gameKey.?, "getId").getId())]), gameKey);
+        self.intKeyToGameKey[@intCast(Inheritance.call(gameKey.?, "getId", .{  }))] = Inheritance.upcast(@TypeOf(self.intKeyToGameKey[@intCast(Inheritance.call(gameKey.?, "getId", .{  }))]), gameKey);
     }
 };
 

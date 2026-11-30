@@ -110,7 +110,7 @@ pub const GameCommandCanvas = struct {
         this.gameInputStrings = Inheritance.upcast(?*GameInputStrings, GameInputStrings.getInstance());
         
         
-        this.inputToGameKeyMapping = Inheritance.upcast(?*InputToGameKeyMapping, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping());
+        this.inputToGameKeyMapping = Inheritance.upcast(?*InputToGameKeyMapping, Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "getInputMapping", .{  }));
         this.gameKeyFactory = Inheritance.upcast(?*GameKeyFactory, GameKeyFactory.getInstance());
         this.gameKeyEventFactory = Inheritance.upcast(?*GameKeyEventFactory, GameKeyEventFactory.getInstance());
         this.downGameKeyEventHandler = Inheritance.upcast(?*DownGameKeyEventHandler, DownGameKeyEventHandler.getInstance());
@@ -143,13 +143,13 @@ pub const GameCommandCanvas = struct {
         this.repaintBehavior = Inheritance.upcast(@TypeOf(this.repaintBehavior), RepaintBehavior.getInstance());
         this.foregroundBasicColor = foregroundBasicColor;
         this.backgroundBasicColor = backgroundBasicColor;
-        this.foregroundColor = this.foregroundBasicColor.?.intValue();
-        this.backgroundColor = this.backgroundBasicColor.?.intValue();
+        this.foregroundColor = Inheritance.call(this.foregroundBasicColor.?, "intValue", .{  });
+        this.backgroundColor = Inheritance.call(this.backgroundBasicColor.?, "intValue", .{  });
         _ = Inheritance.call(this, "initCommands", .{ cmdListener });
         if (!Object.same(cmdListener, (jclinit_N68393: { Inheritance.clinit(NullCommandListener); break :jclinit_N68393 Inheritance.Declaring(NullCommandListener, "NULL_COMMAND_LISTENER").NULL_COMMAND_LISTENER; }))) {
             { // try
-                _ = this.initMenu();
-                _ = this.repaintProcessor.?.process();
+                _ = Inheritance.call(this, "initMenu", .{  });
+                _ = Inheritance.call(this.repaintProcessor.?, "process", .{  });
             }
             // catch (Exception e):
 //                 std.debug.panic("{any}", .{error.RuntimeException});
@@ -160,12 +160,12 @@ pub const GameCommandCanvas = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         { // try
-            const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").* }).?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "FD_WIDTH").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font })) }).?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "FD_HEIGHT").* }).?, "appendint", .{ Inheritance.number(i32, font.?.getHeight()) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "UPDATE_MEASUREMENT").* });
-            self.fontHeight = font.?.getHeight();
-            const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.call(self, "createRectangle", .{ Inheritance.receiver(self.menuForm.?, "size").size() }));
+            const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").* }).?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "FD_WIDTH").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font })) }).?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "FD_HEIGHT").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(font.?, "getHeight", .{  })) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "UPDATE_MEASUREMENT").* });
+            self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
+            const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.call(self, "createRectangle", .{ Inheritance.call(self.menuForm.?, "size", .{  }) }));
             _ = Inheritance.call(self.menuForm.?, "init", .{ rectangle, Inheritance.fieldPointer(FormTypeFactory.getInstance().?, "VERTICAL_CENTER_FORM").* });
-            _ = self.update();
+            _ = Inheritance.call(self, "update", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "ON_DISPLAY_CHANGE_EVENT").*, e });
@@ -187,7 +187,7 @@ pub const GameCommandCanvas = struct {
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
     }
@@ -195,7 +195,7 @@ pub const GameCommandCanvas = struct {
 
     // throws Exception
     pub fn initMenu(self: *Self) void {
-        const form: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, self.createForm());
+        const form: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(self, "createForm", .{  }));
         self.menuForm = Inheritance.upcast(@TypeOf(self.menuForm), form);
         if (!Object.same(form, ScrollSelectionFormNoneFactory.getInstance())) {
             _ = Inheritance.call(self, "setMenuInputProcessor", .{ Inheritance.callStatic(ImmediateCommandFormInputProcessor, "create4", .{ BasicArrayListD.create(), -1, self, form }) });
@@ -207,7 +207,7 @@ pub const GameCommandCanvas = struct {
 
     // throws Exception
     pub fn createForm(self: *Self) ?*ScrollSelectionForm {
-        const items: []?*ABCustomItem = Inheritance.call(Inheritance.callStatic(CommandTextItemArrayFactory, "create1", .{ AllCommandsVisitor.create() }), "getInstance", .{ Inheritance.receiver(self, "getCommandStack").getCommandStack(), self.backgroundBasicColor, self.foregroundBasicColor });
+        const items: []?*ABCustomItem = Inheritance.call(Inheritance.callStatic(CommandTextItemArrayFactory, "create1", .{ AllCommandsVisitor.create() }), "getInstance", .{ Inheritance.call(self, "getCommandStack", .{  }), self.backgroundBasicColor, self.foregroundBasicColor });
         const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.call(self, "createRectangle", .{ @as(i32, @intCast(items.len)) }));
         return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.callStatic(CommandCurrentSelectionFormFactory, "getInstance", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, items, rectangle, Inheritance.fieldPointer(FormTypeFactory.getInstance().?, "VERTICAL_CENTER_FORM").*, 15, false, self.backgroundBasicColor, self.foregroundBasicColor }));
     }
@@ -215,17 +215,17 @@ pub const GameCommandCanvas = struct {
 
     pub fn createRectangle(self: *Self, size: i32) ?*Rectangle {
         const height: i32 = size * self.fontHeight;
-        const startY: i32 = Inheritance.arithmetic(.subtract, (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight").getLastHeight(), 2), 3)), height);
+        const startY: i32 = Inheritance.arithmetic(.subtract, (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.call(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight", .{  }), 2), 3)), height);
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 30, startY }), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth").getLastWidth(), 30), startY });
+        const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 30, startY }), Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth", .{  }), 30), startY });
         return Inheritance.upcast(?*Rectangle, rectangle);
     }
     
 
     pub fn open(self: *Self) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("open") });
-        _ = Inheritance.call(BasicMotionGesturesHandler.getInstance().?, "addListenerInterface", .{ self.getMenuInputProcessor() });
-        _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "addListener", .{ self.getMenuInputProcessor() });
+        _ = Inheritance.call(BasicMotionGesturesHandler.getInstance().?, "addListenerInterface", .{ Inheritance.call(self, "getMenuInputProcessor", .{  }) });
+        _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "addListener", .{ Inheritance.call(self, "getMenuInputProcessor", .{  }) });
         _ = Inheritance.call(DisplayChangeEventHandler.getInstance().?, "addListenerInterface", .{ self });
     }
     
@@ -233,15 +233,15 @@ pub const GameCommandCanvas = struct {
     // throws Exception
     pub fn close(self: *Self) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "CLOSE").* });
-        _ = Inheritance.call(BasicMotionGesturesHandler.getInstance().?, "removeListener", .{ self.getMenuInputProcessor() });
-        _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "removeListener", .{ self.getMenuInputProcessor() });
+        _ = Inheritance.call(BasicMotionGesturesHandler.getInstance().?, "removeListener", .{ Inheritance.call(self, "getMenuInputProcessor", .{  }) });
+        _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "removeListener", .{ Inheritance.call(self, "getMenuInputProcessor", .{  }) });
         _ = Inheritance.call(DisplayChangeEventHandler.getInstance().?, "removeListener", .{ self });
     }
     
 
     // throws Exception
     pub fn update(self: *Self) void {
-        _ = self.repaintProcessor.?.process();
+        _ = Inheritance.call(self.repaintProcessor.?, "process", .{  });
     }
     
 

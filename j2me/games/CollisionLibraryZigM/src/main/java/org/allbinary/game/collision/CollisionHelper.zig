@@ -24,6 +24,8 @@ const AllBinaryLayer = @import("org/allbinary/layer/AllBinaryLayer.zig").AllBina
 pub const CollisionHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.CollisionHelper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     sourceLayerInterface: ?*AllBinaryLayer = null,
 
     fn initFields(this: *Self) void {

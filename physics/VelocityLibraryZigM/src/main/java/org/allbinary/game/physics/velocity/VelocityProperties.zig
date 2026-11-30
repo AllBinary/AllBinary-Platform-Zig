@@ -90,48 +90,48 @@ pub const VelocityProperties = struct {
     
 
     pub fn limitMaxXYForwardVelocity(self: *Self) void {
-        _ = Inheritance.call(self, "limitMaxXYVelocity", .{ self.getMaxForwardVelocity() });
+        _ = Inheritance.call(self, "limitMaxXYVelocity", .{ Inheritance.call(self, "getMaxForwardVelocity", .{  }) });
     }
     
 
     pub fn limitMaxXYReverseVelocity(self: *Self) void {
-        _ = Inheritance.call(self, "limitMaxXYVelocity", .{ self.getMaxReverseVelocity() });
+        _ = Inheritance.call(self, "limitMaxXYVelocity", .{ Inheritance.call(self, "getMaxReverseVelocity", .{  }) });
     }
     
 
     pub fn limitMaxYForwardVelocity(self: *Self) void {
-        _ = Inheritance.call(self, "limitMaxYVelocity", .{ self.getMaxForwardVelocity() });
+        _ = Inheritance.call(self, "limitMaxYVelocity", .{ Inheritance.call(self, "getMaxForwardVelocity", .{  }) });
     }
     
 
     pub fn limitMaxYReverseVelocity(self: *Self) void {
-        _ = Inheritance.call(self, "limitMaxYVelocity", .{ self.getMaxReverseVelocity() });
+        _ = Inheritance.call(self, "limitMaxYVelocity", .{ Inheritance.call(self, "getMaxReverseVelocity", .{  }) });
     }
     
 
     pub fn limitMaxXForwardVelocity(self: *Self) void {
-        _ = Inheritance.call(self, "limitMaxXVelocity", .{ self.getMaxForwardVelocity() });
+        _ = Inheritance.call(self, "limitMaxXVelocity", .{ Inheritance.call(self, "getMaxForwardVelocity", .{  }) });
     }
     
 
     pub fn limitMaxXReverseVelocity(self: *Self) void {
-        _ = Inheritance.call(self, "limitMaxXVelocity", .{ self.getMaxReverseVelocity() });
+        _ = Inheritance.call(self, "limitMaxXVelocity", .{ Inheritance.call(self, "getMaxReverseVelocity", .{  }) });
     }
     
 
     pub fn isOverXYMaxForwardVelocity(self: *Self) bool {
-        return Inheritance.call(self, "isOverXYMaxVelocity", .{ self.getMaxForwardVelocity() });
+        return Inheritance.call(self, "isOverXYMaxVelocity", .{ Inheritance.call(self, "getMaxForwardVelocity", .{  }) });
     }
     
 
     pub fn isOverXYMaxReverseVelocity(self: *Self) bool {
-        return Inheritance.call(self, "isOverXYMaxVelocity", .{ self.getMaxReverseVelocity() });
+        return Inheritance.call(self, "isOverXYMaxVelocity", .{ Inheritance.call(self, "getMaxReverseVelocity", .{  }) });
     }
     
 
     pub fn limitXYToForwardAndReverseMaxVelocity(self: *Self) void {
-        _ = self.limitMaxXYForwardVelocity();
-        _ = self.limitMaxXYReverseVelocity();
+        _ = Inheritance.call(self, "limitMaxXYForwardVelocity", .{  });
+        _ = Inheritance.call(self, "limitMaxXYReverseVelocity", .{  });
     }
     
 
@@ -142,14 +142,14 @@ pub const VelocityProperties = struct {
     
 
     pub fn limitMaxPositiveYVelocity(self: *Self, maxVelocity: i32) void {
-        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled").getUnscaled(), maxVelocity)) {
+        if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled", .{  }), maxVelocity)) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "setint", .{ maxVelocity });
         }
     }
     
 
     pub fn limitMaxNegativeYVelocity(self: *Self, maxVelocity: i32) void {
-        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled").getUnscaled(), -maxVelocity)) {
+        if (Inheritance.arithmetic(.less, Inheritance.call(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled", .{  }), -maxVelocity)) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "setint", .{ -maxVelocity });
         }
     }
@@ -162,26 +162,26 @@ pub const VelocityProperties = struct {
     
 
     pub fn limitMaxXVelocity(self: *Self, maxVelocity: i32) void {
-        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled").getUnscaled(), maxVelocity)) {
+        if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled", .{  }), maxVelocity)) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "setint", .{ maxVelocity });
         }
-        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled").getUnscaled(), -maxVelocity)) {
+        if (Inheritance.arithmetic(.less, Inheritance.call(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled", .{  }), -maxVelocity)) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "setint", .{ -maxVelocity });
         }
     }
     
 
     pub fn isOverXYMaxVelocity(self: *Self, maxVelocity: i32) bool {
-        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled").getUnscaled(), maxVelocity)) {
+        if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled", .{  }), maxVelocity)) {
             return true;
         }
-        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled").getUnscaled(), -maxVelocity)) {
+        if (Inheritance.arithmetic(.less, Inheritance.call(Inheritance.fieldPointer(self, "velocityXBasicDecimal").*.?, "getUnscaled", .{  }), -maxVelocity)) {
             return true;
         }
-        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled").getUnscaled(), maxVelocity)) {
+        if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled", .{  }), maxVelocity)) {
             return true;
         }
-        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled").getUnscaled(), -maxVelocity)) {
+        if (Inheritance.arithmetic(.less, Inheritance.call(Inheritance.fieldPointer(self, "velocityYBasicDecimal").*.?, "getUnscaled", .{  }), -maxVelocity)) {
             return true;
         }
         return false;
@@ -190,13 +190,13 @@ pub const VelocityProperties = struct {
 
     pub fn setVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
         _ = Inheritance.callSuper(&self.base, "setVelocityi", .{ magnitude, angle, otherAngle });
-        _ = self.limitXYToForwardAndReverseMaxVelocity();
+        _ = Inheritance.call(self, "limitXYToForwardAndReverseMaxVelocity", .{  });
     }
     
 
     pub fn addVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
         _ = Inheritance.callSuper(&self.base, "addVelocityi", .{ magnitude, angle, otherAngle });
-        _ = self.limitXYToForwardAndReverseMaxVelocity();
+        _ = Inheritance.call(self, "limitXYToForwardAndReverseMaxVelocity", .{  });
     }
 };
 

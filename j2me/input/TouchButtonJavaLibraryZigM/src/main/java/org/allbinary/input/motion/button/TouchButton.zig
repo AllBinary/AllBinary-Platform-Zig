@@ -95,7 +95,7 @@ pub const TouchButton = struct {
         this.cellPositionP = cellPosition;
         this.xBorder = xBorder;
         this.yBorder = yBorder;
-        _ = this.updateRectangle();
+        _ = Inheritance.call(this, "updateRectangle", .{  });
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Created: ") }).?, "append", .{ Object.toString(Object.of(this)) }))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         Inheritance.bindOverrides(this);
     }
@@ -114,12 +114,12 @@ pub const TouchButton = struct {
     pub fn updateRectangle(self: *Self) void {
         { // try
             const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-            const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(self.rawRectangle.?, "getWidth").getWidth(), Inheritance.receiver(self.cellPositionP.?, "getColumn").getColumn());
-            const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(self.rawRectangle.?, "getHeight").getHeight(), Inheritance.receiver(self.cellPositionP.?, "getRow").getRow());
-            self.rectangleP = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x + self.xBorder, y + self.yBorder }), Inheritance.receiver(self.rawRectangle.?, "getWidth").getWidth(), Inheritance.receiver(self.rawRectangle.?, "getHeight").getHeight() });
-            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(self.rectangleP.?, "getPoint").getPoint());
-            self.animationX = point.?.getX();
-            self.animationY = point.?.getY();
+            const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(self.rawRectangle.?, "getWidth", .{  }), Inheritance.call(self.cellPositionP.?, "getColumn", .{  }));
+            const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(self.rawRectangle.?, "getHeight", .{  }), Inheritance.call(self.cellPositionP.?, "getRow", .{  }));
+            self.rectangleP = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x + self.xBorder, y + self.yBorder }), Inheritance.call(self.rawRectangle.?, "getWidth", .{  }), Inheritance.call(self.rawRectangle.?, "getHeight", .{  }) });
+            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(self.rectangleP.?, "getPoint", .{  }));
+            self.animationX = Inheritance.call(point.?, "getX", .{  });
+            self.animationY = Inheritance.call(point.?, "getY", .{  });
             self.hintAnimationY = self.animationY - 32;
         }
         // catch (Exception e):
@@ -146,7 +146,7 @@ pub const TouchButton = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("TouchButton: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ self.getRectangle() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.call(self, "getRectangle", .{  }) }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" CellPosition: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ self.cellPositionP }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" xBorder: ") });

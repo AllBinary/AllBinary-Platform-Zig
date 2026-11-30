@@ -54,8 +54,8 @@ pub const ProgressMidlet = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        _ = this.preInit();
-        this.abeClientInformation = Inheritance.upcast(@TypeOf(this.abeClientInformation), clientInformationFactory.?.getInstance());
+        _ = Inheritance.call(this, "preInit", .{  });
+        this.abeClientInformation = Inheritance.upcast(@TypeOf(this.abeClientInformation), Inheritance.call(clientInformationFactory.?, "getInstance", .{  }));
         Inheritance.bindOverrides(this);
     }
     
@@ -75,7 +75,7 @@ pub const ProgressMidlet = struct {
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("exit"), e });
 //             { // try
-//                 _ = processor.?.process();
+//                 _ = Inheritance.call(processor.?, "process", .{  });
 //             }
 //             // catch (Exception e2):
 // //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("exit"), e });

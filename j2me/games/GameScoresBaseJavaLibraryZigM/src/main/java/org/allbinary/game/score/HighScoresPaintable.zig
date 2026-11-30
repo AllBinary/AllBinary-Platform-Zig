@@ -77,40 +77,40 @@ pub const HighScoresPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.charHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.charHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         const colorChangeEvent: ?*ColorChangeEvent = Inheritance.upcast(?*ColorChangeEvent, Inheritance.cast(?*ColorChangeEvent, eventObject));
-        self.basicColor = Inheritance.upcast(@TypeOf(self.basicColor), Inheritance.receiver(colorChangeEvent.?, "getBasicColorP").getBasicColorP());
+        self.basicColor = Inheritance.upcast(@TypeOf(self.basicColor), Inheritance.call(colorChangeEvent.?, "getBasicColorP", .{  }));
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const width: i32 = self.displayInfoSingleton.?.getLastWidth();
-        const height: i32 = self.displayInfoSingleton.?.getLastHeight();
-        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(self.getBasicColorP().?, "intValue").intValue() });
-        const heading: ?*String = Inheritance.upcast(?*String, self.highScores.?.getHeading());
-        const topScoresWidth: i32 = (Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ heading }) >> @intCast(1));
+        const width: i32 = Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  });
+        const height: i32 = Inheritance.call(self.displayInfoSingleton.?, "getLastHeight", .{  });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(Inheritance.call(self, "getBasicColorP", .{  }).?, "intValue", .{  }) });
+        const heading: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.highScores.?, "getHeading", .{  }));
+        const topScoresWidth: i32 = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ heading }) >> @intCast(1));
         const charHeight: i32 = self.charHeight;
         _ = Inheritance.call(graphics.?, "drawString", .{ heading, (width >> @intCast(1)) - topScoresWidth, charHeight, self.anchor });
-        _ = Inheritance.call(graphics.?, "drawString", .{ self.highScores.?.getColumnOneHeading(), 10, charHeight * 3, self.anchor });
-        const columnTwoHeading: ?*String = Inheritance.upcast(?*String, self.highScores.?.getColumnTwoHeading());
-        const columnTwoHeadingWidth: i32 = Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ columnTwoHeading });
+        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self.highScores.?, "getColumnOneHeading", .{  }), 10, charHeight * 3, self.anchor });
+        const columnTwoHeading: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.highScores.?, "getColumnTwoHeading", .{  }));
+        const columnTwoHeadingWidth: i32 = Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ columnTwoHeading });
         _ = Inheritance.call(graphics.?, "drawString", .{ columnTwoHeading, width - 10 - columnTwoHeadingWidth, charHeight * 3, self.anchor });
         var index: i32 = 4;
         var largestSecondColumnWidth: i32 = columnTwoHeadingWidth;
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.highScores.?.getList());
-        const size: i32 = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.highScores.?, "getList", .{  }));
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var vectorIndex: i32 = 0;
         var highScore: ?*HighScore = null;
         while (vectorIndex < size and charHeight * index < height - (charHeight * 2)) {
             highScore = Inheritance.upcast(@TypeOf(highScore), Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(vectorIndex)]));
-            const nextScoreWidth: i32 = Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ highScore.?.getScoreString() });
+            const nextScoreWidth: i32 = Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ Inheritance.call(highScore.?, "getScoreString", .{  }) });
             if (nextScoreWidth > largestSecondColumnWidth) {
                 largestSecondColumnWidth = nextScoreWidth;
             }
@@ -119,8 +119,8 @@ pub const HighScoresPaintable = struct {
         vectorIndex = 0;
         while (vectorIndex < size and charHeight * index < height - (charHeight * 2)) {
             highScore = Inheritance.upcast(@TypeOf(highScore), Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(vectorIndex)]));
-            _ = Inheritance.call(graphics.?, "drawString", .{ highScore.?.getName(), 10, charHeight * index, self.anchor });
-            _ = Inheritance.call(graphics.?, "drawString", .{ highScore.?.getScoreString(), width - 10 - largestSecondColumnWidth, charHeight * index, self.anchor });
+            _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(highScore.?, "getName", .{  }), 10, charHeight * index, self.anchor });
+            _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(highScore.?, "getScoreString", .{  }), width - 10 - largestSecondColumnWidth, charHeight * index, self.anchor });
             index += 1;
             vectorIndex += 1;
         }

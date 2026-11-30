@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const VectorExplosionGenerator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.VectorExplosionGenerator";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     RANDOM: ?*VectorExplosionType = null,
     ROTATION: ?*VectorExplosionType = null,
     vectorAnimationUtil: ?*VectorAnimationUtil = null,
@@ -82,14 +84,14 @@ pub const VectorExplosionGenerator = struct {
     // throws Exception
     pub fn createList(self: *Self, list: ?*BasicArrayList, howMuch: i32, @"type": ?*VectorExplosionType) ?*BasicArrayList {
         var point: ?*GPoint = null;
-        const size: i32 = list.?.size();
-        const points: [][]i32 = array_N66130: { const array_N66130_array = allocator.alloc([]i32, @intCast(size)) catch unreachable; for (array_N66130_array) |*array_N66130_row| { array_N66130_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N66130_row.*, 0); } break :array_N66130 array_N66130_array; };
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
+        const points: [][]i32 = array_N66130: { const array_N66130_array = Inheritance.allocateArray([]i32, @intCast(size)) catch unreachable; for (array_N66130_array) |*array_N66130_row| { array_N66130_row.* = Inheritance.allocateArray(i32, @intCast(2)) catch unreachable; @memset(array_N66130_row.*, 0); } break :array_N66130 array_N66130_array; };
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            points[@intCast(index)][@intCast(0)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(0)]), point.?.getX());
-            points[@intCast(index)][@intCast(1)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(1)]), point.?.getY());
+            points[@intCast(index)][@intCast(0)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(0)]), Inheritance.call(point.?, "getX", .{  }));
+            points[@intCast(index)][@intCast(1)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(1)]), Inheritance.call(point.?, "getY", .{  }));
             }
         }
         return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "createListFromPoints", .{ list, points, howMuch, @"type" }));
@@ -100,7 +102,7 @@ pub const VectorExplosionGenerator = struct {
     pub fn getInstance3(self: *Self, points: [][]i32, howMuch: i32, @"type": ?*VectorExplosionType) [][][]i32 {
         const pointsBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getInstanceStartFrame", .{ points, howMuch, @"type", true }));
         const tempBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(pointsBasicArrayList.?, "objectArray").*[@intCast(0)]));
-        const newPoints: [][][]i32 = Inheritance.call(self.vectorAnimationUtil.?, "toAnimationArrayFromListOfPointListWithPointsPerFrame", .{ pointsBasicArrayList, tempBasicArrayList.?.size() });
+        const newPoints: [][][]i32 = Inheritance.call(self.vectorAnimationUtil.?, "toAnimationArrayFromListOfPointListWithPointsPerFrame", .{ pointsBasicArrayList, Inheritance.call(tempBasicArrayList.?, "size", .{  }) });
         return newPoints;
     }
     
@@ -147,7 +149,7 @@ pub const VectorExplosionGenerator = struct {
             if (Object.same(@"type", self.ROTATION)) {
                 sectionBasicArrayList = Inheritance.upcast(@TypeOf(sectionBasicArrayList), Inheritance.call(self.randomRotationFactory.?, "getInstanceList", .{ sectionBasicArrayList, howMuch }));
             }
-            const size: i32 = sectionBasicArrayList.?.size();
+            const size: i32 = Inheritance.call(sectionBasicArrayList.?, "size", .{  });
             {
                 var index2: i32 = 0;
                 while (index2 < size) : (index2 += 1) {

@@ -49,6 +49,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const CollidableDestroyableDamageableLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer";
+    pub const java_numeric_methods = .{ .{ "special1", "special1" }, .{ "special2", "special2" }, .{ "special3", "special3" }, .{ "special4", "special4" }, .{ "special5", "special5" }, };
     pub const java_interfaces = .{ DestroyableInterface, DamageableInterface, PickupCompositeInterface, SpecialGameInputInterface };
     base: CollidableCompositeLayer = undefined,
     groupInterface: []?*Group = &.{},
@@ -123,8 +124,8 @@ pub const CollidableDestroyableDamageableLayer = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create4", .{ name, layerInfo, viewPosition, CollidableNeverCollideBehaviorFactory.getInstance() });
         this.initFields();
-        this.initWidth = Inheritance.receiver(layerInfo.?, "getWidth").getWidth();
-        this.initHeight = Inheritance.receiver(layerInfo.?, "getHeight").getHeight();
+        this.initWidth = Inheritance.call(layerInfo.?, "getWidth", .{  });
+        this.initHeight = Inheritance.call(layerInfo.?, "getHeight", .{  });
         this.groupInterface = groupInterface;
         this.pickupBehavior = Inheritance.upcast(@TypeOf(this.pickupBehavior), PickupBehavior.getNullInstance());
         Inheritance.bindOverrides(this);
@@ -388,7 +389,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
         const positionStrings: ?*PositionStrings = Inheritance.upcast(?*PositionStrings, PositionStrings.getInstance());
         _ = Inheritance.callSuper(&self.base, "toStringAppend", .{ stringBuffer });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
-        const groupInterfaceArray: []?*Group = self.getGroupInterface();
+        const groupInterfaceArray: []?*Group = Inheritance.call(self, "getGroupInterface", .{  });
         const size: i32 = @as(i32, @intCast(groupInterfaceArray.len));
         {
             var index: i32 = 0;
@@ -397,7 +398,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA").* });
             }
         }
-        const pickupBehavior: ?*PickupBehavior = Inheritance.upcast(?*PickupBehavior, self.getPickupBehavior());
+        const pickupBehavior: ?*PickupBehavior = Inheritance.upcast(?*PickupBehavior, Inheritance.call(self, "getPickupBehavior", .{  }));
         if (!Object.isNull(pickupBehavior)) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(pickupBehavior)) });

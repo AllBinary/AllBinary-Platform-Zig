@@ -26,6 +26,8 @@ const GPoint = @import("org/allbinary/graphics/GPoint.zig").GPoint;
 pub const Rectangle = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.Rectangle";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     point: ?*GPoint = null,
     width: i32 = 0,
     height: i32 = 0,
@@ -66,12 +68,12 @@ pub const Rectangle = struct {
     
 
     pub fn getMaxX(self: *Self) i32 {
-        return self.point.?.getX() + self.width;
+        return Inheritance.call(self.point.?, "getX", .{  }) + self.width;
     }
     
 
     pub fn getMaxY(self: *Self) i32 {
-        return self.point.?.getY() + self.height;
+        return Inheritance.call(self.point.?, "getY", .{  }) + self.height;
     }
     
 
@@ -97,17 +99,17 @@ pub const Rectangle = struct {
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getPoint())) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(Inheritance.call(self, "getPoint", .{  }))) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "WIDTH_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getWidth() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getWidth", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "HEIGHT_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getHeight() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getHeight", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" MaxX: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getMaxX() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getMaxX", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" MaxY: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getMaxY() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getMaxY", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

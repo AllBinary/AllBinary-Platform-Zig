@@ -38,6 +38,8 @@ const Runnable = @import("java/lang/Runnable.zig").Runnable;
 pub const ThreadFactoryUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ThreadFactoryUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*ThreadFactoryUtil = null;
 
@@ -79,12 +81,12 @@ pub const ThreadFactoryUtil = struct {
     
 
     pub fn getInstanceGameCanvasRunnable(self: *Self, runnable: ?*GameCanvasRunnableInterface) ?*Thread {
-        return Inheritance.upcast(?*Thread, Inheritance.call(self, "getInstanceType", .{ runnable, Inheritance.receiver(runnable.?, "getType").getType() }));
+        return Inheritance.upcast(?*Thread, Inheritance.call(self, "getInstanceType", .{ runnable, Inheritance.call(runnable.?, "getType", .{  }) }));
     }
     
 
     pub fn getInstanceForRunnable(self: *Self, runnable: ?*ABRunnable) ?*Thread {
-        return Inheritance.upcast(?*Thread, Inheritance.call(self, "getInstanceType", .{ runnable, runnable.?.getType() }));
+        return Inheritance.upcast(?*Thread, Inheritance.call(self, "getInstanceType", .{ runnable, Inheritance.call(runnable.?, "getType", .{  }) }));
     }
     
 
@@ -110,7 +112,7 @@ pub const ThreadFactoryUtil = struct {
 
     pub fn start(self: *Self, thread: ?*Thread) void {
         _ = &self;
-        _ = thread.?.start();
+        _ = Inheritance.call(thread.?, "start", .{  });
     }
 };
 

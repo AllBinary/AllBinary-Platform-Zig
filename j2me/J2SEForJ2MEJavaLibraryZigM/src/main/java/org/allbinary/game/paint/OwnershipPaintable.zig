@@ -34,6 +34,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 pub const OwnershipPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.OwnershipPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     logUtil: ?*LogUtil = null,
     displayInfo: ?*DisplayInfoSingleton = null,
@@ -52,7 +53,7 @@ pub const OwnershipPaintable = struct {
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.COPYRIGHT = String.literal("AllBinary Copyright (c) 2011");
         this.basicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*);
-        this.color = this.basicColor.?.intValue();
+        this.color = Inheritance.call(this.basicColor.?, "intValue", .{  });
         this.anchor = (jclinit_N66291: { Inheritance.clinit(Anchor); break :jclinit_N66291 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.COPYRIGHT_Y = 0;
         this.beginWidth = 0;
@@ -81,8 +82,8 @@ pub const OwnershipPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.COPYRIGHT_Y = Inheritance.arithmetic(.multiply, 2, font.?.getHeight());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.COPYRIGHT_Y = Inheritance.arithmetic(.multiply, 2, Inheritance.call(font.?, "getHeight", .{  }));
         self.beginWidth = (Inheritance.call(font.?, "stringWidth", .{ self.COPYRIGHT }) >> @intCast(1));
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
@@ -90,7 +91,7 @@ pub const OwnershipPaintable = struct {
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         self.basicColor = basicColor;
-        self.color = basicColor.?.intValue();
+        self.color = Inheritance.call(basicColor.?, "intValue", .{  });
     }
     
 
@@ -102,8 +103,8 @@ pub const OwnershipPaintable = struct {
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
         _ = Inheritance.call(graphics.?, "setColor", .{ self.color });
-        const halfWidth: i32 = self.displayInfo.?.getLastHalfWidth();
-        const height: i32 = self.displayInfo.?.getLastHeight();
+        const halfWidth: i32 = Inheritance.call(self.displayInfo.?, "getLastHalfWidth", .{  });
+        const height: i32 = Inheritance.call(self.displayInfo.?, "getLastHeight", .{  });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.COPYRIGHT, halfWidth - self.beginWidth, height - self.COPYRIGHT_Y, self.anchor });
     }
 };

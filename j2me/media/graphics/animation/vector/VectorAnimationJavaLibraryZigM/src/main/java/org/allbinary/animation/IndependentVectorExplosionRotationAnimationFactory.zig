@@ -32,7 +32,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const IndependentVectorExplosionRotationAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.IndependentVectorExplosionRotationAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ProceduralAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     framePoints: [][][]i32 = &.{},
     vectorInfo: ?*VectorInfo = null,
     basicColor: ?*BasicColor = null,
@@ -63,7 +65,7 @@ pub const IndependentVectorExplosionRotationAnimationFactory = struct {
         this.vectorInfo = vectorInfo;
         this.basicColor = basicColor;
         this.vectorAnimationFactoryInterface = vectorAnimationFactoryInterface;
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
     }
     
 
@@ -78,7 +80,7 @@ pub const IndependentVectorExplosionRotationAnimationFactory = struct {
         var frame: i32 = 0;
         if (!Object.isNull(animationInterface)) {
             const rotationAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, animationInterface));
-            frame = Inheritance.receiver(rotationAnimationInterface.?, "getFrame").getFrame();
+            frame = Inheritance.call(rotationAnimationInterface.?, "getFrame", .{  });
         }
         const points: [][][]i32 = Inheritance.call(self.vectorExplosionGenerator.?, "getInstance", .{ self.framePoints[@intCast(frame)], 6, Inheritance.fieldPointer(self.vectorExplosionGenerator.?, "ROTATION").* });
         return Inheritance.upcast(?*Animation, Inheritance.call(self.vectorAnimationFactoryInterface.?, "getInstance", .{ points, self.basicColor }));

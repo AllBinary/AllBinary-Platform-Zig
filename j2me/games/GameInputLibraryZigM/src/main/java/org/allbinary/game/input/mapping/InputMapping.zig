@@ -34,6 +34,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const InputMapping = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.mapping.InputMapping";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     hashtable: ?*ABHashtable = null,
@@ -42,7 +44,7 @@ pub const InputMapping = struct {
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         this.mappedList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
     }
     
@@ -62,7 +64,7 @@ pub const InputMapping = struct {
     
 
     pub fn getTotalMapped(self: *Self) i32 {
-        return Inheritance.receiver(self.hashtable.?, "size").size();
+        return Inheritance.call(self.hashtable.?, "size", .{  });
     }
     
 
@@ -79,8 +81,8 @@ pub const InputMapping = struct {
     
 
     pub fn removeAll(self: *Self) void {
-        _ = Inheritance.receiver(self.hashtable.?, "clear").clear();
-        _ = self.mappedList.?.clear();
+        _ = Inheritance.call(self.hashtable.?, "clear", .{  });
+        _ = Inheritance.call(self.mappedList.?, "clear", .{  });
     }
     
 
@@ -96,14 +98,14 @@ pub const InputMapping = struct {
         if (Inheritance.call(list.?, "contains", .{ mappedToInput })) {
             _ = Inheritance.call(list.?, "remove", .{ mappedToInput });
             _ = Inheritance.call(self.mappedList.?, "remove", .{ mappedToInput });
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Removed: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ input }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" == ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ mappedToInput }) });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("InputMapping::remove") });
         } else {
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Not Deleted: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ input }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" == ") });

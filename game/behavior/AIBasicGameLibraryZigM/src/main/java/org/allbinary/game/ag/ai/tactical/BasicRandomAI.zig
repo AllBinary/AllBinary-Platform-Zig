@@ -44,7 +44,7 @@ pub const BasicRandomAI = struct {
         this.i_random = 0;
         
         
-        this.keyArray = @constCast(&[_]i32{ (jclinit_N65986: { Inheritance.clinit(Canvas); break :jclinit_N65986 Inheritance.Declaring(Canvas, "UP").UP; }), (jclinit_N66002: { Inheritance.clinit(Canvas); break :jclinit_N66002 Inheritance.Declaring(Canvas, "DOWN").DOWN; }), (jclinit_N66018: { Inheritance.clinit(Canvas); break :jclinit_N66018 Inheritance.Declaring(Canvas, "LEFT").LEFT; }), (jclinit_N66034: { Inheritance.clinit(Canvas); break :jclinit_N66034 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }), (jclinit_N66050: { Inheritance.clinit(Canvas); break :jclinit_N66050 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }), (jclinit_N66066: { Inheritance.clinit(Canvas); break :jclinit_N66066 Inheritance.Declaring(Canvas, "KEY_NUM7").KEY_NUM7; }), (jclinit_N66082: { Inheritance.clinit(Canvas); break :jclinit_N66082 Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9; }) })[0..];
+        this.keyArray = (allocator.dupe(i32, &[_]i32{ (jclinit_N65986: { Inheritance.clinit(Canvas); break :jclinit_N65986 Inheritance.Declaring(Canvas, "UP").UP; }), (jclinit_N66002: { Inheritance.clinit(Canvas); break :jclinit_N66002 Inheritance.Declaring(Canvas, "DOWN").DOWN; }), (jclinit_N66018: { Inheritance.clinit(Canvas); break :jclinit_N66018 Inheritance.Declaring(Canvas, "LEFT").LEFT; }), (jclinit_N66034: { Inheritance.clinit(Canvas); break :jclinit_N66034 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }), (jclinit_N66050: { Inheritance.clinit(Canvas); break :jclinit_N66050 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }), (jclinit_N66066: { Inheritance.clinit(Canvas); break :jclinit_N66066 Inheritance.Declaring(Canvas, "KEY_NUM7").KEY_NUM7; }), (jclinit_N66082: { Inheritance.clinit(Canvas); break :jclinit_N66082 Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9; }) }) catch unreachable);
         this.myRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
     }
     
@@ -70,16 +70,16 @@ pub const BasicRandomAI = struct {
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        if (Inheritance.call(self.inputProbability.?.getTimeDelayHelper().?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* })) {
-            self.i_random = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ self.inputProbability.?.getMax() });
+        if (Inheritance.call(Inheritance.call(self.inputProbability.?, "getTimeDelayHelper", .{  }).?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* })) {
+            self.i_random = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ Inheritance.call(self.inputProbability.?, "getMax", .{  }) });
             var repeat: bool = false;
-            const repeatLikelyhoodIntegerArray: []?*Integer = self.inputProbability.?.getRepeatLikelyhoodIntegerArray();
-            if (Inheritance.receiver(self, "getLastKey").getLastKey() != -1 and Inheritance.arithmetic(.greater_equal, repeatLikelyhoodIntegerArray[@intCast(Inheritance.receiver(self, "getLastKey").getLastKey())].?.intValue(), self.i_random)) {
+            const repeatLikelyhoodIntegerArray: []?*Integer = Inheritance.call(self.inputProbability.?, "getRepeatLikelyhoodIntegerArray", .{  });
+            if (Inheritance.call(self, "getLastKey", .{  }) != -1 and Inheritance.arithmetic(.greater_equal, Inheritance.call(repeatLikelyhoodIntegerArray[@intCast(Inheritance.call(self, "getLastKey", .{  }))].?, "intValue", .{  }), self.i_random)) {
                 repeat = true;
             }
             if (!repeat) {
-                const likelyhoodIntegerArray: [][]?*Integer = self.inputProbability.?.getLikelyhoodIntegerArray();
-                self.i_random = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ self.inputProbability.?.getMax() });
+                const likelyhoodIntegerArray: [][]?*Integer = Inheritance.call(self.inputProbability.?, "getLikelyhoodIntegerArray", .{  });
+                self.i_random = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ Inheritance.call(self.inputProbability.?, "getMax", .{  }) });
                 const size: i32 = @as(i32, @intCast(self.keyArray.len));
                 var likelyhoodIntegerKeyArray: []?*Integer = &.{};
                 {
@@ -88,7 +88,7 @@ pub const BasicRandomAI = struct {
                     const key: i32 = self.keyArray[@intCast(index)];
                     likelyhoodIntegerKeyArray = Inheritance.upcast(@TypeOf(likelyhoodIntegerKeyArray), likelyhoodIntegerArray[@intCast(key)]);
                     if (@as(i32, @intCast(likelyhoodIntegerArray.len)) >= key and !Object.isNull(likelyhoodIntegerKeyArray[@intCast(0)])) {
-                        if (Inheritance.arithmetic(.greater_equal, self.i_random, likelyhoodIntegerKeyArray[@intCast(0)].?.intValue()) and Inheritance.arithmetic(.less, self.i_random, likelyhoodIntegerKeyArray[@intCast(1)].?.intValue())) {
+                        if (Inheritance.arithmetic(.greater_equal, self.i_random, Inheritance.call(likelyhoodIntegerKeyArray[@intCast(0)].?, "intValue", .{  })) and Inheritance.arithmetic(.less, self.i_random, Inheritance.call(likelyhoodIntegerKeyArray[@intCast(1)].?, "intValue", .{  }))) {
                             _ = Inheritance.call(self, "setLastKey", .{ key });
                             break;
                         }

@@ -52,17 +52,17 @@ pub const OptimizedAllBinaryCollisionLayerProcessorForCollidableLayer = struct {
     pub fn processAt(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, layerInterface: ?*AllBinaryLayer, startIndex: i32) void {
         _ = allBinaryLayerManager;
         const collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer = Inheritance.upcast(?*CollidableCompositeLayer, Inheritance.cast(?*CollidableCompositeLayer, layerInterface));
-        const collidableBase: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface());
+        const collidableBase: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.call(collidableInterfaceCompositeInterface.?, "getCollidableInferface", .{  }));
         if (Inheritance.call(collidableBase.?, "isCollidable", .{ collidableInterfaceCompositeInterface })) {
-            const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, Inheritance.receiver(self, "getLayerManager").getLayerManager());
-            const size: i32 = layerManager.?.getSize();
+            const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, Inheritance.call(self, "getLayerManager", .{  }));
+            const size: i32 = Inheritance.call(layerManager.?, "getSize", .{  });
             var collidableInterfaceCompositeInterface2: ?*CollidableCompositeLayer = null;
             var collidableBase2: ?*CollidableBaseBehavior = null;
             {
                 var index: i32 = startIndex + 1;
                 while (index < size) : (index += 1) {
                 collidableInterfaceCompositeInterface2 = Inheritance.upcast(@TypeOf(collidableInterfaceCompositeInterface2), Inheritance.cast(?*CollidableCompositeLayer, Inheritance.call(layerManager.?, "getLayerAt", .{ index })));
-                collidableBase2 = Inheritance.upcast(@TypeOf(collidableBase2), Inheritance.receiver(collidableInterfaceCompositeInterface2.?, "getCollidableInferface").getCollidableInferface());
+                collidableBase2 = Inheritance.upcast(@TypeOf(collidableBase2), Inheritance.call(collidableInterfaceCompositeInterface2.?, "getCollidableInferface", .{  }));
                 if (Inheritance.call(collidableBase2.?, "isCollidable", .{ collidableInterfaceCompositeInterface }) and Inheritance.call(collidableBase.?, "isCollision", .{ collidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2 })) {
                     _ = Inheritance.call(collidableBase.?, "collide", .{ collidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2 });
                     _ = Inheritance.call(collidableBase2.?, "collide", .{ collidableInterfaceCompositeInterface2, collidableInterfaceCompositeInterface });
@@ -75,7 +75,7 @@ pub const OptimizedAllBinaryCollisionLayerProcessorForCollidableLayer = struct {
 
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.receiver(layerInterface.?, "implmentsCollidableInterface").implmentsCollidableInterface()) {
+        if (Inheritance.call(layerInterface.?, "implmentsCollidableInterface", .{  })) {
             return true;
         } else {
             return false;

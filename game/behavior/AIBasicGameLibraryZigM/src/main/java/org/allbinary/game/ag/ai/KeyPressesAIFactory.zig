@@ -31,7 +31,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const KeyPressesAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.KeyPressesAIFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {
@@ -50,7 +52,7 @@ pub const KeyPressesAIFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
         _ = &self;
-        const isSingleKeyProcessing: bool = Inheritance.receiverOf(InputFeatureFactory.getInstance().?, "isSingleKeyProcessing").isSingleKeyProcessing();
+        const isSingleKeyProcessing: bool = Inheritance.call(InputFeatureFactory.getInstance().?, "isSingleKeyProcessing", .{  });
         if (isSingleKeyProcessing) {
             return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(KeyPressesAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }));
         } else {

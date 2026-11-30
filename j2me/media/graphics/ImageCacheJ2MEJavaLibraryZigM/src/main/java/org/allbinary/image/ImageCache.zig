@@ -109,7 +109,7 @@ pub const ImageCache = struct {
         if (Object.same(image, (jclinit_N66741: { Inheritance.clinit(NullImage); break :jclinit_N66741 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
             Inheritance.fieldPointer(self, "volume").* += width * height;
             if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(self, "volume").*, 32000)) {
-                _ = self.tsUtil.?.gc();
+                _ = Inheritance.call(self.tsUtil.?, "gc", .{  });
                 Inheritance.fieldPointer(self, "volume").* = 0;
             }
             image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImage", .{ caller, width, height }));
@@ -143,14 +143,14 @@ pub const ImageCache = struct {
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ String.literal("Exception: Trying Again After GC"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").*, e });
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("InputStream: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ resourceInputStream }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
-//                 _ = self.tsUtil.?.gc();
-//                 _ = self.tsUtil.?.gc();
+//                 _ = Inheritance.call(self.tsUtil.?, "gc", .{  });
+//                 _ = Inheritance.call(self.tsUtil.?, "gc", .{  });
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Memory.getInfo(), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
 //                 _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(100), .awake) catch {});
 //                 image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImageFromInputStream", .{ key, resourceInputStream }));
             if (J2MEUtil.isHTML()) {
             } else {
-                _ = resourceInputStream.?.close();
+                _ = Inheritance.call(resourceInputStream.?, "close", .{  });
             }
             _ = Inheritance.call(Inheritance.fieldPointer(self, "hashtable").*.?, "put", .{ key, image });
         }

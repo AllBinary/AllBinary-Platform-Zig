@@ -86,8 +86,8 @@ pub const PressGameKeyEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -100,7 +100,7 @@ pub const PressGameKeyEventHandler = struct {
     // throws Exception
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66603: { index -= 1; break :value_N66603 index; } >= 0) {
             { // try
                 const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));

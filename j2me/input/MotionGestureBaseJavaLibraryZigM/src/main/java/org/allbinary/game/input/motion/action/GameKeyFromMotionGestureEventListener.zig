@@ -68,7 +68,7 @@ pub const GameKeyFromMotionGestureEventListener = struct {
     pub fn onCompleteMotionGestureInputEvent(self: *Self, completeMotionGestureInputEvent: ?*CompleteMotionGestureInputEvent) void {
         { // try
             const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent));
-            const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "getGameKeyEvent").getGameKeyEvent());
+            const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.call(gameKeyCompleteMotionGestureInputEvent.?, "getGameKeyEvent", .{  }));
             if (!Object.same(gameKeyEvent, self.previousGameKeyEvent)) {
                 if (!Object.same(self.previousGameKeyEvent, (jclinit_N66296: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66296 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }))) {
                     _ = Inheritance.call(UpGameKeyEventHandler.getInstance().?, "fireEvent", .{ self.previousGameKeyEvent });

@@ -25,6 +25,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SensorGameUpdateProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.gyro.SensorGameUpdateProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     inputSensor: ?*AllBinarySensor = null,
 
     fn initFields(this: *Self) void {

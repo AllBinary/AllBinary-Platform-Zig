@@ -26,7 +26,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Movement = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.physics.movement.Movement";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ MovementInterface };
+    jdynamic: ?Object = null,
     // Implements MovementInterface
     
 

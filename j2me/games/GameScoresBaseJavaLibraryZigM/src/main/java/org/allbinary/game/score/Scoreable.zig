@@ -25,7 +25,9 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const Scoreable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.Scoreable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ScoreableInterface };
+    jdynamic: ?Object = null,
     points: i32 = 0,
     // Implements ScoreableInterface
     pub var ID: ?*Integer = null;

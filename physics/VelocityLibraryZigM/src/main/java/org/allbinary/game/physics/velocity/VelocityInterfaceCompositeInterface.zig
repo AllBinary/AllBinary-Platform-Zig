@@ -48,11 +48,11 @@ pub const VelocityInterfaceCompositeInterface = struct {
             }
             fn getVelocityProperties(interface_pointer: *anyopaque) ?*BasicVelocityProperties {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicVelocityProperties, Inheritance.receiver(implementation, "getVelocityProperties").getVelocityProperties());
+                return Inheritance.upcast(?*BasicVelocityProperties, Inheritance.call(implementation, "getVelocityProperties", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getVelocityPropertiesFn = Methods.getVelocityProperties };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getVelocityPropertiesFn = Methods.getVelocityProperties };
         return this;
     }
 };

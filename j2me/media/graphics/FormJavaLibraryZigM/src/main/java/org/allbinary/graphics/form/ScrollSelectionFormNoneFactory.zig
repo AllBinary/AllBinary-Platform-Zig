@@ -23,6 +23,8 @@ const ScrollSelectionForm = @import("org/allbinary/graphics/form/ScrollSelection
 pub const ScrollSelectionFormNoneFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.ScrollSelectionFormNoneFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

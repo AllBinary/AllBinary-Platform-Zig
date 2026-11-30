@@ -56,7 +56,7 @@ pub const PaintableForm = struct {
     pub fn getNullPaintableForm() ?*PaintableForm {
         Self.jclinit();
         if (Object.same(PaintableForm.NULL_PAINTABLE_FORM, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
-            PaintableForm.NULL_PAINTABLE_FORM = Inheritance.upcast(@TypeOf(PaintableForm.NULL_PAINTABLE_FORM), Inheritance.callStatic(PaintableForm, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, array_N66024: { const array_N66024_array = allocator.alloc(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N66024_array, null); break :array_N66024 array_N66024_array; }, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
+            PaintableForm.NULL_PAINTABLE_FORM = Inheritance.upcast(@TypeOf(PaintableForm.NULL_PAINTABLE_FORM), Inheritance.callStatic(PaintableForm, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, array_N66024: { const array_N66024_array = Inheritance.allocateArray(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N66024_array, null); break :array_N66024 array_N66024_array; }, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
         }
         return Inheritance.upcast(?*PaintableForm, Inheritance.upcast(?*PaintableForm, Inheritance.cast(?*PaintableForm, PaintableForm.NULL_PAINTABLE_FORM)));
     }
@@ -83,15 +83,15 @@ pub const PaintableForm = struct {
     // throws Exception
     pub fn init(self: *Self, rectangle: ?*Rectangle, formType: ?*FormType) void {
         self.rectangle = rectangle;
-        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(self.rectangle.?, "getPoint").getPoint());
-        self.x = point.?.getX();
-        self.y = point.?.getY();
+        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(self.rectangle.?, "getPoint", .{  }));
+        self.x = Inheritance.call(point.?, "getX", .{  });
+        self.y = Inheritance.call(point.?, "getY", .{  });
         self.formType = formType;
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        return Inheritance.receiver(self.rectangle.?, "getWidth").getWidth();
+        return Inheritance.call(self.rectangle.?, "getWidth", .{  });
     }
 };
 

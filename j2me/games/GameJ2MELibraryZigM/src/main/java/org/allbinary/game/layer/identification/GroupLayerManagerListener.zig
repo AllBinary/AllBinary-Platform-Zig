@@ -88,31 +88,31 @@ pub const GroupLayerManagerListener = struct {
 
     pub fn clear(self: *Self) void {
         var groupList: ?*BasicArrayList = null;
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
             groupList = Inheritance.upcast(@TypeOf(groupList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
-            _ = groupList.?.clear();
+            _ = Inheritance.call(groupList.?, "clear", .{  });
             }
         }
     }
     
 
     pub fn getGroupSizeFromInterface(self: *Self, groupInterfaceCompositeInterface: ?*GroupInterfaceCompositeInterface) i32 {
-        const groupInterfaceArray: []?*Group = groupInterfaceCompositeInterface.?.getGroupInterface();
+        const groupInterfaceArray: []?*Group = Inheritance.call(groupInterfaceCompositeInterface.?, "getGroupInterface", .{  });
         return Inheritance.call(self, "getGroupSize", .{ groupInterfaceArray[@intCast(0)] });
     }
     
 
     pub fn getGroupSize(self: *Self, groupInterface: ?*Group) i32 {
-        const id: i32 = Inheritance.number(i32, groupInterface.?.getGroupId());
+        const id: i32 = Inheritance.number(i32, Inheritance.call(groupInterface.?, "getGroupId", .{  }));
         return Inheritance.call(self, "getGroupSizeById", .{ id });
     }
     
 
     pub fn getList(self: *Self, groupInterface: ?*Group) ?*BasicArrayList {
-        const id: i32 = Inheritance.number(i32, groupInterface.?.getGroupId());
+        const id: i32 = Inheritance.number(i32, Inheritance.call(groupInterface.?, "getGroupId", .{  }));
         return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getListById", .{ id }));
     }
     
@@ -125,14 +125,14 @@ pub const GroupLayerManagerListener = struct {
 
     pub fn getGroupSizeById(self: *Self, groupId: i32) i32 {
         const groupList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(groupId)]));
-        const size: i32 = groupList.?.size();
+        const size: i32 = Inheritance.call(groupList.?, "size", .{  });
         return size;
     }
     
 
     pub fn areAllOtherGroupsEmpty(self: *Self, groupInterface: ?*Group) bool {
-        const id: i32 = Inheritance.number(i32, groupInterface.?.getGroupId());
-        const size: i32 = self.list.?.size();
+        const id: i32 = Inheritance.number(i32, Inheritance.call(groupInterface.?, "getGroupId", .{  }));
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
@@ -151,7 +151,7 @@ pub const GroupLayerManagerListener = struct {
 
     pub fn isIdInList(self: *Self, id: i32, excludeGroupList: ?*BasicArrayList) bool {
         _ = &self;
-        const size: i32 = excludeGroupList.?.size();
+        const size: i32 = Inheritance.call(excludeGroupList.?, "size", .{  });
         var groupInterfaceArray: []?*Group = &.{};
         var groupInterface: ?*Group = null;
         var groupId: i32 = 0;
@@ -164,7 +164,7 @@ pub const GroupLayerManagerListener = struct {
                 var index2: i32 = 0;
                 while (index2 < size2) : (index2 += 1) {
                 groupInterface = Inheritance.upcast(@TypeOf(groupInterface), groupInterfaceArray[@intCast(index2)]);
-                groupId = Inheritance.number(i32, groupInterface.?.getGroupId());
+                groupId = Inheritance.number(i32, Inheritance.call(groupInterface.?, "getGroupId", .{  }));
                 if (groupId == id) {
                     return true;
                 }
@@ -177,7 +177,7 @@ pub const GroupLayerManagerListener = struct {
     
 
     pub fn areAllOtherGroupsLessThan(self: *Self, excludeGroupList: ?*BasicArrayList, maxSize: i32) bool {
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
@@ -194,7 +194,7 @@ pub const GroupLayerManagerListener = struct {
     
 
     pub fn init(self: *Self, total: i32) void {
-        while (self.list.?.size() <= total + 1) {
+        while (Inheritance.call(self.list.?, "size", .{  }) <= total + 1) {
             _ = Inheritance.call(self.list.?, "add", .{ BasicArrayListD.create() });
         }
     }
@@ -208,15 +208,15 @@ pub const GroupLayerManagerListener = struct {
 
     // throws Exception
     pub fn onCreateLayerManagerEvent(self: *Self, layerManagerEvent: ?*LayerManagerEvent) void {
-        const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(layerManagerEvent.?, "getLayerInterface").getLayerInterface());
-        const groupInterfaceArray: []?*Group = Inheritance.receiver(layerInterface.?, "getGroupInterface").getGroupInterface();
+        const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(layerManagerEvent.?, "getLayerInterface", .{  }));
+        const groupInterfaceArray: []?*Group = Inheritance.call(layerInterface.?, "getGroupInterface", .{  });
         const size: i32 = @as(i32, @intCast(groupInterfaceArray.len));
         var id: i32 = 0;
         var groupList: ?*BasicArrayList = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            id = Inheritance.number(i32, groupInterfaceArray[@intCast(index)].?.getGroupId());
+            id = Inheritance.number(i32, Inheritance.call(groupInterfaceArray[@intCast(index)].?, "getGroupId", .{  }));
             groupList = Inheritance.upcast(@TypeOf(groupList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(id)]));
             if (Object.isNull(groupList)) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("id: ") }).?, "appendint", .{ id }))), self, String.literal("onCreateLayerManagerEvent") });
@@ -232,15 +232,15 @@ pub const GroupLayerManagerListener = struct {
 
     // throws Exception
     pub fn onDeleteLayerManagerEvent(self: *Self, layerManagerEvent: ?*LayerManagerEvent) void {
-        const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(layerManagerEvent.?, "getLayerInterface").getLayerInterface());
-        const groupInterfaceArray: []?*Group = Inheritance.receiver(layerInterface.?, "getGroupInterface").getGroupInterface();
+        const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(layerManagerEvent.?, "getLayerInterface", .{  }));
+        const groupInterfaceArray: []?*Group = Inheritance.call(layerInterface.?, "getGroupInterface", .{  });
         const size: i32 = @as(i32, @intCast(groupInterfaceArray.len));
         var id: i32 = 0;
         var groupList: ?*BasicArrayList = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            id = Inheritance.number(i32, groupInterfaceArray[@intCast(index)].?.getGroupId());
+            id = Inheritance.number(i32, Inheritance.call(groupInterfaceArray[@intCast(index)].?, "getGroupId", .{  }));
             groupList = Inheritance.upcast(@TypeOf(groupList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(id)]));
             _ = Inheritance.call(groupList.?, "remove", .{ layerInterface });
             }
@@ -253,7 +253,7 @@ pub const GroupLayerManagerListener = struct {
         const GROUP: ?*String = String.literal("Group: ");
         const SPACE: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*);
         const TOTAL_LABEL: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").*);
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
@@ -262,7 +262,7 @@ pub const GroupLayerManagerListener = struct {
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SPACE });
             _ = Inheritance.call(stringBuffer.?, "append", .{ TOTAL_LABEL });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ groupList.?.size() });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(groupList.?, "size", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SPACE });
             }
         }

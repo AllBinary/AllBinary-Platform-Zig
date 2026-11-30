@@ -29,6 +29,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const ArtificialIntelligenceInterfaceFactoryInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ai.ArtificialIntelligenceInterfaceFactoryInterfaceFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var SINGLETON: ?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory = null;
 
@@ -45,7 +47,7 @@ pub const ArtificialIntelligenceInterfaceFactoryInterfaceFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
     }
 
     pub fn create() *Self {
@@ -76,7 +78,7 @@ pub const ArtificialIntelligenceInterfaceFactoryInterfaceFactory = struct {
 
     pub fn getInstanceFromCollection(self: *Self, hashtable: ?*ABHashtable) ?*ArtificialIntelligenceInterfaceFactoryInterface {
         const typeInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N65943: { Inheritance.clinit(BasicAI); break :jclinit_N65943 Inheritance.Declaring(BasicAI, "ID").ID; })) })));
-        const @"type": i32 = typeInteger.?.intValue();
+        const @"type": i32 = Inheritance.call(typeInteger.?, "intValue", .{  });
         const artificialIntelligenceInterfaceFactoryInterface: ?*ArtificialIntelligenceInterfaceFactoryInterface = Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterface, Inheritance.cast(?*ArtificialIntelligenceInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(@"type" - 1)]));
         return Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterface, artificialIntelligenceInterfaceFactoryInterface);
     }

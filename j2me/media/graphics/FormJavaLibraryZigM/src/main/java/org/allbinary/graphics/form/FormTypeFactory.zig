@@ -25,6 +25,8 @@ const FormType = @import("org/allbinary/graphics/form/FormType.zig").FormType;
 pub const FormTypeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.FormTypeFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     UNK: ?*String = null,
     NULL_FORM_TYPE: ?*FormType = null,
     TEMP_HORIZONTAL_FORM: ?*FormType = null,
@@ -76,7 +78,7 @@ pub const FormTypeFactory = struct {
     pub fn getFormType(self: *Self) ?*FormType {
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         var formType: ?*FormType = null;
-        if (displayInfo.?.isPortrait()) {
+        if (Inheritance.call(displayInfo.?, "isPortrait", .{  })) {
             formType = self.VERTICAL_CENTER_FORM;
         } else {
             formType = self.HORIZONTAL_FORM;

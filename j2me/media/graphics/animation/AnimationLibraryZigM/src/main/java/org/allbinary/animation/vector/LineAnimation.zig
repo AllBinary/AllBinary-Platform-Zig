@@ -37,9 +37,9 @@ pub const LineAnimation = struct {
     // Implements PositionInterface
 
     fn initFields(this: *Self) void {
-        this.newLine = array_N65788: { const array_N65788_array = allocator.alloc([]i32, @intCast(2)) catch unreachable; for (array_N65788_array) |*array_N65788_row| { array_N65788_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N65788_row.*, 0); } break :array_N65788 array_N65788_array; };
+        this.newLine = array_N65788: { const array_N65788_array = Inheritance.allocateArray([]i32, @intCast(2)) catch unreachable; for (array_N65788_array) |*array_N65788_row| { array_N65788_row.* = Inheritance.allocateArray(i32, @intCast(2)) catch unreachable; @memset(array_N65788_row.*, 0); } break :array_N65788 array_N65788_array; };
         this.tempLine = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY_ARRAY").*;
-        this.line = array_N65911: { const array_N65911_array = allocator.alloc([]i32, @intCast(2)) catch unreachable; for (array_N65911_array) |*array_N65911_row| { array_N65911_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N65911_row.*, 0); } break :array_N65911 array_N65911_array; };
+        this.line = array_N65911: { const array_N65911_array = Inheritance.allocateArray([]i32, @intCast(2)) catch unreachable; for (array_N65911_array) |*array_N65911_row| { array_N65911_row.* = Inheritance.allocateArray(i32, @intCast(2)) catch unreachable; @memset(array_N65911_row.*, 0); } break :array_N65911 array_N65911_array; };
     }
     
 
@@ -87,7 +87,7 @@ pub const LineAnimation = struct {
         _ = x;
         _ = y;
         const currentLine: [][]i32 = self.line;
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, self.getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
         _ = Inheritance.call(graphics.?, "drawLine", .{ currentLine[@intCast(0)][@intCast(0)], currentLine[@intCast(0)][@intCast(1)], currentLine[@intCast(1)][@intCast(0)], currentLine[@intCast(1)][@intCast(1)] });
     }
     
@@ -98,7 +98,7 @@ pub const LineAnimation = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, Inheritance.receiver(&self.base, "getBasicColorP").getBasicColorP());
+        return Inheritance.upcast(?*BasicColor, Inheritance.callSuper(&self.base, "getBasicColorP", .{  }));
     }
     
 

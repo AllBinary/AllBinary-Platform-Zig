@@ -52,23 +52,23 @@ pub const UpDownVectorAI = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
-        this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), velocityInterfaceCompositeInterface.?.getVelocityProperties());
-        _ = Inheritance.call(this.velocityInterface.?.getVelocityYBasicDecimalP().?, "setint", .{ 0 });
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.call(this, "getOwnerLayerInterface", .{  })));
+        this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), Inheritance.call(velocityInterfaceCompositeInterface.?, "getVelocityProperties", .{  }));
+        _ = Inheritance.call(Inheritance.call(this.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }).?, "setint", .{ 0 });
         Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiverOf(Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface().?, "getHeight").getHeight(), 270);
+        const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(Inheritance.call(self, "getOwnerLayerInterface", .{  }).?, "getHeight", .{  }), 270);
         if (self.index < 5) {
-            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, self.velocityInterface.?.getVelocityYBasicDecimalP());
+            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, Inheritance.call(self.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }));
             _ = Inheritance.call(basicDecimal.?, "setint", .{ 0 });
             _ = Inheritance.call(basicDecimal.?, "addint", .{ y });
             self.index += 1;
         } else if (self.index < 10) {
-            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, self.velocityInterface.?.getVelocityYBasicDecimalP());
+            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, Inheritance.call(self.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }));
             _ = Inheritance.call(basicDecimal.?, "setint", .{ 0 });
             _ = Inheritance.call(basicDecimal.?, "subtractint", .{ y });
             self.index += 1;

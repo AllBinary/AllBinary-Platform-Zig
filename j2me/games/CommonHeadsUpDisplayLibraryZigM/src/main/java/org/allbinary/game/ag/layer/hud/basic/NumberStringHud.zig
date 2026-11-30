@@ -69,7 +69,7 @@ pub const NumberStringHud = struct {
         Inheritance.construct(&this.base, "create4", .{ location, direction, bufferZone, basicColor });
         this.initFields();
         this.prependString = prependString;
-        this.PREPEND_STRING = Inheritance.upcast(@TypeOf(this.PREPEND_STRING), prependString.?.toCharArray());
+        this.PREPEND_STRING = Inheritance.upcast(@TypeOf(this.PREPEND_STRING), Inheritance.call(prependString.?, "toCharArray", .{  }));
         this.valueString = Inheritance.upcast(@TypeOf(this.valueString), Inheritance.fieldPointer(PrimitiveLongSingleton.getInstance().?, "NUMBER_CHAR_ARRAYS").*[@intCast(0)]);
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ max + 1 }));
         this.max = max;
@@ -82,7 +82,7 @@ pub const NumberStringHud = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         self.offset = Inheritance.plus(Inheritance.call(font.?, "stringWidth", .{ self.prependString }), Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }));
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
@@ -104,7 +104,7 @@ pub const NumberStringHud = struct {
             self.value = 0;
         }
         self.valueString = Inheritance.upcast(@TypeOf(self.valueString), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ self.value }));
-        self.valueTotalDigits = self.primitiveLongUtil.?.getCurrentTotalDigits();
+        self.valueTotalDigits = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  });
     }
     
 
@@ -124,7 +124,7 @@ pub const NumberStringHud = struct {
         const len: i32 = @as(i32, @intCast(self.PREPEND_STRING.len));
         const charArray2: []u16 = self.valueString;
         const len2: i32 = self.valueTotalDigits;
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP", .{ graphics, Inheritance.receiver(self, "getBasicColorP").getBasicColorP() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }) });
         _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, 0, len, x, y, 0 });
         _ = Inheritance.call(graphics.?, "drawChars", .{ charArray2, 0, len2, x - self.offset, y, 0 });
     }

@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FeatureResourceInitializationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.resource.FeatureResourceInitializationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*FeatureResourceInitializationUtil = null;
 

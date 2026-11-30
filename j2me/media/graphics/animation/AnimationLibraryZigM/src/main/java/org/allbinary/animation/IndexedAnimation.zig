@@ -66,7 +66,7 @@ pub const IndexedAnimation = struct {
     
 
     pub fn reset(self: *Self) void {
-        _ = self.animationBehaviorP.?.reset();
+        _ = Inheritance.call(self.animationBehaviorP.?, "reset", .{  });
         _ = Inheritance.call(self, "setFrame", .{ 0 });
     }
     
@@ -101,7 +101,7 @@ pub const IndexedAnimation = struct {
     
 
     pub fn isLastFrame(self: *Self) bool {
-        if (self.getFrame() == self.getSize() - 1) {
+        if (Inheritance.call(self, "getFrame", .{  }) == Inheritance.call(self, "getSize", .{  }) - 1) {
             return true;
         } else {
             return false;
@@ -122,9 +122,9 @@ pub const IndexedAnimation = struct {
     
 
     pub fn setState(self: *Self, indexedAnimation: ?*IndexedAnimation) void {
-        _ = Inheritance.call(self, "setFrame", .{ Inheritance.receiver(indexedAnimation.?, "getFrame").getFrame() });
-        _ = Inheritance.call(self, "setDx", .{ Inheritance.receiver(indexedAnimation.?, "getDx").getDx() });
-        _ = Inheritance.call(self, "setDy", .{ Inheritance.receiver(indexedAnimation.?, "getDy").getDy() });
+        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(indexedAnimation.?, "getFrame", .{  }) });
+        _ = Inheritance.call(self, "setDx", .{ Inheritance.call(indexedAnimation.?, "getDx", .{  }) });
+        _ = Inheritance.call(self, "setDy", .{ Inheritance.call(indexedAnimation.?, "getDy", .{  }) });
     }
     
 

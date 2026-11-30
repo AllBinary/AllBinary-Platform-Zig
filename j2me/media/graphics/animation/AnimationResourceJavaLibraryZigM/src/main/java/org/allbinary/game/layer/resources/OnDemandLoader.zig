@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const OnDemandLoader = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.resources.OnDemandLoader";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     onDemandResourcesFactory: ?*OnDemandResourcesFactory = null,
     gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory: ?*GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory = null,
     resourceAnimationInterfaceFactoryInterfaceFactory: ?*BaseResourceAnimationInterfaceFactoryInterfaceFactory = null,
@@ -68,11 +70,11 @@ pub const OnDemandLoader = struct {
     pub fn init(self: *Self, imageCache: ?*ImageCache, level: i32, loadingString: ?*String) void {
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
         if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(MainFeatureFactory.getInstance().?, "LOAD_ALL").* })) {
-            if (self.resourceAnimationInterfaceFactoryInterfaceFactory.?.isInitialized()) {
+            if (Inheritance.call(self.resourceAnimationInterfaceFactoryInterfaceFactory.?, "isInitialized", .{  })) {
                 return;
             }
             _ = Inheritance.call(self, "initAll", .{ imageCache, loadingString });
-        } else if (level != Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel()) {
+        } else if (level != Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel", .{  })) {
             const layerPlacementInterfaceBasicArrayListFactoryInterface: ?*LayerPlacementInterfaceBasicArrayListFactoryInterface = Inheritance.upcast(?*LayerPlacementInterfaceBasicArrayListFactoryInterface, Inheritance.call(self.gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory.?, "getInstance", .{ level }));
             _ = Inheritance.call(self, "initLevel", .{ layerPlacementInterfaceBasicArrayListFactoryInterface, imageCache, level, loadingString });
         }
@@ -85,7 +87,7 @@ pub const OnDemandLoader = struct {
         const portion: i32 = 120;
         var onDemandResources: ?*OnDemandResources = null;
         {
-            var onDemandIndex: i32 = self.onDemandResourcesFactory.?.size();
+            var onDemandIndex: i32 = Inheritance.call(self.onDemandResourcesFactory.?, "size", .{  });
             while (value_N66883: { onDemandIndex -= 1; break :value_N66883 onDemandIndex; } >= 0) {
             onDemandResources = Inheritance.upcast(@TypeOf(onDemandResources), Inheritance.call(self.onDemandResourcesFactory.?, "remove", .{ onDemandIndex }));
             if (!Object.same(onDemandResources, (jclinit_N66773: { Inheritance.clinit(OnDemandResources); break :jclinit_N66773 Inheritance.Declaring(OnDemandResources, "NULL_ON_DEMAND_RESOURCES").NULL_ON_DEMAND_RESOURCES; }))) {
@@ -102,7 +104,7 @@ pub const OnDemandLoader = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const portion: i32 = 120;
         var index: i32 = 0;
-        const onDemandArray: []i32 = layerPlacementInterfaceBasicArrayListFactoryInterface.?.getOnDemandResources();
+        const onDemandArray: []i32 = Inheritance.call(layerPlacementInterfaceBasicArrayListFactoryInterface.?, "getOnDemandResources", .{  });
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(commonStrings.?, "START").* }).?, "appendint", .{ @as(i32, @intCast(onDemandArray.len)) }))), self, String.literal("initLevel") });
         var onDemandResources: ?*OnDemandResources = null;
         {

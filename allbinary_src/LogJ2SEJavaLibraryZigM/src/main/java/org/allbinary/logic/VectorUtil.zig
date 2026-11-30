@@ -23,6 +23,8 @@ const Vector = @import("java/util/Vector.zig").Vector;
 pub const VectorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.VectorUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*VectorUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -60,7 +62,7 @@ pub const VectorUtil = struct {
     pub fn getSize(self: *Self, anyType: ?Object) i32 {
         _ = &self;
         const vector: ?*Vector = Inheritance.upcast(?*Vector, Inheritance.cast(?*Vector, anyType));
-        return vector.?.size();
+        return Inheritance.call(vector.?, "size", .{  });
     }
     
 

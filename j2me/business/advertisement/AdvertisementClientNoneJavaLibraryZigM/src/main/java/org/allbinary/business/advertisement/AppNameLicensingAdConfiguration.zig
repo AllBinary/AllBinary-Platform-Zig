@@ -25,7 +25,7 @@ pub const AppNameLicensingAdConfiguration = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create1", .{ @constCast(&[_]?Object{ Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*) })[0..] });
+        Inheritance.construct(&this.base, "create1", .{ (allocator.dupe(?Object, &[_]?Object{ Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*) }) catch unreachable) });
         Inheritance.bindOverrides(this);
     }
 };

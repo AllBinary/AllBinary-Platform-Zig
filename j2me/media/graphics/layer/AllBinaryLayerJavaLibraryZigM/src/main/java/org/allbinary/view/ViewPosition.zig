@@ -24,6 +24,7 @@ const ViewPositionBase = @import("org/allbinary/view/ViewPositionBase.zig").View
 pub const ViewPosition = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.view.ViewPosition";
+    pub const java_numeric_methods = .{ .{ "getX2", "getX2" }, .{ "getY2", "getY2" }, .{ "getZ2", "getZ2" }, };
     base: ViewPositionBase = undefined,
     allbinaryLayer: ?*AllBinaryLayer = null,
 
@@ -54,32 +55,32 @@ pub const ViewPosition = struct {
     
 
     pub fn getX(self: *Self) i32 {
-        return Inheritance.receiver(self.allbinaryLayer.?, "getXP").getXP();
+        return Inheritance.call(self.allbinaryLayer.?, "getXP", .{  });
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return Inheritance.receiver(self.allbinaryLayer.?, "getYP").getYP();
+        return Inheritance.call(self.allbinaryLayer.?, "getYP", .{  });
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return Inheritance.receiver(self.allbinaryLayer.?, "getZP").getZP();
+        return Inheritance.call(self.allbinaryLayer.?, "getZP", .{  });
     }
     
 
     pub fn getX2(self: *Self) i32 {
-        return self.getX() + Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth();
+        return Inheritance.call(self, "getX", .{  }) + Inheritance.call(self.allbinaryLayer.?, "getWidth", .{  });
     }
     
 
     pub fn getY2(self: *Self) i32 {
-        return self.getY() + Inheritance.receiver(self.allbinaryLayer.?, "getHeight").getHeight();
+        return Inheritance.call(self, "getY", .{  }) + Inheritance.call(self.allbinaryLayer.?, "getHeight", .{  });
     }
     
 
     pub fn getZ2(self: *Self) i32 {
-        return Inheritance.number(i32, (self.getZ() + Inheritance.receiver(self.allbinaryLayer.?, "getDepth").getDepth()));
+        return Inheritance.number(i32, (Inheritance.call(self, "getZ", .{  }) + Inheritance.call(self.allbinaryLayer.?, "getDepth", .{  })));
     }
     
 

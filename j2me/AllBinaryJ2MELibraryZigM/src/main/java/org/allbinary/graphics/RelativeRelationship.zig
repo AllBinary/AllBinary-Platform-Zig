@@ -26,6 +26,8 @@ const PointFactory = @import("org/allbinary/graphics/PointFactory.zig").PointFac
 pub const RelativeRelationship = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.RelativeRelationship";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     typesAllowedList: ?*BasicArrayList = null,
     x: i32 = 0,
     y: i32 = 0,
@@ -34,7 +36,7 @@ pub const RelativeRelationship = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_RELATIVE_RELATIONSHIP = Inheritance.callStatic(RelativeRelationship, "create2", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+        NULL_RELATIVE_RELATIONSHIP = Inheritance.callStatic(RelativeRelationship, "create2", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }) });
     }
 
     var jclinit_done: bool = false;
@@ -65,9 +67,9 @@ pub const RelativeRelationship = struct {
     pub fn jinit2(this: *Self, point: ?*GPoint, typesAllowedList: ?*BasicArrayList) void {
         _ = &this;
         this.initFields();
-        this.x = point.?.getX();
-        this.y = point.?.getY();
-        this.z = point.?.getZ();
+        this.x = Inheritance.call(point.?, "getX", .{  });
+        this.y = Inheritance.call(point.?, "getY", .{  });
+        this.z = Inheritance.call(point.?, "getZ", .{  });
         this.typesAllowedList = typesAllowedList;
     }
     

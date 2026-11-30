@@ -28,6 +28,8 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 pub const GameInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.GameInput";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     gameKeyEventList: ?*BasicArrayList = null,
@@ -95,7 +97,7 @@ pub const GameInput = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = self.gameKeyEventList.?.clear();
+        _ = Inheritance.call(self.gameKeyEventList.?, "clear", .{  });
     }
     
 
@@ -106,10 +108,10 @@ pub const GameInput = struct {
         const list: ?*BasicArrayList = self.gameKeyEventList;
         var gameKeyEvent: ?*GameKeyEvent = null;
         {
-            var index: i32 = list.?.size();
+            var index: i32 = Inheritance.call(list.?, "size", .{  });
             while (value_N66847: { index -= 1; break :value_N66847 index; } >= 0) {
             gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            if (Inheritance.receiver(gameKeyEvent.?, "getSourceId").getSourceId() != 1) {
+            if (Inheritance.call(gameKeyEvent.?, "getSourceId", .{  }) != 1) {
                 _ = Inheritance.call(list.?, "removeAt", .{ index });
             }
             }
@@ -123,13 +125,13 @@ pub const GameInput = struct {
         defer javaMonitor.exit();
         const removeList: ?*BasicArrayList = self.removalGameKeyEventList;
         const list: ?*BasicArrayList = self.gameKeyEventList;
-        const size: i32 = removeList.?.size();
+        const size: i32 = Inheritance.call(removeList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.fieldPointer(removeList.?, "objectArray").*[@intCast(index)]);
             {
-                var index2: i32 = list.?.size();
+                var index2: i32 = Inheritance.call(list.?, "size", .{  });
                 while (value_N67208: { index2 -= 1; break :value_N67208 index2; } >= 0) {
                 if (Object.same(Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)], anyType)) {
                     _ = Inheritance.call(list.?, "removeAt", .{ index2 });
@@ -138,7 +140,7 @@ pub const GameInput = struct {
             }
             }
         }
-        _ = removeList.?.clear();
+        _ = Inheritance.call(removeList.?, "clear", .{  });
     }
     
 

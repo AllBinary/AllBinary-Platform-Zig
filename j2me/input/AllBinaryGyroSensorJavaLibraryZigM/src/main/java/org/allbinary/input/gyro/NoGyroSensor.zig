@@ -26,6 +26,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NoGyroSensor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.gyro.NoGyroSensor";
+    pub const java_interfaces = .{ AllBinarySensorListener };
     base: AllBinaryOrientationSensor = undefined,
     // Implements AllBinarySensorListener
     

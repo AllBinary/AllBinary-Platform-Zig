@@ -47,11 +47,11 @@ pub const GameKeyEventSourceInterface = struct {
             }
             fn getSourceId(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getSourceId").getSourceId();
+                return Inheritance.call(implementation, "getSourceId", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getSourceIdFn = Methods.getSourceId };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getSourceIdFn = Methods.getSourceId };
         return this;
     }
 };

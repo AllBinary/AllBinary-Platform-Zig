@@ -28,6 +28,8 @@ const GameKeyCompleteMotionGestureInputEvent = @import("org/allbinary/game/input
 pub const GameKeyCompleteMotionGestureInputEventFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEventFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     eventList: ?*BasicArrayList = null,
     var SINGLETON: ?*GameKeyCompleteMotionGestureInputEventFactory = null;
@@ -76,12 +78,12 @@ pub const GameKeyCompleteMotionGestureInputEventFactory = struct {
     
 
     pub fn updateAll(self: *Self) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "appendint", .{ self.eventList.?.size() }))), self, String.literal("updateAll") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "appendint", .{ Inheritance.call(self.eventList.?, "size", .{  }) }))), self, String.literal("updateAll") });
         {
-            var index: i32 = self.eventList.?.size() - 1;
+            var index: i32 = Inheritance.call(self.eventList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.fieldPointer(self.eventList.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "update").update();
+            _ = Inheritance.call(gameKeyCompleteMotionGestureInputEvent.?, "update", .{  });
             }
         }
     }

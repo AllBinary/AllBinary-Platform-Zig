@@ -57,7 +57,7 @@ pub const CollidableCompositeLayer = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.collidableInferface = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.receiverOf(CollidableNeverCollideBehaviorFactory.getInstance().?, "createBehavior").createBehavior());
+        this.collidableInferface = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.call(CollidableNeverCollideBehaviorFactory.getInstance().?, "createBehavior", .{  }));
     }
     
 
@@ -84,7 +84,7 @@ pub const CollidableCompositeLayer = struct {
         Inheritance.construct(&this.base, "create3", .{ name, layerInfo, viewPosition });
         this.initFields();
         if (!Object.same(collidableBaseBehaviorFactory, CollidableNeverCollideBehaviorFactory.getInstance())) {
-            _ = Inheritance.call(this, "setCollidableInferface", .{ collidableBaseBehaviorFactory.?.createBehavior() });
+            _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.call(collidableBaseBehaviorFactory.?, "createBehavior", .{  }) });
         }
         Inheritance.bindOverrides(this);
     }
@@ -116,7 +116,7 @@ pub const CollidableCompositeLayer = struct {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         _ = Inheritance.callSuper(&self.base, "toStringAppend", .{ stringBuffer });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getCollidableInferface())) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(Inheritance.call(self, "getCollidableInferface", .{  }))) });
     }
     
 

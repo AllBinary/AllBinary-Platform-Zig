@@ -64,7 +64,7 @@ pub const HighScoresHelper2 = struct {
     pub fn setHighScoresArray(self: *Self, highScoresArrayP: []?*HighScores) void {
         _ = Inheritance.callSuper(&self.base, "setHighScoresArray", .{ highScoresArrayP });
         _ = Inheritance.call(self.circularIndexUtil.?, "setSize", .{ @as(i32, @intCast(Inheritance.fieldPointer(self, "highScoresArrayP").*.len)) });
-        _ = self.selectHighScores();
+        _ = Inheritance.call(self, "selectHighScores", .{  });
     }
     
 
@@ -73,11 +73,11 @@ pub const HighScoresHelper2 = struct {
             _ = Inheritance.call(self, "setSelectedHighScores", .{ NullHighScoresSingletonFactory.getInstance() });
             return;
         }
-        _ = self.circularIndexUtil.?.next();
-        var highScores: ?*HighScores = Inheritance.upcast(?*HighScores, Inheritance.fieldPointer(self, "highScoresArrayP").*[@intCast(self.circularIndexUtil.?.getIndex())]);
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
+        var highScores: ?*HighScores = Inheritance.upcast(?*HighScores, Inheritance.fieldPointer(self, "highScoresArrayP").*[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]);
         var index: i32 = 0;
-        while (Inheritance.arithmetic(.less, highScores.?.getTotal(), 1) and index < @as(i32, @intCast(Inheritance.fieldPointer(self, "highScoresArrayP").*.len))) {
-            highScores = Inheritance.upcast(@TypeOf(highScores), Inheritance.fieldPointer(self, "highScoresArrayP").*[@intCast(self.circularIndexUtil.?.next())]);
+        while (Inheritance.arithmetic(.less, Inheritance.call(highScores.?, "getTotal", .{  }), 1) and index < @as(i32, @intCast(Inheritance.fieldPointer(self, "highScoresArrayP").*.len))) {
+            highScores = Inheritance.upcast(@TypeOf(highScores), Inheritance.fieldPointer(self, "highScoresArrayP").*[@intCast(Inheritance.call(self.circularIndexUtil.?, "next", .{  }))]);
             index += 1;
         }
         _ = Inheritance.call(self, "setSelectedHighScores", .{ highScores });

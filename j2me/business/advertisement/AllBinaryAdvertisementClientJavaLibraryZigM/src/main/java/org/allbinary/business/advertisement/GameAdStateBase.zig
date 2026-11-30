@@ -30,6 +30,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameAdStateBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.advertisement.GameAdStateBase";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     adConfigurationP: ?*AdConfiguration = null,
     advertisementsP: ?*Advertisements = null,
     okayToShowAdsP: bool = false,
@@ -64,7 +66,7 @@ pub const GameAdStateBase = struct {
 
     pub fn onStart(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self.init();
+        _ = Inheritance.call(self, "init", .{  });
     }
     
 

@@ -28,6 +28,8 @@ const Input = @import("org/allbinary/game/input/Input.zig").Input;
 pub const InputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.InputFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     KEY_CODE_LABEL: ?*String = null,
@@ -54,8 +56,8 @@ pub const InputFactory = struct {
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         this.KEY_CODE_LABEL = String.literal("KeyCode: ");
         this.DEVICE_ID_LABEL = String.literal("DeviceId: ");
-        this.MAX = Inheritance.receiverOf(SmallIntegerSingletonFactory.getInstance().?, "getMin").getMin();
-        this.inputIntegerArray = array_N66202: { const array_N66202_array = allocator.alloc(?*Input, @intCast(this.MAX)) catch unreachable; @memset(array_N66202_array, null); break :array_N66202 array_N66202_array; };
+        this.MAX = Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getMin", .{  });
+        this.inputIntegerArray = array_N66202: { const array_N66202_array = Inheritance.allocateArray(?*Input, @intCast(this.MAX)) catch unreachable; @memset(array_N66202_array, null); break :array_N66202 array_N66202_array; };
         this.NO_INPUT = Inheritance.callStatic(Input, "create2", .{ 0, Inheritance.fieldPointer(this.commonStrings.?, "UNKNOWN").* });
     }
     

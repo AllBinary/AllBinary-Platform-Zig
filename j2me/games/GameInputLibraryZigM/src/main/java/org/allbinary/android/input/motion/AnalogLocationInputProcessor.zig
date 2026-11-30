@@ -24,6 +24,8 @@ const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager
 pub const AnalogLocationInputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.input.motion.AnalogLocationInputProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

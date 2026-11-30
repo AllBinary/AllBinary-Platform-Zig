@@ -34,6 +34,8 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 pub const MyFormUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.MyFormUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     popupMenuRectangle: ?*Rectangle = null,
@@ -79,17 +81,17 @@ pub const MyFormUtil = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const isOpenGL: bool = Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* });
-        const TOTAL_CHAR_WIDTH: i32 = (if (Inheritance.receiverOf(SWTJOGLProcessor.getInstance().?, "isJOGL").isJOGL() and isOpenGL) @as(i32, 2) else 3);
+        const TOTAL_CHAR_WIDTH: i32 = (if (Inheritance.call(SWTJOGLProcessor.getInstance().?, "isJOGL", .{  }) and isOpenGL) @as(i32, 2) else 3);
         const width: i32 = Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, TOTAL_CHAR_WIDTH });
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        if (Inheritance.arithmetic(.less, displayInfo.?.getLastHeight(), 320)) {
-            self.popupMenuRectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 0, 25 }), width, (Inheritance.arithmetic(.multiply, font.?.getHeight(), 4)) + 2 });
+        if (Inheritance.arithmetic(.less, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), 320)) {
+            self.popupMenuRectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 0, 25 }), width, (Inheritance.arithmetic(.multiply, Inheritance.call(font.?, "getHeight", .{  }), 4)) + 2 });
         } else {
-            self.popupMenuRectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 0, Inheritance.arithmetic(.subtract, displayInfo.?.getLastHalfHeight(), 70) }), width, (Inheritance.arithmetic(.multiply, font.?.getHeight(), 5)) });
+            self.popupMenuRectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 0, Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHalfHeight", .{  }), 70) }), width, (Inheritance.arithmetic(.multiply, Inheritance.call(font.?, "getHeight", .{  }), 5)) });
         }
     }
     

@@ -45,7 +45,7 @@ pub const OverScanColorFillPaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.fieldPointer(self, "colorP").* });
-        _ = Inheritance.call(graphics.?, "fillRect", .{ -graphics.?.getClipX(), -graphics.?.getClipY(), Inheritance.plus(Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfoSingleton").*.?, "getLastWidth").getLastWidth(), (Inheritance.arithmetic(.multiply, graphics.?.getClipX(), 2))), Inheritance.plus(Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfoSingleton").*.?, "getLastHeight").getLastHeight(), (Inheritance.arithmetic(.multiply, graphics.?.getClipY(), 2))) });
+        _ = Inheritance.call(graphics.?, "fillRect", .{ -Inheritance.call(graphics.?, "getClipX", .{  }), -Inheritance.call(graphics.?, "getClipY", .{  }), Inheritance.plus(Inheritance.call(Inheritance.fieldPointer(self, "displayInfoSingleton").*.?, "getLastWidth", .{  }), (Inheritance.arithmetic(.multiply, Inheritance.call(graphics.?, "getClipX", .{  }), 2))), Inheritance.plus(Inheritance.call(Inheritance.fieldPointer(self, "displayInfoSingleton").*.?, "getLastHeight", .{  }), (Inheritance.arithmetic(.multiply, Inheritance.call(graphics.?, "getClipY", .{  }), 2))) });
     }
 };
 

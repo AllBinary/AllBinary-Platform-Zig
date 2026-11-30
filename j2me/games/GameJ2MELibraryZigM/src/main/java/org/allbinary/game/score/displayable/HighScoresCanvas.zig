@@ -92,22 +92,22 @@ pub const HighScoresCanvas = struct {
 
     pub fn jinit6(this: *Self, commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, gameInfo: ?*GameInfo, paintable: ?*HighScoresPaintable, highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresCanvasInputProcessorFactoryInterface: ?*HighScoresCanvasInputProcessorFactoryInterface) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create4", .{ commandListener, HighScoresCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
+        Inheritance.construct(&this.base, "create4", .{ commandListener, HighScoresCanvas.NAME, Inheritance.call(allBinaryGameLayerManager.?, "getBackgroundBasicColor", .{  }), Inheritance.call(allBinaryGameLayerManager.?, "getForegroundBasicColor", .{  }) });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         this.highScoresPaintable = paintable;
         this.highScoresFactoryInterface = highScoresFactoryInterface;
         this.highScoresCanvasInputProcessor = Inheritance.upcast(@TypeOf(this.highScoresCanvasInputProcessor), Inheritance.call(highScoresCanvasInputProcessorFactoryInterface.?, "getInstance", .{ this }));
         this.gameInfo = gameInfo;
-        _ = Inheritance.call(this.waitPaintable.?, "setBasicColorP", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(this.getHighScoresPaintable().?, "setBasicColorP", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), false }));
-        if (@as(i32, @intCast(this.highScoresHelper.?.getHighScoresArray().len)) == @as(i32, @intCast(Inheritance.fieldPointer(NoHighScoresFactory.getInstance().?, "NO_HIGH_SCORES").*.len))) {
+        _ = Inheritance.call(this.waitPaintable.?, "setBasicColorP", .{ Inheritance.call(allBinaryGameLayerManager.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(Inheritance.call(this, "getHighScoresPaintable", .{  }).?, "setBasicColorP", .{ Inheritance.call(allBinaryGameLayerManager.?, "getForegroundBasicColor", .{  }) });
+        this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.call(allBinaryGameLayerManager.?, "getBackgroundBasicColor", .{  }), false }));
+        if (@as(i32, @intCast(Inheritance.call(this.highScoresHelper.?, "getHighScoresArray", .{  }).len)) == @as(i32, @intCast(Inheritance.fieldPointer(NoHighScoresFactory.getInstance().?, "NO_HIGH_SCORES").*.len))) {
             _ = Inheritance.call(this, "setPaintable", .{ this.waitPaintable });
         } else {
             _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ String.literal("Show HighScores that are already loaded"), this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
             _ = Inheritance.call(this, "updateCommand", .{ this.currentCommand });
-            _ = Inheritance.call(this, "setPaintable", .{ this.getHighScoresPaintable() });
+            _ = Inheritance.call(this, "setPaintable", .{ Inheritance.call(this, "getHighScoresPaintable", .{  }) });
         }
         _ = Inheritance.call(SecondaryThreadPool.getInstance().?, "runTask", .{ Inheritance.callStatic(HighScoreRunnable, "create1", .{ this }) });
         Inheritance.bindOverrides(this);
@@ -115,22 +115,22 @@ pub const HighScoresCanvas = struct {
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
     }
     
 
     pub fn open(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "open").open();
-        _ = Inheritance.receiver(self.highScoresCanvasInputProcessor.?, "open").open();
+        _ = Inheritance.callSuper(&self.base, "open", .{  });
+        _ = Inheritance.call(self.highScoresCanvasInputProcessor.?, "open", .{  });
     }
     
 
     // throws Exception
     pub fn close(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "close").close();
-        _ = Inheritance.receiver(self.highScoresCanvasInputProcessor.?, "close").close();
+        _ = Inheritance.callSuper(&self.base, "close", .{  });
+        _ = Inheritance.call(self.highScoresCanvasInputProcessor.?, "close", .{  });
     }
     
 
@@ -147,7 +147,7 @@ pub const HighScoresCanvas = struct {
 
     pub fn executeUpdate(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.highScoresFactoryInterface.?, "fetchHighScores", .{ self.getGameInfo(), self });
+            _ = Inheritance.call(self.highScoresFactoryInterface.?, "fetchHighScores", .{ Inheritance.call(self, "getGameInfo", .{  }), self });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "UPDATE").*, e });
@@ -168,7 +168,7 @@ pub const HighScoresCanvas = struct {
             }
             _ = Inheritance.call(self.highScoresHelper.?, "setHighScoresArray", .{ highScoresArray });
             _ = Inheritance.call(self, "updateCommand", .{ self.currentCommand });
-            _ = Inheritance.call(self, "setPaintable", .{ self.getHighScoresPaintable() });
+            _ = Inheritance.call(self, "setPaintable", .{ Inheritance.call(self, "getHighScoresPaintable", .{  }) });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "UPDATE").*, e });
@@ -182,25 +182,25 @@ pub const HighScoresCanvas = struct {
         if (Inheritance.call(self.highScoreCommandsFactory.?, "isHighScoreCommand", .{ command })) {
             const index: i32 = Inheritance.call(self.highScoreCommandsFactory.?, "getIndex", .{ command });
             var nextIndex: i32 = index + 1;
-            const highScoresArray: []?*HighScores = self.highScoresHelper.?.getHighScoresArray();
+            const highScoresArray: []?*HighScores = Inheritance.call(self.highScoresHelper.?, "getHighScoresArray", .{  });
             if (nextIndex >= @as(i32, @intCast(highScoresArray.len))) {
                 nextIndex = 0;
             }
             if (@as(i32, @intCast(highScoresArray.len)) > 0) {
-                _ = Inheritance.call(self.getHighScoresPaintable().?, "setHighScores", .{ highScoresArray[@intCast(index)] });
+                _ = Inheritance.call(Inheritance.call(self, "getHighScoresPaintable", .{  }).?, "setHighScores", .{ highScoresArray[@intCast(index)] });
             } else {
-                _ = Inheritance.call(self.getHighScoresPaintable().?, "setHighScores", .{ NullHighScoresSingletonFactory.getInstance() });
+                _ = Inheritance.call(Inheritance.call(self, "getHighScoresPaintable", .{  }).?, "setHighScores", .{ NullHighScoresSingletonFactory.getInstance() });
             }
             if (index != nextIndex) {
-                _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+                _ = Inheritance.call(self, "removeAllCommands", .{  });
                 _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
                 _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(self.highScoreCommandsFactory.?, "HIGH_SCORE_COMMANDS").*[@intCast(nextIndex)] });
             }
         }
         self.currentCommand = command;
-        _ = self.close();
-        _ = Inheritance.receiver(&self.base, "initMenu").initMenu();
-        _ = self.open();
+        _ = Inheritance.call(self, "close", .{  });
+        _ = Inheritance.callSuper(&self.base, "initMenu", .{  });
+        _ = Inheritance.call(self, "open", .{  });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "repaintBehavior").*.?, "onChangeRepaint", .{ self });
     }
     

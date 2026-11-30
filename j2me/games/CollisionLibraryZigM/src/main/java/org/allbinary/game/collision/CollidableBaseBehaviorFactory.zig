@@ -25,7 +25,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const CollidableBaseBehaviorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.CollidableBaseBehaviorFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ CollidableBaseBehaviorFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements CollidableBaseBehaviorFactoryInterface
 
     pub fn create() *Self {

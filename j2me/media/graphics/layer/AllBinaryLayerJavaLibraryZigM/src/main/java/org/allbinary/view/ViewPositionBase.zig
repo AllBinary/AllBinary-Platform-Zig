@@ -23,6 +23,7 @@ const GPoint = @import("org/allbinary/graphics/GPoint.zig").GPoint;
 pub const ViewPositionBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.view.ViewPositionBase";
+    pub const java_numeric_methods = .{ .{ "getX2", "getX2" }, .{ "getY2", "getY2" }, .{ "getZ2", "getZ2" }, };
     base: GPoint = undefined,
     pub var NULL_VIEW_POSITION: ?*ViewPositionBase = null;
 
@@ -57,17 +58,17 @@ pub const ViewPositionBase = struct {
     
 
     pub fn getX2(self: *Self) i32 {
-        return Inheritance.receiver(self, "getX").getX();
+        return Inheritance.call(self, "getX", .{  });
     }
     
 
     pub fn getY2(self: *Self) i32 {
-        return Inheritance.receiver(self, "getY").getY();
+        return Inheritance.call(self, "getY", .{  });
     }
     
 
     pub fn getZ2(self: *Self) i32 {
-        return Inheritance.receiver(self, "getZ").getZ();
+        return Inheritance.call(self, "getZ", .{  });
     }
     
 

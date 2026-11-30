@@ -25,6 +25,8 @@ const ViewPositionBase = @import("org/allbinary/view/ViewPositionBase.zig").View
 pub const GameLayerUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.GameLayerUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -42,8 +44,8 @@ pub const GameLayerUtil = struct {
 
     pub fn isOnScreen(layer: ?*AllBinaryLayer) bool {
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(layer.?, "getViewPosition").getViewPosition());
-        return Inheritance.callStatic(GameLayerUtil, "isInside", .{ Inheritance.receiver(viewPosition.?, "getX").getX(), Inheritance.receiver(viewPosition.?, "getY").getY(), Inheritance.receiver(viewPosition.?, "getX2").getX2(), Inheritance.receiver(viewPosition.?, "getY2").getY2(), 0, 0, displayInfo.?.getLastWidth(), displayInfo.?.getLastHeight() });
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(layer.?, "getViewPosition", .{  }));
+        return Inheritance.callStatic(GameLayerUtil, "isInside", .{ Inheritance.call(viewPosition.?, "getX", .{  }), Inheritance.call(viewPosition.?, "getY", .{  }), Inheritance.call(viewPosition.?, "getX2", .{  }), Inheritance.call(viewPosition.?, "getY2", .{  }), 0, 0, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), Inheritance.call(displayInfo.?, "getLastHeight", .{  }) });
     }
     
 

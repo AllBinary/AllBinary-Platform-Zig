@@ -25,7 +25,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ArtificialIntelligence = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.ai.ArtificialIntelligence";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterface
     pub const AI_ID: i32 = 2;
     var instance: ?*ArtificialIntelligence = null;

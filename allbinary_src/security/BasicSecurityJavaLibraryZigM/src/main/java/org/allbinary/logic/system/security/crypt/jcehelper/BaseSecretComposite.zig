@@ -24,6 +24,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseSecretComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.crypt.jcehelper.BaseSecretComposite";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_SECRET_COMPOSITE: ?*BaseSecretComposite = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

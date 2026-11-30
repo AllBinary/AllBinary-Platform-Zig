@@ -72,38 +72,38 @@ pub const LevelHudWidget = struct {
         this.initFields();
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ 1000 }));
         const LEVEL: ?*String = String.literal("Lv ");
-        this.levelString = Inheritance.upcast(@TypeOf(this.levelString), LEVEL.?.toCharArray());
+        this.levelString = Inheritance.upcast(@TypeOf(this.levelString), Inheritance.call(LEVEL.?, "toCharArray", .{  }));
         this.maxlevel = maxlevel;
         this.level = maxlevel;
-        _ = this.update();
+        _ = Inheritance.call(this, "update", .{  });
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), 4));
-        self.offset = Inheritance.plus(Inheritance.call(font.?, "charsWidth", .{ self.levelString, 0, @as(i32, @intCast(self.levelString.len)) }), font.?.getSize());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, Inheritance.call(font.?, "getSize", .{  }), 4));
+        self.offset = Inheritance.plus(Inheritance.call(font.?, "charsWidth", .{ self.levelString, 0, @as(i32, @intCast(self.levelString.len)) }), Inheritance.call(font.?, "getSize", .{  }));
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
     pub fn update(self: *Self) void {
         self.levelNumberCharArray = Inheritance.upcast(@TypeOf(self.levelNumberCharArray), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ self.level }));
-        self.levelNumberTotalDigits = self.primitiveLongUtil.?.getCurrentTotalDigits();
+        self.levelNumberTotalDigits = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  });
     }
     
 
     pub fn setLevel(self: *Self, level: i32) void {
         self.level = level;
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn nextLevel(self: *Self) void {
         self.level += 1;
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
@@ -112,7 +112,7 @@ pub const LevelHudWidget = struct {
         if (self.level < 0) {
             self.level = 0;
         }
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 

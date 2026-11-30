@@ -47,11 +47,11 @@ pub const ArtificialIntelligenceTransitionInterface = struct {
             }
             fn transition(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "transition").transition();
+                return Inheritance.call(implementation, "transition", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .transitionFn = Methods.transition };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .transitionFn = Methods.transition };
         return this;
     }
 };

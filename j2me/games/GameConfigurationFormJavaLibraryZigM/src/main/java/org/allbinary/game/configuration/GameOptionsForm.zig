@@ -75,33 +75,33 @@ pub const GameOptionsForm = struct {
         Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
-        _ = this.addConfiguration();
+        _ = Inheritance.call(this, "addConfiguration", .{  });
         const gameFeatureFormUtil: ?*GameFeatureFormUtil = Inheritance.upcast(?*GameFeatureFormUtil, GameFeatureFormUtil.getInstance());
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get(), (jclinit_N66595: { Inheritance.clinit(Choice); break :jclinit_N66595 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(GameFeatureChoiceGroups.getMultipleInstance().?, "get").get(), (jclinit_N66661: { Inheritance.clinit(Choice); break :jclinit_N66661 Inheritance.Declaring(Choice, "MULTIPLE").MULTIPLE; }) });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.call(GameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }), (jclinit_N66595: { Inheritance.clinit(Choice); break :jclinit_N66595 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.call(GameFeatureChoiceGroups.getMultipleInstance().?, "get", .{  }), (jclinit_N66661: { Inheritance.clinit(Choice); break :jclinit_N66661 Inheritance.Declaring(Choice, "MULTIPLE").MULTIPLE; }) });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         _ = Inheritance.call(this, "setItemStateListener", .{ Inheritance.callStatic(GameFeatureItemStateListener, "create1", .{ this }) });
-        _ = this.addTextFieldsIfSimulated();
+        _ = Inheritance.call(this, "addTextFieldsIfSimulated", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn closeClientInformation(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        _ = Inheritance.receiver(&self.base, "close").close();
+        _ = Inheritance.callSuper(&self.base, "close", .{  });
         _ = Inheritance.call(self, "save", .{ abeClientInformation });
     }
     
 
     pub fn addTextFieldsIfSimulated(self: *Self) void {
         const key: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(OrientationData.getInstance().?, "ORIENTATION_SENSOR_INPUT").*);
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get());
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(GameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }));
         if (!Object.isNull(hashtable)) {
             const listCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ key }));
             if (!Object.isNull(listCanBeNull)) {
                 const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, listCanBeNull));
                 if (Inheritance.call(list.?, "contains", .{ Inheritance.fieldPointer(SensorFeatureFactory.getInstance().?, "SIMULATED_ORIENTATION_SENSORS").* })) {
-                    _ = self.addTextFields();
+                    _ = Inheritance.call(self, "addTextFields", .{  });
                 }
             }
         }
@@ -110,7 +110,7 @@ pub const GameOptionsForm = struct {
 
     pub fn addTextFields(self: *Self) void {
         const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, GameConfigurationTextInput.getHashtable());
-        const size: i32 = Inheritance.receiver(hashtable.?, "size").size();
+        const size: i32 = Inheritance.call(hashtable.?, "size", .{  });
         const objectArray: []?Object = Inheritance.call(HashtableUtil.getInstance().?, "getKeysAsArray", .{ hashtable });
         var gameConfigurationTextInput: ?*GameConfigurationTextInput = null;
         var textField: ?*TextField = null;
@@ -118,7 +118,7 @@ pub const GameOptionsForm = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             gameConfigurationTextInput = Inheritance.upcast(@TypeOf(gameConfigurationTextInput), Inheritance.cast(?*GameConfigurationTextInput, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, objectArray[@intCast(index)]) })));
-            textField = Inheritance.callStatic(TextField, "create4", .{ gameConfigurationTextInput.?.getLabel(), gameConfigurationTextInput.?.getText(), 30, (jclinit_N67776: { Inheritance.clinit(TextField); break :jclinit_N67776 Inheritance.Declaring(TextField, "ANY").ANY; }) });
+            textField = Inheritance.callStatic(TextField, "create4", .{ Inheritance.call(gameConfigurationTextInput.?, "getLabel", .{  }), Inheritance.call(gameConfigurationTextInput.?, "getText", .{  }), 30, (jclinit_N67776: { Inheritance.clinit(TextField); break :jclinit_N67776 Inheritance.Declaring(TextField, "ANY").ANY; }) });
             _ = Inheritance.call(self.meUtil.?, "appendItem", .{ self, textField });
             }
         }
@@ -128,17 +128,17 @@ pub const GameOptionsForm = struct {
     pub fn addConfiguration(self: *Self) void {
         const METHOD_NAME: ?*String = String.literal("addConfiguration");
         const NAME: ?*String = String.literal("Name: ");
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(GameConfigurationSingleton.getInstance().?, "getOptionsBasicArrayList").getOptionsBasicArrayList());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(GameConfigurationSingleton.getInstance().?, "getOptionsBasicArrayList", .{  }));
         const GAUGE_CHANGE: ?*Command = Inheritance.upcast(?*Command, Inheritance.fieldPointer(MyCommandsFactory.getInstance().?, "GAUGE_CHANGE").*);
         const stringMaker: ?*StringMaker = StringMaker.create();
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var gameConfiguration: ?*GameConfiguration = null;
         var gauge: ?*GameConfigurationGauge = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             gameConfiguration = Inheritance.upcast(@TypeOf(gameConfiguration), Inheritance.cast(?*GameConfiguration, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ NAME }).?, "append", .{ Object.toString(Object.of(gameConfiguration)) }))), self, METHOD_NAME });
             gauge = Inheritance.callStatic(GameConfigurationGauge, "create1", .{ gameConfiguration });
             _ = Inheritance.call(gauge.?, "setDefaultCommand", .{ GAUGE_CHANGE });
@@ -151,7 +151,7 @@ pub const GameOptionsForm = struct {
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         const gameCommandsFactory: ?*GameCommandsFactory = Inheritance.upcast(?*GameCommandsFactory, GameCommandsFactory.getInstance());
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "CLOSE_OPTIONS").* });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "DEFAULT_OPTIONS").* });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
@@ -160,7 +160,7 @@ pub const GameOptionsForm = struct {
 
     // throws Exception
     pub fn save(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        const size: i32 = Inheritance.receiver(self, "size").size();
+        const size: i32 = Inheritance.call(self, "size", .{  });
         var item: ?*Item = null;
         {
             var index: i32 = 0;
@@ -173,22 +173,22 @@ pub const GameOptionsForm = struct {
             }
             }
         }
-        _ = Inheritance.receiverOf(GameConfigurationUtil.getInstance().?, "updateCompetitionValue").updateCompetitionValue();
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        _ = Inheritance.call(GameConfigurationUtil.getInstance().?, "updateCompetitionValue", .{  });
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         const SCALE: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SCALE").*);
-        _ = Inheritance.call(hashtable.?, "put", .{ SCALE.?.getName(), String.valueOf(Inheritance.receiverOf(SCALE.?.getValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.call(SCALE.?, "getName", .{  }), String.valueOf(Inheritance.call(Inheritance.call(SCALE.?, "getValue", .{  }).?, "intValue", .{  })) });
         const keyValuePersistance: ?*KeyValuePersistance = Inheritance.upcast(?*KeyValuePersistance, GameConfigurationPersistanceSingleton.getInstance());
-        _ = Inheritance.receiver(keyValuePersistance.?, "clear").clear();
+        _ = Inheritance.call(keyValuePersistance.?, "clear", .{  });
         _ = Inheritance.call(keyValuePersistance.?, "loadAll", .{ abeClientInformation });
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(keyValuePersistance.?, "getIds").getIds());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(keyValuePersistance.?, "getIds", .{  }));
         _ = Inheritance.call(keyValuePersistance.?, "save", .{ abeClientInformation, hashtable });
-        const size2: i32 = list.?.size();
+        const size2: i32 = Inheritance.call(list.?, "size", .{  });
         var integer: ?*Integer = null;
         {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
             integer = Inheritance.upcast(@TypeOf(integer), Inheritance.cast(?*Integer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.call(keyValuePersistance.?, "delete", .{ abeClientInformation, integer.?.intValue() });
+            _ = Inheritance.call(keyValuePersistance.?, "delete", .{ abeClientInformation, Inheritance.call(integer.?, "intValue", .{  }) });
             }
         }
     }

@@ -27,6 +27,8 @@ const Long = @import("java/lang/Long.zig").Long;
 pub const TimeDelayHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeDelayHelper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     startTime: i64 = 0,
     elapsedTimeAtPause: i64 = 0,
     delay: i32 = 0,
@@ -50,7 +52,7 @@ pub const TimeDelayHelper = struct {
         _ = &this;
         this.initFields();
         this.delay = delay;
-        _ = this.setStartTimeTNT();
+        _ = Inheritance.call(this, "setStartTimeTNT", .{  });
     }
     
 
@@ -121,7 +123,7 @@ pub const TimeDelayHelper = struct {
     
 
     pub fn isElapsedTNT(self: *Self, time: i64) bool {
-        if (self.getElapsedTNT() > time) {
+        if (Inheritance.call(self, "getElapsedTNT", .{  }) > time) {
             return true;
         } else {
             return false;
@@ -145,7 +147,7 @@ pub const TimeDelayHelper = struct {
     
 
     pub fn pause(self: *Self) void {
-        self.elapsedTimeAtPause = self.getElapsedTNT();
+        self.elapsedTimeAtPause = Inheritance.call(self, "getElapsedTNT", .{  });
         self.startTime = @as(i64, std.math.maxInt(i64));
     }
     
@@ -154,7 +156,7 @@ pub const TimeDelayHelper = struct {
         if (self.elapsedTimeAtPause != @as(i64, std.math.minInt(i64))) {
             self.startTime = std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds() + self.elapsedTimeAtPause;
             self.elapsedTimeAtPause = @as(i64, std.math.minInt(i64));
-            _ = self.setStartTimeTNT();
+            _ = Inheritance.call(self, "setStartTimeTNT", .{  });
             return true;
         }
         return false;

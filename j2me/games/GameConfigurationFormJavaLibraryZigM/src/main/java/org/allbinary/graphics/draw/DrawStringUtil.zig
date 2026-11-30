@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DrawStringUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.draw.DrawStringUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EMPTY_STRING: ?*String = null,
     anchor: i32 = 0,
     var instance: ?*DrawStringUtil = null;
@@ -76,12 +78,12 @@ pub const DrawStringUtil = struct {
     
 
     pub fn drawCenterString(self: *Self, graphics: ?*Graphics, string: ?*String, offset: i32, length: i32, x: i32, y: i32) void {
-        const width: i32 = (Inheritance.call(graphics.?.getFont().?, "substringWidth", .{ string, offset, length }) >> @intCast(1));
+        const width: i32 = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "substringWidth", .{ string, offset, length }) >> @intCast(1));
         { // try
             _ = Inheritance.call(graphics.?, "drawSubstring", .{ string, offset, length, x - width, y, self.anchor });
         }
         // catch (Exception e):
-//             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Exception: stringLength: ") }).?, "appendint", .{ string.?.length() }).?, "append", .{ String.literal(" offset: ") }).?, "appendint", .{ offset }).?, "append", .{ String.literal(" currentLength: ") }).?, "appendint", .{ length }))), self, String.literal("drawCenterString") });
+//             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Exception: stringLength: ") }).?, "appendint", .{ Inheritance.call(string.?, "length", .{  }) }).?, "append", .{ String.literal(" offset: ") }).?, "appendint", .{ offset }).?, "append", .{ String.literal(" currentLength: ") }).?, "appendint", .{ length }))), self, String.literal("drawCenterString") });
     }
     
 
@@ -92,15 +94,15 @@ pub const DrawStringUtil = struct {
             while (index < @as(i32, @intCast(stringArray.len))) : (index += 1) {
             const string: ?*String = Inheritance.upcast(?*String, stringArray[@intCast(index)]);
             if (!Object.same(string, self.EMPTY_STRING)) {
-                const width: i32 = Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ string });
+                const width: i32 = Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ string });
                 var minTotalLines: i32 = 1;
                 if (width > maxWidth) {
                     minTotalLines = (@divTrunc(width, maxWidth)) + 1;
                 }
-                const linePortion: i32 = @divTrunc(string.?.length(), minTotalLines);
+                const linePortion: i32 = @divTrunc(Inheritance.call(string.?, "length", .{  }), minTotalLines);
                 var offset: i32 = 0;
                 var currentLength: i32 = linePortion;
-                const size: i32 = string.?.length();
+                const size: i32 = Inheritance.call(string.?, "length", .{  });
                 while (offset < size) {
                     if (offset + currentLength > size) {
                         currentLength = size - offset;

@@ -71,11 +71,11 @@ pub const StraightMultiProjectileWeaponPart = struct {
 
     // throws Exception
     pub fn processScore(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, angle: i16, otherAngle: i16, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface) void {
-        const sourceLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-        const reducedWidth: i32 = (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiver(sourceLayerInterface.?, "getWidth").getWidth(), 8), 10));
+        const sourceLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
+        const reducedWidth: i32 = (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.call(sourceLayerInterface.?, "getWidth", .{  }), 8), 10));
         const halfWidth: i32 = (reducedWidth >> @intCast(1));
-        const x: i32 = Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX();
-        const y: i32 = Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY();
+        const x: i32 = Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getX", .{  });
+        const y: i32 = Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getY", .{  });
         var sine: i64 = 0;
         var beamX: i32 = 0;
         var cosine: i64 = 0;

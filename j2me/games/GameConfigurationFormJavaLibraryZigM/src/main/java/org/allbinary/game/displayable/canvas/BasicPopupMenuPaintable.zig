@@ -93,7 +93,7 @@ pub const BasicPopupMenuPaintable = struct {
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
             this.animationInterface = Inheritance.upcast(@TypeOf(this.animationInterface), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
         } else {
-            this.animationInterface = Inheritance.upcast(@TypeOf(this.animationInterface), Inheritance.callStatic(RectangleFilledAnimation, "create3", .{ Inheritance.receiver(this.rectangle.?, "getWidth").getWidth(), Inheritance.receiver(this.rectangle.?, "getHeight").getHeight(), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "TRANSPARENT_GREY").* }));
+            this.animationInterface = Inheritance.upcast(@TypeOf(this.animationInterface), Inheritance.callStatic(RectangleFilledAnimation, "create3", .{ Inheritance.call(this.rectangle.?, "getWidth", .{  }), Inheritance.call(this.rectangle.?, "getHeight", .{  }), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "TRANSPARENT_GREY").* }));
         }
         _ = Inheritance.call(this, "init", .{ rectangle });
         Inheritance.bindOverrides(this);
@@ -101,7 +101,7 @@ pub const BasicPopupMenuPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const isOpenGL: bool = Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* });
         _ = Inheritance.call(self.drawStringUtil.?, "updateMeasurement", .{ graphics, self.label });
@@ -114,16 +114,16 @@ pub const BasicPopupMenuPaintable = struct {
             BORDER = Inheritance.arithmetic(.multiply, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }), 2);
         }
         self.BORDER = BORDER;
-        self.heightOffset = Inheritance.arithmetic(.subtract, Inheritance.receiver(self.rectangle.?, "getHeight").getHeight(), (Inheritance.arithmetic(.multiply, font.?.getHeight(), Inheritance.receiverOf(BasicPopupMenuPaintable.NAME.?, "length").length())));
-        if (Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed()) {
-            self.heightOffset -= font.?.getHeight() + 2;
+        self.heightOffset = Inheritance.arithmetic(.subtract, Inheritance.call(self.rectangle.?, "getHeight", .{  }), (Inheritance.arithmetic(.multiply, Inheritance.call(font.?, "getHeight", .{  }), Inheritance.call(BasicPopupMenuPaintable.NAME.?, "length", .{  }))));
+        if (Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  })) {
+            self.heightOffset -= Inheritance.call(font.?, "getHeight", .{  }) + 2;
             if (AndroidUtil.isAndroid()) {
-                self.heightOffset = font.?.getHeight();
+                self.heightOffset = Inheritance.call(font.?, "getHeight", .{  });
             } else {
-                self.heightOffset -= font.?.getHeight() + 2;
+                self.heightOffset -= Inheritance.call(font.?, "getHeight", .{  }) + 2;
             }
         }
-        self.offset = (self.heightOffset >> @intCast(1)) + ((if (Inheritance.receiverOf(SWTJOGLProcessor.getInstance().?, "isJOGL").isJOGL()) @as(i32, 4) else 0));
+        self.offset = (self.heightOffset >> @intCast(1)) + ((if (Inheritance.call(SWTJOGLProcessor.getInstance().?, "isJOGL", .{  })) @as(i32, 4) else 0));
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -131,8 +131,8 @@ pub const BasicPopupMenuPaintable = struct {
     // throws Exception
     pub fn init(self: *Self, rectangle: ?*Rectangle) void {
         self.rectangle = rectangle;
-        const width: i32 = Inheritance.receiver(self.rectangle.?, "getWidth").getWidth();
-        const height: i32 = Inheritance.receiver(self.rectangle.?, "getHeight").getHeight();
+        const width: i32 = Inheritance.call(self.rectangle.?, "getWidth", .{  });
+        const height: i32 = Inheritance.call(self.rectangle.?, "getHeight", .{  });
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
         } else {
             const rectangleFilledAnimation: ?*RectangleFilledAnimation = Inheritance.upcast(?*RectangleFilledAnimation, Inheritance.cast(?*RectangleFilledAnimation, self.animationInterface));
@@ -144,11 +144,11 @@ pub const BasicPopupMenuPaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(self.rectangle.?, "getPoint").getPoint());
-        const x: i32 = point.?.getX();
-        const y: i32 = point.?.getY();
-        const width: i32 = Inheritance.receiver(self.rectangle.?, "getWidth").getWidth();
-        const height: i32 = Inheritance.receiver(self.rectangle.?, "getHeight").getHeight();
+        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(self.rectangle.?, "getPoint", .{  }));
+        const x: i32 = Inheritance.call(point.?, "getX", .{  });
+        const y: i32 = Inheritance.call(point.?, "getY", .{  });
+        const width: i32 = Inheritance.call(self.rectangle.?, "getWidth", .{  });
+        const height: i32 = Inheritance.call(self.rectangle.?, "getHeight", .{  });
         _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, x, y });
         _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.foregroundBasicColor });
         _ = Inheritance.call(self.drawStringUtil.?, "paintVerticle", .{ graphics, self.label, x + self.BORDER, y + self.offset, 0 });

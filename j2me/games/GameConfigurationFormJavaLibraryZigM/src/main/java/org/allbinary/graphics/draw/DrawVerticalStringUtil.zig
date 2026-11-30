@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DrawVerticalStringUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.draw.DrawVerticalStringUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EMPTY_STRING: ?*String = null,
     anchor: i32 = 0,
     charHeight: i32 = 0,
@@ -83,26 +85,26 @@ pub const DrawVerticalStringUtil = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics, string: ?*String) void {
         const openGLFeatureUtil: ?*OpenGLFeatureUtil = Inheritance.upcast(?*OpenGLFeatureUtil, OpenGLFeatureUtil.getInstance());
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.charHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.charHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.offsetY = 0;
         if (J2MEUtil.isHTML()) {
             self.charHeight += 1;
-        } else if (openGLFeatureUtil.?.isAnyThreed()) {
+        } else if (Inheritance.call(openGLFeatureUtil.?, "isAnyThreed", .{  })) {
             self.charHeight += 2;
             if (AndroidUtil.isAndroid()) {
             } else {
                 self.offsetY = 2 + (@divTrunc(self.charHeight * 2, 3));
             }
         }
-        const size: i32 = string.?.length();
+        const size: i32 = Inheritance.call(string.?, "length", .{  });
         var aChar: u16 = 0;
-        const offsetXArray: []i32 = array_N66609: { const array_N66609_array = allocator.alloc(i32, @intCast(size)) catch unreachable; @memset(array_N66609_array, 0); break :array_N66609 array_N66609_array; };
+        const offsetXArray: []i32 = array_N66609: { const array_N66609_array = Inheritance.allocateArray(i32, @intCast(size)) catch unreachable; @memset(array_N66609_array, 0); break :array_N66609 array_N66609_array; };
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
             aChar = Inheritance.call(string.?, "charAt", .{ index });
-            if (openGLFeatureUtil.?.isAnyThreed()) {
+            if (Inheritance.call(openGLFeatureUtil.?, "isAnyThreed", .{  })) {
                 offsetXArray[@intCast(index)] = Inheritance.divide(Inheritance.call(font.?, "charWidth", .{ aChar }), 2);
             }
             }
@@ -112,7 +114,7 @@ pub const DrawVerticalStringUtil = struct {
     
 
     pub fn paintVerticle(self: *Self, graphics: ?*Graphics, string: ?*String, x: i32, y: i32, anchor: i32) void {
-        const size: i32 = string.?.length();
+        const size: i32 = Inheritance.call(string.?, "length", .{  });
         var aChar: u16 = 0;
         {
             var index: i32 = size - 1;
@@ -125,12 +127,12 @@ pub const DrawVerticalStringUtil = struct {
     
 
     pub fn drawCenterString(self: *Self, graphics: ?*Graphics, string: ?*String, offset: i32, length: i32, x: i32, y: i32) void {
-        const width: i32 = (Inheritance.call(graphics.?.getFont().?, "substringWidth", .{ string, offset, length }) >> @intCast(1));
+        const width: i32 = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "substringWidth", .{ string, offset, length }) >> @intCast(1));
         { // try
             _ = Inheritance.call(graphics.?, "drawSubstring", .{ string, offset, length, x - width, y, self.anchor });
         }
         // catch (Exception e):
-//             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Exception: stringLength: ") }).?, "appendint", .{ string.?.length() }).?, "append", .{ String.literal(" offset: ") }).?, "appendint", .{ offset }).?, "append", .{ String.literal(" currentLength: ") }).?, "appendint", .{ length }))), self, String.literal("drawCenterString") });
+//             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Exception: stringLength: ") }).?, "appendint", .{ Inheritance.call(string.?, "length", .{  }) }).?, "append", .{ String.literal(" offset: ") }).?, "appendint", .{ offset }).?, "append", .{ String.literal(" currentLength: ") }).?, "appendint", .{ length }))), self, String.literal("drawCenterString") });
     }
     
 
@@ -141,15 +143,15 @@ pub const DrawVerticalStringUtil = struct {
             while (index < @as(i32, @intCast(stringArray.len))) : (index += 1) {
             const string: ?*String = Inheritance.upcast(?*String, stringArray[@intCast(index)]);
             if (!Object.same(string, self.EMPTY_STRING)) {
-                const width: i32 = Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ string });
+                const width: i32 = Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ string });
                 var minTotalLines: i32 = 1;
                 if (width > maxWidth) {
                     minTotalLines = (@divTrunc(width, maxWidth)) + 1;
                 }
-                const linePortion: i32 = @divTrunc(string.?.length(), minTotalLines);
+                const linePortion: i32 = @divTrunc(Inheritance.call(string.?, "length", .{  }), minTotalLines);
                 var offset: i32 = 0;
                 var currentLength: i32 = linePortion;
-                const size: i32 = string.?.length();
+                const size: i32 = Inheritance.call(string.?, "length", .{  });
                 while (offset < size) {
                     if (offset + currentLength > size) {
                         currentLength = size - offset;

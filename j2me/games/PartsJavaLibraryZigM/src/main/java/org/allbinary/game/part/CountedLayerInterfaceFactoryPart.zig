@@ -36,7 +36,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CountedLayerInterfaceFactoryPart = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.CountedLayerInterfaceFactoryPart";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PartInterface, UpdateMyFontInterface };
+    jdynamic: ?Object = null,
     updateMyFontProcessor: ?*MyFontProcessor = null,
     myFontProcessor: ?*MyFontProcessor = null,
     animationInterface: ?*Animation = null,
@@ -91,8 +93,8 @@ pub const CountedLayerInterfaceFactoryPart = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        _ = Inheritance.call(self, "setXOffset", .{ Inheritance.plus(Inheritance.call(font.?, "charsWidth", .{ self.totalString, 0, self.primitiveLongUtil.?.getCurrentTotalDigits() }), (font.?.getSize() >> @intCast(1))) });
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        _ = Inheritance.call(self, "setXOffset", .{ Inheritance.plus(Inheritance.call(font.?, "charsWidth", .{ self.totalString, 0, Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  }) }), (Inheritance.call(font.?, "getSize", .{  }) >> @intCast(1))) });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -107,7 +109,7 @@ pub const CountedLayerInterfaceFactoryPart = struct {
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, x: i32, y: i32, z: i32) ?*AllBinaryLayer {
         if (self.total > 0) {
             _ = Inheritance.call(self, "setTotal", .{ self.total - 1 });
-            return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self.getCountedPickedUpLayerInterfaceFactory().?, "getNextInstance", .{ hashtable, x, y, z }));
+            return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(Inheritance.call(self, "getCountedPickedUpLayerInterfaceFactory", .{  }).?, "getNextInstance", .{ hashtable, x, y, z }));
         } else {
             std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No more left. Could use a listener to automatically remove") }; break :exception error.Exception; }});
         }

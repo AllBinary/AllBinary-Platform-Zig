@@ -44,7 +44,7 @@ pub const VectorRotationAnimation = struct {
     pub fn jinit3(this: *Self, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
         _ = &this;
         Inheritance.construct(&this.base, "create4", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, (Inheritance.divide(Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, @as(i32, @intCast(currentPoints.len))))) }), currentPoints, basicColor, animationBehavior });
-        _ = Inheritance.call(Inheritance.fieldPointer(this, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(this, "getFrame").getFrame() });
+        _ = Inheritance.call(Inheritance.fieldPointer(this, "angleInfo").*.?, "adjustAngle", .{ Inheritance.call(this, "getFrame", .{  }) });
         Inheritance.bindOverrides(this);
     }
     
@@ -62,17 +62,17 @@ pub const VectorRotationAnimation = struct {
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(self, "getFrame").getFrame() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.call(self, "getFrame", .{  }) });
     }
     
 
     pub fn adjustFrame(self: *Self, newAngle: i16) void {
-        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(Inheritance.fieldPointer(self, "frameUtil").*.?, "getFrameForAngle", .{ newAngle, Inheritance.number(i32, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "angleInfo").*.?, "getAngleIncrementInfo").getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }) });
+        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(Inheritance.fieldPointer(self, "frameUtil").*.?, "getFrameForAngle", .{ newAngle, Inheritance.number(i32, Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }) });
     }
     
 
     pub fn adjustFrameToAngle(self: *Self, newAngle: ?*Angle) void {
-        _ = Inheritance.call(self, "adjustFrame", .{ newAngle.?.getValue() });
+        _ = Inheritance.call(self, "adjustFrame", .{ Inheritance.call(newAngle.?, "getValue", .{  }) });
     }
 };
 

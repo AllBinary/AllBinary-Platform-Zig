@@ -36,6 +36,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const ImageCacheBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.ImageCacheBase";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     imageFactory: ?*ImageFactory = null,
     hashtable: ?*ABHashtable = null,
@@ -50,7 +52,7 @@ pub const ImageCacheBase = struct {
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.imageFactory = Inheritance.upcast(?*ImageFactory, ImageFactory.getInstance());
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         this.SIZE = 128;
         this.widths = array_N66093: { const array_N66093_array = allocator.alloc(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N66093_array, 0); break :array_N66093 array_N66093_array; };
         this.heights = array_N66154: { const array_N66154_array = allocator.alloc(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N66154_array, 0); break :array_N66154 array_N66154_array; };
@@ -100,7 +102,7 @@ pub const ImageCacheBase = struct {
         {
             var index: i32 = @as(i32, @intCast(self.listOfList.len)) - 1;
             while (index >= 0) : (index -= 1) {
-            _ = self.availableListOfList[@intCast(index)].?.clear();
+            _ = Inheritance.call(self.availableListOfList[@intCast(index)].?, "clear", .{  });
             _ = Inheritance.call(self.availableListOfList[@intCast(index)].?, "addAllList", .{ self.listOfList[@intCast(index)] });
             }
         }
@@ -128,9 +130,9 @@ pub const ImageCacheBase = struct {
         _ = width;
         _ = height;
         if (foundIndex != -1) {
-            if (self.availableListOfList[@intCast(foundIndex)].?.size() > 0) {
+            if (Inheritance.call(self.availableListOfList[@intCast(foundIndex)].?, "size", .{  }) > 0) {
                 const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.availableListOfList[@intCast(foundIndex)]);
-                return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, Inheritance.cast(?*Image, Inheritance.call(list.?, "removeAt", .{ list.?.size() - 1 }))));
+                return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, Inheritance.cast(?*Image, Inheritance.call(list.?, "removeAt", .{ Inheritance.call(list.?, "size", .{  }) - 1 }))));
             }
         }
         return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, (jclinit_N67764: { Inheritance.clinit(NullImage); break :jclinit_N67764 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
@@ -174,8 +176,8 @@ pub const ImageCacheBase = struct {
             while (index >= 0) : (index -= 1) {
             const width: i32 = self.widths[@intCast(index)];
             const height: i32 = self.heights[@intCast(index)];
-            const total: i32 = self.listOfList[@intCast(index)].?.size();
-            const totalAvailable: i32 = self.availableListOfList[@intCast(index)].?.size();
+            const total: i32 = Inheritance.call(self.listOfList[@intCast(index)].?, "size", .{  });
+            const totalAvailable: i32 = Inheritance.call(self.availableListOfList[@intCast(index)].?, "size", .{  });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" w: ") });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ width });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" h: ") });

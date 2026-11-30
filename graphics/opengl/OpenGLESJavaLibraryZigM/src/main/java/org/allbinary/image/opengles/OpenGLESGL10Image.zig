@@ -43,7 +43,7 @@ pub const OpenGLESGL10Image = struct {
     openGLESImageDraw: ?*OpenGLESImageDraw = null,
 
     fn initFields(this: *Self) void {
-        this.textureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer").asFloatBuffer());
+        this.textureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer", .{  }));
         this.realOpenGLESImageDraw = Inheritance.upcast(?*OpenGLESImageDraw, Anonymous1.create(this));
         this.openGLESImageDraw = Inheritance.upcast(?*OpenGLESImageDraw, OpenGLESImageDraw.getInstance());
     }
@@ -61,7 +61,7 @@ pub const OpenGLESGL10Image = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ image, bitmapFactory, textureFactory });
         this.initFields();
-        _ = this.initVertices();
+        _ = Inheritance.call(this, "initVertices", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -75,7 +75,7 @@ pub const OpenGLESGL10Image = struct {
         _ = Inheritance.call(self.textureVertexFloatBuffer.?, "put", .{ 0.0 });
         _ = Inheritance.call(self.textureVertexFloatBuffer.?, "put", .{ 1.0 });
         _ = Inheritance.call(self.textureVertexFloatBuffer.?, "put", .{ 0.0 });
-        _ = self.textureVertexFloatBuffer.?.rewind();
+        _ = Inheritance.call(self.textureVertexFloatBuffer.?, "rewind", .{  });
     }
     
 
@@ -125,10 +125,10 @@ pub const OpenGLESGL10Image = struct {
             this.glUtil = Inheritance.upcast(?*GLUtil, GLUtil.getInstance());
             this.displayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
             this.textureVertexFloatBuffer = this.textureVertexFloatBuffer;
-            this.regionTextureRectangleFloatArray = array_N66199: { const array_N66199_array = allocator.alloc(f32, @intCast(8)) catch unreachable; @memset(array_N66199_array, 0.0); break :array_N66199 array_N66199_array; };
-            this.regionTextureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer").asFloatBuffer());
-            this.regionRectangleFloatArray = @constCast(&[_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 })[0..];
-            this.regionRectangleVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 3 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer").asFloatBuffer());
+            this.regionTextureRectangleFloatArray = array_N66199: { const array_N66199_array = Inheritance.allocateArray(f32, @intCast(8)) catch unreachable; @memset(array_N66199_array, 0.0); break :array_N66199 array_N66199_array; };
+            this.regionTextureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer", .{  }));
+            this.regionRectangleFloatArray = (allocator.dupe(f32, &[_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 }) catch unreachable);
+            this.regionRectangleVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 3 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer", .{  }));
             this.openGLESImageProperties = Inheritance.fieldPointer(this, "openGLESImageProperties").*;
             Inheritance.bindOverrides(this);
             return this;
@@ -140,8 +140,8 @@ pub const OpenGLESGL10Image = struct {
             _ = &self;
             _ = &jself;
             _ = z;
-            const imageWidth: i32 = Inheritance.receiver(self, "getWidth").getWidth();
-            const imageHeight: i32 = Inheritance.receiver(self, "getHeight").getHeight();
+            const imageWidth: i32 = Inheritance.call(self, "getWidth", .{  });
+            const imageHeight: i32 = Inheritance.call(self, "getHeight", .{  });
             jself.regionRectangleFloatArray[@intCast(7)] = Inheritance.number(f32, viewHeight);
             jself.regionRectangleFloatArray[@intCast(1)] = Inheritance.upcast(@TypeOf(jself.regionRectangleFloatArray[@intCast(1)]), Inheritance.arithmetic(.subtract, jself.regionRectangleFloatArray[@intCast(7)], height));
             jself.regionRectangleFloatArray[@intCast(3)] = Inheritance.upcast(@TypeOf(jself.regionRectangleFloatArray[@intCast(3)]), width);
@@ -159,7 +159,7 @@ pub const OpenGLESGL10Image = struct {
             const u_center: f32 = Inheritance.divide(Inheritance.number(f32, (Inheritance.plus(jself.regionTextureRectangleFloatArray[@intCast(0)], jself.regionTextureRectangleFloatArray[@intCast(2)]))), 2.0);
             const v_center: f32 = Inheritance.divide(Inheritance.number(f32, (Inheritance.plus(jself.regionTextureRectangleFloatArray[@intCast(5)], jself.regionTextureRectangleFloatArray[@intCast(1)]))), 2.0);
             _ = Inheritance.call(jself.glUtil.?, "rotateUVs", .{ jself.regionTextureRectangleFloatArray, Inheritance.number(f32, -Inheritance.fieldPointer(jself.openGLESImageProperties.?, "angle").*), u_center, v_center });
-            _ = Inheritance.receiver(gl.?, "glPushMatrix").glPushMatrix();
+            _ = Inheritance.call(gl.?, "glPushMatrix", .{  });
             const imageProcessor: ?*OpenGLESImageProcessor = Inheritance.fieldPointer(self, "imageProcessor").*;
             _ = Inheritance.call(Inheritance.fieldPointer(self, "openGLESImageTranslate").*.?, "translate", .{ gl, self, Inheritance.number(f32, x), Inheritance.number(f32, -y) });
             _ = Inheritance.call(imageProcessor.?, "scale", .{ gl, Inheritance.fieldPointer(jself.openGLESImageProperties.?, "scaleX").*, Inheritance.fieldPointer(jself.openGLESImageProperties.?, "scaleY").* });
@@ -179,7 +179,7 @@ pub const OpenGLESGL10Image = struct {
             _ = Inheritance.call(gl.?, "glDisableClientState", .{ (jclinit_N68586: { Inheritance.clinit(GL10); break :jclinit_N68586 Inheritance.Declaring(GL10, "GL_VERTEX_ARRAY").GL_VERTEX_ARRAY; }) });
             _ = Inheritance.call(gl.?, "glDisableClientState", .{ (jclinit_N68625: { Inheritance.clinit(GL10); break :jclinit_N68625 Inheritance.Declaring(GL10, "GL_TEXTURE_COORD_ARRAY").GL_TEXTURE_COORD_ARRAY; }) });
             _ = Inheritance.call(gl.?, "glDisable", .{ (jclinit_N68664: { Inheritance.clinit(GL10); break :jclinit_N68664 Inheritance.Declaring(GL10, "GL_TEXTURE_2D").GL_TEXTURE_2D; }) });
-            _ = Inheritance.receiver(gl.?, "glPopMatrix").glPopMatrix();
+            _ = Inheritance.call(gl.?, "glPopMatrix", .{  });
         }
         
 
@@ -188,9 +188,9 @@ pub const OpenGLESGL10Image = struct {
             _ = &self;
             _ = &jself;
             _ = z;
-            const width: i32 = Inheritance.receiver(self, "getWidth").getWidth();
-            const height: i32 = Inheritance.receiver(self, "getHeight").getHeight();
-            jself.regionRectangleFloatArray[@intCast(7)] = Inheritance.number(f32, jself.displayInfoSingleton.?.getLastHeight());
+            const width: i32 = Inheritance.call(self, "getWidth", .{  });
+            const height: i32 = Inheritance.call(self, "getHeight", .{  });
+            jself.regionRectangleFloatArray[@intCast(7)] = Inheritance.number(f32, Inheritance.call(jself.displayInfoSingleton.?, "getLastHeight", .{  }));
             jself.regionRectangleFloatArray[@intCast(1)] = Inheritance.upcast(@TypeOf(jself.regionRectangleFloatArray[@intCast(1)]), Inheritance.arithmetic(.subtract, jself.regionRectangleFloatArray[@intCast(7)], height));
             jself.regionRectangleFloatArray[@intCast(3)] = @as(f32, @floatFromInt(width));
             jself.regionRectangleFloatArray[@intCast(4)] = Inheritance.upcast(@TypeOf(jself.regionRectangleFloatArray[@intCast(4)]), jself.regionRectangleFloatArray[@intCast(1)]);
@@ -204,7 +204,7 @@ pub const OpenGLESGL10Image = struct {
             jself.regionTextureRectangleFloatArray[@intCast(5)] = 0.0;
             jself.regionTextureRectangleFloatArray[@intCast(6)] = 1.0;
             jself.regionTextureRectangleFloatArray[@intCast(7)] = 0.0;
-            _ = Inheritance.receiver(gl.?, "glPushMatrix").glPushMatrix();
+            _ = Inheritance.call(gl.?, "glPushMatrix", .{  });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "openGLESImageTranslate").*.?, "translate", .{ gl, self, Inheritance.number(f32, x), Inheritance.number(f32, -y) });
             const imageProcessor: ?*OpenGLESImageProcessor = Inheritance.fieldPointer(self, "imageProcessor").*;
             _ = Inheritance.call(imageProcessor.?, "scale", .{ gl, Inheritance.fieldPointer(jself.openGLESImageProperties.?, "scaleX").*, Inheritance.fieldPointer(jself.openGLESImageProperties.?, "scaleY").* });
@@ -226,7 +226,7 @@ pub const OpenGLESGL10Image = struct {
             _ = Inheritance.call(gl.?, "glDisableClientState", .{ (jclinit_N70615: { Inheritance.clinit(GL10); break :jclinit_N70615 Inheritance.Declaring(GL10, "GL_VERTEX_ARRAY").GL_VERTEX_ARRAY; }) });
             _ = Inheritance.call(gl.?, "glDisableClientState", .{ (jclinit_N70654: { Inheritance.clinit(GL10); break :jclinit_N70654 Inheritance.Declaring(GL10, "GL_TEXTURE_COORD_ARRAY").GL_TEXTURE_COORD_ARRAY; }) });
             _ = Inheritance.call(gl.?, "glDisable", .{ (jclinit_N70693: { Inheritance.clinit(GL10); break :jclinit_N70693 Inheritance.Declaring(GL10, "GL_TEXTURE_2D").GL_TEXTURE_2D; }) });
-            _ = Inheritance.receiver(gl.?, "glPopMatrix").glPopMatrix();
+            _ = Inheritance.call(gl.?, "glPopMatrix", .{  });
         }
     };
 };

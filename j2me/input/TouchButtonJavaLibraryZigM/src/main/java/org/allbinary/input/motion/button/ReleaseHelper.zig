@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ReleaseHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.ReleaseHelper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     touchButtonRecognizer: ?*TouchButtonRecognizer = null,
 
     fn initFields(this: *Self) void {
@@ -55,10 +57,10 @@ pub const ReleaseHelper = struct {
         var nextTouchButtonInput: ?*TouchButtonInput = null;
         var gameKeyEvent: ?*GameKeyEvent = null;
         {
-            var index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self.touchButtonRecognizer.?, "currentlyPressedTouchButtonSingleton").*.?, "size").size() - 1;
+            var index: i32 = Inheritance.call(Inheritance.fieldPointer(self.touchButtonRecognizer.?, "currentlyPressedTouchButtonSingleton").*.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             nextTouchButtonInput = Inheritance.upcast(@TypeOf(nextTouchButtonInput), Inheritance.call(Inheritance.fieldPointer(self.touchButtonRecognizer.?, "currentlyPressedTouchButtonSingleton").*.?, "get", .{ index }));
-            gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.receiver(nextTouchButtonInput.?, "getGameKeyEvent").getGameKeyEvent());
+            gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.call(nextTouchButtonInput.?, "getGameKeyEvent", .{  }));
             _ = Inheritance.call(Inheritance.fieldPointer(self.touchButtonRecognizer.?, "upGameKeyEventHandler").*.?, "fireEvent", .{ gameKeyEvent });
             _ = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self.touchButtonRecognizer.?, "upGameKeyEventHandler").*.?, "getInstanceForDevice", .{ deviceId }).?, "fireEvent", .{ gameKeyEvent });
             _ = Inheritance.call(Inheritance.fieldPointer(self.touchButtonRecognizer.?, "currentlyPressedTouchButtonSingleton").*.?, "removeAt", .{ index });

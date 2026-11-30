@@ -53,7 +53,7 @@ pub const HelpPaintable = struct {
         this.myFontProcessor = this.updateMyFontProcessor;
         this.anchor = (jclinit_N66078: { Inheritance.clinit(Anchor); break :jclinit_N66078 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         
-        this.inputInfo = Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
+        this.inputInfo = Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  });
         
         this.titleBeginWidth = 0;
         this.beginWidthArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
@@ -81,9 +81,9 @@ pub const HelpPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         self.titleBeginWidth = (Inheritance.call(font.?, "stringWidth", .{ self.title }) >> @intCast(1));
-        self.charHeight = font.?.getHeight();
+        self.charHeight = Inheritance.call(font.?, "getHeight", .{  });
         const size: i32 = @as(i32, @intCast(self.inputInfo.len));
         {
             var index: i32 = 0;
@@ -97,15 +97,15 @@ pub const HelpPaintable = struct {
 
     pub fn setInputInfoP(self: *Self, inputInfo: []?*String) void {
         self.inputInfo = inputInfo;
-        self.beginWidthArray = Inheritance.upcast(@TypeOf(self.beginWidthArray), array_N67012: { const array_N67012_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(self.inputInfo.len)))) catch unreachable; @memset(array_N67012_array, 0); break :array_N67012 array_N67012_array; });
+        self.beginWidthArray = Inheritance.upcast(@TypeOf(self.beginWidthArray), array_N67012: { const array_N67012_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(self.inputInfo.len)))) catch unreachable; @memset(array_N67012_array, 0); break :array_N67012 array_N67012_array; });
         self.myFontProcessor = self.updateMyFontProcessor;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const halfWidth: i32 = self.displayInfo.?.getLastHalfWidth();
-        _ = Inheritance.call(graphics.?, "setColor", .{ self.basicColor.?.intValue() });
+        const halfWidth: i32 = Inheritance.call(self.displayInfo.?, "getLastHalfWidth", .{  });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(self.basicColor.?, "intValue", .{  }) });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.title, halfWidth - self.titleBeginWidth, self.charHeight, self.anchor });
         const size: i32 = @as(i32, @intCast(self.inputInfo.len));
         {

@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DemoGameBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.DemoGameBehavior";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*DemoGameBehavior = null;
 

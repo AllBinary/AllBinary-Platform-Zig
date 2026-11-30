@@ -60,11 +60,11 @@ pub const GameInputInterface = struct {
             }
             fn initInputProcessors(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "initInputProcessors").initInputProcessors();
+                return Inheritance.call(implementation, "initInputProcessors", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = NamedInterface.of(object).?.*, .toStringFn = Methods.toString, .processInputFn = Methods.processInput, .initInputProcessorsFn = Methods.initInputProcessors };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = NamedInterface.of(object).?.*, .toStringFn = Methods.toString, .processInputFn = Methods.processInput, .initInputProcessorsFn = Methods.initInputProcessors };
         return this;
     }
 };

@@ -47,6 +47,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScoreNamePersistanceSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoreNamePersistanceSingleton";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     tsUtil: ?*TsUtil = null,
     commonStrings: ?*CommonStrings = null,
@@ -106,15 +108,15 @@ pub const HighScoreNamePersistanceSingleton = struct {
 
     // throws Exception
     pub fn deleteAll(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) void {
-        const size: i32 = self.nameBasicArrayList.?.size();
+        const size: i32 = Inheritance.call(self.nameBasicArrayList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const integer: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.fieldPointer(self.nameBasicArrayList.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.call(self, "delete", .{ abeClientInformation, gameInfo, integer.?.intValue() });
+            _ = Inheritance.call(self, "delete", .{ abeClientInformation, gameInfo, Inheritance.call(integer.?, "intValue", .{  }) });
             }
         }
-        _ = self.clear();
+        _ = Inheritance.call(self, "clear", .{  });
     }
     
 
@@ -137,7 +139,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
         { // finally
             if (!Object.isNull(recordStore)) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Closing RecordStore"), self, Inheritance.fieldPointer(self.commonStrings.?, "delete").* });
-                _ = recordStore.?.closeRecordStore();
+                _ = Inheritance.call(recordStore.?, "closeRecordStore", .{  });
             }
         }
     }
@@ -149,7 +151,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
     
 
     pub fn load(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) ?*String {
-        _ = gameInfo;
+        _ = &gameInfo;
         var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N67747: { Inheritance.clinit(NullRecordStore); break :jclinit_N67747 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             if (Object.same(self.name, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*)) {
@@ -160,14 +162,14 @@ pub const HighScoreNamePersistanceSingleton = struct {
                 var recordAsBytes: []i8 = &.{};
                 var byteArrayInputStream: ?*ByteArrayInputStream = null;
                 var inputStream: ?*DataInputStream = null;
-                while (recordEnum.?.hasNextElement()) {
-                    const id: i32 = recordEnum.?.nextRecordId();
+                while (Inheritance.call(recordEnum.?, "hasNextElement", .{  })) {
+                    const id: i32 = Inheritance.call(recordEnum.?, "nextRecordId", .{  });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ LOADING_ID }).?, "appendint", .{ id }))), self, Inheritance.fieldPointer(self.commonStrings.?, "LOAD").* });
                     recordAsBytes = Inheritance.upcast(@TypeOf(recordAsBytes), Inheritance.call(self.tsUtil.?, "getRecord", .{ recordStore, id }));
                     byteArrayInputStream = Inheritance.callStatic(ByteArrayInputStream, "create1", .{ recordAsBytes });
                     inputStream = Inheritance.callStatic(DataInputStream, "create1", .{ byteArrayInputStream });
-                    while (Inheritance.arithmetic(.greater, inputStream.?.available(), 0)) {
-                        self.name = Inheritance.upcast(@TypeOf(self.name), inputStream.?.readUTF());
+                    while (Inheritance.arithmetic(.greater, Inheritance.call(inputStream.?, "available", .{  }), 0)) {
+                        self.name = Inheritance.upcast(@TypeOf(self.name), Inheritance.call(inputStream.?, "readUTF", .{  }));
                     }
                     _ = Inheritance.call(self.nameBasicArrayList.?, "add", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ id }) });
                 }
@@ -180,7 +182,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
             { // try
                 if (!Object.isNull(recordStore)) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Closing RecordStore"), self, Inheritance.fieldPointer(self.commonStrings.?, "LOAD").* });
-                    _ = recordStore.?.closeRecordStore();
+                    _ = Inheritance.call(recordStore.?, "closeRecordStore", .{  });
                 }
             }
             // catch (RecordStoreException e):
@@ -199,7 +201,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
             const byteArrayOutputStream: ?*ByteArrayOutputStream = ByteArrayOutputStream.create();
             const outputStream: ?*DataOutputStream = Inheritance.callStatic(DataOutputStream, "create1", .{ byteArrayOutputStream });
             _ = Inheritance.call(outputStream.?, "writeUTF", .{ name });
-            const savedGameBytes: []i8 = byteArrayOutputStream.?.toByteArray();
+            const savedGameBytes: []i8 = Inheritance.call(byteArrayOutputStream.?, "toByteArray", .{  });
             _ = Inheritance.call(recordStore.?, "addRecord", .{ savedGameBytes, 0, @as(i32, @intCast(savedGameBytes.len)) });
             self.name = name;
         }
@@ -209,7 +211,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
             { // try
                 if (!Object.isNull(recordStore)) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Closing RecordStore"), self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").* });
-                    _ = recordStore.?.closeRecordStore();
+                    _ = Inheritance.call(recordStore.?, "closeRecordStore", .{  });
                 }
             }
             // catch (RecordStoreException e):

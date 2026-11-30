@@ -30,7 +30,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScores = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScores";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HighScoresInterface };
+    jdynamic: ?Object = null,
     orderedHighScoresList: ?*BasicArrayList = null,
     name: ?*String = null,
     heading: ?*String = null,
@@ -80,7 +82,7 @@ pub const HighScores = struct {
     
 
     pub fn getTotal(self: *Self) i32 {
-        return Inheritance.receiverOf(self.getList().?, "size").size();
+        return Inheritance.call(Inheritance.call(self, "getList", .{  }).?, "size", .{  });
     }
     
 
@@ -118,7 +120,7 @@ pub const HighScores = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.heading });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.orderedHighScoresList.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.orderedHighScoresList.?, "size", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

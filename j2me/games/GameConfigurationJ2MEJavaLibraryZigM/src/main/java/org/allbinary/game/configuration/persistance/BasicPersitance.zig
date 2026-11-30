@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicPersitance = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.persistance.BasicPersitance";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     persistanceStrings: ?*PersistanceStrings = null,
@@ -77,15 +79,15 @@ pub const BasicPersitance = struct {
 
     // throws Exception
     pub fn deleteAll(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        const size: i32 = self.idList.?.size();
+        const size: i32 = Inheritance.call(self.idList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const integer: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.fieldPointer(self.idList.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.call(self, "delete", .{ abeClientInformation, integer.?.intValue() });
+            _ = Inheritance.call(self, "delete", .{ abeClientInformation, Inheritance.call(integer.?, "intValue", .{  }) });
             }
         }
-        _ = self.clear();
+        _ = Inheritance.call(self, "clear", .{  });
     }
     
 
@@ -102,7 +104,7 @@ pub const BasicPersitance = struct {
         { // finally
             if (!Object.isNull(recordStore)) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Inheritance.fieldPointer(self.persistanceStrings.?, "CLOSING_RECORDSTORE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "delete").* });
-                _ = recordStore.?.closeRecordStore();
+                _ = Inheritance.call(recordStore.?, "closeRecordStore", .{  });
             }
         }
     }
@@ -124,8 +126,8 @@ pub const BasicPersitance = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.valueList.?.clear();
-        _ = self.idList.?.clear();
+        _ = Inheritance.call(self.valueList.?, "clear", .{  });
+        _ = Inheritance.call(self.idList.?, "clear", .{  });
     }
 };
 

@@ -84,7 +84,7 @@ pub const TitleAnimation = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
-        this.lastFrameStartTime = this.systemWrapper.?.currentTimeMillis();
+        this.lastFrameStartTime = Inheritance.call(this.systemWrapper.?, "currentTimeMillis", .{  });
         this.animationInterfaceArray = animationInterfaceArray;
         this.sizeP = @as(i32, @intCast(this.animationInterfaceArray.len));
         this.basicColorArray = basicColorArray;
@@ -92,28 +92,28 @@ pub const TitleAnimation = struct {
         this.dyArray = dyArray;
         this.y = y;
         this.widthP = width;
-        _ = this.reset();
+        _ = Inheritance.call(this, "reset", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        const currentTime: i64 = self.systemWrapper.?.currentTimeMillis();
+        const currentTime: i64 = Inheritance.call(self.systemWrapper.?, "currentTimeMillis", .{  });
         const totalTimeElapsed: i64 = currentTime - self.lastFrameStartTime;
-        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior()));
+        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.call(self, "getAnimationBehavior", .{  })));
         if (Inheritance.arithmetic(.greater, totalTimeElapsed, Inheritance.fieldPointer(indexedAnimationBehavior.?, "frameDelayTime").*)) {
-            _ = self.previousFrame();
+            _ = Inheritance.call(self, "previousFrame", .{  });
             self.lastFrameStartTime = currentTime;
         }
-        if (Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getFrame").getFrame() == 0) {
+        if (Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getFrame", .{  }) == 0) {
             Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopIndex").* += 1;
         }
     }
     
 
     pub fn isComplete(self: *Self) bool {
-        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior()));
-        if (Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopTotal").* == -1 or Inheritance.arithmetic(.less, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopIndex").*, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopTotal").*) or self.getFrame() != 0) {
+        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.call(self, "getAnimationBehavior", .{  })));
+        if (Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopTotal").* == -1 or Inheritance.arithmetic(.less, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopIndex").*, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopTotal").*) or Inheritance.call(self, "getFrame", .{  }) != 0) {
             return false;
         } else {
             return true;
@@ -134,12 +134,12 @@ pub const TitleAnimation = struct {
     
 
     pub fn getSize(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getSize").getSize();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getSize", .{  });
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getFrame").getFrame();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getFrame", .{  });
     }
     
 
@@ -154,14 +154,14 @@ pub const TitleAnimation = struct {
     
 
     pub fn setLastFrame(self: *Self) void {
-        _ = Inheritance.call(self, "setFrame", .{ self.getSize() - 1 });
+        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(self, "getSize", .{  }) - 1 });
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self.setLastFrame();
-        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, (Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior())));
-        _ = Inheritance.receiver(indexedAnimationBehavior.?, "reset").reset();
+        _ = Inheritance.call(self, "setLastFrame", .{  });
+        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, (Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.call(self, "getAnimationBehavior", .{  }))));
+        _ = Inheritance.call(indexedAnimationBehavior.?, "reset", .{  });
     }
     
 
@@ -169,7 +169,7 @@ pub const TitleAnimation = struct {
         {
             var index: i32 = 0;
             while (index < self.sizeP) : (index += 1) {
-            _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(index)].?, "previousFrame").previousFrame();
+            _ = Inheritance.call(self.animationInterfaceArray[@intCast(index)].?, "previousFrame", .{  });
             }
         }
     }
@@ -186,7 +186,7 @@ pub const TitleAnimation = struct {
         _ = ay;
         var x: i32 = 0;
         if (self.widthP != @as(i32, std.math.minInt(i32))) {
-            x = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.displayInfoSingleton.?.getLastWidth(), self.widthP)), 2));
+            x = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  }), self.widthP)), 2));
         }
         var deltaX: i32 = 0;
         var deltaY: i32 = 0;

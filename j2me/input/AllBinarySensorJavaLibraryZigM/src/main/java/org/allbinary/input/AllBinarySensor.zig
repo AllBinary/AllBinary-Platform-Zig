@@ -27,7 +27,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinarySensor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.AllBinarySensor";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinarySensorListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     // Implements AllBinarySensorListener

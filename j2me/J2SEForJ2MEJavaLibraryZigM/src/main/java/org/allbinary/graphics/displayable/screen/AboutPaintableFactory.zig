@@ -26,6 +26,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const AboutPaintableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.AboutPaintableFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     paintableArray: []?*Paintable = &.{},
     var instance: ?*AboutPaintableFactory = null;
 
@@ -42,7 +44,7 @@ pub const AboutPaintableFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.paintableArray = @constCast(&[_]?*Paintable{ Inheritance.upcast(?*Paintable, NullPaintable.getInstance()) })[0..];
+        this.paintableArray = (allocator.dupe(?*Paintable, &[_]?*Paintable{ Inheritance.upcast(?*Paintable, NullPaintable.getInstance()) }) catch unreachable);
     }
     
 
@@ -64,9 +66,9 @@ pub const AboutPaintableFactory = struct {
     pub fn jinit(this: *Self) void {
         _ = &this;
         this.initFields();
-        const INFO: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal("Built with the")), Inheritance.upcast(?*String, String.literal("AllBinary Platform")), Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?*String, String.literal("Comments or Questions:")), Inheritance.upcast(?*String, String.literal("support@allbinary.com")) })[0..];
-        const DEVELOPERS: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal("Developed By:")), Inheritance.upcast(?*String, String.literal("Travis Berthelot")) })[0..];
-        this.paintableArray = Inheritance.upcast(@TypeOf(this.paintableArray), Inheritance.receiverOf(Inheritance.callStatic(AboutPaintable, "getInstance", .{ INFO, DEVELOPERS }).?, "getPaintableArrayInstance").getPaintableArrayInstance());
+        const INFO: []?*String = (allocator.dupe(?*String, &[_]?*String{ Inheritance.upcast(?*String, String.literal("Built with the")), Inheritance.upcast(?*String, String.literal("AllBinary Platform")), Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?*String, String.literal("Comments or Questions:")), Inheritance.upcast(?*String, String.literal("support@allbinary.com")) }) catch unreachable);
+        const DEVELOPERS: []?*String = (allocator.dupe(?*String, &[_]?*String{ Inheritance.upcast(?*String, String.literal("Developed By:")), Inheritance.upcast(?*String, String.literal("Travis Berthelot")) }) catch unreachable);
+        this.paintableArray = Inheritance.upcast(@TypeOf(this.paintableArray), Inheritance.call(Inheritance.callStatic(AboutPaintable, "getInstance", .{ INFO, DEVELOPERS }).?, "getPaintableArrayInstance", .{  }));
     }
 };
 

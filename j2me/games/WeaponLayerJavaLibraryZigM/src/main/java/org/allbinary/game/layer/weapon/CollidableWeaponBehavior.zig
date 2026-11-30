@@ -94,7 +94,7 @@ pub const CollidableWeaponBehavior = struct {
 
     pub fn isCollision(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collisionLayer: ?*CollidableCompositeLayer) bool {
         if (Inheritance.call(self.collisionHelper.?, "isCollidable", .{ collisionLayer })) {
-            if (!Object.same(Inheritance.receiver(ownerLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(collisionLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
+            if (!Object.same(Inheritance.call(ownerLayer.?, "getGroupInterface", .{  })[@intCast(0)], Inheritance.call(collisionLayer.?, "getGroupInterface", .{  })[@intCast(0)])) {
                 return Inheritance.callSuper(&self.base, "isCollision", .{ ownerLayer, collisionLayer });
             }
         }
@@ -112,7 +112,7 @@ pub const CollidableWeaponBehavior = struct {
     pub fn isCollisionInterface(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface) bool {
         if (Inheritance.call(self.collisionHelper.?, "isCollidable", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface) })) {
             const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, collidableInterfaceCompositeInterface));
-            if (!Object.same(Inheritance.receiver(ownerLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(layerInterface.?, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
+            if (!Object.same(Inheritance.call(ownerLayer.?, "getGroupInterface", .{  })[@intCast(0)], Inheritance.call(layerInterface.?, "getGroupInterface", .{  })[@intCast(0)])) {
                 if (Inheritance.call(Inheritance.fieldPointer(self, "layerCollisionUtil").*.?, "isCollision", .{ ownerLayer, layerInterface })) {
                     return true;
                 }

@@ -64,7 +64,7 @@ pub const RectangleFilledAdjustedAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, self.getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
         _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x + self.offsetX, y + self.offsetY });
     }
     
@@ -80,7 +80,7 @@ pub const RectangleFilledAdjustedAnimation = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, Inheritance.receiver(&self.base, "getBasicColorP").getBasicColorP());
+        return Inheritance.upcast(?*BasicColor, Inheritance.callSuper(&self.base, "getBasicColorP", .{  }));
     }
     
 

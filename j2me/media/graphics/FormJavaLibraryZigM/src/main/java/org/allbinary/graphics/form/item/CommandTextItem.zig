@@ -44,7 +44,7 @@ pub const CommandTextItem = struct {
 
     pub fn jinit5(this: *Self, command: ?*Command, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create5", .{ command.?.getLabel(), layout, altText, backgroundBasicColor, foregroundBasicColor });
+        Inheritance.construct(&this.base, "create5", .{ Inheritance.call(command.?, "getLabel", .{  }), layout, altText, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         this.command = command;
         Inheritance.bindOverrides(this);

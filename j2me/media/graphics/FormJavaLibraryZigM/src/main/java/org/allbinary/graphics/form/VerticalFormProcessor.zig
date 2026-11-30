@@ -53,7 +53,7 @@ pub const VerticalFormProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiver(self.scrollCurrentSelectionForm.?, "processVerticalForm").processVerticalForm();
+        _ = Inheritance.call(self.scrollCurrentSelectionForm.?, "processVerticalForm", .{  });
         Inheritance.fieldPointer(self.scrollCurrentSelectionForm.?, "processor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.scrollCurrentSelectionForm.?, "processor").*), Processor.getInstance());
     }
 };

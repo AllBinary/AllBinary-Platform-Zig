@@ -45,7 +45,7 @@ pub const VectorAnimation = struct {
     
 
     pub fn createVectorAnimation(currentPoints2: [][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) ?*VectorAnimation {
-        const currentPoints: [][][]i32 = array_N65786: { const array_N65786_array = allocator.alloc([][]i32, @intCast(1)) catch unreachable; for (array_N65786_array) |*array_N65786_row| { array_N65786_row.* = allocator.alloc([]i32, @intCast(@as(i32, @intCast(currentPoints2.len)))) catch unreachable; for (array_N65786_row.*) |*array_N65786_cell| { array_N65786_cell.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N65786_cell.*, 0); } } break :array_N65786 array_N65786_array; };
+        const currentPoints: [][][]i32 = array_N65786: { const array_N65786_array = Inheritance.allocateArray([][]i32, @intCast(1)) catch unreachable; for (array_N65786_array) |*array_N65786_row| { array_N65786_row.* = Inheritance.allocateArray([]i32, @intCast(@as(i32, @intCast(currentPoints2.len)))) catch unreachable; for (array_N65786_row.*) |*array_N65786_cell| { array_N65786_cell.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N65786_cell.*, 0); } } break :array_N65786 array_N65786_array; };
         const size: i32 = @as(i32, @intCast(currentPoints2.len));
         {
             var index: i32 = 0;
@@ -78,24 +78,24 @@ pub const VectorAnimation = struct {
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Object.isNull(self.getBasicColorP()) or !Object.same(Inheritance.receiverOf(self.getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.call(self, "getBasicColorP", .{  })) or !Object.same(Inheritance.call(Inheritance.call(self, "getBasicColorP", .{  }).?, "intValue", .{  }), Inheritance.call(basicColor.?, "intValue", .{  }))) {
             changed = true;
         }
         _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         if (changed) {
-            _ = self.updateModifiers();
+            _ = Inheritance.call(self, "updateModifiers", .{  });
         }
     }
     
 
     pub fn changeBasicColor(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Object.isNull(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.call(self, "getChangeBasicColor", .{  })) or !Object.same(Inheritance.call(Inheritance.call(self, "getChangeBasicColor", .{  }).?, "intValue", .{  }), Inheritance.call(basicColor.?, "intValue", .{  }))) {
             changed = true;
         }
         _ = Inheritance.callSuper(&self.base, "changeBasicColor", .{ basicColor });
         if (changed) {
-            _ = self.updateModifiers();
+            _ = Inheritance.call(self, "updateModifiers", .{  });
         }
     }
     
@@ -107,7 +107,7 @@ pub const VectorAnimation = struct {
         }
         _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
         if (changed) {
-            _ = self.updateModifiers();
+            _ = Inheritance.call(self, "updateModifiers", .{  });
         }
     }
     
@@ -133,7 +133,7 @@ pub const VectorAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return self.getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
@@ -155,12 +155,12 @@ pub const VectorAnimation = struct {
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.previous();
+        _ = Inheritance.call(self.circularIndexUtil.?, "previous", .{  });
     }
     
 
@@ -170,7 +170,7 @@ pub const VectorAnimation = struct {
             var nextPointY: i32 = 0;
             var nextPoint: []i32 = &.{};
             var point: []i32 = &.{};
-            const currentPointsFrame: [][]i32 = self.currentPoints[@intCast(self.circularIndexUtil.?.getIndex())];
+            const currentPointsFrame: [][]i32 = self.currentPoints[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))];
             const size: i32 = @as(i32, @intCast(currentPointsFrame.len));
             var index: i32 = size - 2;
             while (value_N68439: { index -= 1; break :value_N68439 index; } >= 0) {
@@ -197,7 +197,7 @@ pub const VectorAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return self.circularIndexUtil.?.getIndex();
+        return Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
     }
     
 
@@ -218,7 +218,7 @@ pub const VectorAnimation = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, Inheritance.receiver(&self.base, "getBasicColorP").getBasicColorP());
+        return Inheritance.upcast(?*BasicColor, Inheritance.callSuper(&self.base, "getBasicColorP", .{  }));
     }
 };
 

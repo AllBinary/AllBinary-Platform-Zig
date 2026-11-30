@@ -32,6 +32,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameKeyCompleteMotionGestureInputEvent = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEvent";
+    pub const java_interfaces = .{ GameKeyEventSourceInterface };
     base: CompleteMotionGestureInputEvent = undefined,
     gameKeyEventFactory: ?*GameKeyEventFactory = null,
     SOURCE_ID: i32 = 0,
@@ -63,7 +64,7 @@ pub const GameKeyCompleteMotionGestureInputEvent = struct {
         this.initFields();
         this.inputToGameKeyMapping = inputToGameKeyMapping;
         _ = Inheritance.call(GameKeyCompleteMotionGestureInputEventFactory.getInstance().?, "add", .{ this });
-        _ = this.update();
+        _ = Inheritance.call(this, "update", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -75,8 +76,8 @@ pub const GameKeyCompleteMotionGestureInputEvent = struct {
 
     pub fn update(self: *Self) void {
         { // try
-            _ = Inheritance.call(self, "setGameKey", .{ Inheritance.call(self.inputToGameKeyMapping.?, "getInstance", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getMotionGestureInput").getMotionGestureInput().?, "getId").getId() }) });
-            _ = Inheritance.call(self, "setGameKeyEvent", .{ Inheritance.call(self.gameKeyEventFactory.?, "getInstanceForInput", .{ self, self.getGameKey() }) });
+            _ = Inheritance.call(self, "setGameKey", .{ Inheritance.call(self.inputToGameKeyMapping.?, "getInstance", .{ Inheritance.call(Inheritance.call(self, "getMotionGestureInput", .{  }).?, "getId", .{  }) }) });
+            _ = Inheritance.call(self, "setGameKeyEvent", .{ Inheritance.call(self.gameKeyEventFactory.?, "getInstanceForInput", .{ self, Inheritance.call(self, "getGameKey", .{  }) }) });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;

@@ -13,7 +13,9 @@ const CompleteMotionGestureInputEventListenerInterface = @import("org/allbinary/
 pub const CompleteMotionGestureInputEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.CompleteMotionGestureInputEventListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ CompleteMotionGestureInputEventListenerInterface };
+    jdynamic: ?Object = null,
     // Implements CompleteMotionGestureInputEventListenerInterface
 
     pub fn create() *Self {

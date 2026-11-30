@@ -54,7 +54,7 @@ pub const MultiKeyPressesAI = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ hashtable, ownerLayerInterface, gameInput });
         this.initFields();
-        _ = this.update();
+        _ = Inheritance.call(this, "update", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -68,14 +68,14 @@ pub const MultiKeyPressesAI = struct {
 
     // throws Exception
     pub fn update(self: *Self) void {
-        const gameInput: ?*GameInput = Inheritance.upcast(?*GameInput, Inheritance.receiver(self, "getGameInput").getGameInput());
+        const gameInput: ?*GameInput = Inheritance.upcast(?*GameInput, Inheritance.call(self, "getGameInput", .{  }));
         const keys: []?*Integer = Inheritance.fieldPointer(self, "keys").*;
         const size: i32 = @as(i32, @intCast(keys.len));
-        if (Inheritance.receiver(self, "isOn").isOn()) {
+        if (Inheritance.call(self, "isOn", .{  })) {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const key: i32 = keys[@intCast(index)].?.intValue();
+                const key: i32 = Inheritance.call(keys[@intCast(index)].?, "intValue", .{  });
                 if (key != -1) {
                     _ = Inheritance.call(gameInput.?, "add", .{ Inheritance.call(Inheritance.fieldPointer(self, "gameKeyEventFactory").*.?, "getInstanceForKey", .{ self, key }) });
                 }
@@ -85,7 +85,7 @@ pub const MultiKeyPressesAI = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const key: i32 = keys[@intCast(index)].?.intValue();
+                const key: i32 = Inheritance.call(keys[@intCast(index)].?, "intValue", .{  });
                 if (key != -1) {
                     _ = Inheritance.call(gameInput.?, "addForRemoval", .{ Inheritance.call(Inheritance.fieldPointer(self, "gameKeyEventFactory").*.?, "getInstanceForKey", .{ self, key }) });
                 }
@@ -98,8 +98,8 @@ pub const MultiKeyPressesAI = struct {
     // throws Exception
     pub fn toggle(self: *Self) void {
         if (Inheritance.call(self.toggleTimeHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-            _ = Inheritance.receiver(&self.base, "toggle").toggle();
-            _ = self.update();
+            _ = Inheritance.callSuper(&self.base, "toggle", .{  });
+            _ = Inheritance.call(self, "update", .{  });
         }
     }
     
@@ -107,8 +107,8 @@ pub const MultiKeyPressesAI = struct {
     // throws Exception
     pub fn disable(self: *Self) void {
         if (Inheritance.call(self.toggleTimeHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-            _ = Inheritance.receiver(&self.base, "disable").disable();
-            _ = self.update();
+            _ = Inheritance.callSuper(&self.base, "disable", .{  });
+            _ = Inheritance.call(self, "update", .{  });
         }
     }
     
@@ -116,8 +116,8 @@ pub const MultiKeyPressesAI = struct {
     // throws Exception
     pub fn enable(self: *Self) void {
         if (Inheritance.call(self.toggleTimeHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-            _ = Inheritance.receiver(&self.base, "enable").enable();
-            _ = self.update();
+            _ = Inheritance.callSuper(&self.base, "enable", .{  });
+            _ = Inheritance.call(self, "update", .{  });
         }
     }
 };

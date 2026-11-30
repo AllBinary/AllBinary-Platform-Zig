@@ -58,7 +58,7 @@ pub const LastKeyAIVisitor = struct {
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         { // try
             const basicAI: ?*BasicAI = Inheritance.upcast(?*BasicAI, Inheritance.cast(?*BasicAI, anyType));
-            const key: i32 = Inheritance.receiver(basicAI.?, "getLastKey").getLastKey();
+            const key: i32 = Inheritance.call(basicAI.?, "getLastKey", .{  });
             if (key != -1) {
                 _ = Inheritance.call(basicAI.?, "processKeyAI", .{ key });
             }

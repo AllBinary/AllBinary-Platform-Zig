@@ -28,6 +28,8 @@ const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 pub const GPoint = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.GPoint";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     x: i32 = 0,
     y: i32 = 0,
     z: i32 = 0,
@@ -42,7 +44,7 @@ pub const GPoint = struct {
     
 
     pub fn getInstance(point: ?*GPoint) ?*GPoint {
-        return Inheritance.callStatic(GPoint, "create3", .{ point.?.getX(), point.?.getY(), point.?.getZ() });
+        return Inheritance.callStatic(GPoint, "create3", .{ Inheritance.call(point.?, "getX", .{  }), Inheritance.call(point.?, "getY", .{  }), Inheritance.call(point.?, "getZ", .{  }) });
     }
     
 
@@ -94,7 +96,7 @@ pub const GPoint = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.callStatic(GPoint, "toStringStatic", .{ self.getX(), self.getY(), self.getZ() }));
+        return Inheritance.upcast(?*String, Inheritance.callStatic(GPoint, "toStringStatic", .{ Inheritance.call(self, "getX", .{  }), Inheritance.call(self, "getY", .{  }), Inheritance.call(self, "getZ", .{  }) }));
     }
     
 

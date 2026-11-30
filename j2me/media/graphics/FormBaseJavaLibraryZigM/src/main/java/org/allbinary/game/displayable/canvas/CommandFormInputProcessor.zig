@@ -66,7 +66,7 @@ pub const CommandFormInputProcessor = struct {
         this.clickTimeHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ this.CLICK_DELAY });
         this.DOUBLE_CLICK_DELAY = 1200;
         this.doubleClickTimeHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ this.DOUBLE_CLICK_DELAY });
-        this.isSingleKeyProcessing = Inheritance.receiverOf(InputFeatureFactory.getInstance().?, "isSingleKeyProcessing").isSingleKeyProcessing();
+        this.isSingleKeyProcessing = Inheritance.call(InputFeatureFactory.getInstance().?, "isSingleKeyProcessing", .{  });
         
         this.hasPressed = false;
         this.PROCESS_COMMAND = String.literal("processCommand");
@@ -99,7 +99,7 @@ pub const CommandFormInputProcessor = struct {
             return 1;
         } else if (key == (jclinit_N66963: { Inheritance.clinit(Canvas); break :jclinit_N66963 Inheritance.Declaring(Canvas, "FIRE").FIRE; })) {
             _ = Inheritance.call(PrimaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
-            return self.processCommand();
+            return Inheritance.call(self, "processCommand", .{  });
         }
         return 0;
     }
@@ -107,7 +107,7 @@ pub const CommandFormInputProcessor = struct {
 
     pub fn processCommand(self: *Self) i32 {
         const commandCurrentSelectionForm: ?*CommandCurrentSelectionForm = Inheritance.upcast(?*CommandCurrentSelectionForm, Inheritance.cast(?*CommandCurrentSelectionForm, self.form));
-        const command: ?*Command = Inheritance.upcast(?*Command, Inheritance.receiver(commandCurrentSelectionForm.?, "getSelectedCommand").getSelectedCommand());
+        const command: ?*Command = Inheritance.upcast(?*Command, Inheritance.call(commandCurrentSelectionForm.?, "getSelectedCommand", .{  }));
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(command)), self, self.PROCESS_COMMAND });
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
@@ -127,24 +127,24 @@ pub const CommandFormInputProcessor = struct {
     // throws Exception
     pub fn processInputList(self: *Self) i32 {
         { // try
-            const motionInputsIndex: i32 = self.processMotionInputs();
-            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList());
-            const size: i32 = list.?.size();
+            const motionInputsIndex: i32 = Inheritance.call(self, "processMotionInputs", .{  });
+            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getGameKeyEventList", .{  }));
+            const size: i32 = Inheritance.call(list.?, "size", .{  });
             var key: i32 = 0;
             var gameKeyEvent: ?*GameKeyEvent = null;
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-                key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
-                if (Inheritance.receiver(gameKeyEvent.?, "getSourceId").getSourceId() != self.MOTION_GESTURE_SOURCE_ID) {
+                key = Inheritance.call(gameKeyEvent.?, "getKey", .{  });
+                if (Inheritance.call(gameKeyEvent.?, "getSourceId", .{  }) != self.MOTION_GESTURE_SOURCE_ID) {
                     if (Inheritance.call(self, "processInput", .{ key }) == 1) {
                         break;
                     }
                 }
                 }
             }
-            _ = Inheritance.receiver(self, "clear").clear();
+            _ = Inheritance.call(self, "clear", .{  });
             if (size > 0 or motionInputsIndex >= 0) {
                 return 1;
             } else {
@@ -159,12 +159,12 @@ pub const CommandFormInputProcessor = struct {
 
     // throws Exception
     pub fn processMotionInputs(self: *Self) i32 {
-        const lastIndex: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "size").size() - 1;
+        const lastIndex: i32 = Inheritance.call(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "size", .{  }) - 1;
         if (lastIndex >= 0) {
             const motionGestureEvent: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "objectArray").*[@intCast(lastIndex)]));
             _ = Inheritance.call(self, "processMotionInput", .{ motionGestureEvent });
         }
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "clear").clear();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "clear", .{  });
         return lastIndex;
     }
     
@@ -172,16 +172,16 @@ pub const CommandFormInputProcessor = struct {
     // throws Exception
     pub fn processMotionInput(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         const touchMotionGestureFactory: ?*TouchMotionGestureFactory = Inheritance.upcast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.getInstance());
-        const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(motionGestureEvent.?, "getMotionGesture").getMotionGesture());
+        const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.call(motionGestureEvent.?, "getMotionGesture", .{  }));
         if (Object.same(motionGestureInput, Inheritance.fieldPointer(touchMotionGestureFactory.?, "RELEASED").*)) {
-            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(motionGestureEvent.?, "getCurrentPoint").getCurrentPoint());
+            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(motionGestureEvent.?, "getCurrentPoint", .{  }));
             if (Inheritance.call(self.form.?, "isInForm", .{ point })) {
                 const index: i32 = Inheritance.call(self.form.?, "getSelectedIndexForPoint", .{ point });
                 if (index != -1) {
                     _ = Inheritance.call(PrimaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
-                    if (index == Inheritance.receiver(self.form.?, "getSelectedIndex").getSelectedIndex()) {
-                        if (self.clickTimeHelper.?.isTimeTNT()) {
-                            _ = self.processCommand();
+                    if (index == Inheritance.call(self.form.?, "getSelectedIndex", .{  })) {
+                        if (Inheritance.call(self.clickTimeHelper.?, "isTimeTNT", .{  })) {
+                            _ = Inheritance.call(self, "processCommand", .{  });
                         }
                     } else {
                         _ = Inheritance.call(self.form.?, "setSelectedIndex", .{ index });
@@ -190,12 +190,12 @@ pub const CommandFormInputProcessor = struct {
                 }
             }
             if (self.hasPressed) {
-                if (!self.doubleClickTimeHelper.?.isTimeTNT()) {
+                if (!Inheritance.call(self.doubleClickTimeHelper.?, "isTimeTNT", .{  })) {
                     _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Double Press"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "gameInputStrings").*.?, "PROCESS_MOTION_INPUT").* });
-                    _ = self.processCommand();
+                    _ = Inheritance.call(self, "processCommand", .{  });
                 }
                 Inheritance.fieldPointer(self.doubleClickTimeHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.doubleClickTimeHelper.?, "delay").*), self.DOUBLE_CLICK_DELAY);
-                _ = self.doubleClickTimeHelper.?.setStartTimeTNT();
+                _ = Inheritance.call(self.doubleClickTimeHelper.?, "setStartTimeTNT", .{  });
             }
             self.hasPressed = false;
         } else if (Object.same(motionGestureInput, Inheritance.fieldPointer(touchMotionGestureFactory.?, "PRESSED").*)) {

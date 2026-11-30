@@ -105,15 +105,15 @@ pub const BasicVelocityInterface = struct {
             }
             fn getVelocityXBasicDecimalP(interface_pointer: *anyopaque) ?*BasicDecimal {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicDecimal, Inheritance.receiver(implementation, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP());
+                return Inheritance.upcast(?*BasicDecimal, Inheritance.call(implementation, "getVelocityXBasicDecimalP", .{  }));
             }
             fn getVelocityYBasicDecimalP(interface_pointer: *anyopaque) ?*BasicDecimal {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicDecimal, Inheritance.receiver(implementation, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP());
+                return Inheritance.upcast(?*BasicDecimal, Inheritance.call(implementation, "getVelocityYBasicDecimalP", .{  }));
             }
             fn zero(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "zero").zero();
+                return Inheritance.call(implementation, "zero", .{  });
             }
             fn setVelocityWithBigDecimalAndDirection(interface_pointer: *anyopaque, magnitudeBasicDecimal: ?*BasicDecimal, direction: ?*Direction, otherDirection: ?*Direction) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -153,7 +153,7 @@ pub const BasicVelocityInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getVelocityXBasicDecimalPFn = Methods.getVelocityXBasicDecimalP, .getVelocityYBasicDecimalPFn = Methods.getVelocityYBasicDecimalP, .zeroFn = Methods.zero, .setVelocityWithBigDecimalAndDirectionFn = Methods.setVelocityWithBigDecimalAndDirection, .addVelocityWithBigDecimalAndDirectionFn = Methods.addVelocityWithBigDecimalAndDirection, .setVelocityWithDirectionFn = Methods.setVelocityWithDirection, .addVelocityWithDirectionFn = Methods.addVelocityWithDirection, .setVelocityWithBigDecimalFn = Methods.setVelocityWithBigDecimal, .addVelocityWithBigDecimalFn = Methods.addVelocityWithBigDecimal, .setVelocityFn = Methods.setVelocity, .addVelocityFn = Methods.addVelocity, .addVelocityiFn = Methods.addVelocityi };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getVelocityXBasicDecimalPFn = Methods.getVelocityXBasicDecimalP, .getVelocityYBasicDecimalPFn = Methods.getVelocityYBasicDecimalP, .zeroFn = Methods.zero, .setVelocityWithBigDecimalAndDirectionFn = Methods.setVelocityWithBigDecimalAndDirection, .addVelocityWithBigDecimalAndDirectionFn = Methods.addVelocityWithBigDecimalAndDirection, .setVelocityWithDirectionFn = Methods.setVelocityWithDirection, .addVelocityWithDirectionFn = Methods.addVelocityWithDirection, .setVelocityWithBigDecimalFn = Methods.setVelocityWithBigDecimal, .addVelocityWithBigDecimalFn = Methods.addVelocityWithBigDecimal, .setVelocityFn = Methods.setVelocity, .addVelocityFn = Methods.addVelocity, .addVelocityiFn = Methods.addVelocityi };
         return this;
     }
 };

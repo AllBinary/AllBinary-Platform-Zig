@@ -24,6 +24,8 @@ const AnalogLocationInputProcessor = @import("org/allbinary/android/input/motion
 pub const AnalogControllerVisitor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.input.motion.AnalogControllerVisitor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

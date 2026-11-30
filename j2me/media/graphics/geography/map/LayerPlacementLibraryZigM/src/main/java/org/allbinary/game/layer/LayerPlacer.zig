@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LayerPlacer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.LayerPlacer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     enumerationUtil: ?*EnumerationUtil = null,
     layerInterfaceVisitor: ?*LayerInterfaceVisitor = null,
     dimension: ?*GPoint = null,
@@ -64,7 +66,7 @@ pub const LayerPlacer = struct {
 
     // throws Exception
     pub fn processList(self: *Self, list: ?*BasicArrayList) void {
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var layerPlacementInterface: ?*LayerPlacementInterface = null;
         {
             var index: i32 = 0;
@@ -80,8 +82,8 @@ pub const LayerPlacer = struct {
     pub fn process(self: *Self, layerPlacementInterface: ?*LayerPlacementInterface) void {
         const relativePoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(self, "getPoint", .{ layerPlacementInterface }));
         const layerInterfaceFactory: ?*LayerInterfaceFactory = Inheritance.upcast(?*LayerInterfaceFactory, LayerInterfaceFactory.getInstance());
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, layerPlacementInterface.?.getInstance());
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(hashtable.?, "keys").keys());
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(layerPlacementInterface.?, "getInstance", .{  }));
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(hashtable.?, "keys", .{  }));
         var point: ?*GPoint = null;
         var layerHashtable: ?*ABHashtable = null;
         var x: i32 = 0;
@@ -91,9 +93,9 @@ pub const LayerPlacer = struct {
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
             point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })));
             layerHashtable = Inheritance.upcast(@TypeOf(layerHashtable), Inheritance.cast(?*ABHashtable, Inheritance.call(hashtable.?, "get", .{ point })));
-            x = Inheritance.plus(point.?.getX(), relativePoint.?.getX());
-            y = Inheritance.plus(point.?.getY(), relativePoint.?.getY());
-            z = Inheritance.plus(point.?.getZ(), relativePoint.?.getZ());
+            x = Inheritance.plus(Inheritance.call(point.?, "getX", .{  }), Inheritance.call(relativePoint.?, "getX", .{  }));
+            y = Inheritance.plus(Inheritance.call(point.?, "getY", .{  }), Inheritance.call(relativePoint.?, "getY", .{  }));
+            z = Inheritance.plus(Inheritance.call(point.?, "getZ", .{  }), Inheritance.call(relativePoint.?, "getZ", .{  }));
             layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.call(layerInterfaceFactory.?, "getNexInstance", .{ layerHashtable, x, y, z }));
             _ = Inheritance.call(self.layerInterfaceVisitor.?, "visit", .{ layerInterface });
         }
@@ -103,17 +105,17 @@ pub const LayerPlacer = struct {
     // throws Exception
     pub fn getPoint(self: *Self, layerPlacementInterface: ?*LayerPlacementInterface) ?*GPoint {
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        const layerPlacementType: ?*LayerPlacementType = Inheritance.upcast(?*LayerPlacementType, layerPlacementInterface.?.getLayerType());
+        const layerPlacementType: ?*LayerPlacementType = Inheritance.upcast(?*LayerPlacementType, Inheritance.call(layerPlacementInterface.?, "getLayerType", .{  }));
         if (Object.same(layerPlacementType, Inheritance.fieldPointer(LayerPlacementTypeFactory.getInstance().?, "MAP").*)) {
-            const width: i32 = layerPlacementInterface.?.getWidth();
-            const height: i32 = layerPlacementInterface.?.getHeight();
-            const x: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.dimension.?.getX(), width)), 2));
-            const y: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.dimension.?.getY(), height)), 2));
+            const width: i32 = Inheritance.call(layerPlacementInterface.?, "getWidth", .{  });
+            const height: i32 = Inheritance.call(layerPlacementInterface.?, "getHeight", .{  });
+            const x: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(self.dimension.?, "getX", .{  }), width)), 2));
+            const y: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(self.dimension.?, "getY", .{  }), height)), 2));
             return Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         } else if (Object.same(layerPlacementType, Inheritance.fieldPointer(LayerPlacementTypeFactory.getInstance().?, "UP").*)) {
-            const width: i32 = layerPlacementInterface.?.getWidth();
-            const height: i32 = layerPlacementInterface.?.getHeight();
-            const x: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.dimension.?.getX(), width)), 2));
+            const width: i32 = Inheritance.call(layerPlacementInterface.?, "getWidth", .{  });
+            const height: i32 = Inheritance.call(layerPlacementInterface.?, "getHeight", .{  });
+            const x: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(self.dimension.?, "getX", .{  }), width)), 2));
             const y: i32 = -height;
             return Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         } else {

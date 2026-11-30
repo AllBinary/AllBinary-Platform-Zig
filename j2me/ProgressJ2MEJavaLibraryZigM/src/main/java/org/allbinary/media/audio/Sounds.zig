@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Sounds = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.Sounds";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     soundStrings: ?*SoundStrings = null,
@@ -68,8 +70,8 @@ pub const Sounds = struct {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
         const commonLabels: ?*CommonLabels = Inheritance.upcast(?*CommonLabels, CommonLabels.getInstance());
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
-        _ = self.soundsFactoryInterface.?.init();
-        const soundInterfaceArray: []?*Sound = self.soundsFactoryInterface.?.getSoundInterfaceArray();
+        _ = Inheritance.call(self.soundsFactoryInterface.?, "init", .{  });
+        const soundInterfaceArray: []?*Sound = Inheritance.call(self.soundsFactoryInterface.?, "getSoundInterfaceArray", .{  });
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         var indexInteger: ?*Integer = null;
         var indexString: ?*String = null;
@@ -81,13 +83,13 @@ pub const Sounds = struct {
             if (!Object.isNull(soundInterface)) {
                 indexInteger = Inheritance.upcast(@TypeOf(indexInteger), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ i }));
                 indexString = Inheritance.upcast(@TypeOf(indexString), String.valueOf(indexInteger.?));
-                _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+                _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "INDEX_LABEL").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ indexString });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.soundStrings.?, "SOUND").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(soundInterface).?.class))).?))).name) });
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
-                _ = soundInterface.?.init();
+                _ = Inheritance.call(soundInterface.?, "init", .{  });
                 _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ 100, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.soundStrings.?, "INIT_SOUND").* }).?, "append", .{ indexString }))) });
             }
             }
@@ -100,16 +102,16 @@ pub const Sounds = struct {
     // throws Exception
     pub fn stopAll(self: *Self) void {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.soundStrings.?, "STOP_ALL").* });
-        const soundInterfaceArray: []?*Sound = self.soundsFactoryInterface.?.getSoundInterfaceArray();
+        const soundInterfaceArray: []?*Sound = Inheritance.call(self.soundsFactoryInterface.?, "getSoundInterfaceArray", .{  });
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
         var player: ?*Player = null;
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(soundInterfaceArray.len))) : (index += 1) {
             if (!Object.isNull(soundInterfaceArray[@intCast(index)])) {
-                player = Inheritance.upcast(@TypeOf(player), soundInterfaceArray[@intCast(index)].?.getPlayerP());
+                player = Inheritance.upcast(@TypeOf(player), Inheritance.call(soundInterfaceArray[@intCast(index)].?, "getPlayerP", .{  }));
                 if (!Object.isNull(player)) {
-                    _ = Inheritance.receiver(player.?, "stop").stop();
+                    _ = Inheritance.call(player.?, "stop", .{  });
                     _ = Inheritance.call(progressCanvas.?, "addPortion", .{ 100, Inheritance.fieldPointer(self.soundStrings.?, "STOPPING_SOUND").*, index });
                 }
             }
@@ -121,16 +123,16 @@ pub const Sounds = struct {
     // throws Exception
     pub fn closeAll(self: *Self) void {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.soundStrings.?, "CLOSE_ALL").* });
-        const soundInterfaceArray: []?*Sound = self.soundsFactoryInterface.?.getSoundInterfaceArray();
+        const soundInterfaceArray: []?*Sound = Inheritance.call(self.soundsFactoryInterface.?, "getSoundInterfaceArray", .{  });
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
         var player: ?*Player = null;
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(soundInterfaceArray.len))) : (index += 1) {
             if (!Object.isNull(soundInterfaceArray[@intCast(index)])) {
-                player = Inheritance.upcast(@TypeOf(player), soundInterfaceArray[@intCast(index)].?.getPlayerP());
+                player = Inheritance.upcast(@TypeOf(player), Inheritance.call(soundInterfaceArray[@intCast(index)].?, "getPlayerP", .{  }));
                 if (!Object.isNull(player)) {
-                    _ = Inheritance.receiver(player.?, "close").close();
+                    _ = Inheritance.call(player.?, "close", .{  });
                     _ = Inheritance.call(progressCanvas.?, "addPortion", .{ 100, Inheritance.fieldPointer(self.soundStrings.?, "CLOSING_SOUND").*, index });
                 }
             }

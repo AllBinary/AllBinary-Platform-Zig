@@ -94,25 +94,25 @@ pub const StartIntermissionPaintable = struct {
         this.initFields();
         this.gameCanvas = gameCanvas;
         this.stringArray = stringArray;
-        this.lastWidth = Inheritance.upcast(@TypeOf(this.lastWidth), array_N66724: { const array_N66724_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.stringArray.len)))) catch unreachable; @memset(array_N66724_array, 0); break :array_N66724 array_N66724_array; });
+        this.lastWidth = Inheritance.upcast(@TypeOf(this.lastWidth), array_N66724: { const array_N66724_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(this.stringArray.len)))) catch unreachable; @memset(array_N66724_array, 0); break :array_N66724 array_N66724_array; });
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
-        this.color = basicColor.?.intValue();
-        this.fontSize = font.?.getSize();
+        this.color = Inheritance.call(basicColor.?, "intValue", .{  });
+        this.fontSize = Inheritance.call(font.?, "getSize", .{  });
         this.font = font;
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeightP = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeightP = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const existingFont: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const existingFont: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         _ = Inheritance.call(self.fontDebugFactory.?, "setFont", .{ self.font, graphics });
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP3", .{ graphics, self.basicColor, self.color });
@@ -121,10 +121,10 @@ pub const StartIntermissionPaintable = struct {
             var index: i32 = @as(i32, @intCast(self.lineYOffsetArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
             if (self.hasChanged) {
-                self.lastWidth[@intCast(index)] = (Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ self.stringArray[@intCast(index)] }) >> @intCast(1));
+                self.lastWidth[@intCast(index)] = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ self.stringArray[@intCast(index)] }) >> @intCast(1));
             }
             beginWidth = self.lastWidth[@intCast(index)];
-            _ = Inheritance.call(graphics.?, "drawString", .{ self.stringArray[@intCast(index)], Inheritance.arithmetic(.subtract, displayInfo.?.getLastHalfWidth(), beginWidth), Inheritance.arithmetic(.subtract, displayInfo.?.getLastHalfHeight(), self.lineYOffsetArray[@intCast(index)]), self.anchor });
+            _ = Inheritance.call(graphics.?, "drawString", .{ self.stringArray[@intCast(index)], Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHalfWidth", .{  }), beginWidth), Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHalfHeight", .{  }), self.lineYOffsetArray[@intCast(index)]), self.anchor });
             }
         }
         self.hasChanged = false;
@@ -133,7 +133,7 @@ pub const StartIntermissionPaintable = struct {
     
 
     pub fn update(self: *Self) void {
-        const level: i32 = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self.gameCanvas.?, "getLayerManager").getLayerManager().?, "getGameInfo").getGameInfo().?, "getCurrentLevel").getCurrentLevel();
+        const level: i32 = Inheritance.call(Inheritance.call(Inheritance.call(self.gameCanvas.?, "getLayerManager", .{  }).?, "getGameInfo", .{  }).?, "getCurrentLevel", .{  });
         self.stringArray[@intCast(0)] = Inheritance.upcast(@TypeOf(self.stringArray[@intCast(0)]), Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.BEGIN_LEVEL }).?, "appendint", .{ level }))));
         {
             var index: i32 = @as(i32, @intCast(self.stringArray.len)) - 1;

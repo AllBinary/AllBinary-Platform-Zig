@@ -27,6 +27,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SpecialGameInputInterface = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.special.SpecialGameInputInterface";
+    pub const java_numeric_methods = .{ .{ "special1", "special1" }, .{ "special2", "special2" }, .{ "special3", "special3" }, .{ "special4", "special4" }, .{ "special5", "special5" }, };
     pointer: *anyopaque,
     object: Object,
     base: PaintableInterface,
@@ -107,27 +108,27 @@ pub const SpecialGameInputInterface = struct {
             }
             fn up(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "up").up();
+                return Inheritance.call(implementation, "up", .{  });
             }
             fn down(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "down").down();
+                return Inheritance.call(implementation, "down", .{  });
             }
             fn right(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "right").right();
+                return Inheritance.call(implementation, "right", .{  });
             }
             fn left(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "left").left();
+                return Inheritance.call(implementation, "left", .{  });
             }
             fn strafeLeft(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "strafeLeft").strafeLeft();
+                return Inheritance.call(implementation, "strafeLeft", .{  });
             }
             fn strafeRight(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "strafeRight").strafeRight();
+                return Inheritance.call(implementation, "strafeRight", .{  });
             }
             fn fire(interface_pointer: *anyopaque, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -155,7 +156,7 @@ pub const SpecialGameInputInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = PaintableInterface.of(object).?.*, .toStringFn = Methods.toString, .upFn = Methods.up, .downFn = Methods.down, .rightFn = Methods.right, .leftFn = Methods.left, .strafeLeftFn = Methods.strafeLeft, .strafeRightFn = Methods.strafeRight, .fireFn = Methods.fire, .special1Fn = Methods.special1, .special2Fn = Methods.special2, .special3Fn = Methods.special3, .special4Fn = Methods.special4, .special5Fn = Methods.special5 };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = PaintableInterface.of(object).?.*, .toStringFn = Methods.toString, .upFn = Methods.up, .downFn = Methods.down, .rightFn = Methods.right, .leftFn = Methods.left, .strafeLeftFn = Methods.strafeLeft, .strafeRightFn = Methods.strafeRight, .fireFn = Methods.fire, .special1Fn = Methods.special1, .special2Fn = Methods.special2, .special3Fn = Methods.special3, .special4Fn = Methods.special4, .special5Fn = Methods.special5 };
         return this;
     }
 };

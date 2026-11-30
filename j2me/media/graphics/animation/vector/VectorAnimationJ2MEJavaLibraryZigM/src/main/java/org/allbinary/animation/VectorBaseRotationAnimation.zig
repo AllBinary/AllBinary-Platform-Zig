@@ -52,7 +52,7 @@ pub const VectorBaseRotationAnimation = struct {
 
     pub fn jinit4(this: *Self, angleInfo: ?*AngleInfo, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.call(Inheritance.call(angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }), animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "setPoints", .{ currentPoints });
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
@@ -62,12 +62,12 @@ pub const VectorBaseRotationAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return self.getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        return Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
+        return Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  });
     }
     
 
@@ -77,12 +77,12 @@ pub const VectorBaseRotationAnimation = struct {
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "next").next();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "next", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "previous").previous();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "previous", .{  });
     }
     
 
@@ -110,7 +110,7 @@ pub const VectorBaseRotationAnimation = struct {
             var nextPointY: i32 = 0;
             var nextPoint: []i32 = &.{};
             var point: []i32 = &.{};
-            const currentPointsFrame: [][]i32 = self.currentPoints[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())];
+            const currentPointsFrame: [][]i32 = self.currentPoints[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))];
             const size: i32 = @as(i32, @intCast(currentPointsFrame.len));
             var index: i32 = size - 2;
             while (value_N67279: { index -= 1; break :value_N67279 index; } >= 0) {
@@ -142,7 +142,7 @@ pub const VectorBaseRotationAnimation = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, Inheritance.receiver(&self.base, "getBasicColorP").getBasicColorP());
+        return Inheritance.upcast(?*BasicColor, Inheritance.callSuper(&self.base, "getBasicColorP", .{  }));
     }
     
 

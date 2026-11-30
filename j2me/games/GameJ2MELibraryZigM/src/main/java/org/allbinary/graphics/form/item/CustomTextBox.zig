@@ -106,7 +106,7 @@ pub const CustomTextBox = struct {
             const platformKeyFactory: ?*PlatformKeyFactory = Inheritance.upcast(?*PlatformKeyFactory, PlatformKeyFactory.getInstance());
             const input: ?*Input = Inheritance.upcast(?*Input, Inheritance.call(self.inputFactory.?, "getInstanceById", .{ keyCode }));
             if (Inheritance.call(platformKeyFactory.?, "isSubmission", .{ input })) {
-                _ = self.submit();
+                _ = Inheritance.call(self, "submit", .{  });
             } else {
                 _ = Inheritance.call(self.textFieldItem.?, "keyPressed", .{ keyCode });
             }
@@ -125,12 +125,12 @@ pub const CustomTextBox = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.fieldPointer(self, "backgroundColor").* });
-        _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth").getLastWidth(), Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight").getLastHeight() });
+        _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.call(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight", .{  }) });
         _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.fieldPointer(self, "foregroundColor").* });
         if (!J2MEUtil.isJ2ME()) {
-            _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.receiver(self, "getTitle").getTitle(), 8, 1, 0 });
+            _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getTitle", .{  }), 8, 1, 0 });
         }
-        _ = Inheritance.call(self, "paintXY", .{ graphics, 8, Inheritance.receiverOf(graphics.?.getFont().?, "getHeight").getHeight() + 2 });
+        _ = Inheritance.call(self, "paintXY", .{ graphics, 8, Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "getHeight", .{  }) + 2 });
         _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
     

@@ -16,6 +16,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const ABCustomItem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.item.ABCustomItem";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_CUSTOM_ITEM: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

@@ -24,6 +24,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const Input = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.Input";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     id: i32 = 0,
     name: ?*String = null,
 
@@ -72,9 +74,9 @@ pub const Input = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Name: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Id: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getId() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getId", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

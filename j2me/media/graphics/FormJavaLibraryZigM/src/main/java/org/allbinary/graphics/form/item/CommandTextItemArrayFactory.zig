@@ -35,6 +35,8 @@ const Boolean = @import("java/lang/Boolean.zig").Boolean;
 pub const CommandTextItemArrayFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.item.CommandTextItemArrayFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     visitorInterface: ?*Visitor = null,
 
@@ -62,11 +64,11 @@ pub const CommandTextItemArrayFactory = struct {
     pub fn getInstance(self: *Self, vector: ?Object, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) []?*ABCustomItem {
         const vectorUtil: ?*VectorUtil = Inheritance.upcast(?*VectorUtil, VectorUtil.getInstance());
         const size: i32 = Inheritance.call(vectorUtil.?, "getSize", .{ vector });
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
         var textItem: ?*CommandTextItem = null;
         var priorityLimit: i32 = 7;
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        const isLargeEnoughDisplayForBigMenu: bool = (displayInfo.?.isPortrait() and Inheritance.arithmetic(.greater_equal, displayInfo.?.getLastHeight(), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "MEDIUM_WIDTH").*)) or (!displayInfo.?.isPortrait() and Inheritance.arithmetic(.greater_equal, displayInfo.?.getLastWidth(), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "MEDIUM_WIDTH").*));
+        const isLargeEnoughDisplayForBigMenu: bool = (Inheritance.call(displayInfo.?, "isPortrait", .{  }) and Inheritance.arithmetic(.greater_equal, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "MEDIUM_WIDTH").*)) or (!Inheritance.call(displayInfo.?, "isPortrait", .{  }) and Inheritance.arithmetic(.greater_equal, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "MEDIUM_WIDTH").*));
         if (!isLargeEnoughDisplayForBigMenu and size > 3) {
             priorityLimit = 3;
         }
@@ -75,16 +77,16 @@ pub const CommandTextItemArrayFactory = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             command = Inheritance.upcast(@TypeOf(command), Inheritance.cast(?*Command, Inheritance.call(vectorUtil.?, "elementAt", .{ vector, index })));
-            if (Inheritance.arithmetic(.less, command.?.getPriority(), priorityLimit)) {
+            if (Inheritance.arithmetic(.less, Inheritance.call(command.?, "getPriority", .{  }), priorityLimit)) {
                 const aBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(self.visitorInterface.?, "visit", .{ command })));
-                if (aBoolean.?.booleanValue()) {
+                if (Inheritance.call(aBoolean.?, "booleanValue", .{  })) {
                     textItem = Inheritance.callStatic(CommandTextItem, "create5", .{ command, (jclinit_N66787: { Inheritance.clinit(ImageItem); break :jclinit_N66787 Inheritance.Declaring(ImageItem, "LAYOUT_DEFAULT").LAYOUT_DEFAULT; }), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, backgroundBasicColor, foregroundBasicColor });
                     _ = Inheritance.call(self.list.?, "add", .{ textItem });
                 }
             }
             }
         }
-        const textItemArray: []?*ABCustomItem = array_N66975: { const array_N66975_array = allocator.alloc(?*ABCustomItem, @intCast(self.list.?.size())) catch unreachable; @memset(array_N66975_array, null); break :array_N66975 array_N66975_array; };
+        const textItemArray: []?*ABCustomItem = array_N66975: { const array_N66975_array = Inheritance.allocateArray(?*ABCustomItem, @intCast(Inheritance.call(self.list.?, "size", .{  }))) catch unreachable; @memset(array_N66975_array, null); break :array_N66975 array_N66975_array; };
         const size2: i32 = @as(i32, @intCast(textItemArray.len));
         {
             var index: i32 = 0;

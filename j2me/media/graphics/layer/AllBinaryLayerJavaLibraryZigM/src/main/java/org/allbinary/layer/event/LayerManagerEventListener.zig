@@ -26,7 +26,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LayerManagerEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.event.LayerManagerEventListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ LayerManagerEventListenerInterface };
+    jdynamic: ?Object = null,
     // Implements LayerManagerEventListenerInterface
 
     pub fn create() *Self {

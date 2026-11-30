@@ -34,6 +34,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DefaultGameInitializationListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.init.DefaultGameInitializationListener";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ GameInitializedListenerInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     swtJOGLProcessor: ?*SWTJOGLProcessor = null,
     firstTime: bool = false,
@@ -58,7 +61,7 @@ pub const DefaultGameInitializationListener = struct {
         _ = &this;
         this.initFields();
         const gameInitializedEventHandler: ?*GameInitializedEventHandler = Inheritance.upcast(?*GameInitializedEventHandler, GameInitializedEventHandler.getInstance());
-        _ = Inheritance.receiver(gameInitializedEventHandler.?, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(gameInitializedEventHandler.?, "removeAllListeners", .{  });
         _ = Inheritance.call(gameInitializedEventHandler.?, "addListenerInterface", .{ Inheritance.cast(?*GameInitializedListenerInterface, this) });
     }
     
@@ -74,15 +77,15 @@ pub const DefaultGameInitializationListener = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, self, ON_GAME_INITIALIZED });
-            while (!self.swtJOGLProcessor.?.isHolderCreated()) {
+            while (!Inheritance.call(self.swtJOGLProcessor.?, "isHolderCreated", .{  })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "UPDATE").*, self, ON_GAME_INITIALIZED });
                 _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(20), .awake) catch {});
             }
-            _ = Inheritance.call(FeatureResourceInitializationUtil.getInstance().?, "init", .{ Inheritance.receiver(gameInitializedEvent.?, "getLevel").getLevel() });
+            _ = Inheritance.call(FeatureResourceInitializationUtil.getInstance().?, "init", .{ Inheritance.call(gameInitializedEvent.?, "getLevel", .{  }) });
             if (self.firstTime) {
                 self.firstTime = false;
             } else {
-                _ = self.swtJOGLProcessor.?.onSurfaceChanged();
+                _ = Inheritance.call(self.swtJOGLProcessor.?, "onSurfaceChanged", .{  });
             }
         }
         // catch (Exception e):

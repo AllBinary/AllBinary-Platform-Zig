@@ -57,7 +57,7 @@ pub const OptimizedGameInputLayerProcessorForCollidableLayer = struct {
 
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.receiver(layerInterface.?, "implmentsGameInputInterface").implmentsGameInputInterface()) {
+        if (Inheritance.call(layerInterface.?, "implmentsGameInputInterface", .{  })) {
             return true;
         } else {
             return false;

@@ -23,6 +23,8 @@ const GameKeyEvent = @import("org/allbinary/game/input/event/GameKeyEvent.zig").
 pub const GameKeyEventUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.event.GameKeyEventUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -40,7 +42,7 @@ pub const GameKeyEventUtil = struct {
 
     pub fn getKey(anyType: ?Object) i32 {
         const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.cast(?*GameKeyEvent, anyType));
-        return Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
+        return Inheritance.call(gameKeyEvent.?, "getKey", .{  });
     }
 };
 

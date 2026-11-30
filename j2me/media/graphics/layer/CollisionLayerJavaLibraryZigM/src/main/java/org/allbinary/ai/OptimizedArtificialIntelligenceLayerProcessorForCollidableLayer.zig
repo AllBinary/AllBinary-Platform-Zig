@@ -51,14 +51,14 @@ pub const OptimizedArtificialIntelligenceLayerProcessorForCollidableLayer = stru
         _ = index;
         _ = &self;
         const artificialIntelligenceCompositeInterface: ?*CollidableCompositeLayer = Inheritance.upcast(?*CollidableCompositeLayer, Inheritance.cast(?*CollidableCompositeLayer, layerInterface));
-        _ = Inheritance.call(Inheritance.receiver(artificialIntelligenceCompositeInterface.?, "getArtificialIntelligenceInterface").getArtificialIntelligenceInterface().?, "processAI", .{ allBinaryLayerManager });
+        _ = Inheritance.call(Inheritance.call(artificialIntelligenceCompositeInterface.?, "getArtificialIntelligenceInterface", .{  }).?, "processAI", .{ allBinaryLayerManager });
     }
     
 
     // throws Exception
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.receiver(layerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+        if (Inheritance.call(layerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
             return true;
         } else {
             return false;

@@ -57,8 +57,8 @@ pub const PCGameInputMapping = struct {
         _ = TrackballMotionGestureFactory.getInstance();
         _ = BasicTouchInputFactory.getInstance();
         _ = Inheritance.callSuper(&self.base, "init", .{ abeClientInformation });
-        if (Inheritance.receiver(self, "getTotalMapped").getTotalMapped() == 0 or Inheritance.receiver(self, "isDefaultNew").isDefaultNew()) {
-            _ = Inheritance.call(Inheritance.receiver(self, "getInputMapping").getInputMapping().?, "addMapping", .{ Inheritance.receiver(self, "getDefault").getDefault() });
+        if (Inheritance.call(self, "getTotalMapped", .{  }) == 0 or Inheritance.call(self, "isDefaultNew", .{  })) {
+            _ = Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "addMapping", .{ Inheritance.call(self, "getDefault", .{  }) });
             _ = Inheritance.call(self, "save", .{ abeClientInformation });
         }
     }

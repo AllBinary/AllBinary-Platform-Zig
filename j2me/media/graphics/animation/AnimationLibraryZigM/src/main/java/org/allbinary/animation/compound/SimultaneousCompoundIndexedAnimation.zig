@@ -68,13 +68,13 @@ pub const SimultaneousCompoundIndexedAnimation = struct {
 
     pub fn getFrame(self: *Self) i32 {
         const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(0)]));
-        return Inheritance.receiver(indexedAnimation.?, "getFrame").getFrame();
+        return Inheritance.call(indexedAnimation.?, "getFrame", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
         const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(0)]));
-        return Inheritance.receiver(indexedAnimation.?, "getSize").getSize();
+        return Inheritance.call(indexedAnimation.?, "getSize", .{  });
     }
     
 
@@ -84,7 +84,7 @@ pub const SimultaneousCompoundIndexedAnimation = struct {
             var index: i32 = @as(i32, @intCast(self.animationInterfaceArray.len));
             while (value_N66497: { index -= 1; break :value_N66497 index; } >= 0) {
             indexedAnimation = Inheritance.upcast(@TypeOf(indexedAnimation), Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(index)]));
-            _ = Inheritance.receiver(indexedAnimation.?, "previousFrame").previousFrame();
+            _ = Inheritance.call(indexedAnimation.?, "previousFrame", .{  });
             }
         }
     }
@@ -107,7 +107,7 @@ pub const SimultaneousCompoundIndexedAnimation = struct {
         {
             var index: i32 = @as(i32, @intCast(self.animationInterfaceArray.len));
             while (value_N66764: { index -= 1; break :value_N66764 index; } >= 0) {
-            _ = self.animationInterfaceArray[@intCast(index)].?.nextFrame();
+            _ = Inheritance.call(self.animationInterfaceArray[@intCast(index)].?, "nextFrame", .{  });
             }
         }
     }

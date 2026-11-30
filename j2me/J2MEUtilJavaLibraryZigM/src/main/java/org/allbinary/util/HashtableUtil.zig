@@ -28,6 +28,8 @@ const EnumerationUtil = @import("org/allbinary/util/EnumerationUtil.zig").Enumer
 pub const HashtableUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.HashtableUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     enumerationUtil: ?*EnumerationUtil = null,
     var instance: ?*HashtableUtil = null;
 
@@ -69,7 +71,7 @@ pub const HashtableUtil = struct {
     
 
     pub fn putAll(self: *Self, fromHashtable: ?*ABHashtable, hashtable: ?*ABHashtable) void {
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(fromHashtable.?, "keys").keys());
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(fromHashtable.?, "keys", .{  }));
         var keyCanBeNull: ?Object = null;
         var valueCanBeNull: ?Object = null;
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
@@ -84,9 +86,9 @@ pub const HashtableUtil = struct {
     
 
     pub fn getKeysAsArray(self: *Self, hashtable: ?*ABHashtable) []?Object {
-        const objectArray: []?Object = array_N66221: { const array_N66221_array = allocator.alloc(?Object, @intCast(Inheritance.receiver(hashtable.?, "size").size())) catch unreachable; @memset(array_N66221_array, null); break :array_N66221 array_N66221_array; };
+        const objectArray: []?Object = array_N66221: { const array_N66221_array = Inheritance.allocateArray(?Object, @intCast(Inheritance.call(hashtable.?, "size", .{  }))) catch unreachable; @memset(array_N66221_array, null); break :array_N66221 array_N66221_array; };
         var index: i32 = 0;
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(hashtable.?, "keys").keys());
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(hashtable.?, "keys", .{  }));
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
             objectArray[@intCast(value_N66376: { const value_N66376_value = index; index += 1; break :value_N66376 value_N66376_value; })] = Inheritance.upcast(@TypeOf(objectArray[@intCast(value_N66376: { const value_N66376_value = index; index += 1; break :value_N66376 value_N66376_value; })]), Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }));
         }
@@ -95,8 +97,8 @@ pub const HashtableUtil = struct {
     
 
     pub fn getKeysAsList(self: *Self, hashtable: ?*ABHashtable) ?*BasicArrayList {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ Inheritance.receiver(hashtable.?, "size").size() }));
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(hashtable.?, "keys").keys());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ Inheritance.call(hashtable.?, "size", .{  }) }));
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(hashtable.?, "keys", .{  }));
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
             _ = Inheritance.call(list.?, "add", .{ Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }) });
         }

@@ -80,15 +80,15 @@ pub const FeaturedResourceRelativeRelationshipFactory = struct {
 
     // throws Exception
     pub fn getRelativeRelationshipList(self: *Self, resource: ?*String, layer: ?*AllBinaryLayer) ?*BasicArrayList {
-        const featureReleaseList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getList").getList());
-        const size: i32 = Inheritance.receiverOf(Inheritance.receiver(self, "getList").getList().?, "size").size();
+        const featureReleaseList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getList", .{  }));
+        const size: i32 = Inheritance.call(Inheritance.call(self, "getList", .{  }).?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const featureInterface: ?*ResourceRelativeRelationshipFactoryInterface = Inheritance.upcast(?*ResourceRelativeRelationshipFactoryInterface, Inheritance.cast(?*ResourceRelativeRelationshipFactoryInterface, Inheritance.fieldPointer(featureReleaseList.?, "objectArray").*[@intCast(index)]));
-            if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
+            if (Inheritance.call(featureInterface.?, "isFeature", .{  })) {
                 const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(featureInterface.?, "getResourceRelativeRelationshipList", .{ resource }));
-                if (!Object.same(list, self.basicArrayListUtil.?.getImmutableInstance())) {
+                if (!Object.same(list, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }))) {
                     return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "duplicate", .{ list, layer }));
                 }
             }
@@ -103,12 +103,12 @@ pub const FeaturedResourceRelativeRelationshipFactory = struct {
         _ = &self;
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
         const newList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const relativeRelationship: ?*RelativeRelationship = Inheritance.upcast(?*RelativeRelationship, Inheritance.cast(?*RelativeRelationship, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.call(newList.?, "add", .{ Inheritance.callStatic(RelativeLayerRelationship, "create3", .{ layer, Inheritance.call(pointFactory.?, "createXY", .{ relativeRelationship.?.getX(), relativeRelationship.?.getY() }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() }) });
+            _ = Inheritance.call(newList.?, "add", .{ Inheritance.callStatic(RelativeLayerRelationship, "create3", .{ layer, Inheritance.call(pointFactory.?, "createXY", .{ Inheritance.call(relativeRelationship.?, "getX", .{  }), Inheritance.call(relativeRelationship.?, "getY", .{  }) }), Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }) }) });
             }
         }
         return Inheritance.upcast(?*BasicArrayList, newList);

@@ -111,24 +111,24 @@ pub const ScrollCurrentSelectionForm = struct {
     
 
     pub fn processTempHorizontalForm(self: *Self) void {
-        self.dx = Inheritance.plus(Inheritance.arithmetic(.subtract, Inheritance.fieldPointer(self, "x").*, 30), (Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth").getWidth() >> @intCast(1)));
+        self.dx = Inheritance.plus(Inheritance.arithmetic(.subtract, Inheritance.fieldPointer(self, "x").*, 30), (Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth", .{  }) >> @intCast(1)));
         self.dy = Inheritance.fieldPointer(self, "y").*;
     }
     
 
     pub fn processHorizontalForm(self: *Self) void {
-        const size: i32 = Inheritance.receiver(self, "size").size();
+        const size: i32 = Inheritance.call(self, "size", .{  });
         var totalWidth: i32 = 0;
         var item: ?*ABCustomItem = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             item = Inheritance.upcast(@TypeOf(item), Inheritance.call(self, "get", .{ index }));
-            totalWidth += Inheritance.plus(item.?.getMinimumWidth(), Inheritance.fieldPointer(self, "border").*);
+            totalWidth += Inheritance.plus(Inheritance.call(item.?, "getMinimumWidth", .{  }), Inheritance.fieldPointer(self, "border").*);
             }
         }
-        self.dx = Inheritance.arithmetic(.subtract, Inheritance.plus(Inheritance.fieldPointer(self, "x").*, (Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth").getWidth() >> @intCast(1))), (totalWidth >> @intCast(1)));
-        self.dy = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, (Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight").getHeight() >> @intCast(1)));
+        self.dx = Inheritance.arithmetic(.subtract, Inheritance.plus(Inheritance.fieldPointer(self, "x").*, (Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth", .{  }) >> @intCast(1))), (totalWidth >> @intCast(1)));
+        self.dy = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, (Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight", .{  }) >> @intCast(1)));
         if (self.moveForSmallScreen) {
             const maxTitleHeight: i32 = 175;
             if (self.dy < maxTitleHeight) {
@@ -140,21 +140,21 @@ pub const ScrollCurrentSelectionForm = struct {
 
     pub fn processVerticalForm(self: *Self) void {
         var totalHeight: i32 = 0;
-        const size: i32 = Inheritance.receiver(self, "size").size();
+        const size: i32 = Inheritance.call(self, "size", .{  });
         var item2: ?*ABCustomItem = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             item2 = Inheritance.upcast(@TypeOf(item2), Inheritance.call(self, "get", .{ index }));
-            if (Inheritance.arithmetic(.less, self.maxWidth, item2.?.getMinimumWidth())) {
-                self.maxWidth = item2.?.getMinimumWidth();
+            if (Inheritance.arithmetic(.less, self.maxWidth, Inheritance.call(item2.?, "getMinimumWidth", .{  }))) {
+                self.maxWidth = Inheritance.call(item2.?, "getMinimumWidth", .{  });
             }
-            totalHeight += Inheritance.plus(item2.?.getMinimumHeight(), Inheritance.fieldPointer(self, "border").*);
+            totalHeight += Inheritance.plus(Inheritance.call(item2.?, "getMinimumHeight", .{  }), Inheritance.fieldPointer(self, "border").*);
             }
         }
-        self.dx = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth").getWidth(), self.maxWidth)), 2));
-        if (Inheritance.receiver(self, "size").size() > 0) {
-            self.dy = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight").getHeight(), totalHeight)), 2)));
+        self.dx = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth", .{  }), self.maxWidth)), 2));
+        if (Inheritance.call(self, "size", .{  }) > 0) {
+            self.dy = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight", .{  }), totalHeight)), 2)));
             if (self.moveForSmallScreen) {
                 const maxTitleHeight: i32 = 175;
                 if (self.dy < maxTitleHeight) {
@@ -194,7 +194,7 @@ pub const ScrollCurrentSelectionForm = struct {
     
 
     pub fn getDiffX(self: *Self, item: ?*ABCustomItem) i32 {
-        return ((Inheritance.arithmetic(.subtract, self.maxWidth, item.?.getMinimumWidth())) >> @intCast(1));
+        return ((Inheritance.arithmetic(.subtract, self.maxWidth, Inheritance.call(item.?, "getMinimumWidth", .{  }))) >> @intCast(1));
     }
     
 
@@ -210,11 +210,11 @@ pub const ScrollCurrentSelectionForm = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         { // try
-            _ = self.processor.?.process();
+            _ = Inheritance.call(self.processor.?, "process", .{  });
             var delta: i32 = 0;
-            var deltaX: i32 = self.getDx();
-            var deltaY: i32 = self.getDy();
-            const size: i32 = Inheritance.receiver(self, "size").size();
+            var deltaX: i32 = Inheritance.call(self, "getDx", .{  });
+            var deltaY: i32 = Inheritance.call(self, "getDy", .{  });
+            const size: i32 = Inheritance.call(self, "size", .{  });
             const formTypeFactory: ?*FormTypeFactory = Inheritance.upcast(?*FormTypeFactory, FormTypeFactory.getInstance());
             var item: ?*ABCustomItem = null;
             {
@@ -222,7 +222,7 @@ pub const ScrollCurrentSelectionForm = struct {
                 while (index < size) : (index += 1) {
                 item = Inheritance.upcast(@TypeOf(item), Inheritance.call(self, "get", .{ index }));
                 const diffX: i32 = Inheritance.call(self.preItemIndexDx.?, "getDx", .{ index, item, self.dx, self.dy });
-                if (index == Inheritance.receiver(self, "getSelectedIndex").getSelectedIndex()) {
+                if (index == Inheritance.call(self, "getSelectedIndex", .{  })) {
                     delta = Inheritance.call(self, "paintItem", .{ graphics, index, item, deltaX + diffX, deltaY });
                     _ = Inheritance.call(Inheritance.fieldPointer(self, "paintable").*.?, "paint", .{ graphics, index, deltaX + diffX, deltaY });
                 } else {

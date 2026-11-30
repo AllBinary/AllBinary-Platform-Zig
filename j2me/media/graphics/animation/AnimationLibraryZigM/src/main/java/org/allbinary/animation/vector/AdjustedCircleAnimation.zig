@@ -85,7 +85,7 @@ pub const AdjustedCircleAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.receiver(self, "getBasicColorP").getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
         _ = Inheritance.call(graphics.?, "drawArc", .{ x + self.xAdjustment, y + self.yAdjustment, Inheritance.fieldPointer(self, "width").*, Inheritance.fieldPointer(self, "height").*, 0, Inheritance.fieldPointer(self, "TOTAL_ANGLE").* });
     }
 };

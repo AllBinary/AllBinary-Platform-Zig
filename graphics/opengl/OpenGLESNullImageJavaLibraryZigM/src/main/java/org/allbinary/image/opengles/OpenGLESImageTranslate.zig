@@ -24,6 +24,8 @@ const OpenGLESImage = @import("org/allbinary/image/opengles/OpenGLESImage.zig").
 pub const OpenGLESImageTranslate = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLESImageTranslate";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLESImageTranslate = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

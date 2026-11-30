@@ -44,8 +44,8 @@ pub const CommandCurrentSelectionForm = struct {
     // Implements UpdateMyFontInterface
 
     fn initFields(this: *Self) void {
-        this.selectedAnimationArray = array_N65964: { const array_N65964_array = allocator.alloc(?*Animation, @intCast(16)) catch unreachable; @memset(array_N65964_array, null); break :array_N65964 array_N65964_array; };
-        this.unSelectedAnimationArray = array_N66026: { const array_N66026_array = allocator.alloc(?*Animation, @intCast(16)) catch unreachable; @memset(array_N66026_array, null); break :array_N66026 array_N66026_array; };
+        this.selectedAnimationArray = array_N65964: { const array_N65964_array = Inheritance.allocateArray(?*Animation, @intCast(16)) catch unreachable; @memset(array_N65964_array, null); break :array_N65964 array_N65964_array; };
+        this.unSelectedAnimationArray = array_N66026: { const array_N66026_array = Inheritance.allocateArray(?*Animation, @intCast(16)) catch unreachable; @memset(array_N66026_array, null); break :array_N66026 array_N66026_array; };
     }
     
 
@@ -61,14 +61,14 @@ pub const CommandCurrentSelectionForm = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create8", .{ title, items, ItemPaintableFactory.getInstance(), border, -3, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
-        _ = this.initAnimations();
+        _ = Inheritance.call(this, "initAnimations", .{  });
         _ = Inheritance.call(this, "addAll", .{ items });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(self, "updateAll", .{ graphics, Inheritance.receiver(self, "getAllitems").getAllitems() });
+        _ = Inheritance.call(self, "updateAll", .{ graphics, Inheritance.call(self, "getAllitems", .{  }) });
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
@@ -104,8 +104,8 @@ pub const CommandCurrentSelectionForm = struct {
         const basicColorFactory: ?*BasicColorFactory = Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.getInstance());
         const buttonColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(basicColorFactory.?, "TRANSPARENT_GREY").*);
         const selectedButtonColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(basicColorFactory.?, "TRANSPARENT_RED").*);
-        const width: i32 = item.?.getMinimumWidth();
-        const height: i32 = item.?.getMinimumHeight();
+        const width: i32 = Inheritance.call(item.?, "getMinimumWidth", .{  });
+        const height: i32 = Inheritance.call(item.?, "getMinimumHeight", .{  });
         var adjustedBorder: i32 = 3;
         const offset: i32 = -(Inheritance.plus(Inheritance.fieldPointer(self, "halfBorder").*, adjustedBorder));
         const rectWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.plus(width, Inheritance.fieldPointer(self, "border").*), adjustedBorder);
@@ -139,8 +139,8 @@ pub const CommandCurrentSelectionForm = struct {
         const basicColorFactory: ?*BasicColorFactory = Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.getInstance());
         const buttonColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(basicColorFactory.?, "TRANSPARENT_GREY").*);
         const selectedButtonColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(basicColorFactory.?, "TRANSPARENT_RED").*);
-        const width: i32 = item.?.getMinimumWidth();
-        const height: i32 = item.?.getMinimumHeight();
+        const width: i32 = Inheritance.call(item.?, "getMinimumWidth", .{  });
+        const height: i32 = Inheritance.call(item.?, "getMinimumHeight", .{  });
         var adjustedBorder: i32 = 3;
         const offset: i32 = -(Inheritance.plus(Inheritance.fieldPointer(self, "halfBorder").*, adjustedBorder));
         const rectWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.plus(width, Inheritance.fieldPointer(self, "border").*), adjustedBorder);
@@ -180,9 +180,9 @@ pub const CommandCurrentSelectionForm = struct {
     
 
     pub fn getSelectedCommand(self: *Self) ?*Command {
-        const index: i32 = Inheritance.receiver(&self.base, "getSelectedIndex").getSelectedIndex();
+        const index: i32 = Inheritance.callSuper(&self.base, "getSelectedIndex", .{  });
         const commandTextItem: ?*CommandTextItem = Inheritance.upcast(?*CommandTextItem, Inheritance.cast(?*CommandTextItem, Inheritance.call(self, "get", .{ index })));
-        return Inheritance.upcast(?*Command, Inheritance.receiver(commandTextItem.?, "getCommand").getCommand());
+        return Inheritance.upcast(?*Command, Inheritance.call(commandTextItem.?, "getCommand", .{  }));
     }
     
 
@@ -199,8 +199,8 @@ pub const CommandCurrentSelectionForm = struct {
     
 
     pub fn deleteAll(self: *Self) void {
-        _ = self.initAnimations();
-        _ = Inheritance.receiver(&self.base, "deleteAll").deleteAll();
+        _ = Inheritance.call(self, "initAnimations", .{  });
+        _ = Inheritance.callSuper(&self.base, "deleteAll", .{  });
     }
     
 

@@ -67,8 +67,8 @@ pub const DownKeyEventHandlerBase = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -90,7 +90,7 @@ pub const DownKeyEventHandlerBase = struct {
     // throws Exception
     pub fn fireEventI(self: *Self, eventObject: ?*Integer) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66578: { index -= 1; break :value_N66578 index; } >= 0) {
             { // try
                 const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
@@ -102,7 +102,7 @@ pub const DownKeyEventHandlerBase = struct {
         }
         var index: i32 = 0;
         var eventListenerInterface: ?*EventListenerInterface = null;
-        while (index < Inheritance.receiverOf(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size").size()) {
+        while (index < Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index })));
                 _ = Inheritance.call(self, "processI", .{ eventObject, eventListenerInterface });
@@ -116,7 +116,7 @@ pub const DownKeyEventHandlerBase = struct {
 
     // throws Exception
     pub fn fireEventForGameKeyEvent(self: *Self, eventObject: ?*GameKeyEvent) void {
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = size;
             while (value_N67328: { index -= 1; break :value_N67328 index; } >= 0) {
@@ -130,7 +130,7 @@ pub const DownKeyEventHandlerBase = struct {
         }
         var index: i32 = 0;
         var eventListenerInterface: ?*EventListenerInterface = null;
-        while (index < Inheritance.receiverOf(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size").size()) {
+        while (index < Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index })));
                 _ = Inheritance.call(self, "processEvent", .{ eventObject, eventListenerInterface });
@@ -162,11 +162,11 @@ pub const DownKeyEventHandlerBase = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ DownKeyEventHandlerBase.TOTAL_LISTENERS });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.list.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.list.?, "size", .{  }) });
         var eventListenerInterface: ?*EventListenerInterface = null;
         {
             var index: i32 = 0;
-            while (index < self.list.?.size()) : (index += 1) {
+            while (index < Inheritance.call(self.list.?, "size", .{  })) : (index += 1) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ DownKeyEventHandlerBase.LISTENER_LABEL });

@@ -32,6 +32,7 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const AboutPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.AboutPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     ABOUT: ?*String = null,
@@ -51,7 +52,7 @@ pub const AboutPaintable = struct {
         this.ABOUT = Inheritance.upcast(?*String, CanvasStrings.getInstance().?.ABOUT);
         
         
-        this.paintableArray = @constCast(&[_]?*Paintable{ Inheritance.upcast(?*Paintable, this) })[0..];
+        this.paintableArray = (allocator.dupe(?*Paintable, &[_]?*Paintable{ Inheritance.upcast(?*Paintable, this) }) catch unreachable);
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.charHeight = 0;
         this.aboutBeginWidth = 0;
@@ -79,16 +80,16 @@ pub const AboutPaintable = struct {
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.info = info;
-        this.infoBeginWidth = Inheritance.upcast(@TypeOf(this.infoBeginWidth), array_N66473: { const array_N66473_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.info.len)))) catch unreachable; @memset(array_N66473_array, 0); break :array_N66473 array_N66473_array; });
+        this.infoBeginWidth = Inheritance.upcast(@TypeOf(this.infoBeginWidth), array_N66473: { const array_N66473_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(this.info.len)))) catch unreachable; @memset(array_N66473_array, 0); break :array_N66473 array_N66473_array; });
         this.developers = developers;
-        this.developersBeginWidth = Inheritance.upcast(@TypeOf(this.developersBeginWidth), array_N66555: { const array_N66555_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.developers.len)))) catch unreachable; @memset(array_N66555_array, 0); break :array_N66555 array_N66555_array; });
+        this.developersBeginWidth = Inheritance.upcast(@TypeOf(this.developersBeginWidth), array_N66555: { const array_N66555_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(this.developers.len)))) catch unreachable; @memset(array_N66555_array, 0); break :array_N66555 array_N66555_array; });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.charHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.charHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.aboutBeginWidth = (Inheritance.call(font.?, "stringWidth", .{ self.ABOUT }) >> @intCast(1));
         const infoSize: i32 = @as(i32, @intCast(self.info.len));
         {
@@ -115,7 +116,7 @@ pub const AboutPaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const halfWidth: i32 = self.displayInfoSingleton.?.getLastHalfWidth();
+        const halfWidth: i32 = Inheritance.call(self.displayInfoSingleton.?, "getLastHalfWidth", .{  });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.ABOUT, halfWidth - self.aboutBeginWidth, 2 * self.charHeight, self.anchor });
         const infoSize: i32 = @as(i32, @intCast(self.info.len));
         {

@@ -101,7 +101,7 @@ pub const GameInputMappingCanvas = struct {
 
     pub fn jinit4(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, helpPaintable: ?*HelpPaintable) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create4", .{ commandListener, GameInputMappingCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
+        Inheritance.construct(&this.base, "create4", .{ commandListener, GameInputMappingCanvas.NAME, Inheritance.call(allBinaryGameLayerManager.?, "getBackgroundBasicColor", .{  }), Inheritance.call(allBinaryGameLayerManager.?, "getForegroundBasicColor", .{  }) });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         if (Object.isNull(helpPaintable)) {
@@ -109,25 +109,25 @@ pub const GameInputMappingCanvas = struct {
         }
         this.abeClientInformation = abeClientInformation;
         this.helpPaintable = Inheritance.upcast(@TypeOf(this.helpPaintable), Inheritance.cast(?*InputMappingHelpPaintable, helpPaintable));
-        this.inputMapping = Inheritance.upcast(@TypeOf(this.inputMapping), Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance());
+        this.inputMapping = Inheritance.upcast(@TypeOf(this.inputMapping), Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }));
         this.paintable = ProcessPaintable.create();
-        this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), false }));
+        this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.call(allBinaryGameLayerManager.?, "getBackgroundBasicColor", .{  }), false }));
         Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn close(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "close").close();
-        _ = Inheritance.receiver(self.paintable.?, "process").process();
+        _ = Inheritance.callSuper(&self.base, "close", .{  });
+        _ = Inheritance.call(self.paintable.?, "process", .{  });
         self.selectedGameKey = self.NONE;
         self.selectedInput = Inheritance.upcast(@TypeOf(self.selectedInput), self.NONE);
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "addCommand", .{ GameInputMappingCanvas.DEFAULT });
         _ = Inheritance.call(self, "addCommand", .{ (jclinit_N67620: { Inheritance.clinit(GameInputMappingInstructionsCanvas); break :jclinit_N67620 Inheritance.Declaring(GameInputMappingInstructionsCanvas, "DISPLAY").DISPLAY; }) });
@@ -204,7 +204,7 @@ pub const GameInputMappingCanvas = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(Inheritance.fieldPointer(self, "stringUtil").*.?, "toString", .{ self.selectedInput }) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("gameActionCrud") });
         if (Object.same(self.selectedInput, self.NONE)) {
-            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.inputMapping.?.getInputMapping().?, "getMappedInput", .{ self.selectedGameKey }));
+            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(Inheritance.call(self.inputMapping.?, "getInputMapping", .{  }).?, "getMappedInput", .{ self.selectedGameKey }));
             const isInputAlreadyMappedToSelectedAction: bool = Inheritance.call(list.?, "contains", .{ input });
             if (isInputAlreadyMappedToSelectedAction) {
                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Already Mapped Input: ") }).?, "append", .{ Inheritance.call(Inheritance.fieldPointer(self, "stringUtil").*.?, "toString", .{ input }) }))), self, String.literal("gameActionCrud") });
@@ -215,7 +215,7 @@ pub const GameInputMappingCanvas = struct {
                 _ = Inheritance.call(self, "addNewMapping", .{ gameKey, input });
             }
         } else if (Inheritance.call(self.inputMapping.?, "isDelete", .{ input })) {
-            _ = self.deleteCurrentMapping();
+            _ = Inheritance.call(self, "deleteCurrentMapping", .{  });
         } else {
             _ = Inheritance.call(self, "setSelectedAction", .{ gameKey });
         }
@@ -226,7 +226,7 @@ pub const GameInputMappingCanvas = struct {
     pub fn addNewMapping(self: *Self, gameKey: ?*GameKey, input: ?*Input) void {
         const METHOD_NAME: ?*String = String.literal("addNewMapping");
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, METHOD_NAME });
-        const isInputAlreadyMapped: bool = Inheritance.call(self.inputMapping.?.getInputMapping().?, "isMapped", .{ input });
+        const isInputAlreadyMapped: bool = Inheritance.call(Inheritance.call(self.inputMapping.?, "getInputMapping", .{  }).?, "isMapped", .{ input });
         if (!isInputAlreadyMapped and !Inheritance.call(self.inputMapping.?, "isSystemInput", .{ input })) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Add Key Mapping : GameKey: ") });
@@ -234,9 +234,9 @@ pub const GameInputMappingCanvas = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Input: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(Inheritance.fieldPointer(self, "stringUtil").*.?, "toString", .{ self.selectedInput }) });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, METHOD_NAME });
-            _ = Inheritance.call(self.inputMapping.?.getInputMapping().?, "add", .{ self.selectedGameKey, input });
+            _ = Inheritance.call(Inheritance.call(self.inputMapping.?, "getInputMapping", .{  }).?, "add", .{ self.selectedGameKey, input });
             self.selectedInput = input;
-            _ = self.update();
+            _ = Inheritance.call(self, "update", .{  });
         } else {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to"), self, METHOD_NAME });
             _ = Inheritance.call(self, "setSelectedAction", .{ gameKey });
@@ -247,8 +247,8 @@ pub const GameInputMappingCanvas = struct {
     // throws Exception
     pub fn deleteCurrentMapping(self: *Self) void {
         const METHOD_NAME: ?*String = String.literal("deleteCurrentMapping");
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.inputMapping.?.getInputMapping().?, "getMappedInput", .{ self.selectedGameKey }));
-        if (list.?.size() > 1) {
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(Inheritance.call(self.inputMapping.?, "getInputMapping", .{  }).?, "getMappedInput", .{ self.selectedGameKey }));
+        if (Inheritance.call(list.?, "size", .{  }) > 1) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Start GameKey: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Remove Key Mapping: GameKey: ") });
@@ -256,9 +256,9 @@ pub const GameInputMappingCanvas = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Input: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(Inheritance.fieldPointer(self, "stringUtil").*.?, "toString", .{ self.selectedInput }) });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, METHOD_NAME });
-            _ = Inheritance.call(self.inputMapping.?.getInputMapping().?, "remove", .{ self.selectedGameKey, self.selectedInput });
+            _ = Inheritance.call(Inheritance.call(self.inputMapping.?, "getInputMapping", .{  }).?, "remove", .{ self.selectedGameKey, self.selectedInput });
             self.selectedInput = Inheritance.upcast(@TypeOf(self.selectedInput), self.NONE);
-            _ = self.update();
+            _ = Inheritance.call(self, "update", .{  });
         } else {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Can't Remove Last Key Mapping"), self, METHOD_NAME });
         }

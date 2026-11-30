@@ -48,7 +48,7 @@ pub const ComboSequenceAI = struct {
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const artificialIntelligenceInterfaceArray: []?*ArtificialIntelligenceInterface = Inheritance.receiver(self, "getArtificialIntelligenceInterface").getArtificialIntelligenceInterface();
+        const artificialIntelligenceInterfaceArray: []?*ArtificialIntelligenceInterface = Inheritance.call(self, "getArtificialIntelligenceInterface", .{  });
         const size: i32 = @as(i32, @intCast(artificialIntelligenceInterfaceArray.len));
         {
             var index: i32 = 0;

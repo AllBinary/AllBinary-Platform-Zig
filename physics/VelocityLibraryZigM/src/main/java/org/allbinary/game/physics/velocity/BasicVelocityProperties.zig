@@ -33,7 +33,9 @@ const BasicVelocityInterface = @import("org/allbinary/game/physics/velocity/Basi
 pub const BasicVelocityProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.velocity.BasicVelocityProperties";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ BasicVelocityInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     velocityXBasicDecimal: ?*BasicDecimal = null,
     velocityYBasicDecimal: ?*BasicDecimal = null,
@@ -120,31 +122,31 @@ pub const BasicVelocityProperties = struct {
     
 
     pub fn setVelocityWithBigDecimal(self: *Self, magnitudeBasicDecimal: ?*BasicDecimal, angle: ?*Angle, otherAngle: ?*Angle) void {
-        const magnitude: i64 = magnitudeBasicDecimal.?.getUnscaled();
+        const magnitude: i64 = Inheritance.call(magnitudeBasicDecimal.?, "getUnscaled", .{  });
         _ = Inheritance.call(self, "setVelocity", .{ magnitude, angle, otherAngle });
     }
     
 
     pub fn addVelocityWithBigDecimal(self: *Self, magnitudeBasicDecimal: ?*BasicDecimal, angle: ?*Angle, otherAngle: ?*Angle) void {
-        const magnitude: i64 = magnitudeBasicDecimal.?.getUnscaled();
+        const magnitude: i64 = Inheritance.call(magnitudeBasicDecimal.?, "getUnscaled", .{  });
         _ = Inheritance.call(self, "addVelocity", .{ magnitude, angle, otherAngle });
     }
     
 
     pub fn setVelocity(self: *Self, magnitude: i64, angle: ?*Angle, otherAngle: ?*Angle) void {
-        _ = Inheritance.call(self, "setVelocityi", .{ magnitude, Inheritance.number(i32, angle.?.getValue()), Inheritance.number(i32, otherAngle.?.getValue()) });
+        _ = Inheritance.call(self, "setVelocityi", .{ magnitude, Inheritance.number(i32, Inheritance.call(angle.?, "getValue", .{  })), Inheritance.number(i32, Inheritance.call(otherAngle.?, "getValue", .{  })) });
     }
     
 
     pub fn addVelocity(self: *Self, magnitude: i64, angle: ?*Angle, otherAngle: ?*Angle) void {
-        _ = Inheritance.call(self, "addVelocityi", .{ magnitude, Inheritance.number(i32, angle.?.getValue()), Inheritance.number(i32, otherAngle.?.getValue()) });
+        _ = Inheritance.call(self, "addVelocityi", .{ magnitude, Inheritance.number(i32, Inheritance.call(angle.?, "getValue", .{  })), Inheritance.number(i32, Inheritance.call(otherAngle.?, "getValue", .{  })) });
     }
     
 
     pub fn setVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
-        const xVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }), self.velocityXBasicDecimal.?.getScaledFactorValue()));
-        const yVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }), self.velocityYBasicDecimal.?.getScaledFactorValue()));
-        const zVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }), self.velocityZBasicDecimal.?.getScaledFactorValue()));
+        const xVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }), Inheritance.call(self.velocityXBasicDecimal.?, "getScaledFactorValue", .{  })));
+        const yVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }), Inheritance.call(self.velocityYBasicDecimal.?, "getScaledFactorValue", .{  })));
+        const zVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }), Inheritance.call(self.velocityZBasicDecimal.?, "getScaledFactorValue", .{  })));
         _ = Inheritance.call(self.velocityXBasicDecimal.?, "setlong", .{ xVector });
         _ = Inheritance.call(self.velocityYBasicDecimal.?, "setlong", .{ yVector });
         _ = Inheritance.call(self.velocityZBasicDecimal.?, "setlong", .{ zVector });
@@ -152,9 +154,9 @@ pub const BasicVelocityProperties = struct {
     
 
     pub fn addVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
-        const xVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }), self.velocityXBasicDecimal.?.getScaledFactorValue()));
-        const yVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }), self.velocityYBasicDecimal.?.getScaledFactorValue()));
-        const zVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }), self.velocityZBasicDecimal.?.getScaledFactorValue()));
+        const xVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }), Inheritance.call(self.velocityXBasicDecimal.?, "getScaledFactorValue", .{  })));
+        const yVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }), Inheritance.call(self.velocityYBasicDecimal.?, "getScaledFactorValue", .{  })));
+        const zVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }), Inheritance.call(self.velocityZBasicDecimal.?, "getScaledFactorValue", .{  })));
         _ = Inheritance.call(self.velocityXBasicDecimal.?, "addlong", .{ xVector });
         _ = Inheritance.call(self.velocityYBasicDecimal.?, "addlong", .{ yVector });
         _ = Inheritance.call(self.velocityZBasicDecimal.?, "addlong", .{ zVector });
