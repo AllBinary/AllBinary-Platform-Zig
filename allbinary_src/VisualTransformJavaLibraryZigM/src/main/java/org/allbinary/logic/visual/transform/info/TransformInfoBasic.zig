@@ -27,7 +27,9 @@ const StoreFrontInterface = @import("org/allbinary/business/context/modules/stor
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const TransformInfoObjectConfigInterface = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigInterface.zig").TransformInfoObjectConfigInterface;
 const Document = @import("org/w3c/dom/Document.zig").Document;
+const WeblisketSessionInterface = @import("org/allbinary/logic/communication/http/request/session/WeblisketSessionInterface.zig").WeblisketSessionInterface;
 const TransformInfoHttpInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpInterface.zig").TransformInfoHttpInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //Hack class should not exist
 pub const TransformInfoBasic = struct {
@@ -47,11 +49,17 @@ pub const TransformInfoBasic = struct {
     pub fn create3(storeFrontInterface: ?*StoreFrontInterface, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbContext, "create2", .{ propertiesHashMap, pageContext }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(storeFrontInterface, propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, storeFrontInterface: ?*StoreFrontInterface, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ propertiesHashMap, pageContext });
         this.initFields();
         this.storeFrontInterface = storeFrontInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -61,179 +69,194 @@ pub const TransformInfoBasic = struct {
     
 
     pub fn log(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(self, "commonStrings").*.?.NOT_IMPLEMENTED);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*));
     }
     
 
     pub fn override(self: *Self, hashMap: ?*HashMap) void {
         _ = hashMap;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getObjectFile(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getObject(self: *Self) ?Object {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getObjectConfigInterface(self: *Self) ?*TransformInfoObjectConfigInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn setObjectConfigInterface(self: *Self, transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface) void {
         _ = transformInfoObjectConfigInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getTemplateFilePath(self: *Self) ?*AbPath {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getTemplateFile(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getTemplate(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getDataFilePath(self: *Self) ?*AbPath {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getDataFile(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn getDataDocument(self: *Self) ?*Document {
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self, "commonStrings").*.?.NOT_IMPLEMENTED; break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn setName(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setStoreName(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setObjectFile(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setObject(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setObjectConfigFile(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setTemplateFile(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setTemplate(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setDataFile(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setData(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setChild(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isChild(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn getImportUriPath(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn setImportUriPath(self: *Self, importUriPath: ?*String) void {
         _ = importUriPath;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn toVector(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn toHashMap(self: *Self) ?*HashMap {
-        _ = self;
+        _ = &self;
         return null;
+    }
+    
+
+    pub fn getWeblisketSession(self: *Self) ?*WeblisketSessionInterface {
+        return Inheritance.upcast(?*WeblisketSessionInterface, Inheritance.receiver(&self.base, "getWeblisketSession").getWeblisketSession());
+    }
+    
+
+    pub fn getPageContext(self: *Self) ?*PageContext {
+        return Inheritance.upcast(?*PageContext, Inheritance.receiver(&self.base, "getPageContext").getPageContext());
+    }
+    
+
+    pub fn getPropertiesHashMap(self: *Self) ?*HashMap {
+        return Inheritance.upcast(?*HashMap, Inheritance.receiver(&self.base, "getPropertiesHashMap").getPropertiesHashMap());
     }
 };
 

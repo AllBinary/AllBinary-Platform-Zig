@@ -27,9 +27,9 @@ pub const BuildMenuCompositeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getCurrentScrollSelectionFormFn: *const fn (pointer: *anyopaque) ?*ScrollSelectionForm,
-    setCurrentScrollSelectionFormFn: *const fn (pointer: *anyopaque, currentScrollSelectionForm: ?*ScrollSelectionForm) void,
-    getBuildingScrollSelectionFormFn: *const fn (pointer: *anyopaque) ?*ScrollSelectionForm,
+    getCurrentScrollSelectionFormFn: *const fn (interface_pointer: *anyopaque) ?*ScrollSelectionForm,
+    setCurrentScrollSelectionFormFn: *const fn (interface_pointer: *anyopaque, currentScrollSelectionForm: ?*ScrollSelectionForm) void,
+    getBuildingScrollSelectionFormFn: *const fn (interface_pointer: *anyopaque) ?*ScrollSelectionForm,
 
     pub fn getCurrentScrollSelectionForm(self: *Self) ?*ScrollSelectionForm {
         return self.getCurrentScrollSelectionFormFn(self.pointer);
@@ -49,22 +49,23 @@ pub const BuildMenuCompositeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getCurrentScrollSelectionForm(pointer: *anyopaque) ?*ScrollSelectionForm {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCurrentScrollSelectionForm(interface_pointer: *anyopaque) ?*ScrollSelectionForm {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(implementation, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm());
             }
-            fn setCurrentScrollSelectionForm(pointer: *anyopaque, currentScrollSelectionForm: ?*ScrollSelectionForm) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCurrentScrollSelectionForm").setCurrentScrollSelectionForm(currentScrollSelectionForm);
+            fn setCurrentScrollSelectionForm(interface_pointer: *anyopaque, currentScrollSelectionForm: ?*ScrollSelectionForm) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCurrentScrollSelectionForm", .{ currentScrollSelectionForm });
             }
-            fn getBuildingScrollSelectionForm(pointer: *anyopaque) ?*ScrollSelectionForm {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getBuildingScrollSelectionForm(interface_pointer: *anyopaque) ?*ScrollSelectionForm {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(implementation, "getBuildingScrollSelectionForm").getBuildingScrollSelectionForm());
             }
         };

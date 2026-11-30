@@ -13,28 +13,44 @@ pub const AndroidAPI1KeyFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.AndroidAPI1KeyFactory";
     base: AndroidKeyFactory = undefined,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AndroidKeyFactory);
+        staticInit();
     }
     
 
     pub fn getInstance() ?*AndroidAPI1KeyFactory {
-        if (Object.same(AndroidAPI1KeyFactory.instance, NullUtil.getInstance().?.NULL_OBJECT)) {
+        Self.jclinit();
+        if (Object.same(AndroidAPI1KeyFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             AndroidAPI1KeyFactory.instance = Inheritance.upcast(@TypeOf(AndroidAPI1KeyFactory.instance), AndroidAPI1KeyFactory.create());
         }
-        return Inheritance.cast(?*AndroidAPI1KeyFactory, AndroidAPI1KeyFactory.instance);
+        return Inheritance.upcast(?*AndroidAPI1KeyFactory, Inheritance.upcast(?*AndroidAPI1KeyFactory, Inheritance.cast(?*AndroidAPI1KeyFactory, AndroidAPI1KeyFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AndroidKeyFactory.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
 };
 

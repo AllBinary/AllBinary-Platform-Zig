@@ -44,10 +44,16 @@ pub const SimultaneousCompoundIndexAnimationInterfaceFactory = struct {
     pub fn create2(basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(basicAnimationInterfaceFactoryInterfaceArray, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.basicAnimationInterfaceFactoryInterfaceArray = basicAnimationInterfaceFactoryInterfaceArray;
         this.animationBehaviorFactory = animationBehaviorFactory;
-        return this;
     }
     
 
@@ -58,7 +64,7 @@ pub const SimultaneousCompoundIndexAnimationInterfaceFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            animationInterfaceArray[@intCast(index)] = Inheritance.cast(?*IndexedAnimation, Inheritance.call(self.basicAnimationInterfaceFactoryInterfaceArray[@intCast(index)].?, "getInstance", .{ instanceId }));
+            animationInterfaceArray[@intCast(index)] = Inheritance.upcast(@TypeOf(animationInterfaceArray[@intCast(index)]), Inheritance.cast(?*IndexedAnimation, Inheritance.call(self.basicAnimationInterfaceFactoryInterfaceArray[@intCast(index)].?, "getInstance", .{ instanceId })));
             }
         }
         return Inheritance.upcast(?*Animation, Inheritance.call(self, "getOrCreate", .{ animationInterfaceArray }));
@@ -77,7 +83,7 @@ pub const SimultaneousCompoundIndexAnimationInterfaceFactory = struct {
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

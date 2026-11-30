@@ -38,9 +38,15 @@ pub const DestroyEventFactory = struct {
     pub fn create1(combatGameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(combatGameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, combatGameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
         this.initFields();
         this.combatGameCanvas = combatGameCanvas;
-        return this;
     }
     
 

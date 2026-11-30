@@ -19,30 +19,48 @@ pub const R = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
     }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+    }
     pub const attr = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.attr";
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const drawable = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.drawable";
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const id = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.id";
         pub const custom_web_view: i32 = 0x7f050000;
         pub const ad_area_bottom: i32 = 0x7f060002;
@@ -50,25 +68,37 @@ pub const R = struct {
         pub const ad_area_right: i32 = 0x7f060004;
         pub const ad_area_top: i32 = 0x7f060001;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const layout = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.layout";
         pub const webview_layout: i32 = 0x7f020000;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const raw = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.raw";
         pub const about: i32 = 0x7f030000;
         pub const privacy_policy: i32 = 0x7f030001;
@@ -103,21 +133,33 @@ pub const R = struct {
         pub const ouya_key: i32 = 0x7f040013;
         pub const google_key: i32 = 0x7f040013;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const string = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.string";
         pub const progressbar_in_title_string: i32 = 0x7f050001;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
 };

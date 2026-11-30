@@ -25,11 +25,18 @@ pub const KeyValueFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.resources.KeyValueFactory";
     MAP: ?*ABHashtable = null,
-    var instance: ?*KeyValueFactory = undefined;
+    var instance: ?*KeyValueFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = KeyValueFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,23 +44,31 @@ pub const KeyValueFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*KeyValueFactory {
-        return Inheritance.upcast(?*KeyValueFactory, KeyValueFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*KeyValueFactory, Inheritance.upcast(?*KeyValueFactory, KeyValueFactory.instance));
     }
     
 
     pub fn get(self: *Self, key: ?*String) ?*String {
         if (!Inheritance.call(self.MAP.?, "containsKey", .{ Inheritance.cast(?Object, key) })) {
-            return key;
+            return Inheritance.upcast(?*String, key);
         }
-        return Inheritance.cast(?*String, Inheritance.call(self.MAP.?, "get", .{ Inheritance.cast(?Object, key) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.MAP.?, "get", .{ Inheritance.cast(?Object, key) }))));
     }
 };
 

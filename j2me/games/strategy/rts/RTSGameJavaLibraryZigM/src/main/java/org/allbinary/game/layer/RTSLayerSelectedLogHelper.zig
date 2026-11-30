@@ -40,11 +40,19 @@ pub const RTSLayerSelectedLogHelper = struct {
     commonSeps: ?*CommonSeps = null,
     positionStrings: ?*PositionStrings = null,
     TRACKTO_TURNTO: ?*String = null,
-    var instanceC: ?*RTSLayerSelectedLogHelper = undefined;
+    var instanceC: ?*RTSLayerSelectedLogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = RTSLayerSelectedLogHelper.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(RTSLayerLogHelper);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -55,25 +63,33 @@ pub const RTSLayerSelectedLogHelper = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RTSLayerLogHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*RTSLayerSelectedLogHelper {
-        return Inheritance.upcast(?*RTSLayerSelectedLogHelper, RTSLayerSelectedLogHelper.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSLayerSelectedLogHelper, Inheritance.upcast(?*RTSLayerSelectedLogHelper, RTSLayerSelectedLogHelper.instanceC));
     }
     
 
     pub fn setClosestGeographicMapCellHistory(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, pathsList: ?*BasicArrayList) void {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonLabels.getInstance().?.START });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ pathsList.?.size() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" -> ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ pathsList }) });
@@ -84,14 +100,14 @@ pub const RTSLayerSelectedLogHelper = struct {
     pub fn trackTo(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, nextUnvisitedPathGeographicMapCellPosition: ?*GeographicMapCellPosition, dx: i32, dy: i32, reason: ?*String) void {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ nextUnvisitedPathGeographicMapCellPosition }) });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.positionStrings.?.DX_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.positionStrings.?, "DX_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ dx });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.positionStrings.?.DY_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.positionStrings.?, "DY_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ dy });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ reason });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("selected: trackTo") });
     }
@@ -102,18 +118,18 @@ pub const RTSLayerSelectedLogHelper = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" steering - ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.positionStrings.?.DX_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.positionStrings.?, "DX_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ dx });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.positionStrings.?.DY_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.positionStrings.?, "DY_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ dy });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" angle: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ angle });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" movementAngle: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ movementAngle.?.name });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.FORWARD_SLASH });
-        _ = Inheritance.call(stringBuffer.?, "appendshort", .{ @as(i16, @intCast(Inheritance.receiver(movementAngle.?, "getValue").getValue())) });
-        if (angleInfo != null) {
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(movementAngle.?, "name").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "FORWARD_SLASH").* });
+        _ = Inheritance.call(stringBuffer.?, "appendshort", .{ Inheritance.number(i16, Inheritance.receiver(movementAngle.?, "getValue").getValue()) });
+        if (!Object.isNull(angleInfo)) {
             const angleIncrement: i16 = Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" angleIncrement: ") });
             _ = Inheritance.call(stringBuffer.?, "appendshort", .{ angleIncrement });
@@ -175,7 +191,7 @@ pub const RTSLayerSelectedLogHelper = struct {
     
 
     pub fn handle(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, movementAngle: ?*NamedAngle) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() }).?, "append", .{ String.literal(" steering - movementAngle: ") }).?, "append", .{ movementAngle.?.name }).?, "append", .{ self.commonSeps.?.FORWARD_SLASH }).?, "appendshort", .{ @as(i16, @intCast(Inheritance.receiver(movementAngle.?, "getValue").getValue())) }))), self, self.TRACKTO_TURNTO });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() }).?, "append", .{ String.literal(" steering - movementAngle: ") }).?, "append", .{ Inheritance.fieldPointer(movementAngle.?, "name").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "FORWARD_SLASH").* }).?, "appendshort", .{ Inheritance.number(i16, Inheritance.receiver(movementAngle.?, "getValue").getValue()) }))), self, self.TRACKTO_TURNTO });
     }
     
 
@@ -186,7 +202,7 @@ pub const RTSLayerSelectedLogHelper = struct {
 
     pub fn notOnPath(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, geographicMapCellHistory: ?*GeographicMapCellHistory, currentGeographicMapCellPosition: ?*GeographicMapCellPosition, pathList: ?*BasicArrayList) void {
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "appendint", .{ @as(i32, @intCast(geographicMapCellHistory.?.getTotalVisited())) }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ currentGeographicMapCellPosition }) }).?, "append", .{ String.literal(" - trying to move but not on path: ") }).?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ pathList }) }))), self, String.literal("turnTo") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "appendint", .{ Inheritance.number(i32, geographicMapCellHistory.?.getTotalVisited()) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ currentGeographicMapCellPosition }) }).?, "append", .{ String.literal(" - trying to move but not on path: ") }).?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ pathList }) }))), self, String.literal("turnTo") });
     }
 };
 

@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
@@ -27,6 +27,8 @@ const MediaData = @import("org/allbinary/logic/visual/media/MediaData.zig").Medi
 const MediaIOUtil = @import("org/allbinary/logic/visual/media/MediaIOUtil.zig").MediaIOUtil;
 const MediaTypeData = @import("org/allbinary/logic/visual/media/MediaTypeData.zig").MediaTypeData;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 
 pub const UploadMediaSingleton = struct {
     const Self = @This();
@@ -48,6 +50,13 @@ pub const UploadMediaSingleton = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.readerFileTypesHashMap = Inheritance.upcast(@TypeOf(this.readerFileTypesHashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         this.writerFileTypesHashMap = Inheritance.upcast(@TypeOf(this.writerFileTypesHashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
@@ -58,13 +67,13 @@ pub const UploadMediaSingleton = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const mediaDataName: ?*String = Inheritance.cast(?*String, mediaDataNameArray[@intCast(index)]);
-            const mediaData: ?*MediaData = Inheritance.cast(?*MediaData, Inheritance.call(hashMap.?, "get", .{ mediaDataName }));
+            const mediaDataName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, mediaDataNameArray[@intCast(index)]));
+            const mediaData: ?*MediaData = Inheritance.upcast(?*MediaData, Inheritance.cast(?*MediaData, Inheritance.call(hashMap.?, "get", .{ mediaDataName })));
             _ = Inheritance.call(this.readerFileTypesHashMap.?, "put", .{ mediaData.?.getName(), mediaData.?.getType() });
             }
         }
         const mediaIOUtil: ?*MediaIOUtil = Inheritance.upcast(?*MediaIOUtil, MediaIOUtil.getInstance());
-        const RESIZABLE_MEDIA: ?*String = Inheritance.upcast(?*String, MediaTypeData.getInstance().?.RESIZABLE_MEDIA);
+        const RESIZABLE_MEDIA: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(MediaTypeData.getInstance().?, "RESIZABLE_MEDIA").*);
         const readerFileTypes: []?*String = mediaIOUtil.?.getReaderFormatNames();
         {
             var index: i32 = 0;
@@ -79,15 +88,14 @@ pub const UploadMediaSingleton = struct {
             _ = Inheritance.call(this.writerFileTypesHashMap.?, "put", .{ writerFileTypes[@intCast(index)], RESIZABLE_MEDIA });
             }
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.HTTPREQUEST })) {
+        if (Inheritance.call((jclinit_N67188: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67188 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "HTTPREQUEST").* })) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Supported Media Readers: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(this.readerFileTypesHashMap)) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Writers: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(this.writerFileTypesHashMap)) });
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), this, this.commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
-        return this;
     }
     
 
@@ -95,10 +103,10 @@ pub const UploadMediaSingleton = struct {
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        if (UploadMediaSingleton.uploadMedia == null) {
+        if (Object.isNull(UploadMediaSingleton.uploadMedia)) {
             UploadMediaSingleton.uploadMedia = Inheritance.upcast(@TypeOf(UploadMediaSingleton.uploadMedia), UploadMediaSingleton.create());
         }
-        return Inheritance.upcast(?*UploadMediaSingleton, UploadMediaSingleton.uploadMedia);
+        return Inheritance.upcast(?*UploadMediaSingleton, Inheritance.upcast(?*UploadMediaSingleton, UploadMediaSingleton.uploadMedia));
     }
     
 
@@ -133,9 +141,9 @@ pub const UploadMediaSingleton = struct {
     
 
     pub fn isMedia3(self: *Self, mediaFileType: ?*String, aMediaType: ?*String, hashMap: ?*HashMap) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.call(hashMap.?, "containsKey", .{ mediaFileType })) {
-            const mediaType: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ mediaFileType }));
+            const mediaType: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ mediaFileType })));
             if (Inheritance.call(mediaType.?, "compareTo", .{ aMediaType }) == 0) {
                 return true;
             } else {

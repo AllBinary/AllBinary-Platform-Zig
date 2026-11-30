@@ -30,20 +30,26 @@ pub const GeographicMapCellHistoryProgress = struct {
     geographicMapCellHistoryArray: []?*GeographicMapCellHistory = &.{},
 
     fn initFields(this: *Self) void {
-        this.totalVisitedArray = NullUtil.getInstance().?.NULL_INT_ARRAY;
-        this.geographicMapCellHistoryArray = GeographicMapCellHistory.NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY;
+        this.totalVisitedArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
+        this.geographicMapCellHistoryArray = (jclinit_N65703: { Inheritance.clinit(GeographicMapCellHistory); break :jclinit_N65703 Inheritance.Declaring(GeographicMapCellHistory, "NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY").NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY; });
     }
     
 
     pub fn create1(geographicMapCellHistoryArray: []?*GeographicMapCellHistory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GeographicMapCellHistoryProgressBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(geographicMapCellHistoryArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, geographicMapCellHistoryArray: []?*GeographicMapCellHistory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.geographicMapCellHistoryArray = geographicMapCellHistoryArray;
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -27,6 +27,7 @@ const PriorityRunnable = @import("org/allbinary/thread/PriorityRunnable.zig").Pr
 const ThreadObjectUtil = @import("org/allbinary/thread/ThreadObjectUtil.zig").ThreadObjectUtil;
 const ThreadPoolStrings = @import("org/allbinary/thread/ThreadPoolStrings.zig").ThreadPoolStrings;
 const Runnable = @import("java/lang/Runnable.zig").Runnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ThreadPool = struct {
     const Self = @This();
@@ -53,18 +54,24 @@ pub const ThreadPool = struct {
         this.taskQueue = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         this.numThreads = 0;
         this.runningTask = false;
-        this.currentPriorityRunnable = Inheritance.upcast(?*PriorityRunnable, this.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE);
+        this.currentPriorityRunnable = Inheritance.upcast(?*PriorityRunnable, Inheritance.fieldPointer(this.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
     }
     
 
     pub fn create3(poolName: ?*String, numThreads: i32, priority: i32) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(poolName, numThreads, priority);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, poolName: ?*String, numThreads: i32, priority: i32) void {
+        _ = &this;
         _ = poolName;
         _ = numThreads;
         _ = priority;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
         this.initFields();
-        return this;
     }
     
 
@@ -77,8 +84,8 @@ pub const ThreadPool = struct {
             if (Object.same(runnable, self.NULL_RUNNABLE)) {
                 return;
             }
-            self.currentPriorityRunnable = Inheritance.cast(?*PriorityRunnable, runnable);
-            if (!(Object.same(self.currentPriorityRunnable, self.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE))) {
+            self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), Inheritance.cast(?*PriorityRunnable, runnable));
+            if (!(Object.same(self.currentPriorityRunnable, Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*))) {
                 _ = Inheritance.receiver(self.currentPriorityRunnable.?, "reset").reset();
                 _ = Inheritance.receiver(self.currentPriorityRunnable.?, "run").run();
             }
@@ -89,7 +96,7 @@ pub const ThreadPool = struct {
     // throws Exception
     pub fn runATask(self: *Self) void {
         const runnable: ?*Runnable = Inheritance.upcast(?*Runnable, self.getTask());
-        if (runnable != null) {
+        if (!Object.isNull(runnable)) {
             _ = runnable.?.run();
         }
     }
@@ -110,21 +117,21 @@ pub const ThreadPool = struct {
         if (!self.isAlive) {
             _ = self.init();
         }
-        if (task != null) {
+        if (!Object.isNull(task)) {
             const size: i32 = self.taskQueue.?.size();
             var runnable: ?*PriorityRunnable = null;
-            var lowerPriorityRunnable: ?*PriorityRunnable = Inheritance.upcast(?*PriorityRunnable, self.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE);
+            var lowerPriorityRunnable: ?*PriorityRunnable = Inheritance.upcast(?*PriorityRunnable, Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                runnable = Inheritance.cast(?*PriorityRunnable, Inheritance.call(self.taskQueue.?, "get", .{ index }));
-                if (runnable.?.getPriority() > Inheritance.receiver(task.?, "getPriority").getPriority()) {
-                    lowerPriorityRunnable = Inheritance.upcast(@TypeOf(lowerPriorityRunnable), runnable);
+                runnable = Inheritance.upcast(@TypeOf(runnable), Inheritance.cast(?*PriorityRunnable, Inheritance.call(self.taskQueue.?, "get", .{ index })));
+                if (Inheritance.arithmetic(.greater, Inheritance.receiver(runnable.?, "getPriority").getPriority(), Inheritance.receiver(task.?, "getPriority").getPriority())) {
+                    lowerPriorityRunnable = runnable;
                     break;
                 }
                 }
             }
-            if (Object.same(lowerPriorityRunnable, self.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE)) {
+            if (Object.same(lowerPriorityRunnable, Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*)) {
                 _ = Inheritance.call(self.taskQueue.?, "add", .{ task });
             } else {
                 const index: i32 = Inheritance.call(self.taskQueue.?, "indexOf", .{ lowerPriorityRunnable });
@@ -141,7 +148,7 @@ pub const ThreadPool = struct {
         if (!self.isAlive) {
             _ = self.init();
         }
-        if (task != null) {
+        if (!Object.isNull(task)) {
             _ = Inheritance.call(self.taskQueue.?, "add", .{ task });
         }
     }
@@ -153,9 +160,9 @@ pub const ThreadPool = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         if (self.taskQueue.?.isEmpty()) {
-            return Inheritance.upcast(?*Runnable, self.NULL_RUNNABLE);
+            return Inheritance.upcast(?*Runnable, Inheritance.upcast(?*Runnable, self.NULL_RUNNABLE));
         }
-        return Inheritance.cast(?*Runnable, Inheritance.call(self.taskQueue.?, "removeAt", .{ 0 }));
+        return Inheritance.upcast(?*Runnable, Inheritance.upcast(?*Runnable, Inheritance.cast(?*Runnable, Inheritance.call(self.taskQueue.?, "removeAt", .{ 0 }))));
     }
     
 
@@ -174,7 +181,7 @@ pub const ThreadPool = struct {
         if (self.isAlive) {
             self.isAlive = false;
             _ = self.taskQueue.?.clear();
-            self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), self.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE);
+            self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
         }
     }
     
@@ -182,7 +189,7 @@ pub const ThreadPool = struct {
     pub fn join(self: *Self) void {
         self.isAlive = false;
         _ = self.taskQueue.?.clear();
-        self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), self.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE);
+        self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
     }
     
 
@@ -201,7 +208,7 @@ pub const ThreadPool = struct {
     
 
     pub fn threadStarted(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -209,20 +216,20 @@ pub const ThreadPool = struct {
         if (self.numThreads == 1) {
             self.isAlive = false;
             _ = self.taskQueue.?.clear();
-            self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), self.threadObjectUtil.?.NULL_PRIORITY_RUNNABLE);
+            self.currentPriorityRunnable = Inheritance.upcast(@TypeOf(self.currentPriorityRunnable), Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
         }
     }
     
 
     pub fn startTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn completedTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
 };
 

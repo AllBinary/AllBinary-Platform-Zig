@@ -26,22 +26,37 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 pub const Waypoint2LogHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.waypoint.Waypoint2LogHelper";
-    var instance: ?*Waypoint2LogHelper = undefined;
+    var instance: ?*Waypoint2LogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Waypoint2LogHelper.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*Waypoint2LogHelper {
-        return Inheritance.upcast(?*Waypoint2LogHelper, Waypoint2LogHelper.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*Waypoint2LogHelper, Inheritance.upcast(?*Waypoint2LogHelper, Waypoint2LogHelper.instance));
     }
     
 
@@ -49,7 +64,7 @@ pub const Waypoint2LogHelper = struct {
         _ = associatedAdvancedRTSGameLayer;
         _ = closeRange;
         _ = sensorRange;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -60,7 +75,7 @@ pub const Waypoint2LogHelper = struct {
         _ = anotherTargetDistance;
         _ = isShorterThanCurrentTargetDistance;
         _ = isCurrentTargetDestroyed;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -69,7 +84,7 @@ pub const Waypoint2LogHelper = struct {
         _ = unitWaypointBehavior2;
         _ = layerInterface;
         _ = anotherTargetDistance;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -78,7 +93,7 @@ pub const Waypoint2LogHelper = struct {
         _ = unitWaypointBehavior2;
         _ = layerInterface;
         _ = anotherTargetDistance;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -87,20 +102,20 @@ pub const Waypoint2LogHelper = struct {
         _ = unitWaypointBehavior2;
         _ = layerInterface;
         _ = anotherTargetDistance;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setTargetPath(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setTargetPathIgnoreNewPath(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, unitWaypointBehavior2: ?*WaypointBehaviorBase) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = unitWaypointBehavior2;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -109,40 +124,40 @@ pub const Waypoint2LogHelper = struct {
         _ = unitWaypointBehavior2;
         _ = targetLayer;
         _ = size;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn processWaypointTracked(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, unitWaypointBehavior2: ?*WaypointBehaviorBase) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = unitWaypointBehavior2;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn processWaypointTrackedVisit(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn processWaypointTrackedWithoutProgress(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, reason: ?*String) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = reason;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn wander(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn targetDestroyed(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -150,7 +165,7 @@ pub const Waypoint2LogHelper = struct {
         _ = associatedAdvancedRTSGameLayer;
         _ = dx;
         _ = dy;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -158,7 +173,7 @@ pub const Waypoint2LogHelper = struct {
         _ = associatedAdvancedRTSGameLayer;
         _ = dx;
         _ = dy;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -167,7 +182,7 @@ pub const Waypoint2LogHelper = struct {
         _ = unitWaypointBehavior2;
         _ = waypointLayer;
         _ = reason;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -175,32 +190,32 @@ pub const Waypoint2LogHelper = struct {
         _ = associatedAdvancedRTSGameLayer;
         _ = unitWaypointBehavior2;
         _ = list;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn removeWaypointClear(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn clearTarget(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addWaypointFromUser(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, advancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = advancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn targetMovedSoRetarget(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -28,6 +28,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const BasicArrayListS = @import("org/allbinary/util/BasicArrayListS.zig").BasicArrayListS;
 const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").BasicArrayListUtil;
 const GeographicMapCellPositionAreaBase = @import("org/allbinary/game/layer/GeographicMapCellPositionAreaBase.zig").GeographicMapCellPositionAreaBase;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapCellPositionArea = struct {
     const Self = @This();
@@ -59,11 +60,17 @@ pub const GeographicMapCellPositionArea = struct {
     pub fn create1(layerInterface: ?*AllBinaryLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GeographicMapCellPositionAreaBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(layerInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, layerInterface: ?*AllBinaryLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.layerInterface = layerInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -76,19 +83,19 @@ pub const GeographicMapCellPositionArea = struct {
     
 
     pub fn getOccupyingGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        return self.occupyingGeographicMapCellPositionList;
+        return Inheritance.upcast(?*BasicArrayList, self.occupyingGeographicMapCellPositionList);
     }
     
 
     pub fn getSurroundingGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        return self.surroundingGeographicMapCellPositionList;
+        return Inheritance.upcast(?*BasicArrayList, self.surroundingGeographicMapCellPositionList);
     }
     
 
     pub fn getNextSurroundingGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.surroundingGeographicMapCellPositionList.?, "get", .{ self.surroundingCircularIndexUtil.?.getIndex() }));
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.surroundingGeographicMapCellPositionList.?, "get", .{ self.surroundingCircularIndexUtil.?.getIndex() })));
         _ = self.surroundingCircularIndexUtil.?.next();
-        return geographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, geographicMapCellPosition);
     }
 };
 

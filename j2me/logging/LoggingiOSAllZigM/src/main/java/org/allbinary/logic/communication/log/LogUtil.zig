@@ -32,12 +32,19 @@ pub const LogUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogUtil";
     logFormatUtil: ?*LogFormatUtil = null,
-    var instance: ?*LogUtil = undefined;
+    var instance: ?*LogUtil = null;
     const LOG_SUCCESS: ?*String = String.literal("org.allbinary: ");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const LogUtil = struct {
     
 
     pub fn getInstance() ?*LogUtil {
-        return Inheritance.upcast(?*LogUtil, LogUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogUtil, Inheritance.upcast(?*LogUtil, LogUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -68,9 +83,9 @@ pub const LogUtil = struct {
     
 
     pub fn putF(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String) void {
-        var className: ?*String = Inheritance.upcast(?*String, CommonStrings.getInstance().?.EMPTY);
-        if (String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) != null) {
-            className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) }).?, "append", .{ CommonSeps.getInstance().?.COLON }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ anyType }))))}) catch unreachable) }))) });
+        var className: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
+        if (!Object.isNull(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name))) {
+            className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ anyType }))))}) catch unreachable) }))) });
         }
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "getS", .{ className, functionName, specialMessage }));
         _ = std.debug.print("{s}", .{String.text(LogUtil.LOG_SUCCESS)});
@@ -80,7 +95,7 @@ pub const LogUtil = struct {
 
     pub fn putFS(self: *Self, specialMessage: ?*String, classNameParameter: ?*String, functionName: ?*String) void {
         var className = classNameParameter;
-        className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ className }).?, "append", .{ CommonSeps.getInstance().?.COLON }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ Inheritance.fieldPointer(self, "anyType").* }))))}) catch unreachable) }))) });
+        className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ className }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ Inheritance.fieldPointer(self, "anyType").* }))))}) catch unreachable) }))) });
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "getS", .{ className, functionName, specialMessage }));
         _ = std.debug.print("{s}", .{String.text(LogUtil.LOG_SUCCESS)});
         _ = std.debug.print("{s}\n", .{String.text(message)});
@@ -88,9 +103,9 @@ pub const LogUtil = struct {
     
 
     pub fn put(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
-        var className: ?*String = Inheritance.upcast(?*String, CommonStrings.getInstance().?.EMPTY);
-        if (String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) != null) {
-            className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) }).?, "append", .{ CommonSeps.getInstance().?.COLON }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ anyType }))))}) catch unreachable) }))) });
+        var className: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
+        if (!Object.isNull(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name))) {
+            className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ anyType }))))}) catch unreachable) }))) });
         }
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "get", .{ className, functionName, specialMessage, exception }));
         _ = std.debug.print("{s}", .{String.text(LogUtil.LOG_SUCCESS)});

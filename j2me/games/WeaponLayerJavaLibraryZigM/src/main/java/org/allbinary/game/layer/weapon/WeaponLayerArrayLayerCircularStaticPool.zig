@@ -31,49 +31,61 @@ pub const WeaponLayerArrayLayerCircularStaticPool = struct {
     WEAPONLAYER_ARRAY: [][]?*WeaponLayer = &.{},
     TWO_WEAPONLAYER_ARRAY: [][]?*WeaponLayer = &.{},
     THREE_WEAPONLAYER_ARRAY: [][]?*WeaponLayer = &.{},
-    var instance: ?*WeaponLayerArrayLayerCircularStaticPool = undefined;
+    var instance: ?*WeaponLayerArrayLayerCircularStaticPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WeaponLayerArrayLayerCircularStaticPool.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.MAX = 5;
         this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ this.MAX }));
-        this.WEAPONLAYER_ARRAY = &.{};
-        this.TWO_WEAPONLAYER_ARRAY = &.{};
-        this.THREE_WEAPONLAYER_ARRAY = &.{};
+        this.WEAPONLAYER_ARRAY = array_N65830: { const array_N65830_array = allocator.alloc([]?*WeaponLayer, @intCast(this.MAX * 2)) catch unreachable; @memset(array_N65830_array, &.{}); break :array_N65830 array_N65830_array; };
+        this.TWO_WEAPONLAYER_ARRAY = array_N65912: { const array_N65912_array = allocator.alloc([]?*WeaponLayer, @intCast(this.MAX)) catch unreachable; @memset(array_N65912_array, &.{}); break :array_N65912 array_N65912_array; };
+        this.THREE_WEAPONLAYER_ARRAY = array_N65985: { const array_N65985_array = allocator.alloc([]?*WeaponLayer, @intCast(this.MAX)) catch unreachable; @memset(array_N65985_array, &.{}); break :array_N65985 array_N65985_array; };
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*WeaponLayerArrayLayerCircularStaticPool {
-        return Inheritance.upcast(?*WeaponLayerArrayLayerCircularStaticPool, WeaponLayerArrayLayerCircularStaticPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WeaponLayerArrayLayerCircularStaticPool, Inheritance.upcast(?*WeaponLayerArrayLayerCircularStaticPool, WeaponLayerArrayLayerCircularStaticPool.instance));
     }
     
 
     pub fn init(self: *Self) void {
-        const WEAPONLAYER_ARRAY: [][]?*WeaponLayer = array_N65961: { const array_N65961_array = allocator.alloc([]?*WeaponLayer, @intCast(self.MAX * 2)) catch unreachable; @memset(array_N65961_array, &.{}); break :array_N65961 array_N65961_array; };
-        const TWO_WEAPONLAYER_ARRAY: [][]?*WeaponLayer = array_N66047: { const array_N66047_array = allocator.alloc([]?*WeaponLayer, @intCast(self.MAX)) catch unreachable; @memset(array_N66047_array, &.{}); break :array_N66047 array_N66047_array; };
-        const THREE_WEAPONLAYER_ARRAY: [][]?*WeaponLayer = array_N66124: { const array_N66124_array = allocator.alloc([]?*WeaponLayer, @intCast(self.MAX)) catch unreachable; @memset(array_N66124_array, &.{}); break :array_N66124 array_N66124_array; };
         {
             var index: i32 = 0;
             while (index < self.MAX) : (index += 1) {
-            WEAPONLAYER_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(WEAPONLAYER_ARRAY[@intCast(index)]), array_N66218: { const array_N66218_array = allocator.alloc(?*WeaponLayer, @intCast(1)) catch unreachable; @memset(array_N66218_array, null); break :array_N66218 array_N66218_array; });
-            TWO_WEAPONLAYER_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(TWO_WEAPONLAYER_ARRAY[@intCast(index)]), array_N66270: { const array_N66270_array = allocator.alloc(?*WeaponLayer, @intCast(2)) catch unreachable; @memset(array_N66270_array, null); break :array_N66270 array_N66270_array; });
-            THREE_WEAPONLAYER_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(THREE_WEAPONLAYER_ARRAY[@intCast(index)]), array_N66322: { const array_N66322_array = allocator.alloc(?*WeaponLayer, @intCast(3)) catch unreachable; @memset(array_N66322_array, null); break :array_N66322 array_N66322_array; });
+            self.WEAPONLAYER_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(self.WEAPONLAYER_ARRAY[@intCast(index)]), array_N66089: { const array_N66089_array = allocator.alloc(?*WeaponLayer, @intCast(1)) catch unreachable; @memset(array_N66089_array, null); break :array_N66089 array_N66089_array; });
+            self.TWO_WEAPONLAYER_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(self.TWO_WEAPONLAYER_ARRAY[@intCast(index)]), array_N66144: { const array_N66144_array = allocator.alloc(?*WeaponLayer, @intCast(2)) catch unreachable; @memset(array_N66144_array, null); break :array_N66144 array_N66144_array; });
+            self.THREE_WEAPONLAYER_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(self.THREE_WEAPONLAYER_ARRAY[@intCast(index)]), array_N66199: { const array_N66199_array = allocator.alloc(?*WeaponLayer, @intCast(3)) catch unreachable; @memset(array_N66199_array, null); break :array_N66199 array_N66199_array; });
             }
         }
-        self.WEAPONLAYER_ARRAY = WEAPONLAYER_ARRAY;
-        self.TWO_WEAPONLAYER_ARRAY = TWO_WEAPONLAYER_ARRAY;
-        self.THREE_WEAPONLAYER_ARRAY = THREE_WEAPONLAYER_ARRAY;
+        self.WEAPONLAYER_ARRAY = self.WEAPONLAYER_ARRAY;
+        self.TWO_WEAPONLAYER_ARRAY = self.TWO_WEAPONLAYER_ARRAY;
+        self.THREE_WEAPONLAYER_ARRAY = self.THREE_WEAPONLAYER_ARRAY;
     }
     
 

@@ -33,6 +33,7 @@ const CommonLabels = @import("org/allbinary/string/CommonLabels.zig").CommonLabe
 const RTSFormInput = @import("org/allbinary/game/input/form/RTSFormInput.zig").RTSFormInput;
 const UnitRTSFormInput = @import("org/allbinary/game/input/form/UnitRTSFormInput.zig").UnitRTSFormInput;
 const WaypointRTSFormInput = @import("org/allbinary/game/input/form/WaypointRTSFormInput.zig").WaypointRTSFormInput;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CompositeRTSFormInput = struct {
     const Self = @This();
@@ -53,7 +54,14 @@ pub const CompositeRTSFormInput = struct {
     pub fn create3(groupInterface: []?*Group, isPrimaryWaypointCreator: bool, itemIndex: []i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RTSFormInput, "create1", .{ groupInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(groupInterface, isPrimaryWaypointCreator, itemIndex);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, groupInterface: []?*Group, isPrimaryWaypointCreator: bool, itemIndex: []i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ groupInterface });
         this.initFields();
         this.itemIndex = itemIndex;
         this.isPrimaryWaypointCreator = isPrimaryWaypointCreator;
@@ -61,14 +69,13 @@ pub const CompositeRTSFormInput = struct {
         this.rtsFormInputArray[@intCast(0)] = Inheritance.upcast(@TypeOf(this.rtsFormInputArray[@intCast(0)]), Inheritance.callStatic(WaypointRTSFormInput, "create2", .{ Inheritance.fieldPointer(this, "groupInterfaceArray").*, isPrimaryWaypointCreator }));
         this.rtsFormInputArray[@intCast(1)] = Inheritance.upcast(@TypeOf(this.rtsFormInputArray[@intCast(1)]), Inheritance.callStatic(UnitRTSFormInput, "create1", .{ Inheritance.fieldPointer(this, "groupInterfaceArray").* }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
-        _ = Inheritance.call(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager);
+        _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]); _ = geographicMapInterface;
         const size: i32 = @as(i32, @intCast(self.rtsFormInputArray.len));
         {
@@ -97,7 +104,7 @@ pub const CompositeRTSFormInput = struct {
     // throws Exception
     pub fn processGameSpecific(self: *Self, associatedRtsLayer: ?*CollidableDestroyableDamageableLayer, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerManager: ?*AllBinaryLayerManager, item: ?*ABCustomItem, index: i32) void {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.plus(String.plus(CommonLabels.getInstance().?.INDEX_LABEL + index, String.literal(" > ")), self.itemIndex[@intCast(0)]), self, commonStrings.?.PROCESS });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.plus(String.plus(Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "INDEX_LABEL").*, index), String.literal(" > ")), self.itemIndex[@intCast(0)]), self, Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
         if (self.isStickyItemSelected() and Object.same(associatedRtsLayer, CollidableDestroyableDamageableLayer.getNullInstance())) {
             if (self.getSelectedStickyItemIndex() <= self.itemIndex[@intCast(0)]) {
                 _ = Inheritance.call(self.rtsFormInputArray[@intCast(0)].?, "processGameSpecific", .{ associatedRtsLayer, rtsPlayerLayerInterface, layerManager, item, index });

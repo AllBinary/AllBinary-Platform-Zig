@@ -28,6 +28,7 @@ const StoreFrontOrdersHistoryStatisticsInterface = @import("org/allbinary/busine
 const StoreFrontUsersStatistics = @import("org/allbinary/business/context/modules/storefront/statistics/users/StoreFrontUsersStatistics.zig").StoreFrontUsersStatistics;
 const StoreFrontUsersStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/users/StoreFrontUsersStatisticsInterface.zig").StoreFrontUsersStatisticsInterface;
 const StoreFrontStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/StoreFrontStatisticsInterface.zig").StoreFrontStatisticsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RealTimeStoreFrontStatistics = struct {
     const Self = @This();
@@ -51,32 +52,38 @@ pub const RealTimeStoreFrontStatistics = struct {
     pub fn create1(storeFrontInterface: ?*StoreFrontInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.storeFrontAdvertisementsStatisticsInterface = Inheritance.cast(?*StoreFrontAdvertisementsStatisticsInterface, Inheritance.callStatic(StoreFrontAdvertisementsStatistics, "create1", .{ storeFrontInterface }));
-        this.storeFrontUsersStatisticsInterface = Inheritance.cast(?*StoreFrontUsersStatisticsInterface, Inheritance.callStatic(StoreFrontUsersStatistics, "create1", .{ storeFrontInterface }));
-        this.storeFrontInventoryStatisticsInterface = Inheritance.cast(?*StoreFrontInventoryStatisticsInterface, Inheritance.callStatic(StoreFrontInventoryStatistics, "create1", .{ storeFrontInterface }));
-        this.storeFrontOrderHistoryStatisticsInterface = Inheritance.cast(?*StoreFrontOrdersHistoryStatisticsInterface, Inheritance.callStatic(StoreFrontOrdersHistoryStatistics, "create1", .{ storeFrontInterface }));
+        Inheritance.setDynamic(this);
+        this.jinit1(storeFrontInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, storeFrontInterface: ?*StoreFrontInterface) void {
+        _ = &this;
+        this.initFields();
+        this.storeFrontAdvertisementsStatisticsInterface = Inheritance.upcast(@TypeOf(this.storeFrontAdvertisementsStatisticsInterface), Inheritance.cast(?*StoreFrontAdvertisementsStatisticsInterface, Inheritance.callStatic(StoreFrontAdvertisementsStatistics, "create1", .{ storeFrontInterface })));
+        this.storeFrontUsersStatisticsInterface = Inheritance.upcast(@TypeOf(this.storeFrontUsersStatisticsInterface), Inheritance.cast(?*StoreFrontUsersStatisticsInterface, Inheritance.callStatic(StoreFrontUsersStatistics, "create1", .{ storeFrontInterface })));
+        this.storeFrontInventoryStatisticsInterface = Inheritance.upcast(@TypeOf(this.storeFrontInventoryStatisticsInterface), Inheritance.cast(?*StoreFrontInventoryStatisticsInterface, Inheritance.callStatic(StoreFrontInventoryStatistics, "create1", .{ storeFrontInterface })));
+        this.storeFrontOrderHistoryStatisticsInterface = Inheritance.upcast(@TypeOf(this.storeFrontOrderHistoryStatisticsInterface), Inheritance.cast(?*StoreFrontOrdersHistoryStatisticsInterface, Inheritance.callStatic(StoreFrontOrdersHistoryStatistics, "create1", .{ storeFrontInterface })));
     }
     
 
     pub fn getAdvertisements(self: *Self) ?*StoreFrontAdvertisementsStatisticsInterface {
-        return self.storeFrontAdvertisementsStatisticsInterface;
+        return Inheritance.upcast(?*StoreFrontAdvertisementsStatisticsInterface, self.storeFrontAdvertisementsStatisticsInterface);
     }
     
 
     pub fn getUsers(self: *Self) ?*StoreFrontUsersStatisticsInterface {
-        return self.storeFrontUsersStatisticsInterface;
+        return Inheritance.upcast(?*StoreFrontUsersStatisticsInterface, self.storeFrontUsersStatisticsInterface);
     }
     
 
     pub fn getInventory(self: *Self) ?*StoreFrontInventoryStatisticsInterface {
-        return self.storeFrontInventoryStatisticsInterface;
+        return Inheritance.upcast(?*StoreFrontInventoryStatisticsInterface, self.storeFrontInventoryStatisticsInterface);
     }
     
 
     pub fn getOrders(self: *Self) ?*StoreFrontOrdersHistoryStatisticsInterface {
-        return self.storeFrontOrderHistoryStatisticsInterface;
+        return Inheritance.upcast(?*StoreFrontOrdersHistoryStatisticsInterface, self.storeFrontOrderHistoryStatisticsInterface);
     }
 };
 

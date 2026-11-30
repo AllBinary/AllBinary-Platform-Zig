@@ -40,12 +40,18 @@ pub const Line = struct {
     pub fn create2(p1: ?*GPoint, p2: ?*GPoint) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(p1, p2);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, p1: ?*GPoint, p2: ?*GPoint) void {
+        _ = &this;
         this.initFields();
         this.p1 = Inheritance.upcast(@TypeOf(this.p1), Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
         this.p2 = this.p1;
         _ = Inheritance.call(this, "setP1", .{ p1 });
         _ = Inheritance.call(this, "setP2", .{ p2 });
-        return this;
     }
     
 
@@ -71,12 +77,12 @@ pub const Line = struct {
     
 
     pub fn getP1(self: *Self) ?*GPoint {
-        return self.p1;
+        return Inheritance.upcast(?*GPoint, self.p1);
     }
     
 
     pub fn getP2(self: *Self) ?*GPoint {
-        return self.p2;
+        return Inheritance.upcast(?*GPoint, self.p2);
     }
     
 

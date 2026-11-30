@@ -49,12 +49,18 @@ pub const ImageArrayAnimationFactory = struct {
     pub fn create4(imageArray: []?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(imageArray, dx, dy, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, imageArray: []?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.imageArray = imageArray;
         this.animationBehaviorFactory = animationBehaviorFactory;
         this.dx = dx;
         this.dy = dy;
-        return this;
     }
     
 
@@ -71,7 +77,7 @@ pub const ImageArrayAnimationFactory = struct {
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

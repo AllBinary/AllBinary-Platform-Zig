@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const AnimationBehavior = @import("org/allbinary/animation/AnimationBehavior.zig").AnimationBehavior;
 const AngleInfo = @import("org/allbinary/math/AngleInfo.zig").AngleInfo;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
@@ -32,6 +32,7 @@ const CanvasSurface = @import("playn/core/CanvasSurface.zig").CanvasSurface;
 const AlphaBaseProcessor = @import("org/allbinary/animation/image/AlphaBaseProcessor.zig").AlphaBaseProcessor;
 const AlphaProcessor = @import("org/allbinary/animation/image/AlphaProcessor.zig").AlphaProcessor;
 const ImageBaseRotationAnimation = @import("org/allbinary/animation/image/ImageBaseRotationAnimation.zig").ImageBaseRotationAnimation;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryHTMLImageRotationAnimation = struct {
     const Self = @This();
@@ -61,7 +62,14 @@ pub const AllBinaryHTMLImageRotationAnimation = struct {
     pub fn create5(originalImage: ?*Image, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageBaseRotationAnimation, "create4", .{ image, angleInfo, totalAngle, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(originalImage, image, angleInfo, totalAngle, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, originalImage: ?*Image, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ image, angleInfo, totalAngle, animationBehavior });
         this.initFields();
         this.originalImage = originalImage;
         this.imageToShow = image;
@@ -70,25 +78,24 @@ pub const AllBinaryHTMLImageRotationAnimation = struct {
         this.canvasSurfaceArray[@intCast(0)] = Inheritance.upcast(@TypeOf(this.canvasSurfaceArray[@intCast(0)]), Inheritance.call(this, "getCanvasSurface", .{ this.twoImages[@intCast(0)] }));
         this.canvasSurfaceArray[@intCast(1)] = Inheritance.upcast(@TypeOf(this.canvasSurfaceArray[@intCast(1)]), Inheritance.call(this, "getCanvasSurface", .{ this.twoImages[@intCast(1)] }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getCanvasSurface(self: *Self, image: ?*Image) ?*CanvasSurface {
-        const htmlImage: ?*PlaynMutableImage = Inheritance.cast(?*PlaynMutableImage, image);
-        const canvasImage: ?*CanvasImage = Inheritance.cast(?*CanvasImage, htmlImage.?.getImage());
+        const htmlImage: ?*PlaynMutableImage = Inheritance.upcast(?*PlaynMutableImage, Inheritance.cast(?*PlaynMutableImage, image));
+        const canvasImage: ?*CanvasImage = Inheritance.upcast(?*CanvasImage, Inheritance.cast(?*CanvasImage, htmlImage.?.getImage()));
         const canvasSurface: ?*CanvasSurface = Inheritance.upcast(?*CanvasSurface, Inheritance.call(htmlImage.?, "getCanvasSurface", .{ canvasImage }));
-        _ = Inheritance.call(canvasSurface.?, "translate", .{ (divide_N66934: { const left_N66934 = self.originalImage.?.getWidth(); const right_N66934 = 2; break :divide_N66934 if (comptime @typeInfo(@TypeOf(left_N66934)) == .int or @TypeOf(left_N66934) == comptime_int) @divTrunc(left_N66934, right_N66934) else left_N66934 / right_N66934; }), (divide_N66962: { const left_N66962 = self.originalImage.?.getHeight(); const right_N66962 = 2; break :divide_N66962 if (comptime @typeInfo(@TypeOf(left_N66962)) == .int or @TypeOf(left_N66962) == comptime_int) @divTrunc(left_N66962, right_N66962) else left_N66962 / right_N66962; }) });
-        return canvasSurface;
+        _ = Inheritance.call(canvasSurface.?, "translate", .{ Inheritance.divide(self.originalImage.?.getWidth(), 2), Inheritance.divide(self.originalImage.?.getHeight(), 2) });
+        return Inheritance.upcast(?*CanvasSurface, canvasSurface);
     }
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Inheritance.receiver(self, "getBasicColorP").getBasicColorP() == null or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getBasicColorP").getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.receiver(self, "getBasicColorP").getBasicColorP()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getBasicColorP").getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         if (changed) {
             _ = self.updateImage();
         }
@@ -100,7 +107,7 @@ pub const AllBinaryHTMLImageRotationAnimation = struct {
         if (Inheritance.fieldPointer(self, "alphaP").* != alpha) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setAlpha", .{ alpha });
+        _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
         if (changed) {
             self.alphaProcessor = Inheritance.upcast(@TypeOf(self.alphaProcessor), AlphaProcessor.getInstance());
             _ = self.updateImage();
@@ -109,13 +116,13 @@ pub const AllBinaryHTMLImageRotationAnimation = struct {
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = self.base.nextRotation();
+        _ = Inheritance.receiver(&self.base, "nextRotation").nextRotation();
         _ = self.updateImage();
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = self.base.previousRotation();
+        _ = Inheritance.receiver(&self.base, "previousRotation").previousRotation();
         _ = self.updateImage();
     }
     
@@ -132,7 +139,7 @@ pub const AllBinaryHTMLImageRotationAnimation = struct {
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        _ = Inheritance.call(&self.base, "setFrame", .{ index });
+        _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
         _ = self.updateImage();
     }
     

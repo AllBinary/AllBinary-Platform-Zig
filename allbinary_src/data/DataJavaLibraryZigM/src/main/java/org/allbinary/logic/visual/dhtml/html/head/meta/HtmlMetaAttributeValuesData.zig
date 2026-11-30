@@ -25,11 +25,18 @@ pub const HtmlMetaAttributeValuesData = struct {
     ABSTRACT: ?*String = null,
     DESCRIPTION: ?*String = null,
     KEYWORDS: ?*String = null,
-    var instance: ?*HtmlMetaAttributeValuesData = undefined;
+    var instance: ?*HtmlMetaAttributeValuesData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HtmlMetaAttributeValuesData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const HtmlMetaAttributeValuesData = struct {
     
 
     pub fn getInstance() ?*HtmlMetaAttributeValuesData {
-        return Inheritance.upcast(?*HtmlMetaAttributeValuesData, HtmlMetaAttributeValuesData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HtmlMetaAttributeValuesData, Inheritance.upcast(?*HtmlMetaAttributeValuesData, HtmlMetaAttributeValuesData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

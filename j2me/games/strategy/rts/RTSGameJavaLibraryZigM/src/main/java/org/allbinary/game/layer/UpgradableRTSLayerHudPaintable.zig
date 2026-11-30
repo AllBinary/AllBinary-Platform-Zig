@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const CollidableDestroyableDamageableLayer = @import("org/allbinary/game/layer/special/CollidableDestroyableDamageableLayer.zig").CollidableDestroyableDamageableLayer;
 const CharArrayFactory = @import("org/allbinary/logic/java/character/CharArrayFactory.zig").CharArrayFactory;
 const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/DisplayInfoSingleton.zig").DisplayInfoSingleton;
@@ -46,11 +46,19 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     percentCompleteX: i32 = 0,
     percentCompleteArray: []u16 = &.{},
     currentTotalDigits: i32 = 0,
-    var instance: ?*UpgradableRTSLayerHudPaintable = undefined;
+    var instance: ?*UpgradableRTSLayerHudPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = UpgradableRTSLayerHudPaintable.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(SelectionHudPaintable);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -70,22 +78,30 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     
 
     pub fn getInstance() ?*UpgradableRTSLayerHudPaintable {
-        return Inheritance.upcast(?*UpgradableRTSLayerHudPaintable, UpgradableRTSLayerHudPaintable.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*UpgradableRTSLayerHudPaintable, Inheritance.upcast(?*UpgradableRTSLayerHudPaintable, UpgradableRTSLayerHudPaintable.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = SelectionHudPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         self.charHeight = font.?.getHeight();
         self.charWidth = Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font });
@@ -93,13 +109,13 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     
 
     pub fn update(self: *Self) void {
-        _ = self.base.update();
+        _ = Inheritance.receiver(&self.base, "update").update();
         const commonButtons: ?*CommonButtons = Inheritance.upcast(?*CommonButtons, CommonButtons.getInstance());
-        self.costY = (Inheritance.fieldPointer(self, "y").* + commonButtons.?.STANDARD_BUTTON_SIZE);
-        self.costY1 = (Inheritance.fieldPointer(self, "y").* + commonButtons.?.STANDARD_BUTTON_SIZE - self.charHeight);
-        self.percentCompleteX2 = Inheritance.fieldPointer(self, "imageX").* + commonButtons.?.STANDARD_BUTTON_SIZE - self.charWidth;
+        self.costY = (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*));
+        self.costY1 = (Inheritance.arithmetic(.subtract, Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*), self.charHeight));
+        self.percentCompleteX2 = Inheritance.arithmetic(.subtract, Inheritance.plus(Inheritance.fieldPointer(self, "imageX").*, Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*), self.charWidth);
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        if (displayInfoSingleton.?.getLastWidth() > 320) {
+        if (Inheritance.arithmetic(.greater, displayInfoSingleton.?.getLastWidth(), 320)) {
             self.rtsLayerCompositePaintableLateInit = Inheritance.upcast(@TypeOf(self.rtsLayerCompositePaintableLateInit), Inheritance.callStatic(UpgradableWideRTSLayerPaintable, "create1", .{ self }));
         } else {
             self.rtsLayerCompositePaintableLateInit = Inheritance.callStatic(RTSLayerCompositePaintable, "create1", .{ self });
@@ -108,7 +124,7 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     
 
     pub fn updateSelectionInfo(self: *Self) void {
-        const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, self.getRtsLayer());
+        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, self.getRtsLayer()));
         _ = Inheritance.call(self.rtsLayerCompositePaintableLateInit.?, "update", .{ rtsLayer });
         _ = Inheritance.call(self, "setAnimationInterface", .{ Inheritance.receiver(rtsLayer.?, "getVerticleBuildAnimationInterface").getVerticleBuildAnimationInterface() });
         _ = Inheritance.call(self, "setName", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() });
@@ -116,7 +132,7 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     
 
     pub fn updateInfo(self: *Self) void {
-        const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, self.getRtsLayer());
+        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, self.getRtsLayer()));
         self.percentComplete = Inheritance.receiver(rtsLayer.?, "getPercentComplete").getPercentComplete();
         if (self.percentComplete < 10) {
             self.percentCompleteX = 32;
@@ -131,21 +147,21 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
         _ = Inheritance.call(self.rtsLayerCompositePaintableLateInit.?, "paint", .{ graphics });
-        _ = Inheritance.call(graphics.?, "drawChars", .{ self.percentCompleteArray, 0, self.currentTotalDigits, Inheritance.fieldPointer(self, "imageX").* + self.percentCompleteX, self.costY, 0 });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ self.percentCompleteArray, 0, self.currentTotalDigits, Inheritance.plus(Inheritance.fieldPointer(self, "imageX").*, self.percentCompleteX), self.costY, 0 });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.PERCENT, self.percentCompleteX2, self.costY, 0 });
         _ = Inheritance.call(Inheritance.receiver(self, "getAnimationInterface").getAnimationInterface().?, "paintXY", .{ graphics, Inheritance.fieldPointer(self, "imageX").*, Inheritance.fieldPointer(self, "y").* });
     }
     
 
     pub fn setRtsLayer(self: *Self, rtsLayer: ?*RTSLayer) void {
-        self.rtsLayer = rtsLayer;
+        self.rtsLayer = Inheritance.upcast(@TypeOf(self.rtsLayer), rtsLayer);
     }
     
 
     pub fn getRtsLayer(self: *Self) ?*CollidableDestroyableDamageableLayer {
-        return self.rtsLayer;
+        return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, self.rtsLayer);
     }
 };
 

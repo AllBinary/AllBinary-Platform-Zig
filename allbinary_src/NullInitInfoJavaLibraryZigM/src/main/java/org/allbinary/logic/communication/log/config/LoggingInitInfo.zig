@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const LogConfig = @import("org/allbinary/logic/communication/log/config/LogConfig.zig").LogConfig;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LoggingInitInfo = struct {
     const Self = @This();
@@ -32,7 +33,13 @@ pub const LoggingInitInfo = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -77,15 +84,15 @@ pub const LoggingInitInfo = struct {
         if (!LoggingInitInfo.hasRead) {
             _ = LoggingInitInfo.read();
             LoggingInitInfo.hasRead = true;
-            if (LoggingInitInfo.logConfigInfoList == null) {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("Read Failed"); break :exception error.Exception; }});
+            if (Object.isNull(LoggingInitInfo.logConfigInfoList)) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Read Failed") }; break :exception error.Exception; }});
             }
         }
     }
     
 
     pub fn isValid(self: *Self) bool {
-        _ = self;
+        _ = &self;
         { // try
             return true;
         }
@@ -105,7 +112,7 @@ pub const LoggingInitInfo = struct {
     // throws Exception
     pub fn get() ?*BasicArrayList {
         _ = LoggingInitInfo.updateIfNeeded();
-        return Inheritance.upcast(?*BasicArrayList, LoggingInitInfo.logConfigInfoList);
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, LoggingInitInfo.logConfigInfoList));
     }
     
 
@@ -117,26 +124,26 @@ pub const LoggingInitInfo = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const logConfigInfo: ?*LogConfig = Inheritance.cast(?*LogConfig, LoggingInitInfo.logConfigInfoList.?.objectArray[@intCast(index)]);
+            const logConfigInfo: ?*LogConfig = Inheritance.upcast(?*LogConfig, Inheritance.cast(?*LogConfig, Inheritance.fieldPointer(LoggingInitInfo.logConfigInfoList.?, "objectArray").*[@intCast(index)]));
             const logTypeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, logConfigInfo.?.getTypeVector());
             if (logConfigInfo.?.isEnabled()) {
                 _ = Inheritance.call(allLogTypeVector.?, "addAllList", .{ logTypeVector });
             }
             }
         }
-        return allLogTypeVector;
+        return Inheritance.upcast(?*BasicArrayList, allLogTypeVector);
     }
     
 
     // throws Exception
     pub fn getNumberOfLogConfigs(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return Inheritance.receiverOf(LoggingInitInfo.logConfigInfoList.?, "size").size();
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             return null;
         }

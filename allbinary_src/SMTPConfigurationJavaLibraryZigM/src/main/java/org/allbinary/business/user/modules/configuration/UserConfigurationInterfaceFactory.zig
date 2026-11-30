@@ -32,6 +32,7 @@ const UserConfiguration = @import("org/allbinary/business/user/modules/configura
 const UserConfigurationData = @import("org/allbinary/business/user/modules/configuration/UserConfigurationData.zig").UserConfigurationData;
 const UserConfigurationInterface = @import("org/allbinary/business/user/modules/configuration/UserConfigurationInterface.zig").UserConfigurationInterface;
 const UserConfigurationView = @import("org/allbinary/business/user/modules/configuration/UserConfigurationView.zig").UserConfigurationView;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserConfigurationInterfaceFactory = struct {
     const Self = @This();
@@ -42,23 +43,29 @@ pub const UserConfigurationInterfaceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
-    pub fn getInstance1(document: ?*Document) ?*UserConfigurationInterface {
-        const configurationNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ UserConfigurationData.NAME, document.?.getChildNodes() }));
-        return Inheritance.cast(?*UserConfigurationInterface, Inheritance.callStatic(UserConfigurationView, "create1", .{ configurationNode }).getUserConfigurationInterface());
+    pub fn getInstance1__Document(document: ?*Document) ?*UserConfigurationInterface {
+        const configurationNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66013: { Inheritance.clinit(UserConfigurationData); break :jclinit_N66013 Inheritance.Declaring(UserConfigurationData, "NAME").NAME; }), document.?.getChildNodes() }));
+        return Inheritance.upcast(?*UserConfigurationInterface, Inheritance.upcast(?*UserConfigurationInterface, Inheritance.cast(?*UserConfigurationInterface, Inheritance.callStatic(UserConfigurationView, "create1", .{ configurationNode }).getUserConfigurationInterface())));
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance1(userRole: ?*UserRole) ?*UserConfigurationInterface {
-        const abPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ URLGLOBALS.getMainPath() + FREEBLISKET_PATH_GLOBALS.getInstance().?.USERCONFIGURATIONPATH, String.plus(String.plus(String.plus(UserConfigurationInterfaceFactory.configurationName, Object.toString(Object.of(userRole))), AbPathData.getInstance().?.EXTENSION_SEP), UserConfigurationData.UNCRYPTED_EXTENSION) });
-        const documentString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ UserConfigurationData.UNCRYPTED_EXTENSION, UserConfigurationData.ENCRYPTED_EXTENSION }), "get", .{ abPath }));
-        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ documentString }));
+    pub fn getInstance1__UserRole(userRole: ?*UserRole) ?*UserConfigurationInterface {
+        const abPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.plus(URLGLOBALS.getMainPath(), Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "USERCONFIGURATIONPATH").*), String.plus(String.plus(String.plus(UserConfigurationInterfaceFactory.configurationName, Object.toString(Object.of(userRole))), Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").*), (jclinit_N66314: { Inheritance.clinit(UserConfigurationData); break :jclinit_N66314 Inheritance.Declaring(UserConfigurationData, "UNCRYPTED_EXTENSION").UNCRYPTED_EXTENSION; })) });
+        const documentString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ (jclinit_N66384: { Inheritance.clinit(UserConfigurationData); break :jclinit_N66384 Inheritance.Declaring(UserConfigurationData, "UNCRYPTED_EXTENSION").UNCRYPTED_EXTENSION; }), (jclinit_N66400: { Inheritance.clinit(UserConfigurationData); break :jclinit_N66400 Inheritance.Declaring(UserConfigurationData, "ENCRYPTED_EXTENSION").ENCRYPTED_EXTENSION; }) }), "get", .{ abPath }));
+        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ documentString }));
         return Inheritance.upcast(?*UserConfigurationInterface, Inheritance.callStatic(UserConfigurationInterfaceFactory, "getInstance", .{ document }));
     }
     

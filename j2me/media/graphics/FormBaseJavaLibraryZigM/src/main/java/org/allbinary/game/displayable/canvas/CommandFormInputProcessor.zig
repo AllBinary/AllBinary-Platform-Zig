@@ -77,21 +77,27 @@ pub const CommandFormInputProcessor = struct {
     pub fn create4(gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*MyCanvas, form: ?*ScrollSelectionForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicMenuInputProcessor, "create3", .{ gameKeyEventList, playerInputId, gameCanvas }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(gameKeyEventList, playerInputId, gameCanvas, form);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*MyCanvas, form: ?*ScrollSelectionForm) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ gameKeyEventList, playerInputId, gameCanvas });
         this.initFields();
         this.form = form;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processInput(self: *Self, key: i32) i32 {
-        if (key == Canvas.LEFT or key == Canvas.RIGHT or key == Canvas.UP or key == Canvas.DOWN) {
+        if (key == (jclinit_N66841: { Inheritance.clinit(Canvas); break :jclinit_N66841 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) or key == (jclinit_N66870: { Inheritance.clinit(Canvas); break :jclinit_N66870 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) or key == (jclinit_N66900: { Inheritance.clinit(Canvas); break :jclinit_N66900 Inheritance.Declaring(Canvas, "UP").UP; }) or key == (jclinit_N66930: { Inheritance.clinit(Canvas); break :jclinit_N66930 Inheritance.Declaring(Canvas, "DOWN").DOWN; })) {
             _ = Inheritance.call(PrimaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
             _ = Inheritance.call(self.form.?, "processInputKey", .{ key });
             return 1;
-        } else if (key == Canvas.FIRE) {
+        } else if (key == (jclinit_N66963: { Inheritance.clinit(Canvas); break :jclinit_N66963 Inheritance.Declaring(Canvas, "FIRE").FIRE; })) {
             _ = Inheritance.call(PrimaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
             return self.processCommand();
         }
@@ -100,12 +106,12 @@ pub const CommandFormInputProcessor = struct {
     
 
     pub fn processCommand(self: *Self) i32 {
-        const commandCurrentSelectionForm: ?*CommandCurrentSelectionForm = Inheritance.cast(?*CommandCurrentSelectionForm, self.form);
+        const commandCurrentSelectionForm: ?*CommandCurrentSelectionForm = Inheritance.upcast(?*CommandCurrentSelectionForm, Inheritance.cast(?*CommandCurrentSelectionForm, self.form));
         const command: ?*Command = Inheritance.upcast(?*Command, Inheritance.receiver(commandCurrentSelectionForm.?, "getSelectedCommand").getSelectedCommand());
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(command)), self, self.PROCESS_COMMAND });
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
-        if (SWTUtil.isSWT and Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) and !Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_COMMAND").*)) {
+        if ((jclinit_N67551: { Inheritance.clinit(SWTUtil); break :jclinit_N67551 SWTUtil.isSWT; }) and Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) and !Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_COMMAND").*)) {
             _ = Inheritance.callStatic(CommandRunnable, "create2", .{ self, command }).run();
         } else {
             _ = Inheritance.call(PrimaryThreadPool.getInstance().?, "runTask", .{ Inheritance.callStatic(CommandRunnable, "create2", .{ self, command }) });
@@ -129,7 +135,7 @@ pub const CommandFormInputProcessor = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                gameKeyEvent = Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+                gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
                 key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
                 if (Inheritance.receiver(gameKeyEvent.?, "getSourceId").getSourceId() != self.MOTION_GESTURE_SOURCE_ID) {
                     if (Inheritance.call(self, "processInput", .{ key }) == 1) {
@@ -155,7 +161,7 @@ pub const CommandFormInputProcessor = struct {
     pub fn processMotionInputs(self: *Self) i32 {
         const lastIndex: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "size").size() - 1;
         if (lastIndex >= 0) {
-            const motionGestureEvent: ?*MotionGestureEvent = Inheritance.cast(?*MotionGestureEvent, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "objectArray").*[@intCast(lastIndex)]);
+            const motionGestureEvent: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "objectArray").*[@intCast(lastIndex)]));
             _ = Inheritance.call(self, "processMotionInput", .{ motionGestureEvent });
         }
         _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "clear").clear();

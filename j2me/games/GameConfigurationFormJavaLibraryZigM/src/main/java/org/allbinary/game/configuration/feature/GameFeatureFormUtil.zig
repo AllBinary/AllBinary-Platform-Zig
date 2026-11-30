@@ -21,10 +21,10 @@ const Inheritance = @import("zig/Inheritance.zig");
 const ChoiceGroup = @import("javax/microedition/lcdui/ChoiceGroup.zig").ChoiceGroup;
 const Item = @import("javax/microedition/lcdui/Item.zig").Item;
 const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+const MIDPUtil = @import("org/allbinary/MIDPUtil.zig").MIDPUtil;
 const GameConfigurationGauge = @import("org/allbinary/game/configuration/GameConfigurationGauge.zig").GameConfigurationGauge;
 const GameConfigurationUtil = @import("org/allbinary/game/configuration/GameConfigurationUtil.zig").GameConfigurationUtil;
 const CommandForm = @import("org/allbinary/graphics/displayable/screen/CommandForm.zig").CommandForm;
-const MEUtil = @import("org/allbinary/logic/MEUtil.zig").MEUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
@@ -40,36 +40,51 @@ pub const GameFeatureFormUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureFormUtil";
     logUtil: ?*LogUtil = null,
-    meUtil: ?*MEUtil = null,
-    var instance: ?*GameFeatureFormUtil = undefined;
+    meUtil: ?*MIDPUtil = null,
+    var instance: ?*GameFeatureFormUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameFeatureFormUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.meUtil = Inheritance.upcast(?*MEUtil, MEUtil.getInstance());
+        this.meUtil = Inheritance.upcast(?*MIDPUtil, MIDPUtil.getInstance());
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameFeatureFormUtil {
-        return Inheritance.upcast(?*GameFeatureFormUtil, GameFeatureFormUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameFeatureFormUtil, Inheritance.upcast(?*GameFeatureFormUtil, GameFeatureFormUtil.instance));
     }
     
 
     pub fn getChoiceGroup(self: *Self, hashtable: ?*ABHashtable, name: ?*String, option: i32) ?*ChoiceGroup {
         const stringMaker: ?*StringMaker = StringMaker.create();
-        const choiceGroup: ?*ChoiceGroup = Inheritance.callStatic(ChoiceGroup, "create4", .{ name, option, Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), NullImage.NULL_IMAGE_ARRAY });
-        const list: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, name) }));
+        const choiceGroup: ?*ChoiceGroup = Inheritance.callStatic(ChoiceGroup, "create4", .{ name, option, Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), (jclinit_N66277: { Inheritance.clinit(NullImage); break :jclinit_N66277 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; }) });
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, name) })));
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const ADD_CHOICE: ?*String = String.literal(": Adding Choice: ");
         const GET_CHOICE_GROUP: ?*String = String.literal("getChoiceGroup");
@@ -77,16 +92,16 @@ pub const GameFeatureFormUtil = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const gameFeature: ?*Feature = Inheritance.cast(?*Feature, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const gameFeature: ?*Feature = Inheritance.upcast(?*Feature, Inheritance.cast(?*Feature, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ ADD_CHOICE }).?, "append", .{ Object.toString(Object.of(gameFeature)) }))), self, GET_CHOICE_GROUP });
-            _ = Inheritance.call(choiceGroup.?, "append", .{ Object.toString(Object.of(gameFeature)), NullImage.NULL_IMAGE });
+            _ = Inheritance.call(choiceGroup.?, "append", .{ Object.toString(Object.of(gameFeature)), (jclinit_N66847: { Inheritance.clinit(NullImage); break :jclinit_N66847 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }) });
             if (Inheritance.call(features.?, "isFeature", .{ gameFeature })) {
                 _ = Inheritance.call(choiceGroup.?, "setSelectedIndex", .{ index, true });
             }
             }
         }
-        return choiceGroup;
+        return Inheritance.upcast(?*ChoiceGroup, choiceGroup);
     }
     
 
@@ -100,7 +115,7 @@ pub const GameFeatureFormUtil = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            name = Inheritance.cast(?*String, objectArray[@intCast(index)]);
+            name = Inheritance.upcast(@TypeOf(name), Inheritance.cast(?*String, objectArray[@intCast(index)]));
             _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ ADDING_CHOICE_GROUP }).?, "append", .{ name }))), self, ADD_CHOICE_GROUP });
             _ = Inheritance.call(self.meUtil.?, "appendItem", .{ form, Inheritance.call(self, "getChoiceGroup", .{ hashtable, name, option }) });
@@ -111,7 +126,7 @@ pub const GameFeatureFormUtil = struct {
 
     // throws Exception
     pub fn setDefault(self: *Self, form: ?*CommandForm) void {
-        _ = self;
+        _ = &self;
         const size: i32 = Inheritance.receiver(form.?, "size").size();
         {
             var index: i32 = 0;

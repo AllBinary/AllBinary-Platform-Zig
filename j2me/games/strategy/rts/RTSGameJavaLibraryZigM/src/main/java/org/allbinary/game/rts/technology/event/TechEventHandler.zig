@@ -21,36 +21,53 @@ const AllBinaryEventObject = @import("org/allbinary/logic/util/event/AllBinaryEv
 const EventListenerInterface = @import("org/allbinary/logic/util/event/EventListenerInterface.zig").EventListenerInterface;
 const BasicEventHandler = @import("org/allbinary/logic/util/event/handler/BasicEventHandler.zig").BasicEventHandler;
 const TechEventListenerInterface = @import("org/allbinary/game/rts/technology/event/TechEventListenerInterface.zig").TechEventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TechEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.rts.technology.event.TechEventHandler";
     base: BasicEventHandler = undefined,
-    var eventHandler: ?*TechEventHandler = undefined;
+    var eventHandler: ?*TechEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         eventHandler = TechEventHandler.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*TechEventHandler {
-        return Inheritance.upcast(?*TechEventHandler, TechEventHandler.eventHandler);
+        Self.jclinit();
+        return Inheritance.upcast(?*TechEventHandler, Inheritance.upcast(?*TechEventHandler, TechEventHandler.eventHandler));
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const techEventListenerInterface: ?*TechEventListenerInterface = Inheritance.upcast(?*TechEventListenerInterface, (Inheritance.cast(?*TechEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(techEventListenerInterface.?, "onTechEvent", .{ eventObject });
     }

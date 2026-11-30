@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const Anchor = @import("org/allbinary/graphics/Anchor.zig").Anchor;
 const CanvasStrings = @import("org/allbinary/graphics/displayable/CanvasStrings.zig").CanvasStrings;
 const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/DisplayInfoSingleton.zig").DisplayInfoSingleton;
@@ -51,13 +51,13 @@ pub const AboutPaintable = struct {
         this.ABOUT = Inheritance.upcast(?*String, CanvasStrings.getInstance().?.ABOUT);
         
         
-        this.paintableArray = @constCast(&[_]?*Paintable{ this })[0..];
+        this.paintableArray = @constCast(&[_]?*Paintable{ Inheritance.upcast(?*Paintable, this) })[0..];
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.charHeight = 0;
         this.aboutBeginWidth = 0;
         
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66392: { Inheritance.clinit(Anchor); break :jclinit_N66392 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
@@ -69,14 +69,20 @@ pub const AboutPaintable = struct {
     pub fn create2(info: []?*String, developers: []?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(info, developers);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, info: []?*String, developers: []?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.info = info;
         this.infoBeginWidth = Inheritance.upcast(@TypeOf(this.infoBeginWidth), array_N66473: { const array_N66473_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.info.len)))) catch unreachable; @memset(array_N66473_array, 0); break :array_N66473 array_N66473_array; });
         this.developers = developers;
         this.developersBeginWidth = Inheritance.upcast(@TypeOf(this.developersBeginWidth), array_N66555: { const array_N66555_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.developers.len)))) catch unreachable; @memset(array_N66555_array, 0); break :array_N66555 array_N66555_array; });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -74,10 +74,17 @@ pub const BasicPopupMenuPaintable = struct {
     
 
     pub fn create3(rectangle: ?*Rectangle, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
-        _ = backgroundBasicColor;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(rectangle, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, rectangle: ?*Rectangle, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = backgroundBasicColor;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.foregroundBasicColor = foregroundBasicColor;
         this.label = Inheritance.upcast(@TypeOf(this.label), BasicPopupMenuPaintable.NAME);
@@ -89,7 +96,6 @@ pub const BasicPopupMenuPaintable = struct {
         }
         _ = Inheritance.call(this, "init", .{ rectangle });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -100,8 +106,8 @@ pub const BasicPopupMenuPaintable = struct {
         _ = Inheritance.call(self.drawStringUtil.?, "updateMeasurement", .{ graphics, self.label });
         var BORDER: i32 = 0;
         if (J2MEUtil.isHTML() or isOpenGL) {
-            BORDER = (divide_N67540: { const left_N67540 = Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }); const right_N67540 = 2; break :divide_N67540 if (comptime @typeInfo(@TypeOf(left_N67540)) == .int or @TypeOf(left_N67540) == comptime_int) @divTrunc(left_N67540, right_N67540) else left_N67540 / right_N67540; });
-        } else if (AndroidUtil.isAndroid() or J2MEUtil.isJ2SE() or SWTUtil.isSWT) {
+            BORDER = Inheritance.divide(Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }), 2);
+        } else if (AndroidUtil.isAndroid() or J2MEUtil.isJ2SE() or (jclinit_N67391: { Inheritance.clinit(SWTUtil); break :jclinit_N67391 SWTUtil.isSWT; })) {
             BORDER = Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font });
         } else {
             BORDER = Inheritance.arithmetic(.multiply, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }), 2);
@@ -128,7 +134,7 @@ pub const BasicPopupMenuPaintable = struct {
         const height: i32 = Inheritance.receiver(self.rectangle.?, "getHeight").getHeight();
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
         } else {
-            const rectangleFilledAnimation: ?*RectangleFilledAnimation = Inheritance.cast(?*RectangleFilledAnimation, self.animationInterface);
+            const rectangleFilledAnimation: ?*RectangleFilledAnimation = Inheritance.upcast(?*RectangleFilledAnimation, Inheritance.cast(?*RectangleFilledAnimation, self.animationInterface));
             _ = Inheritance.call(rectangleFilledAnimation.?, "setWidth", .{ width });
             _ = Inheritance.call(rectangleFilledAnimation.?, "setHeight", .{ height });
         }

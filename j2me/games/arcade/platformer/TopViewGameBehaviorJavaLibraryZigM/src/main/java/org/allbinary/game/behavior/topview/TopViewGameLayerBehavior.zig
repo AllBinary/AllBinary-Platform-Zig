@@ -45,11 +45,17 @@ pub const TopViewGameLayerBehavior = struct {
     pub fn create1(maxGravityActionIndex: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameLayerBehavior.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(maxGravityActionIndex);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, maxGravityActionIndex: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.maxGravityActionIndex = maxGravityActionIndex;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,7 +68,7 @@ pub const TopViewGameLayerBehavior = struct {
     
 
     pub fn land(self: *Self, velocityProperties: ?*VelocityProperties) void {
-        _ = Inheritance.call(velocityProperties.?.getVelocityYBasicDecimalP().?, "setint", .{ 0 });
+        _ = Inheritance.call(Inheritance.receiver(velocityProperties.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "setint", .{ 0 });
         _ = self.landReset();
     }
     
@@ -78,9 +84,9 @@ pub const TopViewGameLayerBehavior = struct {
     pub fn up(self: *Self, velocityProperties: ?*VelocityProperties, acceleration: ?*BasicAccelerationProperties, jumpBehavior: ?*InitialJumpBehavior, accelerationMultiplier: i32) void {
         if (!self.isJumpOver) {
             if (self.gravityActionIndex < self.maxGravityActionIndex) {
-                const acceleration2: i32 = -acceleration.?.getForward() * accelerationMultiplier;
-                _ = Inheritance.call(velocityProperties.?.getVelocityYBasicDecimalP().?, "addint", .{ acceleration2 });
-                _ = velocityProperties.?.limitXYToForwardAndReverseMaxVelocity();
+                const acceleration2: i32 = Inheritance.arithmetic(.multiply, -acceleration.?.getForward(), accelerationMultiplier);
+                _ = Inheritance.call(Inheritance.receiver(velocityProperties.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "addint", .{ acceleration2 });
+                _ = Inheritance.receiver(velocityProperties.?, "limitXYToForwardAndReverseMaxVelocity").limitXYToForwardAndReverseMaxVelocity();
                 self.gravityActionIndex += 1;
             } else {
             }
@@ -94,7 +100,7 @@ pub const TopViewGameLayerBehavior = struct {
     
 
     pub fn inputFrames(self: *Self, velocityProperties: ?*VelocityProperties) void {
-        if (self.gravityActionIndex > 0 and Inheritance.receiverOf(velocityProperties.?.getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled() > 0) {
+        if (self.gravityActionIndex > 0 and Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.receiver(velocityProperties.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled(), 0)) {
             self.isJumpOver = true;
         }
     }

@@ -25,11 +25,18 @@ pub const InitInfo2 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.init.InitInfo2";
     directory: ?*Directory = null,
-    var instance: ?*InitInfo2 = undefined;
+    var instance: ?*InitInfo2 = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InitInfo2.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,25 +44,33 @@ pub const InitInfo2 = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*InitInfo2 {
-        return Inheritance.upcast(?*InitInfo2, InitInfo2.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InitInfo2, Inheritance.upcast(?*InitInfo2, InitInfo2.instance));
     }
     
 
     pub fn isTestHtmlPathValid(self: *Self, value: ?*AbPath) bool {
-        return Inheritance.call(self.directory.?, "create", .{ value });
+        return Inheritance.call(self.directory.?, "create_Method", .{ value });
     }
     
 
     pub fn isMainPathValid(self: *Self, value: ?*AbPath) bool {
-        return Inheritance.call(self.directory.?, "create", .{ value });
+        return Inheritance.call(self.directory.?, "create_Method", .{ value });
     }
 };
 

@@ -27,33 +27,39 @@ pub const ShakeAnimationListener = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn onSmallShakeEvent(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onMediumShakeEvent(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onLargeShakeEvent(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onShakeEvent(self: *Self, shakeEvent: ?*ShakeEvent) void {
         _ = shakeEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

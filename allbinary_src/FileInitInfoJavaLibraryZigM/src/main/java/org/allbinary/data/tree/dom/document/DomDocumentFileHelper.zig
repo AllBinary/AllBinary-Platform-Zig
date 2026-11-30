@@ -29,6 +29,7 @@ const StreamUtil = @import("org/allbinary/logic/io/StreamUtil.zig").StreamUtil;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const DomDocumentHelper = @import("org/allbinary/data/tree/dom/document/DomDocumentHelper.zig").DomDocumentHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DomDocumentFileHelper = struct {
     const Self = @This();
@@ -38,14 +39,20 @@ pub const DomDocumentFileHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn createDocument(xmlFile: ?*AbFile) ?*Document {
         { // try
-            return Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ Inheritance.callStatic(AbFileInputStream, "create1", .{ xmlFile }) }));
+            return Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ Inheritance.callStatic(AbFileInputStream, "createFromAbFile", .{ xmlFile }) }));
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});

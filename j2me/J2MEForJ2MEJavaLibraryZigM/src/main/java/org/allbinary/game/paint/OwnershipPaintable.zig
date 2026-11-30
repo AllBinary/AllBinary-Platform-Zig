@@ -53,7 +53,7 @@ pub const OwnershipPaintable = struct {
         this.COPYRIGHT = String.literal("AllBinary Copyright (c) 2011");
         this.basicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*);
         this.color = this.basicColor.?.intValue();
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66291: { Inheritance.clinit(Anchor); break :jclinit_N66291 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.COPYRIGHT_Y = 0;
         this.beginWidth = 0;
     }
@@ -67,10 +67,16 @@ pub const OwnershipPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -89,7 +95,7 @@ pub const OwnershipPaintable = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 

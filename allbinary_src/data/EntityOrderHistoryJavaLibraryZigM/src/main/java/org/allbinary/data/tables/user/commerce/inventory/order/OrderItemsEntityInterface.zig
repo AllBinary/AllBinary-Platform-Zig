@@ -32,11 +32,11 @@ pub const OrderItemsEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setStatusFn: *const fn (pointer: *anyopaque, orderId: ?*String, groupId: ?*String, status: ?*String) void,
-    isEverythingShippedFn: *const fn (pointer: *anyopaque, orderId: ?*String) bool,
-    getBasketReviewFn: *const fn (pointer: *anyopaque, orderId: ?*String) ?*BasketReview,
-    insertFn: *const fn (pointer: *anyopaque, userName: ?*String, order: ?*OrderInterface) void,
-    insertFn: *const fn (pointer: *anyopaque, values: ?*BasicArrayList) void,
+    setStatusFn: *const fn (interface_pointer: *anyopaque, orderId: ?*String, groupId: ?*String, status: ?*String) void,
+    isEverythingShippedFn: *const fn (interface_pointer: *anyopaque, orderId: ?*String) bool,
+    getBasketReviewFn: *const fn (interface_pointer: *anyopaque, orderId: ?*String) ?*BasketReview,
+    insert2Fn: *const fn (interface_pointer: *anyopaque, userName: ?*String, order: ?*OrderInterface) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, values: ?*BasicArrayList) void,
 
     pub fn setStatus(self: *Self, orderId: ?*String, groupId: ?*String, status: ?*String) void {
         return self.setStatusFn(self.pointer, orderId, groupId, status);
@@ -50,8 +50,8 @@ pub const OrderItemsEntityInterface = struct {
         return self.getBasketReviewFn(self.pointer, orderId);
     }
 
-    pub fn insert(self: *Self, userName: ?*String, order: ?*OrderInterface) void {
-        return self.insertFn(self.pointer, userName, order);
+    pub fn insert2(self: *Self, userName: ?*String, order: ?*OrderInterface) void {
+        return self.insert2Fn(self.pointer, userName, order);
     }
 
     pub fn insert(self: *Self, values: ?*BasicArrayList) void {
@@ -64,35 +64,36 @@ pub const OrderItemsEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setStatus(pointer: *anyopaque, orderId: ?*String, groupId: ?*String, status: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStatus").setStatus(orderId, groupId, status);
+            fn setStatus(interface_pointer: *anyopaque, orderId: ?*String, groupId: ?*String, status: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStatus", .{ orderId, groupId, status });
             }
-            fn isEverythingShipped(pointer: *anyopaque, orderId: ?*String) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isEverythingShipped").isEverythingShipped(orderId);
+            fn isEverythingShipped(interface_pointer: *anyopaque, orderId: ?*String) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isEverythingShipped", .{ orderId });
             }
-            fn getBasketReview(pointer: *anyopaque, orderId: ?*String) ?*BasketReview {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasketReview, Inheritance.receiver(implementation, "getBasketReview").getBasketReview(orderId));
+            fn getBasketReview(interface_pointer: *anyopaque, orderId: ?*String) ?*BasketReview {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasketReview, Inheritance.call(implementation, "getBasketReview", .{ orderId }));
             }
-            fn insert(pointer: *anyopaque, userName: ?*String, order: ?*OrderInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(userName, order);
+            fn insert2(interface_pointer: *anyopaque, userName: ?*String, order: ?*OrderInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ userName, order });
             }
-            fn insert(pointer: *anyopaque, values: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(values);
+            fn insert(interface_pointer: *anyopaque, values: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ values });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicDataTableInterface.of(object).?.*, .toStringFn = Methods.toString, .setStatusFn = Methods.setStatus, .isEverythingShippedFn = Methods.isEverythingShipped, .getBasketReviewFn = Methods.getBasketReview, .insertFn = Methods.insert, .insertFn = Methods.insert };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicDataTableInterface.of(object).?.*, .toStringFn = Methods.toString, .setStatusFn = Methods.setStatus, .isEverythingShippedFn = Methods.isEverythingShipped, .getBasketReviewFn = Methods.getBasketReview, .insert2Fn = Methods.insert2, .insertFn = Methods.insert };
         return this;
     }
 };

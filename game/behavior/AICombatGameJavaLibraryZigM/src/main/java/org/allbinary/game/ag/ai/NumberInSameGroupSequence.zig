@@ -60,6 +60,13 @@ pub const NumberInSameGroupSequence = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         this.NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 100 }));
@@ -73,7 +80,6 @@ pub const NumberInSameGroupSequence = struct {
         this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 108 }));
         this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 109 }));
         this.NUMBER_ON_SAME_TEAM_SEQUENCE = Inheritance.upcast(@TypeOf(this.NUMBER_ON_SAME_TEAM_SEQUENCE), @constCast(&[_]?*Integer{ Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_ONE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_THREE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_FOUR), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_FIVE), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_SIX), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT), Inheritance.upcast(?*Integer, this.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE) })[0..]);
-        return this;
     }
 };
 

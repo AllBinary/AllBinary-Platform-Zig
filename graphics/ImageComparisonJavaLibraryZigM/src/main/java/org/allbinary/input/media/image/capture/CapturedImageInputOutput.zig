@@ -32,6 +32,7 @@ const ImageIOInterface = @import("org/allbinary/media/image/io/ImageIOInterface.
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const CapturedBufferedImagesCacheSingleton = @import("org/allbinary/input/media/image/capture/CapturedBufferedImagesCacheSingleton.zig").CapturedBufferedImagesCacheSingleton;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CapturedImageInputOutput = struct {
     const Self = @This();
@@ -46,8 +47,14 @@ pub const CapturedImageInputOutput = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -55,7 +62,7 @@ pub const CapturedImageInputOutput = struct {
     pub fn save(self: *Self, frame: ?*Long) void {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const capturedBufferedImageCacheable: ?*BufferedImageFrameCacheable = Inheritance.upcast(?*BufferedImageFrameCacheable, (Inheritance.cast(?*BufferedImageFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, CapturedBufferedImagesCacheSingleton.getInstance())).?, "get", .{ frame }))));
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ (String.plus(String.literal("Saving: "), Object.toString(Object.of(capturedBufferedImageCacheable)))), self, commonStrings.?.SAVE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ (String.plus(String.literal("Saving: "), Object.toString(Object.of(capturedBufferedImageCacheable)))), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
         _ = Inheritance.call(self, "save", .{ capturedBufferedImageCacheable.?.getBufferedImage(), frame });
     }
     
@@ -64,11 +71,11 @@ pub const CapturedImageInputOutput = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const imageUtil: ?*ImageUtil = Inheritance.upcast(?*ImageUtil, ImageUtil.getInstance());
         const filePathStringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ ImageOutputData.SAVE_PATH });
+        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ (jclinit_N66531: { Inheritance.clinit(ImageOutputData); break :jclinit_N66531 Inheritance.Declaring(ImageOutputData, "SAVE_PATH").SAVE_PATH; }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.callStatic(LongUtil, "fillIn", .{ String.valueOf(frame.?) }) });
-        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
+        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
         const filePath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(filePathStringBuffer)));
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ (String.plus(String.plus(String.literal("Image File Path: "), filePath), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage }))), self, commonStrings.?.SAVE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ (String.plus(String.plus(String.literal("Image File Path: "), filePath), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage }))), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
         const imagePersistanceUtil: ?*ImagePersistanceUtil = Inheritance.upcast(?*ImagePersistanceUtil, ImagePersistanceUtil.getInstance());
         _ = Inheritance.call(imagePersistanceUtil.?, "saveWithImageIO", .{ filePath, bufferedImage });
     }

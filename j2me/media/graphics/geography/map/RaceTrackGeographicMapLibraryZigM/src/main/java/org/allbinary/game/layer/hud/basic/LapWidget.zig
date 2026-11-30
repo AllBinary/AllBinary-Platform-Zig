@@ -18,12 +18,13 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const BasicHud = @import("org/allbinary/game/graphics/hud/BasicHud.zig").BasicHud;
 const LapInfo = @import("org/allbinary/game/layer/hud/LapInfo.zig").LapInfo;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LapWidget = struct {
     const Self = @This();
@@ -36,19 +37,25 @@ pub const LapWidget = struct {
     fn initFields(this: *Self) void {
         this.LAP_STR = String.literal("Lap ");
         this.OF_STR = String.literal(" of ");
-        this.string = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.string = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
     }
     
 
     pub fn create3(location: i32, direction: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, 2, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(location, direction, basicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, location: i32, direction: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, 2, basicColor });
         this.initFields();
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 15;
         Inheritance.fieldPointer(this, "updateMaxWidth").* = 40;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -56,15 +63,15 @@ pub const LapWidget = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.LAP_STR });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(lapInfo.?.getCurrentLap())) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, lapInfo.?.getCurrentLap()) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.OF_STR });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(lapInfo.?.getTotalLaps())) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, lapInfo.?.getTotalLaps()) });
         self.string = Inheritance.upcast(@TypeOf(self.string), Object.toString(Object.of(stringBuffer)));
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paintString", .{ graphics, self.string });
+        _ = Inheritance.callSuper(&self.base, "paintString", .{ graphics, self.string });
     }
 };
 

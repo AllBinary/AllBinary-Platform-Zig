@@ -39,9 +39,15 @@ pub const MineLayerFactory = struct {
     pub fn create1(viewPositionFactoryInterface: ?*ViewPositionFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(viewPositionFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, viewPositionFactoryInterface: ?*ViewPositionFactoryInterface) void {
+        _ = &this;
         this.initFields();
         this.viewPositionFactoryInterface = viewPositionFactoryInterface;
-        return this;
     }
     
 

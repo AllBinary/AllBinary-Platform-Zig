@@ -12,8 +12,8 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
 const File = @import("java/io/File.zig").File;
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const Iterator = @import("java/util/Iterator.zig").Iterator;
+const IOException = @import("java/io/IOException.zig").IOException;
+const Iterator = @import("java/util/Iterator.zig").Iterator;
 // const IIOImage = @import("javax/imageio/IIOImage.zig").IIOImage;
 // const ImageIO = @import("javax/imageio/ImageIO.zig").ImageIO;
 // const ImageWriteParam = @import("javax/imageio/ImageWriteParam.zig").ImageWriteParam;
@@ -25,17 +25,25 @@ const StreamUtil = @import("org/allbinary/logic/io/StreamUtil.zig").StreamUtil;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const PNGImageWriter = @import("org/apache/batik/ext/awt/image/codec/png/PNGImageWriter.zig").PNGImageWriter;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImagePersistanceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImagePersistanceUtil";
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
-    var instance: ?*ImagePersistanceUtil = undefined;
+    var instance: ?*ImagePersistanceUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImagePersistanceUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +52,23 @@ pub const ImagePersistanceUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ImagePersistanceUtil {
-        return Inheritance.upcast(?*ImagePersistanceUtil, ImagePersistanceUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImagePersistanceUtil, Inheritance.upcast(?*ImagePersistanceUtil, ImagePersistanceUtil.instance));
     }
     
 
@@ -67,55 +83,55 @@ pub const ImagePersistanceUtil = struct {
             _ = Inheritance.receiver(fileOutputStream.?, "flush").flush();
             _ = Inheritance.call(StreamUtil.getInstance().?, "close", .{ fileOutputStream });
         }
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Wrote Image: "), file.?.getAbsolutePath()), self, self.commonStrings.?.SAVE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Wrote Image: "), file.?.getAbsolutePath()), self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").* });
     }
     
 
-    pub fn saveWithImageIO(self: *Self, filePath: ?*String, bufferedImage: ?*BufferedImage) void {
+    pub fn saveWithImageIO__String_BufferedImage(self: *Self, filePath: ?*String, bufferedImage: ?*BufferedImage) void {
         _ = Inheritance.call(self, "saveWithImageIO", .{ Inheritance.callStatic(File, "create1", .{ filePath }), bufferedImage });
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn saveWithImageIO(self: *Self, file: ?*File, bufferedImage: ?*BufferedImage) void {
+    pub fn saveWithImageIO__File_BufferedImage(self: *Self, file: ?*File, bufferedImage: ?*BufferedImage) void {
         var writer: ?*ImageWriter = null;
         var ios: ?*ImageOutputStream = null;
         { // try
             const iter: ?*Iterator = Inheritance.upcast(?*Iterator, Inheritance.callStatic(ImageIO, "getImageWritersByFormatName", .{ String.literal("jpeg") }));
             if (!iter.?.hasNext()) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Unable to save image to jpeg file type."), self, self.commonStrings.?.SAVE });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Unable to save image to jpeg file type."), self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").* });
                 return;
             }
-            writer = Inheritance.cast(?*ImageWriter, iter.?.next());
+            writer = Inheritance.upcast(@TypeOf(writer), Inheritance.cast(?*ImageWriter, iter.?.next()));
             ios = Inheritance.upcast(@TypeOf(ios), Inheritance.callStatic(ImageIO, "createImageOutputStream", .{ file }));
             _ = Inheritance.call(writer.?, "setOutput", .{ ios });
             const iwp: ?*ImageWriteParam = Inheritance.upcast(?*ImageWriteParam, writer.?.getDefaultWriteParam());
-            _ = Inheritance.call(iwp.?, "setCompressionMode", .{ ImageWriteParam.MODE_EXPLICIT });
+            _ = Inheritance.call(iwp.?, "setCompressionMode", .{ (jclinit_N67582: { Inheritance.clinit(ImageWriteParam); break :jclinit_N67582 Inheritance.Declaring(ImageWriteParam, "MODE_EXPLICIT").MODE_EXPLICIT; }) });
             _ = Inheritance.call(iwp.?, "setCompressionQuality", .{ 0.95 });
             _ = Inheritance.call(writer.?, "write", .{ null, Inheritance.callStatic(IIOImage, "create3", .{ bufferedImage, null, null }), iwp });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Wrote Image: "), file.?.getAbsolutePath()), self, self.commonStrings.?.SAVE });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Wrote Image: "), file.?.getAbsolutePath()), self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.SAVE, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").*, e });
         { // finally
             { // try
-                if (ios != null) {
+                if (!Object.isNull(ios)) {
                     _ = ios.?.flush();
                     { // try
-                        if (ios != null) {
-                            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(ios)), ios, self.commonStrings.?.CLOSE });
+                        if (!Object.isNull(ios)) {
+                            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(ios)), ios, Inheritance.fieldPointer(self.commonStrings.?, "CLOSE").* });
                             _ = ios.?.close();
                         }
                     }
                     // catch (Exception e):
-//                         _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, ios, self.commonStrings.?.CLOSE, e });
+//                         _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, ios, Inheritance.fieldPointer(self.commonStrings.?, "CLOSE").*, e });
                 }
-                if (writer != null) {
+                if (!Object.isNull(writer)) {
                     _ = writer.?.dispose();
                 }
             }
             // catch (IOException e2):
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.SAVE, e2 });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").*, e2 });
         }
     }
 };

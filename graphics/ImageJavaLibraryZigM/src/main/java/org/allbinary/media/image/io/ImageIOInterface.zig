@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const ImageIOInterface = struct {
@@ -27,7 +28,7 @@ pub const ImageIOInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    saveFn: *const fn (pointer: *anyopaque, frame: ?*Long) void,
+    saveFn: *const fn (interface_pointer: *anyopaque, frame: ?*Long) void,
 
     pub fn save(self: *Self, frame: ?*Long) void {
         return self.saveFn(self.pointer, frame);
@@ -39,15 +40,16 @@ pub const ImageIOInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn save(pointer: *anyopaque, frame: ?*Long) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "save").save(frame);
+            fn save(interface_pointer: *anyopaque, frame: ?*Long) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "save", .{ frame });
             }
         };
         const this = allocator.create(Self) catch unreachable;

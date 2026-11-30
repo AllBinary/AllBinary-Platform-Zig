@@ -18,58 +18,75 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const PlaynImmutableImage = @import("org/microemu/device/playn/PlaynImmutableImage.zig").PlaynImmutableImage;
 const PlaynMutableImage = @import("org/microemu/device/playn/PlaynMutableImage.zig").PlaynMutableImage;
 const CanvasImage = @import("playn/core/CanvasImage.zig").CanvasImage;
 const CanvasSurface = @import("playn/core/CanvasSurface.zig").CanvasSurface;
+const playn_core_Image = @import("playn/core/Image.zig").Image;
 const ImageCreationUtil = @import("org/allbinary/media/image/ImageCreationUtil.zig").ImageCreationUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageRotationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageRotationUtil";
-    var instance: ?*ImageRotationUtil = undefined;
+    var instance: ?*ImageRotationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageRotationUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ImageRotationUtil {
-        return Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageRotationUtil, Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn createRotatedImage(self: *Self, originalImage: ?*Image, rotationInDegrees: i32) ?*Image {
-        _ = self;
+        _ = &self;
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(ImageCreationUtil.getInstance().?, "getInstance", .{ originalImage.?.getWidth(), originalImage.?.getHeight() }));
         if (image.?.isMutable()) {
-            var originalPlayNImage: ?*Image = null;
+            var originalPlayNImage: ?*playn_core_Image = null;
             if (originalImage.?.isMutable()) {
-                const originalHTMLImage: ?*PlaynMutableImage = Inheritance.cast(?*PlaynMutableImage, originalImage);
-                originalPlayNImage = Inheritance.cast(?*Image, originalHTMLImage.?.getImage());
+                const originalHTMLImage: ?*PlaynMutableImage = Inheritance.upcast(?*PlaynMutableImage, Inheritance.cast(?*PlaynMutableImage, originalImage));
+                originalPlayNImage = Inheritance.upcast(@TypeOf(originalPlayNImage), Inheritance.cast(?*playn_core_Image, originalHTMLImage.?.getImage()));
             } else {
-                const originalHTMLImage: ?*PlaynImmutableImage = Inheritance.cast(?*PlaynImmutableImage, originalImage);
-                originalPlayNImage = Inheritance.cast(?*Image, originalHTMLImage.?.getImage());
+                const originalHTMLImage: ?*PlaynImmutableImage = Inheritance.upcast(?*PlaynImmutableImage, Inheritance.cast(?*PlaynImmutableImage, originalImage));
+                originalPlayNImage = Inheritance.upcast(@TypeOf(originalPlayNImage), Inheritance.cast(?*playn_core_Image, originalHTMLImage.?.getImage()));
             }
-            const htmlImage: ?*PlaynMutableImage = Inheritance.cast(?*PlaynMutableImage, image);
-            const canvasImage: ?*CanvasImage = Inheritance.cast(?*CanvasImage, htmlImage.?.getImage());
+            const htmlImage: ?*PlaynMutableImage = Inheritance.upcast(?*PlaynMutableImage, Inheritance.cast(?*PlaynMutableImage, image));
+            const canvasImage: ?*CanvasImage = Inheritance.upcast(?*CanvasImage, Inheritance.cast(?*CanvasImage, htmlImage.?.getImage()));
             const canvasSurface: ?*CanvasSurface = Inheritance.upcast(?*CanvasSurface, Inheritance.call(htmlImage.?, "getCanvasSurface", .{ canvasImage }));
-            _ = Inheritance.call(canvasSurface.?, "translate", .{ (divide_N66508: { const left_N66508 = originalPlayNImage.?.width(); const right_N66508 = 2; break :divide_N66508 if (comptime @typeInfo(@TypeOf(left_N66508)) == .int or @TypeOf(left_N66508) == comptime_int) @divTrunc(left_N66508, right_N66508) else left_N66508 / right_N66508; }), (divide_N66533: { const left_N66533 = originalPlayNImage.?.height(); const right_N66533 = 2; break :divide_N66533 if (comptime @typeInfo(@TypeOf(left_N66533)) == .int or @TypeOf(left_N66533) == comptime_int) @divTrunc(left_N66533, right_N66533) else left_N66533 / right_N66533; }) });
-            _ = Inheritance.call(canvasSurface.?, "rotate", .{ @as(f32, @floatCast(std.math.degreesToRadians(rotationInDegrees))) });
-            _ = Inheritance.call(canvasSurface.?, "drawImage", .{ originalPlayNImage, (divide_N66647: { const left_N66647 = -originalPlayNImage.?.width(); const right_N66647 = 2; break :divide_N66647 if (comptime @typeInfo(@TypeOf(left_N66647)) == .int or @TypeOf(left_N66647) == comptime_int) @divTrunc(left_N66647, right_N66647) else left_N66647 / right_N66647; }), (divide_N66677: { const left_N66677 = -originalPlayNImage.?.height(); const right_N66677 = 2; break :divide_N66677 if (comptime @typeInfo(@TypeOf(left_N66677)) == .int or @TypeOf(left_N66677) == comptime_int) @divTrunc(left_N66677, right_N66677) else left_N66677 / right_N66677; }) });
-            return image;
+            _ = Inheritance.call(canvasSurface.?, "translate", .{ Inheritance.divide(originalPlayNImage.?.width(), 2), Inheritance.divide(originalPlayNImage.?.height(), 2) });
+            _ = Inheritance.call(canvasSurface.?, "rotate", .{ Inheritance.number(f32, std.math.degreesToRadians(rotationInDegrees)) });
+            _ = Inheritance.call(canvasSurface.?, "drawImage", .{ originalPlayNImage, Inheritance.divide(-originalPlayNImage.?.width(), 2), Inheritance.divide(-originalPlayNImage.?.height(), 2) });
+            return Inheritance.upcast(?*Image, image);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Mutable"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Mutable") }; break :exception error.Exception; }});
         }
     }
 };

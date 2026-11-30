@@ -30,6 +30,7 @@ const ViewPosition = @import("org/allbinary/view/ViewPosition.zig").ViewPosition
 const ViewPositionEventHandler = @import("org/allbinary/view/event/ViewPositionEventHandler.zig").ViewPositionEventHandler;
 const CountedPickedUpLayerInterfaceFactory = @import("org/allbinary/game/layer/pickup/CountedPickedUpLayerInterfaceFactory.zig").CountedPickedUpLayerInterfaceFactory;
 const PickupLayer = @import("org/allbinary/game/layer/pickup/PickupLayer.zig").PickupLayer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RaceTrackPickupLayer = struct {
     const Self = @This();
@@ -46,22 +47,28 @@ pub const RaceTrackPickupLayer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PickupLayer, "create7", .{ RaceTrackPickupLayer.NAME, RemoteInfo.REMOTE_INFO, 0, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }), Inheritance.callStatic(Rectangle, "create3", .{ PointFactory.getInstance().?.ZERO_ZERO, 0, 0 }), TileLayerPositionIntoViewPosition.create() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ RaceTrackPickupLayer.NAME, (jclinit_N65943: { Inheritance.clinit(RemoteInfo); break :jclinit_N65943 Inheritance.Declaring(RemoteInfo, "REMOTE_INFO").REMOTE_INFO; }), 0, (jclinit_N65963: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N65963 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }), Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 0, 0 }), TileLayerPositionIntoViewPosition.create() });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setTiledLayer(self: *Self, tiledLayer: ?*AllBinaryTiledLayer) void {
-        const viewPosition: ?*TileLayerPositionIntoViewPosition = Inheritance.cast(?*TileLayerPositionIntoViewPosition, Inheritance.receiver(self, "getViewPosition").getViewPosition());
+        const viewPosition: ?*TileLayerPositionIntoViewPosition = Inheritance.upcast(?*TileLayerPositionIntoViewPosition, Inheritance.cast(?*TileLayerPositionIntoViewPosition, Inheritance.receiver(self, "getViewPosition").getViewPosition()));
         _ = Inheritance.call(viewPosition.?, "setTiledLayer", .{ tiledLayer });
         _ = Inheritance.call(self.viewPositionEventHandler.?, "addListener", .{ Inheritance.cast(?*AllBinaryLayer, self) });
     }
     
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
-        _ = Inheritance.call(&self.base, "setDestroyed", .{ destroyed });
+        _ = Inheritance.callSuper(&self.base, "setDestroyed", .{ destroyed });
         if (Inheritance.receiver(self, "isDestroyed").isDestroyed()) {
             _ = Inheritance.call(self.viewPositionEventHandler.?, "removeListener", .{ self });
         }

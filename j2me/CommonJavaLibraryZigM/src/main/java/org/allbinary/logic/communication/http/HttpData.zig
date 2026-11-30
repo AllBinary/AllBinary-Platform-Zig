@@ -27,11 +27,18 @@ pub const HttpData = struct {
     PARAM_SEP: ?*String = null,
     URL_PARAM_SEP: ?*String = null,
     URL_LABEL: ?*String = null,
-    var instance: ?*HttpData = undefined;
+    var instance: ?*HttpData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HttpData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,19 +50,27 @@ pub const HttpData = struct {
     
 
     pub fn getInstance() ?*HttpData {
-        return Inheritance.upcast(?*HttpData, HttpData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HttpData, Inheritance.upcast(?*HttpData, HttpData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
-        this.EQUALS = Inheritance.upcast(@TypeOf(this.EQUALS), commonSeps.?.EQUALS);
+        this.EQUALS = Inheritance.upcast(@TypeOf(this.EQUALS), Inheritance.fieldPointer(commonSeps.?, "EQUALS").*);
         this.PARAM_SEP = Inheritance.upcast(@TypeOf(this.PARAM_SEP), Inheritance.fieldPointer(commonSeps.?, "AMPERSAND").*);
         this.URL_PARAM_SEP = Inheritance.upcast(@TypeOf(this.URL_PARAM_SEP), Inheritance.fieldPointer(commonSeps.?, "QUESTION").*);
-        return this;
     }
 };
 

@@ -37,8 +37,14 @@ pub const SensorGameUpdateProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -48,21 +54,21 @@ pub const SensorGameUpdateProcessor = struct {
     
 
     pub fn getInputSensor(self: *Self) ?*AllBinarySensor {
-        return self.inputSensor;
+        return Inheritance.upcast(?*AllBinarySensor, self.inputSensor);
     }
     
 
     // throws Exception
     pub fn process(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn sendNotifications(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
     
 

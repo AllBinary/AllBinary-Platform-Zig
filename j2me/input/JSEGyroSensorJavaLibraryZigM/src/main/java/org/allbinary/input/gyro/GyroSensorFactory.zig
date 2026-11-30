@@ -30,7 +30,13 @@ pub const GyroSensorFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -41,7 +47,7 @@ pub const GyroSensorFactory = struct {
     
 
     pub fn getInstance() ?*AllBinaryOrientationSensor {
-        return Inheritance.upcast(?*AllBinaryOrientationSensor, GyroSensorFactory.allBinaryGyroSensor);
+        return Inheritance.upcast(?*AllBinaryOrientationSensor, Inheritance.upcast(?*AllBinaryOrientationSensor, GyroSensorFactory.allBinaryGyroSensor));
     }
 };
 

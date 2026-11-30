@@ -28,11 +28,18 @@ pub const DropLayerFactory = struct {
     pub const java_name = "org.allbinary.game.layer.drop.DropLayerFactory";
     list: ?*BasicArrayList = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
-    var DROP_LAYER_FACTORY: ?*DropLayerFactory = undefined;
+    var DROP_LAYER_FACTORY: ?*DropLayerFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         DROP_LAYER_FACTORY = DropLayerFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,10 +49,17 @@ pub const DropLayerFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -55,7 +69,8 @@ pub const DropLayerFactory = struct {
     
 
     pub fn getInstance() ?*DropLayerFactory {
-        return Inheritance.upcast(?*DropLayerFactory, DropLayerFactory.DROP_LAYER_FACTORY);
+        Self.jclinit();
+        return Inheritance.upcast(?*DropLayerFactory, Inheritance.upcast(?*DropLayerFactory, DropLayerFactory.DROP_LAYER_FACTORY));
     }
     
 
@@ -65,7 +80,7 @@ pub const DropLayerFactory = struct {
     
 
     pub fn getRandomInstance(self: *Self) ?*PickedUpLayerInterfaceFactoryInterface {
-        return Inheritance.cast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.call(self.basicArrayListUtil.?, "getRandom", .{ self.list }));
+        return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.cast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.call(self.basicArrayListUtil.?, "getRandom", .{ self.list }))));
     }
     
 
@@ -75,7 +90,7 @@ pub const DropLayerFactory = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

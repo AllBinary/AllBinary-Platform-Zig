@@ -24,6 +24,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const TransformInfoData = @import("org/allbinary/logic/visual/transform/info/TransformInfoData.zig").TransformInfoData;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoInterfaceView = struct {
     const Self = @This();
@@ -40,15 +41,21 @@ pub const TransformInfoInterfaceView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
         this.initFields();
         this.transformInfoInterface = transformInfoInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, TransformInfoData.getInstance().?.NAME, Inheritance.receiver(self.transformInfoInterface.?, "toHashMap").toHashMap() }));
+        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(TransformInfoData.getInstance().?, "NAME").*, Inheritance.receiver(self.transformInfoInterface.?, "toHashMap").toHashMap() }));
     }
 };
 

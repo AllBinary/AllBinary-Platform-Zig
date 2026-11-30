@@ -27,6 +27,7 @@ const PaymentGatewayData = @import("org/allbinary/business/user/commerce/money/p
 const BasicUserRole = @import("org/allbinary/business/user/role/BasicUserRole.zig").BasicUserRole;
 const BasicUserRoleData = @import("org/allbinary/business/user/role/BasicUserRoleData.zig").BasicUserRoleData;
 const BooleanFactory = @import("org/allbinary/logic/java/bool/BooleanFactory.zig").BooleanFactory;
+const GLOBALS2 = @import("org/allbinary/globals/GLOBALS2.zig").GLOBALS2;
 const WeblisketSessionData = @import("org/allbinary/logic/communication/http/request/session/WeblisketSessionData.zig").WeblisketSessionData;
 const Integer = @import("java/lang/Integer.zig").Integer;
 
@@ -46,110 +47,116 @@ pub const BasicWeblisketSession = struct {
     pub fn create1(pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(pageContext);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, pageContext: ?*PageContext) void {
+        _ = &this;
         this.initFields();
         this.pageContext = pageContext;
-        const request: ?*HttpServletRequest = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
+        const request: ?*HttpServletRequest = Inheritance.upcast(?*HttpServletRequest, Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
         this.session = Inheritance.upcast(@TypeOf(this.session), Inheritance.call(request.?, "getSession", .{ true }));
-        return this;
     }
     
 
     pub fn setRole(self: *Self, aRole: ?*BasicUserRole) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ Object.toString(Object.of(BasicUserRoleData.NAME)), aRole });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ Object.toString(Object.of((jclinit_N66201: { Inheritance.clinit(BasicUserRoleData); break :jclinit_N66201 Inheritance.Declaring(BasicUserRoleData, "NAME").NAME; }))), aRole });
     }
     
 
     pub fn getRole(self: *Self) ?*BasicUserRole {
-        return Inheritance.cast(?*BasicUserRole, Inheritance.call(self.session.?, "getAttribute", .{ Object.toString(Object.of(BasicUserRoleData.NAME)) }));
+        return Inheritance.upcast(?*BasicUserRole, Inheritance.upcast(?*BasicUserRole, Inheritance.cast(?*BasicUserRole, Inheritance.call(self.session.?, "getAttribute", .{ Object.toString(Object.of((jclinit_N66307: { Inheritance.clinit(BasicUserRoleData); break :jclinit_N66307 Inheritance.Declaring(BasicUserRoleData, "NAME").NAME; }))) }))));
     }
     
 
     pub fn setPassword(self: *Self, password: ?*String) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ UserData.PASSWORD, password });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ (jclinit_N66389: { Inheritance.clinit(UserData); break :jclinit_N66389 Inheritance.Declaring(UserData, "PASSWORD").PASSWORD; }), password });
     }
     
 
     pub fn setUserName(self: *Self, userName: ?*String) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ UserData.USERNAME, userName });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ (jclinit_N66484: { Inheritance.clinit(UserData); break :jclinit_N66484 Inheritance.Declaring(UserData, "USERNAME").USERNAME; }), userName });
     }
     
 
     pub fn setPaymentMethod(self: *Self, value: ?*String) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ Object.toString(Object.of(PaymentGatewayData.NAME)), value });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ Object.toString(Object.of((jclinit_N66586: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N66586 Inheritance.Declaring(PaymentGatewayData, "NAME").NAME; }))), value });
     }
     
 
     pub fn setAuthenticated(self: *Self) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ WeblisketSessionData.AUTHENTICATED, BooleanFactory.getInstance().?.TRUE_STRING });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ (jclinit_N66682: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N66682 Inheritance.Declaring(WeblisketSessionData, "AUTHENTICATED").AUTHENTICATED; }), Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE_STRING").* });
     }
     
 
     pub fn setAttempts(self: *Self, value: ?*Integer) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ WeblisketSessionData.ATTEMPTS, value });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ (jclinit_N66773: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N66773 Inheritance.Declaring(WeblisketSessionData, "ATTEMPTS").ATTEMPTS; }), value });
     }
     
 
     pub fn setTimeout(self: *Self, value: ?*String) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ WeblisketSessionData.TIMEOUT, value });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ (jclinit_N66868: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N66868 Inheritance.Declaring(WeblisketSessionData, "TIMEOUT").TIMEOUT; }), value });
     }
     
 
     pub fn setStoreName(self: *Self, value: ?*String) void {
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ StoreFrontData.getInstance().?.NAME, value });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").*, value });
     }
     
 
     pub fn getWebAppPath(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ org.allbinary.?.globals.?.GLOBALS2.?.WEBAPPPATH }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ (jclinit_N67069: { Inheritance.clinit(GLOBALS2); break :jclinit_N67069 Inheritance.Declaring(GLOBALS2, "WEBAPPPATH").WEBAPPPATH; }) }))));
     }
     
 
     pub fn getUserName(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ UserData.USERNAME }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ (jclinit_N67153: { Inheritance.clinit(UserData); break :jclinit_N67153 Inheritance.Declaring(UserData, "USERNAME").USERNAME; }) }))));
     }
     
 
     pub fn getPassword(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ UserData.PASSWORD }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ (jclinit_N67237: { Inheritance.clinit(UserData); break :jclinit_N67237 Inheritance.Declaring(UserData, "PASSWORD").PASSWORD; }) }))));
     }
     
 
     pub fn getPaymentMethod(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ Object.toString(Object.of(PaymentGatewayData.NAME)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ Object.toString(Object.of((jclinit_N67328: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N67328 Inheritance.Declaring(PaymentGatewayData, "NAME").NAME; }))) }))));
     }
     
 
     pub fn getAuthentication(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ WeblisketSessionData.AUTHENTICATED }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ (jclinit_N67413: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N67413 Inheritance.Declaring(WeblisketSessionData, "AUTHENTICATED").AUTHENTICATED; }) }))));
     }
     
 
     pub fn getAttempts(self: *Self) ?*Integer {
-        return Inheritance.cast(?*Integer, Inheritance.call(self.session.?, "getAttribute", .{ WeblisketSessionData.ATTEMPTS }));
+        return Inheritance.upcast(?*Integer, Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(self.session.?, "getAttribute", .{ (jclinit_N67497: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N67497 Inheritance.Declaring(WeblisketSessionData, "ATTEMPTS").ATTEMPTS; }) }))));
     }
     
 
     pub fn getTimeout(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ WeblisketSessionData.TIMEOUT }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ (jclinit_N67581: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N67581 Inheritance.Declaring(WeblisketSessionData, "TIMEOUT").TIMEOUT; }) }))));
     }
     
 
     pub fn getStoreName(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ StoreFrontData.getInstance().?.NAME }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.session.?, "getAttribute", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* }))));
     }
     
 
     pub fn setAuthenticated1(self: *Self, value: bool) void {
         _ = value;
-        _ = Inheritance.call(self.session.?, "setAttribute", .{ WeblisketSessionData.AUTHENTICATED, BooleanFactory.getInstance().?.FALSE_STRING });
+        _ = Inheritance.call(self.session.?, "setAttribute", .{ (jclinit_N67754: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N67754 Inheritance.Declaring(WeblisketSessionData, "AUTHENTICATED").AUTHENTICATED; }), Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE_STRING").* });
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = Inheritance.call(self.session.?, "removeAttribute", .{ WeblisketSessionData.AUTHENTICATED });
-        _ = Inheritance.call(self.session.?, "removeAttribute", .{ WeblisketSessionData.TIMEOUT });
-        _ = Inheritance.call(self.session.?, "removeAttribute", .{ Object.toString(Object.of(BasicUserRoleData.NAME)) });
-        _ = Inheritance.call(self.session.?, "removeAttribute", .{ UserData.USERNAME });
+        _ = Inheritance.call(self.session.?, "removeAttribute", .{ (jclinit_N67861: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N67861 Inheritance.Declaring(WeblisketSessionData, "AUTHENTICATED").AUTHENTICATED; }) });
+        _ = Inheritance.call(self.session.?, "removeAttribute", .{ (jclinit_N67903: { Inheritance.clinit(WeblisketSessionData); break :jclinit_N67903 Inheritance.Declaring(WeblisketSessionData, "TIMEOUT").TIMEOUT; }) });
+        _ = Inheritance.call(self.session.?, "removeAttribute", .{ Object.toString(Object.of((jclinit_N67952: { Inheritance.clinit(BasicUserRoleData); break :jclinit_N67952 Inheritance.Declaring(BasicUserRoleData, "NAME").NAME; }))) });
+        _ = Inheritance.call(self.session.?, "removeAttribute", .{ (jclinit_N67995: { Inheritance.clinit(UserData); break :jclinit_N67995 Inheritance.Declaring(UserData, "USERNAME").USERNAME; }) });
     }
     
 

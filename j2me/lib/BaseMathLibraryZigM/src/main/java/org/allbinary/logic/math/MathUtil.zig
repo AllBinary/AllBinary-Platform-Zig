@@ -12,11 +12,18 @@ pub const MathUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.MathUtil";
     ACCURACY: i32 = 0,
-    var instance: ?*MathUtil = undefined;
+    var instance: ?*MathUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MathUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -24,21 +31,29 @@ pub const MathUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*MathUtil {
-        return Inheritance.upcast(?*MathUtil, MathUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MathUtil, Inheritance.upcast(?*MathUtil, MathUtil.instance));
     }
     
 
     pub fn getTotalDigits(self: *Self, digitsParameter: i32) i32 {
         var digits = digitsParameter;
-        _ = self;
+        _ = &self;
         var total: i32 = 0;
         while (digits > 0) {
             digits = @divTrunc(digits, 10);
@@ -49,7 +64,7 @@ pub const MathUtil = struct {
     
 
     pub fn sqrt(self: *Self, value: i32) i32 {
-        _ = self;
+        _ = &self;
         if (value <= 1) {
             return value;
         }
@@ -75,7 +90,7 @@ pub const MathUtil = struct {
         {
             var index: i32 = 0;
             while (index < self.ACCURACY) : (index += 1) {
-            result = (result + (@divTrunc(@as(f64, @floatFromInt(x)), result))) / 2.0;
+            result = (result + (@divTrunc(Inheritance.number(f64, @as(f64, @floatFromInt(x))), result))) / 2.0;
             }
         }
         return result;
@@ -83,25 +98,25 @@ pub const MathUtil = struct {
     
 
     pub fn abs(self: *Self, value: i32) i32 {
-        _ = self;
+        _ = &self;
         return (if ((value < 0)) -value else value);
     }
     
 
     pub fn abslong(self: *Self, value: i64) i64 {
-        _ = self;
+        _ = &self;
         return (if ((value < 0)) -value else value);
     }
     
 
     pub fn min(self: *Self, value: i32, value2: i32) i32 {
-        _ = self;
+        _ = &self;
         return (if ((value <= value2)) value else value2);
     }
     
 
     pub fn max(self: *Self, value: i32, value2: i32) i32 {
-        _ = self;
+        _ = &self;
         return (if ((value >= value2)) value else value2);
     }
 };

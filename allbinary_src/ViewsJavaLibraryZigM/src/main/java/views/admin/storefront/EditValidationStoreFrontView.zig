@@ -25,8 +25,11 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const StoreFrontComponent = @import("views/admin/storefront/StoreFrontComponent.zig").StoreFrontComponent;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const EditValidationStoreFrontView = struct {
     const Self = @This();
@@ -43,46 +46,52 @@ pub const EditValidationStoreFrontView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(StoreFrontComponent, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            var valid: ?*Boolean = Inheritance.upcast(?*Boolean, Boolean.TRUE);
-            if (Object.same(Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "isNameValid").isNameValid(), Boolean.FALSE)) {
-                valid = Inheritance.upcast(@TypeOf(valid), Boolean.FALSE);
+            var valid: ?*Boolean = Inheritance.upcast(?*Boolean, (jclinit_N66066: { Inheritance.clinit(Boolean); break :jclinit_N66066 Inheritance.Declaring(Boolean, "TRUE").TRUE; }));
+            if (Object.same(Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "isNameValid").isNameValid(), (jclinit_N66124: { Inheritance.clinit(Boolean); break :jclinit_N66124 Inheritance.Declaring(Boolean, "FALSE").FALSE; }))) {
+                valid = Inheritance.upcast(@TypeOf(valid), (jclinit_N66161: { Inheritance.clinit(Boolean); break :jclinit_N66161 Inheritance.Declaring(Boolean, "FALSE").FALSE; }));
             }
-            if (Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "getName").getName() }) == null) {
-                valid = Inheritance.upcast(@TypeOf(valid), Boolean.FALSE);
+            if (Object.isNull(Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "getName").getName() }))) {
+                valid = Inheritance.upcast(@TypeOf(valid), (jclinit_N66251: { Inheritance.clinit(Boolean); break :jclinit_N66251 Inheritance.Declaring(Boolean, "FALSE").FALSE; }));
             }
             Inheritance.fieldPointer(self, "newStoreFrontInterface").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "getName").getName() }));
-            return valid;
+            return Inheritance.upcast(?*Boolean, valid);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N66364: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66364 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66479: { Inheritance.clinit(Boolean); break :jclinit_N66479 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
-            if (Object.same(Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "isNameValid").isNameValid(), Boolean.FALSE)) {
+            if (Object.same(Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "isNameValid").isNameValid(), (jclinit_N66621: { Inheritance.clinit(Boolean); break :jclinit_N66621 Inheritance.Declaring(Boolean, "FALSE").FALSE; }))) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "nameValidationInfo").nameValidationInfo() });
             }
-            if (Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "getName").getName() }) == null) {
+            if (Object.isNull(Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "newStoreFrontInterface").*.?, "getName").getName() }))) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(Inheritance.fieldPointer(self, "newStoreFrontInterface").*, String.literal(" does not exist.<br>")) });
             }
             return String.literal("Unkown Error");
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N66818: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66818 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Validating Form");
@@ -90,15 +99,21 @@ pub const EditValidationStoreFrontView = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

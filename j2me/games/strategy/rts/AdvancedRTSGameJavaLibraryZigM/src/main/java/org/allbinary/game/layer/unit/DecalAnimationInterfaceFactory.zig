@@ -24,39 +24,55 @@ const FeaturedAnimationInterfaceFactoryInterfaceFactory = @import("org/allbinary
 const NullRotationAnimationFactory = @import("org/allbinary/animation/NullRotationAnimationFactory.zig").NullRotationAnimationFactory;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const BasicColorFactory = @import("org/allbinary/graphics/color/BasicColorFactory.zig").BasicColorFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DecalAnimationInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.unit.DecalAnimationInterfaceFactory";
-    var instance: ?*DecalAnimationInterfaceFactory = undefined;
+    var instance: ?*DecalAnimationInterfaceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DecalAnimationInterfaceFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*DecalAnimationInterfaceFactory {
-        return Inheritance.upcast(?*DecalAnimationInterfaceFactory, DecalAnimationInterfaceFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DecalAnimationInterfaceFactory, Inheritance.upcast(?*DecalAnimationInterfaceFactory, DecalAnimationInterfaceFactory.instance));
     }
     
 
     // throws Exception
     pub fn getAnimationFactory(self: *Self, basicGameResources: ?*BasicGameResources, basicColor: ?*BasicColor) ?*AnimationInterfaceFactoryInterface {
-        _ = self;
+        _ = &self;
         var animationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface = null;
-        if (Object.same(basicColor, BasicColorFactory.getInstance().?.RED)) {
-            animationInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(animationInterfaceFactoryInterface), Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ basicGameResources.?.RESOURCE }));
+        if (Object.same(basicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*)) {
+            animationInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(animationInterfaceFactoryInterface), Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(basicGameResources.?, "RESOURCE").* }));
         } else {
             animationInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(animationInterfaceFactoryInterface), NullRotationAnimationFactory.getFactoryInstance());
         }
-        return animationInterfaceFactoryInterface;
+        return Inheritance.upcast(?*AnimationInterfaceFactoryInterface, animationInterfaceFactoryInterface);
     }
 };
 

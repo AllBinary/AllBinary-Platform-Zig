@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
 const MidletActivityBase = @import("org/allbinary/android/activity/MidletActivityBase.zig").MidletActivityBase;
 const SimpleProgressActivityInterface = @import("org/allbinary/android/activity/SimpleProgressActivityInterface.zig").SimpleProgressActivityInterface;
 const ARunnable = @import("org/allbinary/thread/ARunnable.zig").ARunnable;
@@ -41,18 +41,24 @@ pub const ProgressRunnable = struct {
     pub fn create2(midletActivity: ?*Activity, progressCanvas: ?*ProgressCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ARunnable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(midletActivity, progressCanvas);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, midletActivity: ?*Activity, progressCanvas: ?*ProgressCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        const midletActivity2: ?*MidletActivityBase = Inheritance.cast(?*MidletActivityBase, midletActivity);
-        this.midletActivity = Inheritance.cast(?*SimpleProgressActivityInterface, midletActivity2);
+        const midletActivity2: ?*MidletActivityBase = Inheritance.upcast(?*MidletActivityBase, Inheritance.cast(?*MidletActivityBase, midletActivity));
+        this.midletActivity = Inheritance.upcast(@TypeOf(this.midletActivity), Inheritance.cast(?*SimpleProgressActivityInterface, midletActivity2));
         this.progressCanvas = progressCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn run(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

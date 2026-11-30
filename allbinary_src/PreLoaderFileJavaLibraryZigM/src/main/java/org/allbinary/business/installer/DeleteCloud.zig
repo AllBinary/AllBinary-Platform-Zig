@@ -28,6 +28,7 @@ const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DeleteCloud = struct {
     const Self = @This();
@@ -42,8 +43,14 @@ pub const DeleteCloud = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -53,7 +60,7 @@ pub const DeleteCloud = struct {
                 const stringBuffer: ?*StringMaker = StringMaker.create();
                 _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ prePath });
-                const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), StringUtil.getInstance().?.EMPTY_STRING });
+                const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
                 const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ path }));
                 const fileBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(Directory.getInstance().?, "search", .{ file, true }));
                 const size: i32 = fileBasicArrayList.?.size();
@@ -77,9 +84,9 @@ pub const DeleteCloud = struct {
                 {
                     var index: i32 = start;
                     while (index < end) : (index += 1) {
-                    nextFile = Inheritance.cast(?*AbFile, Inheritance.call(fileBasicArrayList.?, "get", .{ index }));
+                    nextFile = Inheritance.upcast(@TypeOf(nextFile), Inheritance.cast(?*AbFile, Inheritance.call(fileBasicArrayList.?, "get", .{ index })));
                     { // try
-                        if (Inheritance.call(nextFile.?.getPath().?, "indexOf", .{ FileUploadData.getInstance().?.FILE }) < 0) {
+                        if (Inheritance.arithmetic(.less, Inheritance.call(nextFile.?.getPath().?, "indexOf", .{ Inheritance.fieldPointer(FileUploadData.getInstance().?, "FILE").* }), 0)) {
                             _ = nextFile.?.delete();
                         }
                     }

@@ -19,6 +19,12 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const GLU = @import("com/jogamp/opengl/glu/GLU.zig").GLU;
+const GL = @import("com/jogamp/opengl/GL.zig").GL;
+const GL2 = @import("com/jogamp/opengl/GL2.zig").GL2;
+const Buffer = @import("java/nio/Buffer.zig").Buffer;
+const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
+const IntBuffer = @import("java/nio/IntBuffer.zig").IntBuffer;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 
 //JOGLEToKhronosGL10
 pub const JOGL10 = struct {
@@ -61,20 +67,26 @@ pub const JOGL10 = struct {
     
 
     pub fn create2(gl: ?*GL, gl2: ?*GL2) *Self {
-        _ = gl;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(gl, gl2);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, gl: ?*GL, gl2: ?*GL2) void {
+        _ = &this;
+        _ = gl;
         this.initFields();
         this.gl10 = gl2;
         this.glu = Inheritance.upcast(@TypeOf(this.glu), Inheritance.callStatic(GLU, "createGLU", .{ this.gl10 }));
-        this.GL_LINE = com.jogamp.?.opengl.?.GL2.?.GL_LINE;
-        this.GL_QUAD_STRIP = com.jogamp.?.opengl.?.GL2.?.GL_QUAD_STRIP;
-        return this;
+        this.GL_LINE = (jclinit_N66425: { Inheritance.clinit(GL2); break :jclinit_N66425 Inheritance.Declaring(GL2, "GL_LINE").GL_LINE; });
+        this.GL_QUAD_STRIP = (jclinit_N66461: { Inheritance.clinit(GL2); break :jclinit_N66461 Inheritance.Declaring(GL2, "GL_QUAD_STRIP").GL_QUAD_STRIP; });
     }
     
 
     pub fn getJOGLGL(self: *Self) ?*GL2 {
-        return self.gl10;
+        return Inheritance.upcast(?*GL2, self.gl10);
     }
     
 
@@ -543,8 +555,8 @@ pub const JOGL10 = struct {
     }
     
 
-    pub fn glPolygonMode(self: *Self, i: i32, i1: i32) void {
-        _ = Inheritance.call(self.gl10.?, "glPolygonMode", .{ i, i1 });
+    pub fn glPolygonMode(self: *Self, i: i32, i1_: i32) void {
+        _ = Inheritance.call(self.gl10.?, "glPolygonMode", .{ i, i1_ });
     }
 };
 

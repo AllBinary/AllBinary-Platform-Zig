@@ -28,8 +28,8 @@ pub const MagicCharacterGameObjectInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getHitPointGameObjectInterfaceFn: *const fn (pointer: *anyopaque) ?*HitPointGameObjectInterface,
-    getMagicGameObjectInterfaceFn: *const fn (pointer: *anyopaque) ?*MagicGameObjectInterface,
+    getHitPointGameObjectInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*HitPointGameObjectInterface,
+    getMagicGameObjectInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*MagicGameObjectInterface,
 
     pub fn getHitPointGameObjectInterface(self: *Self) ?*HitPointGameObjectInterface {
         return self.getHitPointGameObjectInterfaceFn(self.pointer);
@@ -45,18 +45,19 @@ pub const MagicCharacterGameObjectInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getHitPointGameObjectInterface(pointer: *anyopaque) ?*HitPointGameObjectInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHitPointGameObjectInterface(interface_pointer: *anyopaque) ?*HitPointGameObjectInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HitPointGameObjectInterface, Inheritance.receiver(implementation, "getHitPointGameObjectInterface").getHitPointGameObjectInterface());
             }
-            fn getMagicGameObjectInterface(pointer: *anyopaque) ?*MagicGameObjectInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMagicGameObjectInterface(interface_pointer: *anyopaque) ?*MagicGameObjectInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*MagicGameObjectInterface, Inheritance.receiver(implementation, "getMagicGameObjectInterface").getMagicGameObjectInterface());
             }
         };

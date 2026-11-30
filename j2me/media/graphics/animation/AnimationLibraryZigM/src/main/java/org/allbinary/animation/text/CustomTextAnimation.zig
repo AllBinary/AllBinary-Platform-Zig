@@ -54,12 +54,18 @@ pub const CustomTextAnimation = struct {
     pub fn create3(text: ?*String, fontSize: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TextAnimation, "create2", .{ text, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(text, fontSize, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, text: ?*String, fontSize: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ text, animationBehavior });
         this.initFields();
         this.fontSize = fontSize;
-        this.font = Inheritance.upcast(@TypeOf(this.font), Inheritance.callStatic(Font, "getFont", .{ Font.FACE_SYSTEM, Font.STYLE_PLAIN, fontSize }));
+        this.font = Inheritance.upcast(@TypeOf(this.font), Inheritance.callStatic(Font, "getFont", .{ (jclinit_N66033: { Inheritance.clinit(Font); break :jclinit_N66033 Inheritance.Declaring(Font, "FACE_SYSTEM").FACE_SYSTEM; }), (jclinit_N66049: { Inheritance.clinit(Font); break :jclinit_N66049 Inheritance.Declaring(Font, "STYLE_PLAIN").STYLE_PLAIN; }), fontSize }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -67,7 +73,7 @@ pub const CustomTextAnimation = struct {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
         const existingFont: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         _ = Inheritance.call(self.fontDebugFactory.?, "setFont", .{ self.font, graphics });
-        _ = Inheritance.call(&self.base, "paintXYNoUpdate", .{ graphics, x, y });
+        _ = Inheritance.callSuper(&self.base, "paintXYNoUpdate", .{ graphics, x, y });
         _ = Inheritance.call(self.fontDebugFactory.?, "setFont", .{ existingFont, graphics });
     }
     
@@ -77,12 +83,12 @@ pub const CustomTextAnimation = struct {
             std.debug.panic("{any}", .{error.RuntimeException});
         }
         self.hasChanged = true;
-        self.font = Inheritance.upcast(@TypeOf(self.font), Inheritance.callStatic(Font, "getFont", .{ Font.FACE_SYSTEM, Font.STYLE_PLAIN, @as(i32, @intFromFloat((@as(f32, @floatFromInt(self.fontSize)) * scaleX))) }));
+        self.font = Inheritance.upcast(@TypeOf(self.font), Inheritance.callStatic(Font, "getFont", .{ (jclinit_N66605: { Inheritance.clinit(Font); break :jclinit_N66605 Inheritance.Declaring(Font, "FACE_SYSTEM").FACE_SYSTEM; }), (jclinit_N66621: { Inheritance.clinit(Font); break :jclinit_N66621 Inheritance.Declaring(Font, "STYLE_PLAIN").STYLE_PLAIN; }), @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(self.fontSize))) * scaleX))) }));
     }
     
 
     pub fn setTextWithOnMeasure(self: *Self, text: ?*String, textChangeListener: ?*TextChangeListener) void {
-        _ = Inheritance.call(&self.base, "setTextWithOnMeasure", .{ text, textChangeListener });
+        _ = Inheritance.callSuper(&self.base, "setTextWithOnMeasure", .{ text, textChangeListener });
     }
     
 
@@ -90,13 +96,13 @@ pub const CustomTextAnimation = struct {
         if (!Object.same(self.lastText, text)) {
             self.hasChanged = true;
             self.lastText = text;
-            _ = Inheritance.call(&self.base, "setText", .{ text });
+            _ = Inheritance.callSuper(&self.base, "setText", .{ text });
         }
     }
     
 
     pub fn getText(self: *Self) ?*String {
-        return self.lastText;
+        return Inheritance.upcast(?*String, self.lastText);
     }
     
 

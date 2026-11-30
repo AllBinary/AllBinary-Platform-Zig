@@ -32,24 +32,30 @@ pub const SpecialDemoGameMidlet = struct {
     
 
     pub fn create4(clientInformationFactory: ?*ClientInformationFactory, licenseLoadingType: ?*LicenseLoadingType, demoSetupFactory: ?*LicensedDemoSetupFactory, licenseCheckRunnableFactory: ?*LicenseCheckRunnableFactory) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(clientInformationFactory, licenseLoadingType, demoSetupFactory, licenseCheckRunnableFactory);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, clientInformationFactory: ?*ClientInformationFactory, licenseLoadingType: ?*LicenseLoadingType, demoSetupFactory: ?*LicensedDemoSetupFactory, licenseCheckRunnableFactory: ?*LicenseCheckRunnableFactory) void {
+        _ = &this;
         _ = licenseLoadingType;
         _ = demoSetupFactory;
         _ = licenseCheckRunnableFactory;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = Inheritance.callStatic(DemoGameMidlet, "create1", .{ clientInformationFactory }).*;
+        Inheritance.construct(&this.base, "create1", .{ clientInformationFactory });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn initView(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn preInit(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = LicenseServerInitFileUtil.create().init();
     }
 };

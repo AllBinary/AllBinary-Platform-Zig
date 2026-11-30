@@ -59,17 +59,23 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     pub fn create4(name: ?*String, hashtable: ?*ABHashtable, rectangleHashtable: ?*ABHashtable, rectangleArrayHashtable: ?*ABHashtable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(name, hashtable, rectangleHashtable, rectangleArrayHashtable);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, hashtable: ?*ABHashtable, rectangleHashtable: ?*ABHashtable, rectangleArrayHashtable: ?*ABHashtable) void {
+        _ = &this;
         this.initFields();
         this.hashtable = hashtable;
         this.rectangleHashtable = rectangleHashtable;
         this.rectangleArrayOfArraysHashtable = rectangleArrayHashtable;
         this.name = name;
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -86,14 +92,14 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     pub fn initImageCache(self: *Self, imageCache: ?*ImageCache, level: i32) void {
         _ = imageCache;
         _ = level;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn add(self: *Self, resource: ?*String, animationInterfaceFactoryInterface: ?*BasicAnimationInterfaceFactoryInterface) void {
         if (Inheritance.call(self.hashtable.?, "containsKey", .{ Inheritance.cast(?Object, resource) })) {
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Resource Already Created: ") }).?, "append", .{ resource }))); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Resource Already Created: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
         }
         _ = Inheritance.call(self.hashtable.?, "put", .{ resource, animationInterfaceFactoryInterface });
     }
@@ -103,9 +109,9 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     pub fn getBasicAnimationInterfaceFactoryInstance(self: *Self, resource: ?*String) ?*BasicAnimationInterfaceFactoryInterface {
         const basicAnimationInterfaceFactoryInterfaceCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.hashtable.?, "get", .{ resource }));
         if (Object.isNull(basicAnimationInterfaceFactoryInterfaceCanBeNull)) {
-            return Inheritance.upcast(?*BasicAnimationInterfaceFactoryInterface, NullAnimationFactory.NULL_NOT_FOR_USE_ANIMATION_FACTORY);
+            return Inheritance.upcast(?*BasicAnimationInterfaceFactoryInterface, Inheritance.upcast(?*BasicAnimationInterfaceFactoryInterface, (jclinit_N67232: { Inheritance.clinit(NullAnimationFactory); break :jclinit_N67232 Inheritance.Declaring(NullAnimationFactory, "NULL_NOT_FOR_USE_ANIMATION_FACTORY").NULL_NOT_FOR_USE_ANIMATION_FACTORY; })));
         }
-        return Inheritance.cast(?*BasicAnimationInterfaceFactoryInterface, basicAnimationInterfaceFactoryInterfaceCanBeNull);
+        return Inheritance.upcast(?*BasicAnimationInterfaceFactoryInterface, Inheritance.upcast(?*BasicAnimationInterfaceFactoryInterface, Inheritance.cast(?*BasicAnimationInterfaceFactoryInterface, basicAnimationInterfaceFactoryInterfaceCanBeNull)));
     }
     
 
@@ -113,9 +119,9 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     pub fn getRectangle(self: *Self, resource: ?*String) ?*Rectangle {
         const rectangleCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.rectangleHashtable.?, "get", .{ resource }));
         if (Object.isNull(rectangleCanBeNull)) {
-            return Inheritance.upcast(?*Rectangle, RectangleFactory.SINGLETON);
+            return Inheritance.upcast(?*Rectangle, Inheritance.upcast(?*Rectangle, (jclinit_N67450: { Inheritance.clinit(RectangleFactory); break :jclinit_N67450 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; })));
         }
-        return Inheritance.cast(?*Rectangle, rectangleCanBeNull);
+        return Inheritance.upcast(?*Rectangle, Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, rectangleCanBeNull)));
     }
     
 
@@ -132,7 +138,7 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
             const rectangleArrayOfArrays: [][]?*Rectangle = Inheritance.cast([][]?*Rectangle, valueCanBeNull);
             return rectangleArrayOfArrays;
         } else {
-            return RectangleFactory.ARRAY_OF_ARRAYS;
+            return (jclinit_N67786: { Inheritance.clinit(RectangleFactory); break :jclinit_N67786 Inheritance.Declaring(RectangleFactory, "ARRAY_OF_ARRAYS").ARRAY_OF_ARRAYS; });
         }
     }
     
@@ -144,13 +150,13 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     
 
     pub fn isFeature(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn isLoadingLevel(self: *Self, level: i32) bool {
-        _ = self;
+        _ = &self;
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
         if (level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel()) {
             return true;
@@ -166,17 +172,17 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     
 
     pub fn getHashtable(self: *Self) ?*ABHashtable {
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
     
 
     pub fn getRectangleHashtable(self: *Self) ?*ABHashtable {
-        return self.rectangleHashtable;
+        return Inheritance.upcast(?*ABHashtable, self.rectangleHashtable);
     }
     
 
     pub fn getRectangleArrayOfArraysHashtable(self: *Self) ?*ABHashtable {
-        return self.rectangleArrayOfArraysHashtable;
+        return Inheritance.upcast(?*ABHashtable, self.rectangleArrayOfArraysHashtable);
     }
     
 

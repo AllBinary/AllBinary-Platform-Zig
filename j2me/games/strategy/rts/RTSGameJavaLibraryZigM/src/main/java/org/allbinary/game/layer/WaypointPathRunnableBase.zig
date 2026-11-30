@@ -26,6 +26,7 @@ const NullPathFindingLayer = @import("org/allbinary/game/layer/NullPathFindingLa
 const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingLayerInterface.zig").PathFindingLayerInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WaypointPathRunnableBase = struct {
     const Self = @This();
@@ -40,8 +41,8 @@ pub const WaypointPathRunnableBase = struct {
 
     fn initFields(this: *Self) void {
         this.layerDistanceUtil = Inheritance.upcast(?*LayerDistanceUtil, LayerDistanceUtil.getInstance());
-        this.pathFindingLayer = Inheritance.upcast(?*PathFindingLayerInterface, NullPathFindingLayer.NULL_PATH_FINDING_LAYER);
-        this.targetPathFindingLayer = Inheritance.upcast(?*PathFindingLayerInterface, NullPathFindingLayer.NULL_PATH_FINDING_LAYER);
+        this.pathFindingLayer = Inheritance.upcast(?*PathFindingLayerInterface, (jclinit_N65775: { Inheritance.clinit(NullPathFindingLayer); break :jclinit_N65775 Inheritance.Declaring(NullPathFindingLayer, "NULL_PATH_FINDING_LAYER").NULL_PATH_FINDING_LAYER; }));
+        this.targetPathFindingLayer = Inheritance.upcast(?*PathFindingLayerInterface, (jclinit_N65821: { Inheritance.clinit(NullPathFindingLayer); break :jclinit_N65821 Inheritance.Declaring(NullPathFindingLayer, "NULL_PATH_FINDING_LAYER").NULL_PATH_FINDING_LAYER; }));
         this.priorityP = @as(i32, std.math.maxInt(i32));
         this.runningP = false;
     }
@@ -49,8 +50,14 @@ pub const WaypointPathRunnableBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -67,7 +74,7 @@ pub const WaypointPathRunnableBase = struct {
     // throws Exception
     pub fn setThread(self: *Self, thread: ?*Thread) void {
         _ = thread;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -78,9 +85,9 @@ pub const WaypointPathRunnableBase = struct {
     
 
     pub fn setPriority(self: *Self) void {
-        const pathFindingLayer: ?*AllBinaryLayer = Inheritance.cast(?*AllBinaryLayer, self.pathFindingLayer);
-        const targetLayer: ?*AllBinaryLayer = Inheritance.cast(?*AllBinaryLayer, self.targetPathFindingLayer);
-        if (targetLayer != null) {
+        const pathFindingLayer: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, self.pathFindingLayer));
+        const targetLayer: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, self.targetPathFindingLayer));
+        if (!Object.isNull(targetLayer)) {
             const distance: i32 = Inheritance.call(self.layerDistanceUtil.?, "getDistance", .{ targetLayer, pathFindingLayer });
             const distanceCategory: i32 = @divTrunc(distance, 70);
             self.priorityP = distanceCategory;
@@ -89,7 +96,7 @@ pub const WaypointPathRunnableBase = struct {
     
 
     pub fn getTargetLayer(self: *Self) ?*PathFindingLayerInterface {
-        return self.targetPathFindingLayer;
+        return Inheritance.upcast(?*PathFindingLayerInterface, self.targetPathFindingLayer);
     }
     
 
@@ -104,18 +111,18 @@ pub const WaypointPathRunnableBase = struct {
     
 
     pub fn isDone(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn run(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

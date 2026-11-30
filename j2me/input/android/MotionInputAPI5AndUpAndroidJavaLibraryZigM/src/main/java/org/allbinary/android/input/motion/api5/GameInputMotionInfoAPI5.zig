@@ -25,25 +25,41 @@ pub const GameInputMotionInfoAPI5 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.input.motion.api5.GameInputMotionInfoAPI5";
     base: GameInputMotionInfo = undefined,
-    var instance: ?*GameInputMotionInfoAPI5 = undefined;
+    var instance: ?*GameInputMotionInfoAPI5 = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameInputMotionInfoAPI5.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameInputMotionInfo);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*GameInputMotionInfoAPI5 {
-        return Inheritance.upcast(?*GameInputMotionInfoAPI5, GameInputMotionInfoAPI5.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameInputMotionInfoAPI5, Inheritance.upcast(?*GameInputMotionInfoAPI5, GameInputMotionInfoAPI5.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameInputMotionInfo, "create2", .{ @as(i32, std.math.maxInt(i32)), 10 }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ @as(i32, std.math.maxInt(i32)), 10 });
+        Inheritance.bindOverrides(this);
     }
 };
 

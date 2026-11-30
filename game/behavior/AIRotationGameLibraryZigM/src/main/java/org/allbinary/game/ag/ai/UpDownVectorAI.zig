@@ -43,13 +43,19 @@ pub const UpDownVectorAI = struct {
     pub fn create2(ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
         this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), velocityInterfaceCompositeInterface.?.getVelocityProperties());
         _ = Inheritance.call(this.velocityInterface.?.getVelocityYBasicDecimalP().?, "setint", .{ 0 });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

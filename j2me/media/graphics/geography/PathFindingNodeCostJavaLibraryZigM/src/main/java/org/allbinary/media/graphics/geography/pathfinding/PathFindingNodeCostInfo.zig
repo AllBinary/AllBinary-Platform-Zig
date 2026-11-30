@@ -21,11 +21,13 @@ const Inheritance = @import("zig/Inheritance.zig");
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const CommonLabels = @import("org/allbinary/string/CommonLabels.zig").CommonLabels;
 const PathFindingNodeCostInfoData = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNodeCostInfoData.zig").PathFindingNodeCostInfoData;
-const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Comparable = @import("java/lang/Comparable.zig").Comparable;
 
 pub const PathFindingNodeCostInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfo";
+    pub const java_interfaces = .{ Comparable };
     pathFindingNodeCostInfoData: ?*PathFindingNodeCostInfoData = null,
     costFromStartP: i64 = 0,
     costToEndP: i64 = 0,
@@ -43,11 +45,17 @@ pub const PathFindingNodeCostInfo = struct {
     pub fn create2(costFromStart: i64, costToGoal: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(costFromStart, costToGoal);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, costFromStart: i64, costToGoal: i64) void {
+        _ = &this;
         this.initFields();
         this.costFromStartP = costFromStart;
         this.costToEndP = costToGoal;
         _ = this.setCalculatedTotalCost();
-        return this;
     }
     
 
@@ -64,8 +72,8 @@ pub const PathFindingNodeCostInfo = struct {
     // throws Exception
     pub fn setCalculatedTotalCost(self: *Self) void {
         self.totalCostP = self.costFromStartP + self.costToEndP;
-        if (self.totalCostP > self.pathFindingNodeCostInfoData.?.MAX_NODE_COST) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Max Cost Exceeded"); break :exception error.Exception; }});
+        if (Inheritance.arithmetic(.greater, self.totalCostP, Inheritance.fieldPointer(self.pathFindingNodeCostInfoData.?, "MAX_NODE_COST").*)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Max Cost Exceeded") }; break :exception error.Exception; }});
         }
     }
     
@@ -81,14 +89,19 @@ pub const PathFindingNodeCostInfo = struct {
     
 
     pub fn compareTo(self: *Self, pathFindingNodeCostInfo: ?*PathFindingNodeCostInfo) i32 {
-        return Inheritance.call(java.lang.?.Long.?, "compare", .{ self.totalCostP, pathFindingNodeCostInfo.?.totalCostP });
+        if (Inheritance.arithmetic(.less, self.totalCostP, pathFindingNodeCostInfo.?.totalCostP)) {
+            return -1;
+        } else if (Inheritance.arithmetic(.greater, self.totalCostP, pathFindingNodeCostInfo.?.totalCostP)) {
+            return 1;
+        }
+        return 0;
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name) });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonLabels.getInstance().?.COLON_SEP });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("CostFromStart: ") });
         _ = Inheritance.call(stringBuffer.?, "appendlong", .{ self.costFromStartP });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" CostToEnd: ") });

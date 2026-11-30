@@ -26,11 +26,18 @@ pub const HudGraphicsPosition = struct {
     pub const java_name = "org.allbinary.game.graphics.hud.HudGraphicsPosition";
     anchor: i32 = 0,
     point: ?*GPoint = null,
-    pub var NULL_HUD_GRAPHICS_POSITION: ?*HudGraphicsPosition = undefined;
+    pub var NULL_HUD_GRAPHICS_POSITION: ?*HudGraphicsPosition = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_HUD_GRAPHICS_POSITION = Inheritance.callStatic(HudGraphicsPosition, "create2", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 9 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,12 +47,19 @@ pub const HudGraphicsPosition = struct {
     
 
     pub fn create2(point: ?*GPoint, anchor: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(point, anchor);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, point: ?*GPoint, anchor: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setAnchor", .{ anchor });
         _ = Inheritance.call(this, "setPoint", .{ point });
-        return this;
     }
     
 
@@ -60,7 +74,7 @@ pub const HudGraphicsPosition = struct {
     
 
     pub fn getPoint(self: *Self) ?*GPoint {
-        return self.point;
+        return Inheritance.upcast(?*GPoint, self.point);
     }
     
 

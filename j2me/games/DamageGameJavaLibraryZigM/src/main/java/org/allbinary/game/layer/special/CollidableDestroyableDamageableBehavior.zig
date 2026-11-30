@@ -40,16 +40,22 @@ pub const CollidableDestroyableDamageableBehavior = struct {
     pub fn create1(collidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableBaseBehavior, "create1", .{ collidable }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(collidable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, collidable: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ collidable });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isCollision(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collisionLayer: ?*CollidableCompositeLayer) bool {
         if (!Object.same(Inheritance.receiver(ownerLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(collisionLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
-            return Inheritance.call(&self.base, "isCollision", .{ ownerLayer, collisionLayer });
+            return Inheritance.callSuper(&self.base, "isCollision", .{ ownerLayer, collisionLayer });
         }
         return false;
     }
@@ -57,9 +63,9 @@ pub const CollidableDestroyableDamageableBehavior = struct {
 
     // throws Exception
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) void {
-        _ = self;
-        const ownerCollidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, ownerLayer);
-        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, collidableInterfaceCompositeInterface);
+        _ = &self;
+        const ownerCollidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, ownerLayer));
+        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, collidableInterfaceCompositeInterface));
         _ = Inheritance.call(ownerCollidableDestroyableDamageableLayer.?, "damage", .{ Inheritance.call(collidableDestroyableDamageableLayer.?, "getDamage", .{ 0 }), 0 });
     }
     

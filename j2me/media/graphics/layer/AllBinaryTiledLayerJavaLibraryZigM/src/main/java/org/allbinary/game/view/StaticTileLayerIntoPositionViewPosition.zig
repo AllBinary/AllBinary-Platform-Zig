@@ -28,41 +28,57 @@ pub const StaticTileLayerIntoPositionViewPosition = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.view.StaticTileLayerIntoPositionViewPosition";
     base: ViewPosition = undefined,
-    var tiledLayer: ?*Layer = undefined;
-    pub var layer: ?*AllBinaryLayer = undefined;
+    var tiledLayer: ?*Layer = null;
+    pub var layer: ?*AllBinaryLayer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         tiledLayer = Inheritance.upcast(?*Layer, NullLayer.getInstance());
-        layer = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        layer = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65801: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65801 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ViewPosition);
+        staticInit();
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ViewPosition, "create3", .{ 0, 0, 0 }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ 0, 0, 0 });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getX(self: *Self) i32 {
-        return self.base.getX() - Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getXP").getXP();
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getX").getX(), Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getXP").getXP());
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return self.base.getY() - Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getYP").getYP();
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getY").getY(), Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getYP").getYP());
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return self.base.getZ() - Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getZP").getZP();
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getZ").getZ(), Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getZP").getZP());
     }
     
 
     pub fn setTiledLayer(tiledLayer_: ?*AllBinaryTiledLayer) void {
+        Self.jclinit();
         StaticTileLayerIntoPositionViewPosition.tiledLayer = Inheritance.upcast(@TypeOf(StaticTileLayerIntoPositionViewPosition.tiledLayer), tiledLayer_);
     }
 };

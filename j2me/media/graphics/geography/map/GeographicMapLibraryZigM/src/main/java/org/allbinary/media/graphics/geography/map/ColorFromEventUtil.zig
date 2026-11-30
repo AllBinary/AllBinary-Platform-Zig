@@ -29,11 +29,18 @@ pub const ColorFromEventUtil = struct {
     pub const java_name = "org.allbinary.media.graphics.geography.map.ColorFromEventUtil";
     YELLOW: ?*BasicColor = null,
     COLOR_INT: i32 = 0,
-    var instance: ?*ColorFromEventUtil = undefined;
+    var instance: ?*ColorFromEventUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ColorFromEventUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,27 +49,35 @@ pub const ColorFromEventUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ColorFromEventUtil {
-        return Inheritance.upcast(?*ColorFromEventUtil, ColorFromEventUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ColorFromEventUtil, Inheritance.upcast(?*ColorFromEventUtil, ColorFromEventUtil.instance));
     }
     
 
     pub fn getForegroundColor(self: *Self, gameCanvasInterface: ?*AllBinaryGameCanvas) ?*BasicColor {
         var color: ?*BasicColor = self.YELLOW;
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(gameCanvasInterface.?, "getLayerManager").getLayerManager());
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(gameCanvasInterface.?, "getLayerManager").getLayerManager()));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        if (geographicMapInterface != null) {
+        if (!Object.isNull(geographicMapInterface)) {
             const foregroundBasicColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor());
             color = foregroundBasicColor;
         }
-        return color;
+        return Inheritance.upcast(?*BasicColor, color);
     }
 };
 

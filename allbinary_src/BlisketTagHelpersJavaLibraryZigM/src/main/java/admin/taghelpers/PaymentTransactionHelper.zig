@@ -24,7 +24,10 @@ const Portion = @import("org/allbinary/business/installer/Portion.zig").Portion;
 const TransactionEntity = @import("org/allbinary/data/tables/user/commerce/money/payment/transaction/TransactionEntity.zig").TransactionEntity;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const AbSqlTableUtil = @import("org/allbinary/logic/communication/sql/AbSqlTableUtil.zig").AbSqlTableUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicTable = @import("admin/taghelpers/BasicTable.zig").BasicTable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentTransactionHelper = struct {
     const Self = @This();
@@ -40,48 +43,54 @@ pub const PaymentTransactionHelper = struct {
     
 
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
-        _ = pageContext;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicTable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        _ = pageContext;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.portion = Inheritance.callStatic(Portion, "create1", .{ hashMap });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn drop(self: *Self) ?*String {
         { // try
             const success: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(TransactionEntity.create(), "dropTable").dropTable());
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, Inheritance.fieldPointer(self, "commonStrings").*.?.DROP });
+            if (Inheritance.call((jclinit_N66133: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66133 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "DROP").* });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to drop payment transaction result table"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.DROP, e });
+//             if (Inheritance.call((jclinit_N66306: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66306 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "DROP").*, e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
-    pub fn create(self: *Self) ?*String {
+    pub fn create_Method(self: *Self) ?*String {
         { // try
             const success: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(TransactionEntity.create(), "createTable").createTable());
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N66562: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66562 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("create()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to create payment transaction result table"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("create()"), e });
+//             if (Inheritance.call((jclinit_N66720: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66720 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("create()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -89,17 +98,17 @@ pub const PaymentTransactionHelper = struct {
         { // try
             const success: ?*String = String.literal("Restore Successful");
             const result: ?*String = Inheritance.upcast(?*String, Inheritance.call(AbSqlTableUtil.getInstance().?, "restoreTable", .{ TransactionEntity.create(), self.portion }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N67033: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67033 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("restore()") });
             }
-            return result;
+            return Inheritance.upcast(?*String, result);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to restore backup"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("restore()"), e });
+//             if (Inheritance.call((jclinit_N67191: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67191 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("restore()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -107,17 +116,17 @@ pub const PaymentTransactionHelper = struct {
         { // try
             const success: ?*String = String.literal("Restore Successful");
             const result: ?*String = Inheritance.upcast(?*String, Inheritance.call(AbSqlTableUtil.getInstance().?, "backupTable", .{ TransactionEntity.create() }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N67496: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67496 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("backup()") });
             }
-            return result;
+            return Inheritance.upcast(?*String, result);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to make backup"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("backup()"), e });
+//             if (Inheritance.call((jclinit_N67654: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67654 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("backup()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

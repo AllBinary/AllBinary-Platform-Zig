@@ -25,25 +25,41 @@ pub const SWTRunnableProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.emulator.swt.SWTRunnableProcessor";
     base: SWTProcessor = undefined,
-    var instanceR: ?*SWTRunnableProcessor = undefined;
+    var instanceR: ?*SWTRunnableProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceR = SWTRunnableProcessor.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(SWTProcessor);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*SWTRunnableProcessor {
-        return Inheritance.upcast(?*SWTRunnableProcessor, SWTRunnableProcessor.instanceR);
+        Self.jclinit();
+        return Inheritance.upcast(?*SWTRunnableProcessor, Inheritance.upcast(?*SWTRunnableProcessor, SWTRunnableProcessor.instanceR));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = SWTProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 

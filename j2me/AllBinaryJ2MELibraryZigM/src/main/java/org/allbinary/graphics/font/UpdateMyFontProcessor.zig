@@ -37,11 +37,17 @@ pub const UpdateMyFontProcessor = struct {
     pub fn create1(keyValueDrawCharArray: ?*UpdateMyFontInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = MyFontProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(keyValueDrawCharArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, keyValueDrawCharArray: ?*UpdateMyFontInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.updateMeasurementProcessor = keyValueDrawCharArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

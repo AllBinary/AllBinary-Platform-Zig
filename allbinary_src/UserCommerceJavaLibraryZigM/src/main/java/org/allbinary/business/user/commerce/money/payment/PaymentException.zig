@@ -18,6 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentException = struct {
     const Self = @This();
@@ -28,9 +29,15 @@ pub const PaymentException = struct {
     pub fn create1(@"error": ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Exception, "create1", .{ @"error" }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(@"error");
         return this;
+    }
+
+    pub fn jinit1(this: *Self, @"error": ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ @"error" });
+        Inheritance.bindOverrides(this);
     }
 };
 

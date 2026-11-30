@@ -26,28 +26,43 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const TimeStampUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeStampUtil";
-    var instance: ?*TimeStampUtil = undefined;
+    var instance: ?*TimeStampUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TimeStampUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*TimeStampUtil {
-        return Inheritance.upcast(?*TimeStampUtil, TimeStampUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TimeStampUtil, Inheritance.upcast(?*TimeStampUtil, TimeStampUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getAsString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

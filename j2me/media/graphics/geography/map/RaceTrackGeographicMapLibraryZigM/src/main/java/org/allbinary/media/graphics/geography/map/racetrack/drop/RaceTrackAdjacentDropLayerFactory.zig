@@ -28,11 +28,18 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropLayerFactory";
     list: ?*BasicArrayList = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
-    var DROP_LAYER_FACTORY: ?*RaceTrackAdjacentDropLayerFactory = undefined;
+    var DROP_LAYER_FACTORY: ?*RaceTrackAdjacentDropLayerFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         DROP_LAYER_FACTORY = RaceTrackAdjacentDropLayerFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,10 +49,17 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -55,7 +69,8 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
     
 
     pub fn getInstance() ?*RaceTrackAdjacentDropLayerFactory {
-        return Inheritance.upcast(?*RaceTrackAdjacentDropLayerFactory, RaceTrackAdjacentDropLayerFactory.DROP_LAYER_FACTORY);
+        Self.jclinit();
+        return Inheritance.upcast(?*RaceTrackAdjacentDropLayerFactory, Inheritance.upcast(?*RaceTrackAdjacentDropLayerFactory, RaceTrackAdjacentDropLayerFactory.DROP_LAYER_FACTORY));
     }
     
 
@@ -65,7 +80,7 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
     
 
     pub fn getRandomInstance(self: *Self) ?*LayerInterfaceFactoryInterface {
-        return Inheritance.cast(?*LayerInterfaceFactoryInterface, Inheritance.call(self.basicArrayListUtil.?, "getRandom", .{ self.list }));
+        return Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.cast(?*LayerInterfaceFactoryInterface, Inheritance.call(self.basicArrayListUtil.?, "getRandom", .{ self.list }))));
     }
     
 

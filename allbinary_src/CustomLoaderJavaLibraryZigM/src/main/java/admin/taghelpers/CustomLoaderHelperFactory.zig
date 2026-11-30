@@ -38,22 +38,28 @@ pub const CustomLoaderHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws LicensingException
     pub fn getInstance2(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
-        _ = self;
+        _ = &self;
         const abeClientInformation: ?*AbeClientInformationInterface = Inheritance.upcast(?*AbeClientInformationInterface, ServiceClientInformationInterfaceFactory.getInstance());
-        return Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ abeClientInformation, CustomLoaderHelperFactory.FACTORYNAME, CustomLoaderHelperFactory.CLASSNAME, hashMap, pageContext }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ abeClientInformation, CustomLoaderHelperFactory.FACTORYNAME, CustomLoaderHelperFactory.CLASSNAME, hashMap, pageContext })));
     }
     
 
     // throws LicensingException
     pub fn getInstance(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ abeClientInformation, CustomLoaderHelperFactory.FACTORYNAME, CustomLoaderHelperFactory.CLASSNAME }));
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ abeClientInformation, CustomLoaderHelperFactory.FACTORYNAME, CustomLoaderHelperFactory.CLASSNAME })));
     }
 };
 

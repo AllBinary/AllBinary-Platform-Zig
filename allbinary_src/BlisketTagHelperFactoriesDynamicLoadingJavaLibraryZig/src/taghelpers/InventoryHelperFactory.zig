@@ -33,13 +33,19 @@ pub const InventoryHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws LicensingException
     pub fn getInstance(hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ InventoryHelperFactory.FACTORYNAME, InventoryHelperFactory.CLASSNAME, hashMap, pageContext }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ InventoryHelperFactory.FACTORYNAME, InventoryHelperFactory.CLASSNAME, hashMap, pageContext })));
     }
 };
 

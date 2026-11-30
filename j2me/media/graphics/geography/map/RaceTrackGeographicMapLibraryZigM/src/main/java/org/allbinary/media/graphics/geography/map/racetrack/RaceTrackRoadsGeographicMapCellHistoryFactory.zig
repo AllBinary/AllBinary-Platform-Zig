@@ -23,23 +23,38 @@ const GeographicMapCellHistory = @import("org/allbinary/media/graphics/geography
 pub const RaceTrackRoadsGeographicMapCellHistoryFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackRoadsGeographicMapCellHistoryFactory";
-    var geographicMapCellHistory: ?*GeographicMapCellHistory = undefined;
+    var geographicMapCellHistory: ?*GeographicMapCellHistory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         geographicMapCellHistory = GeographicMapCellHistory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*GeographicMapCellHistory {
-        return Inheritance.upcast(?*GeographicMapCellHistory, RaceTrackRoadsGeographicMapCellHistoryFactory.geographicMapCellHistory);
+        Self.jclinit();
+        return Inheritance.upcast(?*GeographicMapCellHistory, Inheritance.upcast(?*GeographicMapCellHistory, RaceTrackRoadsGeographicMapCellHistoryFactory.geographicMapCellHistory));
     }
 };
 

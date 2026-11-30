@@ -22,6 +22,7 @@ const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLaye
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const GeographicMapCellPositionFactoryInitVisitorInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInitVisitorInterface.zig").GeographicMapCellPositionFactoryInitVisitorInterface;
 const GeologicalGeographicMapCellPosition = @import("org/allbinary/game/layer/geological/resources/GeologicalGeographicMapCellPosition.zig").GeologicalGeographicMapCellPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeologicalGeographicMapCellPositionFactoryInitVisitor = struct {
     const Self = @This();
@@ -31,14 +32,20 @@ pub const GeologicalGeographicMapCellPositionFactoryInitVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn visit(self: *Self, tiledLayer: ?*AllBinaryTiledLayer, cellPosition: ?*GeographicMapCellPosition) void {
         _ = tiledLayer;
-        _ = self;
+        _ = &self;
         const geologicalGeographicMapCellPosition: ?*GeologicalGeographicMapCellPosition = Inheritance.upcast(?*GeologicalGeographicMapCellPosition, (Inheritance.cast(?*GeologicalGeographicMapCellPosition, cellPosition)));
         _ = Inheritance.receiverOf(Inheritance.receiver(geologicalGeographicMapCellPosition.?, "getGeologicalResource").getGeologicalResource().?, "init").init();
     }

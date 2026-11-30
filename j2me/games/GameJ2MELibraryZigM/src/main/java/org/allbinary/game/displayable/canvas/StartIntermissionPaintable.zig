@@ -72,7 +72,7 @@ pub const StartIntermissionPaintable = struct {
         
         this.lineYOffsetArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
         this.hasChanged = true;
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66589: { Inheritance.clinit(Anchor); break :jclinit_N66589 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.fontHeightP = 0;
         this.BEGIN_LEVEL = String.literal("Begin Level ");
         this.EMPTY_STRING = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
@@ -82,7 +82,14 @@ pub const StartIntermissionPaintable = struct {
     pub fn create4(gameCanvas: ?*AllBinaryGameCanvas, stringArray: []?*String, basicColor: ?*BasicColor, font: ?*Font) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InitUpdatePaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(gameCanvas, stringArray, basicColor, font);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, gameCanvas: ?*AllBinaryGameCanvas, stringArray: []?*String, basicColor: ?*BasicColor, font: ?*Font) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.gameCanvas = gameCanvas;
         this.stringArray = stringArray;
@@ -92,7 +99,6 @@ pub const StartIntermissionPaintable = struct {
         this.fontSize = font.?.getSize();
         this.font = font;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -143,7 +149,7 @@ pub const StartIntermissionPaintable = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
 };
 

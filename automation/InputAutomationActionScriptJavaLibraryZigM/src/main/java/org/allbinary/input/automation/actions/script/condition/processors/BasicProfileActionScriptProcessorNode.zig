@@ -22,6 +22,7 @@ const DomSearchHelper = @import("org/allbinary/data/tree/dom/DomSearchHelper.zig
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const GenericProfileActionScriptProcessorData = @import("org/allbinary/input/automation/actions/script/condition/processors/GenericProfileActionScriptProcessorData.zig").GenericProfileActionScriptProcessorData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicProfileActionScriptProcessorNode = struct {
     const Self = @This();
@@ -31,23 +32,35 @@ pub const BasicProfileActionScriptProcessorNode = struct {
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ GenericProfileActionScriptProcessorData.NAME, node.?.getChildNodes() })); _ = actionNode;
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N65724: { Inheritance.clinit(GenericProfileActionScriptProcessorData); break :jclinit_N65724 Inheritance.Declaring(GenericProfileActionScriptProcessorData, "NAME").NAME; }), node.?.getChildNodes() })); _ = actionNode;
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        _ = self;
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ GenericProfileActionScriptProcessorData.NAME }));
-        return node;
+        _ = &self;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N65873: { Inheritance.clinit(GenericProfileActionScriptProcessorData); break :jclinit_N65873 Inheritance.Declaring(GenericProfileActionScriptProcessorData, "NAME").NAME; }) }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

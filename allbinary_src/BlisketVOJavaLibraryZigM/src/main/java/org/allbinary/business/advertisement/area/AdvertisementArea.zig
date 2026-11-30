@@ -27,6 +27,7 @@ const AdvertisementAreaConstraints = @import("org/allbinary/business/advertiseme
 const AdvertisementAreaConstraintsInterface = @import("org/allbinary/business/advertisement/area/AdvertisementAreaConstraintsInterface.zig").AdvertisementAreaConstraintsInterface;
 const AdvertisementAreaData = @import("org/allbinary/business/advertisement/area/AdvertisementAreaData.zig").AdvertisementAreaData;
 const AdvertisementAreaInterface = @import("org/allbinary/business/advertisement/area/AdvertisementAreaInterface.zig").AdvertisementAreaInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AdvertisementArea = struct {
     const Self = @This();
@@ -52,40 +53,46 @@ pub const AdvertisementArea = struct {
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.name = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ AdvertisementAreaData.getInstance().?.NAME }));
-        this.storeName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ StoreFrontData.getInstance().?.NAME }));
-        this.description = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ AdvertisementAreaData.getInstance().?.DESCRIPTION }));
-        const constraintsDomString: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ AdvertisementAreaData.getInstance().?.CONSTRAINTS }));
-        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ constraintsDomString }));
-        this.advertisementAreaConstraintsInterface = Inheritance.upcast(@TypeOf(this.advertisementAreaConstraintsInterface), Inheritance.callStatic(AdvertisementAreaConstraints, "create1", .{ document }));
-        this.campaign = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ AdvertisementCampaignData.getInstance().?.NAME }));
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        this.initFields();
+        this.name = Inheritance.upcast(@TypeOf(this.name), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(AdvertisementAreaData.getInstance().?, "NAME").* })));
+        this.storeName = Inheritance.upcast(@TypeOf(this.storeName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* })));
+        this.description = Inheritance.upcast(@TypeOf(this.description), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(AdvertisementAreaData.getInstance().?, "DESCRIPTION").* })));
+        const constraintsDomString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(AdvertisementAreaData.getInstance().?, "CONSTRAINTS").* })));
+        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ constraintsDomString }));
+        this.advertisementAreaConstraintsInterface = Inheritance.upcast(@TypeOf(this.advertisementAreaConstraintsInterface), Inheritance.callStatic(AdvertisementAreaConstraints, "create1", .{ document }));
+        this.campaign = Inheritance.upcast(@TypeOf(this.campaign), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(AdvertisementCampaignData.getInstance().?, "NAME").* })));
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getStoreName(self: *Self) ?*String {
-        return self.storeName;
+        return Inheritance.upcast(?*String, self.storeName);
     }
     
 
     pub fn getDescription(self: *Self) ?*String {
-        return self.description;
+        return Inheritance.upcast(?*String, self.description);
     }
     
 
     pub fn getConstraints(self: *Self) ?*AdvertisementAreaConstraintsInterface {
-        return self.advertisementAreaConstraintsInterface;
+        return Inheritance.upcast(?*AdvertisementAreaConstraintsInterface, self.advertisementAreaConstraintsInterface);
     }
     
 
     pub fn getCampaign(self: *Self) ?*String {
-        return self.campaign;
+        return Inheritance.upcast(?*String, self.campaign);
     }
     
 

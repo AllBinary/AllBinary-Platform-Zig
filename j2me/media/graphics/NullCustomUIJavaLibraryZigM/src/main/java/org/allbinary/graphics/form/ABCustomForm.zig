@@ -29,57 +29,63 @@ pub const ABCustomForm = struct {
     
 
     pub fn create4(title: ?*String, items: []?*ABCustomItem, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(title, items, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, title: ?*String, items: []?*ABCustomItem, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
         _ = title;
         _ = items;
         _ = backgroundBasicColor;
         _ = foregroundBasicColor;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = CustomScreen.create().*;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getAllitems(self: *Self) []?*ABCustomItem {
-        _ = self;
+        _ = &self;
         return array_N65975: { const array_N65975_array = allocator.alloc(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N65975_array, null); break :array_N65975 array_N65975_array; };
     }
     
 
     pub fn size(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn setSelectedIndex(self: *Self, index: i32) void {
         _ = index;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSelectedIndex(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn deleteAll(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn delete(self: *Self, itemNum: i32) void {
         _ = itemNum;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn append(self: *Self, item: ?*ABCustomItem) i32 {
         _ = item;
-        _ = self;
+        _ = &self;
         return -1;
     }
     
@@ -87,39 +93,39 @@ pub const ABCustomForm = struct {
     pub fn insert(self: *Self, itemNum: i32, item: ?*ABCustomItem) void {
         _ = itemNum;
         _ = item;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn set(self: *Self, itemNum: i32, item: ?*ABCustomItem) void {
         _ = itemNum;
         _ = item;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn get(self: *Self, itemNum: i32) ?*ABCustomItem {
         _ = itemNum;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*ABCustomItem, ABCustomItem.getNullInstance());
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getTitle(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
 };
 

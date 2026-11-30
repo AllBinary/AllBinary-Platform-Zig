@@ -46,13 +46,20 @@ pub const HealthBarAnimation = struct {
     pub fn create2(layerInterface: ?*AllBinaryLayer, location: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(layerInterface, location);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, layerInterface: ?*AllBinaryLayer, location: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.allbinaryLayer = layerInterface;
         this.location = location;
         const basicHudFactory: ?*BasicHudFactory = Inheritance.upcast(?*BasicHudFactory, BasicHudFactory.getInstance());
         if (this.location != Inheritance.fieldPointer(basicHudFactory.?, "TOPLEFT").* and this.location != Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMLEFT").*) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Location Not Valid"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Location Not Valid") }; break :exception error.Exception; }});
         }
         if (Inheritance.arithmetic(.greater, Inheritance.receiver(layerInterface.?, "getWidth").getWidth(), 40)) {
             this.thickness = 3;
@@ -62,7 +69,6 @@ pub const HealthBarAnimation = struct {
             this.thickness = 1;
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

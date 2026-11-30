@@ -25,6 +25,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const SimpleFileUtil = @import("org/allbinary/logic/io/file/SimpleFileUtil.zig").SimpleFileUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FileUtil2 = struct {
     const Self = @This();
@@ -32,11 +33,18 @@ pub const FileUtil2 = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     streamUtil: ?*StreamUtil = null,
-    var instance: ?*FileUtil2 = undefined;
+    var instance: ?*FileUtil2 = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FileUtil2.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,26 +55,34 @@ pub const FileUtil2 = struct {
     
 
     pub fn getInstance() ?*FileUtil2 {
-        return Inheritance.upcast(?*FileUtil2, FileUtil2.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FileUtil2, Inheritance.upcast(?*FileUtil2, FileUtil2.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn loadFileAsList(self: *Self, file: ?*AbFile, max: i32, byteArray1: []i8) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         var inputStream: ?*AbFileInputStream = null;
         { // try
-            inputStream = Inheritance.callStatic(AbFileInputStream, "create1", .{ file });
+            inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.callStatic(AbFileInputStream, "createFromAbFile", .{ file }));
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.ADD, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "ADD").*, e });
         return Inheritance.upcast(?*BasicArrayList, Inheritance.call(SimpleFileUtil.getInstance().?, "loadFileAsList", .{ inputStream, max, byteArray1 }));
     }
 };

@@ -24,8 +24,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const TimeUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeUtil";
-    var instance: ?*TimeUtil = undefined;
-    var calendar: ?*Calendar = undefined;
+    var instance: ?*TimeUtil = null;
+    var calendar: ?*Calendar = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -33,20 +33,35 @@ pub const TimeUtil = struct {
         calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*TimeUtil {
-        return Inheritance.upcast(?*TimeUtil, TimeUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TimeUtil, Inheritance.upcast(?*TimeUtil, TimeUtil.instance));
     }
     
 
     pub fn setCalendar(self: *Self, calendar_: ?*Calendar, yearString: ?*String, monthString: ?*String, dayString: ?*String, hourString: ?*String) void {
-        _ = self;
+        _ = &self;
         const year: i32 = Inheritance.callStatic(Integer, "create1", .{ yearString }).intValue();
         const month: i32 = Inheritance.callStatic(Integer, "create1", .{ monthString }).intValue();
         const day: i32 = Inheritance.callStatic(Integer, "create1", .{ dayString }).intValue();
@@ -56,7 +71,7 @@ pub const TimeUtil = struct {
     
 
     pub fn setCalendarWithTime(self: *Self, calendar_: ?*Calendar, yearString: ?*String, monthString: ?*String, dayString: ?*String, hourString: ?*String, minuteString: ?*String, secondString: ?*String) void {
-        _ = self;
+        _ = &self;
         const year: i32 = Inheritance.callStatic(Integer, "create1", .{ yearString }).intValue();
         const month: i32 = Inheritance.callStatic(Integer, "create1", .{ monthString }).intValue();
         const day: i32 = Inheritance.callStatic(Integer, "create1", .{ dayString }).intValue();
@@ -68,13 +83,13 @@ pub const TimeUtil = struct {
     
 
     pub fn setExpirationCalendar(self: *Self, calendar_: ?*Calendar, yearsString: ?*String, monthsString: ?*String, daysString: ?*String, hoursString: ?*String, minutesString: ?*String, secondsString: ?*String) void {
-        _ = self;
-        const year: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ Calendar.YEAR }), Inheritance.callStatic(Integer, "create1", .{ yearsString }).intValue());
-        const month: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ Calendar.MONTH }), Inheritance.callStatic(Integer, "create1", .{ monthsString }).intValue());
-        const day: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ Calendar.DAY_OF_MONTH }), Inheritance.callStatic(Integer, "create1", .{ daysString }).intValue());
-        const hour: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ Calendar.HOUR }), Inheritance.callStatic(Integer, "create1", .{ hoursString }).intValue());
-        const minute: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ Calendar.MINUTE }), Inheritance.callStatic(Integer, "create1", .{ minutesString }).intValue());
-        const second: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ Calendar.SECOND }), Inheritance.callStatic(Integer, "create1", .{ secondsString }).intValue());
+        _ = &self;
+        const year: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ (jclinit_N66672: { Inheritance.clinit(Calendar); break :jclinit_N66672 Inheritance.Declaring(Calendar, "YEAR").YEAR; }) }), Inheritance.callStatic(Integer, "create1", .{ yearsString }).intValue());
+        const month: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ (jclinit_N66766: { Inheritance.clinit(Calendar); break :jclinit_N66766 Inheritance.Declaring(Calendar, "MONTH").MONTH; }) }), Inheritance.callStatic(Integer, "create1", .{ monthsString }).intValue());
+        const day: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ (jclinit_N66860: { Inheritance.clinit(Calendar); break :jclinit_N66860 Inheritance.Declaring(Calendar, "DAY_OF_MONTH").DAY_OF_MONTH; }) }), Inheritance.callStatic(Integer, "create1", .{ daysString }).intValue());
+        const hour: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ (jclinit_N66954: { Inheritance.clinit(Calendar); break :jclinit_N66954 Inheritance.Declaring(Calendar, "HOUR").HOUR; }) }), Inheritance.callStatic(Integer, "create1", .{ hoursString }).intValue());
+        const minute: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ (jclinit_N67048: { Inheritance.clinit(Calendar); break :jclinit_N67048 Inheritance.Declaring(Calendar, "MINUTE").MINUTE; }) }), Inheritance.callStatic(Integer, "create1", .{ minutesString }).intValue());
+        const second: i32 = Inheritance.plus(Inheritance.call(calendar_.?, "get", .{ (jclinit_N67142: { Inheritance.clinit(Calendar); break :jclinit_N67142 Inheritance.Declaring(Calendar, "SECOND").SECOND; }) }), Inheritance.callStatic(Integer, "create1", .{ secondsString }).intValue());
         _ = Inheritance.call(calendar_.?, "set", .{ year, month, day, hour, minute, second });
     }
     

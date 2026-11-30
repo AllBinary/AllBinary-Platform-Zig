@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const OpenGLFeatureUtil = @import("org/allbinary/graphics/opengles/OpenGLFeatureUtil.zig").OpenGLFeatureUtil;
 const BasicHud = @import("org/allbinary/game/graphics/hud/BasicHud.zig").BasicHud;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
@@ -27,6 +27,7 @@ const MyFontProcessor = @import("org/allbinary/graphics/font/MyFontProcessor.zig
 const MathUtil = @import("org/allbinary/logic/math/MathUtil.zig").MathUtil;
 const PrimitiveLongSingleton = @import("org/allbinary/logic/math/PrimitiveLongSingleton.zig").PrimitiveLongSingleton;
 const PrimitiveLongUtil = @import("org/allbinary/logic/math/PrimitiveLongUtil.zig").PrimitiveLongUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const VelocityWidget = struct {
     const Self = @This();
@@ -48,7 +49,7 @@ pub const VelocityWidget = struct {
         this.totalChars = @as(i32, @intCast(this.KILOMETERS_PER_HOUR_STR.len));
         
         
-        this.string = PrimitiveLongSingleton.getInstance().?.ZERO;
+        this.string = Inheritance.fieldPointer(PrimitiveLongSingleton.getInstance().?, "ZERO").*;
         this.totalDigits = 1;
         
         
@@ -60,7 +61,14 @@ pub const VelocityWidget = struct {
     pub fn create4(powerOfTenVelocity: i32, location: i32, direction: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, 2, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(powerOfTenVelocity, location, direction, basicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, powerOfTenVelocity: i32, location: i32, direction: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, 2, basicColor });
         this.initFields();
         this.powerOfTenVelocity = powerOfTenVelocity;
         this.maxVelocity = powerOfTenVelocity;
@@ -68,16 +76,15 @@ pub const VelocityWidget = struct {
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ powerOfTenVelocity }));
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), font.?.getSize() * (5 + Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ self.powerOfTenVelocity }) + 1));
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
-        self.offset = Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, self.primitiveLongUtil.?.getMaxDigits() }) + Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 });
-        self.offset2 = self.offset - Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, self.totalDigits }) - Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 });
+        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), (5 + Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ self.powerOfTenVelocity }) + 1)));
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
+        self.offset = Inheritance.plus(Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, self.primitiveLongUtil.?.getMaxDigits() }), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 }));
+        self.offset2 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, self.offset, Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, self.totalDigits })), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 }));
     }
     
 
@@ -115,7 +122,7 @@ pub const VelocityWidget = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paintDXY", .{ graphics, self.string, 0, self.totalDigits, self.KILOMETERS_PER_HOUR_STR, 0, self.totalChars, self.offset2, self.offset });
+        _ = Inheritance.callSuper(&self.base, "paintDXY", .{ graphics, self.string, 0, self.totalDigits, self.KILOMETERS_PER_HOUR_STR, 0, self.totalChars, self.offset2, self.offset });
     }
 };
 

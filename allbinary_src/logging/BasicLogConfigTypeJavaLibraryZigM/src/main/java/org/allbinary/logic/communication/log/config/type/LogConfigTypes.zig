@@ -24,18 +24,32 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const LogConfigTypes = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.config.type.LogConfigTypes";
-    pub var LOGGING: ?*BasicArrayList = undefined;
+    pub var LOGGING: ?*BasicArrayList = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         LOGGING = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

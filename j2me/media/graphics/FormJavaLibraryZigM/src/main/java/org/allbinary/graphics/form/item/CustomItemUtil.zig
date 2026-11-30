@@ -24,11 +24,18 @@ pub const CustomItemUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.item.CustomItemUtil";
     CUSTOM_ITEM_ARRAY: []?*ABCustomItem = &.{},
-    var instance: ?*CustomItemUtil = undefined;
+    var instance: ?*CustomItemUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CustomItemUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const CustomItemUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CustomItemUtil {
-        return Inheritance.upcast(?*CustomItemUtil, CustomItemUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CustomItemUtil, Inheritance.upcast(?*CustomItemUtil, CustomItemUtil.instance));
     }
 };
 

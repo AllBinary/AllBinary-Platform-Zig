@@ -32,6 +32,7 @@ const OSGIActivatorUtil = @import("org/allbinary/osgi/OSGIActivatorUtil.zig").OS
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const InputAutomationBundleActivatorListenerInterface = @import("bundle/input/automation/InputAutomationBundleActivatorListenerInterface.zig").InputAutomationBundleActivatorListenerInterface;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationBundleActivator = struct {
     const Self = @This();
@@ -52,35 +53,41 @@ pub const InputAutomationBundleActivator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getBundleContext() ?*BundleContext {
-        return Inheritance.upcast(?*BundleContext, InputAutomationBundleActivator.bundleContext);
+        return Inheritance.upcast(?*BundleContext, Inheritance.upcast(?*BundleContext, InputAutomationBundleActivator.bundleContext));
     }
     
 
     // throws Exception
     pub fn start(self: *Self, bundleContext_: ?*BundleContext) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.START });
-            self.bundleContext = bundleContext_;
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "START").* });
+            InputAutomationBundleActivator.bundleContext = bundleContext_;
             InputAutomationBundleActivator.moduleManagementThread = Inheritance.upcast(@TypeOf(InputAutomationBundleActivator.moduleManagementThread), Inheritance.callStatic(Thread, "create1", .{ Inheritance.callStatic(InputAutomationNewBundleRunnable, "create1", .{ self }) }));
             _ = Inheritance.receiverOf(InputAutomationBundleActivator.moduleManagementThread.?, "start").start();
-            _ = Inheritance.callStatic(InputAutomationJFrame, "create", .{ self });
+            _ = Inheritance.callStatic(InputAutomationJFrame, "create_Method", .{ self });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.START, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "START").*, e });
 //             std.debug.panic("{any}", .{e});
     }
     
 
     // throws Exception
     pub fn registerAsService(self: *Self) void {
-        _ = Inheritance.callStatic(OSGIActivatorUtil, "registerAsService", .{ self.getBundleContext(), InputAutomationServiceFactory.getInstance(), Inheritance.receiverOf(InputAutomationConfigurationModuleChangeListener.?, "getName").getName() });
-        _ = Inheritance.callStatic(OSGIActivatorUtil, "registerAsService", .{ self.getBundleContext(), InputAutomationServiceFactory.getInstance(), Inheritance.receiverOf(InputAutomationRobotChangeListener.?, "getName").getName() });
+        _ = Inheritance.callStatic(OSGIActivatorUtil, "registerAsService", .{ self.getBundleContext(), InputAutomationServiceFactory.getInstance(), @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationConfigurationModuleChangeListener))))) });
+        _ = Inheritance.callStatic(OSGIActivatorUtil, "registerAsService", .{ self.getBundleContext(), InputAutomationServiceFactory.getInstance(), @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationRobotChangeListener))))) });
     }
     
 
@@ -94,8 +101,8 @@ pub const InputAutomationBundleActivator = struct {
     // throws Exception
     pub fn stop(self: *Self, context: ?*BundleContext) void {
         _ = context;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("stop") });
-        if (InputAutomationJFrame.getInstance() != null) {
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("stop") });
+        if (!Object.isNull(InputAutomationJFrame.getInstance())) {
             _ = InputAutomationJFrame.destroy();
         } else {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Nothing to stop"), self, String.literal("stop") });

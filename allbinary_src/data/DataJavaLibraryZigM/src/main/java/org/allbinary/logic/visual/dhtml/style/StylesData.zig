@@ -23,11 +23,18 @@ pub const StylesData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.visual.dhtml.style.StylesData";
     NAME: ?*String = null,
-    var instance: ?*StylesData = undefined;
+    var instance: ?*StylesData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StylesData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const StylesData = struct {
     
 
     pub fn getInstance() ?*StylesData {
-        return Inheritance.upcast(?*StylesData, StylesData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StylesData, Inheritance.upcast(?*StylesData, StylesData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

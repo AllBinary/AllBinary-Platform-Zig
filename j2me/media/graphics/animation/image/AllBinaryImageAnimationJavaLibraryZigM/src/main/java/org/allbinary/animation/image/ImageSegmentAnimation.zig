@@ -50,7 +50,14 @@ pub const ImageSegmentAnimation = struct {
     pub fn create3(image: ?*Image, sequenceArray: []i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageAnimation, "create2", .{ image, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(image, sequenceArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, image: ?*Image, sequenceArray: []i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ image, animationBehavior });
         this.initFields();
         this.startX = 0;
         this.startY = 0;
@@ -59,7 +66,6 @@ pub const ImageSegmentAnimation = struct {
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ this.drawHeight }));
         this.sequenceArray = sequenceArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -102,7 +108,7 @@ pub const ImageSegmentAnimation = struct {
         _ = graphics;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
     
 

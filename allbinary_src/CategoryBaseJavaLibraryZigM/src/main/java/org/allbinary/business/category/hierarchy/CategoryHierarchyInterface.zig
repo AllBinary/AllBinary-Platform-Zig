@@ -27,13 +27,13 @@ pub const CategoryHierarchyInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getLevelFn: *const fn (pointer: *anyopaque) i32,
-    getLevelStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getRootFn: *const fn (pointer: *anyopaque) ?*CategoryInterface,
-    getParentFn: *const fn (pointer: *anyopaque) ?*CategoryInterface,
-    setLevelFn: *const fn (pointer: *anyopaque, level: i32) void,
-    setRootFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void,
-    setParentFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void,
+    getLevelFn: *const fn (interface_pointer: *anyopaque) i32,
+    getLevelStringFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getRootFn: *const fn (interface_pointer: *anyopaque) ?*CategoryInterface,
+    getParentFn: *const fn (interface_pointer: *anyopaque) ?*CategoryInterface,
+    setLevelFn: *const fn (interface_pointer: *anyopaque, level: i32) void,
+    setRootFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void,
+    setParentFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void,
 
     pub fn getLevel(self: *Self) i32 {
         return self.getLevelFn(self.pointer);
@@ -69,39 +69,40 @@ pub const CategoryHierarchyInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getLevel(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLevel(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getLevel").getLevel();
             }
-            fn getLevelString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLevelString(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLevelString").getLevelString());
             }
-            fn getRoot(pointer: *anyopaque) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRoot(interface_pointer: *anyopaque) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getRoot").getRoot());
             }
-            fn getParent(pointer: *anyopaque) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getParent(interface_pointer: *anyopaque) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getParent").getParent());
             }
-            fn setLevel(pointer: *anyopaque, level: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setLevel").setLevel(level);
+            fn setLevel(interface_pointer: *anyopaque, level: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setLevel", .{ level });
             }
-            fn setRoot(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRoot").setRoot(categoryInterface);
+            fn setRoot(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRoot", .{ categoryInterface });
             }
-            fn setParent(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setParent").setParent(categoryInterface);
+            fn setParent(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setParent", .{ categoryInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

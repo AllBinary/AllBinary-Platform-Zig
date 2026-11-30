@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Method = @import("java/lang/reflect/Method.zig").Method;
+const Method = @import("java/lang/reflect/Method.zig").Method;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const JspTagException = @import("javax/servlet/jsp/JspTagException.zig").JspTagException;
 const BasketHelperFactory = @import("admin/taghelpers/BasketHelperFactory.zig").BasketHelperFactory;
@@ -30,7 +30,10 @@ const AbResponseHandler = @import("org/allbinary/logic/communication/http/reques
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const CustomTagSupport = @import("tags/CustomTagSupport.zig").CustomTagSupport;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasketTag = struct {
     const Self = @This();
@@ -52,10 +55,16 @@ pub const BasketTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomTagSupport.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -73,15 +82,15 @@ pub const BasketTag = struct {
     pub fn isBasketEmpty(self: *Self) bool {
         { // try
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(BasketHelperFactory.create(), "getInstance", .{ self.propertiesHashMap, Inheritance.fieldPointer(self, "pageContext").* }));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getMethod", .{ String.literal("isBasketEmpty"), null }));
-            const emptyBoolean: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))), .{ String.literal("isBasketEmpty"), null }));
+            const emptyBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null })));
             return emptyBoolean.?.booleanValue();
         }
         // catch (LicensingException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("isBasketEmpty()"), e });
+//             if (Inheritance.call((jclinit_N66628: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66628 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("isBasketEmpty()"), e });
 //             }
 //             return true;
     }
@@ -91,16 +100,16 @@ pub const BasketTag = struct {
     pub fn addItemToBasket(self: *Self) bool {
         { // try
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(BasketRequestHelperFactory.create(), "getInstance", .{ self.propertiesHashMap, Inheritance.fieldPointer(self, "pageContext").* }));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getMethod", .{ String.literal("addItemToBasket"), null }));
-            const emptyBoolean: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))), .{ String.literal("addItemToBasket"), null }));
+            const emptyBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null })));
             return emptyBoolean.?.booleanValue();
         }
         // catch (LicensingException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to add item from Basket"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("addItemToBasket()"), e });
+//             if (Inheritance.call((jclinit_N67130: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67130 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("addItemToBasket()"), e });
 //             }
 //             return false;
     }
@@ -110,16 +119,16 @@ pub const BasketTag = struct {
     pub fn removeItemFromBasket(self: *Self) bool {
         { // try
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(BasketRequestHelperFactory.create(), "getInstance", .{ self.propertiesHashMap, Inheritance.fieldPointer(self, "pageContext").* }));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getMethod", .{ String.literal("removeItemFromBasket"), null }));
-            const emptyBoolean: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))), .{ String.literal("removeItemFromBasket"), null }));
+            const emptyBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null })));
             return emptyBoolean.?.booleanValue();
         }
         // catch (LicensingException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to remove item from Basket"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("removeItemFromBasket()"), e });
+//             if (Inheritance.call((jclinit_N67632: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67632 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("removeItemFromBasket()"), e });
 //             }
 //             return false;
     }
@@ -129,16 +138,16 @@ pub const BasketTag = struct {
     pub fn adjustBasket(self: *Self) bool {
         { // try
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(BasketRequestHelperFactory.create(), "getInstance", .{ self.propertiesHashMap, Inheritance.fieldPointer(self, "pageContext").* }));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getMethod", .{ String.literal("adjustBasket"), null }));
-            const emptyBoolean: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))), .{ String.literal("adjustBasket"), null }));
+            const emptyBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ anyType, null })));
             return emptyBoolean.?.booleanValue();
         }
         // catch (LicensingException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to Adjust Basket"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("adjustBasket()"), e });
+//             if (Inheritance.call((jclinit_N68134: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68134 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("adjustBasket()"), e });
 //             }
 //             return false;
     }
@@ -147,33 +156,33 @@ pub const BasketTag = struct {
     // throws JspTagException
     pub fn doStartTag(self: *Self) i32 {
         { // try
-            if (self.command != null) {
+            if (!Object.isNull(self.command)) {
                 self.propertiesHashMap = Inheritance.upcast(@TypeOf(self.propertiesHashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-                _ = Inheritance.call(self.propertiesHashMap.?, "put", .{ StoreFrontData.getInstance().?.NAME, self.storeName });
-                if (Inheritance.call(self.command.?, "compareTo", .{ BasketData.INSERT }) == 0) {
+                _ = Inheritance.call(self.propertiesHashMap.?, "put", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").*, self.storeName });
+                if (Inheritance.call(self.command.?, "compareTo", .{ (jclinit_N68480: { Inheritance.clinit(BasketData); break :jclinit_N68480 Inheritance.Declaring(BasketData, "INSERT").INSERT; }) }) == 0) {
                     if (!self.addItemToBasket()) {
                         _ = Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "pageContext").*.?, "getOut").getOut().?, "println", .{ String.literal("Item is not currently being sold.<p/>") });
                     }
-                } else if (Inheritance.call(self.command.?, "compareTo", .{ BasketData.DELETE }) == 0) {
+                } else if (Inheritance.call(self.command.?, "compareTo", .{ (jclinit_N68530: { Inheritance.clinit(BasketData); break :jclinit_N68530 Inheritance.Declaring(BasketData, "DELETE").DELETE; }) }) == 0) {
                     _ = self.removeItemFromBasket();
-                } else if (Inheritance.call(self.command.?, "compareTo", .{ BasketData.ADJUST }) == 0) {
+                } else if (Inheritance.call(self.command.?, "compareTo", .{ (jclinit_N68580: { Inheritance.clinit(BasketData); break :jclinit_N68580 Inheritance.Declaring(BasketData, "ADJUST").ADJUST; }) }) == 0) {
                     _ = self.adjustBasket();
-                } else if (Inheritance.call(self.command.?, "compareTo", .{ BasketData.ISEMPTY }) == 0) {
+                } else if (Inheritance.call(self.command.?, "compareTo", .{ (jclinit_N68630: { Inheritance.clinit(BasketData); break :jclinit_N68630 Inheritance.Declaring(BasketData, "ISEMPTY").ISEMPTY; }) }) == 0) {
                     if (self.isBasketEmpty()) {
                         return Inheritance.fieldPointer(self, "EVAL_BODY_INCLUDE").*;
                     } else {
-                        return SKIP_BODY;
+                        return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
                     }
                 }
             }
-            return SKIP_BODY;
+            return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         }
         // catch (LicensingException e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagLicensingRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

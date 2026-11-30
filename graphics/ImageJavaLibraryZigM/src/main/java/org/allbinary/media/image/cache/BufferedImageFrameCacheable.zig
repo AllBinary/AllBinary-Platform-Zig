@@ -39,20 +39,26 @@ pub const BufferedImageFrameCacheable = struct {
     pub fn create2(bufferedImage: ?*BufferedImage, frame: ?*Long) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(bufferedImage, frame);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, bufferedImage: ?*BufferedImage, frame: ?*Long) void {
+        _ = &this;
         this.initFields();
         this.frame = frame;
         _ = Inheritance.call(this, "setBufferedImage", .{ bufferedImage });
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.frame);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.frame));
     }
     
 
     pub fn getBufferedImage(self: *Self) ?*BufferedImage {
-        return self.bufferedImage;
+        return Inheritance.upcast(?*BufferedImage, self.bufferedImage);
     }
     
 
@@ -62,7 +68,7 @@ pub const BufferedImageFrameCacheable = struct {
     
 
     pub fn getFrame(self: *Self) ?*Long {
-        return self.frame;
+        return Inheritance.upcast(?*Long, self.frame);
     }
     
 

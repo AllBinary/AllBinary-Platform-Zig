@@ -22,6 +22,7 @@ const AllBinaryEventObject = @import("org/allbinary/logic/util/event/AllBinaryEv
 const EventListenerInterface = @import("org/allbinary/logic/util/event/EventListenerInterface.zig").EventListenerInterface;
 const BasicEventHandler = @import("org/allbinary/logic/util/event/handler/BasicEventHandler.zig").BasicEventHandler;
 const WaypointEventListenerInterface = @import("org/allbinary/game/layer/waypoint/event/WaypointEventListenerInterface.zig").WaypointEventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WaypointEventHandler = struct {
     const Self = @This();
@@ -32,15 +33,21 @@ pub const WaypointEventHandler = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const waypointEventListenerInterface: ?*WaypointEventListenerInterface = Inheritance.upcast(?*WaypointEventListenerInterface, (Inheritance.cast(?*WaypointEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(waypointEventListenerInterface.?, "onWaypointEvent", .{ Inheritance.cast(?*RTSLayerEvent, eventObject) });
     }

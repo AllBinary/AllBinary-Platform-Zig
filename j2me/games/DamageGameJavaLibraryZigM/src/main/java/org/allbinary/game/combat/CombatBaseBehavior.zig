@@ -27,11 +27,18 @@ pub const CombatBaseBehavior = struct {
     damageableBaseBehavior: ?*DamageableBaseBehavior = null,
     destroyableBaseBehavior: ?*DestroyableBaseBehavior = null,
     readyForExplosion: bool = false,
-    pub var NULL_COMBAT_BEHAVIOR: ?*CombatBaseBehavior = undefined;
+    pub var NULL_COMBAT_BEHAVIOR: ?*CombatBaseBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_COMBAT_BEHAVIOR = Inheritance.callStatic(CombatBaseBehavior, "create2", .{ DamageableBaseBehavior.getInstance(), DestroyableBaseBehavior.getInstance() });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,22 +49,29 @@ pub const CombatBaseBehavior = struct {
     
 
     pub fn create2(damageableBaseBehavior: ?*DamageableBaseBehavior, destroyableBaseBehavior: ?*DestroyableBaseBehavior) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(damageableBaseBehavior, destroyableBaseBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, damageableBaseBehavior: ?*DamageableBaseBehavior, destroyableBaseBehavior: ?*DestroyableBaseBehavior) void {
+        _ = &this;
         this.initFields();
         this.damageableBaseBehavior = damageableBaseBehavior;
         this.destroyableBaseBehavior = destroyableBaseBehavior;
-        return this;
     }
     
 
     pub fn getDamageableBaseBehavior(self: *Self) ?*DamageableBaseBehavior {
-        return self.damageableBaseBehavior;
+        return Inheritance.upcast(?*DamageableBaseBehavior, self.damageableBaseBehavior);
     }
     
 
     pub fn getDestroyableBaseBehavior(self: *Self) ?*DestroyableBaseBehavior {
-        return self.destroyableBaseBehavior;
+        return Inheritance.upcast(?*DestroyableBaseBehavior, self.destroyableBaseBehavior);
     }
     
 

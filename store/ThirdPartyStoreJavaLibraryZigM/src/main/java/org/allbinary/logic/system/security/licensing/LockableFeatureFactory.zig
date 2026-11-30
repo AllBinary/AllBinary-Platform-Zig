@@ -25,11 +25,18 @@ pub const LockableFeatureFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockableFeatureFactory";
     list: ?*BasicArrayList = null,
-    var instance: ?*LockableFeatureFactory = undefined;
+    var instance: ?*LockableFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LockableFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,20 +44,28 @@ pub const LockableFeatureFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LockableFeatureFactory {
-        return Inheritance.upcast(?*LockableFeatureFactory, LockableFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LockableFeatureFactory, Inheritance.upcast(?*LockableFeatureFactory, LockableFeatureFactory.instance));
     }
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

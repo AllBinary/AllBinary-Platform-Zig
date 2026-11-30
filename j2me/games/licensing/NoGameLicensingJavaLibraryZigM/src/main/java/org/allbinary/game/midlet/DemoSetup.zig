@@ -27,13 +27,19 @@ pub const DemoSetup = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn init(self: *Self, gameMidlet: ?*GameMidlet) void {
         _ = gameMidlet;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -29,32 +29,47 @@ pub const MyCommandsFactory = struct {
     SET_DISPLAYABLE: ?*Command = null,
     PAUSE_COMMAND: ?*Command = null,
     RESUME_COMMAND: ?*Command = null,
-    var instance: ?*MyCommandsFactory = undefined;
+    var instance: ?*MyCommandsFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MyCommandsFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.NO_COMMAND = Inheritance.callStatic(Command, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, -1, -1 });
-        this.GAUGE_CHANGE = Inheritance.callStatic(Command, "create4", .{ String.literal("GAUGE_CHANGE"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.ITEM, 1 });
-        this.SET_DISPLAYABLE = Inheritance.callStatic(Command, "create4", .{ String.literal("Display"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 2 });
-        this.PAUSE_COMMAND = Inheritance.callStatic(Command, "create4", .{ String.literal("Pause"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 0 });
-        this.RESUME_COMMAND = Inheritance.callStatic(Command, "create4", .{ String.literal("Resume"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 0 });
+        this.GAUGE_CHANGE = Inheritance.callStatic(Command, "create4", .{ String.literal("GAUGE_CHANGE"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N65922: { Inheritance.clinit(Command); break :jclinit_N65922 Inheritance.Declaring(Command, "ITEM").ITEM; }), 1 });
+        this.SET_DISPLAYABLE = Inheritance.callStatic(Command, "create4", .{ String.literal("Display"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66023: { Inheritance.clinit(Command); break :jclinit_N66023 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 2 });
+        this.PAUSE_COMMAND = Inheritance.callStatic(Command, "create4", .{ String.literal("Pause"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66120: { Inheritance.clinit(Command); break :jclinit_N66120 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 0 });
+        this.RESUME_COMMAND = Inheritance.callStatic(Command, "create4", .{ String.literal("Resume"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66217: { Inheritance.clinit(Command); break :jclinit_N66217 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 0 });
     }
     
 
     pub fn getInstance() ?*MyCommandsFactory {
-        return Inheritance.upcast(?*MyCommandsFactory, MyCommandsFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MyCommandsFactory, Inheritance.upcast(?*MyCommandsFactory, MyCommandsFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

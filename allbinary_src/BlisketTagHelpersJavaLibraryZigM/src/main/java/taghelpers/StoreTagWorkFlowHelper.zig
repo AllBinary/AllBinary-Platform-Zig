@@ -26,7 +26,10 @@ const StoreTagWorkFlowFactory = @import("org/allbinary/logic/control/workflow/St
 const StoreWorkFlowInterface = @import("org/allbinary/logic/control/workflow/StoreWorkFlowInterface.zig").StoreWorkFlowInterface;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const ServiceClientInformationInterfaceFactory = @import("org/allbinary/logic/system/security/licensing/ServiceClientInformationInterfaceFactory.zig").ServiceClientInformationInterfaceFactory;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreTagWorkFlowHelper = struct {
     const Self = @This();
@@ -46,29 +49,35 @@ pub const StoreTagWorkFlowHelper = struct {
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TagHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPER })) {
+        if (Inheritance.call((jclinit_N66071: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66071 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPER").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Properties: "), Object.toString(Object.of(hashMap))), this, String.literal("StoreTagWorkFlowHelper()") });
         }
         this.storeWorkFlowInterface = Inheritance.upcast(@TypeOf(this.storeWorkFlowInterface), Inheritance.call(StoreTagWorkFlowFactory.getInstance().?, "getInstance", .{ this.abeClientInformation, hashMap, pageContext }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self) ?*Integer {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPER })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Process"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS });
+            if (Inheritance.call((jclinit_N66347: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66347 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPER").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Process"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").* });
             }
             return Inheritance.upcast(?*Integer, Inheritance.receiver(self.storeWorkFlowInterface.?, "process").process());
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to process workflow: "); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N66527: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66527 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

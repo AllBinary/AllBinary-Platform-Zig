@@ -34,9 +34,15 @@ pub const ImageAnimationSingletonInterfaceFactory = struct {
     pub fn create3(animationInterface: ?*Animation, width: i32, height: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SingletonAnimationInterfaceFactory, "create1", .{ Inheritance.callStatic(ImageAnimation, "create2", .{ Inheritance.call(AnimationFrameToImageUtil.getInstance().?, "getInstanceWH", .{ width, height, animationInterface }), AnimationBehavior.getInstance() }) }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(animationInterface, width, height);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, animationInterface: ?*Animation, width: i32, height: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.callStatic(ImageAnimation, "create2", .{ Inheritance.call(AnimationFrameToImageUtil.getInstance().?, "getInstanceWH", .{ width, height, animationInterface }), AnimationBehavior.getInstance() }) });
+        Inheritance.bindOverrides(this);
     }
 };
 

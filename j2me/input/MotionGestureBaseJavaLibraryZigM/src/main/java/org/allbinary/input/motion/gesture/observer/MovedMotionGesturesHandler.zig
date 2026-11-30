@@ -29,32 +29,48 @@ pub const MovedMotionGesturesHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.MovedMotionGesturesHandler";
     base: BasicEventHandler = undefined,
-    var SINGLETON: ?*MovedMotionGesturesHandler = undefined;
+    var SINGLETON: ?*MovedMotionGesturesHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = MovedMotionGesturesHandler.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*MovedMotionGesturesHandler {
-        return Inheritance.upcast(?*MovedMotionGesturesHandler, MovedMotionGesturesHandler.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*MovedMotionGesturesHandler, Inheritance.upcast(?*MovedMotionGesturesHandler, MovedMotionGesturesHandler.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const baseMotionGestureEventListener: ?*BaseMotionGestureEventListener = Inheritance.cast(?*BaseMotionGestureEventListener, eventListenerInterface);
+        _ = &self;
+        const baseMotionGestureEventListener: ?*BaseMotionGestureEventListener = Inheritance.upcast(?*BaseMotionGestureEventListener, Inheritance.cast(?*BaseMotionGestureEventListener, eventListenerInterface));
         _ = Inheritance.call(baseMotionGestureEventListener.?, "onMotionGestureEvent", .{ Inheritance.cast(?*MotionGestureEvent, eventObject) });
     }
 };

@@ -35,21 +35,27 @@ pub const CollisionHelper = struct {
     pub fn create1(sourceLayerInterface: ?*AllBinaryLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(sourceLayerInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
+        _ = &this;
         this.initFields();
         this.sourceLayerInterface = sourceLayerInterface;
-        return this;
     }
     
 
     pub fn isCollidable(self: *Self, layerInterface: ?*CollidableCompositeLayer) bool {
         _ = layerInterface;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn getOwnerLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.sourceLayerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.sourceLayerInterface);
     }
     
 

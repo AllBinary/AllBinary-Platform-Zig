@@ -36,9 +36,15 @@ pub const BasicArrayList = struct {
     pub fn create1(objectArray: []?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(objectArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, objectArray: []?Object) void {
+        _ = &this;
         this.initFields();
         this.objectArray = objectArray;
-        return this;
     }
     
 
@@ -49,7 +55,7 @@ pub const BasicArrayList = struct {
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ BasicArrayList.SIZE });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.currentIndex });
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(stringBuffer)); break :exception error.IndexOutOfBoundsException; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.IndexOutOfBoundsException; }});
         }
         _ = Inheritance.call(self, "ensureCapacity", .{ self.currentIndex + 1 });
         _ = @memmove(self.objectArray[@intCast(index + 1)..@intCast(index + 1 + self.currentIndex - index)], self.objectArray[@intCast(index)..@intCast(index + self.currentIndex - index)]);
@@ -72,15 +78,15 @@ pub const BasicArrayList = struct {
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ BasicArrayList.SIZE });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.currentIndex });
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(stringBuffer)); break :exception error.IndexOutOfBoundsException; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.IndexOutOfBoundsException; }});
         }
         const oldValue: ?Object = Inheritance.upcast(?Object, self.objectArray[@intCast(index)]);
         const numMoved: i32 = self.currentIndex - index - 1;
         if (numMoved > 0) {
             _ = @memmove(self.objectArray[@intCast(index)..@intCast(index + numMoved)], self.objectArray[@intCast(index + 1)..@intCast(index + 1 + numMoved)]);
         }
-        self.objectArray[@intCast(value_N67233: { self.currentIndex -= 1; break :value_N67233 self.currentIndex; })] = null;
-        return oldValue;
+        self.objectArray[@intCast(value_N67233: { self.currentIndex -= 1; break :value_N67233 self.currentIndex; })] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(value_N67233: { self.currentIndex -= 1; break :value_N67233 self.currentIndex; })]), null);
+        return Inheritance.upcast(?Object, oldValue);
     }
     
 
@@ -94,7 +100,7 @@ pub const BasicArrayList = struct {
                     if (numMoved > 0) {
                         _ = @memmove(self.objectArray[@intCast(index)..@intCast(index + numMoved)], self.objectArray[@intCast(index + 1)..@intCast(index + 1 + numMoved)]);
                     }
-                    self.objectArray[@intCast(value_N67994: { self.currentIndex -= 1; break :value_N67994 self.currentIndex; })] = null;
+                    self.objectArray[@intCast(value_N67994: { self.currentIndex -= 1; break :value_N67994 self.currentIndex; })] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(value_N67994: { self.currentIndex -= 1; break :value_N67994 self.currentIndex; })]), null);
                     return true;
                 }
                 }
@@ -108,7 +114,7 @@ pub const BasicArrayList = struct {
                     if (numMoved > 0) {
                         _ = @memmove(self.objectArray[@intCast(index)..@intCast(index + numMoved)], self.objectArray[@intCast(index + 1)..@intCast(index + 1 + numMoved)]);
                     }
-                    self.objectArray[@intCast(value_N67644: { self.currentIndex -= 1; break :value_N67644 self.currentIndex; })] = null;
+                    self.objectArray[@intCast(value_N67644: { self.currentIndex -= 1; break :value_N67644 self.currentIndex; })] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(value_N67644: { self.currentIndex -= 1; break :value_N67644 self.currentIndex; })]), null);
                     return true;
                 }
                 }
@@ -135,7 +141,7 @@ pub const BasicArrayList = struct {
     
 
     pub fn addAll2(self: *Self, list: ?*BasicArrayList) bool {
-        _ = Inheritance.call(self, "ensureCapacity", .{ self.currentIndex + list.?.currentIndex });
+        _ = Inheritance.call(self, "ensureCapacity", .{ Inheritance.plus(self.currentIndex, list.?.currentIndex) });
         const listSize: i32 = list.?.currentIndex;
         {
             var index: i32 = 0;
@@ -237,9 +243,9 @@ pub const BasicArrayList = struct {
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ BasicArrayList.SIZE });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.currentIndex });
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(stringBuffer)); break :exception error.IndexOutOfBoundsException; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.IndexOutOfBoundsException; }});
         }
-        return Inheritance.upcast(?Object, self.objectArray[@intCast(index)]);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.objectArray[@intCast(index)]));
     }
     
 
@@ -250,11 +256,11 @@ pub const BasicArrayList = struct {
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ BasicArrayList.SIZE });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.currentIndex });
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(stringBuffer)); break :exception error.IndexOutOfBoundsException; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.IndexOutOfBoundsException; }});
         }
         const oldValue: ?Object = Inheritance.upcast(?Object, self.objectArray[@intCast(index)]);
         self.objectArray[@intCast(index)] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(index)]), element);
-        return oldValue;
+        return Inheritance.upcast(?Object, oldValue);
     }
     
 
@@ -262,7 +268,7 @@ pub const BasicArrayList = struct {
         {
             var i: i32 = 0;
             while (i < self.currentIndex) : (i += 1) {
-            self.objectArray[@intCast(i)] = null;
+            self.objectArray[@intCast(i)] = Inheritance.upcast(@TypeOf(self.objectArray[@intCast(i)]), null);
             }
         }
         self.currentIndex = 0;
@@ -295,7 +301,7 @@ pub const BasicArrayList = struct {
         }
         _ = @memmove(objectArray[@intCast(0)..@intCast(0 + self.currentIndex)], self.objectArray[@intCast(0)..@intCast(0 + self.currentIndex)]);
         if (@as(i32, @intCast(objectArray.len)) > self.currentIndex) {
-            objectArray[@intCast(self.currentIndex)] = null;
+            objectArray[@intCast(self.currentIndex)] = Inheritance.upcast(@TypeOf(objectArray[@intCast(self.currentIndex)]), null);
         }
         return objectArray;
     }
@@ -312,7 +318,7 @@ pub const BasicArrayList = struct {
             _ = Inheritance.call(list.?, "add", .{ anyType });
             }
         }
-        return Inheritance.upcast(?Object, list);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, list));
     }
     
 

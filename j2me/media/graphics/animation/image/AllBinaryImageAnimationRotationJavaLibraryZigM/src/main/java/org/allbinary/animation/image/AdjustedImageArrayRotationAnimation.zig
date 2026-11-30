@@ -42,7 +42,7 @@ pub const AdjustedImageArrayRotationAnimation = struct {
 
     // throws Exception
     pub fn createAdjustedImageArrayRotationAnimationInfo(anyType: ?Object, animationBehavior: ?*AnimationBehavior) ?*AdjustedImageArrayRotationAnimation {
-        const imageRotationAnimationInfo: ?*ImageArrayRotationAnimationInfo = Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType);
+        const imageRotationAnimationInfo: ?*ImageArrayRotationAnimationInfo = Inheritance.upcast(?*ImageArrayRotationAnimationInfo, Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType));
         return Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "create6", .{ imageRotationAnimationInfo.?.getImageArray(), imageRotationAnimationInfo.?.getAngleInfoP(), imageRotationAnimationInfo.?.getTotalAngle(), imageRotationAnimationInfo.?.getDx(), imageRotationAnimationInfo.?.getDy(), animationBehavior });
     }
     
@@ -56,11 +56,17 @@ pub const AdjustedImageArrayRotationAnimation = struct {
     pub fn create6(imageArray: []?*Image, angleInfo: ?*AngleInfo, totalAngle: i32, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageArrayRotationAnimation, "create4", .{ imageArray, angleInfo, totalAngle, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(imageArray, angleInfo, totalAngle, dx, dy, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, imageArray: []?*Image, angleInfo: ?*AngleInfo, totalAngle: i32, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ imageArray, angleInfo, totalAngle, animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "init", .{ dx, dy });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -72,7 +78,7 @@ pub const AdjustedImageArrayRotationAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x + self.dx, y + self.dy });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x + self.dx, y + self.dy });
     }
     
 

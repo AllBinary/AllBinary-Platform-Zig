@@ -22,16 +22,25 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const BasicPaymentType = @import("org/allbinary/business/user/commerce/money/payment/types/BasicPaymentType.zig").BasicPaymentType;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicPaymentTypeUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.commerce.money.payment.types.BasicPaymentTypeUtil";
     paymentTypeVector: ?*BasicArrayList = null,
-    var instance: ?*BasicPaymentTypeUtil = undefined;
+    var instance: ?*BasicPaymentTypeUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicPaymentTypeUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+        staticInitializer();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +54,23 @@ pub const BasicPaymentTypeUtil = struct {
     
 
     pub fn getInstance() ?*BasicPaymentTypeUtil {
-        return Inheritance.upcast(?*BasicPaymentTypeUtil, BasicPaymentTypeUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicPaymentTypeUtil, Inheritance.upcast(?*BasicPaymentTypeUtil, BasicPaymentTypeUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -68,13 +85,13 @@ pub const BasicPaymentTypeUtil = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const paymentType: ?*BasicPaymentType = Inheritance.cast(?*BasicPaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i }));
+            const paymentType: ?*BasicPaymentType = Inheritance.upcast(?*BasicPaymentType, Inheritance.cast(?*BasicPaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i })));
             if (Inheritance.call(paymentType.?.getName().?, "compareTo", .{ paymentTypeString }) == 0) {
-                return paymentType;
+                return Inheritance.upcast(?*BasicPaymentType, paymentType);
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Unknown PaymentType: "), paymentTypeString); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Unknown PaymentType: "), paymentTypeString) }; break :exception error.Exception; }});
     }
     
 
@@ -89,13 +106,13 @@ pub const BasicPaymentTypeUtil = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const paymentType: ?*BasicPaymentType = Inheritance.cast(?*BasicPaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i }));
+            const paymentType: ?*BasicPaymentType = Inheritance.upcast(?*BasicPaymentType, Inheritance.cast(?*BasicPaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i })));
             if (!Inheritance.call(a_PaymentTypeVector.?, "contains", .{ paymentType })) {
                 _ = Inheritance.call(diff.?, "add", .{ paymentType });
             }
             }
         }
-        return diff;
+        return Inheritance.upcast(?*BasicArrayList, diff);
     }
 };
 

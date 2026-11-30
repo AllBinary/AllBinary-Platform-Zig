@@ -44,31 +44,37 @@ pub const AdjustedSpriteIndexedAnimation = struct {
     pub fn create6(sprite: ?*Sprite, image: ?*Image, basicColorArray: []?*BasicColor, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SpriteIndexedAnimation, "create4", .{ sprite, image, basicColorArray, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(sprite, image, basicColorArray, dx, dy, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, sprite: ?*Sprite, image: ?*Image, basicColorArray: []?*BasicColor, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ sprite, image, basicColorArray, animationBehavior });
         this.initFields();
         this.dx = dx;
         this.dy = dy;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn paintFrame(self: *Self, graphics: ?*Graphics, frame: i32, x: i32, y: i32) void {
         _ = Inheritance.call(self, "setFrame", .{ frame });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "setPosition", .{ x + self.dx, y + self.dy });
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
     
 
     pub fn paintXY(self: *Self, g: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "setPosition", .{ x + self.dx, y + self.dy });
-        _ = Inheritance.call(&self.base, "paint", .{ g });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ g });
     }
     
 
     pub fn paint(self: *Self, g: ?*Graphics) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "setPosition", .{ self.dx, self.dy });
-        _ = Inheritance.call(&self.base, "paint", .{ g });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ g });
     }
 };
 

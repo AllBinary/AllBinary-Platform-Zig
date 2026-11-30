@@ -45,10 +45,16 @@ pub const BasicNeededTouchButtonsBuilder = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseTouchInput.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -68,7 +74,7 @@ pub const BasicNeededTouchButtonsBuilder = struct {
             _ = Inheritance.call(list.?, "add", .{ DOWN });
             _ = Inheritance.call(list.?, "add", .{ LEFT });
             _ = Inheritance.call(list.?, "add", .{ RIGHT });
-            return list;
+            return Inheritance.upcast(?*BasicArrayList, list);
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "GET_LIST").*, e });

@@ -30,6 +30,9 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OrderView = struct {
     const Self = @This();
@@ -54,19 +57,25 @@ pub const OrderView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
-        this.request = Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest());
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest()));
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getFormData(self: *Self) void {
-        var id: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.request.?, "getParameter", .{ OrderData.ID }));
-        if (id == null) {
+        var id: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N66479: { Inheritance.clinit(OrderData); break :jclinit_N66479 Inheritance.Declaring(OrderData, "ID").ID; }) }));
+        if (Object.isNull(id)) {
             id = Inheritance.upcast(@TypeOf(id), Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getOrder").getOrder().?, "getId").getId());
         }
         self.order = Inheritance.callStatic(Order, "create1", .{ Basket.create() });
@@ -80,11 +89,11 @@ pub const OrderView = struct {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.receiver(self.orderHistory.?, "getPaymentMethod").getPaymentMethod() }));
             _ = Inheritance.call(orderHistoryNode.?, "appendChild", .{ Inheritance.call(self.basketReview.?, "toXmlNode", .{ document }) });
             _ = Inheritance.call(node.?, "appendChild", .{ orderHistoryNode });
-            return node;
+            return Inheritance.upcast(?*Node, node);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XSLLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("toXmlNode"), e });
+//             if (Inheritance.call((jclinit_N66949: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66949 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XSLLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("toXmlNode"), e });
 //             }
 //             return null;
     }
@@ -99,11 +108,11 @@ pub const OrderView = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N67258: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67258 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

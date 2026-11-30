@@ -29,11 +29,18 @@ pub const StoreFrontsData = struct {
     NEWS: ?*String = null,
     BLOG: ?*String = null,
     FORUM: ?*String = null,
-    var instance: ?*StoreFrontsData = undefined;
+    var instance: ?*StoreFrontsData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StoreFrontsData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,15 +54,23 @@ pub const StoreFrontsData = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*StoreFrontsData {
-        return Inheritance.upcast(?*StoreFrontsData, StoreFrontsData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StoreFrontsData, Inheritance.upcast(?*StoreFrontsData, StoreFrontsData.instance));
     }
 };
 

@@ -23,11 +23,18 @@ pub const AbIOSystem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.AbIOSystem";
     @"type": ?*String = null,
-    var instance: ?*AbIOSystem = undefined;
+    var instance: ?*AbIOSystem = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbIOSystem.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -35,20 +42,28 @@ pub const AbIOSystem = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AbIOSystem {
-        return Inheritance.upcast(?*AbIOSystem, AbIOSystem.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbIOSystem, Inheritance.upcast(?*AbIOSystem, AbIOSystem.instance));
     }
     
 
     pub fn getType(self: *Self) ?*String {
-        return self.@"type";
+        return Inheritance.upcast(?*String, self.@"type");
     }
     
 

@@ -31,11 +31,19 @@ pub const ImageThreadPool = struct {
     pub const java_name = "org.allbinary.thread.ImageThreadPool";
     base: ThreadPool = undefined,
     logUtil: ?*LogUtil = null,
-    var instance: ?*ThreadPool = undefined;
+    var instance: ?*ThreadPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Inheritance.upcast(?*ThreadPool, Inheritance.callStatic(ImageThreadPool, "create3", .{ String.literal("ImageLoader"), 1, ThreadPool.NORMAL_PRIORITY }));
+        instance = Inheritance.upcast(?*ThreadPool, Inheritance.callStatic(ImageThreadPool, "create3", .{ String.literal("ImageLoader"), 1, (jclinit_N65802: { Inheritance.clinit(ThreadPool); break :jclinit_N65802 Inheritance.Declaring(ThreadPool, "NORMAL_PRIORITY").NORMAL_PRIORITY; }) }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ThreadPool);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,17 +52,25 @@ pub const ImageThreadPool = struct {
     
 
     pub fn getInstance() ?*ThreadPool {
-        return Inheritance.upcast(?*ThreadPool, ImageThreadPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadPool, Inheritance.upcast(?*ThreadPool, ImageThreadPool.instance));
     }
     
 
     pub fn create3(poolName: ?*String, numThreads: i32, priority: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ThreadPool, "create3", .{ poolName, numThreads, priority }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(poolName, numThreads, priority);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, poolName: ?*String, numThreads: i32, priority: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ poolName, numThreads, priority });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,19 +78,19 @@ pub const ImageThreadPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(&self.base, "runTask", .{ task });
+        _ = Inheritance.callSuper(&self.base, "runTask", .{ task });
     }
     
 
     pub fn startTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn completedTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
 };
 

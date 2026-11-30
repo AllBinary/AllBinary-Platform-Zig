@@ -28,8 +28,8 @@ pub const AdvertisementAreaConstraintsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getDisplayInBrowserContraintsFn: *const fn (pointer: *anyopaque) ?*DisplayInBrowserContraintsInterface,
-    getTwoDimensionContraintsFn: *const fn (pointer: *anyopaque) ?*TwoDimensionalConstraintInterface,
+    getDisplayInBrowserContraintsFn: *const fn (interface_pointer: *anyopaque) ?*DisplayInBrowserContraintsInterface,
+    getTwoDimensionContraintsFn: *const fn (interface_pointer: *anyopaque) ?*TwoDimensionalConstraintInterface,
 
     pub fn getDisplayInBrowserContraints(self: *Self) ?*DisplayInBrowserContraintsInterface {
         return self.getDisplayInBrowserContraintsFn(self.pointer);
@@ -45,18 +45,19 @@ pub const AdvertisementAreaConstraintsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getDisplayInBrowserContraints(pointer: *anyopaque) ?*DisplayInBrowserContraintsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDisplayInBrowserContraints(interface_pointer: *anyopaque) ?*DisplayInBrowserContraintsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*DisplayInBrowserContraintsInterface, Inheritance.receiver(implementation, "getDisplayInBrowserContraints").getDisplayInBrowserContraints());
             }
-            fn getTwoDimensionContraints(pointer: *anyopaque) ?*TwoDimensionalConstraintInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTwoDimensionContraints(interface_pointer: *anyopaque) ?*TwoDimensionalConstraintInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TwoDimensionalConstraintInterface, Inheritance.receiver(implementation, "getTwoDimensionContraints").getTwoDimensionContraints());
             }
         };

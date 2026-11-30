@@ -19,22 +19,30 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const PreLogUtil = @import("org/allbinary/logic/communication/log/PreLogUtil.zig").PreLogUtil;
 const J2SEImmutableImage = @import("org/microemu/device/j2se/J2SEImmutableImage.zig").J2SEImmutableImage;
 const J2SEMutableImage = @import("org/microemu/device/j2se/J2SEMutableImage.zig").J2SEMutableImage;
 const ImageCreationUtil = @import("org/allbinary/media/image/ImageCreationUtil.zig").ImageCreationUtil;
 const ImageJ2SERotationUtil = @import("org/allbinary/media/image/ImageJ2SERotationUtil.zig").ImageJ2SERotationUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageRotationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageRotationUtil";
     imageJ2SERotationUtil: ?*ImageJ2SERotationUtil = null,
-    var instance: ?*ImageRotationUtil = undefined;
+    var instance: ?*ImageRotationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageRotationUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,29 +51,37 @@ pub const ImageRotationUtil = struct {
     
 
     pub fn getInstance() ?*ImageRotationUtil {
-        return Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageRotationUtil, Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn rotateImage(self: *Self, originalImage: ?*Image, image: ?*Image, totalAngle: i32) void {
         if (image.?.isMutable()) {
-            const j2seImage: ?*J2SEMutableImage = Inheritance.cast(?*J2SEMutableImage, image);
-            const newBufferedImage: ?*BufferedImage = Inheritance.cast(?*BufferedImage, j2seImage.?.getImage());
+            const j2seImage: ?*J2SEMutableImage = Inheritance.upcast(?*J2SEMutableImage, Inheritance.cast(?*J2SEMutableImage, image));
+            const newBufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.cast(?*BufferedImage, Inheritance.receiver(j2seImage.?, "getImage").getImage()));
             var originalAwtImage: ?*Image = null;
             if (originalImage.?.isMutable()) {
-                const originalJ2SEImage: ?*J2SEMutableImage = Inheritance.cast(?*J2SEMutableImage, originalImage);
-                originalAwtImage = Inheritance.cast(?*Image, originalJ2SEImage.?.getImage());
+                const originalJ2SEImage: ?*J2SEMutableImage = Inheritance.upcast(?*J2SEMutableImage, Inheritance.cast(?*J2SEMutableImage, originalImage));
+                originalAwtImage = Inheritance.upcast(@TypeOf(originalAwtImage), Inheritance.cast(?*Image, Inheritance.receiver(originalJ2SEImage.?, "getImage").getImage()));
             } else {
-                const originalJ2SEImage: ?*J2SEImmutableImage = Inheritance.cast(?*J2SEImmutableImage, originalImage);
-                originalAwtImage = Inheritance.cast(?*Image, originalJ2SEImage.?.getImage());
+                const originalJ2SEImage: ?*J2SEImmutableImage = Inheritance.upcast(?*J2SEImmutableImage, Inheritance.cast(?*J2SEImmutableImage, originalImage));
+                originalAwtImage = Inheritance.upcast(@TypeOf(originalAwtImage), Inheritance.cast(?*Image, Inheritance.receiver(originalJ2SEImage.?, "getImage").getImage()));
             }
             _ = Inheritance.call(self.imageJ2SERotationUtil.?, "rotateImage", .{ originalAwtImage, newBufferedImage, totalAngle });
         } else {
@@ -80,18 +96,18 @@ pub const ImageRotationUtil = struct {
         if (image.?.isMutable()) {
             var originalAwtImage: ?*Image = null;
             if (originalImage.?.isMutable()) {
-                const originalJ2SEImage: ?*J2SEMutableImage = Inheritance.cast(?*J2SEMutableImage, originalImage);
-                originalAwtImage = Inheritance.cast(?*Image, originalJ2SEImage.?.getImage());
+                const originalJ2SEImage: ?*J2SEMutableImage = Inheritance.upcast(?*J2SEMutableImage, Inheritance.cast(?*J2SEMutableImage, originalImage));
+                originalAwtImage = Inheritance.upcast(@TypeOf(originalAwtImage), Inheritance.cast(?*Image, Inheritance.receiver(originalJ2SEImage.?, "getImage").getImage()));
             } else {
-                const originalJ2SEImage: ?*J2SEImmutableImage = Inheritance.cast(?*J2SEImmutableImage, originalImage);
-                originalAwtImage = Inheritance.cast(?*Image, originalJ2SEImage.?.getImage());
+                const originalJ2SEImage: ?*J2SEImmutableImage = Inheritance.upcast(?*J2SEImmutableImage, Inheritance.cast(?*J2SEImmutableImage, originalImage));
+                originalAwtImage = Inheritance.upcast(@TypeOf(originalAwtImage), Inheritance.cast(?*Image, Inheritance.receiver(originalJ2SEImage.?, "getImage").getImage()));
             }
-            const j2seImage: ?*J2SEMutableImage = Inheritance.cast(?*J2SEMutableImage, image);
-            const newBufferedImage: ?*BufferedImage = Inheritance.cast(?*BufferedImage, j2seImage.?.getImage());
+            const j2seImage: ?*J2SEMutableImage = Inheritance.upcast(?*J2SEMutableImage, Inheritance.cast(?*J2SEMutableImage, image));
+            const newBufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.cast(?*BufferedImage, Inheritance.receiver(j2seImage.?, "getImage").getImage()));
             const bufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.call(self.imageJ2SERotationUtil.?, "createRotatedImage", .{ originalAwtImage, newBufferedImage, rotationInDegrees })); _ = bufferedImage;
-            return image;
+            return Inheritance.upcast(?*Image, image);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Mutable"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Mutable") }; break :exception error.Exception; }});
         }
     }
 };

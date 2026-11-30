@@ -18,10 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL = @import("javax/microedition/khronos/opengles/GL.zig").GL;
-// const ChoiceGroupImageFactory = @import("javax/microedition/lcdui/ChoiceGroupImageFactory.zig").ChoiceGroupImageFactory;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const GL = @import("javax/microedition/khronos/opengles/GL.zig").GL;
+const ChoiceGroupImageFactory = @import("javax/microedition/lcdui/ChoiceGroupImageFactory.zig").ChoiceGroupImageFactory;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const OpenGLFeatureFactory = @import("org/allbinary/graphics/opengles/OpenGLFeatureFactory.zig").OpenGLFeatureFactory;
 const Features = @import("org/allbinary/game/configuration/feature/Features.zig").Features;
 const PreResourceImageUtil = @import("org/allbinary/image/PreResourceImageUtil.zig").PreResourceImageUtil;
@@ -29,31 +29,46 @@ const PreResourceImageUtil = @import("org/allbinary/image/PreResourceImageUtil.z
 pub const ChoiceGroupImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.ChoiceGroupImageUtil";
-    var instance: ?*ChoiceGroupImageUtil = undefined;
+    var instance: ?*ChoiceGroupImageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ChoiceGroupImageUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ChoiceGroupImageUtil {
-        return Inheritance.upcast(?*ChoiceGroupImageUtil, ChoiceGroupImageUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ChoiceGroupImageUtil, Inheritance.upcast(?*ChoiceGroupImageUtil, ChoiceGroupImageUtil.instance));
     }
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const choiceGroupFactory: ?*ChoiceGroupImageFactory = Inheritance.upcast(?*ChoiceGroupImageFactory, ChoiceGroupImageFactory.getInstance());
         const imageArray: []?*Image = choiceGroupFactory.?.getImageArray();
-        if (Inheritance.call(features.?, "isDefault", .{ OpenGLFeatureFactory.getInstance().?.OPENGL })) {
+        if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
             const size: i32 = @as(i32, @intCast(imageArray.len));
             {
@@ -67,12 +82,12 @@ pub const ChoiceGroupImageUtil = struct {
     }
     
 
-    pub fn update(self: *Self, gl: ?*GL) void {
-        _ = self;
+    pub fn update__GL(self: *Self, gl: ?*GL) void {
+        _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const choiceGroupFactory: ?*ChoiceGroupImageFactory = Inheritance.upcast(?*ChoiceGroupImageFactory, ChoiceGroupImageFactory.getInstance());
         const imageArray: []?*Image = choiceGroupFactory.?.getImageArray();
-        if (Inheritance.call(features.?, "isDefault", .{ OpenGLFeatureFactory.getInstance().?.OPENGL })) {
+        if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
             const size: i32 = @as(i32, @intCast(imageArray.len));
             {
@@ -87,12 +102,12 @@ pub const ChoiceGroupImageUtil = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn update(self: *Self, graphics: ?*Graphics) void {
-        _ = self;
+    pub fn update__Graphics(self: *Self, graphics: ?*Graphics) void {
+        _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const choiceGroupFactory: ?*ChoiceGroupImageFactory = Inheritance.upcast(?*ChoiceGroupImageFactory, ChoiceGroupImageFactory.getInstance());
         const imageArray: []?*Image = choiceGroupFactory.?.getImageArray();
-        if (Inheritance.call(features.?, "isDefault", .{ OpenGLFeatureFactory.getInstance().?.OPENGL })) {
+        if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
             const size: i32 = @as(i32, @intCast(imageArray.len));
             {

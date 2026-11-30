@@ -36,11 +36,19 @@ pub const LayerManagerEventHandler = struct {
     list: ?*BasicArrayList = null,
     CREATE: ?*String = null,
     DELETE: ?*String = null,
-    var instance: ?*LayerManagerEventHandler = undefined;
+    var instance: ?*LayerManagerEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LayerManagerEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,17 +59,25 @@ pub const LayerManagerEventHandler = struct {
     
 
     pub fn getInstance() ?*LayerManagerEventHandler {
-        return Inheritance.upcast(?*LayerManagerEventHandler, LayerManagerEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LayerManagerEventHandler, Inheritance.upcast(?*LayerManagerEventHandler, LayerManagerEventHandler.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -80,7 +96,7 @@ pub const LayerManagerEventHandler = struct {
 
     pub fn removeListener(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -90,14 +106,14 @@ pub const LayerManagerEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66546: { index -= 1; break :value_N66546 index; } >= 0) {
             { // try
-                const layerManagerEventListener: ?*LayerManagerEventListener = Inheritance.cast(?*LayerManagerEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const layerManagerEventListener: ?*LayerManagerEventListener = Inheritance.upcast(?*LayerManagerEventListener, Inheritance.cast(?*LayerManagerEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(layerManagerEventListener.?, "onCreateLayerManagerEvent", .{ Inheritance.cast(?*LayerManagerEvent, eventObject) });
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
-        _ = Inheritance.call(&self.base, "fireEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "fireEvent", .{ eventObject });
     }
     
 
@@ -110,7 +126,7 @@ pub const LayerManagerEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N67038: { index -= 1; break :value_N67038 index; } >= 0) {
             { // try
-                const layerManagerEventListener: ?*LayerManagerEventListener = Inheritance.cast(?*LayerManagerEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const layerManagerEventListener: ?*LayerManagerEventListener = Inheritance.upcast(?*LayerManagerEventListener, Inheritance.cast(?*LayerManagerEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(layerManagerEventListener.?, "onDeleteLayerManagerEvent", .{ Inheritance.cast(?*LayerManagerEvent, eventObject) });
             }
             // catch (Exception e):
@@ -123,7 +139,7 @@ pub const LayerManagerEventHandler = struct {
         var listenerIndex: i32 = 0;
         while (listenerIndex < eventListenerInterfaceList.?.size()) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.fieldPointer(eventListenerInterfaceList.?, "objectArray").*[@intCast(listenerIndex)]);
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.fieldPointer(eventListenerInterfaceList.?, "objectArray").*[@intCast(listenerIndex)]));
                 layerManagerEventListenerInterface = Inheritance.upcast(@TypeOf(layerManagerEventListenerInterface), (Inheritance.cast(?*LayerManagerEventListenerInterface, eventListenerInterface)));
                 _ = Inheritance.call(layerManagerEventListenerInterface.?, "onDeleteLayerManagerEvent", .{ Inheritance.cast(?*LayerManagerEvent, eventObject) });
             }
@@ -136,7 +152,7 @@ pub const LayerManagerEventHandler = struct {
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const layerManagerEventListenerInterface: ?*LayerManagerEventListenerInterface = Inheritance.upcast(?*LayerManagerEventListenerInterface, (Inheritance.cast(?*LayerManagerEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(layerManagerEventListenerInterface.?, "onCreateLayerManagerEvent", .{ Inheritance.cast(?*LayerManagerEvent, eventObject) });
     }

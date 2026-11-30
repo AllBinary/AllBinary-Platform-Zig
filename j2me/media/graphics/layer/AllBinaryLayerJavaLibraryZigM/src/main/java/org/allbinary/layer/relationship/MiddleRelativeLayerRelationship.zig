@@ -33,9 +33,15 @@ pub const MiddleRelativeLayerRelationship = struct {
     pub fn create1(layer: ?*AllBinaryLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RelativeLayerRelationship, "create3", .{ layer, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ Inheritance.receiver(layer.?, "getHalfWidth").getHalfWidth(), Inheritance.receiver(layer.?, "getHalfHeight").getHalfHeight() }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(layer);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, layer: ?*AllBinaryLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ layer, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ Inheritance.receiver(layer.?, "getHalfWidth").getHalfWidth(), Inheritance.receiver(layer.?, "getHalfHeight").getHalfHeight() }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+        Inheritance.bindOverrides(this);
     }
 };
 

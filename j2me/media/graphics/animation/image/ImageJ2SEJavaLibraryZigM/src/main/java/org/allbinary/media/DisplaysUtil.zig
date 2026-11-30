@@ -29,34 +29,49 @@ const Rectangle = @import("org/allbinary/graphics/Rectangle.zig").Rectangle;
 pub const DisplaysUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.DisplaysUtil";
-    var instance: ?*DisplaysUtil = undefined;
+    var instance: ?*DisplaysUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DisplaysUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*DisplaysUtil {
-        return Inheritance.upcast(?*DisplaysUtil, DisplaysUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DisplaysUtil, Inheritance.upcast(?*DisplaysUtil, DisplaysUtil.instance));
     }
     
 
     pub fn getPrimaryScreenSize(self: *Self) ?*Rectangle {
-        _ = self;
+        _ = &self;
         const dimension: ?*Dimension = Inheritance.upcast(?*Dimension, Inheritance.receiverOf(Toolkit.getDefaultToolkit().?, "getScreenSize").getScreenSize());
-        return Inheritance.callStatic(Rectangle, "create3", .{ PointFactory.getInstance().?.ZERO_ZERO, dimension.?.width, dimension.?.height });
+        return Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, Inheritance.fieldPointer(dimension.?, "width").*, Inheritance.fieldPointer(dimension.?, "height").* });
     }
     
 
     pub fn getScreenSizesAsRectangleArray(self: *Self) []?*Rectangle {
-        _ = self;
+        _ = &self;
         const graphicsEnvironment: ?*GraphicsEnvironment = Inheritance.upcast(?*GraphicsEnvironment, GraphicsEnvironment.getLocalGraphicsEnvironment());
         const graphicsDeviceArray: []?*GraphicsDevice = graphicsEnvironment.?.getScreenDevices();
         var graphicsDevice: ?*GraphicsDevice = null;
@@ -69,7 +84,7 @@ pub const DisplaysUtil = struct {
             while (index < size) : (index += 1) {
             graphicsDevice = Inheritance.upcast(@TypeOf(graphicsDevice), graphicsDeviceArray[@intCast(index)]);
             displayMode = Inheritance.upcast(@TypeOf(displayMode), graphicsDevice.?.getDisplayMode());
-            rectangle = Inheritance.callStatic(Rectangle, "create3", .{ PointFactory.getInstance().?.ZERO_ZERO, displayMode.?.getWidth(), displayMode.?.getHeight() });
+            rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, displayMode.?.getWidth(), displayMode.?.getHeight() });
             rectangleArray[@intCast(index)] = Inheritance.upcast(@TypeOf(rectangleArray[@intCast(index)]), rectangle);
             }
         }

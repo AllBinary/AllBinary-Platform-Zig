@@ -22,27 +22,42 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const PointsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.vector.PointsUtil";
-    var instance: ?*PointsUtil = undefined;
+    var instance: ?*PointsUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PointsUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PointsUtil {
-        return Inheritance.upcast(?*PointsUtil, PointsUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PointsUtil, Inheritance.upcast(?*PointsUtil, PointsUtil.instance));
     }
     
 
     pub fn adjustXY(self: *Self, points: [][][]i32, x: i32, y: i32) [][][]i32 {
-        _ = self;
+        _ = &self;
         const size: i32 = @as(i32, @intCast(points.len));
         const newPoints: [][][]i32 = array_N65759: { const array_N65759_array = allocator.alloc([][]i32, @intCast(size)) catch unreachable; for (array_N65759_array) |*array_N65759_row| { array_N65759_row.* = allocator.alloc([]i32, @intCast(0)) catch unreachable; for (array_N65759_row.*) |*array_N65759_cell| { array_N65759_cell.* = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N65759_cell.*, 0); } } break :array_N65759 array_N65759_array; };
         {
@@ -74,7 +89,7 @@ pub const PointsUtil = struct {
     
 
     pub fn adjust3(self: *Self, points: [][]i32, x: i32, y: i32) [][]i32 {
-        _ = self;
+        _ = &self;
         const newPoints: [][]i32 = array_N66739: { const array_N66739_array = allocator.alloc([]i32, @intCast(@as(i32, @intCast(points.len)))) catch unreachable; for (array_N66739_array) |*array_N66739_row| { array_N66739_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N66739_row.*, 0); } break :array_N66739 array_N66739_array; };
         {
             var index2: i32 = 0;

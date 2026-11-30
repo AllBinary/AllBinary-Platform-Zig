@@ -19,20 +19,31 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+// const JLabel = @import("javax/swing/JLabel.zig").JLabel;
+// const JScrollPane = @import("javax/swing/JScrollPane.zig").JScrollPane;
+// const JTextArea = @import("javax/swing/JTextArea.zig").JTextArea;
 const LogFormatUtil = @import("org/allbinary/logic/communication/log/LogFormatUtil.zig").LogFormatUtil;
 const PreLogUtil = @import("org/allbinary/logic/communication/log/PreLogUtil.zig").PreLogUtil;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GuiLog = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.GuiLog";
     logFormatUtil: ?*LogFormatUtil = null,
     commonStrings: ?*CommonStrings = null,
-    var instance: ?*GuiLog = undefined;
+    var instance: ?*GuiLog = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GuiLog.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +53,23 @@ pub const GuiLog = struct {
     
 
     pub fn getInstance() ?*GuiLog {
-        return Inheritance.upcast(?*GuiLog, GuiLog.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GuiLog, Inheritance.upcast(?*GuiLog, GuiLog.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -78,7 +97,7 @@ pub const GuiLog = struct {
     }
     
 
-    pub fn put(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String) ?*String {
+    pub fn put__String_Any_String(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String) ?*String {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
@@ -86,7 +105,7 @@ pub const GuiLog = struct {
     }
     
 
-    pub fn put4(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?anyerror) ?*String {
+    pub fn put4__String_Any_String_Exception(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?anyerror) ?*String {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
@@ -94,16 +113,16 @@ pub const GuiLog = struct {
             const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "get", .{ specialMessage, String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name), functionName, exception }));
             _ = Inheritance.call(self, "showDialog", .{ data });
             _ = std.debug.print("{s}\n", .{String.text(data)});
-            return data;
+            return Inheritance.upcast(?*String, data);
         }
         // catch (Exception e):
-//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ self.commonStrings.?.EXCEPTION, self, String.literal("put"), e });
+//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("put"), e });
 //             return String.literal("Logging Error");
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn put(self: *Self, specialMessage: ?*String, className: ?*String, functionName: ?*String) ?*String {
+    pub fn put__String_String_String(self: *Self, specialMessage: ?*String, className: ?*String, functionName: ?*String) ?*String {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
@@ -112,7 +131,7 @@ pub const GuiLog = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn put4(self: *Self, specialMessage: ?*String, className: ?*String, functionName: ?*String, exception: ?anyerror) ?*String {
+    pub fn put4__String_String_String_Exception(self: *Self, specialMessage: ?*String, className: ?*String, functionName: ?*String, exception: ?anyerror) ?*String {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
@@ -120,10 +139,10 @@ pub const GuiLog = struct {
             const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "get", .{ specialMessage, className, functionName, exception }));
             _ = Inheritance.call(self, "showDialog", .{ data });
             _ = std.debug.print("{s}\n", .{String.text(data)});
-            return data;
+            return Inheritance.upcast(?*String, data);
         }
         // catch (Exception e):
-//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ self.commonStrings.?.EXCEPTION, self, String.literal("put"), e });
+//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("put"), e });
 //             return String.literal("Logging Error");
     }
 };

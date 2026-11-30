@@ -30,11 +30,19 @@ pub const RTSLayer2SelectedLogHelper = struct {
     logUtil: ?*LogUtil = null,
     TRACK_TO_FIRE_OR_MOVE: ?*String = null,
     BUILDING_CHASE: ?*String = null,
-    var instanceC: ?*RTSLayer2SelectedLogHelper = undefined;
+    var instanceC: ?*RTSLayer2SelectedLogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = RTSLayer2SelectedLogHelper.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(RTSLayer2LogHelper);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,17 +52,25 @@ pub const RTSLayer2SelectedLogHelper = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RTSLayer2LogHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*RTSLayer2SelectedLogHelper {
-        return Inheritance.upcast(?*RTSLayer2SelectedLogHelper, RTSLayer2SelectedLogHelper.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSLayer2SelectedLogHelper, Inheritance.upcast(?*RTSLayer2SelectedLogHelper, RTSLayer2SelectedLogHelper.instanceC));
     }
     
 

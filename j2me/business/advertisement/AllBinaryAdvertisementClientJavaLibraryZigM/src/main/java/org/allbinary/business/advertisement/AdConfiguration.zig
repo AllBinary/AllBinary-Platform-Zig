@@ -39,45 +39,51 @@ pub const AdConfiguration = struct {
     pub fn create1(advertIdArray: []?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.INNERACTIVE = Inheritance.cast(?*String, advertIdArray[@intCast(0)]);
-        this.ADMOB = Inheritance.cast(?*String, advertIdArray[@intCast(1)]);
-        this.LEADBOLT = Inheritance.cast(?*String, advertIdArray[@intCast(2)]);
+        Inheritance.setDynamic(this);
+        this.jinit1(advertIdArray);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, advertIdArray: []?Object) void {
+        _ = &this;
+        this.initFields();
+        this.INNERACTIVE = Inheritance.upcast(@TypeOf(this.INNERACTIVE), Inheritance.cast(?*String, advertIdArray[@intCast(0)]));
+        this.ADMOB = Inheritance.upcast(@TypeOf(this.ADMOB), Inheritance.cast(?*String, advertIdArray[@intCast(1)]));
+        this.LEADBOLT = Inheritance.upcast(@TypeOf(this.LEADBOLT), Inheritance.cast(?*String, advertIdArray[@intCast(2)]));
     }
     
 
     pub fn getValidAdSpots(self: *Self) []?*Direction {
-        _ = self;
+        _ = &self;
         return array_N65949: { const array_N65949_array = allocator.alloc(?*Direction, @intCast(0)) catch unreachable; @memset(array_N65949_array, null); break :array_N65949 array_N65949_array; };
     }
     
 
     pub fn process(self: *Self, gameState: ?*GameState) void {
         _ = gameState;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn processDemo(self: *Self, state: i32) void {
         _ = state;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setShowAds(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setToggleAds(self: *Self, showAds: bool) void {
         _ = showAds;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isShowAds(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
 };

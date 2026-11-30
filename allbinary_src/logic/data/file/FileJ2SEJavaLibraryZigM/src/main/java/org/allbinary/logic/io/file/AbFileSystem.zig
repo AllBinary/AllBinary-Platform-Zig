@@ -33,11 +33,18 @@ pub const AbFileSystem = struct {
     pub const java_name = "org.allbinary.logic.io.file.AbFileSystem";
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
-    var instance: ?*AbFileSystem = undefined;
+    var instance: ?*AbFileSystem = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbFileSystem.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,33 +53,41 @@ pub const AbFileSystem = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AbFileSystem {
-        return Inheritance.upcast(?*AbFileSystem, AbFileSystem.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbFileSystem, Inheritance.upcast(?*AbFileSystem, AbFileSystem.instance));
     }
     
 
     pub fn isDirectoryOrFile(self: *Self, path: ?*String) bool {
-        _ = self;
+        _ = &self;
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ path });
         return file.?.isDirectory() or file.?.isFile();
     }
     
 
     pub fn isDirectory(self: *Self, path: ?*String) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(File, "create1", .{ path }).isDirectory();
     }
     
 
     pub fn getFilesAsStringArrayForPath(self: *Self, currentDirPath: ?*String) []?*String {
-        _ = self;
+        _ = &self;
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ currentDirPath });
         if (file.?.exists()) {
             return file.?.list();
@@ -103,12 +118,12 @@ pub const AbFileSystem = struct {
         { // finally
             _ = Inheritance.call(self, "close", .{ closeable });
         }
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn close(self: *Self, closeable: ?Object) bool {
-        _ = self;
+        _ = &self;
         { // try
             if (!Object.isNull(closeable)) {
                 const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, (Inheritance.cast(?*InputStream, closeable)));

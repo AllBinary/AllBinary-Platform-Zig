@@ -20,7 +20,10 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const DbConnectionInfo = @import("org/allbinary/business/init/db/DbConnectionInfo.zig").DbConnectionInfo;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const AbSqlBasic = @import("org/allbinary/logic/communication/sql/AbSqlBasic.zig").AbSqlBasic;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbSqlTable = struct {
     const Self = @This();
@@ -46,10 +49,16 @@ pub const AbSqlTable = struct {
     pub fn create1(databaseConnectionInfoInterface: ?*DbConnectionInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbSqlBasic, "create1", .{ databaseConnectionInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(databaseConnectionInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, databaseConnectionInfoInterface: ?*DbConnectionInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ databaseConnectionInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -59,7 +68,7 @@ pub const AbSqlTable = struct {
     
 
     pub fn getTableName(self: *Self) ?*String {
-        return self.tableName;
+        return Inheritance.upcast(?*String, self.tableName);
     }
     
 
@@ -69,13 +78,13 @@ pub const AbSqlTable = struct {
         defer javaMonitor.exit();
         { // try
             _ = Inheritance.call(self, "executeSQLStatement", .{ data });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N66219: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66219 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(self.TABLE_CREATION_SUCCESS, self.tableName), String.literal(" with statement: ")), data), self, self.METHOD_CREATED_TABLE });
             }
-            return Inheritance.upcast(?*String, String.plus(self.tableName, Inheritance.fieldPointer(self, "sqlStrings").*.?.CREATE_RETURN));
+            return Inheritance.upcast(?*String, String.plus(self.tableName, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CREATE_RETURN").*));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N66421: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66421 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.plus(String.plus(String.literal("Table Creation Failed: "), self.tableName), String.literal(" with statement: ")), data), self, self.METHOD_CREATED_TABLE, e });
 //             }
 //             return Inheritance.upcast(?*String, String.plus(String.plus(String.literal("Failed to Create "), self.tableName), String.literal(" table.")));
@@ -86,16 +95,16 @@ pub const AbSqlTable = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const sqlStatement: ?*String = Inheritance.upcast(?*String, String.plus(Inheritance.fieldPointer(self, "sqlStrings").*.?.DROP_TABLE, self.tableName));
+        const sqlStatement: ?*String = Inheritance.upcast(?*String, String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "DROP_TABLE").*, self.tableName));
         { // try
             _ = Inheritance.call(self, "executeSQLStatement", .{ sqlStatement });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N66778: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66778 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "SUCCESS_SQL_STATEMENT").*, sqlStatement), self, self.METHOD_DROP_TABLE });
             }
             return Inheritance.upcast(?*String, String.plus(self.tableName, self.DROPPED_SUCCESS));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N66944: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66944 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").*, sqlStatement), self, self.METHOD_DROP_TABLE, e });
 //             }
 //             return Inheritance.upcast(?*String, String.plus(String.plus(String.literal("Failed to Drop "), self.tableName), String.literal(" table.")));

@@ -38,14 +38,20 @@ pub const ImageColorRangeResults = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setColorRangeInterface", .{ Inheritance.cast(?*ColorRangeInterface, ColorRange.create()) });
-        return this;
     }
     
 
     pub fn getColorRangeInterface(self: *Self) ?*ColorRangeInterface {
-        return self.colorRangeInterface;
+        return Inheritance.upcast(?*ColorRangeInterface, self.colorRangeInterface);
     }
     
 
@@ -85,7 +91,7 @@ pub const ImageColorRangeResults = struct {
     
 
     pub fn getPercent(self: *Self) f32 {
-        return (@as(f32, @floatFromInt(self.getMatchingPixelsChecked())) / @as(f32, @floatFromInt(self.getTotalPixelsChecked())));
+        return (@as(f32, @floatFromInt(self.getMatchingPixelsChecked())) / Inheritance.number(f32, @as(f32, @floatFromInt(self.getTotalPixelsChecked()))));
     }
 };
 

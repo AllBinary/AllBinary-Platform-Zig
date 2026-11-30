@@ -25,22 +25,36 @@ pub const NullDemoPaintable = struct {
     pub const java_name = "org.allbinary.game.displayable.canvas.NullDemoPaintable";
     pub const java_interfaces = .{ DemoPaintableInterface };
     // Implements DemoPaintableInterface
-    pub var NULL_DEMO_PAINTABLE: ?*NullDemoPaintable = undefined;
+    pub var NULL_DEMO_PAINTABLE: ?*NullDemoPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_DEMO_PAINTABLE = NullDemoPaintable.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn showGamePaintable(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const Anchor = @import("org/allbinary/graphics/Anchor.zig").Anchor;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
@@ -32,6 +32,8 @@ const Canvas = @import("playn/core/Canvas.zig").Canvas;
 const CoreImage = @import("playn/core/CoreImage.zig").CoreImage;
 const ImageImpl = @import("playn/core/ImageImpl.zig").ImageImpl;
 const HTMLPlaynUtil = @import("playn/html/HTMLPlaynUtil.zig").HTMLPlaynUtil;
+const Throwable = @import("java/lang/Throwable.zig").Throwable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageModifierUtil = struct {
     const Self = @This();
@@ -53,8 +55,14 @@ pub const ImageModifierUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -68,7 +76,7 @@ pub const ImageModifierUtil = struct {
         _ = image;
         _ = imageIndex;
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -77,7 +85,7 @@ pub const ImageModifierUtil = struct {
         _ = image;
         _ = imageIndex;
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -98,11 +106,11 @@ pub const ImageModifierUtil = struct {
 
     pub fn setAlpha2(self: *Self, originalImage: ?*Image, image: ?*Image, imageIndex: i32, alpha: f32) void {
         _ = imageIndex;
-        const htmlImage: ?*PlaynImage = Inheritance.cast(?*PlaynImage, image);
-        const canvasImage: ?*ImageImpl = Inheritance.cast(?*ImageImpl, htmlImage.?.getImage());
-        const originalPlaynImage: ?*CoreImage = Inheritance.cast(?*CoreImage, Inheritance.receiverOf((Inheritance.cast(?*PlaynImage, originalImage)).?, "getImage").getImage());
+        const htmlImage: ?*PlaynImage = Inheritance.upcast(?*PlaynImage, Inheritance.cast(?*PlaynImage, image));
+        const canvasImage: ?*ImageImpl = Inheritance.upcast(?*ImageImpl, Inheritance.cast(?*ImageImpl, htmlImage.?.getImage()));
+        const originalPlaynImage: ?*CoreImage = Inheritance.upcast(?*CoreImage, Inheritance.cast(?*CoreImage, Inheritance.receiverOf((Inheritance.cast(?*PlaynImage, originalImage)).?, "getImage").getImage()));
         const canvas: ?*Canvas = Inheritance.upcast(?*Canvas, Inheritance.call(self.playnUtil.?, "getCanvas", .{ canvasImage }));
-        _ = canvas.?.clear();
+        _ = Inheritance.receiver(canvas.?, "clear").clear();
         _ = Inheritance.call(canvas.?, "setAlpha", .{ alpha });
         _ = Inheritance.call(canvas.?, "draw", .{ originalPlaynImage, 0, 0 });
     }
@@ -111,8 +119,8 @@ pub const ImageModifierUtil = struct {
     pub fn setAlpha3(self: *Self, image: ?*Image, alpha: f32) void {
         const alphaF: f32 = alpha;
         const alphaFloat: f32 = alphaF / 255.0;
-        const htmlImage: ?*PlaynImage = Inheritance.cast(?*PlaynImage, image);
-        const canvasImage: ?*ImageImpl = Inheritance.cast(?*ImageImpl, htmlImage.?.getImage());
+        const htmlImage: ?*PlaynImage = Inheritance.upcast(?*PlaynImage, Inheritance.cast(?*PlaynImage, image));
+        const canvasImage: ?*ImageImpl = Inheritance.upcast(?*ImageImpl, Inheritance.cast(?*ImageImpl, htmlImage.?.getImage()));
         const canvas: ?*Canvas = Inheritance.upcast(?*Canvas, Inheritance.call(self.playnUtil.?, "getCanvas", .{ canvasImage }));
         _ = Inheritance.call(canvas.?, "setAlpha", .{ alphaFloat });
     }
@@ -134,45 +142,30 @@ pub const ImageModifierUtil = struct {
     
 
     pub fn handleImage(self: *Self, imageArray: []?*Image, index: i32, image: ?*Image) void {
-        const image3: ?*CoreImage = Inheritance.cast(?*CoreImage, Inheritance.receiverOf((Inheritance.cast(?*PlaynImage, image)).?, "getImage").getImage());
-        if (image3 != null) {
-            if (image3.?.isReady() or image3.?.width() + image3.?.height() <= 0 or Object.same(image.?.getName(), self.resourceCallbackStrings.?.FROM_DATA)) {
+        const image3: ?*CoreImage = Inheritance.upcast(?*CoreImage, Inheritance.cast(?*CoreImage, Inheritance.receiverOf((Inheritance.cast(?*PlaynImage, image)).?, "getImage").getImage()));
+        if (!Object.isNull(image3)) {
+            if (image3.?.isReady() or Inheritance.arithmetic(.less_equal, Inheritance.plus(image3.?.width(), image3.?.height()), 0) or Object.same(image.?.getName(), Inheritance.fieldPointer(self.resourceCallbackStrings.?, "FROM_DATA").*)) {
                 _ = Inheritance.call(self, "copy", .{ imageArray, index, image, image3 });
             } else {
-                const callback: ?*Callback = Callback.create() // Java anonymous class body: implement it as a named type
-//                     
-// 
-//                     pub fn onSuccess(self: *Self, resource: ?Object) void {
-//                         _ = resource;
-//                         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-//                         _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(self.resourceCallbackStrings.?.DONE, image.?.getName()), self, self.resourceCallbackStrings.?.HANDLE_IMAGE });
-//                         _ = Inheritance.call(self, "copy", .{ imageArray, index, image, image3 });
-//                     }
-//                     
-// 
-//                     pub fn onFailure(self: *Self, e: ?anyerror) void {
-//                         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-//                         _ = Inheritance.call(logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.commonStrings.?.EXCEPTION_LABEL }).?, "append", .{ self.resourceCallbackStrings.?.ERROR }).?, "append", .{ image.?.getName() }))), self, self.resourceCallbackStrings.?.HANDLE_IMAGE, e });
-//                     }
-;
+                const callback: ?*Callback = Inheritance.upcast(?*Callback, Inheritance.withOuter(Inheritance.callStatic(ImageCopyCallback, "create5", .{ self, imageArray, index, image, image3 }), self));
                 _ = Inheritance.call(image3.?, "addCallback", .{ callback });
             }
         } else {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.resourceCallbackStrings.?.NULL + image.?.isMutable(), self, self.resourceCallbackStrings.?.HANDLE_IMAGE });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(self.resourceCallbackStrings.?, "NULL").*, image.?.isMutable()), self, Inheritance.fieldPointer(self.resourceCallbackStrings.?, "HANDLE_IMAGE").* });
         }
     }
     
 
     pub fn copy(self: *Self, imageArray: []?*Image, index: i32, image: ?*Image, image3: ?*CoreImage) void {
-        _ = self;
+        _ = &self;
         { // try
-            const image2: ?*Image = Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImageWH", .{ @as(i32, @intCast(image3.?.width())), @as(i32, @intCast(image3.?.height())) }));
+            const image2: ?*Image = Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImageWH", .{ Inheritance.number(i32, image3.?.width()), Inheritance.number(i32, image3.?.height()) }));
             const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, image2.?.getGraphics());
-            _ = Inheritance.call(graphics.?, "drawImage", .{ image, 0, 0, Anchor.TOP_LEFT });
+            _ = Inheritance.call(graphics.?, "drawImage", .{ image, 0, 0, (jclinit_N70115: { Inheritance.clinit(Anchor); break :jclinit_N70115 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; }) });
             imageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(imageArray[@intCast(index)]), image2);
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.EXCEPTION_LABEL + self.resourceCallbackStrings.?.DONE, self, self.resourceCallbackStrings.?.HANDLE_IMAGE });
+//             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").*, Inheritance.fieldPointer(self.resourceCallbackStrings.?, "DONE").*), self, Inheritance.fieldPointer(self.resourceCallbackStrings.?, "HANDLE_IMAGE").* });
     }
     
 
@@ -185,5 +178,60 @@ pub const ImageModifierUtil = struct {
             }
         }
     }
+    pub const ImageCopyCallback = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.media.image.ImageCopyCallback";
+        jouter: ?*Self = null,
+        imageModifierUtil: ?*ImageModifierUtil = null,
+        imageArray: []?*Image = &.{},
+        index: i32 = 0,
+        image: ?*Image = null,
+        image3: ?*CoreImage = null,
+    // Implements Callback
+
+    fn initFields(this: *Self1) void {
+        _ = this;
+            
+            
+            
+            
+            
+    }
+        
+
+        pub fn create5(imageModifierUtil: ?*ImageModifierUtil, imageArray: []?*Image, index: i32, image: ?*Image, image3: ?*CoreImage) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            Inheritance.setDynamic(this);
+            this.jinit5(imageModifierUtil, imageArray, index, image, image3);
+            return this;
+        }
+
+        pub fn jinit5(this: *Self1, imageModifierUtil: ?*ImageModifierUtil, imageArray: []?*Image, index: i32, image: ?*Image, image3: ?*CoreImage) void {
+            _ = &this;
+            this.initFields();
+            this.imageModifierUtil = imageModifierUtil;
+            this.imageArray = imageArray;
+            this.index = index;
+            this.image = image;
+            this.image3 = image3;
+        }
+        
+
+        pub fn onSuccess(self: *Self1, resource: ?Object) void {
+            _ = resource;
+            const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
+            const resourceCallbackStrings: ?*ResourceCallbackStrings = Inheritance.upcast(?*ResourceCallbackStrings, self.imageModifierUtil.?.resourceCallbackStrings);
+            _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(resourceCallbackStrings.?, "DONE").*, self.image.?.getName()), self, Inheritance.fieldPointer(resourceCallbackStrings.?, "HANDLE_IMAGE").* });
+            _ = Inheritance.call(self.imageModifierUtil.?, "copy", .{ self.imageArray, self.index, self.image, self.image3 });
+        }
+        
+
+        pub fn onFailure(self: *Self1, e: ?anyerror) void {
+            const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
+            const resourceCallbackStrings: ?*ResourceCallbackStrings = Inheritance.upcast(?*ResourceCallbackStrings, self.imageModifierUtil.?.resourceCallbackStrings);
+            _ = Inheritance.call(logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.imageModifierUtil.?.commonStrings.?, "EXCEPTION_LABEL").* }).?, "append", .{ Inheritance.fieldPointer(resourceCallbackStrings.?, "ERROR").* }).?, "append", .{ self.image.?.getName() }))), self, Inheritance.fieldPointer(resourceCallbackStrings.?, "HANDLE_IMAGE").*, e });
+        }
+    };
 };
 

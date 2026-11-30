@@ -32,9 +32,15 @@ pub const CompositeSound = struct {
     pub fn create1(resource: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Sound, "create1", .{ resource }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(resource);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, resource: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ resource });
+        Inheritance.bindOverrides(this);
     }
     
 

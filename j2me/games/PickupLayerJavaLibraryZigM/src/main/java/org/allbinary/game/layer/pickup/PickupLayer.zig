@@ -48,24 +48,30 @@ pub const PickupLayer = struct {
     // Implements PickupableInterface
 
     fn initFields(this: *Self) void {
-        this.pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+        this.pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, (jclinit_N65983: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N65983 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }));
         this.destroyed = false;
         this.animationInterface = Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
     }
     
 
     pub fn create7(name: ?*String, remoteInfo: ?*RemoteInfo, total: i32, pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface, animationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) *Self {
-        _ = total;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MultiPlayerGameLayer, "create5", .{ remoteInfo, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, name, rectangle, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(name, remoteInfo, total, pickedUpLayerInterfaceFactoryInterface, animationInterface, rectangle, viewPosition);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, name: ?*String, remoteInfo: ?*RemoteInfo, total: i32, pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface, animationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        _ = total;
+        Inheritance.construct(&this.base, "create5", .{ remoteInfo, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, name, rectangle, viewPosition });
         this.initFields();
         _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.receiverOf(CollidableAlwaysPickupNeverCollideBehaviorFactory.getInstance().?, "createBehavior").createBehavior() });
         _ = Inheritance.call(this, "setLayerWidth", .{ 10 });
         _ = Inheritance.call(this, "setLayerHeight", .{ 10 });
         _ = Inheritance.call(this, "init", .{ pickedUpLayerInterfaceFactoryInterface, animationInterface });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -98,7 +104,7 @@ pub const PickupLayer = struct {
     
 
     pub fn getPickedUpLayerInterfaceFactoryInterface(self: *Self) ?*PickedUpLayerInterfaceFactoryInterface {
-        return self.pickedUpLayerInterfaceFactoryInterface;
+        return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, self.pickedUpLayerInterfaceFactoryInterface);
     }
     
 
@@ -123,20 +129,20 @@ pub const PickupLayer = struct {
     pub fn damage(self: *Self, damage_: i32, damageType: i32) void {
         _ = damage_;
         _ = damageType;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getDamage(self: *Self, damageType: i32) i32 {
         _ = damageType;
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     // throws Exception
     pub fn set(self: *Self, gl: ?*GL) void {
-        const openGLSurfaceChangedInterface: ?*OpenGLSurfaceChangedInterface = Inheritance.cast(?*OpenGLSurfaceChangedInterface, self.animationInterface);
+        const openGLSurfaceChangedInterface: ?*OpenGLSurfaceChangedInterface = Inheritance.upcast(?*OpenGLSurfaceChangedInterface, Inheritance.cast(?*OpenGLSurfaceChangedInterface, self.animationInterface));
         _ = Inheritance.call(openGLSurfaceChangedInterface.?, "set", .{ gl });
     }
 };

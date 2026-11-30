@@ -34,15 +34,21 @@ pub const DamageWeaponLayer = struct {
     
 
     pub fn create11(name: ?*String, remoteInfo: ?*RemoteInfo, movement: ?*Movement, animationInterface: ?*Animation, destroyedAnimationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase, username: ?*String, actorSessionId: i32, id: i32, multiPlayerType: i32) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit11(name, remoteInfo, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition, username, actorSessionId, id, multiPlayerType);
+        return this;
+    }
+
+    pub fn jinit11(this: *Self, name: ?*String, remoteInfo: ?*RemoteInfo, movement: ?*Movement, animationInterface: ?*Animation, destroyedAnimationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase, username: ?*String, actorSessionId: i32, id: i32, multiPlayerType: i32) void {
+        _ = &this;
         _ = username;
         _ = actorSessionId;
         _ = id;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = Inheritance.callStatic(WeaponLayer, "create8", .{ name, remoteInfo, multiPlayerType, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition }).*;
+        Inheritance.construct(&this.base, "create8", .{ name, remoteInfo, multiPlayerType, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition });
         _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.callStatic(CollidableDamageWeaponBehavior, "create1", .{ true }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

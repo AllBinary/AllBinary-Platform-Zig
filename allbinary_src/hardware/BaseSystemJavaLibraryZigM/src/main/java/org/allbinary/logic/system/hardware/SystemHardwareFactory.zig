@@ -34,11 +34,18 @@ pub const SystemHardwareFactory = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     hardwareInterface: ?*HardwareInterface = null,
-    var instance: ?*SystemHardwareFactory = undefined;
+    var instance: ?*SystemHardwareFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SystemHardwareFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,15 +56,23 @@ pub const SystemHardwareFactory = struct {
     
 
     pub fn getInstance() ?*SystemHardwareFactory {
-        return Inheritance.upcast(?*SystemHardwareFactory, SystemHardwareFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SystemHardwareFactory, Inheritance.upcast(?*SystemHardwareFactory, SystemHardwareFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -70,11 +85,12 @@ pub const SystemHardwareFactory = struct {
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, e });
-        return self.hardwareInterface;
+        return Inheritance.upcast(?*HardwareInterface, self.hardwareInterface);
     }
     
 
     pub fn static_toString() ?*String {
+        Self.jclinit();
         const systemHardwareFactory: ?*SystemHardwareFactory = Inheritance.upcast(?*SystemHardwareFactory, SystemHardwareFactory.getInstance());
         const osBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(osBuffer.?, "append", .{ String.literal("Hardware Info: \n") });

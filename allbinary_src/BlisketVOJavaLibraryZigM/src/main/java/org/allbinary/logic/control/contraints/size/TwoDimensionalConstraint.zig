@@ -37,21 +37,27 @@ pub const TwoDimensionalConstraint = struct {
     
 
     pub fn create1(node: ?*Node) *Self {
-        _ = node;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        _ = node;
+        this.initFields();
     }
     
 
     pub fn getHeight(self: *Self) ?*SizeConstraintInterface {
-        return self.heightSizeConstraintInterface;
+        return Inheritance.upcast(?*SizeConstraintInterface, self.heightSizeConstraintInterface);
     }
     
 
     pub fn getWidth(self: *Self) ?*SizeConstraintInterface {
-        return self.widthSizeConstraintInterface;
+        return Inheritance.upcast(?*SizeConstraintInterface, self.widthSizeConstraintInterface);
     }
     
 

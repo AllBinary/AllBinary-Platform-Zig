@@ -23,27 +23,38 @@ const TouchScreenFactory = @import("org/allbinary/input/motion/button/TouchScree
 pub const TouchScreenTypeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchScreenTypeFactory";
-    var instance: ?*TouchScreenTypeFactory = undefined;
+    var instance: ?*TouchScreenTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TouchScreenTypeFactory.create();
     }
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        return this;
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
     
 
     pub fn getInstance() ?*TouchScreenTypeFactory {
-        return Inheritance.upcast(?*TouchScreenTypeFactory, TouchScreenTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TouchScreenTypeFactory, Inheritance.upcast(?*TouchScreenTypeFactory, TouchScreenTypeFactory.instance));
     }
     
 
-    pub fn TouchScreenTypeFactory_Method(self: *Self) void {
-        _ = self;
+    pub fn create() *Self {
+        Self.jclinit();
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         const touchScreenFactory: ?*TouchScreenFactory = Inheritance.upcast(?*TouchScreenFactory, TouchScreenFactory.getInstance());
         _ = Inheritance.call(touchScreenFactory.?, "setTouch", .{ false });
     }

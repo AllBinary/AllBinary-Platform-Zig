@@ -24,11 +24,18 @@ pub const FileExtensionData = struct {
     pub const java_name = "org.allbinary.logic.java.FileExtensionData";
     DOT_JAVA_SOURCE: ?*String = null,
     JAVA_SOURCE: ?*String = null,
-    var instance: ?*FileExtensionData = undefined;
+    var instance: ?*FileExtensionData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FileExtensionData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -38,15 +45,23 @@ pub const FileExtensionData = struct {
     
 
     pub fn getInstance() ?*FileExtensionData {
-        return Inheritance.upcast(?*FileExtensionData, FileExtensionData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FileExtensionData, Inheritance.upcast(?*FileExtensionData, FileExtensionData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

@@ -44,9 +44,15 @@ pub const FullTouchButton = struct {
     pub fn create7(touchButtonInput: ?*TouchButtonInput, animationInterface: ?*Animation, hintAnimationInterface: ?*Animation, rawRectangle: ?*Rectangle, cellPosition: ?*CellPosition, xBorder: i32, yBorder: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TouchButton, "create7", .{ touchButtonInput, animationInterface, hintAnimationInterface, rawRectangle, cellPosition, xBorder, yBorder }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit7(touchButtonInput, animationInterface, hintAnimationInterface, rawRectangle, cellPosition, xBorder, yBorder);
         return this;
+    }
+
+    pub fn jinit7(this: *Self, touchButtonInput: ?*TouchButtonInput, animationInterface: ?*Animation, hintAnimationInterface: ?*Animation, rawRectangle: ?*Rectangle, cellPosition: ?*CellPosition, xBorder: i32, yBorder: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ touchButtonInput, animationInterface, hintAnimationInterface, rawRectangle, cellPosition, xBorder, yBorder });
+        Inheritance.bindOverrides(this);
     }
     
 

@@ -18,10 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const FileInputStream = @import("java/io/FileInputStream.zig").FileInputStream;
+const FileInputStream = @import("java/io/FileInputStream.zig").FileInputStream;
 // const FileNotFoundException = @import("java/io/FileNotFoundException.zig").FileNotFoundException;
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const IOException = @import("java/io/IOException.zig").IOException;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 // const FileChannel = @import("java/nio/channels/FileChannel.zig").FileChannel;
 
 pub const AbFileInputStream = struct {
@@ -39,11 +39,17 @@ pub const AbFileInputStream = struct {
     pub fn create1(fileInputStream: ?*FileInputStream) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InputStream.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(fileInputStream);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, fileInputStream: ?*FileInputStream) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.fileInputStream = fileInputStream;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

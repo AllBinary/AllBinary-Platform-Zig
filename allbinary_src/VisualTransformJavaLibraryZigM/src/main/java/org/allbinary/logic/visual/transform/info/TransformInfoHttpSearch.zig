@@ -26,6 +26,7 @@ const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathD
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const TransformInfoHttp = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttp.zig").TransformInfoHttp;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoHttpSearch = struct {
     const Self = @This();
@@ -36,16 +37,22 @@ pub const TransformInfoHttpSearch = struct {
     pub fn create1(searchRequest: ?*SearchRequest) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TransformInfoHttp, "create2", .{ Inheritance.receiver(searchRequest.?, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.receiver(searchRequest.?, "getPageContext").getPageContext() }).*;
-        if (Inheritance.receiverOf(Inheritance.receiver(searchRequest.?, "getStoreFront").getStoreFront().?, "getName").getName() != null) {
+        Inheritance.setDynamic(this);
+        this.jinit1(searchRequest);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, searchRequest: ?*SearchRequest) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ Inheritance.receiver(searchRequest.?, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.receiver(searchRequest.?, "getPageContext").getPageContext() });
+        if (!Object.isNull(Inheritance.receiverOf(Inheritance.receiver(searchRequest.?, "getStoreFront").getStoreFront().?, "getName").getName())) {
             _ = Inheritance.call(this, "setStoreName", .{ Inheritance.receiverOf(Inheritance.receiver(searchRequest.?, "getStoreFront").getStoreFront().?, "getName").getName() });
         } else {
-            _ = Inheritance.call(this, "setStoreName", .{ StringUtil.getInstance().?.EMPTY_STRING });
+            _ = Inheritance.call(this, "setStoreName", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         }
         const dataFileName: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(searchRequest.?, "getXslFile").getXslFile());
         _ = Inheritance.call(this, "setTemplateFile", .{ dataFileName });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,9 +60,9 @@ pub const TransformInfoHttpSearch = struct {
     pub fn getPath(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getMainPath() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getStoreName").getStoreName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

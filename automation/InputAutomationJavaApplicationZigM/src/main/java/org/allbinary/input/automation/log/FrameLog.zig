@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const File = @import("java/io/File.zig").File;
-// const FileOutputStream = @import("java/io/FileOutputStream.zig").FileOutputStream;
+const FileOutputStream = @import("java/io/FileOutputStream.zig").FileOutputStream;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const ImageOutputData = @import("org/allbinary/input/automation/ImageOutputData.zig").ImageOutputData;
@@ -27,6 +27,7 @@ const LongUtil = @import("org/allbinary/logic/java/number/LongUtil.zig").LongUti
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FrameLog = struct {
     const Self = @This();
@@ -34,15 +35,22 @@ pub const FrameLog = struct {
     frame: ?*Long = null,
     infoStringBuffer: ?*StringMaker = null,
     actionsStringBuffer: ?*StringMaker = null,
-    var frameBytes: []i8 = undefined;
-    var info: []i8 = undefined;
-    var actions: []i8 = undefined;
+    var frameBytes: []i8 = &.{};
+    var info: []i8 = &.{};
+    var actions: []i8 = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         frameBytes = Inheritance.callStatic(String, "create1", .{ String.literal("Frame: ") }).getBytes();
         info = Inheritance.callStatic(String, "create1", .{ String.literal("Info: \n") }).getBytes();
         actions = Inheritance.callStatic(String, "create1", .{ String.literal("Actions: \n") }).getBytes();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -53,11 +61,18 @@ pub const FrameLog = struct {
     
 
     pub fn create1(frame: ?*Long) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(frame);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, frame: ?*Long) void {
+        _ = &this;
         this.initFields();
         this.frame = frame;
-        return this;
     }
     
 
@@ -79,14 +94,14 @@ pub const FrameLog = struct {
 
     pub fn addAction(self: *Self, action: ?*String) void {
         _ = Inheritance.call(self.actionsStringBuffer.?, "append", .{ action });
-        _ = Inheritance.call(self.actionsStringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(self.actionsStringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
     }
     
 
     // throws Exception
     pub fn write(self: *Self) void {
         const filePathStringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ ImageOutputData.SAVE_PATH });
+        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ (jclinit_N66680: { Inheritance.clinit(ImageOutputData); break :jclinit_N66680 Inheritance.Declaring(ImageOutputData, "SAVE_PATH").SAVE_PATH; }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.callStatic(LongUtil, "fillIn", .{ String.valueOf(self.frame.?) }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ String.literal(".txt") });
         const filePath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(filePathStringBuffer)));
@@ -104,7 +119,7 @@ pub const FrameLog = struct {
     
 
     pub fn getFrame(self: *Self) ?*Long {
-        return self.frame;
+        return Inheritance.upcast(?*Long, self.frame);
     }
 };
 

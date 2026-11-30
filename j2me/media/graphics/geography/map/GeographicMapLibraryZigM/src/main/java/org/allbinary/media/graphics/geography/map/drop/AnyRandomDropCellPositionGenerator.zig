@@ -29,6 +29,7 @@ const BasicGeographicMapCellPositionFactory = @import("org/allbinary/media/graph
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const BaseDropCellPositionGenerator = @import("org/allbinary/media/graphics/geography/map/drop/BaseDropCellPositionGenerator.zig").BaseDropCellPositionGenerator;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AnyRandomDropCellPositionGenerator = struct {
     const Self = @This();
@@ -39,27 +40,33 @@ pub const AnyRandomDropCellPositionGenerator = struct {
 
     fn initFields(this: *Self) void {
         this.list = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        this.geographicMapInterface = Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        this.geographicMapInterface = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseDropCellPositionGenerator.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
         _ = allBinaryGameLayerManager;
-        self.geographicMapInterface = geographicMapInterface;
-        const basicGeographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, geographicMapInterface.?.getGeographicMapCellPositionFactory());
+        self.geographicMapInterface = Inheritance.upcast(@TypeOf(self.geographicMapInterface), geographicMapInterface);
+        const basicGeographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
         const randomFactory: ?*MyRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
-        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, geographicMapInterface.?.getAllBinaryTiledLayer());
-        const total: i32 = Inheritance.receiver(tiledLayer.?, "getColumns").getColumns() * Inheritance.receiver(tiledLayer.?, "getRows").getRows();
+        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const total: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(tiledLayer.?, "getColumns").getColumns(), Inheritance.receiver(tiledLayer.?, "getRows").getRows());
         var randomColumn: i32 = 0;
         var randomRow: i32 = 0;
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
@@ -80,7 +87,7 @@ pub const AnyRandomDropCellPositionGenerator = struct {
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = self;
+        _ = &self;
     }
 };
 

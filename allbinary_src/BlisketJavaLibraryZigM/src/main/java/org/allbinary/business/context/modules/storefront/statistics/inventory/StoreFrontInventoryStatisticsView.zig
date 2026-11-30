@@ -25,6 +25,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const StoreFrontInventoryStatisticsData = @import("org/allbinary/business/context/modules/storefront/statistics/inventory/StoreFrontInventoryStatisticsData.zig").StoreFrontInventoryStatisticsData;
 const StoreFrontInventoryStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/inventory/StoreFrontInventoryStatisticsInterface.zig").StoreFrontInventoryStatisticsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreFrontInventoryStatisticsView = struct {
     const Self = @This();
@@ -41,17 +42,23 @@ pub const StoreFrontInventoryStatisticsView = struct {
     pub fn create1(storeFrontInventoryStatisticsInterface: ?*StoreFrontInventoryStatisticsInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(storeFrontInventoryStatisticsInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, storeFrontInventoryStatisticsInterface: ?*StoreFrontInventoryStatisticsInterface) void {
+        _ = &this;
         this.initFields();
         this.storeFrontInventoryStatisticsInterface = storeFrontInventoryStatisticsInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.storeFrontInventoryStatisticsInterface.?, "toHashMap").toHashMap());
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, StoreFrontInventoryStatisticsData.getInstance().?.NAME, hashMap }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(StoreFrontInventoryStatisticsData.getInstance().?, "NAME").*, hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

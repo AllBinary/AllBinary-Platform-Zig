@@ -32,11 +32,19 @@ pub const NoHighScoresFactory = struct {
     base: HighScoresBase = undefined,
     logUtil: ?*LogUtil = null,
     NO_HIGH_SCORES: []?*HighScores = &.{},
-    var instance: ?*NoHighScoresFactory = undefined;
+    var instance: ?*NoHighScoresFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoHighScoresFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(HighScoresBase);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,17 +54,25 @@ pub const NoHighScoresFactory = struct {
     
 
     pub fn getInstance() ?*NoHighScoresFactory {
-        return Inheritance.upcast(?*NoHighScoresFactory, NoHighScoresFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoHighScoresFactory, Inheritance.upcast(?*NoHighScoresFactory, NoHighScoresFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HighScoresBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -68,7 +84,7 @@ pub const NoHighScoresFactory = struct {
     
 
     pub fn createHighScoresHelper(self: *Self) ?*HighScoresHelperBaseInterface {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*HighScoresHelperBaseInterface, HighScoresHelperBase.create());
     }
 };

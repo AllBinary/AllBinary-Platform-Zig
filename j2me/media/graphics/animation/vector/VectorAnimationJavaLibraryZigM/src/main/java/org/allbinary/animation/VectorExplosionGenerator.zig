@@ -36,11 +36,18 @@ pub const VectorExplosionGenerator = struct {
     ROTATION: ?*VectorExplosionType = null,
     vectorAnimationUtil: ?*VectorAnimationUtil = null,
     randomRotationFactory: ?*RandomRotationFactory = null,
-    var instance: ?*VectorExplosionGenerator = undefined;
+    var instance: ?*VectorExplosionGenerator = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = VectorExplosionGenerator.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,15 +59,23 @@ pub const VectorExplosionGenerator = struct {
     
 
     pub fn getInstance() ?*VectorExplosionGenerator {
-        return Inheritance.upcast(?*VectorExplosionGenerator, VectorExplosionGenerator.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*VectorExplosionGenerator, Inheritance.upcast(?*VectorExplosionGenerator, VectorExplosionGenerator.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -72,7 +87,7 @@ pub const VectorExplosionGenerator = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            point = Inheritance.cast(?*GPoint, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             points[@intCast(index)][@intCast(0)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(0)]), point.?.getX());
             points[@intCast(index)][@intCast(1)] = Inheritance.upcast(@TypeOf(points[@intCast(index)][@intCast(1)]), point.?.getY());
             }
@@ -84,7 +99,7 @@ pub const VectorExplosionGenerator = struct {
     // throws Exception
     pub fn getInstance3(self: *Self, points: [][]i32, howMuch: i32, @"type": ?*VectorExplosionType) [][][]i32 {
         const pointsBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getInstanceStartFrame", .{ points, howMuch, @"type", true }));
-        const tempBasicArrayList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(pointsBasicArrayList.?, "objectArray").*[@intCast(0)]);
+        const tempBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(pointsBasicArrayList.?, "objectArray").*[@intCast(0)]));
         const newPoints: [][][]i32 = Inheritance.call(self.vectorAnimationUtil.?, "toAnimationArrayFromListOfPointListWithPointsPerFrame", .{ pointsBasicArrayList, tempBasicArrayList.?.size() });
         return newPoints;
     }
@@ -99,7 +114,7 @@ pub const VectorExplosionGenerator = struct {
             var tempBasicArrayList: ?*BasicArrayList = null;
             var pointBasicArrayList: ?*BasicArrayList = null;
             while (frameIndex < howMuch) {
-                tempBasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(pointsBasicArrayList.?, "objectArray").*[@intCast(frameIndex)]);
+                tempBasicArrayList = Inheritance.upcast(@TypeOf(tempBasicArrayList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(pointsBasicArrayList.?, "objectArray").*[@intCast(frameIndex)]));
                 pointBasicArrayList = Inheritance.upcast(@TypeOf(pointBasicArrayList), Inheritance.call(self, "createListFromPoints", .{ tempBasicArrayList, points, howMuch, @"type" }));
                 _ = Inheritance.call(pointsBasicArrayList.?, "add", .{ pointBasicArrayList });
                 frameIndex += 1;
@@ -107,7 +122,7 @@ pub const VectorExplosionGenerator = struct {
             if (!startFrame) {
                 _ = Inheritance.call(pointsBasicArrayList.?, "removeAt", .{ 0 });
             }
-            return pointsBasicArrayList;
+            return Inheritance.upcast(?*BasicArrayList, pointsBasicArrayList);
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
@@ -146,15 +161,15 @@ pub const VectorExplosionGenerator = struct {
                 index += 1;
             }
         }
-        return pointBasicArrayList;
+        return Inheritance.upcast(?*BasicArrayList, pointBasicArrayList);
     }
     
 
     // throws Exception
     pub fn createPointsBasicArrayList(self: *Self, points: [][]i32) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         if (@as(i32, @intCast(points.len)) == 0) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Points Provided"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Points Provided") }; break :exception error.Exception; }});
         }
         const firstPointBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ @as(i32, @intCast(points.len)) }));
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
@@ -164,7 +179,7 @@ pub const VectorExplosionGenerator = struct {
             _ = Inheritance.call(firstPointBasicArrayList.?, "add", .{ Inheritance.call(pointFactory.?, "createXY", .{ points[@intCast(index)][@intCast(0)], points[@intCast(index)][@intCast(1)] }) });
             }
         }
-        return firstPointBasicArrayList;
+        return Inheritance.upcast(?*BasicArrayList, firstPointBasicArrayList);
     }
 };
 

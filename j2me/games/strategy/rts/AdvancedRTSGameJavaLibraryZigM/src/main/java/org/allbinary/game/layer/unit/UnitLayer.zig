@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const J2MEUtil = @import("org/allbinary/J2MEUtil.zig").J2MEUtil;
 const ExplosionBasicSound = @import("org/allbinary/ag/weapon/media/audio/ExplosionBasicSound.zig").ExplosionBasicSound;
 const Animation = @import("org/allbinary/animation/Animation.zig").Animation;
@@ -54,7 +54,7 @@ const AdvancedRTSGameLayer = @import("org/allbinary/game/layer/AdvancedRTSGameLa
 const AdvancedRTSProperties = @import("org/allbinary/game/layer/AdvancedRTSProperties.zig").AdvancedRTSProperties;
 const AllBinaryGameLayerManager = @import("org/allbinary/game/layer/AllBinaryGameLayerManager.zig").AllBinaryGameLayerManager;
 const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLayer.zig").AllBinaryTiledLayer;
-const CaptionResources = @import("org/allbinary/game/layer/CaptionResources.zig").CaptionResources;
+const LayerCaptionResources = @import("org/allbinary/game/layer/LayerCaptionResources.zig").LayerCaptionResources;
 const LinePathRelativeAnimation = @import("org/allbinary/game/layer/LinePathRelativeAnimation.zig").LinePathRelativeAnimation;
 const PathAnimation = @import("org/allbinary/game/layer/PathAnimation.zig").PathAnimation;
 const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingLayerInterface.zig").PathFindingLayerInterface;
@@ -133,6 +133,7 @@ const CollidableUnitBehavior = @import("org/allbinary/game/layer/unit/Collidable
 const UnitWaypointBehavior = @import("org/allbinary/game/layer/unit/UnitWaypointBehavior.zig").UnitWaypointBehavior;
 const UnitWaypointBehavior2 = @import("org/allbinary/game/layer/unit/UnitWaypointBehavior2.zig").UnitWaypointBehavior2;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UnitLayer = struct {
     const Self = @This();
@@ -170,13 +171,21 @@ pub const UnitLayer = struct {
     CAPITAL_EVENT: ?*CapitalEvent = null,
     // Implements BuildingEventListenerInterface
     // Implements TrackingEventListenerInterface
-    var partialPositionList: ?*BasicArrayList = undefined;
+    var partialPositionList: ?*BasicArrayList = null;
     const SENSOR_RANGE_MULTIPLIER: i32 = 6;
     const MOVE: ?*String = String.literal("Moving");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         partialPositionList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ 4 }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AdvancedRTSGameLayer);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -196,63 +205,70 @@ pub const UnitLayer = struct {
         this.healthBar = null;
         
         
-        this.resourceAnimation = Inheritance.cast(?*IndexedAnimation, Inheritance.call(NullIndexedAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
+        this.resourceAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, Inheritance.call(NullIndexedAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 })));
         
         this.pathAnimation = Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
-        this.captionAnimationHelper = Inheritance.upcast(?*CaptionAnimationHelperBase, Inheritance.callStatic(CaptionAnimationHelper, "create5", .{ Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ CaptionResources.getInstance().?.RESOURCE }).?, "getInstance", .{ 0 }), -23, -25, 6, 0 }));
+        this.captionAnimationHelper = Inheritance.upcast(?*CaptionAnimationHelperBase, Inheritance.callStatic(CaptionAnimationHelper, "create5", .{ Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(LayerCaptionResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }), -23, -25, 6, 0 }));
         
         
         this.resourceLoad = 0;
         this.weaponRange = 0;
         this.rtsLogHelper = Inheritance.upcast(?*RTSLayerLogHelper, RTSLayerLogHelper.getInstance());
         
-        this.movementAngle = Inheritance.upcast(?*NamedAngle, this.angleFactory.?.NOT_ANGLE);
-        this.steeringInsideGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        this.movementAngle = Inheritance.upcast(?*NamedAngle, Inheritance.fieldPointer(this.angleFactory.?, "NOT_ANGLE").*);
+        this.steeringInsideGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N70389: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N70389 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
         this.sensorGeographicMapCellPositionList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         this.CAPITAL_EVENT = Inheritance.callStatic(CapitalEvent, "create1", .{ this });
     }
     
 
     pub fn create25(remoteInfo: ?*RemoteInfo, parentLayer: ?*PathFindingLayerInterface, advancedRTSProperties: ?*AdvancedRTSProperties, groupInterface: []?*Group, rootName: ?*String, name: ?*String, vehicleProperties: ?*VehicleProperties, healthInterface: ?*Health, maxResourceLoad: ?*Integer, moveSoundInterface: ?*Sound, waypointLayerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface, animationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, emptyAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, decalAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, resourceAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface: ?*ProceduralAnimationInterfaceFactoryInterface, rectangle: ?*Rectangle, direction: ?*Direction, x: i32, y: i32, z: i32, viewPosition: ?*ViewPositionBase) *Self {
-        _ = z;
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AdvancedRTSGameLayer, "create18", .{ remoteInfo, parentLayer, advancedRTSProperties, groupInterface, rootName, name, healthInterface, Inheritance.callStatic(WaypointRTSFormInput, "create2", .{ groupInterface, true }), animationInterfaceFactoryInterface, emptyAnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface, rectangle, x, y, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit25(remoteInfo, parentLayer, advancedRTSProperties, groupInterface, rootName, name, vehicleProperties, healthInterface, maxResourceLoad, moveSoundInterface, waypointLayerInterfaceFactoryInterface, animationInterfaceFactoryInterface, emptyAnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface, decalAnimationInterfaceFactoryInterface, resourceAnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface, rectangle, direction, x, y, z, viewPosition);
+        return this;
+    }
+
+    pub fn jinit25(this: *Self, remoteInfo: ?*RemoteInfo, parentLayer: ?*PathFindingLayerInterface, advancedRTSProperties: ?*AdvancedRTSProperties, groupInterface: []?*Group, rootName: ?*String, name: ?*String, vehicleProperties: ?*VehicleProperties, healthInterface: ?*Health, maxResourceLoad: ?*Integer, moveSoundInterface: ?*Sound, waypointLayerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface, animationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, emptyAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, decalAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, resourceAnimationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface: ?*ProceduralAnimationInterfaceFactoryInterface, rectangle: ?*Rectangle, direction: ?*Direction, x: i32, y: i32, z: i32, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        _ = z;
+        Inheritance.construct(&this.base, "create18", .{ remoteInfo, parentLayer, advancedRTSProperties, groupInterface, rootName, name, healthInterface, Inheritance.callStatic(WaypointRTSFormInput, "create2", .{ groupInterface, true }), animationInterfaceFactoryInterface, emptyAnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface, rectangle, x, y, viewPosition });
         this.initFields();
         _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.callStatic(CollidableUnitBehavior, "create1", .{ true }) });
         this.waypointLayerInterfaceFactoryInterface = waypointLayerInterfaceFactoryInterface;
         this.maxResourceLoad = maxResourceLoad.?.shortValue();
         this.moveSoundInterface = moveSoundInterface;
-        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ GameFeatureFactory.getInstance().?.DAMAGE_FLOATERS })) {
+        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "DAMAGE_FLOATERS").* })) {
             this.damageFloaters = Inheritance.upcast(@TypeOf(this.damageFloaters), Inheritance.callStatic(PtsDamageFloaters, "create1", .{ this }));
             this.damageFloatersPaintableInterface = Inheritance.upcast(@TypeOf(this.damageFloatersPaintableInterface), this.damageFloaters);
         } else {
             this.damageFloatersPaintableInterface = Inheritance.upcast(@TypeOf(this.damageFloatersPaintableInterface), NullPaintable.getInstance());
             this.damageFloaters = DamageFloaters.create();
         }
-        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ GameFeatureFactory.getInstance().?.HEALTH_BARS })) {
-            this.healthBar = Inheritance.upcast(@TypeOf(this.healthBar), Inheritance.callStatic(HealthBar, "create4", .{ this, Inheritance.receiver(this, "getHealthInterface").getHealthInterface(), Inheritance.callStatic(HealthBarTwodAnimation, "create2", .{ Inheritance.cast(?*AllBinaryLayer, this), BasicHudFactory.getInstance().?.BOTTOMLEFT }), -1 }));
+        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "HEALTH_BARS").* })) {
+            this.healthBar = Inheritance.upcast(@TypeOf(this.healthBar), Inheritance.callStatic(HealthBar, "create4", .{ this, Inheritance.receiver(this, "getHealthInterface").getHealthInterface(), Inheritance.callStatic(HealthBarTwodAnimation, "create2", .{ Inheritance.cast(?*AllBinaryLayer, this), Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "BOTTOMLEFT").* }), -1 }));
         } else {
             this.healthBar = Inheritance.upcast(@TypeOf(this.healthBar), NullPaintable.getInstance());
         }
-        this.decalAnimation = Inheritance.cast(?*RotationAnimation, Inheritance.call(decalAnimationInterfaceFactoryInterface.?, "getInstance", .{ 0 }));
-        this.initResourceAnimation = Inheritance.cast(?*RotationAnimation, Inheritance.call(resourceAnimationInterfaceFactoryInterface.?, "getInstance", .{ 0 }));
+        this.decalAnimation = Inheritance.upcast(@TypeOf(this.decalAnimation), Inheritance.cast(?*RotationAnimation, Inheritance.call(decalAnimationInterfaceFactoryInterface.?, "getInstance", .{ 0 })));
+        this.initResourceAnimation = Inheritance.upcast(@TypeOf(this.initResourceAnimation), Inheritance.cast(?*RotationAnimation, Inheritance.call(resourceAnimationInterfaceFactoryInterface.?, "getInstance", .{ 0 })));
         _ = Inheritance.call(this.initResourceAnimation.?, "setFrameByDirection", .{ direction });
         _ = Inheritance.call(this.decalAnimation.?, "setFrameByDirection", .{ direction });
-        this.rotationAnimationInterfaceP = Inheritance.cast(?*RotationAnimation, Inheritance.fieldPointer(this, "indexedButShouldBeRotationAnimationInterface").*);
+        this.rotationAnimationInterfaceP = Inheritance.upcast(@TypeOf(this.rotationAnimationInterfaceP), Inheritance.cast(?*RotationAnimation, Inheritance.fieldPointer(this, "indexedButShouldBeRotationAnimationInterface").*));
         _ = Inheritance.call(this.rotationAnimationInterfaceP.?, "setFrameByDirection", .{ direction });
         _ = Inheritance.call(this, "setMaxLevel", .{ 12 });
         this.vehicleProperties = vehicleProperties;
         this.trackingEvent = Inheritance.callStatic(TrackingEvent, "create1", .{ this });
         this.initPathAnimation = Inheritance.callStatic(PathAnimation, "create2", .{ this, LinePathRelativeAnimation.getInstance() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
-        _ = Inheritance.call(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
+        _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
         _ = Inheritance.call(self.initPathAnimation.?, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
     }
     
@@ -260,21 +276,21 @@ pub const UnitLayer = struct {
     // throws Exception
     pub fn updateWaypointBehavior(self: *Self, geographicMapInterface: ?*BasicGeographicMap) void {
         const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
-        _ = Inheritance.call(hashtable.?, "put", .{ self.groupCommonFactory.?.ID, Inheritance.receiver(self, "getGroupInterface").getGroupInterface() });
-        _ = Inheritance.call(hashtable.?, "put", .{ Layer.ID, self });
-        _ = Inheritance.call(hashtable.?, "put", .{ AllBinaryGameLayerManager.ID, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").* });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.groupCommonFactory.?, "ID").*, Inheritance.receiver(self, "getGroupInterface").getGroupInterface() });
+        _ = Inheritance.call(hashtable.?, "put", .{ (jclinit_N72477: { Inheritance.clinit(Layer); break :jclinit_N72477 Inheritance.Declaring(Layer, "ID").ID; }), self });
+        _ = Inheritance.call(hashtable.?, "put", .{ (jclinit_N72519: { Inheritance.clinit(AllBinaryGameLayerManager); break :jclinit_N72519 Inheritance.Declaring(AllBinaryGameLayerManager, "ID").ID; }), Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").* });
         _ = Inheritance.call(self, "setWaypointBehavior", .{ Inheritance.callStatic(UnitWaypointBehavior2, "create2", .{ self, Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.call(self.waypointLayerInterfaceFactoryInterface.?, "getNextInstance", .{ hashtable, Inheritance.fieldPointer(self, "x").*, Inheritance.fieldPointer(self, "y").*, Inheritance.fieldPointer(self, "z").* })) }) });
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance()); _ = features;
-        const waypoint: ?*WaypointBase = Inheritance.upcast(?*WaypointBase, (if (J2MEUtil.isHTML()) Inheritance.callStatic(MultipassNoCacheWaypoint, "create2", .{ self, AttackSound.getInstance() }) else Inheritance.callStatic(NoCacheWaypoint, "create2", .{ self, AttackSound.getInstance() })));
+        const waypoint: ?*WaypointBase = Inheritance.upcast(?*WaypointBase, (if (J2MEUtil.isHTML()) Inheritance.upcast(?*WaypointBase, Inheritance.callStatic(MultipassNoCacheWaypoint, "create2", .{ self, AttackSound.getInstance() })) else Inheritance.upcast(?*WaypointBase, Inheritance.callStatic(NoCacheWaypoint, "create2", .{ self, AttackSound.getInstance() }))));
         _ = Inheritance.call(Inheritance.receiver(self, "getWaypointBehavior").getWaypointBehavior().?, "setWaypoint", .{ waypoint });
-        _ = Inheritance.call(&self.base, "updateWaypointBehavior", .{ geographicMapInterface });
+        _ = Inheritance.callSuper(&self.base, "updateWaypointBehavior", .{ geographicMapInterface });
         _ = self.initRangeHack();
     }
     
 
     // throws Exception
     pub fn construct(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface) void {
-        _ = Inheritance.call(&self.base, "construct", .{ rtsPlayerLayerInterface });
+        _ = Inheritance.callSuper(&self.base, "construct", .{ rtsPlayerLayerInterface });
         _ = Inheritance.call(TrackingEventHandler.getInstance().?, "addListenerInterface", .{ self });
         _ = Inheritance.call(Inheritance.callStatic(WaypointEventHandlerFactory, "getInstance", .{ Inheritance.receiver(self, "getGroupInterface").getGroupInterface()[@intCast(0)] }).?, "addListenerInterface", .{ self.getUnitWaypointBehavior() });
         _ = Inheritance.call(BuildingEventHandler.getInstance().?, "addListenerInterface", .{ self });
@@ -290,20 +306,20 @@ pub const UnitLayer = struct {
             const currentGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, self.getCurrentGeographicMapCellPosition());
             _ = self.sensorGeographicMapCellPositionList.?.clear();
             _ = Inheritance.call(self.sensorGeographicMapCellPositionList.?, "add", .{ currentGeographicMapCellPosition });
-            const sensorRange: i32 = self.weaponRange * UnitLayer.SENSOR_RANGE_MULTIPLIER;
-            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*);
+            const sensorRange: i32 = Inheritance.arithmetic(.multiply, self.weaponRange, UnitLayer.SENSOR_RANGE_MULTIPLIER);
+            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*));
             const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
             const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-            const totalCells: i32 = (divide_N73736: { const left_N73736 = (@divTrunc(sensorRange, Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight())); const right_N73736 = 2; break :divide_N73736 if (comptime @typeInfo(@TypeOf(left_N73736)) == .int or @TypeOf(left_N73736) == comptime_int) @divTrunc(left_N73736, right_N73736) else left_N73736 / right_N73736; });
+            const totalCells: i32 = Inheritance.divide((@divTrunc(sensorRange, Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight())), 2);
             const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
             const column: i32 = Inheritance.receiver(currentGeographicMapCellPosition.?, "getColumn").getColumn();
             const row: i32 = Inheritance.receiver(currentGeographicMapCellPosition.?, "getRow").getRow();
             var lastColumn: i32 = column + totalCells;
             var lastRow: i32 = row + totalCells;
-            if (lastColumn > Inheritance.receiver(tiledLayer.?, "getColumns").getColumns()) {
+            if (Inheritance.arithmetic(.greater, lastColumn, Inheritance.receiver(tiledLayer.?, "getColumns").getColumns())) {
                 lastColumn = Inheritance.receiver(tiledLayer.?, "getColumns").getColumns();
             }
-            if (lastRow > Inheritance.receiver(tiledLayer.?, "getRows").getRows()) {
+            if (Inheritance.arithmetic(.greater, lastRow, Inheritance.receiver(tiledLayer.?, "getRows").getRows())) {
                 lastRow = Inheritance.receiver(tiledLayer.?, "getRows").getRows();
             }
             var firstColumn: i32 = column - totalCells;
@@ -333,24 +349,24 @@ pub const UnitLayer = struct {
     
 
     pub fn getSensorGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        return self.sensorGeographicMapCellPositionList;
+        return Inheritance.upcast(?*BasicArrayList, self.sensorGeographicMapCellPositionList);
     }
     
 
     pub fn select(self: *Self) void {
         self.pathAnimation = Inheritance.upcast(@TypeOf(self.pathAnimation), self.initPathAnimation);
-        _ = self.base.select();
+        _ = Inheritance.receiver(&self.base, "select").select();
     }
     
 
     pub fn deselect(self: *Self) void {
         self.pathAnimation = Inheritance.upcast(@TypeOf(self.pathAnimation), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
-        _ = self.base.deselect();
+        _ = Inheritance.receiver(&self.base, "deselect").deselect();
     }
     
 
     pub fn setSelected(self: *Self, selected: bool) void {
-        _ = Inheritance.call(&self.base, "setSelected", .{ selected });
+        _ = Inheritance.callSuper(&self.base, "setSelected", .{ selected });
         if (selected) {
             if (Inheritance.fieldPointer(self, "debug").*) {
                 self.rtsLogHelper = Inheritance.upcast(@TypeOf(self.rtsLogHelper), RTSLayerSelectedLogHelper.getInstance());
@@ -374,8 +390,8 @@ pub const UnitLayer = struct {
         {
             var index: i32 = pathsList.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const geographicMapCellPositionBasicArrayList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(pathsList.?, "get", .{ index }));
-            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(geographicMapCellPositionBasicArrayList.?, "get", .{ geographicMapCellPositionBasicArrayList.?.size() - 1 }));
+            const geographicMapCellPositionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(pathsList.?, "get", .{ index })));
+            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(geographicMapCellPositionBasicArrayList.?, "get", .{ geographicMapCellPositionBasicArrayList.?.size() - 1 })));
             currentDistance = Inheritance.call(self.layerDistanceUtil.?, "getDistanceAt", .{ self, Inheritance.receiver(geographicMapCellPosition.?, "getMidPoint").getMidPoint() });
             if (currentDistance < shortestDistance) {
                 shortestDistance = currentDistance;
@@ -384,8 +400,8 @@ pub const UnitLayer = struct {
             }
         }
         if (closestIndex >= 0) {
-            const geographicMapCellPositionBasicArrayList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(pathsList.?, "get", .{ closestIndex }));
-            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(geographicMapCellPositionBasicArrayList.?, "get", .{ 0 }));
+            const geographicMapCellPositionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(pathsList.?, "get", .{ closestIndex })));
+            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(geographicMapCellPositionBasicArrayList.?, "get", .{ 0 })));
             _ = Inheritance.call(self, "teleportTo", .{ geographicMapCellPosition });
         }
     }
@@ -393,27 +409,27 @@ pub const UnitLayer = struct {
 
     // throws Exception
     pub fn init(self: *Self, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(geographicMapCellHistory.?, "trackAll", .{ geographicMapCellPositionBasicArrayList });
     }
     
 
     pub fn onMovement(self: *Self, trackingEvent: ?*TrackingEvent) void {
         { // try
-            const layerInterface: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.receiver(trackingEvent.?, "getLayerInterface").getLayerInterface());
+            const layerInterface: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.receiver(trackingEvent.?, "getLayerInterface").getLayerInterface()));
             if (!Object.same(Inheritance.receiver(layerInterface.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(self, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
                 _ = Inheritance.call(Inheritance.receiverOf(self.getUnitWaypointBehavior().?, "getPossibleTargetList").getPossibleTargetList().?, "add", .{ layerInterface });
                 _ = Inheritance.call(layerInterface.?, "onMovementFound", .{ self.getTrackingEvent() });
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("onMovement"), e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("onMovement"), e });
     }
     
 
     // throws Exception
     pub fn onMovementFound(self: *Self, trackingEvent: ?*TrackingEvent) void {
-        const layerInterface: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.receiver(trackingEvent.?, "getLayerInterface").getLayerInterface());
+        const layerInterface: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.receiver(trackingEvent.?, "getLayerInterface").getLayerInterface()));
         if (!Object.same(Inheritance.receiver(layerInterface.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(self, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
             _ = Inheritance.call(Inheritance.receiverOf(self.getUnitWaypointBehavior().?, "getPossibleTargetList").getPossibleTargetList().?, "add", .{ layerInterface });
         }
@@ -421,14 +437,14 @@ pub const UnitLayer = struct {
     
 
     pub fn initRangeHack(self: *Self) void {
-        const basicWeaponPart: ?*BasicWeaponPart = Inheritance.cast(?*BasicWeaponPart, Inheritance.receiver(self, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(0)]);
+        const basicWeaponPart: ?*BasicWeaponPart = Inheritance.upcast(?*BasicWeaponPart, Inheritance.cast(?*BasicWeaponPart, Inheritance.receiver(self, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(0)]));
         const weaponProperties: ?*WeaponProperties = Inheritance.upcast(?*WeaponProperties, basicWeaponPart.?.getWeaponProperties());
         self.weaponRange = Inheritance.receiver(weaponProperties.?, "getRange").getRange();
-        Inheritance.fieldPointer(self, "initRangeAnimation").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "initRangeAnimation").*), Inheritance.callStatic(AdjustedCircleAnimation, "createW", .{ self.weaponRange, self.weaponRange, Inheritance.receiver(self, "getWidth").getWidth(), self.basicColorFactory.?.GREEN }));
-        const sensorRange: i32 = self.weaponRange * UnitLayer.SENSOR_RANGE_MULTIPLIER;
-        Inheritance.fieldPointer(self, "initSensorRangeAnimation").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "initSensorRangeAnimation").*), Inheritance.callStatic(AdjustedCircleAnimation, "createW", .{ sensorRange, sensorRange, Inheritance.receiver(self, "getWidth").getWidth(), self.basicColorFactory.?.RED }));
+        Inheritance.fieldPointer(self, "initRangeAnimation").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "initRangeAnimation").*), Inheritance.callStatic(AdjustedCircleAnimation, "createW", .{ self.weaponRange, self.weaponRange, Inheritance.receiver(self, "getWidth").getWidth(), Inheritance.fieldPointer(self.basicColorFactory.?, "GREEN").* }));
+        const sensorRange: i32 = Inheritance.arithmetic(.multiply, self.weaponRange, UnitLayer.SENSOR_RANGE_MULTIPLIER);
+        Inheritance.fieldPointer(self, "initSensorRangeAnimation").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "initSensorRangeAnimation").*), Inheritance.callStatic(AdjustedCircleAnimation, "createW", .{ sensorRange, sensorRange, Inheritance.receiver(self, "getWidth").getWidth(), Inheritance.fieldPointer(self.basicColorFactory.?, "RED").* }));
         _ = Inheritance.call(self.getUnitWaypointBehavior().?, "initRange", .{ self.weaponRange });
-        Inheritance.fieldPointer(self, "fireTimeHelper").*.?.delay = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "fireTimeHelper").*.?.delay), (@as(i32, @intCast(Inheritance.receiver(weaponProperties.?, "getReloadTime").getReloadTime()))));
+        Inheritance.fieldPointer(Inheritance.fieldPointer(self, "fireTimeHelper").*.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "fireTimeHelper").*.?, "delay").*), (Inheritance.number(i32, Inheritance.receiver(weaponProperties.?, "getReloadTime").getReloadTime())));
     }
     
 
@@ -437,7 +453,7 @@ pub const UnitLayer = struct {
         if (!Inheritance.receiverOf(Inheritance.receiver(self, "getHealthInterface").getHealthInterface().?, "isAlive").isAlive()) {
             if (Inheritance.receiver(self, "isReadyForExplosion").isReadyForExplosion()) {
                 const currentFrame: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "destroyAnimationInterface").*.?, "getFrame").getFrame();
-                const size: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "destroyAnimationInterface").*.?, "getSize").getSize() - 1;
+                const size: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.fieldPointer(self, "destroyAnimationInterface").*.?, "getSize").getSize(), 1);
                 if (currentFrame == size) {
                     if (!Inheritance.receiverOf(Inheritance.receiver(self, "getHealthInterface").getHealthInterface().?, "isAlive").isAlive()) {
                         _ = Inheritance.call(self, "setDestroyed", .{ true });
@@ -453,7 +469,7 @@ pub const UnitLayer = struct {
                 _ = Inheritance.call(self, "setReadyForExplosion", .{ true });
             }
         } else {
-            _ = Inheritance.call(&self.base, "processBuiltTick", .{ allBinaryLayerManager });
+            _ = Inheritance.callSuper(&self.base, "processBuiltTick", .{ allBinaryLayerManager });
         }
         _ = Inheritance.receiver(self.captionAnimationHelper.?, "tick").tick();
         _ = Inheritance.call(self.getUnitWaypointBehavior().?, "processTick", .{ allBinaryLayerManager });
@@ -462,20 +478,20 @@ pub const UnitLayer = struct {
 
     pub fn teleportTo(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
         const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getMidPoint").getMidPoint());
-        _ = Inheritance.call(self, "setPosition", .{ point.?.getX() - Inheritance.receiver(self, "getHalfWidth").getHalfWidth(), point.?.getY() - Inheritance.receiver(self, "getHalfHeight").getHalfHeight(), Inheritance.fieldPointer(self, "z").* });
+        _ = Inheritance.call(self, "setPosition", .{ Inheritance.arithmetic(.subtract, point.?.getX(), Inheritance.receiver(self, "getHalfWidth").getHalfWidth()), Inheritance.arithmetic(.subtract, point.?.getY(), Inheritance.receiver(self, "getHalfHeight").getHalfHeight()), Inheritance.fieldPointer(self, "z").* });
     }
     
 
     // throws Exception
     pub fn getCurrentGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*);
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.fieldPointer(self, "x").* + Inheritance.receiver(self, "getHalfWidth").getHalfWidth(), Inheritance.fieldPointer(self, "y").* + Inheritance.receiver(self, "getHalfHeight").getHalfHeight() }));
-        const raceTrackGeographicMap: ?*RaceTrackGeographicMap = Inheritance.cast(?*RaceTrackGeographicMap, geographicMapInterface);
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.plus(Inheritance.fieldPointer(self, "x").*, Inheritance.receiver(self, "getHalfWidth").getHalfWidth()), Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.receiver(self, "getHalfHeight").getHalfHeight()) }));
+        const raceTrackGeographicMap: ?*RaceTrackGeographicMap = Inheritance.upcast(?*RaceTrackGeographicMap, Inheritance.cast(?*RaceTrackGeographicMap, geographicMapInterface));
         if (!Inheritance.call(raceTrackGeographicMap.?, "isValid", .{ geographicMapCellPosition })) {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Position is not really on the map: "), geographicMapCellPosition); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Position is not really on the map: "), geographicMapCellPosition) }; break :exception error.Exception; }});
         }
-        return geographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, geographicMapCellPosition);
     }
     
 
@@ -523,13 +539,13 @@ pub const UnitLayer = struct {
     
 
     pub fn initInputProcessors(self: *Self) void {
-        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.RIGHT)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.RIGHT)]), Inheritance.callStatic(SpecialRightGameInputProcessor, "create1", .{ self }));
-        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.LEFT)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.LEFT)]), Inheritance.callStatic(SpecialLeftGameInputProcessor, "create1", .{ self }));
-        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.KEY_NUM0)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.KEY_NUM0)]), Inheritance.callStatic(SpecialFireGameInputProcessor, "create1", .{ self }));
-        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.KEY_POUND)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.KEY_POUND)]), Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.KEY_NUM0)]);
-        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.DOWN)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.DOWN)]), Inheritance.callStatic(SpecialDownGameInputProcessor, "create1", .{ self }));
-        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.UP)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Canvas.UP)]), Inheritance.callStatic(SpecialUpGameInputProcessor, "create1", .{ self }));
-        _ = self.base.initInputProcessors();
+        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)]), Inheritance.callStatic(SpecialRightGameInputProcessor, "create1", .{ self }));
+        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)]), Inheritance.callStatic(SpecialLeftGameInputProcessor, "create1", .{ self }));
+        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0)]), Inheritance.callStatic(SpecialFireGameInputProcessor, "create1", .{ self }));
+        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "KEY_POUND").KEY_POUND)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "KEY_POUND").KEY_POUND)]), Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast((jclinit_N79563: { Inheritance.clinit(Canvas); break :jclinit_N79563 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; }))]);
+        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)]), Inheritance.callStatic(SpecialDownGameInputProcessor, "create1", .{ self }));
+        Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "UP").UP)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(Inheritance.Declaring(Canvas, "UP").UP)]), Inheritance.callStatic(SpecialUpGameInputProcessor, "create1", .{ self }));
+        _ = Inheritance.receiver(&self.base, "initInputProcessors").initInputProcessors();
     }
     
 
@@ -542,7 +558,7 @@ pub const UnitLayer = struct {
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(list.?, "get", .{ index }));
             const key: i32 = Inheritance.callStatic(GameKeyEventUtil, "getKey", .{ anyType });
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(key)].?, "processEvent", .{ layerManager, GameKeyEvent.NONE });
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "inputProcessorArray").*[@intCast(key)].?, "processEvent", .{ layerManager, (jclinit_N80006: { Inheritance.clinit(GameKeyEvent); break :jclinit_N80006 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
             }
         }
         _ = list.?.clear();
@@ -552,29 +568,29 @@ pub const UnitLayer = struct {
     
 
     pub fn accelerate(self: *Self, accelerate_: ?*BasicDecimal) void {
-        _ = Inheritance.call(Inheritance.receiverOf(self.getVehicleProperties().?, "getVelocityProperties").getVelocityProperties().?, "addVelocityi", .{ accelerate_.?.getUnscaled(), @as(i32, @intCast(Inheritance.receiverOf(Inheritance.receiver(self.rotationAnimationInterfaceP.?, "getAngleInfoP").getAngleInfoP().?, "getAngle").getAngle())), 90 });
+        _ = Inheritance.call(Inheritance.receiverOf(self.getVehicleProperties().?, "getVelocityProperties").getVelocityProperties().?, "addVelocityi", .{ accelerate_.?.getUnscaled(), Inheritance.number(i32, Inheritance.receiverOf(Inheritance.receiver(self.rotationAnimationInterfaceP.?, "getAngleInfoP").getAngleInfoP().?, "getAngle").getAngle()), 90 });
     }
     
 
     // throws Exception
     pub fn fireAll(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         const angleInfo: ?*AngleInfo = Inheritance.upcast(?*AngleInfo, Inheritance.receiver(self.rotationAnimationInterfaceP.?, "getAngleInfoP").getAngleInfoP());
-        const angle: i32 = @as(i32, @intCast((angleInfo.?.getAngle() + Inheritance.fieldPointer(self, "slightAngle").*)));
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "hashtable").*.?, "put", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 1 }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ @as(i32, @intCast(Inheritance.receiverOf(Inheritance.call(AngleFactory.getInstance().?, "getAt", .{ angle }).?, "getValue").getValue())) }) });
-        const salvoInterface: ?*SalvoInterface = Inheritance.cast(?*SalvoInterface, Inheritance.receiver(self, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(0)]);
-        _ = Inheritance.call(salvoInterface.?, "process", .{ layerManager, @as(i16, @intCast(angle)), @as(i16, @intCast(90)) });
+        const angle: i32 = Inheritance.number(i32, (Inheritance.plus(angleInfo.?.getAngle(), Inheritance.fieldPointer(self, "slightAngle").*)));
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "hashtable").*.?, "put", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 1 }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ Inheritance.number(i32, Inheritance.receiverOf(Inheritance.call(AngleFactory.getInstance().?, "getAt", .{ angle }).?, "getValue").getValue()) }) });
+        const salvoInterface: ?*SalvoInterface = Inheritance.upcast(?*SalvoInterface, Inheritance.cast(?*SalvoInterface, Inheritance.receiver(self, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(0)]));
+        _ = Inheritance.call(salvoInterface.?, "process", .{ layerManager, Inheritance.number(i16, angle), Inheritance.number(i16, 90) });
     }
     
 
     pub fn downgrade(self: *Self) void {
-        if (Inheritance.receiver(self, "getLevel").getLevel() > 1) {
-            _ = self.base.downgrade();
+        if (Inheritance.arithmetic(.greater, Inheritance.receiver(self, "getLevel").getLevel(), 1)) {
+            _ = Inheritance.receiver(&self.base, "downgrade").downgrade();
         }
     }
     
 
     pub fn upgrade(self: *Self) void {
-        _ = self.base.upgrade();
+        _ = Inheritance.receiver(&self.base, "upgrade").upgrade();
         _ = self.initRangeHack();
     }
     
@@ -587,11 +603,11 @@ pub const UnitLayer = struct {
 
     // throws Exception
     pub fn trackTo(self: *Self, reason: ?*String) void {
-        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*);
+        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*));
         const nextUnvisitedPathGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, waypointBehaviorBase.?.getNextUnvisitedPathGeographicMapCellPosition());
         const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(nextUnvisitedPathGeographicMapCellPosition.?, "getMidPoint").getMidPoint());
-        const dx: i32 = (Inheritance.receiver(self, "getXP").getXP() + Inheritance.receiver(self, "getHalfWidth").getHalfWidth()) - point.?.getX();
-        const dy: i32 = (Inheritance.receiver(self, "getYP").getYP() + Inheritance.receiver(self, "getHalfHeight").getHalfHeight()) - point.?.getY();
+        const dx: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(self, "getXP").getXP(), Inheritance.receiver(self, "getHalfWidth").getHalfWidth())), point.?.getX());
+        const dy: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(self, "getYP").getYP(), Inheritance.receiver(self, "getHalfHeight").getHalfHeight())), point.?.getY());
         _ = Inheritance.call(self.rtsLogHelper.?, "trackTo", .{ self, nextUnvisitedPathGeographicMapCellPosition, dx, dy, reason });
         _ = Inheritance.call(self, "trackToDXY", .{ dx, dy });
     }
@@ -607,49 +623,49 @@ pub const UnitLayer = struct {
     // throws Exception
     pub fn turnTo(self: *Self, dx: i32, dy: i32, targetAngleParameter: i32) bool {
         var targetAngle = targetAngleParameter;
-        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*);
+        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*));
         const nextUnvisitedPathGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, waypointBehaviorBase.?.getNextUnvisitedPathGeographicMapCellPosition());
         var evading: bool = false;
-        if (Object.same(Inheritance.receiverOf(self.getUnitWaypointBehavior().?, "getSensorAction").getSensorAction(), SensorActionFactory.getInstance().?.EVADE)) {
+        if (Object.same(Inheritance.receiverOf(self.getUnitWaypointBehavior().?, "getSensorAction").getSensorAction(), Inheritance.fieldPointer(SensorActionFactory.getInstance().?, "EVADE").*)) {
             _ = Inheritance.call(self.rtsLogHelper.?, "evade", .{ self });
             evading = true;
             targetAngle += 180;
         }
         const angleInfo: ?*AngleInfo = Inheritance.upcast(?*AngleInfo, Inheritance.receiver(self.rotationAnimationInterfaceP.?, "getAngleInfoP").getAngleInfoP());
-        const angle: i32 = Inheritance.call(FrameUtil.getInstance().?, "adjustAngleToFrameAngle", .{ angleInfo.?.getAngle() - 270 });
+        const angle: i32 = Inheritance.call(FrameUtil.getInstance().?, "adjustAngleToFrameAngle", .{ Inheritance.arithmetic(.subtract, angleInfo.?.getAngle(), 270) });
         _ = Inheritance.call(self.rtsLogHelper.?, "turnTo", .{ self, dx, dy, angleInfo, angle, self.movementAngle, evading, targetAngle });
         const gameKeyEventFactory: ?*GameKeyEventFactory = Inheritance.upcast(?*GameKeyEventFactory, GameKeyEventFactory.getInstance());
         if (dx == 0 and dy == 0) {
             _ = Inheritance.call(self.rtsLogHelper.?, "doneMoving", .{ self });
             return true;
-        } else if ((@as(i32, @intCast(Inheritance.receiver(self.movementAngle.?, "getValue").getValue()))) == angle) {
-            if (dx > 0 and Object.same(self.movementAngle, self.angleFactory.?.LEFT)) {
+        } else if ((Inheritance.number(i32, Inheritance.receiver(self.movementAngle.?, "getValue").getValue())) == angle) {
+            if (dx > 0 and Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "LEFT").*)) {
                 _ = Inheritance.call(self.rtsLogHelper.?, "movingLeft", .{ self });
                 return false;
             }
-            if (dx < 0 and Object.same(self.movementAngle, self.angleFactory.?.RIGHT)) {
+            if (dx < 0 and Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "RIGHT").*)) {
                 _ = Inheritance.call(self.rtsLogHelper.?, "movingRight", .{ self });
                 return false;
             }
-            if (dy > 0 and Object.same(self.movementAngle, self.angleFactory.?.UP)) {
+            if (dy > 0 and Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "UP").*)) {
                 _ = Inheritance.call(self.rtsLogHelper.?, "movingUp", .{ self });
                 return false;
             }
-            if (dy < 0 and Object.same(self.movementAngle, self.angleFactory.?.DOWN)) {
+            if (dy < 0 and Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "DOWN").*)) {
                 _ = Inheritance.call(self.rtsLogHelper.?, "movingDown", .{ self });
                 return false;
             }
             _ = Inheritance.call(self.rtsLogHelper.?, "currentMoveEnded", .{ self });
-            if (Object.same(self.movementAngle, self.angleFactory.?.LEFT) or Object.same(self.movementAngle, self.angleFactory.?.RIGHT)) {
+            if (Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "LEFT").*) or Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "RIGHT").*)) {
                 _ = Inheritance.call(self, "handleDeltalY", .{ dx, dy });
-            } else if (Object.same(self.movementAngle, self.angleFactory.?.UP) or Object.same(self.movementAngle, self.angleFactory.?.DOWN)) {
+            } else if (Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "UP").*) or Object.same(self.movementAngle, Inheritance.fieldPointer(self.angleFactory.?, "DOWN").*)) {
                 _ = Inheritance.call(self, "handleDeltalX", .{ dx, dy });
             }
             return true;
         } else {
-            if (!Object.same(nextUnvisitedPathGeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)) {
+            if (!Object.same(nextUnvisitedPathGeographicMapCellPosition, (jclinit_N82419: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N82419 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
                 if (!Object.same(self.steeringInsideGeographicMapCellPosition, nextUnvisitedPathGeographicMapCellPosition)) {
-                    if (@abs(dx) > @abs(dy) and dy != 0) {
+                    if (Inheritance.arithmetic(.greater, Inheritance.abs(dx), Inheritance.abs(dy)) and dy != 0) {
                         _ = Inheritance.call(self, "handleDeltalY", .{ dx, dy });
                     } else if (dx != 0) {
                         _ = Inheritance.call(self, "handleDeltalX", .{ dx, dy });
@@ -657,13 +673,13 @@ pub const UnitLayer = struct {
                         _ = Inheritance.call(self, "handleDeltalY", .{ dx, dy });
                     }
                 }
-                const deltaAngle2: i32 = Inheritance.receiver(self.movementAngle.?, "getValue").getValue() - angle;
+                const deltaAngle2: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(self.movementAngle.?, "getValue").getValue(), angle);
                 if (deltaAngle2 > 0) {
                     _ = Inheritance.call(self.rtsLogHelper.?, "rotateRight", .{ self });
-                    _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, Canvas.RIGHT }) });
+                    _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, (jclinit_N82993: { Inheritance.clinit(Canvas); break :jclinit_N82993 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) }) });
                 } else {
                     _ = Inheritance.call(self.rtsLogHelper.?, "rotateLeft", .{ self });
-                    _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, Canvas.LEFT }) });
+                    _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, (jclinit_N82893: { Inheritance.clinit(Canvas); break :jclinit_N82893 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) }) });
                 }
                 return true;
             } else {
@@ -676,13 +692,13 @@ pub const UnitLayer = struct {
 
     pub fn handleDeltalX(self: *Self, dx: i32, dy: i32) void {
         _ = dy;
-        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*);
+        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*));
         const nextUnvisitedPathGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, waypointBehaviorBase.?.getNextUnvisitedPathGeographicMapCellPosition());
         if (dx > 0) {
-            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), self.angleFactory.?.LEFT);
+            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), Inheritance.fieldPointer(self.angleFactory.?, "LEFT").*);
             self.steeringInsideGeographicMapCellPosition = nextUnvisitedPathGeographicMapCellPosition;
         } else {
-            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), self.angleFactory.?.RIGHT);
+            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), Inheritance.fieldPointer(self.angleFactory.?, "RIGHT").*);
             self.steeringInsideGeographicMapCellPosition = nextUnvisitedPathGeographicMapCellPosition;
         }
         _ = Inheritance.call(self.rtsLogHelper.?, "handle", .{ self, self.movementAngle });
@@ -691,13 +707,13 @@ pub const UnitLayer = struct {
 
     pub fn handleDeltalY(self: *Self, dx: i32, dy: i32) void {
         _ = dx;
-        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*);
+        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.cast(?*WaypointBehaviorBase, Inheritance.fieldPointer(self, "waypointBehaviorBase").*));
         const nextUnvisitedPathGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, waypointBehaviorBase.?.getNextUnvisitedPathGeographicMapCellPosition());
         if (dy > 0) {
-            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), self.angleFactory.?.UP);
+            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), Inheritance.fieldPointer(self.angleFactory.?, "UP").*);
             self.steeringInsideGeographicMapCellPosition = nextUnvisitedPathGeographicMapCellPosition;
         } else {
-            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), self.angleFactory.?.DOWN);
+            self.movementAngle = Inheritance.upcast(@TypeOf(self.movementAngle), Inheritance.fieldPointer(self.angleFactory.?, "DOWN").*);
             self.steeringInsideGeographicMapCellPosition = nextUnvisitedPathGeographicMapCellPosition;
         }
         _ = Inheritance.call(self.rtsLogHelper.?, "handle", .{ self, self.movementAngle });
@@ -711,9 +727,9 @@ pub const UnitLayer = struct {
             {
                 var index: i32 = list.?.size() - 1;
                 while (index >= 0) : (index -= 1) {
-                const steeringVisitor: ?*SteeringVisitor = Inheritance.cast(?*SteeringVisitor, Inheritance.call(list.?, "get", .{ index }));
+                const steeringVisitor: ?*SteeringVisitor = Inheritance.upcast(?*SteeringVisitor, Inheritance.cast(?*SteeringVisitor, Inheritance.call(list.?, "get", .{ index })));
                 const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(steeringVisitor.?, "visit", .{ self }));
-                if (anyType == null) {
+                if (Object.isNull(anyType)) {
                     _ = Inheritance.call(list.?, "removeAt", .{ index });
                 }
                 }
@@ -731,14 +747,14 @@ pub const UnitLayer = struct {
         if (Inheritance.receiverOf(self.getUnitWaypointBehavior().?, "needToMove").needToMove()) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "rtsLayer2LogHelper").*.?, "steeringUp", .{ self });
             if (Inheritance.fieldPointer(self, "showMoreCaptionStates").* and !Inheritance.receiver(self.captionAnimationHelper.?, "isShowing").isShowing()) {
-                _ = Inheritance.call(self.captionAnimationHelper.?, "update", .{ UnitLayer.MOVE, self.basicColorFactory.?.GREEN });
+                _ = Inheritance.call(self.captionAnimationHelper.?, "update", .{ UnitLayer.MOVE, Inheritance.fieldPointer(self.basicColorFactory.?, "GREEN").* });
             }
-            _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, Canvas.UP }) });
+            _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, (jclinit_N85756: { Inheritance.clinit(Canvas); break :jclinit_N85756 Inheritance.Declaring(Canvas, "UP").UP; }) }) });
         } else {
-            _ = Inheritance.call(self.captionAnimationHelper.?, "update", .{ CommonPhoneStrings.getInstance().?.FIRE, self.basicColorFactory.?.RED });
+            _ = Inheritance.call(self.captionAnimationHelper.?, "update", .{ Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "FIRE").*, Inheritance.fieldPointer(self.basicColorFactory.?, "RED").* });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "rtsLayer2LogHelper").*.?, "steeringFireOrStop", .{ self });
             _ = self.allStop();
-            _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, Canvas.KEY_NUM0 }) });
+            _ = Inheritance.call(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "add", .{ Inheritance.call(gameKeyEventFactory.?, "getInstanceForKey", .{ self, (jclinit_N85502: { Inheritance.clinit(Canvas); break :jclinit_N85502 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; }) }) });
             _ = Inheritance.call(TrackingEventHandler.getInstance().?, "fireEvent", .{ self.getTrackingEvent() });
         }
     }
@@ -747,20 +763,20 @@ pub const UnitLayer = struct {
     pub fn move(self: *Self) void {
         { // try
             const velocityProperties: ?*VelocityProperties = Inheritance.upcast(?*VelocityProperties, Inheritance.receiverOf(self.getVehicleProperties().?, "getVelocityProperties").getVelocityProperties());
-            const velocityXScaled: i64 = @as(i64, @intCast(Inheritance.receiverOf(Inheritance.receiver(velocityProperties.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getScaled").getScaled()));
-            const velocityYScaled: i64 = @as(i64, @intCast(Inheritance.receiverOf(Inheritance.receiver(velocityProperties.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getScaled").getScaled()));
+            const velocityXScaled: i64 = Inheritance.number(i64, Inheritance.receiverOf(Inheritance.receiver(velocityProperties.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getScaled").getScaled());
+            const velocityYScaled: i64 = Inheritance.number(i64, Inheritance.receiverOf(Inheritance.receiver(velocityProperties.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getScaled").getScaled());
             _ = Inheritance.receiverOf(self.getUnitWaypointBehavior().?, "move").move();
             if (velocityXScaled != 0 or velocityYScaled != 0) {
                 _ = Inheritance.call(self.getUnitWaypointBehavior().?, "setMoving", .{ true });
-                const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*);
+                const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*));
                 const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-                _ = Inheritance.call(self.layerPartialCellPositionsUtil.?, "getAllDXY", .{ geographicMapInterface, self, @as(i32, @intCast(velocityXScaled)), @as(i32, @intCast(velocityYScaled)), UnitLayer.getPartialpositionlist() });
-                const cellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(DropCellPositionHistory.getInstance().?, "getCellPositionWithDrop", .{ UnitLayer.getPartialpositionlist() }));
-                if (Object.same(cellPosition, self.cellPositionFactory.?.NONE)) {
+                _ = Inheritance.call(self.layerPartialCellPositionsUtil.?, "getAllDXY", .{ geographicMapInterface, self, Inheritance.number(i32, velocityXScaled), Inheritance.number(i32, velocityYScaled), UnitLayer.getPartialpositionlist() });
+                const cellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(DropCellPositionHistory.getInstance().?, "getCellPositionWithDrop", .{ UnitLayer.getPartialpositionlist() })));
+                if (Object.same(cellPosition, Inheritance.fieldPointer(self.cellPositionFactory.?, "NONE").*)) {
                     const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
                     const tiledLayerUtil: ?*TiledLayerUtil = Inheritance.upcast(?*TiledLayerUtil, TiledLayerUtil.getInstance());
-                    var x: i32 = Inheritance.fieldPointer(self, "x").* + @as(i32, @intCast(velocityXScaled));
-                    var y: i32 = Inheritance.fieldPointer(self, "y").* + @as(i32, @intCast(velocityYScaled));
+                    var x: i32 = Inheritance.plus(Inheritance.fieldPointer(self, "x").*, Inheritance.number(i32, velocityXScaled));
+                    var y: i32 = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.number(i32, velocityYScaled));
                     x = Inheritance.call(tiledLayerUtil.?, "keepOnMapX", .{ tiledLayer, x, Inheritance.receiver(self, "getWidth").getWidth() });
                     y = Inheritance.call(tiledLayerUtil.?, "keepOnMapY", .{ tiledLayer, y, Inheritance.receiver(self, "getHeight").getHeight() });
                     _ = Inheritance.call(self, "setPosition", .{ x, y, Inheritance.fieldPointer(self, "z").* });
@@ -780,7 +796,7 @@ pub const UnitLayer = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("move"), e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("move"), e });
     }
     
 
@@ -793,7 +809,7 @@ pub const UnitLayer = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         if (Inheritance.receiver(self, "isVisible").isVisible()) {
-            _ = Inheritance.call(&self.base, "paint", .{ graphics });
+            _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
             const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
             const viewX: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
             const viewY: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
@@ -811,19 +827,19 @@ pub const UnitLayer = struct {
 
     // throws Exception
     pub fn onBuildingEvent(self: *Self, event: ?*RTSLayerEvent) void {
-        const buildingLayer: ?*BuildingLayer = Inheritance.cast(?*BuildingLayer, Inheritance.receiver(event.?, "getRtsLayer").getRtsLayer());
+        const buildingLayer: ?*BuildingLayer = Inheritance.upcast(?*BuildingLayer, Inheritance.cast(?*BuildingLayer, Inheritance.receiver(event.?, "getRtsLayer").getRtsLayer()));
         _ = Inheritance.call(self.getUnitWaypointBehavior().?, "moveAwayFromBuilding", .{ buildingLayer });
     }
     
 
     pub fn getVehicleProperties(self: *Self) ?*VehicleProperties {
-        return self.vehicleProperties;
+        return Inheritance.upcast(?*VehicleProperties, self.vehicleProperties);
     }
     
 
     // throws Exception
     pub fn damage(self: *Self, damage_: i32, damageType: i32) void {
-        _ = Inheritance.call(&self.base, "damage", .{ damage_, damageType });
+        _ = Inheritance.callSuper(&self.base, "damage", .{ damage_, damageType });
         _ = Inheritance.call(self.damageFloaters.?, "add", .{ damage_ });
         if (damage_ > 0) {
             _ = Inheritance.call(Inheritance.receiver(self, "getHealthInterface").getHealthInterface().?, "damage", .{ damage_ });
@@ -834,15 +850,15 @@ pub const UnitLayer = struct {
     // throws Exception
     pub fn getDamage(self: *Self, damageType: i32) i32 {
         _ = damageType;
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     // throws Exception
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, String.literal("setDestroyed") });
-        _ = Inheritance.call(&self.base, "setDestroyed", .{ destroyed });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("setDestroyed") });
+        _ = Inheritance.callSuper(&self.base, "setDestroyed", .{ destroyed });
         if (Inheritance.receiver(self, "isDestroyed").isDestroyed()) {
             _ = Inheritance.call(Inheritance.callStatic(WaypointEventHandlerFactory, "getInstance", .{ Inheritance.receiver(self, "getGroupInterface").getGroupInterface()[@intCast(0)] }).?, "removeListener", .{ self.getUnitWaypointBehavior() });
             _ = Inheritance.call(TrackingEventHandler.getInstance().?, "removeListener", .{ self });
@@ -856,10 +872,10 @@ pub const UnitLayer = struct {
                         _ = Inheritance.call(Inheritance.fieldPointer(self, "vibration").*.?, "vibrate", .{ Inheritance.fieldPointer(self, "duration").*, 0, 0 });
                     } else if (damage_ < 1000) {
                         _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "shakeListener").*.?, "onMediumShakeEvent").onMediumShakeEvent();
-                        _ = Inheritance.call(Inheritance.fieldPointer(self, "vibration").*.?, "vibrate", .{ Inheritance.fieldPointer(self, "duration").* * 2, 0, 0 });
+                        _ = Inheritance.call(Inheritance.fieldPointer(self, "vibration").*.?, "vibrate", .{ Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(self, "duration").*, 2), 0, 0 });
                     } else if (damage_ < 3000) {
                         _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "shakeListener").*.?, "onLargeShakeEvent").onLargeShakeEvent();
-                        _ = Inheritance.call(Inheritance.fieldPointer(self, "vibration").*.?, "vibrate", .{ Inheritance.fieldPointer(self, "duration").* * 4, 0, 0 });
+                        _ = Inheritance.call(Inheritance.fieldPointer(self, "vibration").*.?, "vibrate", .{ Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(self, "duration").*, 4), 0, 0 });
                     }
                 }
             }
@@ -874,7 +890,7 @@ pub const UnitLayer = struct {
 
     // throws Exception
     pub fn clearResourceAnimation(self: *Self) void {
-        self.resourceAnimation = Inheritance.cast(?*IndexedAnimation, Inheritance.call(NullIndexedAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
+        self.resourceAnimation = Inheritance.upcast(@TypeOf(self.resourceAnimation), Inheritance.cast(?*IndexedAnimation, Inheritance.call(NullIndexedAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 })));
     }
     
 
@@ -908,45 +924,46 @@ pub const UnitLayer = struct {
         const rtsLayerHudPaintable: ?*RTSLayerHudPaintable = Inheritance.upcast(?*RTSLayerHudPaintable, RTSLayerHudPaintable.getInstance());
         _ = Inheritance.call(rtsLayerHudPaintable.?, "setBasicColorP", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*.?, "getForegroundBasicColor").getForegroundBasicColor() });
         _ = Inheritance.call(rtsLayerHudPaintable.?, "setRtsLayer", .{ self });
-        return Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable);
+        return Inheritance.upcast(?*SelectionHudPaintable, Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable));
     }
     
 
     pub fn getHudPaintable(self: *Self) ?*SelectionHudPaintable {
-        _ = self;
+        _ = &self;
         const rtsLayerHudPaintable: ?*RTSLayerHudPaintable = Inheritance.upcast(?*RTSLayerHudPaintable, RTSLayerHudPaintable.getInstance());
-        return Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable);
+        return Inheritance.upcast(?*SelectionHudPaintable, Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable));
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
-        return UnitLayer.getStaticType();
+        _ = &self;
+        return 1;
     }
     
 
     pub fn getStaticType() i32 {
+        Self.jclinit();
         return 1;
     }
     
 
     pub fn getUnitWaypointBehavior(self: *Self) ?*UnitWaypointBehavior {
-        return Inheritance.cast(?*UnitWaypointBehavior, Inheritance.receiver(self, "getWaypointBehavior").getWaypointBehavior());
+        return Inheritance.upcast(?*UnitWaypointBehavior, Inheritance.upcast(?*UnitWaypointBehavior, Inheritance.cast(?*UnitWaypointBehavior, Inheritance.receiver(self, "getWaypointBehavior").getWaypointBehavior())));
     }
     
 
     pub fn getTrackingEvent(self: *Self) ?*TrackingEvent {
-        return self.trackingEvent;
+        return Inheritance.upcast(?*TrackingEvent, self.trackingEvent);
     }
     
 
     pub fn getCaptionAnimationHelper(self: *Self) ?*CaptionAnimationHelperBase {
-        return self.captionAnimationHelper;
+        return Inheritance.upcast(?*CaptionAnimationHelperBase, self.captionAnimationHelper);
     }
     
 
     pub fn isSelfUpgradeable(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -957,7 +974,8 @@ pub const UnitLayer = struct {
     
 
     pub fn getPartialpositionlist() ?*BasicArrayList {
-        return Inheritance.upcast(?*BasicArrayList, UnitLayer.partialPositionList);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, UnitLayer.partialPositionList));
     }
 };
 

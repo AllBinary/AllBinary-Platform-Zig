@@ -23,22 +23,37 @@ const PlayerQueue = @import("org/allbinary/media/audio/PlayerQueue.zig").PlayerQ
 pub const SecondaryPlayerQueueFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.SecondaryPlayerQueueFactory";
-    var SINGLETON: ?*PlayerQueue = undefined;
+    var SINGLETON: ?*PlayerQueue = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.callStatic(PlayerQueue, "create1", .{ 4 });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PlayerQueue {
-        return Inheritance.upcast(?*PlayerQueue, SecondaryPlayerQueueFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*PlayerQueue, Inheritance.upcast(?*PlayerQueue, SecondaryPlayerQueueFactory.SINGLETON));
     }
 };
 

@@ -27,10 +27,16 @@ pub const TouchButtonResource = struct {
     pub fn create2(resource: ?*String, hint: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(resource, hint);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, resource: ?*String, hint: ?*String) void {
+        _ = &this;
         this.initFields();
         this.RESOURCE = resource;
         this.HINT = hint;
-        return this;
     }
 };
 

@@ -60,9 +60,16 @@ pub const ImageComparisonSearch = struct {
     
 
     pub fn create3(bufferedImage: ?*BufferedImage, bufferedImage2: ?*BufferedImage, tolerance: i32) *Self {
-        _ = tolerance;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(bufferedImage, bufferedImage2, tolerance);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, bufferedImage: ?*BufferedImage, bufferedImage2: ?*BufferedImage, tolerance: i32) void {
+        _ = &this;
+        _ = tolerance;
         this.initFields();
         this.nonMatchingPixelVector = Inheritance.upcast(@TypeOf(this.nonMatchingPixelVector), BasicArrayListD.create());
         _ = Inheritance.call(this, "setBufferedImages", .{ array_N66255: { const array_N66255_array = allocator.alloc(?*BufferedImage, @intCast(2)) catch unreachable; @memset(array_N66255_array, null); break :array_N66255 array_N66255_array; } });
@@ -72,7 +79,7 @@ pub const ImageComparisonSearch = struct {
         this.imageWidth = bufferedImage.?.getWidth();
         if (!Object.same(bufferedImage.?.getHeight(), bufferedImage2.?.getHeight())) {
             this.isSameHeight = false;
-            if (this.imageHeight > bufferedImage2.?.getHeight()) {
+            if (Inheritance.arithmetic(.greater, this.imageHeight, bufferedImage2.?.getHeight())) {
                 this.imageHeight = bufferedImage2.?.getHeight();
             }
         } else {
@@ -80,7 +87,7 @@ pub const ImageComparisonSearch = struct {
         }
         if (!Object.same(bufferedImage.?.getWidth(), bufferedImage2.?.getWidth())) {
             this.isSameWidth = false;
-            if (this.imageWidth > bufferedImage2.?.getWidth()) {
+            if (Inheritance.arithmetic(.greater, this.imageWidth, bufferedImage2.?.getWidth())) {
                 this.imageWidth = bufferedImage2.?.getWidth();
             }
         } else {
@@ -88,17 +95,16 @@ pub const ImageComparisonSearch = struct {
         }
         if (!this.isSameWidth or !this.isSameHeight) {
             const imageUtil: ?*ImageUtil = Inheritance.upcast(?*ImageUtil, ImageUtil.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("Images were not the same size? Most likely a resolution change."), this, this.commonStrings.?.CONSTRUCTOR });
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("1: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage })), this, this.commonStrings.?.CONSTRUCTOR });
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("2: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage2 })), this, this.commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("Images were not the same size? Most likely a resolution change."), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("1: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage })), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("2: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage2 })), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
-        return this;
     }
     
 
     pub fn getMatchingPercent(self: *Self) f32 {
         if (self.matchingPercent == @as(f32, @floatFromInt(-1))) {
-            self.matchingPercent = @as(f32, @floatFromInt(self.pixelsThatMatch)) / @as(f32, @floatFromInt((self.imageWidth * self.imageHeight)));
+            self.matchingPercent = @as(f32, @floatFromInt(self.pixelsThatMatch)) / Inheritance.number(f32, @as(f32, @floatFromInt((self.imageWidth * self.imageHeight))));
         }
         return self.matchingPercent;
     }
@@ -110,7 +116,7 @@ pub const ImageComparisonSearch = struct {
     
 
     pub fn getNonMatchingPixelVector(self: *Self) ?*BasicArrayList {
-        return self.nonMatchingPixelVector;
+        return Inheritance.upcast(?*BasicArrayList, self.nonMatchingPixelVector);
     }
     
 

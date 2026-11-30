@@ -24,36 +24,51 @@ const GameConfigurationCentral = @import("org/allbinary/game/configuration/GameC
 pub const GameSpeed = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameSpeed";
-    var instance: ?*GameSpeed = undefined;
+    var instance: ?*GameSpeed = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameSpeed.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getSpeed(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         const speedGameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SPEED").*);
         return (Inheritance.arithmetic(.subtract, Inheritance.receiverOf(speedGameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(speedGameConfiguration.?.getValue().?, "intValue").intValue()) + 1);
     }
     
 
     pub fn getDelay(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         const speedGameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SPEED").*);
         return Inheritance.arithmetic(.multiply, 19, (Inheritance.arithmetic(.subtract, Inheritance.receiverOf(speedGameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(speedGameConfiguration.?.getValue().?, "intValue").intValue())));
     }
     
 
     pub fn getInstance() ?*GameSpeed {
-        return Inheritance.upcast(?*GameSpeed, GameSpeed.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameSpeed, Inheritance.upcast(?*GameSpeed, GameSpeed.instance));
     }
 };
 

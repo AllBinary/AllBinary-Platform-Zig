@@ -23,8 +23,11 @@ const GPoint = @import("org/allbinary/graphics/GPoint.zig").GPoint;
 const CanvasDom = @import("org/allbinary/graphics/j2me/workarea/canvas/CanvasDom.zig").CanvasDom;
 const IntegerDimension = @import("org/allbinary/graphics/j2me/workarea/canvas/IntegerDimension.zig").IntegerDimension;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const KeyEvent = @import("java/awt/event/KeyEvent.zig").KeyEvent;
+// const MouseEvent = @import("java/awt/event/MouseEvent.zig").MouseEvent;
 const Points = @import("org/allbinary/graphics/j2me/workarea/tools/Points.zig").Points;
 const Double = @import("java/lang/Double.zig").Double;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const GraphicItemInterface = struct {
@@ -33,37 +36,37 @@ pub const GraphicItemInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    setColorFn: *const fn (pointer: *anyopaque, color: ?*Color) void,
-    getTreeNodeFn: *const fn (pointer: *anyopaque) ?*MutableTreeNode,
-    getPointsInterfaceFn: *const fn (pointer: *anyopaque) ?*Points,
-    setPointsInterfaceFn: *const fn (pointer: *anyopaque, points: ?*Points) void,
-    isValidFn: *const fn (pointer: *anyopaque) bool,
-    isActiveFn: *const fn (pointer: *anyopaque) bool,
-    deactivateFn: *const fn (pointer: *anyopaque) void,
-    activateFn: *const fn (pointer: *anyopaque) void,
-    setFulcrumPointFn: *const fn (pointer: *anyopaque, point: ?*GPoint) void,
-    translateFn: *const fn (pointer: *anyopaque, x: i32, y: i32) void,
-    setRotateFn: *const fn (pointer: *anyopaque, theta: f64) void,
-    addRotateFn: *const fn (pointer: *anyopaque, theta: f64) void,
-    setAngleFn: *const fn (pointer: *anyopaque, angle: f64) void,
-    addAngleFn: *const fn (pointer: *anyopaque, angle: f64) void,
-    getAngleFn: *const fn (pointer: *anyopaque) f64,
-    paintFn: *const fn (pointer: *anyopaque, g: ?*Graphics, canvasAngle: ?*Double, dimension: ?*IntegerDimension, x: i32, y: i32) void,
-    toDomFn: *const fn (pointer: *anyopaque, canvasDom: ?*CanvasDom) ?*Node,
-    removePointFn: *const fn (pointer: *anyopaque) ?*GPoint,
-    addPointFn: *const fn (pointer: *anyopaque, point: ?*GPoint) void,
-    mouseClickedFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
-    mouseEnteredFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent) void,
-    mouseExitedFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent) void,
-    mousePressedFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
-    mouseReleasedFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
-    mouseDraggedFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
-    mouseMovedFn: *const fn (pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
-    keyPressedFn: *const fn (pointer: *anyopaque, keyEvent: ?*KeyEvent) void,
-    keyReleasedFn: *const fn (pointer: *anyopaque, keyEvent: ?*KeyEvent) void,
-    keyTypedFn: *const fn (pointer: *anyopaque, keyEvent: ?*KeyEvent) void,
-    duplicateFn: *const fn (pointer: *anyopaque) ?*GraphicItemInterface,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setColorFn: *const fn (interface_pointer: *anyopaque, color: ?*Color) void,
+    getTreeNodeFn: *const fn (interface_pointer: *anyopaque) ?*MutableTreeNode,
+    getPointsInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*Points,
+    setPointsInterfaceFn: *const fn (interface_pointer: *anyopaque, points: ?*Points) void,
+    isValidFn: *const fn (interface_pointer: *anyopaque) bool,
+    isActiveFn: *const fn (interface_pointer: *anyopaque) bool,
+    deactivateFn: *const fn (interface_pointer: *anyopaque) void,
+    activateFn: *const fn (interface_pointer: *anyopaque) void,
+    setFulcrumPointFn: *const fn (interface_pointer: *anyopaque, point: ?*GPoint) void,
+    translateFn: *const fn (interface_pointer: *anyopaque, x: i32, y: i32) void,
+    setRotateFn: *const fn (interface_pointer: *anyopaque, theta: f64) void,
+    addRotateFn: *const fn (interface_pointer: *anyopaque, theta: f64) void,
+    setAngleFn: *const fn (interface_pointer: *anyopaque, angle: f64) void,
+    addAngleFn: *const fn (interface_pointer: *anyopaque, angle: f64) void,
+    getAngleFn: *const fn (interface_pointer: *anyopaque) f64,
+    paintFn: *const fn (interface_pointer: *anyopaque, g: ?*Graphics, canvasAngle: ?*Double, dimension: ?*IntegerDimension, x: i32, y: i32) void,
+    toDomFn: *const fn (interface_pointer: *anyopaque, canvasDom: ?*CanvasDom) ?*Node,
+    removePointFn: *const fn (interface_pointer: *anyopaque) ?*GPoint,
+    addPointFn: *const fn (interface_pointer: *anyopaque, point: ?*GPoint) void,
+    mouseClickedFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
+    mouseEnteredFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent) void,
+    mouseExitedFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent) void,
+    mousePressedFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
+    mouseReleasedFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
+    mouseDraggedFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
+    mouseMovedFn: *const fn (interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void,
+    keyPressedFn: *const fn (interface_pointer: *anyopaque, keyEvent: ?*KeyEvent) void,
+    keyReleasedFn: *const fn (interface_pointer: *anyopaque, keyEvent: ?*KeyEvent) void,
+    keyTypedFn: *const fn (interface_pointer: *anyopaque, keyEvent: ?*KeyEvent) void,
+    duplicateFn: *const fn (interface_pointer: *anyopaque) ?*GraphicItemInterface,
 
     pub fn getName(self: *Self) ?*String {
         return self.getNameFn(self.pointer);
@@ -195,134 +198,135 @@ pub const GraphicItemInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn setColor(pointer: *anyopaque, color: ?*Color) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setColor").setColor(color);
+            fn setColor(interface_pointer: *anyopaque, color: ?*Color) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setColor", .{ color });
             }
-            fn getTreeNode(pointer: *anyopaque) ?*MutableTreeNode {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTreeNode(interface_pointer: *anyopaque) ?*MutableTreeNode {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*MutableTreeNode, Inheritance.receiver(implementation, "getTreeNode").getTreeNode());
             }
-            fn getPointsInterface(pointer: *anyopaque) ?*Points {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPointsInterface(interface_pointer: *anyopaque) ?*Points {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Points, Inheritance.receiver(implementation, "getPointsInterface").getPointsInterface());
             }
-            fn setPointsInterface(pointer: *anyopaque, points: ?*Points) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPointsInterface").setPointsInterface(points);
+            fn setPointsInterface(interface_pointer: *anyopaque, points: ?*Points) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPointsInterface", .{ points });
             }
-            fn isValid(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isValid(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isValid").isValid();
             }
-            fn isActive(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isActive(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isActive").isActive();
             }
-            fn deactivate(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn deactivate(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "deactivate").deactivate();
             }
-            fn activate(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn activate(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "activate").activate();
             }
-            fn setFulcrumPoint(pointer: *anyopaque, point: ?*GPoint) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setFulcrumPoint").setFulcrumPoint(point);
+            fn setFulcrumPoint(interface_pointer: *anyopaque, point: ?*GPoint) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setFulcrumPoint", .{ point });
             }
-            fn translate(pointer: *anyopaque, x: i32, y: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "translate").translate(x, y);
+            fn translate(interface_pointer: *anyopaque, x: i32, y: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "translate", .{ x, y });
             }
-            fn setRotate(pointer: *anyopaque, theta: f64) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRotate").setRotate(theta);
+            fn setRotate(interface_pointer: *anyopaque, theta: f64) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRotate", .{ theta });
             }
-            fn addRotate(pointer: *anyopaque, theta: f64) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addRotate").addRotate(theta);
+            fn addRotate(interface_pointer: *anyopaque, theta: f64) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addRotate", .{ theta });
             }
-            fn setAngle(pointer: *anyopaque, angle: f64) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setAngle").setAngle(angle);
+            fn setAngle(interface_pointer: *anyopaque, angle: f64) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setAngle", .{ angle });
             }
-            fn addAngle(pointer: *anyopaque, angle: f64) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addAngle").addAngle(angle);
+            fn addAngle(interface_pointer: *anyopaque, angle: f64) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addAngle", .{ angle });
             }
-            fn getAngle(pointer: *anyopaque) f64 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAngle(interface_pointer: *anyopaque) f64 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getAngle").getAngle();
             }
-            fn paint(pointer: *anyopaque, g: ?*Graphics, canvasAngle: ?*Double, dimension: ?*IntegerDimension, x: i32, y: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "paint").paint(g, canvasAngle, dimension, x, y);
+            fn paint(interface_pointer: *anyopaque, g: ?*Graphics, canvasAngle: ?*Double, dimension: ?*IntegerDimension, x: i32, y: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "paint", .{ g, canvasAngle, dimension, x, y });
             }
-            fn toDom(pointer: *anyopaque, canvasDom: ?*CanvasDom) ?*Node {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Node, Inheritance.receiver(implementation, "toDom").toDom(canvasDom));
+            fn toDom(interface_pointer: *anyopaque, canvasDom: ?*CanvasDom) ?*Node {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Node, Inheritance.call(implementation, "toDom", .{ canvasDom }));
             }
-            fn removePoint(pointer: *anyopaque) ?*GPoint {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn removePoint(interface_pointer: *anyopaque) ?*GPoint {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GPoint, Inheritance.receiver(implementation, "removePoint").removePoint());
             }
-            fn addPoint(pointer: *anyopaque, point: ?*GPoint) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addPoint").addPoint(point);
+            fn addPoint(interface_pointer: *anyopaque, point: ?*GPoint) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addPoint", .{ point });
             }
-            fn mouseClicked(pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mouseClicked").mouseClicked(mouseEvent, xPixelsPerCell, yPixelsPerCell);
+            fn mouseClicked(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mouseClicked", .{ mouseEvent, xPixelsPerCell, yPixelsPerCell });
             }
-            fn mouseEntered(pointer: *anyopaque, mouseEvent: ?*MouseEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mouseEntered").mouseEntered(mouseEvent);
+            fn mouseEntered(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mouseEntered", .{ mouseEvent });
             }
-            fn mouseExited(pointer: *anyopaque, mouseEvent: ?*MouseEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mouseExited").mouseExited(mouseEvent);
+            fn mouseExited(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mouseExited", .{ mouseEvent });
             }
-            fn mousePressed(pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mousePressed").mousePressed(mouseEvent, xPixelsPerCell, yPixelsPerCell);
+            fn mousePressed(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mousePressed", .{ mouseEvent, xPixelsPerCell, yPixelsPerCell });
             }
-            fn mouseReleased(pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mouseReleased").mouseReleased(mouseEvent, xPixelsPerCell, yPixelsPerCell);
+            fn mouseReleased(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mouseReleased", .{ mouseEvent, xPixelsPerCell, yPixelsPerCell });
             }
-            fn mouseDragged(pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mouseDragged").mouseDragged(mouseEvent, xPixelsPerCell, yPixelsPerCell);
+            fn mouseDragged(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mouseDragged", .{ mouseEvent, xPixelsPerCell, yPixelsPerCell });
             }
-            fn mouseMoved(pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "mouseMoved").mouseMoved(mouseEvent, xPixelsPerCell, yPixelsPerCell);
+            fn mouseMoved(interface_pointer: *anyopaque, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "mouseMoved", .{ mouseEvent, xPixelsPerCell, yPixelsPerCell });
             }
-            fn keyPressed(pointer: *anyopaque, keyEvent: ?*KeyEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "keyPressed").keyPressed(keyEvent);
+            fn keyPressed(interface_pointer: *anyopaque, keyEvent: ?*KeyEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "keyPressed", .{ keyEvent });
             }
-            fn keyReleased(pointer: *anyopaque, keyEvent: ?*KeyEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "keyReleased").keyReleased(keyEvent);
+            fn keyReleased(interface_pointer: *anyopaque, keyEvent: ?*KeyEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "keyReleased", .{ keyEvent });
             }
-            fn keyTyped(pointer: *anyopaque, keyEvent: ?*KeyEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "keyTyped").keyTyped(keyEvent);
+            fn keyTyped(interface_pointer: *anyopaque, keyEvent: ?*KeyEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "keyTyped", .{ keyEvent });
             }
-            fn duplicate(pointer: *anyopaque) ?*GraphicItemInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn duplicate(interface_pointer: *anyopaque) ?*GraphicItemInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GraphicItemInterface, Inheritance.receiver(implementation, "duplicate").duplicate());
             }
         };

@@ -30,11 +30,18 @@ pub const StdUtil = struct {
     EMPTY_VECTOR: ?*ABVector = null,
     NULL_TABLE: ?*ABHashtable = null,
     NULL_MAP: ?*ABHashMap = null,
-    var instance: ?*StdUtil = undefined;
+    var instance: ?*StdUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StdUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,38 +51,46 @@ pub const StdUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*StdUtil {
-        return Inheritance.upcast(?*StdUtil, StdUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StdUtil, Inheritance.upcast(?*StdUtil, StdUtil.instance));
     }
     
 
     pub fn createStack(self: *Self) ?*ABStack {
-        _ = self;
+        _ = &self;
         return ABStack.create();
     }
     
 
     pub fn createVector(self: *Self) ?*ABVector {
-        _ = self;
+        _ = &self;
         return ABVector.create();
     }
     
 
     pub fn createHashtable(self: *Self) ?*ABHashtable {
-        _ = self;
+        _ = &self;
         return ABHashtable.create();
     }
     
 
     pub fn createHashMap(self: *Self) ?*ABHashMap {
-        _ = self;
+        _ = &self;
         return ABHashMap.create();
     }
 };

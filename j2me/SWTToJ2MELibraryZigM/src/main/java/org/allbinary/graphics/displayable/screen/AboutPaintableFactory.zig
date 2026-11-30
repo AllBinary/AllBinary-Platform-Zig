@@ -27,31 +27,46 @@ pub const AboutPaintableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.AboutPaintableFactory";
     paintableArray: []?*Paintable = &.{},
-    var instance: ?*AboutPaintableFactory = undefined;
+    var instance: ?*AboutPaintableFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AboutPaintableFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.paintableArray = @constCast(&[_]?*Paintable{ NullPaintable.getInstance() })[0..];
+        this.paintableArray = @constCast(&[_]?*Paintable{ Inheritance.upcast(?*Paintable, NullPaintable.getInstance()) })[0..];
     }
     
 
     pub fn getInstance() ?*AboutPaintableFactory {
-        return Inheritance.upcast(?*AboutPaintableFactory, AboutPaintableFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AboutPaintableFactory, Inheritance.upcast(?*AboutPaintableFactory, AboutPaintableFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        const INFO: []?*String = @constCast(&[_]?*String{ String.literal("Built with the"), String.literal("AllBinary Platform"), StringUtil.getInstance().?.EMPTY_STRING, String.literal("Comments or Questions:"), String.literal("support@allbinary.com") })[0..];
-        const DEVELOPERS: []?*String = @constCast(&[_]?*String{ String.literal("Developed By:"), String.literal("Travis Berthelot") })[0..];
-        this.paintableArray = Inheritance.upcast(@TypeOf(this.paintableArray), Inheritance.receiverOf(Inheritance.callStatic(AboutPaintable, "getInstance", .{ INFO, DEVELOPERS }).?, "getPaintableArrayInstance").getPaintableArrayInstance());
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        const INFO: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal("Built with the")), Inheritance.upcast(?*String, String.literal("AllBinary Platform")), Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?*String, String.literal("Comments or Questions:")), Inheritance.upcast(?*String, String.literal("support@allbinary.com")) })[0..];
+        const DEVELOPERS: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal("Developed By:")), Inheritance.upcast(?*String, String.literal("Travis Berthelot")) })[0..];
+        this.paintableArray = Inheritance.upcast(@TypeOf(this.paintableArray), Inheritance.receiverOf(Inheritance.callStatic(AboutPaintable, "getInstance", .{ INFO, DEVELOPERS }).?, "getPaintableArrayInstance").getPaintableArrayInstance());
     }
 };
 

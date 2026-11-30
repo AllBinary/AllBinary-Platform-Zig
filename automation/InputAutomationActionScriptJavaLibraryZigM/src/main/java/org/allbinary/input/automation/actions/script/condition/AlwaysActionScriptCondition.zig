@@ -33,6 +33,7 @@ const AlwaysActionScriptConditionJPanel = @import("org/allbinary/input/automatio
 const BasicProfileActionScriptCondition = @import("org/allbinary/input/automation/actions/script/condition/BasicProfileActionScriptCondition.zig").BasicProfileActionScriptCondition;
 const Long = @import("java/lang/Long.zig").Long;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AlwaysActionScriptCondition = struct {
     const Self = @This();
@@ -55,40 +56,52 @@ pub const AlwaysActionScriptCondition = struct {
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptCondition, "create2", .{ AlwaysActionScriptCondition.NAME, node }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ AlwaysActionScriptCondition.NAME, node });
         this.initFields();
-        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ AlwaysActionScriptConditionData.NAME, node.?.getChildNodes() }));
-        if (actionNode != null) {
+        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66096: { Inheritance.clinit(AlwaysActionScriptConditionData); break :jclinit_N66096 Inheritance.Declaring(AlwaysActionScriptConditionData, "NAME").NAME; }), node.?.getChildNodes() }));
+        if (!Object.isNull(actionNode)) {
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, actionNode.?.getChildNodes());
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 const childNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ AlwaysActionScriptConditionData.IS_ON }) == 0) {
+                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66337: { Inheritance.clinit(AlwaysActionScriptConditionData); break :jclinit_N66337 Inheritance.Declaring(AlwaysActionScriptConditionData, "IS_ON").IS_ON; }) }) == 0) {
                     const booleanString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this, "setIsOn", .{ Inheritance.callStatic(Boolean, "create1", .{ booleanString }).booleanValue() });
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.literal("Action Script Condition Unknown Node"); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Action Script Condition Unknown Node") }; break :exception error.Exception; }});
                 }
                 }
             }
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Action Script Condition Node Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Action Script Condition Node Null") }; break :exception error.Exception; }});
         }
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptCondition, "create1", .{ AlwaysActionScriptCondition.NAME }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ AlwaysActionScriptCondition.NAME });
         this.initFields();
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -114,24 +127,24 @@ pub const AlwaysActionScriptCondition = struct {
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ AlwaysActionScriptConditionData.IS_ON, String.valueOf(self.isIsOn()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N67014: { Inheritance.clinit(AlwaysActionScriptConditionData); break :jclinit_N67014 Inheritance.Declaring(AlwaysActionScriptConditionData, "IS_ON").IS_ON; }), String.valueOf(self.isIsOn()) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(&self.base, "toXmlNode", .{ document }));
-        _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, AlwaysActionScriptConditionData.NAME, self.toHashMap() }) });
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callSuper(&self.base, "toXmlNode", .{ document }));
+        _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, (jclinit_N67257: { Inheritance.clinit(AlwaysActionScriptConditionData); break :jclinit_N67257 Inheritance.Declaring(AlwaysActionScriptConditionData, "NAME").NAME; }), self.toHashMap() }) });
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     // throws Exception
     pub fn shouldProcess(self: *Self, frame: ?*Long) bool {
         if (self.isIsOn()) {
-            return Inheritance.call(&self.base, "shouldProcess", .{ frame });
+            return Inheritance.callSuper(&self.base, "shouldProcess", .{ frame });
         }
         return false;
     }

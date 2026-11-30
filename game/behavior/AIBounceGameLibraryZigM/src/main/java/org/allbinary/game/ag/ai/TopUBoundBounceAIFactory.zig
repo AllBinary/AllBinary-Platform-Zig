@@ -42,16 +42,22 @@ pub const TopUBoundBounceAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
         _ = hashtable;
-        _ = self;
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.cast(?*VelocityInterfaceCompositeInterface, ownerLayerInterface);
-        const velocityInterface: ?*VelocityInterface = Inheritance.cast(?*VelocityInterface, velocityInterfaceCompositeInterface.?.getVelocityProperties());
+        _ = &self;
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, ownerLayerInterface));
+        const velocityInterface: ?*VelocityInterface = Inheritance.upcast(?*VelocityInterface, Inheritance.cast(?*VelocityInterface, velocityInterfaceCompositeInterface.?.getVelocityProperties()));
         const maxDistancePerTick: i32 = (Inheritance.receiver(velocityInterface.?, "getMaxForwardVelocity").getMaxForwardVelocity() >> @intCast(Inheritance.receiverOf(Inheritance.receiver(velocityInterface.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getScaledFactor").getScaledFactor()));
         const halfWidth: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(ownerLayerInterface.?, "getWidth").getWidth(), 2) + maxDistancePerTick + 1;
         const halfHeight: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(ownerLayerInterface.?, "getHeight").getHeight(), 2) + maxDistancePerTick + 1;

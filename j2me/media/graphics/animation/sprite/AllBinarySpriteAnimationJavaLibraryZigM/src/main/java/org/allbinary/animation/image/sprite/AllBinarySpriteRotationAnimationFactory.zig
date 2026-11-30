@@ -47,7 +47,7 @@ pub const AllBinarySpriteRotationAnimationFactory = struct {
     pub fn createWHDY(image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*AllBinarySpriteRotationAnimationFactory {
         const spriteRotationAnimationFactory: ?*AllBinarySpriteRotationAnimationFactory = Inheritance.callStatic(AllBinarySpriteRotationAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), (image.?.getHeight() >> @intCast(2)), (image.?.getHeight() >> @intCast(2)), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(spriteRotationAnimationFactory.?, "initWH", .{ dx, dy });
-        return spriteRotationAnimationFactory;
+        return Inheritance.upcast(?*AllBinarySpriteRotationAnimationFactory, spriteRotationAnimationFactory);
     }
     
 
@@ -61,7 +61,7 @@ pub const AllBinarySpriteRotationAnimationFactory = struct {
     pub fn createDXY(image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*AllBinarySpriteRotationAnimationFactory {
         const spriteRotationAnimationFactory: ?*AllBinarySpriteRotationAnimationFactory = Inheritance.callStatic(AllBinarySpriteRotationAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getHeight(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(spriteRotationAnimationFactory.?, "init", .{ dx, dy });
-        return spriteRotationAnimationFactory;
+        return Inheritance.upcast(?*AllBinarySpriteRotationAnimationFactory, spriteRotationAnimationFactory);
     }
     
 
@@ -69,7 +69,7 @@ pub const AllBinarySpriteRotationAnimationFactory = struct {
     pub fn createDXYQ(image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*AllBinarySpriteRotationAnimationFactory {
         const spriteRotationAnimationFactory: ?*AllBinarySpriteRotationAnimationFactory = Inheritance.callStatic(AllBinarySpriteRotationAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), (image.?.getHeight() >> @intCast(2)), (image.?.getHeight() >> @intCast(2)), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(spriteRotationAnimationFactory.?, "init", .{ dx, dy });
-        return spriteRotationAnimationFactory;
+        return Inheritance.upcast(?*AllBinarySpriteRotationAnimationFactory, spriteRotationAnimationFactory);
     }
     
 
@@ -88,13 +88,19 @@ pub const AllBinarySpriteRotationAnimationFactory = struct {
     pub fn create7(image: ?*Image, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, sequenceArray, width, height, dx, dy, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(image, sequenceArray, width, height, dx, dy, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, image: ?*Image, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, sequenceArray, width, height, dx, dy, animationBehaviorFactory });
         this.initFields();
         if (Object.same(animationBehaviorFactory, AnimationBehaviorFactory.getInstance())) {
             _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ String.literal("Using default AnimationBehaviorFactory with IndexedAnimationFactory"), this });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -106,8 +112,8 @@ pub const AllBinarySpriteRotationAnimationFactory = struct {
 
     pub fn initWH(self: *Self, dx: i32, dy: i32) void {
         _ = Inheritance.call(self, "init", .{ dx, dy });
-        Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").* += (divide_N67977: { const left_N67977 = -Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "width").*; const right_N67977 = 5; break :divide_N67977 if (comptime @typeInfo(@TypeOf(left_N67977)) == .int or @TypeOf(left_N67977) == comptime_int) @divTrunc(left_N67977, right_N67977) else left_N67977 / right_N67977; });
-        Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").* += (divide_N68038: { const left_N68038 = -Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "height").*; const right_N68038 = 5; break :divide_N68038 if (comptime @typeInfo(@TypeOf(left_N68038)) == .int or @TypeOf(left_N68038) == comptime_int) @divTrunc(left_N68038, right_N68038) else left_N68038 / right_N68038; });
+        Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").* += Inheritance.divide(-Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "width").*, 5);
+        Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").* += Inheritance.divide(-Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "height").*, 5);
     }
     
 

@@ -40,23 +40,29 @@ pub const AdvertisementThumbnail = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getFileName(self: *Self) ?*String {
-        return self.imageFileName;
+        return Inheritance.upcast(?*String, self.imageFileName);
     }
     
 
     pub fn getUrl(self: *Self) ?*String {
-        return self.imageUrl;
+        return Inheritance.upcast(?*String, self.imageUrl);
     }
     
 
     pub fn getTwoDimensionalConstraint(self: *Self) ?*TwoDimensionalConstraintInterface {
-        return self.constraint;
+        return Inheritance.upcast(?*TwoDimensionalConstraintInterface, self.constraint);
     }
 };
 

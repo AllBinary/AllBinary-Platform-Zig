@@ -38,17 +38,23 @@ pub const MotionRectanglesResultsEvent = struct {
     pub fn create3(anyType: ?Object, frame: ?*Long, motionRectangles: ?*MotionRectangles) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(anyType, frame, motionRectangles);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, anyType: ?Object, frame: ?*Long, motionRectangles: ?*MotionRectangles) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         this.frame = frame;
         _ = Inheritance.call(this, "setMotionRectangles", .{ motionRectangles });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getMotionRectangles(self: *Self) ?*MotionRectangles {
-        return self.motionRectangles;
+        return Inheritance.upcast(?*MotionRectangles, self.motionRectangles);
     }
     
 
@@ -58,7 +64,7 @@ pub const MotionRectanglesResultsEvent = struct {
     
 
     pub fn getFrame(self: *Self) ?*Long {
-        return self.frame;
+        return Inheritance.upcast(?*Long, self.frame);
     }
 };
 

@@ -36,7 +36,10 @@ const TitleNotRequiredValidation = @import("org/allbinary/logic/visual/transform
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TitleBodyValidation = struct {
     const Self = @This();
@@ -57,109 +60,127 @@ pub const TitleBodyValidation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this, "commonStrings").*.?.START, this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
+        if (Inheritance.call((jclinit_N66473: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66473 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         }
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        this.body = Inheritance.upcast(@TypeOf(this.body), stringUtil.?.EMPTY_STRING);
+        this.body = Inheritance.upcast(@TypeOf(this.body), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         this.titleValidation = TitleNotRequiredValidation.create();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
-    pub fn create1(document: ?*Document) *Self {
+    pub fn create1__Document(document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1__Document(document);
+        return this;
+    }
+
+    pub fn jinit1__Document(this: *Self, document: ?*Document) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR, this, String.literal("Constructor(document)") });
+        if (Inheritance.call((jclinit_N66742: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66742 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").*, this, String.literal("Constructor(document)") });
         }
-        const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ BodyData.getInstance().?.NAME }));
+        const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ Inheritance.fieldPointer(BodyData.getInstance().?, "NAME").* }));
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const aBodyNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            const aBodyValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ DomData.VALUE, aBodyNode.?.getChildNodes() }));
+            const aBodyValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N67006: { Inheritance.clinit(DomData); break :jclinit_N67006 Inheritance.Declaring(DomData, "VALUE").VALUE; }), aBodyNode.?.getChildNodes() }));
             this.body = Inheritance.upcast(@TypeOf(this.body), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ aBodyValueNode }));
-            const titleNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ TitleData.getInstance().?.NAME, aBodyNode.?.getChildNodes() }));
+            const titleNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "NAME").*, aBodyNode.?.getChildNodes() }));
             this.titleValidation = Inheritance.callStatic(TitleNotRequiredValidation, "create1", .{ titleNode });
             if (index > 1) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                    _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("To Many Body Nodes"), this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
+                if (Inheritance.call((jclinit_N67267: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67267 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                    _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("To Many Body Nodes"), this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
                 }
             }
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(hashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(hashMap);
+        return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this, "commonStrings").*.?.START, this, String.literal("Constructor(hashmap)") });
+        if (Inheritance.call((jclinit_N67511: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67511 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, String.literal("Constructor(hashmap)") });
         }
         _ = Inheritance.call(this, "getFormData", .{ hashMap });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getFormData(self: *Self, hashMap: ?*HashMap) void {
-        self.body = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ BodyData.getInstance().?.NAME }));
+        self.body = Inheritance.upcast(@TypeOf(self.body), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(BodyData.getInstance().?, "NAME").* })));
         self.titleValidation = Inheritance.callStatic(TitleNotRequiredValidation, "create1", .{ hashMap });
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            var isValid_: ?*Boolean = Inheritance.upcast(?*Boolean, Boolean.TRUE);
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("TitleBodyValidation"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            var isValid_: ?*Boolean = Inheritance.upcast(?*Boolean, (jclinit_N67887: { Inheritance.clinit(Boolean); break :jclinit_N67887 Inheritance.Declaring(Boolean, "TRUE").TRUE; }));
+            if (Inheritance.call((jclinit_N67929: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67929 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("TitleBodyValidation"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
             }
-            if (!Inheritance.call(StringValidationUtil.getInstance().?, "isValidNotRequired", .{ self.body, BodyData.getInstance().?.MIN, AbSqlData.MAXBLOB })) {
-                isValid_ = Inheritance.upcast(@TypeOf(isValid_), Boolean.FALSE);
+            if (!Inheritance.call(StringValidationUtil.getInstance().?, "isValidNotRequired", .{ self.body, Inheritance.fieldPointer(BodyData.getInstance().?, "MIN").*, (jclinit_N68100: { Inheritance.clinit(AbSqlData); break :jclinit_N68100 Inheritance.Declaring(AbSqlData, "MAXBLOB").MAXBLOB; }) })) {
+                isValid_ = Inheritance.upcast(@TypeOf(isValid_), (jclinit_N68139: { Inheritance.clinit(Boolean); break :jclinit_N68139 Inheritance.Declaring(Boolean, "FALSE").FALSE; }));
             }
             if (!Inheritance.receiverOf(Inheritance.receiver(self.titleValidation.?, "isValid").isValid().?, "booleanValue").booleanValue()) {
-                isValid_ = Inheritance.upcast(@TypeOf(isValid_), Boolean.FALSE);
+                isValid_ = Inheritance.upcast(@TypeOf(isValid_), (jclinit_N68215: { Inheritance.clinit(Boolean); break :jclinit_N68215 Inheritance.Declaring(Boolean, "FALSE").FALSE; }));
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TitleBodyValidation: "), isValid_), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            if (Inheritance.call((jclinit_N68246: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68246 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TitleBodyValidation: "), isValid_), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
             }
-            return isValid_;
+            return Inheritance.upcast(?*Boolean, isValid_);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N68397: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68397 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68512: { Inheritance.clinit(Boolean); break :jclinit_N68512 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Error: Data submitted is < ") });
-                _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(BodyData.getInstance().?.MIN)) });
+                _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.fieldPointer(BodyData.getInstance().?, "MIN").*) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" or > ") });
-                _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(AbSqlData.MAXBLOB)) });
+                _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, (jclinit_N68762: { Inheritance.clinit(AbSqlData); break :jclinit_N68762 Inheritance.Declaring(AbSqlData, "MAXBLOB").MAXBLOB; })) });
             }
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N68825: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68825 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Validating Form");
@@ -167,26 +188,26 @@ pub const TitleBodyValidation = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N69086: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69086 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Title Body: "), self.body), self, String.literal("toXmlNode(document)") });
         }
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, BodyData.getInstance().?.NAME, self.body }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(BodyData.getInstance().?, "NAME").*, self.body }));
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(self.titleValidation.?, "toXmlNode", .{ document }) });
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

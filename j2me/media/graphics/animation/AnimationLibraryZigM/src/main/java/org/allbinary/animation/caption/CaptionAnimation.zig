@@ -47,7 +47,14 @@ pub const CaptionAnimation = struct {
     pub fn create6(animationInterface: ?*Animation, overlayAnimationInterface: ?*Animation, captionDx: i32, captionDy: i32, dx: i32, dy: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit6(animationInterface, overlayAnimationInterface, captionDx, captionDy, dx, dy);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, animationInterface: ?*Animation, overlayAnimationInterface: ?*Animation, captionDx: i32, captionDy: i32, dx: i32, dy: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.animationInterface = animationInterface;
         this.overlayAnimationInterface = overlayAnimationInterface;
@@ -56,13 +63,12 @@ pub const CaptionAnimation = struct {
         this.dx = dx;
         this.dy = dy;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 

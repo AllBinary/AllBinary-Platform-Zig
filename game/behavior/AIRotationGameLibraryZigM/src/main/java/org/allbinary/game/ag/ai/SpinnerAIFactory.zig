@@ -34,14 +34,20 @@ pub const SpinnerAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
         _ = hashtable;
-        _ = self;
-        const direction: []i32 = @constCast(&[_]i32{ Canvas.LEFT })[0..];
+        _ = &self;
+        const direction: []i32 = @constCast(&[_]i32{ (jclinit_N65790: { Inheritance.clinit(Canvas); break :jclinit_N65790 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) })[0..];
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(SpinnerAI, "create3", .{ direction, ownerLayerInterface, gameInput }));
     }
 };

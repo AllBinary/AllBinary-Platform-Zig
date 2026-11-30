@@ -8,6 +8,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ContextConfigurationPathUtil = struct {
     const Self = @This();
@@ -16,7 +17,13 @@ pub const ContextConfigurationPathUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 

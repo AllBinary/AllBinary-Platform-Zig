@@ -28,10 +28,10 @@ pub const SelectRTSLayerVisitorFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    createFn: *const fn (pointer: *anyopaque, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor,
+    create_MethodFn: *const fn (interface_pointer: *anyopaque, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor,
 
-    pub fn create(self: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor {
-        return self.createFn(self.pointer, selectedRTSLayersPlayerGameInput);
+    pub fn create_Method(self: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor {
+        return self.create_MethodFn(self.pointer, selectedRTSLayersPlayerGameInput);
     }
 
     pub fn toString(self: *Self) ?*String {
@@ -40,19 +40,20 @@ pub const SelectRTSLayerVisitorFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn create(pointer: *anyopaque, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Visitor, Inheritance.receiver(implementation, "create").create(selectedRTSLayersPlayerGameInput));
+            fn create_Method(interface_pointer: *anyopaque, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Visitor, Inheritance.call(implementation, "create_Method", .{ selectedRTSLayersPlayerGameInput }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .createFn = Methods.create };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .create_MethodFn = Methods.create_Method };
         return this;
     }
 };

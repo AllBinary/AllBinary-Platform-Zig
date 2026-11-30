@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const JsType = @import("jsinterop/annotations/JsType.zig").JsType;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const SystemProperties = struct {
     const Self = @This();
@@ -26,11 +27,18 @@ pub const SystemProperties = struct {
     OS_NAME: ?*String = null,
     OS_ARCH: ?*String = null,
     OS_VERSION: ?*String = null,
-    var instance: ?*SystemProperties = undefined;
+    var instance: ?*SystemProperties = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SystemProperties.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,35 +49,43 @@ pub const SystemProperties = struct {
     
 
     pub fn getInstance() ?*SystemProperties {
-        return Inheritance.upcast(?*SystemProperties, SystemProperties.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SystemProperties, Inheritance.upcast(?*SystemProperties, SystemProperties.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.OS_NAME;
+        return Inheritance.upcast(?*String, self.OS_NAME);
     }
     
 
     pub fn getArch(self: *Self) ?*String {
-        return self.OS_ARCH;
+        return Inheritance.upcast(?*String, self.OS_ARCH);
     }
     
 
     pub fn getVersion(self: *Self) ?*String {
-        return self.OS_VERSION;
+        return Inheritance.upcast(?*String, self.OS_VERSION);
     }
     
 
     pub fn getUserHomePath(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

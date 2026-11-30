@@ -39,6 +39,8 @@ const GameTickTimeDelayHelper = @import("org/allbinary/time/GameTickTimeDelayHel
 const GameTickTimeDelayHelperFactory = @import("org/allbinary/time/GameTickTimeDelayHelperFactory.zig").GameTickTimeDelayHelperFactory;
 const TimeDelayHelper = @import("org/allbinary/time/TimeDelayHelper.zig").TimeDelayHelper;
 const CircularIndexUtil = @import("org/allbinary/util/CircularIndexUtil.zig").CircularIndexUtil;
+const NextUnremoveableProcessor = @import("org/allbinary/game/ag/layer/hud/basic/NextUnremoveableProcessor.zig").NextUnremoveableProcessor;
+const SetAndRemoveProcessor = @import("org/allbinary/game/ag/layer/hud/basic/SetAndRemoveProcessor.zig").SetAndRemoveProcessor;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
 const Exception = @import("java/lang/Exception.zig").Exception;
@@ -78,7 +80,7 @@ pub const PlayerGameNotificationHud = struct {
         this.PERMANENT_GAME_NOTIFICATION = String.literal("Permanent Game Notification: ");
         this.lastString = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
         this.string = this.EMPTY_STRING;
-        this.point = Inheritance.upcast(?*CustomGPoint, CustomGPoint.NULL_CUSTOM_POINT);
+        this.point = Inheritance.upcast(?*CustomGPoint, (jclinit_N66889: { Inheritance.clinit(CustomGPoint); break :jclinit_N66889 Inheritance.Declaring(CustomGPoint, "NULL_CUSTOM_POINT").NULL_CUSTOM_POINT; }));
         this.width = 0;
     }
     
@@ -86,20 +88,26 @@ pub const PlayerGameNotificationHud = struct {
     pub fn create4(location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameNotificationHud, "create4", .{ location, direction, bufferZone, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(location, direction, bufferZone, basicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, bufferZone, basicColor });
         this.initFields();
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 0 }));
         const gameNotificationEventHandler: ?*GameNotificationEventHandler = Inheritance.upcast(?*GameNotificationEventHandler, GameNotificationEventHandler.getInstance());
         _ = Inheritance.receiver(gameNotificationEventHandler.?, "removeAllListeners").removeAllListeners();
         _ = Inheritance.call(gameNotificationEventHandler.?, "addListenerInterface", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         { // try
-            _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+            _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
             const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
             self.width = Inheritance.call(font.?, "stringWidth", .{ self.string });
             _ = self.processor.?.process();
@@ -116,7 +124,7 @@ pub const PlayerGameNotificationHud = struct {
         self.point = Inheritance.upcast(@TypeOf(self.point), Inheritance.callStatic(CustomGPoint, "getInstance3", .{ 0, 0 }));
         _ = Inheritance.call(self.point.?, "setX", .{ x });
         _ = Inheritance.call(self.point.?, "setY", .{ y });
-        return Inheritance.upcast(?*GPoint, self.point);
+        return Inheritance.upcast(?*GPoint, Inheritance.upcast(?*GPoint, self.point));
     }
     
 
@@ -156,7 +164,7 @@ pub const PlayerGameNotificationHud = struct {
 
     // throws Exception
     pub fn setAndRemove(self: *Self) void {
-        self.string = Inheritance.cast(?*String, Inheritance.call(Inheritance.fieldPointer(self.gameNotification.?, "stringList").*.?, "removeAt", .{ 0 }));
+        self.string = Inheritance.upcast(@TypeOf(self.string), Inheritance.cast(?*String, Inheritance.call(Inheritance.fieldPointer(self.gameNotification.?, "stringList").*.?, "removeAt", .{ 0 })));
         self.processor = self.setAndRemoveProcessor;
     }
     
@@ -166,7 +174,7 @@ pub const PlayerGameNotificationHud = struct {
         _ = Inheritance.call(self, "setX", .{ (Inheritance.arithmetic(.subtract, self.displayInfo.?.getLastWidth(), self.width)) >> @intCast(1) });
         _ = Inheritance.call(self.point.?, "setX", .{ Inheritance.receiver(self, "getX").getX() });
         _ = Inheritance.call(self.point.?, "setY", .{ Inheritance.receiver(self, "getY").getY() });
-        const time: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(Inheritance.fieldPointer(self.gameNotification.?, "timeList").*.?, "removeAt", .{ 0 }));
+        const time: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(Inheritance.fieldPointer(self.gameNotification.?, "timeList").*.?, "removeAt", .{ 0 })));
         var iTime: i32 = Inheritance.arithmetic(.multiply, time.?.intValue(), 1000);
         if (iTime == 0) {
             iTime = 500;
@@ -179,7 +187,7 @@ pub const PlayerGameNotificationHud = struct {
     // throws Exception
     pub fn setNextUnremoveable(self: *Self) void {
         const index: i32 = self.circularIndexUtil.?.getIndex();
-        self.string = Inheritance.cast(?*String, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "stringList").*.?, "objectArray").*[@intCast(index)]);
+        self.string = Inheritance.upcast(@TypeOf(self.string), Inheritance.cast(?*String, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "stringList").*.?, "objectArray").*[@intCast(index)]));
         self.processor = self.nextUnremoveableProcessor;
     }
     
@@ -190,7 +198,7 @@ pub const PlayerGameNotificationHud = struct {
         _ = Inheritance.call(self, "setX", .{ (Inheritance.arithmetic(.subtract, self.displayInfo.?.getLastWidth(), self.width)) >> @intCast(1) });
         _ = Inheritance.call(self.point.?, "setX", .{ Inheritance.receiver(self, "getX").getX() });
         _ = Inheritance.call(self.point.?, "setY", .{ Inheritance.receiver(self, "getY").getY() });
-        const time: ?*Integer = Inheritance.cast(?*Integer, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "timeList").*.?, "objectArray").*[@intCast(index)]);
+        const time: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "timeList").*.?, "objectArray").*[@intCast(index)]));
         Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").*), Inheritance.arithmetic(.multiply, time.?.intValue(), 1000));
         _ = Inheritance.call(self, "setBasicColorP", .{ Inheritance.cast(?*BasicColor, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "colorList").*.?, "objectArray").*[@intCast(index)]) });
         _ = self.circularIndexUtil.?.next();
@@ -205,63 +213,7 @@ pub const PlayerGameNotificationHud = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
-        _ = Inheritance.call(&self.base, "paintString", .{ graphics, self.string });
+        _ = Inheritance.callSuper(&self.base, "paintString", .{ graphics, self.string });
     }
-    pub const SetAndRemoveProcessor = struct {
-        const Self1 = @This();
-        pub const java_name = "org.allbinary.game.ag.layer.hud.basic.SetAndRemoveProcessor";
-        base: Processor = undefined,
-        updateMeasurementProcessor: ?*PlayerGameNotificationHud = null,
-
-    fn initFields(this: *Self1) void {
-        _ = this;
-            
-    }
-        
-
-        pub fn create1(updateMeasurementProcessor: ?*PlayerGameNotificationHud) *Self1 {
-            const this = allocator.create(Self1) catch unreachable;
-            this.* = .{};
-        this.base = Processor.create().*;
-            this.initFields();
-            this.updateMeasurementProcessor = updateMeasurementProcessor;
-            Inheritance.bindOverrides(this);
-            return this;
-        }
-        
-
-        // throws Exception
-        pub fn process(self: *Self1) void {
-            _ = Inheritance.receiver(self.updateMeasurementProcessor.?, "setAndRemoveProcess").setAndRemoveProcess();
-        }
-    };
-    pub const NextUnremoveableProcessor = struct {
-        const Self1 = @This();
-        pub const java_name = "org.allbinary.game.ag.layer.hud.basic.NextUnremoveableProcessor";
-        base: Processor = undefined,
-        updateMeasurementProcessor: ?*PlayerGameNotificationHud = null,
-
-    fn initFields(this: *Self1) void {
-        _ = this;
-            
-    }
-        
-
-        pub fn create1(updateMeasurementProcessor: ?*PlayerGameNotificationHud) *Self1 {
-            const this = allocator.create(Self1) catch unreachable;
-            this.* = .{};
-        this.base = Processor.create().*;
-            this.initFields();
-            this.updateMeasurementProcessor = updateMeasurementProcessor;
-            Inheritance.bindOverrides(this);
-            return this;
-        }
-        
-
-        // throws Exception
-        pub fn process(self: *Self1) void {
-            _ = Inheritance.receiver(self.updateMeasurementProcessor.?, "setNextUnremoveableProcess").setNextUnremoveableProcess();
-        }
-    };
 };
 

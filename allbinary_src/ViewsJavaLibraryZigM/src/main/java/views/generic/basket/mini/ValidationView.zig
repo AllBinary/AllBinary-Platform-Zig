@@ -21,8 +21,11 @@ const Inheritance = @import("zig/Inheritance.zig");
 const MESSAGES = @import("org/allbinary/globals/MESSAGES.zig").MESSAGES;
 const ValidationComponentInterface = @import("org/allbinary/logic/control/validate/ValidationComponentInterface.zig").ValidationComponentInterface;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
+const Document = @import("org/w3c/dom/Document.zig").Document;
+const Node = @import("org/w3c/dom/Node.zig").Node;
 const MiniBasketView = @import("views/generic/basket/mini/MiniBasketView.zig").MiniBasketView;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ValidationView = struct {
     const Self = @This();
@@ -34,34 +37,46 @@ pub const ValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MiniBasketView, "create1", .{ transformInfoInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
-        _ = self;
-        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+        _ = &self;
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65835: { Inheritance.clinit(Boolean); break :jclinit_N65835 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, MESSAGES.CONTACTADMIN);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, (jclinit_N65979: { Inheritance.clinit(MESSAGES); break :jclinit_N65979 Inheritance.Declaring(MESSAGES, "CONTACTADMIN").CONTACTADMIN; })));
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

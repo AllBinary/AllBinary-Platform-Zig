@@ -24,14 +24,20 @@ pub const OpenGLProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn process(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
 };
 

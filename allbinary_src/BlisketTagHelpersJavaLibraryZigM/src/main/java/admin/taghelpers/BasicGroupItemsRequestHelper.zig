@@ -32,8 +32,11 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const ModifyTable = @import("admin/taghelpers/ModifyTable.zig").ModifyTable;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicGroupItemsRequestHelper = struct {
     const Self = @This();
@@ -77,59 +80,65 @@ pub const BasicGroupItemsRequestHelper = struct {
     
 
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
-        _ = hashMap;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ModifyTable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        _ = hashMap;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        this.request = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getFormData(self: *Self) void {
-        self.id = Inheritance.upcast(@TypeOf(self.id), Inheritance.call(self.request.?, "getParameter", .{ self.basicItemData.?.ID }));
-        self.itemOne = Inheritance.upcast(@TypeOf(self.itemOne), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_ONE }));
-        self.itemTwo = Inheritance.upcast(@TypeOf(self.itemTwo), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_TWO }));
-        self.itemThree = Inheritance.upcast(@TypeOf(self.itemThree), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_THREE }));
-        self.itemFour = Inheritance.upcast(@TypeOf(self.itemFour), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_FOUR }));
-        self.itemFive = Inheritance.upcast(@TypeOf(self.itemFive), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_FIVE }));
-        self.itemSix = Inheritance.upcast(@TypeOf(self.itemSix), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_SIX }));
-        self.itemSeven = Inheritance.upcast(@TypeOf(self.itemSeven), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_SEVEN }));
-        self.itemEight = Inheritance.upcast(@TypeOf(self.itemEight), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_EIGHT }));
-        self.itemNine = Inheritance.upcast(@TypeOf(self.itemNine), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_NINE }));
-        self.itemTen = Inheritance.upcast(@TypeOf(self.itemTen), Inheritance.call(self.request.?, "getParameter", .{ BasicGroupItemData.ITEM_TEN }));
-        self.timeEntered = Inheritance.upcast(@TypeOf(self.timeEntered), Inheritance.call(self.request.?, "getParameter", .{ EntryData.getInstance().?.TIMECREATED }));
-        self.lastModified = Inheritance.upcast(@TypeOf(self.lastModified), Inheritance.call(self.request.?, "getParameter", .{ EntryData.getInstance().?.LASTMODIFIED }));
+        self.id = Inheritance.upcast(@TypeOf(self.id), Inheritance.call(self.request.?, "getParameter", .{ Inheritance.fieldPointer(self.basicItemData.?, "ID").* }));
+        self.itemOne = Inheritance.upcast(@TypeOf(self.itemOne), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N66855: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N66855 Inheritance.Declaring(BasicGroupItemData, "ITEM_ONE").ITEM_ONE; }) }));
+        self.itemTwo = Inheritance.upcast(@TypeOf(self.itemTwo), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N66913: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N66913 Inheritance.Declaring(BasicGroupItemData, "ITEM_TWO").ITEM_TWO; }) }));
+        self.itemThree = Inheritance.upcast(@TypeOf(self.itemThree), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N66971: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N66971 Inheritance.Declaring(BasicGroupItemData, "ITEM_THREE").ITEM_THREE; }) }));
+        self.itemFour = Inheritance.upcast(@TypeOf(self.itemFour), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67029: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67029 Inheritance.Declaring(BasicGroupItemData, "ITEM_FOUR").ITEM_FOUR; }) }));
+        self.itemFive = Inheritance.upcast(@TypeOf(self.itemFive), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67087: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67087 Inheritance.Declaring(BasicGroupItemData, "ITEM_FIVE").ITEM_FIVE; }) }));
+        self.itemSix = Inheritance.upcast(@TypeOf(self.itemSix), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67145: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67145 Inheritance.Declaring(BasicGroupItemData, "ITEM_SIX").ITEM_SIX; }) }));
+        self.itemSeven = Inheritance.upcast(@TypeOf(self.itemSeven), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67203: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67203 Inheritance.Declaring(BasicGroupItemData, "ITEM_SEVEN").ITEM_SEVEN; }) }));
+        self.itemEight = Inheritance.upcast(@TypeOf(self.itemEight), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67261: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67261 Inheritance.Declaring(BasicGroupItemData, "ITEM_EIGHT").ITEM_EIGHT; }) }));
+        self.itemNine = Inheritance.upcast(@TypeOf(self.itemNine), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67319: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67319 Inheritance.Declaring(BasicGroupItemData, "ITEM_NINE").ITEM_NINE; }) }));
+        self.itemTen = Inheritance.upcast(@TypeOf(self.itemTen), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67377: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67377 Inheritance.Declaring(BasicGroupItemData, "ITEM_TEN").ITEM_TEN; }) }));
+        self.timeEntered = Inheritance.upcast(@TypeOf(self.timeEntered), Inheritance.call(self.request.?, "getParameter", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "TIMECREATED").* }));
+        self.lastModified = Inheritance.upcast(@TypeOf(self.lastModified), Inheritance.call(self.request.?, "getParameter", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").* }));
     }
     
 
     pub fn getHashMap(self: *Self) ?*HashMap {
         const values: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(values.?, "put", .{ self.basicItemData.?.ID, self.id });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_ONE, self.itemOne });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_TWO, self.itemTwo });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_THREE, self.itemThree });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_FOUR, self.itemFour });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_FIVE, self.itemFive });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_SIX, self.itemSix });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_SEVEN, self.itemSeven });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_EIGHT, self.itemEight });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_NINE, self.itemNine });
-        _ = Inheritance.call(values.?, "put", .{ BasicGroupItemData.ITEM_TEN, self.itemTen });
+        _ = Inheritance.call(values.?, "put", .{ Inheritance.fieldPointer(self.basicItemData.?, "ID").*, self.id });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67672: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67672 Inheritance.Declaring(BasicGroupItemData, "ITEM_ONE").ITEM_ONE; }), self.itemOne });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67722: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67722 Inheritance.Declaring(BasicGroupItemData, "ITEM_TWO").ITEM_TWO; }), self.itemTwo });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67772: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67772 Inheritance.Declaring(BasicGroupItemData, "ITEM_THREE").ITEM_THREE; }), self.itemThree });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67822: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67822 Inheritance.Declaring(BasicGroupItemData, "ITEM_FOUR").ITEM_FOUR; }), self.itemFour });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67872: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67872 Inheritance.Declaring(BasicGroupItemData, "ITEM_FIVE").ITEM_FIVE; }), self.itemFive });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67922: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67922 Inheritance.Declaring(BasicGroupItemData, "ITEM_SIX").ITEM_SIX; }), self.itemSix });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N67972: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N67972 Inheritance.Declaring(BasicGroupItemData, "ITEM_SEVEN").ITEM_SEVEN; }), self.itemSeven });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N68022: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N68022 Inheritance.Declaring(BasicGroupItemData, "ITEM_EIGHT").ITEM_EIGHT; }), self.itemEight });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N68072: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N68072 Inheritance.Declaring(BasicGroupItemData, "ITEM_NINE").ITEM_NINE; }), self.itemNine });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N68122: { Inheritance.clinit(BasicGroupItemData); break :jclinit_N68122 Inheritance.Declaring(BasicGroupItemData, "ITEM_TEN").ITEM_TEN; }), self.itemTen });
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() }).?) });
-        _ = Inheritance.call(values.?, "put", .{ EntryData.getInstance().?.LASTMODIFIED, time });
-        return values;
+        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() })) });
+        _ = Inheritance.call(values.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").*, time });
+        return Inheritance.upcast(?*HashMap, values);
     }
     
 
     pub fn insert(self: *Self) ?*String {
         { // try
             const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-            const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() }).?) });
+            const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() })) });
             const values: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             _ = Inheritance.call(values.?, "add", .{ self.id });
             _ = Inheritance.call(values.?, "add", .{ self.itemOne });
@@ -146,17 +155,17 @@ pub const BasicGroupItemsRequestHelper = struct {
             _ = Inheritance.call(values.?, "add", .{ time });
             _ = Inheritance.call(Inheritance.receiverOf(BasicGroupItemsEntityFactory.getInstance().?, "getBasicGroupItemsEntityInstance").getBasicGroupItemsEntityInstance().?, "insert", .{ values });
             const success: ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.literal("Successfully inserted "), self.id), String.literal(" into items table")));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N69093: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69093 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("insert()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.literal("Failed to insert "), self.id), String.literal(" into items table"))); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("inserts()"), e });
+//             if (Inheritance.call((jclinit_N69276: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69276 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("inserts()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -164,17 +173,17 @@ pub const BasicGroupItemsRequestHelper = struct {
         { // try
             _ = Inheritance.call(Inheritance.receiverOf(BasicGroupItemsEntityFactory.getInstance().?, "getBasicGroupItemsEntityInstance").getBasicGroupItemsEntityInstance().?, "delete", .{ self.id });
             const success: ?*String = String.literal("Successfully deleted");
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N69551: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69551 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("delete()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to delete"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("delete()"), e });
+//             if (Inheritance.call((jclinit_N69709: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69709 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("delete()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -183,17 +192,17 @@ pub const BasicGroupItemsRequestHelper = struct {
             const success: ?*String = String.literal("Update Pricing Successful");
             const values: ?*HashMap = Inheritance.upcast(?*HashMap, self.getHashMap());
             _ = Inheritance.call(Inheritance.receiverOf(BasicGroupItemsEntityFactory.getInstance().?, "getBasicGroupItemsEntityInstance").getBasicGroupItemsEntityInstance().?, "update", .{ values });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.id }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ success }))), self, String.literal("update()") });
+            if (Inheritance.call((jclinit_N70019: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70019 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.id }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ success }))), self, String.literal("update()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = Inheritance.upcast(?*String, String.plus(String.literal("Failed to update: "), self.id)); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("update()"), e });
+//             if (Inheritance.call((jclinit_N70281: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70281 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("update()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

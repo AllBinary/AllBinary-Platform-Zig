@@ -35,11 +35,18 @@ pub const HtmlTableData = struct {
     BASIC: ?*String = null,
     ROWS: ?*String = null,
     FRAMES: []?*String = &.{},
-    var instance: ?*HtmlTableData = undefined;
+    var instance: ?*HtmlTableData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HtmlTableData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,19 +61,27 @@ pub const HtmlTableData = struct {
         this.BORDERED = String.literal("border");
         this.BASIC = String.literal("basic");
         this.ROWS = String.literal("rows");
-        this.FRAMES = @constCast(&[_]?*String{ this.NONE, this.TOP, this.BOTTOM, this.TOPBOT, this.SIDES, this.ALL, this.BORDERED })[0..];
+        this.FRAMES = @constCast(&[_]?*String{ Inheritance.upcast(?*String, this.NONE), Inheritance.upcast(?*String, this.TOP), Inheritance.upcast(?*String, this.BOTTOM), Inheritance.upcast(?*String, this.TOPBOT), Inheritance.upcast(?*String, this.SIDES), Inheritance.upcast(?*String, this.ALL), Inheritance.upcast(?*String, this.BORDERED) })[0..];
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*HtmlTableData {
-        return Inheritance.upcast(?*HtmlTableData, HtmlTableData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HtmlTableData, Inheritance.upcast(?*HtmlTableData, HtmlTableData.instance));
     }
 };
 

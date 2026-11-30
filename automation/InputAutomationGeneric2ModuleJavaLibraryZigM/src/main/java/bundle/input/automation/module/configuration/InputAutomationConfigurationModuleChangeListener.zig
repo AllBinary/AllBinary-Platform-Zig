@@ -27,8 +27,8 @@ pub const InputAutomationConfigurationModuleChangeListener = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    onAddFn: *const fn (pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void,
-    onRemoveFn: *const fn (pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void,
+    onAddFn: *const fn (interface_pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void,
+    onRemoveFn: *const fn (interface_pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void,
 
     pub fn onAdd(self: *Self, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void {
         return self.onAddFn(self.pointer, inputAutomationConfigurationChangeEvent);
@@ -44,19 +44,20 @@ pub const InputAutomationConfigurationModuleChangeListener = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn onAdd(pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onAdd").onAdd(inputAutomationConfigurationChangeEvent);
+            fn onAdd(interface_pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onAdd", .{ inputAutomationConfigurationChangeEvent });
             }
-            fn onRemove(pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onRemove").onRemove(inputAutomationConfigurationChangeEvent);
+            fn onRemove(interface_pointer: *anyopaque, inputAutomationConfigurationChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onRemove", .{ inputAutomationConfigurationChangeEvent });
             }
         };
         const this = allocator.create(Self) catch unreachable;

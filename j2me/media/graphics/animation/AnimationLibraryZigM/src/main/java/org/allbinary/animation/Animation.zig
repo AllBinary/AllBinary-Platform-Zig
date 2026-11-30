@@ -53,8 +53,14 @@ pub const Animation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -65,7 +71,7 @@ pub const Animation = struct {
 
     // throws Exception
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -81,18 +87,18 @@ pub const Animation = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isThreed(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 
@@ -104,12 +110,12 @@ pub const Animation = struct {
 
     pub fn setBackgroundBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getChangeBasicColor(self: *Self) ?*BasicColor {
-        return self.changeBasicColorP;
+        return Inheritance.upcast(?*BasicColor, self.changeBasicColorP);
     }
     
 
@@ -132,44 +138,44 @@ pub const Animation = struct {
     pub fn setScale(self: *Self, scaleX: f32, scaleY: f32) void {
         _ = scaleX;
         _ = scaleY;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setMaxScale(self: *Self, maxScaleX: f32, maxScaleY: f32) void {
         _ = maxScaleX;
         _ = maxScaleY;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn set(self: *Self, gl: ?*GL) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setDx(self: *Self, dx: i32) void {
         _ = dx;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getDx(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn setDy(self: *Self, dy: i32) void {
         _ = dy;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getDy(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

@@ -18,11 +18,11 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Context = @import("android/content/Context.zig").Context;
-// const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
-// const Command = @import("javax/microedition/lcdui/Command.zig").Command;
-// const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").CommandListener;
-const Intent = @import("android/content/Intent.zig").Intent;
+// const Context = @import("android/content/Context.zig").Context;
+const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
+const Command = @import("javax/microedition/lcdui/Command.zig").Command;
+const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").CommandListener;
+// const Intent = @import("android/content/Intent.zig").Intent;
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
@@ -37,11 +37,18 @@ pub const WebCommandProcessor = struct {
     aboutCommandProcessor: ?*AboutCommandProcessor = null,
     WEB_VIEW_ACTIVITY: ?*String = null,
     list: ?*BasicArrayList = null,
-    var instance: ?*WebCommandProcessor = undefined;
+    var instance: ?*WebCommandProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WebCommandProcessor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,15 +59,23 @@ pub const WebCommandProcessor = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*WebCommandProcessor {
-        return Inheritance.upcast(?*WebCommandProcessor, WebCommandProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WebCommandProcessor, Inheritance.upcast(?*WebCommandProcessor, WebCommandProcessor.instance));
     }
     
 
@@ -69,15 +84,15 @@ pub const WebCommandProcessor = struct {
         _ = command;
         _ = canvas;
         { // try
-            const context: ?*Context = Inheritance.cast(?*Context, self.aboutCommandProcessor.?.getContext());
+            const context: ?*Context = Inheritance.upcast(?*Context, Inheritance.cast(?*Context, self.aboutCommandProcessor.?.getContext()));
             const intent: ?*Intent = Inheritance.callStatic(Intent, "create2", .{ context, Inheritance.call(Inheritance.call(TsUtil.getInstance().?, "getClassClassLoader", .{ self }).?, "loadClass", .{ self.WEB_VIEW_ACTIVITY }) });
-            _ = Inheritance.call(intent.?, "putExtra", .{ self.aboutCommandProcessor.?.URL, Inheritance.cast(?*String, Inheritance.call(self.list.?, "removeAt", .{ 0 })) });
-            _ = Inheritance.call(intent.?, "setFlags", .{ Intent.FLAG_ACTIVITY_NEW_TASK });
+            _ = Inheritance.call(intent.?, "putExtra", .{ Inheritance.fieldPointer(self.aboutCommandProcessor.?, "URL").*, Inheritance.cast(?*String, Inheritance.call(self.list.?, "removeAt", .{ 0 })) });
+            _ = Inheritance.call(intent.?, "setFlags", .{ (jclinit_N66427: { Inheritance.clinit(Intent); break :jclinit_N66427 Inheritance.Declaring(Intent, "FLAG_ACTIVITY_NEW_TASK").FLAG_ACTIVITY_NEW_TASK; }) });
             _ = Inheritance.call(context.?, "startActivity", .{ intent });
         }
         // catch (ClassNotFoundException e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("process"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("process"), e });
     }
 };
 

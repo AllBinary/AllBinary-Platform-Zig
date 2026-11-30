@@ -29,6 +29,7 @@ const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InitializeCloud = struct {
     const Self = @This();
@@ -45,8 +46,14 @@ pub const InitializeCloud = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -56,11 +63,11 @@ pub const InitializeCloud = struct {
                 const stringBuffer: ?*StringMaker = StringMaker.create();
                 _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ cloud });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.DATA_PATH });
-                const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), StringUtil.getInstance().?.EMPTY_STRING });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "DATA_PATH").* });
+                const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
                 _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
-                const realPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), StringUtil.getInstance().?.EMPTY_STRING });
+                const realPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
                 const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ path }));
                 const fileBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(Directory.getInstance().?, "search", .{ file, true }));
                 const size: i32 = fileBasicArrayList.?.size();
@@ -84,7 +91,7 @@ pub const InitializeCloud = struct {
                 {
                     var index: i32 = start;
                     while (index < end) : (index += 1) {
-                    nextFile = Inheritance.cast(?*AbFile, Inheritance.call(fileBasicArrayList.?, "get", .{ index }));
+                    nextFile = Inheritance.upcast(@TypeOf(nextFile), Inheritance.cast(?*AbFile, Inheritance.call(fileBasicArrayList.?, "get", .{ index })));
                     if (nextFile.?.isDirectory()) {
                     } else {
                         _ = Inheritance.call(FileUtil.getInstance().?, "copyToCloud", .{ nextFile, path, realPath, cloud, overwriteNewer, overwriteAll });

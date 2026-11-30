@@ -23,6 +23,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const StoreFrontInterface = @import("org/allbinary/business/context/modules/storefront/StoreFrontInterface.zig").StoreFrontInterface;
 const BasicDataTableInterface = @import("org/allbinary/data/tables/BasicDataTableInterface.zig").BasicDataTableInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const StoreFrontsEntityInterface = struct {
@@ -32,11 +33,11 @@ pub const StoreFrontsEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getStoreFrontInterfaceFn: *const fn (pointer: *anyopaque, name: ?*String) ?*StoreFrontInterface,
-    getStoreFrontNamesFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    deleteFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    insertFn: *const fn (pointer: *anyopaque, values: ?*BasicArrayList) void,
-    updateFn: *const fn (pointer: *anyopaque, updatedValues: ?*HashMap) void,
+    getStoreFrontInterfaceFn: *const fn (interface_pointer: *anyopaque, name: ?*String) ?*StoreFrontInterface,
+    getStoreFrontNamesFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    deleteFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, values: ?*BasicArrayList) void,
+    updateFn: *const fn (interface_pointer: *anyopaque, updatedValues: ?*HashMap) void,
 
     pub fn getStoreFrontInterface(self: *Self, name: ?*String) ?*StoreFrontInterface {
         return self.getStoreFrontInterfaceFn(self.pointer, name);
@@ -64,31 +65,32 @@ pub const StoreFrontsEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getStoreFrontInterface(pointer: *anyopaque, name: ?*String) ?*StoreFrontInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*StoreFrontInterface, Inheritance.receiver(implementation, "getStoreFrontInterface").getStoreFrontInterface(name));
+            fn getStoreFrontInterface(interface_pointer: *anyopaque, name: ?*String) ?*StoreFrontInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*StoreFrontInterface, Inheritance.call(implementation, "getStoreFrontInterface", .{ name }));
             }
-            fn getStoreFrontNames(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStoreFrontNames(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getStoreFrontNames").getStoreFrontNames());
             }
-            fn delete(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "delete").delete(value);
+            fn delete(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "delete", .{ value });
             }
-            fn insert(pointer: *anyopaque, values: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(values);
+            fn insert(interface_pointer: *anyopaque, values: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ values });
             }
-            fn update(pointer: *anyopaque, updatedValues: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(updatedValues);
+            fn update(interface_pointer: *anyopaque, updatedValues: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ updatedValues });
             }
         };
         const this = allocator.create(Self) catch unreachable;

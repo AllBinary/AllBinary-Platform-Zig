@@ -34,11 +34,17 @@ pub const ImageIconUnique = struct {
     pub fn create2(bufferedImage: ?*BufferedImage, index: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageIcon, "create1", .{ bufferedImage }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(bufferedImage, index);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, bufferedImage: ?*BufferedImage, index: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ bufferedImage });
         this.initFields();
         _ = Inheritance.call(this, "setId", .{ index });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

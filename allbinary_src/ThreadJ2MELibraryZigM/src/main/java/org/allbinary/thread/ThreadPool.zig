@@ -50,11 +50,18 @@ pub const ThreadPool = struct {
     numThreads: i32 = 0,
     runningTask: bool = false,
     const ROOT_NAME: ?*String = String.literal("-PooledThread-");
-    pub var NORMAL_PRIORITY: i32 = undefined;
+    pub var NORMAL_PRIORITY: i32 = 0;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NORMAL_PRIORITY = Thread.NORM_PRIORITY;
+        NORMAL_PRIORITY = (jclinit_N65812: { Inheritance.clinit(Thread); break :jclinit_N65812 Inheritance.Declaring(Thread, "NORM_PRIORITY").NORM_PRIORITY; });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -74,13 +81,20 @@ pub const ThreadPool = struct {
     
 
     pub fn create3(poolName: ?*String, numThreads: i32, priority: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(poolName, numThreads, priority);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, poolName: ?*String, numThreads: i32, priority: i32) void {
+        _ = &this;
         this.initFields();
         this.poolName = poolName;
         this.priority = priority;
         this.numThreads = numThreads;
-        return this;
     }
     
 
@@ -103,7 +117,7 @@ pub const ThreadPool = struct {
 
     // throws Exception
     pub fn runAPriorityTask(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -122,7 +136,7 @@ pub const ThreadPool = struct {
                 {
                     var index: i32 = 0;
                     while (index < size) : (index += 1) {
-                    runnable = Inheritance.cast(?*PriorityRunnable, Inheritance.call(self.taskQueue.?, "get", .{ index }));
+                    runnable = Inheritance.upcast(@TypeOf(runnable), Inheritance.cast(?*PriorityRunnable, Inheritance.call(self.taskQueue.?, "get", .{ index })));
                     if (Inheritance.arithmetic(.greater, Inheritance.receiver(runnable.?, "getPriority").getPriority(), Inheritance.receiver(task.?, "getPriority").getPriority())) {
                         lowerPriorityRunnable = runnable;
                         break;
@@ -163,12 +177,12 @@ pub const ThreadPool = struct {
             defer monitor_N67728.exit();
             while (self.taskQueue.?.size() == 0) {
                 if (!self.isAlive) {
-                    return Inheritance.upcast(?*Runnable, self.NULL_RUNNABLE);
+                    return Inheritance.upcast(?*Runnable, Inheritance.upcast(?*Runnable, self.NULL_RUNNABLE));
                 }
                 _ = Object.monitor(self).wait(0);
             }
-            const runnable: ?*Runnable = Inheritance.cast(?*Runnable, Inheritance.call(self.taskQueue.?, "removeAt", .{ 0 }));
-            return runnable;
+            const runnable: ?*Runnable = Inheritance.upcast(?*Runnable, Inheritance.cast(?*Runnable, Inheritance.call(self.taskQueue.?, "removeAt", .{ 0 })));
+            return Inheritance.upcast(?*Runnable, runnable);
         }
     }
     
@@ -222,7 +236,7 @@ pub const ThreadPool = struct {
     
 
     pub fn threadStarted(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -236,13 +250,13 @@ pub const ThreadPool = struct {
 
     pub fn startTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn completedTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
     
 

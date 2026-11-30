@@ -31,11 +31,18 @@ pub const InventoryColumnUtil = struct {
     pub const java_name = "views.generic.inventory.InventoryColumnUtil";
     logUtil: ?*LogUtil = null,
     basicItemData: ?*BasicItemData = null,
-    var instance: ?*InventoryColumnUtil = undefined;
+    var instance: ?*InventoryColumnUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InventoryColumnUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +51,23 @@ pub const InventoryColumnUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*InventoryColumnUtil {
-        return Inheritance.upcast(?*InventoryColumnUtil, InventoryColumnUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InventoryColumnUtil, Inheritance.upcast(?*InventoryColumnUtil, InventoryColumnUtil.instance));
     }
     
 
@@ -64,14 +79,14 @@ pub const InventoryColumnUtil = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const hashMap: ?*HashMap = Inheritance.cast(?*HashMap, Inheritance.call(vectorOfHashMaps.?, "get", .{ index }));
-            const categoryName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.basicItemData.?.CATEGORY }));
+            const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.cast(?*HashMap, Inheritance.call(vectorOfHashMaps.?, "get", .{ index })));
+            const categoryName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(self.basicItemData.?, "CATEGORY").* })));
             if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ categoryName }) and Inheritance.call(categoryName.?, "startsWith", .{ category })) {
                 _ = Inheritance.call(keywords.?, "add", .{ Inheritance.call(hashMap.?, "get", .{ column }) });
             }
             }
         }
-        return keywords;
+        return Inheritance.upcast(?*BasicArrayList, keywords);
     }
 };
 

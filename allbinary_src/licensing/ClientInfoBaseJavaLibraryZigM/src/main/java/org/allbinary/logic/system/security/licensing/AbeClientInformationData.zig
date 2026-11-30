@@ -38,11 +38,18 @@ pub const AbeClientInformationData = struct {
     NEWLICENSE: ?*String = null,
     ISNEW: ?*String = null,
     SPECIAL: ?*String = null,
-    var instance: ?*AbeClientInformationData = undefined;
+    var instance: ?*AbeClientInformationData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbeClientInformationData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -66,15 +73,23 @@ pub const AbeClientInformationData = struct {
     
 
     pub fn getInstance() ?*AbeClientInformationData {
-        return Inheritance.upcast(?*AbeClientInformationData, AbeClientInformationData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbeClientInformationData, Inheritance.upcast(?*AbeClientInformationData, AbeClientInformationData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

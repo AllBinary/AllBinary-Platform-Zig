@@ -17,14 +17,20 @@ pub const Collision2DProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CollisionProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isCollision(self: *Self, myLayer: ?*AllBinaryLayer, myLayer2: ?*AllBinaryLayer) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(myLayer2.?, "getXP").getXP(), Inheritance.receiver(myLayer.?, "getX2").getX2()) or Inheritance.arithmetic(.greater_equal, Inheritance.receiver(myLayer2.?, "getYP").getYP(), Inheritance.receiver(myLayer.?, "getY2").getY2()) or Inheritance.arithmetic(.less_equal, Inheritance.receiver(myLayer2.?, "getX2").getX2(), Inheritance.receiver(myLayer.?, "getXP").getXP()) or Inheritance.arithmetic(.less_equal, Inheritance.receiver(myLayer2.?, "getY2").getY2(), Inheritance.receiver(myLayer.?, "getYP").getYP())) {
             return false;
         } else {

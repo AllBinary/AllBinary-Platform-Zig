@@ -25,6 +25,9 @@ const TransformHttpRequestDocumentFactory = @import("org/allbinary/logic/visual/
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const HttpComponentView = @import("views/HttpComponentView.zig").HttpComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HttpContextView = struct {
     const Self = @This();
@@ -42,14 +45,20 @@ pub const HttpContextView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("View Name: "), Inheritance.receiver(transformInfoInterface.?, "getName").getName()), this, this.commonStrings.?.CONSTRUCTOR });
+        if (Inheritance.call((jclinit_N66043: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66043 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("View Name: "), Inheritance.receiver(transformInfoInterface.?, "getName").getName()), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
         _ = Inheritance.call(this, "setTransformDocumentInterface", .{ Inheritance.callStatic(TransformHttpRequestDocumentFactory, "getInstance", .{ Inheritance.receiver(this, "getPageContext").getPageContext(), Inheritance.receiver(this, "getWeblisketSession").getWeblisketSession() }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -59,11 +68,11 @@ pub const HttpContextView = struct {
             _ = Inheritance.receiver(self, "toXmlDoc").toXmlDoc();
             const success: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(XmlDocumentHelper, "toString", .{ Inheritance.receiver(self, "getDoc").getDoc() }));
             const result: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(ContextTransformer, "create2", .{ Inheritance.fieldPointer(self, "abeClientInformation").*, Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface() }), "translate", .{ success }));
-            return result;
+            return Inheritance.upcast(?*String, result);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("view"), e });
+//             if (Inheritance.call((jclinit_N66477: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66477 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("view"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

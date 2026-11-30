@@ -28,6 +28,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const Waypoint2LogHelper = @import("org/allbinary/game/layer/waypoint/Waypoint2LogHelper.zig").Waypoint2LogHelper;
 const WaypointLogHelper = @import("org/allbinary/game/layer/waypoint/WaypointLogHelper.zig").WaypointLogHelper;
 const WaypointRunnableLogHelper = @import("org/allbinary/game/layer/waypoint/WaypointRunnableLogHelper.zig").WaypointRunnableLogHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const WaypointLayerInterface = struct {
@@ -36,28 +37,28 @@ pub const WaypointLayerInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    initFn: *const fn (pointer: *anyopaque, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void,
-    getMoveOutOfBuildAreaPathFn: *const fn (pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList,
-    setClosestGeographicMapCellHistoryFn: *const fn (pointer: *anyopaque, pathsList: ?*BasicArrayList) void,
-    teleportToFn: *const fn (pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) void,
-    setLoadFn: *const fn (pointer: *anyopaque, resource: i32) void,
-    getSurroundingGeographicMapCellPositionListFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    isSelectedFn: *const fn (pointer: *anyopaque) bool,
-    shouldAddWaypointFromBuildingFn: *const fn (pointer: *anyopaque) bool,
-    isShowMoreCaptionStatesFn: *const fn (pointer: *anyopaque) bool,
-    trackToFn: *const fn (pointer: *anyopaque, reason: ?*String) void,
-    trackToDXYFn: *const fn (pointer: *anyopaque, dx: i32, dy: i32) void,
-    buildingChaseFn: *const fn (pointer: *anyopaque, allbinaryLayer: ?*AllBinaryLayer, cellPosition: ?*GeographicMapCellPosition) bool,
-    getTrackingEventFn: *const fn (pointer: *anyopaque) ?*TrackingEvent,
-    allStopFn: *const fn (pointer: *anyopaque) void,
-    isWaypointListEmptyOrOnlyTargetsFn: *const fn (pointer: *anyopaque) bool,
-    getCurrentGeographicMapCellPositionFn: *const fn (pointer: *anyopaque) ?*GeographicMapCellPosition,
-    getTopLeftGeographicMapCellPositionFn: *const fn (pointer: *anyopaque) ?*GeographicMapCellPosition,
-    getCaptionAnimationHelperFn: *const fn (pointer: *anyopaque) ?*CaptionAnimationHelperBase,
-    getWaypointBehaviorFn: *const fn (pointer: *anyopaque) ?*WaypointBehaviorBase,
-    getWaypointLogHelperFn: *const fn (pointer: *anyopaque) ?*WaypointLogHelper,
-    getWaypoint2LogHelperFn: *const fn (pointer: *anyopaque) ?*Waypoint2LogHelper,
-    getWaypointRunnableLogHelperFn: *const fn (pointer: *anyopaque) ?*WaypointRunnableLogHelper,
+    initFn: *const fn (interface_pointer: *anyopaque, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void,
+    getMoveOutOfBuildAreaPathFn: *const fn (interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList,
+    setClosestGeographicMapCellHistoryFn: *const fn (interface_pointer: *anyopaque, pathsList: ?*BasicArrayList) void,
+    teleportToFn: *const fn (interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) void,
+    setLoadFn: *const fn (interface_pointer: *anyopaque, resource: i32) void,
+    getSurroundingGeographicMapCellPositionListFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    isSelectedFn: *const fn (interface_pointer: *anyopaque) bool,
+    shouldAddWaypointFromBuildingFn: *const fn (interface_pointer: *anyopaque) bool,
+    isShowMoreCaptionStatesFn: *const fn (interface_pointer: *anyopaque) bool,
+    trackToFn: *const fn (interface_pointer: *anyopaque, reason: ?*String) void,
+    trackToDXYFn: *const fn (interface_pointer: *anyopaque, dx: i32, dy: i32) void,
+    buildingChaseFn: *const fn (interface_pointer: *anyopaque, allbinaryLayer: ?*AllBinaryLayer, cellPosition: ?*GeographicMapCellPosition) bool,
+    getTrackingEventFn: *const fn (interface_pointer: *anyopaque) ?*TrackingEvent,
+    allStopFn: *const fn (interface_pointer: *anyopaque) void,
+    isWaypointListEmptyOrOnlyTargetsFn: *const fn (interface_pointer: *anyopaque) bool,
+    getCurrentGeographicMapCellPositionFn: *const fn (interface_pointer: *anyopaque) ?*GeographicMapCellPosition,
+    getTopLeftGeographicMapCellPositionFn: *const fn (interface_pointer: *anyopaque) ?*GeographicMapCellPosition,
+    getCaptionAnimationHelperFn: *const fn (interface_pointer: *anyopaque) ?*CaptionAnimationHelperBase,
+    getWaypointBehaviorFn: *const fn (interface_pointer: *anyopaque) ?*WaypointBehaviorBase,
+    getWaypointLogHelperFn: *const fn (interface_pointer: *anyopaque) ?*WaypointLogHelper,
+    getWaypoint2LogHelperFn: *const fn (interface_pointer: *anyopaque) ?*Waypoint2LogHelper,
+    getWaypointRunnableLogHelperFn: *const fn (interface_pointer: *anyopaque) ?*WaypointRunnableLogHelper,
 
     pub fn init(self: *Self, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void {
         return self.initFn(self.pointer, geographicMapCellHistory, geographicMapCellPositionBasicArrayList);
@@ -153,98 +154,99 @@ pub const WaypointLayerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn init(pointer: *anyopaque, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "init").init(geographicMapCellHistory, geographicMapCellPositionBasicArrayList);
+            fn init(interface_pointer: *anyopaque, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "init", .{ geographicMapCellHistory, geographicMapCellPositionBasicArrayList });
             }
-            fn getMoveOutOfBuildAreaPath(pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getMoveOutOfBuildAreaPath").getMoveOutOfBuildAreaPath(geographicMapCellPosition));
+            fn getMoveOutOfBuildAreaPath(interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getMoveOutOfBuildAreaPath", .{ geographicMapCellPosition }));
             }
-            fn setClosestGeographicMapCellHistory(pointer: *anyopaque, pathsList: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setClosestGeographicMapCellHistory").setClosestGeographicMapCellHistory(pathsList);
+            fn setClosestGeographicMapCellHistory(interface_pointer: *anyopaque, pathsList: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setClosestGeographicMapCellHistory", .{ pathsList });
             }
-            fn teleportTo(pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "teleportTo").teleportTo(geographicMapCellPosition);
+            fn teleportTo(interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "teleportTo", .{ geographicMapCellPosition });
             }
-            fn setLoad(pointer: *anyopaque, resource: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setLoad").setLoad(resource);
+            fn setLoad(interface_pointer: *anyopaque, resource: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setLoad", .{ resource });
             }
-            fn getSurroundingGeographicMapCellPositionList(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSurroundingGeographicMapCellPositionList(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getSurroundingGeographicMapCellPositionList").getSurroundingGeographicMapCellPositionList());
             }
-            fn isSelected(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isSelected(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isSelected").isSelected();
             }
-            fn shouldAddWaypointFromBuilding(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn shouldAddWaypointFromBuilding(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "shouldAddWaypointFromBuilding").shouldAddWaypointFromBuilding();
             }
-            fn isShowMoreCaptionStates(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isShowMoreCaptionStates(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isShowMoreCaptionStates").isShowMoreCaptionStates();
             }
-            fn trackTo(pointer: *anyopaque, reason: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "trackTo").trackTo(reason);
+            fn trackTo(interface_pointer: *anyopaque, reason: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "trackTo", .{ reason });
             }
-            fn trackToDXY(pointer: *anyopaque, dx: i32, dy: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "trackToDXY").trackToDXY(dx, dy);
+            fn trackToDXY(interface_pointer: *anyopaque, dx: i32, dy: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "trackToDXY", .{ dx, dy });
             }
-            fn buildingChase(pointer: *anyopaque, allbinaryLayer: ?*AllBinaryLayer, cellPosition: ?*GeographicMapCellPosition) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "buildingChase").buildingChase(allbinaryLayer, cellPosition);
+            fn buildingChase(interface_pointer: *anyopaque, allbinaryLayer: ?*AllBinaryLayer, cellPosition: ?*GeographicMapCellPosition) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "buildingChase", .{ allbinaryLayer, cellPosition });
             }
-            fn getTrackingEvent(pointer: *anyopaque) ?*TrackingEvent {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTrackingEvent(interface_pointer: *anyopaque) ?*TrackingEvent {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TrackingEvent, Inheritance.receiver(implementation, "getTrackingEvent").getTrackingEvent());
             }
-            fn allStop(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn allStop(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "allStop").allStop();
             }
-            fn isWaypointListEmptyOrOnlyTargets(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isWaypointListEmptyOrOnlyTargets(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isWaypointListEmptyOrOnlyTargets").isWaypointListEmptyOrOnlyTargets();
             }
-            fn getCurrentGeographicMapCellPosition(pointer: *anyopaque) ?*GeographicMapCellPosition {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCurrentGeographicMapCellPosition(interface_pointer: *anyopaque) ?*GeographicMapCellPosition {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(implementation, "getCurrentGeographicMapCellPosition").getCurrentGeographicMapCellPosition());
             }
-            fn getTopLeftGeographicMapCellPosition(pointer: *anyopaque) ?*GeographicMapCellPosition {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTopLeftGeographicMapCellPosition(interface_pointer: *anyopaque) ?*GeographicMapCellPosition {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(implementation, "getTopLeftGeographicMapCellPosition").getTopLeftGeographicMapCellPosition());
             }
-            fn getCaptionAnimationHelper(pointer: *anyopaque) ?*CaptionAnimationHelperBase {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCaptionAnimationHelper(interface_pointer: *anyopaque) ?*CaptionAnimationHelperBase {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CaptionAnimationHelperBase, Inheritance.receiver(implementation, "getCaptionAnimationHelper").getCaptionAnimationHelper());
             }
-            fn getWaypointBehavior(pointer: *anyopaque) ?*WaypointBehaviorBase {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWaypointBehavior(interface_pointer: *anyopaque) ?*WaypointBehaviorBase {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.receiver(implementation, "getWaypointBehavior").getWaypointBehavior());
             }
-            fn getWaypointLogHelper(pointer: *anyopaque) ?*WaypointLogHelper {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWaypointLogHelper(interface_pointer: *anyopaque) ?*WaypointLogHelper {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*WaypointLogHelper, Inheritance.receiver(implementation, "getWaypointLogHelper").getWaypointLogHelper());
             }
-            fn getWaypoint2LogHelper(pointer: *anyopaque) ?*Waypoint2LogHelper {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWaypoint2LogHelper(interface_pointer: *anyopaque) ?*Waypoint2LogHelper {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Waypoint2LogHelper, Inheritance.receiver(implementation, "getWaypoint2LogHelper").getWaypoint2LogHelper());
             }
-            fn getWaypointRunnableLogHelper(pointer: *anyopaque) ?*WaypointRunnableLogHelper {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWaypointRunnableLogHelper(interface_pointer: *anyopaque) ?*WaypointRunnableLogHelper {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*WaypointRunnableLogHelper, Inheritance.receiver(implementation, "getWaypointRunnableLogHelper").getWaypointRunnableLogHelper());
             }
         };

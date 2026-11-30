@@ -27,11 +27,18 @@ pub const ThreadUtil = struct {
     pub const java_name = "org.allbinary.thread.ThreadUtil";
     logUtil: ?*LogUtil = null,
     JOIN: ?*String = null,
-    var instance: ?*ThreadUtil = undefined;
+    var instance: ?*ThreadUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ThreadUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,20 +47,28 @@ pub const ThreadUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ThreadUtil {
-        return Inheritance.upcast(?*ThreadUtil, ThreadUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadUtil, Inheritance.upcast(?*ThreadUtil, ThreadUtil.instance));
     }
     
 
     pub fn isRunning(self: *Self, thread: ?*Thread) bool {
-        _ = self;
+        _ = &self;
         if (!Object.isNull(thread) and thread.?.isAlive()) {
             return true;
         } else {

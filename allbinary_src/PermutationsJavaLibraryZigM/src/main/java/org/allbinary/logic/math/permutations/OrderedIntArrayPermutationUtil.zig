@@ -28,11 +28,18 @@ pub const OrderedIntArrayPermutationUtil = struct {
     pub const java_name = "org.allbinary.logic.math.permutations.OrderedIntArrayPermutationUtil";
     TOTAL_ITERATIONS_TABLE: ?*String = null,
     FINISHED: ?*String = null,
-    var instance: ?*OrderedIntArrayPermutationUtil = undefined;
+    var instance: ?*OrderedIntArrayPermutationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OrderedIntArrayPermutationUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const OrderedIntArrayPermutationUtil = struct {
     
 
     pub fn getInstance() ?*OrderedIntArrayPermutationUtil {
-        return Inheritance.upcast(?*OrderedIntArrayPermutationUtil, OrderedIntArrayPermutationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OrderedIntArrayPermutationUtil, Inheritance.upcast(?*OrderedIntArrayPermutationUtil, OrderedIntArrayPermutationUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -76,7 +91,7 @@ pub const OrderedIntArrayPermutationUtil = struct {
     
 
     pub fn swap(self: *Self, data: []i32, a: i32, b: i32) void {
-        _ = self;
+        _ = &self;
         const temp: i32 = data[@intCast(a)];
         data[@intCast(a)] = data[@intCast(b)];
         data[@intCast(b)] = temp;
@@ -84,13 +99,13 @@ pub const OrderedIntArrayPermutationUtil = struct {
     
 
     pub fn factorial(self: *Self, dataLength: i32) i64 {
-        _ = self;
+        _ = &self;
         var temp: i64 = 1;
         if (dataLength > 1) {
             {
                 var i: i32 = 1;
                 while (i <= dataLength) : (i += 1) {
-                temp *= @as(i64, @intCast(i));
+                temp *= Inheritance.number(i64, i);
                 }
             }
         }
@@ -115,6 +130,7 @@ pub const OrderedIntArrayPermutationUtil = struct {
 
     pub fn main(args: []?*String) void {
         _ = args;
+        Self.jclinit();
         const TOTAL: i32 = 3;
         const data: []i32 = array_N67293: { const array_N67293_array = allocator.alloc(i32, @intCast(TOTAL)) catch unreachable; @memset(array_N67293_array, 0); break :array_N67293 array_N67293_array; };
         {

@@ -46,11 +46,17 @@ pub const GameInput = struct {
     pub fn create2(gameKeyEventList: ?*BasicArrayList, removalGameKeyEventList: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(gameKeyEventList, removalGameKeyEventList);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, gameKeyEventList: ?*BasicArrayList, removalGameKeyEventList: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         this.gameKeyEventList = gameKeyEventList;
         this.removalGameKeyEventList = removalGameKeyEventList;
         this.isRemoveDuplicateKeyPresses = Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "REMOVE_DUPLICATE_KEY_PRESSES").* });
-        return this;
     }
     
 
@@ -102,7 +108,7 @@ pub const GameInput = struct {
         {
             var index: i32 = list.?.size();
             while (value_N66847: { index -= 1; break :value_N66847 index; } >= 0) {
-            gameKeyEvent = Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             if (Inheritance.receiver(gameKeyEvent.?, "getSourceId").getSourceId() != 1) {
                 _ = Inheritance.call(list.?, "removeAt", .{ index });
             }
@@ -137,12 +143,12 @@ pub const GameInput = struct {
     
 
     pub fn getRemovalGameKeyEventList(self: *Self) ?*BasicArrayList {
-        return self.removalGameKeyEventList;
+        return Inheritance.upcast(?*BasicArrayList, self.removalGameKeyEventList);
     }
     
 
     pub fn getGameKeyEventList(self: *Self) ?*BasicArrayList {
-        return self.gameKeyEventList;
+        return Inheritance.upcast(?*BasicArrayList, self.gameKeyEventList);
     }
 };
 

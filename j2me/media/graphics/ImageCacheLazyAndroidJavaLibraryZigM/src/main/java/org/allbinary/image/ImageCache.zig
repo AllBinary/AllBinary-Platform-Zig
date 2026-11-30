@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
-// const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
@@ -33,6 +33,8 @@ const Memory = @import("org/allbinary/system/Memory.zig").Memory;
 const ImageCacheBase = @import("org/allbinary/image/ImageCacheBase.zig").ImageCacheBase;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const ImageCache = struct {
     const Self = @This();
@@ -42,11 +44,19 @@ pub const ImageCache = struct {
     commonStrings: ?*CommonStrings = null,
     systemWrapper: ?*ABSystemWrapper = null,
     tsUtil: ?*TsUtil = null,
-    pub var NULL_IMAGE_CACHE: ?*ImageCache = undefined;
+    pub var NULL_IMAGE_CACHE: ?*ImageCache = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_IMAGE_CACHE = ImageCache.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ImageCacheBase);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,12 +68,19 @@ pub const ImageCache = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ImageCacheBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,9 +88,9 @@ pub const ImageCache = struct {
     pub fn get3(self: *Self, caller: ?*String, width: i32, height: i32) ?*Image {
         var foundIndex: i32 = Inheritance.call(self, "getIndexWH", .{ width, height });
         var image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self, "getFromAvailable", .{ foundIndex, width, height }));
-        if (Object.same(image, NullImage.NULL_IMAGE)) {
+        if (Object.same(image, (jclinit_N66328: { Inheritance.clinit(NullImage); break :jclinit_N66328 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
             Inheritance.fieldPointer(self, "volume").* += width * height;
-            if (Inheritance.fieldPointer(self, "volume").* > 32000) {
+            if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(self, "volume").*, 32000)) {
                 _ = self.tsUtil.?.gc();
                 Inheritance.fieldPointer(self, "volume").* = 0;
             }
@@ -86,7 +103,7 @@ pub const ImageCache = struct {
             }
             _ = Inheritance.call(Inheritance.fieldPointer(self, "listOfList").*[@intCast(foundIndex)].?, "add", .{ image });
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
@@ -95,29 +112,29 @@ pub const ImageCache = struct {
         const resourceUtil: ?*ResourceUtil = Inheritance.upcast(?*ResourceUtil, ResourceUtil.getInstance());
         const resourceId: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(resourceUtil.?, "getResourceId", .{ Inheritance.cast(?*String, key) }));
         var image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self, "getImage", .{ resourceId }));
-        if (Object.same(image, NullImage.NULL_IMAGE)) {
+        if (Object.same(image, (jclinit_N67070: { Inheritance.clinit(NullImage); break :jclinit_N67070 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
             const inputStream: ?*InputStream = null;
             { // try
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ Memory.getInfo(), self, self.commonStrings.?.GET });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Memory.getInfo(), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
                 image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImage", .{ key, inputStream }));
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Exception: Trying Again After GC"), self, self.commonStrings.?.GET, e });
-//                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("InputStream: ") }).?, "append", .{ Object.toString(Object.of(inputStream)) }))), self, self.commonStrings.?.GET });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Exception: Trying Again After GC"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").*, e });
+//                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("InputStream: ") }).?, "append", .{ Object.toString(Object.of(inputStream)) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
 //                 _ = self.tsUtil.?.gc();
 //                 _ = self.tsUtil.?.gc();
-//                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Memory.getInfo(), self, self.commonStrings.?.GET });
+//                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Memory.getInfo(), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
 //                 _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(100), .awake) catch {});
 //                 image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImage", .{ key, inputStream }));
             _ = Inheritance.call(Inheritance.fieldPointer(self, "hashtable").*.?, "put", .{ resourceId, image });
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     pub fn getIndex(self: *Self, key: ?Object) i32 {
         const gdResources: ?*GDResources = Inheritance.upcast(?*GDResources, GDResources.getInstance());
-        const resourceStringArray: []?*String = gdResources.?.resourceStringArray;
+        const resourceStringArray: []?*String = Inheritance.fieldPointer(gdResources.?, "resourceStringArray").*;
         const size: i32 = @as(i32, @intCast(resourceStringArray.len));
         {
             var index: i32 = 0;
@@ -127,7 +144,7 @@ pub const ImageCache = struct {
             }
             }
         }
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("unable to find key: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ key }) }))), self, self.commonStrings.?.RUN });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("unable to find key: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ key }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -135,13 +152,13 @@ pub const ImageCache = struct {
     // throws Exception
     pub fn createImage(self: *Self, key: ?Object, inputStream: ?*InputStream) ?*Image {
         _ = inputStream;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImageLater", .{ Inheritance.cast(?*String, key), -1, -1 }));
     }
     
 
     pub fn isLazy(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

@@ -28,6 +28,7 @@ pub const TableInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: BasicTableInterface,
+    base2: ModifyTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
 
     pub fn toString(self: *Self) ?*String {
@@ -36,15 +37,16 @@ pub const TableInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicTableInterface.of(object).?.*, .toStringFn = Methods.toString };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicTableInterface.of(object).?.*, .base2 = ModifyTableInterface.of(object).?.*, .toStringFn = Methods.toString };
         return this;
     }
 };

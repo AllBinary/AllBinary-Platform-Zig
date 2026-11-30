@@ -24,22 +24,37 @@ pub const RaceTrackGameFeature = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGameFeature";
     base: GameFeature = undefined,
-    pub var MINI_MAP: ?*GameFeature = undefined;
-    pub var AUTO_FINISH_AI: ?*GameFeature = undefined;
+    pub var MINI_MAP: ?*GameFeature = null;
+    pub var AUTO_FINISH_AI: ?*GameFeature = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         MINI_MAP = Inheritance.upcast(?*GameFeature, Inheritance.callStatic(RaceTrackGameFeature, "create1", .{ String.literal("Mini Map") }));
         AUTO_FINISH_AI = Inheritance.upcast(?*GameFeature, Inheritance.callStatic(RaceTrackGameFeature, "create1", .{ String.literal("Auto Finish AI") }));
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameFeature);
+        staticInit();
+    }
     
 
     pub fn create1(name: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameFeature, "create1", .{ name }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ name });
+        Inheritance.bindOverrides(this);
     }
 };
 

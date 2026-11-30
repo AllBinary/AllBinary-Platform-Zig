@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const IOException = @import("java/io/IOException.zig").IOException;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const ServletException = @import("javax/servlet/ServletException.zig").ServletException;
 // const HttpServlet = @import("javax/servlet/http/HttpServlet.zig").HttpServlet;
@@ -42,6 +42,9 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const BlisketServletUtil = @import("org/allbinary/servlet/BlisketServletUtil.zig").BlisketServletUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const FileItem = @import("org/apache/commons/fileupload/FileItem.zig").FileItem;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UploadFileServlet = struct {
     const Self = @This();
@@ -62,10 +65,16 @@ pub const UploadFileServlet = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HttpServlet.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -76,14 +85,14 @@ pub const UploadFileServlet = struct {
         { // try
             _ = Inheritance.call(BlisketServletUtil.getInstance().?, "init", .{ request });
             self.requestHashMap = Inheritance.upcast(@TypeOf(self.requestHashMap), Inheritance.receiver(Inheritance.callStatic(MultipartRequestParams, "create1", .{ request }), "toHashMap").toHashMap());
-            const filePath: ?*String = Inheritance.cast(?*String, Inheritance.call(self.requestHashMap.?, "get", .{ FileUploadData.getInstance().?.UPLOAD_TO_FILE_PATH }));
-            if (filePath == null) {
+            const filePath: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.requestHashMap.?, "get", .{ Inheritance.fieldPointer(FileUploadData.getInstance().?, "UPLOAD_TO_FILE_PATH").* })));
+            if (Object.isNull(filePath)) {
                 isError = true;
-                _ = Inheritance.call(response.?, "sendError", .{ HttpServletResponse.SC_NOT_FOUND });
+                _ = Inheritance.call(response.?, "sendError", .{ (jclinit_N66969: { Inheritance.clinit(HttpServletResponse); break :jclinit_N66969 Inheritance.Declaring(HttpServletResponse, "SC_NOT_FOUND").SC_NOT_FOUND; }) });
                 return;
             }
             const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-            const authenticationHelper: ?*AuthenticationHelper = Inheritance.cast(?*AuthenticationHelper, Inheritance.call(AuthenticationHelperFactory.create(), "getInstance", .{ hashMap, request }));
+            const authenticationHelper: ?*AuthenticationHelper = Inheritance.upcast(?*AuthenticationHelper, Inheritance.cast(?*AuthenticationHelper, Inheritance.call(AuthenticationHelperFactory.create(), "getInstance", .{ hashMap, request })));
             if (Inheritance.receiver(authenticationHelper.?, "isAuthenticated").isAuthenticated()) {
                 if (Inheritance.call(AuthenticationHelperUtil.getInstance().?, "isAuthorized", .{ authenticationHelper, filePath })) {
                     _ = Inheritance.call(self, "saveFile", .{ filePath });
@@ -91,19 +100,19 @@ pub const UploadFileServlet = struct {
                     _ = Inheritance.call(response.?.getOutputStream().?, "write", .{ String.literal("OK!").?.getBytes() });
                 } else {
                     isError = true;
-                    _ = Inheritance.call(response.?, "sendError", .{ HttpServletResponse.SC_UNAUTHORIZED, String.literal("You are not Authorized") });
+                    _ = Inheritance.call(response.?, "sendError", .{ (jclinit_N67318: { Inheritance.clinit(HttpServletResponse); break :jclinit_N67318 Inheritance.Declaring(HttpServletResponse, "SC_UNAUTHORIZED").SC_UNAUTHORIZED; }), String.literal("You are not Authorized") });
                 }
             } else {
                 isError = true;
-                _ = Inheritance.call(response.?, "sendError", .{ HttpServletResponse.SC_UNAUTHORIZED, String.literal("Please Login") });
+                _ = Inheritance.call(response.?, "sendError", .{ (jclinit_N67196: { Inheritance.clinit(HttpServletResponse); break :jclinit_N67196 Inheritance.Declaring(HttpServletResponse, "SC_UNAUTHORIZED").SC_UNAUTHORIZED; }), String.literal("Please Login") });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("processRequest()"), e });
+//             if (Inheritance.call((jclinit_N67480: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67480 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("processRequest()"), e });
 //             }
 //             isError = true;
-//             _ = Inheritance.call(response.?, "sendError", .{ HttpServletResponse.SC_NOT_FOUND });
+//             _ = Inheritance.call(response.?, "sendError", .{ (jclinit_N67633: { Inheritance.clinit(HttpServletResponse); break :jclinit_N67633 Inheritance.Declaring(HttpServletResponse, "SC_NOT_FOUND").SC_NOT_FOUND; }) });
         { // finally
             if (!isError) {
                 _ = Inheritance.call(StreamUtil.getInstance().?, "close", .{ response.?.getOutputStream() });
@@ -119,14 +128,14 @@ pub const UploadFileServlet = struct {
         var filePath = filePathParameter;
         var fileOutputStream: ?*AbFileOutputStream = null;
         { // try
-            const fileItem: ?*FileItem = Inheritance.cast(?*FileItem, Inheritance.call(self.requestHashMap.?, "get", .{ FileUploadData.getInstance().?.FILE_DATA }));
-            if (fileItem != null and fileItem.?.getSize() > 1) {
+            const fileItem: ?*FileItem = Inheritance.upcast(?*FileItem, Inheritance.cast(?*FileItem, Inheritance.call(self.requestHashMap.?, "get", .{ Inheritance.fieldPointer(FileUploadData.getInstance().?, "FILE_DATA").* })));
+            if (!Object.isNull(fileItem) and Inheritance.arithmetic(.greater, fileItem.?.getSize(), 1)) {
                 self.fileName = Inheritance.upcast(@TypeOf(self.fileName), Inheritance.call(HttpRequestUtil.getInstance().?, "generateFileName", .{ fileItem.?.getName() }));
                 if (Inheritance.call(filePath.?, "endsWith", .{ String.literal("/") }) or Inheritance.call(filePath.?, "endsWith", .{ String.literal("\\") })) {
                     filePath = Inheritance.upcast(@TypeOf(filePath), String.plus(filePath, self.fileName));
                 }
                 const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ String.plus(URLGLOBALS.getWebappPath(), filePath) }));
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.HTTPREQUEST })) {
+                if (Inheritance.call((jclinit_N68244: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68244 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "HTTPREQUEST").* })) {
                     const stringBuffer: ?*StringMaker = StringMaker.create();
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Uploaded File: ") });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ self.fileName });
@@ -145,7 +154,7 @@ pub const UploadFileServlet = struct {
             }
         }
         { // finally
-            if (fileOutputStream != null) {
+            if (!Object.isNull(fileOutputStream)) {
                 _ = Inheritance.receiver(fileOutputStream.?, "close").close();
             }
         }
@@ -165,7 +174,7 @@ pub const UploadFileServlet = struct {
     
 
     pub fn getServletInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return String.literal("Upload Cloud Files");
     }
 };

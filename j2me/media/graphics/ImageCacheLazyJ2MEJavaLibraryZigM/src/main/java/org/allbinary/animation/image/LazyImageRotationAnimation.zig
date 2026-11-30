@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL = @import("javax/microedition/khronos/opengles/GL.zig").GL;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const GL = @import("javax/microedition/khronos/opengles/GL.zig").GL;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const AnimationBehavior = @import("org/allbinary/animation/AnimationBehavior.zig").AnimationBehavior;
 const IndexedAnimation = @import("org/allbinary/animation/IndexedAnimation.zig").IndexedAnimation;
 const NullRotationAnimationFactory = @import("org/allbinary/animation/NullRotationAnimationFactory.zig").NullRotationAnimationFactory;
@@ -36,6 +36,7 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const ScaleProperties = @import("org/allbinary/media/ScaleProperties.zig").ScaleProperties;
 const CircularIndexUtil = @import("org/allbinary/util/CircularIndexUtil.zig").CircularIndexUtil;
 const BaseImageAnimationFactory = @import("org/allbinary/animation/image/BaseImageAnimationFactory.zig").BaseImageAnimationFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LazyImageRotationAnimation = struct {
     const Self = @This();
@@ -57,14 +58,21 @@ pub const LazyImageRotationAnimation = struct {
         
         
         
-        this.scaleProperties = Inheritance.upcast(?*ScaleProperties, ScaleProperties.instance);
+        this.scaleProperties = Inheritance.upcast(?*ScaleProperties, (jclinit_N66271: { Inheritance.clinit(ScaleProperties); break :jclinit_N66271 ScaleProperties.instance; }));
     }
     
 
     pub fn create5(layoutIndex: i32, instanceId: i32, scaleProperties: ?*ScaleProperties, animationInterfaceFactoryInterface: ?*BaseImageAnimationFactory, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ AngleFactory.getInstance().?.QUARTER_TOTAL_ANGLE }), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 4 }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(layoutIndex, instanceId, scaleProperties, animationInterfaceFactoryInterface, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, layoutIndex: i32, instanceId: i32, scaleProperties: ?*ScaleProperties, animationInterfaceFactoryInterface: ?*BaseImageAnimationFactory, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.fieldPointer(AngleFactory.getInstance().?, "QUARTER_TOTAL_ANGLE").* }), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 4 }), animationBehavior });
         this.initFields();
         this.layoutIndex = layoutIndex;
         this.instanceId = instanceId;
@@ -72,72 +80,10 @@ pub const LazyImageRotationAnimation = struct {
         const imageCache: ?*ImageCache = Inheritance.upcast(?*ImageCache, ImageCacheFactory.getInstance());
         _ = Inheritance.call(imageCache.?, "add", .{ this });
         this.scaleProperties = scaleProperties;
-        this.NULL_INDEX_ANIMATION = Inheritance.cast(?*IndexedAnimation, Inheritance.call(NullRotationAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
-        const ActualRotationAnimation = struct {
-            const Self = @This();
-            pub const java_name = "org.allbinary.animation.image.ActualRotationAnimation";
-            base: RotationAnimation = undefined,
-            lazyImageRotationAnimation: ?*LazyImageRotationAnimation = null,
-            index: i32 = 0,
-
-    fn initFields(this: *Self) void {
-                
-                this.index = 0;
-    }
-            
-
-            pub fn create1(lazyImageRotationAnimation: ?*LazyImageRotationAnimation) *Self {
-                const this = allocator.create(Self) catch unreachable;
-                this.* = .{};
-                this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ AngleFactory.getInstance().?.QUARTER_TOTAL_ANGLE }), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 4 }), Inheritance.fieldPointer(this, "animationBehavior").* }).*;
-                this.initFields();
-                Inheritance.fieldPointer(this, "lazyImageRotationAnimation").* = lazyImageRotationAnimation;
-                Inheritance.bindOverrides(this);
-                return this;
-            }
-            
-
-            pub fn setFrame(self: *Self, index: i32) void {
-                Inheritance.fieldPointer(self, "index").* = index;
-            }
-            
-
-            pub fn getFrame(self: *Self) i32 {
-                return Inheritance.fieldPointer(self, "index").*;
-            }
-            
-
-            pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-                _ = graphics;
-                _ = x;
-                _ = y;
-                { // try
-                    _ = Inheritance.call(ImageCacheFactory.getInstance().?, "insertFirst", .{ self });
-                    Inheritance.fieldPointer(self, "lazyImageRotationAnimation").*.?.animation = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "lazyImageRotationAnimation").*.?.animation), Inheritance.fieldPointer(self, "lazyImageRotationAnimation").*.?.NULL_INDEX_ANIMATION);
-                }
-                // catch (Exception e):
-//                     const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
-//                     _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS, e });
-            }
-            
-
-            pub fn paintThreedXYZ(self: *Self, graphics: ?*Graphics, x: i32, y: i32, z: i32) void {
-                _ = graphics;
-                _ = x;
-                _ = y;
-                _ = z;
-                { // try
-                    _ = Inheritance.call(ImageCacheFactory.getInstance().?, "insertFirst", .{ self });
-                    Inheritance.fieldPointer(self, "lazyImageRotationAnimation").*.?.animation = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "lazyImageRotationAnimation").*.?.animation), Inheritance.fieldPointer(self, "lazyImageRotationAnimation").*.?.NULL_INDEX_ANIMATION);
-                }
-                // catch (Exception e):
-//                     const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
-//                     _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS, e });
-            }
-        };
-        this.animation = Inheritance.upcast(@TypeOf(this.animation), Inheritance.callStatic(ActualRotationAnimation, "create1", .{ this }));
+        this.NULL_INDEX_ANIMATION = Inheritance.upcast(@TypeOf(this.NULL_INDEX_ANIMATION), Inheritance.cast(?*IndexedAnimation, Inheritance.call(NullRotationAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 })));
+        // Java local class ActualRotationAnimation is declared with the class
+        this.animation = Inheritance.upcast(@TypeOf(this.animation), Inheritance.withOuter(Inheritance.callStatic(ActualRotationAnimation, "create1", .{ this }), this));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -145,11 +91,11 @@ pub const LazyImageRotationAnimation = struct {
         { // try
             const animation: ?*IndexedAnimation = self.animation;
             _ = Inheritance.call(self.animationInterfaceFactoryInterface.?, "setInitialScale", .{ self.scaleProperties });
-            self.animation = Inheritance.cast(?*IndexedAnimation, Inheritance.call(self.animationInterfaceFactoryInterface.?, "getInstance", .{ self.instanceId }));
+            self.animation = Inheritance.upcast(@TypeOf(self.animation), Inheritance.cast(?*IndexedAnimation, Inheritance.call(self.animationInterfaceFactoryInterface.?, "getInstance", .{ self.instanceId })));
             _ = Inheritance.call(self.animation.?, "setState", .{ animation });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, LazyImageRotationAnimation.SET_REAL_ANIMATION, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, LazyImageRotationAnimation.SET_REAL_ANIMATION, e });
     }
     
 
@@ -327,7 +273,7 @@ pub const LazyImageRotationAnimation = struct {
             _ = Inheritance.call(self.animation.?, "paintXY", .{ graphics, x, y });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
     }
     
 
@@ -336,14 +282,84 @@ pub const LazyImageRotationAnimation = struct {
             _ = Inheritance.call(self.animation.?, "paintThreedXYZ", .{ graphics, x, y, z });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const image: ?*Image = Inheritance.upcast(?*Image, self.animationInterfaceFactoryInterface.?.getImage());
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.base.toString() }).?, "append", .{ commonSeps.?.SPACE }).?, "append", .{ image.?.getName() }).?, "append", .{ commonSeps.?.SPACE }).?, "appendint", .{ @as(i32, @intCast(image.?.getWidth())) }).?, "append", .{ commonSeps.?.SPACE }).?, "appendint", .{ @as(i32, @intCast(image.?.getHeight())) }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.valueOf(&self.base) }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ image.?.getName() }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "appendint", .{ Inheritance.number(i32, image.?.getWidth()) }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "appendint", .{ Inheritance.number(i32, image.?.getHeight()) }))));
     }
+
+            const ActualRotationAnimation = struct {
+            const Self1 = @This();
+            pub const java_name = "org.allbinary.animation.image.ActualRotationAnimation";
+            base: RotationAnimation = undefined,
+            jouter: ?*Self = null,
+            lazyImageRotationAnimation: ?*LazyImageRotationAnimation = null,
+            index: i32 = 0,
+
+    fn initFields(this: *Self1) void {
+                
+                this.index = 0;
+    }
+            
+
+            pub fn create1(lazyImageRotationAnimation: ?*LazyImageRotationAnimation) *Self1 {
+                const this = allocator.create(Self1) catch unreachable;
+                this.* = .{};
+                Inheritance.setDynamic(this);
+                this.jinit1(lazyImageRotationAnimation);
+                return this;
+            }
+
+            pub fn jinit1(this: *Self1, lazyImageRotationAnimation: ?*LazyImageRotationAnimation) void {
+                _ = &this;
+                Inheritance.construct(&this.base, "create3", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.fieldPointer(AngleFactory.getInstance().?, "QUARTER_TOTAL_ANGLE").* }), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 4 }), Inheritance.fieldPointer(this, "animationBehavior").* });
+                this.initFields();
+                this.lazyImageRotationAnimation = lazyImageRotationAnimation;
+                Inheritance.bindOverrides(this);
+            }
+            
+
+            pub fn setFrame(self: *Self1, index: i32) void {
+                self.index = index;
+            }
+            
+
+            pub fn getFrame(self: *Self1) i32 {
+                return self.index;
+            }
+            
+
+            pub fn paintXY(self: *Self1, graphics: ?*Graphics, x: i32, y: i32) void {
+                _ = graphics;
+                _ = x;
+                _ = y;
+                { // try
+                    _ = Inheritance.call(ImageCacheFactory.getInstance().?, "insertFirst", .{ self.jouter.? });
+                    self.lazyImageRotationAnimation.?.animation = Inheritance.upcast(@TypeOf(self.lazyImageRotationAnimation.?.animation), self.lazyImageRotationAnimation.?.NULL_INDEX_ANIMATION);
+                }
+                // catch (Exception e):
+//                     const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
+//                     _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
+            }
+            
+
+            pub fn paintThreedXYZ(self: *Self1, graphics: ?*Graphics, x: i32, y: i32, z: i32) void {
+                _ = graphics;
+                _ = x;
+                _ = y;
+                _ = z;
+                { // try
+                    _ = Inheritance.call(ImageCacheFactory.getInstance().?, "insertFirst", .{ self.jouter.? });
+                    self.lazyImageRotationAnimation.?.animation = Inheritance.upcast(@TypeOf(self.lazyImageRotationAnimation.?.animation), self.lazyImageRotationAnimation.?.NULL_INDEX_ANIMATION);
+                }
+                // catch (Exception e):
+//                     const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
+//                     _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
+            }
+        };
 };
 

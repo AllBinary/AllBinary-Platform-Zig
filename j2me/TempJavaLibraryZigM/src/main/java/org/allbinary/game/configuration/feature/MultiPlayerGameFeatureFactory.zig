@@ -10,29 +10,44 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const MultiPlayerGameFeatureFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.MultiPlayerGameFeatureFactory";
-    var instance: ?*MultiPlayerGameFeatureFactory = undefined;
+    var instance: ?*MultiPlayerGameFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MultiPlayerGameFeatureFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*MultiPlayerGameFeatureFactory {
-        return Inheritance.upcast(?*MultiPlayerGameFeatureFactory, MultiPlayerGameFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MultiPlayerGameFeatureFactory, Inheritance.upcast(?*MultiPlayerGameFeatureFactory, MultiPlayerGameFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn addCommands(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
 };
 

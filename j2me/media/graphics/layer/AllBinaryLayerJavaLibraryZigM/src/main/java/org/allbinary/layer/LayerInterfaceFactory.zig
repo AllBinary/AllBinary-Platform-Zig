@@ -38,11 +38,18 @@ pub const LayerInterfaceFactory = struct {
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
     HASHTABLE_LABEL: ?*String = null,
-    var SINGLETON: ?*LayerInterfaceFactory = undefined;
+    var SINGLETON: ?*LayerInterfaceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = LayerInterfaceFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,15 +59,23 @@ pub const LayerInterfaceFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LayerInterfaceFactory {
-        return Inheritance.upcast(?*LayerInterfaceFactory, LayerInterfaceFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*LayerInterfaceFactory, Inheritance.upcast(?*LayerInterfaceFactory, LayerInterfaceFactory.SINGLETON));
     }
     
 
@@ -73,8 +88,8 @@ pub const LayerInterfaceFactory = struct {
     pub fn getNexInstance(self: *Self, hashtable: ?*ABHashtable, x: i32, y: i32, z: i32) ?*AllBinaryLayer {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.HASHTABLE_LABEL }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ hashtable }) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
-        const typeInteger: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Layer.ID) }));
-        const layerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface = Inheritance.cast(?*LayerInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(Inheritance.arithmetic(.subtract, typeInteger.?.intValue(), 1))]);
+        const typeInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N66333: { Inheritance.clinit(Layer); break :jclinit_N66333 Inheritance.Declaring(Layer, "ID").ID; })) })));
+        const layerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface = Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.cast(?*LayerInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(Inheritance.arithmetic(.subtract, typeInteger.?.intValue(), 1))]));
         return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(layerInterfaceFactoryInterface.?, "getNextInstance", .{ hashtable, x, y, z }));
     }
     

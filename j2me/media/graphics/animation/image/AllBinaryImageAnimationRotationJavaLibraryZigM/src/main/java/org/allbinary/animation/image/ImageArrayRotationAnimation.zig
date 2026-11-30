@@ -38,7 +38,7 @@ pub const ImageArrayRotationAnimation = struct {
 
     // throws Exception
     pub fn createAnimation(anyType: ?Object, animationBehavior: ?*AnimationBehavior) ?*ImageArrayRotationAnimation {
-        const imageRotationAnimationInfo: ?*ImageArrayRotationAnimationInfo = Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType);
+        const imageRotationAnimationInfo: ?*ImageArrayRotationAnimationInfo = Inheritance.upcast(?*ImageArrayRotationAnimationInfo, Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType));
         return Inheritance.callStatic(ImageArrayRotationAnimation, "create4", .{ imageRotationAnimationInfo.?.getImageArray(), imageRotationAnimationInfo.?.getAngleInfoP(), imageRotationAnimationInfo.?.getTotalAngle(), animationBehavior });
     }
     
@@ -46,28 +46,34 @@ pub const ImageArrayRotationAnimation = struct {
     pub fn create4(imageArray: []?*Image, angleInfo: ?*AngleInfo, totalAngle: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageArrayBaseRotationAnimation, "create3", .{ imageArray, angleInfo, animationBehavior }).*;
-        this.initFields();
-        _ = Inheritance.call(this, "init", .{ imageArray, angleInfo, totalAngle });
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(imageArray, angleInfo, totalAngle, animationBehavior);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, imageArray: []?*Image, angleInfo: ?*AngleInfo, totalAngle: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ imageArray, angleInfo, animationBehavior });
+        this.initFields();
+        _ = Inheritance.call(this, "initImageArray", .{ imageArray, angleInfo, totalAngle });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
-    pub fn init(self: *Self, imageArray: []?*Image, angleInfo: ?*AngleInfo, totalAngle: i32) void {
+    pub fn initImageArray(self: *Self, imageArray: []?*Image, angleInfo: ?*AngleInfo, totalAngle: i32) void {
         _ = imageArray;
         _ = angleInfo;
         self.expectedTotalFrames = @divTrunc(totalAngle, Inheritance.receiverOf(Inheritance.fieldPointer(self, "angleInfo").*.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement());
         _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ 0 });
         if (self.expectedTotalFrames != Inheritance.receiver(self, "getSize").getSize()) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Wrong Number of Frames"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Wrong Number of Frames") }; break :exception error.Exception; }});
         }
     }
     
 
     pub fn setImageArray(self: *Self, imageArray: []?*Image) void {
-        _ = Inheritance.call(&self.base, "setImageArray", .{ imageArray });
+        _ = Inheritance.callSuper(&self.base, "setImageArray", .{ imageArray });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ 0 });
     }
 };

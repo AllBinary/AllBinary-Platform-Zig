@@ -40,16 +40,16 @@ pub const AllBinaryArrayImageRotationAnimationFactory = struct {
     angleIncrement: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.imageArray = NullImage.NULL_IMAGE_ARRAY;
+        this.imageArray = (jclinit_N65849: { Inheritance.clinit(NullImage); break :jclinit_N65849 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; });
         
     }
     
 
     // throws Exception
     pub fn createFactory(image: ?*Image, dx: i32, dy: i32) ?*AllBinaryArrayImageRotationAnimationFactory {
-        const arrayImageRotationAnimationFactory: ?*AllBinaryArrayImageRotationAnimationFactory = Inheritance.callStatic(AllBinaryArrayImageRotationAnimationFactory, "create5", .{ image, image.?.getWidth(), image.?.getHeight(), (divide_N65990: { const left_N65990 = Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*; const right_N65990 = Inheritance.receiverOf(GameConfigurationCentral.getInstance().?, "getGameControlFidelity").getGameControlFidelity(); break :divide_N65990 if (comptime @typeInfo(@TypeOf(left_N65990)) == .int or @TypeOf(left_N65990) == comptime_int) @divTrunc(left_N65990, right_N65990) else left_N65990 / right_N65990; }), AnimationBehaviorFactory.getInstance() });
+        const arrayImageRotationAnimationFactory: ?*AllBinaryArrayImageRotationAnimationFactory = Inheritance.callStatic(AllBinaryArrayImageRotationAnimationFactory, "create5", .{ image, image.?.getWidth(), image.?.getHeight(), Inheritance.divide(Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, Inheritance.receiverOf(GameConfigurationCentral.getInstance().?, "getGameControlFidelity").getGameControlFidelity()), AnimationBehaviorFactory.getInstance() });
         _ = Inheritance.call(arrayImageRotationAnimationFactory.?, "initDXY", .{ dx, dy });
-        return arrayImageRotationAnimationFactory;
+        return Inheritance.upcast(?*AllBinaryArrayImageRotationAnimationFactory, arrayImageRotationAnimationFactory);
     }
     
 
@@ -57,19 +57,25 @@ pub const AllBinaryArrayImageRotationAnimationFactory = struct {
     pub fn createFactoryA(image: ?*Image, dx: i32, dy: i32, angleIncrement: i32) ?*AllBinaryArrayImageRotationAnimationFactory {
         const arrayImageRotationAnimationFactory: ?*AllBinaryArrayImageRotationAnimationFactory = Inheritance.callStatic(AllBinaryArrayImageRotationAnimationFactory, "create5", .{ image, image.?.getWidth(), image.?.getHeight(), angleIncrement, AnimationBehaviorFactory.getInstance() });
         _ = Inheritance.call(arrayImageRotationAnimationFactory.?, "initDXY", .{ dx, dy });
-        return arrayImageRotationAnimationFactory;
+        return Inheritance.upcast(?*AllBinaryArrayImageRotationAnimationFactory, arrayImageRotationAnimationFactory);
     }
     
 
     pub fn create5(image: ?*Image, width: i32, height: i32, angleIncrement: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(image, width, height, angleIncrement, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, image: ?*Image, width: i32, height: i32, angleIncrement: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory });
         this.initFields();
         this.angleIncrement = angleIncrement;
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -101,9 +107,9 @@ pub const AllBinaryArrayImageRotationAnimationFactory = struct {
         }
         if (Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").* != 0 or Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").* != 0) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "animationFactoryImageScaleUtil").*.?, "processAdjust", .{ self });
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "create6", .{ scaledImageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ @as(i16, @intCast(self.getAngleIncrement())) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").*, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "create6", .{ scaledImageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, self.getAngleIncrement()) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").*, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
         } else {
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(ImageArrayRotationAnimation, "create4", .{ scaledImageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ @as(i16, @intCast(self.getAngleIncrement())) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(ImageArrayRotationAnimation, "create4", .{ scaledImageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, self.getAngleIncrement()) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
         }
     }
     

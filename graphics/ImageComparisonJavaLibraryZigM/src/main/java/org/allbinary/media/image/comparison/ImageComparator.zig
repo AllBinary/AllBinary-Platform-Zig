@@ -30,6 +30,7 @@ const ImageComparatorConstraintsInterface = @import("org/allbinary/media/image/c
 const ImageComparisonResult = @import("org/allbinary/media/image/comparison/ImageComparisonResult.zig").ImageComparisonResult;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageComparator = struct {
     const Self = @This();
@@ -45,9 +46,15 @@ pub const ImageComparator = struct {
     pub fn create1(imageComparatorConstraintsInterface: ?*ImageComparatorConstraintsInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(imageComparatorConstraintsInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, imageComparatorConstraintsInterface: ?*ImageComparatorConstraintsInterface) void {
+        _ = &this;
         this.initFields();
         this.imageComparatorConstraintsInterface = imageComparatorConstraintsInterface;
-        return this;
     }
     
 
@@ -59,51 +66,51 @@ pub const ImageComparator = struct {
             const rgb2: i32 = Inheritance.call(imageComparisonInfo.?.getBufferedImages()[@intCast(1)].?, "getRGB", .{ point.?.getX(), point.?.getY() });
             const automaticCacheInterface: ?*AutomaticCacheInterface = Inheritance.upcast(?*AutomaticCacheInterface, ColorCacheFactory.getInstance());
             const colorInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ rgb1 }));
-            const colorCacheable: ?*ColorCacheable = Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger }));
+            const colorCacheable: ?*ColorCacheable = Inheritance.upcast(?*ColorCacheable, Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger })));
             const color: ?*Color = Inheritance.upcast(?*Color, colorCacheable.?.getColor());
             const colorInteger2: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ rgb2 })); _ = colorInteger2;
-            const colorCacheable2: ?*ColorCacheable = Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger })); _ = colorCacheable2;
+            const colorCacheable2: ?*ColorCacheable = Inheritance.upcast(?*ColorCacheable, Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger }))); _ = colorCacheable2;
             const color2: ?*Color = Inheritance.upcast(?*Color, colorCacheable.?.getColor());
             if (Inheritance.call(self.imageComparatorConstraintsInterface.?, "isColorAllowed", .{ 0, point, color }) or Inheritance.call(self.imageComparatorConstraintsInterface.?, "isColorAllowed", .{ 1, point, color2 })) {
-                if (@abs(rgb1 - rgb2) <= imageComparisonInfo.?.getTolerance()) {
-                    imageComparisonInfo.?.pixelsThatMatch += 1;
+                if (Inheritance.arithmetic(.less_equal, Inheritance.abs(rgb1 - rgb2), imageComparisonInfo.?.getTolerance())) {
+                    Inheritance.fieldPointer(imageComparisonInfo.?, "pixelsThatMatch").* += 1;
                 } else {
                     _ = Inheritance.call(imageComparisonInfo.?, "add", .{ Inheritance.callStatic(PixelDeltaFactory, "getInstance", .{ point.?.getX(), point.?.getY(), rgb1, rgb2 }) });
                 }
             }
         } else {
-            imageComparisonInfo.?.pixelsIgnored += 1;
+            Inheritance.fieldPointer(imageComparisonInfo.?, "pixelsIgnored").* += 1;
         }
     }
     
 
     // throws Exception
     pub fn compare(self: *Self, bufferedImage1: ?*BufferedImage, bufferedImage2: ?*BufferedImage, frameOne: ?*Long, frameTwo: ?*Long, tolerance: i32) ?*ImageComparisonResult {
-        return Inheritance.upcast(?*ImageComparisonResult, Inheritance.call(self, "compare", .{ bufferedImage1, bufferedImage2, frameOne, frameTwo, tolerance, StringUtil.getInstance().?.EMPTY_STRING }));
+        return Inheritance.upcast(?*ImageComparisonResult, Inheritance.call(self, "compare", .{ bufferedImage1, bufferedImage2, frameOne, frameTwo, tolerance, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }));
     }
     
 
     // throws Exception
     pub fn compare6(self: *Self, bufferedImage1: ?*BufferedImage, bufferedImage2: ?*BufferedImage, frameOne: ?*Long, frameTwo: ?*Long, tolerance: i32, name: ?*String) ?*ImageComparisonResult {
-        if (bufferedImage1 == null or bufferedImage2 == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Input images must not be null."); break :exception error.Exception; }});
+        if (Object.isNull(bufferedImage1) or Object.isNull(bufferedImage2)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Input images must not be null.") }; break :exception error.Exception; }});
         }
         const imageComparisonInfo: ?*ImageComparisonResult = Inheritance.callStatic(ImageComparisonResult, "create6", .{ name, bufferedImage1, bufferedImage2, frameOne, frameTwo, tolerance });
         {
             var indexY: i32 = 0;
-            while (indexY < imageComparisonInfo.?.imageHeight) : (indexY += 1) {
+            while (Inheritance.arithmetic(.less, indexY, Inheritance.fieldPointer(imageComparisonInfo.?, "imageHeight").*)) : (indexY += 1) {
             {
                 var indexX: i32 = 0;
-                while (indexX < imageComparisonInfo.?.imageWidth) : (indexX += 1) {
+                while (Inheritance.arithmetic(.less, indexX, Inheritance.fieldPointer(imageComparisonInfo.?, "imageWidth").*)) : (indexX += 1) {
                 _ = Inheritance.call(self, "process", .{ imageComparisonInfo, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ indexX, indexY }) });
-                if (Inheritance.receiverOf(imageComparisonInfo.?.getNonMatchingPixelVector().?, "size").size() > self.imageComparatorConstraintsInterface.?.getMaxNonMatchingPixelDeltas()) {
+                if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(imageComparisonInfo.?.getNonMatchingPixelVector().?, "size").size(), self.imageComparatorConstraintsInterface.?.getMaxNonMatchingPixelDeltas())) {
                     break;
                 }
                 }
             }
             }
         }
-        return imageComparisonInfo;
+        return Inheritance.upcast(?*ImageComparisonResult, imageComparisonInfo);
     }
 };
 

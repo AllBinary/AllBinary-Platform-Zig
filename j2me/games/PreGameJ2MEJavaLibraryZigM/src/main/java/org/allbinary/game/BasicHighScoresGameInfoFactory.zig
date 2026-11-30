@@ -28,28 +28,43 @@ pub const BasicHighScoresGameInfoFactory = struct {
     pub const java_name = "org.allbinary.game.BasicHighScoresGameInfoFactory";
     MULTI_PLAYER_SERVER: ?*GameInfo = null,
     SINGLE_PLAYER_SERVER: ?*GameInfo = null,
-    var SINGLETON: ?*BasicHighScoresGameInfoFactory = undefined;
+    var SINGLETON: ?*BasicHighScoresGameInfoFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = BasicHighScoresGameInfoFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.MULTI_PLAYER_SERVER = Inheritance.callStatic(GameInfo, "create5", .{ Inheritance.fieldPointer(GameTypeFactory.getInstance().?, "MULTI_PLAYER").*, GameMode.SERVER, Inheritance.fieldPointer(PlayerTypesFactory.getInstance().?, "PLAYER_TYPE_ONE").*, 0, 0 });
-        this.SINGLE_PLAYER_SERVER = Inheritance.callStatic(GameInfo, "create5", .{ Inheritance.fieldPointer(GameTypeFactory.getInstance().?, "SINGLE_PLAYER").*, GameMode.SERVER, Inheritance.fieldPointer(PlayerTypesFactory.getInstance().?, "PLAYER_TYPE_ONE").*, 0, 0 });
+        this.MULTI_PLAYER_SERVER = Inheritance.callStatic(GameInfo, "create5", .{ Inheritance.fieldPointer(GameTypeFactory.getInstance().?, "MULTI_PLAYER").*, (jclinit_N65739: { Inheritance.clinit(GameMode); break :jclinit_N65739 Inheritance.Declaring(GameMode, "SERVER").SERVER; }), Inheritance.fieldPointer(PlayerTypesFactory.getInstance().?, "PLAYER_TYPE_ONE").*, 0, 0 });
+        this.SINGLE_PLAYER_SERVER = Inheritance.callStatic(GameInfo, "create5", .{ Inheritance.fieldPointer(GameTypeFactory.getInstance().?, "SINGLE_PLAYER").*, (jclinit_N65864: { Inheritance.clinit(GameMode); break :jclinit_N65864 Inheritance.Declaring(GameMode, "SERVER").SERVER; }), Inheritance.fieldPointer(PlayerTypesFactory.getInstance().?, "PLAYER_TYPE_ONE").*, 0, 0 });
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicHighScoresGameInfoFactory {
-        return Inheritance.upcast(?*BasicHighScoresGameInfoFactory, BasicHighScoresGameInfoFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicHighScoresGameInfoFactory, Inheritance.upcast(?*BasicHighScoresGameInfoFactory, BasicHighScoresGameInfoFactory.SINGLETON));
     }
 };
 

@@ -29,11 +29,19 @@ pub const VelocityProperties = struct {
     maxForwardVelocity: i32 = 0,
     maxReverseVelocity: i32 = 0,
     // Implements VelocityInterface
-    pub var NULL_VELOCITY_PROPERTIES: ?*VelocityProperties = undefined;
+    pub var NULL_VELOCITY_PROPERTIES: ?*VelocityProperties = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_VELOCITY_PROPERTIES = Inheritance.callStatic(VelocityProperties, "create2", .{ 0, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicVelocityProperties);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,14 +51,21 @@ pub const VelocityProperties = struct {
     
 
     pub fn create2(maxForwardVelocity: i32, maxReverseVelocity: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicVelocityProperties.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(maxForwardVelocity, maxReverseVelocity);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, maxForwardVelocity: i32, maxReverseVelocity: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setMaxForwardVelocity", .{ maxForwardVelocity });
         _ = Inheritance.call(this, "setMaxReverseVelocity", .{ maxReverseVelocity });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -174,13 +189,13 @@ pub const VelocityProperties = struct {
     
 
     pub fn setVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
-        _ = Inheritance.call(&self.base, "setVelocityi", .{ magnitude, angle, otherAngle });
+        _ = Inheritance.callSuper(&self.base, "setVelocityi", .{ magnitude, angle, otherAngle });
         _ = self.limitXYToForwardAndReverseMaxVelocity();
     }
     
 
     pub fn addVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
-        _ = Inheritance.call(&self.base, "addVelocityi", .{ magnitude, angle, otherAngle });
+        _ = Inheritance.callSuper(&self.base, "addVelocityi", .{ magnitude, angle, otherAngle });
         _ = self.limitXYToForwardAndReverseMaxVelocity();
     }
 };

@@ -25,23 +25,29 @@ pub const TrueTypeFontUtilBase = struct {
     
 
     pub fn create1(scale: i32) *Self {
-        _ = scale;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(scale);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, scale: i32) void {
+        _ = &this;
+        _ = scale;
     }
     
 
     pub fn getAsTextureSize(self: *Self, textureSize: i32) i32 {
         _ = textureSize;
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn getCellSize(self: *Self, cellSize: i32) i32 {
         _ = cellSize;
-        _ = self;
+        _ = &self;
         return -1;
     }
 };

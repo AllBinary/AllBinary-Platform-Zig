@@ -62,16 +62,22 @@ pub const PooledImageArrayRotationAnimationFactory = struct {
     
 
     pub fn create7(image: ?*Image, width: i32, height: i32, dx: i32, dy: i32, angleIncrement: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
-        _ = width;
-        _ = height;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit7(image, width, height, dx, dy, angleIncrement, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, image: ?*Image, width: i32, height: i32, dx: i32, dy: i32, angleIncrement: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        _ = width;
+        _ = height;
         this.initFields();
         this.animationBehaviorFactory = animationBehaviorFactory;
         const totalAngle: i32 = Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*);
         const imageArray: []?*Image = Inheritance.call(ImageToRotationImageArrayUtil.getInstance().?, "generate", .{ image, angleIncrement, totalAngle });
         this.allBinaryImageRotationAnimationInfo = Inheritance.upcast(@TypeOf(this.allBinaryImageRotationAnimationInfo), Inheritance.callStatic(ImageArrayRotationAnimationInfo, "create5", .{ imageArray, angleIncrement, totalAngle, dx, dy }));
-        return this;
     }
     
 
@@ -84,7 +90,7 @@ pub const PooledImageArrayRotationAnimationFactory = struct {
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

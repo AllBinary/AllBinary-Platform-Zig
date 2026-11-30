@@ -44,7 +44,7 @@ pub const AbCrypt = struct {
 
     fn initFields(this: *Self) void {
         this.tsUtil = Inheritance.upcast(?*TsUtil, TsUtil.getInstance());
-        this.secretComposite = Inheritance.upcast(?*BaseSecretComposite, BaseSecretComposite.NULL_SECRET_COMPOSITE);
+        this.secretComposite = Inheritance.upcast(?*BaseSecretComposite, (jclinit_N65953: { Inheritance.clinit(BaseSecretComposite); break :jclinit_N65953 Inheritance.Declaring(BaseSecretComposite, "NULL_SECRET_COMPOSITE").NULL_SECRET_COMPOSITE; }));
         
     }
     
@@ -52,9 +52,15 @@ pub const AbCrypt = struct {
     pub fn create1(algorithm: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(algorithm);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, algorithm: ?*String) void {
+        _ = &this;
         this.initFields();
         this.algorithm = algorithm;
-        return this;
     }
     
 

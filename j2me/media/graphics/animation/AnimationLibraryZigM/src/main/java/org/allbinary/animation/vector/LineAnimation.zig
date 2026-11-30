@@ -45,11 +45,17 @@ pub const LineAnimation = struct {
     pub fn create1(basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(basicColor);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -86,7 +92,7 @@ pub const LineAnimation = struct {
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -96,7 +102,7 @@ pub const LineAnimation = struct {
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
     }
 };
 

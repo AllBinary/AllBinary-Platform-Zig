@@ -35,17 +35,23 @@ pub const JListSwingWorker = struct {
     pub fn create2(jList: ?*JList, listModel: ?*ListModel) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = SwingWorker.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(jList, listModel);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, jList: ?*JList, listModel: ?*ListModel) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setJList", .{ jList });
         _ = Inheritance.call(this, "setListModel", .{ listModel });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn doInBackground(self: *Self) ?Object {
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -56,7 +62,7 @@ pub const JListSwingWorker = struct {
     
 
     pub fn getJList(self: *Self) ?*JList {
-        return self.jList;
+        return Inheritance.upcast(?*JList, self.jList);
     }
     
 
@@ -66,7 +72,7 @@ pub const JListSwingWorker = struct {
     
 
     pub fn getListModel(self: *Self) ?*ListModel {
-        return self.listModel;
+        return Inheritance.upcast(?*ListModel, self.listModel);
     }
     
 

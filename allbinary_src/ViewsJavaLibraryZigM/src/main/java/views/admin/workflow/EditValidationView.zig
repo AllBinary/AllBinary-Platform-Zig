@@ -27,8 +27,11 @@ const TransformInfoHttpInterface = @import("org/allbinary/logic/visual/transform
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const WorkFlowView = @import("views/admin/workflow/WorkFlowView.zig").WorkFlowView;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const EditValidationView = struct {
     const Self = @This();
@@ -47,44 +50,50 @@ pub const EditValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(WorkFlowView, "create1", .{ transformInfoInterface }).*;
-        this.initFields();
-        const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.cast(?*TransformInfoHttpInterface, Inheritance.receiver(this, "getTransformInfoInterface").getTransformInfoInterface());
-        this.workFlowName = Inheritance.upcast(@TypeOf(this.workFlowName), Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest().?, "getParameter", .{ WorkFlowData.getInstance().?.NAME }));
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        this.initFields();
+        const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.upcast(?*TransformInfoHttpInterface, Inheritance.cast(?*TransformInfoHttpInterface, this.getTransformInfoInterface()));
+        this.workFlowName = Inheritance.upcast(@TypeOf(this.workFlowName), Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest().?, "getParameter", .{ Inheritance.fieldPointer(WorkFlowData.getInstance().?, "NAME").* }));
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            if (self.workFlowName == null) {
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            if (Object.isNull(self.workFlowName)) {
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66314: { Inheritance.clinit(Boolean); break :jclinit_N66314 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
-            if (Inheritance.call(Inheritance.receiverOf(WorkFlowEntityFactory.getInstance().?, "create2").create2().?, "get", .{ self.workFlowName, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName() }) == null) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("WorkFlow does not exist."), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            if (Object.isNull(Inheritance.call(Inheritance.receiverOf(WorkFlowEntityFactory.getInstance().?, "create2").create2().?, "get", .{ self.workFlowName, Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName() }))) {
+                if (Inheritance.call((jclinit_N66425: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66425 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("WorkFlow does not exist."), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
                 }
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66532: { Inheritance.clinit(Boolean); break :jclinit_N66532 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66555: { Inheritance.clinit(Boolean); break :jclinit_N66555 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N66594: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66594 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66709: { Inheritance.clinit(Boolean); break :jclinit_N66709 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
-            if (self.workFlowName == null) {
+            if (Object.isNull(self.workFlowName)) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("WorkFlow name is invalid<br />") });
             }
-            if (Inheritance.call(Inheritance.receiverOf(WorkFlowEntityFactory.getInstance().?, "create2").create2().?, "get", .{ self.workFlowName, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName() }) == null) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Object.isNull(Inheritance.call(Inheritance.receiverOf(WorkFlowEntityFactory.getInstance().?, "create2").create2().?, "get", .{ self.workFlowName, Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName() }))) {
+                if (Inheritance.call((jclinit_N66973: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66973 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("WorkFlow does not exist."), self, String.literal("validationInfo()") });
                 }
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("WorkFlow does not exist<br />") });
@@ -92,7 +101,7 @@ pub const EditValidationView = struct {
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N67134: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67134 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Validating Form");
@@ -100,15 +109,21 @@ pub const EditValidationView = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

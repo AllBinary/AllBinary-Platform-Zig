@@ -22,6 +22,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DomSearchHelper = struct {
     const Self = @This();
@@ -31,7 +32,13 @@ pub const DomSearchHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -42,7 +49,7 @@ pub const DomSearchHelper = struct {
             while (index < numberOfNodes) : (index += 1) {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
             if (Inheritance.call(node.?.getNodeName().?, "compareTo", .{ nodeName }) == 0) {
-                return node;
+                return Inheritance.upcast(?*Node, node);
             }
             }
         }
@@ -53,10 +60,10 @@ pub const DomSearchHelper = struct {
     // throws Exception
     pub fn getNode(nodeName: ?*String, nodeList: ?*NodeList) ?*Node {
         const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ nodeName, nodeList }));
-        if (node != null) {
-            return node;
+        if (!Object.isNull(node)) {
+            return Inheritance.upcast(?*Node, node);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(nodeName, String.literal(" Node Not Found in search")); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(nodeName, String.literal(" Node Not Found in search")) }; break :exception error.Exception; }});
         }
     }
     
@@ -71,10 +78,10 @@ pub const DomSearchHelper = struct {
     // throws Exception
     pub fn getAllNodes(nodeName: ?*String, nodeList: ?*NodeList) ?*BasicArrayList {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodesNoThrow", .{ nodeName, nodeList }));
-        if (vector == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(nodeName, String.literal(" Node Not Found in search")); break :exception error.Exception; }});
+        if (Object.isNull(vector)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(nodeName, String.literal(" Node Not Found in search")) }; break :exception error.Exception; }});
         } else {
-            return vector;
+            return Inheritance.upcast(?*BasicArrayList, vector);
         }
     }
     
@@ -91,7 +98,7 @@ pub const DomSearchHelper = struct {
             }
             }
         }
-        return nodeVector;
+        return Inheritance.upcast(?*BasicArrayList, nodeVector);
     }
 };
 

@@ -28,11 +28,18 @@ pub const AbPathData = struct {
     EXTENSION_SEP: ?*String = null,
     SEPARATORCHAR: u16 = 0,
     SEPARATOR: ?*String = null,
-    var instance: ?*AbPathData = undefined;
+    var instance: ?*AbPathData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbPathData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const AbPathData = struct {
     
 
     pub fn getInstance() ?*AbPathData {
-        return Inheritance.upcast(?*AbPathData, AbPathData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbPathData, Inheritance.upcast(?*AbPathData, AbPathData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -74,7 +89,7 @@ pub const AbPathData = struct {
         if (indexOfFileExtensionDelmiter >= 0) {
             extension = Inheritance.upcast(@TypeOf(extension), Inheritance.call(filePath.?, "substring", .{ indexOfFileExtensionDelmiter }));
         }
-        return extension;
+        return Inheritance.upcast(?*String, extension);
     }
     
 
@@ -84,7 +99,7 @@ pub const AbPathData = struct {
         if (indexOfFileExtensionDelmiter >= 0) {
             extension = Inheritance.upcast(@TypeOf(extension), Inheritance.call(filePath.?, "substring", .{ indexOfFileExtensionDelmiter + 1 }));
         }
-        return extension;
+        return Inheritance.upcast(?*String, extension);
     }
     
 
@@ -94,14 +109,14 @@ pub const AbPathData = struct {
             endIndex = Inheritance.call(path.?, "lastIndexOf", .{ FilePathData.getInstance().?.SEPARATORCHAR });
         }
         if (endIndex < 0) {
-            return path;
+            return Inheritance.upcast(?*String, path);
         }
         if (path.?.length() == endIndex + 1) {
             const categoryName: ?*String = Inheritance.upcast(?*String, path.?.substring2(0, endIndex));
             return Inheritance.upcast(?*String, Inheritance.call(self, "getNameFromPath", .{ categoryName }));
         } else {
             const categoryName: ?*String = Inheritance.upcast(?*String, Inheritance.call(path.?, "substring", .{ endIndex + 1 }));
-            return categoryName;
+            return Inheritance.upcast(?*String, categoryName);
         }
     }
     
@@ -112,13 +127,13 @@ pub const AbPathData = struct {
             endIndex = Inheritance.call(path.?, "lastIndexOf", .{ FilePathData.getInstance().?.SEPARATORCHAR });
         }
         if (endIndex < 0) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
         if (path.?.length() == endIndex + 1) {
             return Inheritance.upcast(?*String, Inheritance.call(self, "removeNameFromPath", .{ path.?.substring2(0, endIndex - 1) }));
         } else {
             const pathWithoutName: ?*String = Inheritance.upcast(?*String, path.?.substring2(0, endIndex));
-            return pathWithoutName;
+            return Inheritance.upcast(?*String, pathWithoutName);
         }
     }
 };

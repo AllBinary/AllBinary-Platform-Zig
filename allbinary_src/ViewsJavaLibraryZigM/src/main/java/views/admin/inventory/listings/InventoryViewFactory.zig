@@ -23,7 +23,10 @@ const SearchRequest = @import("org/allbinary/logic/control/search/SearchRequest.
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const InventorySearch = @import("views/generic/inventory/InventorySearch.zig").InventorySearch;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const InventoryViewSearchInterface = @import("views/admin/inventory/listings/InventoryViewSearchInterface.zig").InventoryViewSearchInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InventoryViewFactory = struct {
     const Self = @This();
@@ -33,7 +36,13 @@ pub const InventoryViewFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -44,9 +53,9 @@ pub const InventoryViewFactory = struct {
             return Inheritance.upcast(?*InventoryViewSearchInterface, Inheritance.callStatic(InventorySearch, "create1", .{ searchRequest }));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERFACTORYERROR })) {
+//             if (Inheritance.call((jclinit_N65974: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65974 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERFACTORYERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, String.literal("InventoryViewFactory"), String.literal("getInstance(SearchRequest)"), e });
+//                 _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, String.literal("InventoryViewFactory"), String.literal("getInstance(SearchRequest)"), e });
 //             }
 //             return null;
     }

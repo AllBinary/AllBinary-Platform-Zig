@@ -27,6 +27,7 @@ const SimpleGeographicMapCellPositionFactory = @import("org/allbinary/media/grap
 const BasicTopViewGeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geography/map/topview/BasicTopViewGeographicMapCellTypeFactory.zig").BasicTopViewGeographicMapCellTypeFactory;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const TopViewGameLayerBehavior = @import("org/allbinary/game/behavior/topview/TopViewGameLayerBehavior.zig").TopViewGameLayerBehavior;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapTopViewLayerBehavior = struct {
     const Self = @This();
@@ -37,9 +38,15 @@ pub const GeographicMapTopViewLayerBehavior = struct {
     pub fn create1(maxGravityActionIndex: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TopViewGameLayerBehavior, "create1", .{ maxGravityActionIndex }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(maxGravityActionIndex);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, maxGravityActionIndex: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ maxGravityActionIndex });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -51,8 +58,8 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = layer;
         _ = x;
         _ = y;
-        _ = self;
-        return Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        _ = &self;
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65965: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65965 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; })));
     }
     
 
@@ -63,8 +70,8 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = geographicMapCellPosition;
         _ = velocityProperties;
         _ = layer;
-        _ = self;
-        return Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        _ = &self;
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66168: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66168 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; })));
     }
     
 
@@ -75,8 +82,8 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = geographicMapCellPositionList;
         _ = velocityProperties;
         _ = layer;
-        _ = self;
-        return Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        _ = &self;
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66362: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66362 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; })));
     }
     
 
@@ -86,7 +93,7 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = geographicMapInterfaceArray;
         _ = geographicMapCellTypeArray;
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -96,7 +103,7 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = geographicMapCellTypeArray;
         _ = velocityProperties;
         _ = layer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -108,7 +115,7 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = layer;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -122,7 +129,7 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = layer;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -132,19 +139,19 @@ pub const GeographicMapTopViewLayerBehavior = struct {
         _ = geographicMapCellTypeArray;
         _ = velocityProperties;
         _ = layer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn hasSolidBlock(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType) bool {
-        _ = self;
+        _ = &self;
         const size: i32 = @as(i32, @intCast(geographicMapInterfaceArray.len));
         var basicTopViewGeographicMapCellTypeFactory: ?*BasicTopViewGeographicMapCellTypeFactory = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            basicTopViewGeographicMapCellTypeFactory = Inheritance.cast(?*BasicTopViewGeographicMapCellTypeFactory, geographicMapInterfaceArray[@intCast(index)].?.getGeographicMapCellTypeFactory());
-            if (Inheritance.call(basicTopViewGeographicMapCellTypeFactory.?.BLOCK_CELL_TYPE.?, "isType", .{ geographicMapCellTypeArray[@intCast(index)] })) {
+            basicTopViewGeographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(basicTopViewGeographicMapCellTypeFactory), Inheritance.cast(?*BasicTopViewGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterfaceArray[@intCast(index)].?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
+            if (Inheritance.call(Inheritance.fieldPointer(basicTopViewGeographicMapCellTypeFactory.?, "BLOCK_CELL_TYPE").*.?, "isType", .{ geographicMapCellTypeArray[@intCast(index)] })) {
                 return true;
             }
             }
@@ -154,14 +161,14 @@ pub const GeographicMapTopViewLayerBehavior = struct {
     
 
     pub fn isOffMap(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType) bool {
-        _ = self;
+        _ = &self;
         const size: i32 = @as(i32, @intCast(geographicMapInterfaceArray.len));
         var basicTopViewGeographicMapCellTypeFactory: ?*BasicTopViewGeographicMapCellTypeFactory = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            basicTopViewGeographicMapCellTypeFactory = Inheritance.cast(?*BasicTopViewGeographicMapCellTypeFactory, geographicMapInterfaceArray[@intCast(index)].?.getGeographicMapCellTypeFactory());
-            if (Inheritance.call(basicTopViewGeographicMapCellTypeFactory.?.OFF_MAP_CELL_TYPE.?, "isType", .{ geographicMapCellTypeArray[@intCast(index)] })) {
+            basicTopViewGeographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(basicTopViewGeographicMapCellTypeFactory), Inheritance.cast(?*BasicTopViewGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterfaceArray[@intCast(index)].?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
+            if (Inheritance.call(Inheritance.fieldPointer(basicTopViewGeographicMapCellTypeFactory.?, "OFF_MAP_CELL_TYPE").*.?, "isType", .{ geographicMapCellTypeArray[@intCast(index)] })) {
                 return true;
             }
             }

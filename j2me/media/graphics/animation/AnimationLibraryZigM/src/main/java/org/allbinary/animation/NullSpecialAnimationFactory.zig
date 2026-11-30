@@ -31,30 +31,45 @@ pub const NullSpecialAnimationFactory = struct {
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface };
     // Implements AnimationInterfaceFactoryInterface
     // Implements ProceduralAnimationInterfaceFactoryInterface
-    var NULL_SPECIAL_ANIMATION_FACTORY: ?*NullSpecialAnimationFactory = undefined;
+    var NULL_SPECIAL_ANIMATION_FACTORY: ?*NullSpecialAnimationFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_SPECIAL_ANIMATION_FACTORY = NullSpecialAnimationFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getFactoryInstance() ?*NullSpecialAnimationFactory {
-        return Inheritance.upcast(?*NullSpecialAnimationFactory, NullSpecialAnimationFactory.NULL_SPECIAL_ANIMATION_FACTORY);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullSpecialAnimationFactory, Inheritance.upcast(?*NullSpecialAnimationFactory, NullSpecialAnimationFactory.NULL_SPECIAL_ANIMATION_FACTORY));
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Animation, SpecialAnimation.getInstance());
     }
     
@@ -62,14 +77,14 @@ pub const NullSpecialAnimationFactory = struct {
     // throws Exception
     pub fn getInstanceAnimation(self: *Self, animationInterface: ?*Animation) ?*Animation {
         _ = animationInterface;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Animation, SpecialAnimation.getInstance());
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

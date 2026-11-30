@@ -36,14 +36,20 @@ pub const PacePatrolAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
-        _ = self;
-        _ = Inheritance.call(hashtable.?, "put", .{ BasePatrolAI.MAX_DISTANCE, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 220 }) });
+        _ = &self;
+        _ = Inheritance.call(hashtable.?, "put", .{ (jclinit_N65797: { Inheritance.clinit(BasePatrolAI); break :jclinit_N65797 Inheritance.Declaring(BasePatrolAI, "MAX_DISTANCE").MAX_DISTANCE; }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 220 }) });
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(PacePatrolAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }));
     }
 };

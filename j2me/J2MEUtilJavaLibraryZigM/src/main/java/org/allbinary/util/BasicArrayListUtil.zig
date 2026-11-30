@@ -36,11 +36,18 @@ pub const BasicArrayListUtil = struct {
     NULL_ARRAY_OF_ARRAY: [][]?*BasicArrayList = &.{},
     myRandomFactory: ?*MyRandomFactory = null,
     immutableInstance: ?*BasicArrayList = null,
-    var instance: ?*BasicArrayListUtil = undefined;
+    var instance: ?*BasicArrayListUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicArrayListUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,21 +57,29 @@ pub const BasicArrayListUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicArrayListUtil {
-        return Inheritance.upcast(?*BasicArrayListUtil, BasicArrayListUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicArrayListUtil, Inheritance.upcast(?*BasicArrayListUtil, BasicArrayListUtil.instance));
     }
     
 
     pub fn getRandom(self: *Self, list: ?*BasicArrayList) ?Object {
         const i_random: i32 = Inheritance.call(self, "getRandomIndex", .{ list });
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(i_random)]);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(i_random)]));
     }
     
 
@@ -74,7 +89,7 @@ pub const BasicArrayListUtil = struct {
     
 
     pub fn reverse(self: *Self, list: ?*BasicArrayList) void {
-        _ = self;
+        _ = &self;
         const lastMinusOneIndex: i32 = list.?.size() - 2;
         var temp: ?Object = null;
         const size: i32 = @divTrunc(lastMinusOneIndex, 2);
@@ -92,7 +107,7 @@ pub const BasicArrayListUtil = struct {
     
 
     pub fn log(self: *Self, list: ?*BasicArrayList) ?*String {
-        _ = self;
+        _ = &self;
         const S_LABEL: ?*String = String.literal(" s: ");
         const size: i32 = list.?.size();
         const stringBuffer: ?*StringMaker = StringMaker.create();
@@ -101,7 +116,7 @@ pub const BasicArrayListUtil = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            const usedList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const usedList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringBuffer.?, "append", .{ S_LABEL });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ usedList.?.size() });
             }
@@ -111,12 +126,13 @@ pub const BasicArrayListUtil = struct {
     
 
     pub fn getImmutableInstance(self: *Self) ?*BasicArrayList {
-        return self.immutableInstance;
+        return Inheritance.upcast(?*BasicArrayList, self.immutableInstance);
     }
     
 
     pub fn main(args: []?*String) void {
         _ = args;
+        Self.jclinit();
         const commonPhoneStrings: ?*CommonPhoneStrings = Inheritance.upcast(?*CommonPhoneStrings, CommonPhoneStrings.getInstance());
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(list.?, "add", .{ Inheritance.fieldPointer(commonPhoneStrings.?, "ONE").* });

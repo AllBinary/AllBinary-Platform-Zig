@@ -32,11 +32,11 @@ pub const PaymentGatewayEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getPaymentGatewayInterfaceFn: *const fn (pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) ?*PaymentGatewayInterface,
-    findPaymentTypeVectorByStoreFn: *const fn (pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList,
-    removeFn: *const fn (pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) void,
-    addFn: *const fn (pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void,
-    updateFn: *const fn (pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void,
+    getPaymentGatewayInterfaceFn: *const fn (interface_pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) ?*PaymentGatewayInterface,
+    findPaymentTypeVectorByStoreFn: *const fn (interface_pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList,
+    removeFn: *const fn (interface_pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) void,
+    addFn: *const fn (interface_pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void,
+    updateFn: *const fn (interface_pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void,
 
     pub fn getPaymentGatewayInterface(self: *Self, storeName: ?*String, paymentType: ?*BasicPaymentType) ?*PaymentGatewayInterface {
         return self.getPaymentGatewayInterfaceFn(self.pointer, storeName, paymentType);
@@ -64,31 +64,32 @@ pub const PaymentGatewayEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getPaymentGatewayInterface(pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) ?*PaymentGatewayInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentGatewayInterface, Inheritance.receiver(implementation, "getPaymentGatewayInterface").getPaymentGatewayInterface(storeName, paymentType));
+            fn getPaymentGatewayInterface(interface_pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) ?*PaymentGatewayInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentGatewayInterface, Inheritance.call(implementation, "getPaymentGatewayInterface", .{ storeName, paymentType }));
             }
-            fn findPaymentTypeVectorByStore(pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "findPaymentTypeVectorByStore").findPaymentTypeVectorByStore(storeName));
+            fn findPaymentTypeVectorByStore(interface_pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "findPaymentTypeVectorByStore", .{ storeName }));
             }
-            fn remove(pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "remove").remove(storeName, paymentType);
+            fn remove(interface_pointer: *anyopaque, storeName: ?*String, paymentType: ?*BasicPaymentType) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "remove", .{ storeName, paymentType });
             }
-            fn add(pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "add").add(paymentGatewayInterface);
+            fn add(interface_pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "add", .{ paymentGatewayInterface });
             }
-            fn update(pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(paymentGatewayInterface);
+            fn update(interface_pointer: *anyopaque, paymentGatewayInterface: ?*PaymentGatewayInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ paymentGatewayInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

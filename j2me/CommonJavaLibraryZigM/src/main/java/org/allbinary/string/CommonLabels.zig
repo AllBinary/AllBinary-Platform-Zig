@@ -40,11 +40,18 @@ pub const CommonLabels = struct {
     ITEM_LABEL: ?*String = null,
     RESULT_: ?*String = null,
     COLON_SEP: ?*String = null,
-    var instance: ?*CommonLabels = undefined;
+    var instance: ?*CommonLabels = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CommonLabels.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -66,15 +73,23 @@ pub const CommonLabels = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CommonLabels {
-        return Inheritance.upcast(?*CommonLabels, CommonLabels.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommonLabels, Inheritance.upcast(?*CommonLabels, CommonLabels.instance));
     }
 };
 

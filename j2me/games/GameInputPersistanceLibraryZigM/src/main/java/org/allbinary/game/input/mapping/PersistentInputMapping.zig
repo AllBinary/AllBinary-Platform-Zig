@@ -48,11 +48,18 @@ pub const PersistentInputMapping = struct {
     inputMappingEventListenerInterface: ?*InputMappingEventListenerInterface = null,
     inputPersistance: ?*InputPersistance = null,
     inputMappingEvent: ?*InputMappingEvent = null,
-    pub var instance: ?Object = undefined;
+    pub var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -60,26 +67,34 @@ pub const PersistentInputMapping = struct {
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         this.enumerationUtil = Inheritance.upcast(?*EnumerationUtil, EnumerationUtil.getInstance());
         this.inputMapping = InputToGameKeyMapping.create();
-        this.inputMappingEventListenerInterface = Inheritance.upcast(?*InputMappingEventListenerInterface, NullInputMappingEventListener.NULL_INPUT_MAPPING_EVENT_LISTENER);
+        this.inputMappingEventListenerInterface = Inheritance.upcast(?*InputMappingEventListenerInterface, (jclinit_N66547: { Inheritance.clinit(NullInputMappingEventListener); break :jclinit_N66547 Inheritance.Declaring(NullInputMappingEventListener, "NULL_INPUT_MAPPING_EVENT_LISTENER").NULL_INPUT_MAPPING_EVENT_LISTENER; }));
         
         this.inputMappingEvent = Inheritance.callStatic(InputMappingEvent, "create1", .{ this });
     }
     
 
     pub fn getNullInstance() ?*PersistentInputMapping {
+        Self.jclinit();
         if (Object.same(PersistentInputMapping.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             PersistentInputMapping.instance = Inheritance.upcast(@TypeOf(PersistentInputMapping.instance), Inheritance.callStatic(PersistentInputMapping, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "SAVED_INPUT_CONFIGURATION_RECORD_ID").* }));
         }
-        return Inheritance.cast(?*PersistentInputMapping, PersistentInputMapping.instance);
+        return Inheritance.upcast(?*PersistentInputMapping, Inheritance.upcast(?*PersistentInputMapping, Inheritance.cast(?*PersistentInputMapping, PersistentInputMapping.instance)));
     }
     
 
     pub fn create1(name: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.inputPersistance = Inheritance.callStatic(InputPersistance, "create1", .{ name });
-        return this;
     }
     
 
@@ -89,13 +104,13 @@ pub const PersistentInputMapping = struct {
     
 
     pub fn isDefaultNew(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getDefault(self: *Self) ?*InputToGameKeyMapping {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*InputToGameKeyMapping, InputToGameKeyMapping.getNullInstance());
     }
     
@@ -146,11 +161,11 @@ pub const PersistentInputMapping = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            hashtable = Inheritance.cast(?*ABHashtable, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            hashtable = Inheritance.upcast(@TypeOf(hashtable), Inheritance.cast(?*ABHashtable, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             enumeration = Inheritance.upcast(@TypeOf(enumeration), Inheritance.receiver(hashtable.?, "keys").keys());
             while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
-                mappedToInput = Inheritance.cast(?*Input, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }));
-                gameActionInput = Inheritance.cast(?*Input, Inheritance.call(hashtable.?, "get", .{ mappedToInput }));
+                mappedToInput = Inheritance.upcast(@TypeOf(mappedToInput), Inheritance.cast(?*Input, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })));
+                gameActionInput = Inheritance.upcast(@TypeOf(gameActionInput), Inheritance.cast(?*Input, Inheritance.call(hashtable.?, "get", .{ mappedToInput })));
                 totalMappedTo += 1;
                 _ = Inheritance.call(self.getInputMapping().?, "add", .{ gameActionInput, mappedToInput });
             }
@@ -171,26 +186,26 @@ pub const PersistentInputMapping = struct {
     
 
     pub fn getInputMappingEventListenerInterface(self: *Self) ?*InputMappingEventListenerInterface {
-        return self.inputMappingEventListenerInterface;
+        return Inheritance.upcast(?*InputMappingEventListenerInterface, self.inputMappingEventListenerInterface);
     }
     
 
     pub fn getInputMapping(self: *Self) ?*InputToGameKeyMapping {
-        return self.inputMapping;
+        return Inheritance.upcast(?*InputToGameKeyMapping, self.inputMapping);
     }
     
 
     // throws Exception
     pub fn isDelete(self: *Self, input: ?*Input) bool {
         _ = input;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn isSystemInput(self: *Self, input: ?*Input) bool {
         _ = input;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
 };
 

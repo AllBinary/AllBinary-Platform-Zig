@@ -36,16 +36,22 @@ pub const HudCapital = struct {
     pub fn create1(moneyGraphic: ?*NumberStringHud) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Capital.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(moneyGraphic);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, moneyGraphic: ?*NumberStringHud) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.capitalGraphic = moneyGraphic;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn removeMoney(self: *Self, points: i32) void {
-        _ = Inheritance.call(&self.base, "removeMoney", .{ points });
+        _ = Inheritance.callSuper(&self.base, "removeMoney", .{ points });
         _ = Inheritance.call(self.capitalGraphic.?, "reduce", .{ points });
     }
     
@@ -56,7 +62,7 @@ pub const HudCapital = struct {
     
 
     pub fn addMoney(self: *Self, points: i32) void {
-        _ = Inheritance.call(&self.base, "addMoney", .{ points });
+        _ = Inheritance.callSuper(&self.base, "addMoney", .{ points });
         _ = Inheritance.call(self.capitalGraphic.?, "add", .{ points });
     }
 };

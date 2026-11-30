@@ -45,12 +45,18 @@ pub const VectorBaseRotationAnimation = struct {
     pub fn create4(angleInfo: ?*AngleInfo, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(angleInfo, currentPoints, basicColor, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, angleInfo: ?*AngleInfo, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "setPoints", .{ currentPoints });
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -87,12 +93,12 @@ pub const VectorBaseRotationAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
@@ -141,7 +147,7 @@ pub const VectorBaseRotationAnimation = struct {
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
     }
 };
 

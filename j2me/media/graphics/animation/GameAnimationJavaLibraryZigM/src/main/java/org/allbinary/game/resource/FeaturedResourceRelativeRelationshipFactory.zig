@@ -35,11 +35,19 @@ pub const FeaturedResourceRelativeRelationshipFactory = struct {
     pub const java_name = "org.allbinary.game.resource.FeaturedResourceRelativeRelationshipFactory";
     base: FeaturedResourceFactory = undefined,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
-    var INSTANCE: ?*FeaturedResourceRelativeRelationshipFactory = undefined;
+    var INSTANCE: ?*FeaturedResourceRelativeRelationshipFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         INSTANCE = FeaturedResourceRelativeRelationshipFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(FeaturedResourceFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,17 +56,25 @@ pub const FeaturedResourceRelativeRelationshipFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = FeaturedResourceFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*FeaturedResourceRelativeRelationshipFactory {
-        return Inheritance.upcast(?*FeaturedResourceRelativeRelationshipFactory, FeaturedResourceRelativeRelationshipFactory.INSTANCE);
+        Self.jclinit();
+        return Inheritance.upcast(?*FeaturedResourceRelativeRelationshipFactory, Inheritance.upcast(?*FeaturedResourceRelativeRelationshipFactory, FeaturedResourceRelativeRelationshipFactory.INSTANCE));
     }
     
 
@@ -69,7 +85,7 @@ pub const FeaturedResourceRelativeRelationshipFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const featureInterface: ?*ResourceRelativeRelationshipFactoryInterface = Inheritance.cast(?*ResourceRelativeRelationshipFactoryInterface, Inheritance.fieldPointer(featureReleaseList.?, "objectArray").*[@intCast(index)]);
+            const featureInterface: ?*ResourceRelativeRelationshipFactoryInterface = Inheritance.upcast(?*ResourceRelativeRelationshipFactoryInterface, Inheritance.cast(?*ResourceRelativeRelationshipFactoryInterface, Inheritance.fieldPointer(featureReleaseList.?, "objectArray").*[@intCast(index)]));
             if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
                 const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(featureInterface.?, "getResourceRelativeRelationshipList", .{ resource }));
                 if (!Object.same(list, self.basicArrayListUtil.?.getImmutableInstance())) {
@@ -78,24 +94,24 @@ pub const FeaturedResourceRelativeRelationshipFactory = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Not available for current feature selection or Resource: ") }).?, "append", .{ resource }))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Not available for current feature selection or Resource: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn duplicate(self: *Self, list: ?*BasicArrayList, layer: ?*AllBinaryLayer) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
         const newList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const size: i32 = list.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const relativeRelationship: ?*RelativeRelationship = Inheritance.cast(?*RelativeRelationship, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const relativeRelationship: ?*RelativeRelationship = Inheritance.upcast(?*RelativeRelationship, Inheritance.cast(?*RelativeRelationship, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(newList.?, "add", .{ Inheritance.callStatic(RelativeLayerRelationship, "create3", .{ layer, Inheritance.call(pointFactory.?, "createXY", .{ relativeRelationship.?.getX(), relativeRelationship.?.getY() }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() }) });
             }
         }
-        return newList;
+        return Inheritance.upcast(?*BasicArrayList, newList);
     }
 };
 

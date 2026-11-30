@@ -35,21 +35,27 @@ pub const GameFeatureEvent = struct {
     pub fn create2(anyType: ?Object, whatChanged: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(anyType, whatChanged);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, anyType: ?Object, whatChanged: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         this.whatChanged = whatChanged;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getWhatChanged(self: *Self) ?*String {
-        return self.whatChanged;
+        return Inheritance.upcast(?*String, self.whatChanged);
     }
     
 
     pub fn getGameOption(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.receiver(self, "getSource").getSource());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.receiver(self, "getSource").getSource()));
     }
 };
 

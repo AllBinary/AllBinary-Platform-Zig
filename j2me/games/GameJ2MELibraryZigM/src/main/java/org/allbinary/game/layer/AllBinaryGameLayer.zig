@@ -65,7 +65,7 @@ pub const AllBinaryGameLayer = struct {
     
 
     pub fn createPaintable() ?*Paintable {
-        if (SWTUtil.isSWT) {
+        if ((jclinit_N66361: { Inheritance.clinit(SWTUtil); break :jclinit_N66361 SWTUtil.isSWT; })) {
             return Inheritance.upcast(?*Paintable, SWTBlackPaintable.create());
         }
         return Inheritance.upcast(?*Paintable, NullPaintable.getInstance());
@@ -75,41 +75,47 @@ pub const AllBinaryGameLayer = struct {
     pub fn create3(name: ?*String, layerInfo: ?*Rectangle, viewPosition: ?*ViewPositionBase) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryLayer, "create3", .{ name, layerInfo, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(name, layerInfo, viewPosition);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, layerInfo: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ name, layerInfo, viewPosition });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn set(self: *Self, gl: ?*GL) void {
         _ = gl;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn move(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getGameKeyEventList(self: *Self) ?*BasicArrayList {
-        return self.gameKeyEventList;
+        return Inheritance.upcast(?*BasicArrayList, self.gameKeyEventList);
     }
     
 
     // throws Exception
     pub fn processInput(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
@@ -151,13 +157,13 @@ pub const AllBinaryGameLayer = struct {
     
 
     pub fn setWidth(self: *Self, width: i32) void {
-        _ = Inheritance.call(&self.base, "setLayerWidth", .{ width });
+        _ = Inheritance.callSuper(&self.base, "setLayerWidth", .{ width });
         _ = Inheritance.call(self, "setHalfWidth", .{ width >> @intCast(1) });
     }
     
 
     pub fn setHeight(self: *Self, height: i32) void {
-        _ = Inheritance.call(&self.base, "setLayerHeight", .{ height });
+        _ = Inheritance.callSuper(&self.base, "setLayerHeight", .{ height });
         _ = Inheritance.call(self, "setHalfHeight", .{ height >> @intCast(1) });
     }
 };

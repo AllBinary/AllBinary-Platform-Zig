@@ -32,7 +32,13 @@ pub const AutomaticCacheInterfaceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -40,7 +46,7 @@ pub const AutomaticCacheInterfaceFactory = struct {
     pub fn getInstance(cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface, cacheType: ?*CacheType, cachePolicy: ?*CachePolicy) ?*AutomaticCacheInterface {
         _ = cacheableInterfaceFactoryInterface;
         _ = cachePolicy;
-        std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No such "), Object.toString(Object.of(cacheType))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No such "), Object.toString(Object.of(cacheType))) }; break :exception error.Exception; }});
     }
 };
 

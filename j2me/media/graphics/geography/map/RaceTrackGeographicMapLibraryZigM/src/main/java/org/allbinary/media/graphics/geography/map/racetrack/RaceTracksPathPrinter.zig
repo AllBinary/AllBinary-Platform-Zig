@@ -31,7 +31,13 @@ pub const RaceTracksPathPrinter = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -52,7 +58,7 @@ pub const RaceTracksPathPrinter = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            _ = std.debug.print("{s}\n", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal(" Path ") }).?, "appendint", .{ index }).?, "append", .{ CommonLabels.getInstance().?.COLON_SEP }))))});
+            _ = std.debug.print("{s}\n", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal(" Path ") }).?, "appendint", .{ index }).?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* }))))});
             _ = Inheritance.call(self, "printPath", .{ Inheritance.cast(?*BasicArrayList, Inheritance.call(list.?, "get", .{ index })) });
             }
         }

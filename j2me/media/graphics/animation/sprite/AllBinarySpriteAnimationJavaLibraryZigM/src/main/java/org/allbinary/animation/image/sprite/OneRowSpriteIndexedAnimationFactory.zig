@@ -45,7 +45,7 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
     pub fn createFactoryDX(image: ?*Image, dx: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*OneRowSpriteIndexedAnimationFactory {
         const oneRowSpriteIndexedAnimationFactory: ?*OneRowSpriteIndexedAnimationFactory = Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getHeight(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(oneRowSpriteIndexedAnimationFactory.?, "initW", .{ dx });
-        return oneRowSpriteIndexedAnimationFactory;
+        return Inheritance.upcast(?*OneRowSpriteIndexedAnimationFactory, oneRowSpriteIndexedAnimationFactory);
     }
     
 
@@ -53,7 +53,7 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
     pub fn createFactoryDXY(image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*OneRowSpriteIndexedAnimationFactory {
         const oneRowSpriteIndexedAnimationFactory: ?*OneRowSpriteIndexedAnimationFactory = Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getHeight(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
         _ = Inheritance.call(oneRowSpriteIndexedAnimationFactory.?, "init", .{ dx, dy });
-        return oneRowSpriteIndexedAnimationFactory;
+        return Inheritance.upcast(?*OneRowSpriteIndexedAnimationFactory, oneRowSpriteIndexedAnimationFactory);
     }
     
 
@@ -72,10 +72,16 @@ pub const OneRowSpriteIndexedAnimationFactory = struct {
     pub fn create7(image: ?*Image, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, sequenceArray, width, height, dx, dy, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(image, sequenceArray, width, height, dx, dy, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, image: ?*Image, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, sequenceArray, width, height, dx, dy, animationBehaviorFactory });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

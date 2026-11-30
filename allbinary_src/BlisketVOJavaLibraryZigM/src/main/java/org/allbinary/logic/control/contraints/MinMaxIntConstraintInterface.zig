@@ -26,10 +26,10 @@ pub const MinMaxIntConstraintInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getMaxFn: *const fn (pointer: *anyopaque) i32,
-    getMinFn: *const fn (pointer: *anyopaque) i32,
-    setMaxFn: *const fn (pointer: *anyopaque, max: i32) void,
-    setMinFn: *const fn (pointer: *anyopaque, min: i32) void,
+    getMaxFn: *const fn (interface_pointer: *anyopaque) i32,
+    getMinFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMaxFn: *const fn (interface_pointer: *anyopaque, max: i32) void,
+    setMinFn: *const fn (interface_pointer: *anyopaque, min: i32) void,
 
     pub fn getMax(self: *Self) i32 {
         return self.getMaxFn(self.pointer);
@@ -53,27 +53,28 @@ pub const MinMaxIntConstraintInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getMax(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMax(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMax").getMax();
             }
-            fn getMin(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMin(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMin").getMin();
             }
-            fn setMax(pointer: *anyopaque, max: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMax").setMax(max);
+            fn setMax(interface_pointer: *anyopaque, max: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMax", .{ max });
             }
-            fn setMin(pointer: *anyopaque, min: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMin").setMin(min);
+            fn setMin(interface_pointer: *anyopaque, min: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMin", .{ min });
             }
         };
         const this = allocator.create(Self) catch unreachable;

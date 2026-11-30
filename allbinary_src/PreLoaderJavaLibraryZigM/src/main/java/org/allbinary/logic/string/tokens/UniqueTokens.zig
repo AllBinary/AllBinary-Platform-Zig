@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const HashSet = @import("java/util/HashSet.zig").HashSet;
+const HashSet = @import("java/util/HashSet.zig").HashSet;
 const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathData;
 const Replace = @import("org/allbinary/logic/string/regex/replace/Replace.zig").Replace;
 const CommonPhoneStrings = @import("org/allbinary/string/CommonPhoneStrings.zig").CommonPhoneStrings;
@@ -27,6 +27,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const Tokenizer = @import("org/allbinary/logic/string/tokens/Tokenizer.zig").Tokenizer;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UniqueTokens = struct {
     const Self = @This();
@@ -41,15 +42,22 @@ pub const UniqueTokens = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("!") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("@") });
-        _ = Inheritance.call(this.specialCharacters.?, "add", .{ CommonPhoneStrings.getInstance().?.POUND });
+        _ = Inheritance.call(this.specialCharacters.?, "add", .{ Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "POUND").* });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("$") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("%") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("^") });
-        _ = Inheritance.call(this.specialCharacters.?, "add", .{ CommonSeps.getInstance().?.AMPERSAND });
-        _ = Inheritance.call(this.specialCharacters.?, "add", .{ CommonPhoneStrings.getInstance().?.STAR });
+        _ = Inheritance.call(this.specialCharacters.?, "add", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "AMPERSAND").* });
+        _ = Inheritance.call(this.specialCharacters.?, "add", .{ Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "STAR").* });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("(") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal(")") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("-") });
@@ -58,7 +66,7 @@ pub const UniqueTokens = struct {
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("=") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("\\") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("|") });
-        _ = Inheritance.call(this.specialCharacters.?, "add", .{ AbPathData.getInstance().?.EXTENSION_SEP });
+        _ = Inheritance.call(this.specialCharacters.?, "add", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").* });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal(",") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("<") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal(">") });
@@ -66,7 +74,6 @@ pub const UniqueTokens = struct {
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("/") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("~") });
         _ = Inheritance.call(this.specialCharacters.?, "add", .{ String.literal("`") });
-        return this;
     }
     
 
@@ -77,25 +84,25 @@ pub const UniqueTokens = struct {
             var index: i32 = 0;
             const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
             while (index < stringVector.?.size()) {
-                const keywords: ?*String = Inheritance.cast(?*String, Inheritance.call(stringVector.?, "get", .{ index }));
-                const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ commonSeps.?.COMMA });
+                const keywords: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(stringVector.?, "get", .{ index })));
+                const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA").* });
                 const keywordVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(tokenizer.?, "getTokensFromString", .{ keywords, BasicArrayListD.create() }));
                 {
                     var forIndex: i32 = 0;
                     while (forIndex < keywordVector.?.size()) : (forIndex += 1) {
-                    var cleanString: ?*String = Inheritance.cast(?*String, Inheritance.call(keywordVector.?, "get", .{ forIndex }));
+                    var cleanString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(keywordVector.?, "get", .{ forIndex })));
                     cleanString = Inheritance.upcast(@TypeOf(cleanString), cleanString.?.trim());
                     if (Inheritance.call(cleanString.?, "indexOf", .{ '-' }) != -1) {
-                        cleanString = Inheritance.upcast(@TypeOf(cleanString), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ String.literal("-"), commonSeps.?.SPACE }), "all", .{ cleanString }));
+                        cleanString = Inheritance.upcast(@TypeOf(cleanString), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ String.literal("-"), Inheritance.fieldPointer(commonSeps.?, "SPACE").* }), "all", .{ cleanString }));
                     }
                     _ = Inheritance.call(hashSet.?, "add", .{ cleanString });
                     if (Inheritance.call(cleanString.?, "indexOf", .{ ' ' }) != -1) {
-                        const spaceTokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ commonSeps.?.SPACE });
+                        const spaceTokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
                         const subKeywordVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(spaceTokenizer.?, "getTokensFromString", .{ cleanString, BasicArrayListD.create() }));
                         {
                             var spaceIndex: i32 = 0;
                             while (spaceIndex < subKeywordVector.?.size()) : (spaceIndex += 1) {
-                            const subCleanString: ?*String = Inheritance.cast(?*String, Inheritance.call(subKeywordVector.?, "get", .{ spaceIndex }));
+                            const subCleanString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(subKeywordVector.?, "get", .{ spaceIndex })));
                             if (!Inheritance.call(self, "isSpecialCharacter", .{ subCleanString }) and !Inheritance.call(self, "numberOnly", .{ subCleanString })) {
                                 _ = Inheritance.call(hashSet.?, "add", .{ subCleanString });
                             }
@@ -106,7 +113,7 @@ pub const UniqueTokens = struct {
                 }
                 index += 1;
             }
-            return hashSet;
+            return Inheritance.upcast(?*HashSet, hashSet);
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
@@ -114,7 +121,7 @@ pub const UniqueTokens = struct {
     
 
     pub fn numberOnly(self: *Self, subCleaningString: ?*String) bool {
-        _ = self;
+        _ = &self;
         { // try
             _ = (std.fmt.parseInt(i32, subCleaningString.?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
             return true;

@@ -41,11 +41,17 @@ pub const DemoGameStartupRunnable = struct {
     pub fn create1(demoCanvas: ?*DemoCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ABRunnable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(demoCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, demoCanvas: ?*DemoCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.demoCanvas = demoCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -65,7 +71,7 @@ pub const DemoGameStartupRunnable = struct {
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return DemoGameStartupRunnable.TYPE;
     }
 };

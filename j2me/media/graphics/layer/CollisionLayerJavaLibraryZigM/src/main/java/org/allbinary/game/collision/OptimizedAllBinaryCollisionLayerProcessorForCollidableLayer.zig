@@ -36,16 +36,22 @@ pub const OptimizedAllBinaryCollisionLayerProcessorForCollidableLayer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(LayerProcessor, "create1", .{ OptimizedAllBinaryCollisionLayerManager.create() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ OptimizedAllBinaryCollisionLayerManager.create() });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn processAt(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, layerInterface: ?*AllBinaryLayer, startIndex: i32) void {
         _ = allBinaryLayerManager;
-        const collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer = Inheritance.cast(?*CollidableCompositeLayer, layerInterface);
+        const collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer = Inheritance.upcast(?*CollidableCompositeLayer, Inheritance.cast(?*CollidableCompositeLayer, layerInterface));
         const collidableBase: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface());
         if (Inheritance.call(collidableBase.?, "isCollidable", .{ collidableInterfaceCompositeInterface })) {
             const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, Inheritance.receiver(self, "getLayerManager").getLayerManager());
@@ -55,7 +61,7 @@ pub const OptimizedAllBinaryCollisionLayerProcessorForCollidableLayer = struct {
             {
                 var index: i32 = startIndex + 1;
                 while (index < size) : (index += 1) {
-                collidableInterfaceCompositeInterface2 = Inheritance.cast(?*CollidableCompositeLayer, Inheritance.call(layerManager.?, "getLayerAt", .{ index }));
+                collidableInterfaceCompositeInterface2 = Inheritance.upcast(@TypeOf(collidableInterfaceCompositeInterface2), Inheritance.cast(?*CollidableCompositeLayer, Inheritance.call(layerManager.?, "getLayerAt", .{ index })));
                 collidableBase2 = Inheritance.upcast(@TypeOf(collidableBase2), Inheritance.receiver(collidableInterfaceCompositeInterface2.?, "getCollidableInferface").getCollidableInferface());
                 if (Inheritance.call(collidableBase2.?, "isCollidable", .{ collidableInterfaceCompositeInterface }) and Inheritance.call(collidableBase.?, "isCollision", .{ collidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2 })) {
                     _ = Inheritance.call(collidableBase.?, "collide", .{ collidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2 });
@@ -68,7 +74,7 @@ pub const OptimizedAllBinaryCollisionLayerProcessorForCollidableLayer = struct {
     
 
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.receiver(layerInterface.?, "implmentsCollidableInterface").implmentsCollidableInterface()) {
             return true;
         } else {

@@ -16,11 +16,18 @@ pub const CacheTypeFactory = struct {
     CACHE: ?*CacheType = null,
     SET: ?*CacheType = null,
     CACHE_VECTOR: ?*CacheType = null,
-    var instance: ?*CacheTypeFactory = undefined;
+    var instance: ?*CacheTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CacheTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -31,15 +38,23 @@ pub const CacheTypeFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CacheTypeFactory {
-        return Inheritance.upcast(?*CacheTypeFactory, CacheTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CacheTypeFactory, Inheritance.upcast(?*CacheTypeFactory, CacheTypeFactory.instance));
     }
 };
 

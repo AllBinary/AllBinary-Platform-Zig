@@ -25,11 +25,18 @@ pub const AngleIncrementInfoFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.AngleIncrementInfoFactory";
     angleIncrementInfo: []?*AngleIncrementInfo = &.{},
-    var instance: ?*AngleIncrementInfoFactory = undefined;
+    var instance: ?*AngleIncrementInfoFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AngleIncrementInfoFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,30 +44,38 @@ pub const AngleIncrementInfoFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AngleIncrementInfoFactory {
-        return Inheritance.upcast(?*AngleIncrementInfoFactory, AngleIncrementInfoFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AngleIncrementInfoFactory, Inheritance.upcast(?*AngleIncrementInfoFactory, AngleIncrementInfoFactory.instance));
     }
     
 
     pub fn getAt(self: *Self, angleIncrement: i16) ?*AngleIncrementInfo {
-        const halfAngleIncrement: i32 = (@as(i32, @intCast(angleIncrement)) >> @intCast(1));
+        const halfAngleIncrement: i32 = (Inheritance.number(i32, angleIncrement) >> @intCast(1));
         var angleIncrementInfo: ?*AngleIncrementInfo = null;
         const angleIncrementInfoCanBeNull: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, self.angleIncrementInfo[@intCast(halfAngleIncrement)]);
         if (Object.isNull(angleIncrementInfoCanBeNull)) {
             angleIncrementInfo = Inheritance.callStatic(AngleIncrementInfo, "create1", .{ angleIncrement });
             self.angleIncrementInfo[@intCast(halfAngleIncrement)] = Inheritance.upcast(@TypeOf(self.angleIncrementInfo[@intCast(halfAngleIncrement)]), angleIncrementInfo);
-            return angleIncrementInfo;
+            return Inheritance.upcast(?*AngleIncrementInfo, angleIncrementInfo);
         } else {
             angleIncrementInfo = angleIncrementInfoCanBeNull;
         }
-        return angleIncrementInfo;
+        return Inheritance.upcast(?*AngleIncrementInfo, angleIncrementInfo);
     }
 };
 

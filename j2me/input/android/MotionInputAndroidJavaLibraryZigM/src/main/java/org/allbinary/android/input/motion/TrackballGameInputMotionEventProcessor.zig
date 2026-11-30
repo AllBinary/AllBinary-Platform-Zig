@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const MotionEvent = @import("android/view/MotionEvent.zig").MotionEvent;
+// const MotionEvent = @import("android/view/MotionEvent.zig").MotionEvent;
 const SingleKeyPressGameKeyFromMotionGestureEventListener = @import("org/allbinary/game/input/motion/action/SingleKeyPressGameKeyFromMotionGestureEventListener.zig").SingleKeyPressGameKeyFromMotionGestureEventListener;
 const DownTrackballInputToGameKeyEventAction = @import("org/allbinary/input/motion/trackball/action/DownTrackballInputToGameKeyEventAction.zig").DownTrackballInputToGameKeyEventAction;
 const LeftTrackballInputToGameKeyEventAction = @import("org/allbinary/input/motion/trackball/action/LeftTrackballInputToGameKeyEventAction.zig").LeftTrackballInputToGameKeyEventAction;
@@ -27,6 +27,7 @@ const UpTrackballInputToGameKeyEventAction = @import("org/allbinary/input/motion
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const MotionEventProcessor = @import("org/allbinary/android/input/motion/MotionEventProcessor.zig").MotionEventProcessor;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TrackballGameInputMotionEventProcessor = struct {
     const Self = @This();
@@ -35,11 +36,19 @@ pub const TrackballGameInputMotionEventProcessor = struct {
     logUtil: ?*LogUtil = null,
     listener: ?*SingleKeyPressGameKeyFromMotionGestureEventListener = null,
     commonStrings: ?*CommonStrings = null,
-    var PROCESSOR: ?*TrackballGameInputMotionEventProcessor = undefined;
+    var PROCESSOR: ?*TrackballGameInputMotionEventProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         PROCESSOR = TrackballGameInputMotionEventProcessor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(MotionEventProcessor);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,17 +59,25 @@ pub const TrackballGameInputMotionEventProcessor = struct {
     
 
     pub fn getInstance() ?*TrackballGameInputMotionEventProcessor {
-        return Inheritance.upcast(?*TrackballGameInputMotionEventProcessor, TrackballGameInputMotionEventProcessor.PROCESSOR);
+        Self.jclinit();
+        return Inheritance.upcast(?*TrackballGameInputMotionEventProcessor, Inheritance.upcast(?*TrackballGameInputMotionEventProcessor, TrackballGameInputMotionEventProcessor.PROCESSOR));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = MotionEventProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -80,7 +97,7 @@ pub const TrackballGameInputMotionEventProcessor = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.PROCESS, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").*, e });
     }
 };
 

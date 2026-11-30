@@ -44,25 +44,37 @@ pub const ContextConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ this.commonStrings.?.START, this, String.literal("ContextConfiguration") });
-        _ = Inheritance.call(this, "setEmailServerConfigurationInterface", .{ Inheritance.cast(?*EmailServerConfigurationInterface, EmailServerConfiguration.create()) });
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, String.literal("ContextConfiguration") });
+        _ = Inheritance.call(this, "setEmailServerConfigurationInterface", .{ Inheritance.cast(?*EmailServerConfigurationInterface, EmailServerConfiguration.create()) });
     }
     
 
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ this.commonStrings.?.START, this, String.literal("ContextConfiguration(HashMap)") });
-        _ = Inheritance.call(this, "setEmailServerConfigurationInterface", .{ Inheritance.cast(?*EmailServerConfigurationInterface, Inheritance.callStatic(EmailServerConfiguration, "create1", .{ hashMap })) });
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        this.initFields();
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, String.literal("ContextConfiguration(HashMap)") });
+        _ = Inheritance.call(this, "setEmailServerConfigurationInterface", .{ Inheritance.cast(?*EmailServerConfigurationInterface, Inheritance.callStatic(EmailServerConfiguration, "create1", .{ hashMap })) });
     }
     
 
     pub fn getEmailServerConfigurationInterface(self: *Self) ?*EmailServerConfigurationInterface {
-        return self.emailServerConfigurationInterface;
+        return Inheritance.upcast(?*EmailServerConfigurationInterface, self.emailServerConfigurationInterface);
     }
     
 

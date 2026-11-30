@@ -36,13 +36,19 @@ pub const StupidTimer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn visitBool(self: *Self, visitorInterface: ?*Visitor) bool {
-        const result: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(visitorInterface.?, "visit", .{ Inheritance.fieldPointer(self.nullUtil.?, "NULL_OBJECT").* }));
+        const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(visitorInterface.?, "visit", .{ Inheritance.fieldPointer(self.nullUtil.?, "NULL_OBJECT").* })));
         const result2: bool = result.?.booleanValue();
         return result2;
     }
@@ -70,7 +76,7 @@ pub const StupidTimer = struct {
             }
         }
         if (tookTooLong) {
-            _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "VISIT").*, exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Took Too Long: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ visitorInterface }) }))); break :exception error.Exception; } });
+            _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "VISIT").*, exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Took Too Long: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ visitorInterface }) }))) }; break :exception error.Exception; } });
         } else {
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(timeDelayHelper)), self, Inheritance.fieldPointer(self.commonStrings.?, "VISIT").* });
         }

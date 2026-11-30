@@ -22,6 +22,7 @@ const GameKeyEvent = @import("org/allbinary/game/input/event/GameKeyEvent.zig").
 const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager.zig").AllBinaryLayerManager;
 const SelectedRTSLayersPlayerGameInput = @import("org/allbinary/game/input/SelectedRTSLayersPlayerGameInput.zig").SelectedRTSLayersPlayerGameInput;
 const SelectedRTSLayersPlayerGameInputProcessor = @import("org/allbinary/game/input/SelectedRTSLayersPlayerGameInputProcessor.zig").SelectedRTSLayersPlayerGameInputProcessor;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SelectedRTSLayersPlayerDowngradeGameInputProcessor = struct {
     const Self = @This();
@@ -32,9 +33,15 @@ pub const SelectedRTSLayersPlayerDowngradeGameInputProcessor = struct {
     pub fn create1(selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SelectedRTSLayersPlayerGameInputProcessor, "create1", .{ selectedRTSLayersPlayerGameInput }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(selectedRTSLayersPlayerGameInput);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ selectedRTSLayersPlayerGameInput });
+        Inheritance.bindOverrides(this);
     }
     
 

@@ -26,22 +26,28 @@ pub const ARectangleFilledAnimation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RectangleFilledAnimation, "create3", .{ 0, 0, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ 0, 0, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").* });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, unusedX: i32, unusedY: i32) void {
         _ = unusedX;
         _ = unusedY;
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, self.x, self.y });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, self.x, self.y });
     }
 };
 

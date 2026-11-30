@@ -39,12 +39,18 @@ pub const AdvertisementCampaigns = struct {
     
 
     pub fn create1(vector: ?*BasicArrayList) *Self {
-        _ = vector;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(vector);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, vector: ?*BasicArrayList) void {
+        _ = &this;
+        _ = vector;
         this.initFields();
         this.advertisementsVector = this.advertisementsVector;
-        return this;
     }
     
 
@@ -54,7 +60,7 @@ pub const AdvertisementCampaigns = struct {
     
 
     pub fn get(self: *Self, index: i32) ?*AdvertisementInterface {
-        return Inheritance.cast(?*AdvertisementInterface, Inheritance.call(self.advertisementsVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*AdvertisementInterface, Inheritance.upcast(?*AdvertisementInterface, Inheritance.cast(?*AdvertisementInterface, Inheritance.call(self.advertisementsVector.?, "get", .{ index }))));
     }
     
 
@@ -64,14 +70,14 @@ pub const AdvertisementCampaigns = struct {
     
 
     pub fn isEnabled(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn search(self: *Self, advertisementSearchInterface: ?*AdvertisementSearchInterface) ?*AdvertisementsInterface {
         _ = advertisementSearchInterface;
-        _ = self;
+        _ = &self;
         return null;
     }
 };

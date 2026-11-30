@@ -27,10 +27,10 @@ pub const AdvertisementCampaignsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    addFn: *const fn (pointer: *anyopaque, advertisementInterface: ?*AdvertisementInterface) void,
-    getFn: *const fn (pointer: *anyopaque, index: i32) ?*AdvertisementInterface,
-    sizeFn: *const fn (pointer: *anyopaque) i32,
-    isEnabledFn: *const fn (pointer: *anyopaque) bool,
+    addFn: *const fn (interface_pointer: *anyopaque, advertisementInterface: ?*AdvertisementInterface) void,
+    getFn: *const fn (interface_pointer: *anyopaque, index: i32) ?*AdvertisementInterface,
+    sizeFn: *const fn (interface_pointer: *anyopaque) i32,
+    isEnabledFn: *const fn (interface_pointer: *anyopaque) bool,
 
     pub fn add(self: *Self, advertisementInterface: ?*AdvertisementInterface) void {
         return self.addFn(self.pointer, advertisementInterface);
@@ -54,26 +54,27 @@ pub const AdvertisementCampaignsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn add(pointer: *anyopaque, advertisementInterface: ?*AdvertisementInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "add").add(advertisementInterface);
+            fn add(interface_pointer: *anyopaque, advertisementInterface: ?*AdvertisementInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "add", .{ advertisementInterface });
             }
-            fn get(pointer: *anyopaque, index: i32) ?*AdvertisementInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*AdvertisementInterface, Inheritance.receiver(implementation, "get").get(index));
+            fn get(interface_pointer: *anyopaque, index: i32) ?*AdvertisementInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*AdvertisementInterface, Inheritance.call(implementation, "get", .{ index }));
             }
-            fn size(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn size(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "size").size();
             }
-            fn isEnabled(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isEnabled(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isEnabled").isEnabled();
             }
         };

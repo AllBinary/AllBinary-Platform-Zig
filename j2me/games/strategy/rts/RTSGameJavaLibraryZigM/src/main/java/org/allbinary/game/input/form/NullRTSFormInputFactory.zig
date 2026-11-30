@@ -24,22 +24,37 @@ const RTSFormInput = @import("org/allbinary/game/input/form/RTSFormInput.zig").R
 pub const NullRTSFormInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.form.NullRTSFormInputFactory";
-    var SINGLETON: ?*RTSFormInput = undefined;
+    var SINGLETON: ?*RTSFormInput = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        SINGLETON = Inheritance.callStatic(RTSFormInput, "create1", .{ BasicGroupFactory.getInstance().?.NONE_ARRAY });
+        SINGLETON = Inheritance.callStatic(RTSFormInput, "create1", .{ Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").* });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*RTSFormInput {
-        return Inheritance.upcast(?*RTSFormInput, NullRTSFormInputFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSFormInput, Inheritance.upcast(?*RTSFormInput, NullRTSFormInputFactory.SINGLETON));
     }
 };
 

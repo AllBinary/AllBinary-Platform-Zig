@@ -25,22 +25,37 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ItemIndexPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.ItemIndexPaintable";
-    var instance: ?*ItemIndexPaintable = undefined;
+    var instance: ?*ItemIndexPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ItemIndexPaintable.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ItemIndexPaintable {
-        return Inheritance.upcast(?*ItemIndexPaintable, ItemIndexPaintable.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ItemIndexPaintable, Inheritance.upcast(?*ItemIndexPaintable, ItemIndexPaintable.instance));
     }
     
 
@@ -51,7 +66,7 @@ pub const ItemIndexPaintable = struct {
         _ = item;
         _ = dx;
         _ = dy;
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

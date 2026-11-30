@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Component = @import("org/allbinary/logic/system/hardware/components/Component.zig").Component;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const ComponentFactory = struct {
     const Self = @This();
@@ -37,11 +38,18 @@ pub const ComponentFactory = struct {
     PIC: ?*Component = null,
     Class: ?*Component = null,
     UNKNOWN: ?*Component = null,
-    var instance: ?*ComponentFactory = undefined;
+    var instance: ?*ComponentFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ComponentFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,15 +69,23 @@ pub const ComponentFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ComponentFactory {
-        return Inheritance.upcast(?*ComponentFactory, ComponentFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ComponentFactory, Inheritance.upcast(?*ComponentFactory, ComponentFactory.instance));
     }
 };
 

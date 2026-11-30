@@ -29,10 +29,16 @@ pub const HtmlPostForm = struct {
     pub fn create1(action: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HtmlForm, "create1", .{ action }).*;
-        _ = Inheritance.receiver(this, "setPost").setPost();
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(action);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, action: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ action });
+        _ = Inheritance.call(this, "setPost", .{  });
+        Inheritance.bindOverrides(this);
     }
 };
 

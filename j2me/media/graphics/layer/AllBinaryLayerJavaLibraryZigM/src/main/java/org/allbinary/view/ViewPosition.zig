@@ -28,7 +28,7 @@ pub const ViewPosition = struct {
     allbinaryLayer: ?*AllBinaryLayer = null,
 
     fn initFields(this: *Self) void {
-        this.allbinaryLayer = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.allbinaryLayer = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65698: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65698 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
     }
     
 
@@ -40,10 +40,16 @@ pub const ViewPosition = struct {
     pub fn create3(x: i32, y: i32, z: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ViewPositionBase, "create3", .{ x, y, z }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(x, y, z);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, x: i32, y: i32, z: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ x, y, z });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -78,7 +84,7 @@ pub const ViewPosition = struct {
     
 
     pub fn setAllbinaryLayer(self: *Self, allbinaryLayer: ?Object) void {
-        self.allbinaryLayer = Inheritance.cast(?*AllBinaryLayer, allbinaryLayer);
+        self.allbinaryLayer = Inheritance.upcast(@TypeOf(self.allbinaryLayer), Inheritance.cast(?*AllBinaryLayer, allbinaryLayer));
     }
 };
 

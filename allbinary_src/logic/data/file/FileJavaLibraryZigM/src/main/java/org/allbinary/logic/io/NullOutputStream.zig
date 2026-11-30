@@ -25,26 +25,41 @@ pub const NullOutputStream = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.NullOutputStream";
     base: OutputStream = undefined,
-    pub var NULL_OUTPUT_STREAM: ?*NullOutputStream = undefined;
+    pub var NULL_OUTPUT_STREAM: ?*NullOutputStream = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_OUTPUT_STREAM = NullOutputStream.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(OutputStream);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = OutputStream.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws IOException
     pub fn write(self: *Self, b: i32) void {
         _ = b;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -53,12 +68,12 @@ pub const NullOutputStream = struct {
         _ = b;
         _ = off;
         _ = len;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

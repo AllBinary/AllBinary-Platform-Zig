@@ -26,36 +26,51 @@ pub const ImageRotationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageRotationUtil";
     anchor: i32 = 0,
-    var instance: ?*ImageRotationUtil = undefined;
+    var instance: ?*ImageRotationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageRotationUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N65770: { Inheritance.clinit(Anchor); break :jclinit_N65770 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn getInstance() ?*ImageRotationUtil {
-        return Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageRotationUtil, Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn createRotatedImage(self: *Self, originalImage: ?*Image, rotationInDegrees: i32) ?*Image {
         _ = rotationInDegrees;
-        _ = self;
-        return originalImage;
+        _ = &self;
+        return Inheritance.upcast(?*Image, originalImage);
     }
 };
 

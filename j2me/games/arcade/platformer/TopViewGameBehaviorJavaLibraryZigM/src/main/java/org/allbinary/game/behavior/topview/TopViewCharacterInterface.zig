@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const GeographicMapCellType = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellType.zig").GeographicMapCellType;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const TopViewCharacterInterface = struct {
@@ -29,13 +30,13 @@ pub const TopViewCharacterInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    terrainMoveFn: *const fn (pointer: *anyopaque, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, x: i32, y: i32) void,
-    terrainEventFn: *const fn (pointer: *anyopaque, x: i32, y: i32, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, geographicMapCellPosition: ?*GeographicMapCellPosition) void,
-    moveFn: *const fn (pointer: *anyopaque) void,
-    uppFn: *const fn (pointer: *anyopaque) void,
-    leftpFn: *const fn (pointer: *anyopaque) void,
-    rightpFn: *const fn (pointer: *anyopaque) void,
-    resetFn: *const fn (pointer: *anyopaque) void,
+    terrainMoveFn: *const fn (interface_pointer: *anyopaque, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, x: i32, y: i32) void,
+    terrainEventFn: *const fn (interface_pointer: *anyopaque, x: i32, y: i32, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, geographicMapCellPosition: ?*GeographicMapCellPosition) void,
+    moveFn: *const fn (interface_pointer: *anyopaque) void,
+    uppFn: *const fn (interface_pointer: *anyopaque) void,
+    leftpFn: *const fn (interface_pointer: *anyopaque) void,
+    rightpFn: *const fn (interface_pointer: *anyopaque) void,
+    resetFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn terrainMove(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, x: i32, y: i32) void {
         return self.terrainMoveFn(self.pointer, geographicMapInterfaceArray, geographicMapCellTypeArray, x, y);
@@ -71,38 +72,39 @@ pub const TopViewCharacterInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn terrainMove(pointer: *anyopaque, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, x: i32, y: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "terrainMove").terrainMove(geographicMapInterfaceArray, geographicMapCellTypeArray, x, y);
+            fn terrainMove(interface_pointer: *anyopaque, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, x: i32, y: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "terrainMove", .{ geographicMapInterfaceArray, geographicMapCellTypeArray, x, y });
             }
-            fn terrainEvent(pointer: *anyopaque, x: i32, y: i32, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "terrainEvent").terrainEvent(x, y, geographicMapInterfaceArray, geographicMapCellTypeArray, geographicMapCellPosition);
+            fn terrainEvent(interface_pointer: *anyopaque, x: i32, y: i32, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "terrainEvent", .{ x, y, geographicMapInterfaceArray, geographicMapCellTypeArray, geographicMapCellPosition });
             }
-            fn move(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn move(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "move").move();
             }
-            fn upp(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn upp(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "upp").upp();
             }
-            fn leftp(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn leftp(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "leftp").leftp();
             }
-            fn rightp(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn rightp(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "rightp").rightp();
             }
-            fn reset(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn reset(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "reset").reset();
             }
         };

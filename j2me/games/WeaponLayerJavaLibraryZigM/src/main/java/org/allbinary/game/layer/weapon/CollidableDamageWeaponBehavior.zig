@@ -45,13 +45,19 @@ pub const CollidableDamageWeaponBehavior = struct {
     pub fn create1(collidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableDestroyableDamageableBehavior, "create1", .{ collidable }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(collidable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, collidable: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ collidable });
         this.initFields();
         _ = Inheritance.call(this, "setCollided", .{ false });
         _ = Inheritance.call(this, "setCollidable", .{ true });
         this.collisionHelper = Inheritance.upcast(@TypeOf(this.collisionHelper), CollidableHelperFactory.getInstance());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -64,7 +70,7 @@ pub const CollidableDamageWeaponBehavior = struct {
     pub fn isCollision(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collisionLayer: ?*CollidableCompositeLayer) bool {
         if (Inheritance.call(self.collisionHelper.?, "isCollidable", .{ collisionLayer })) {
             if (!Object.same(Inheritance.receiver(ownerLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(collisionLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
-                return Inheritance.call(&self.base, "isCollision", .{ ownerLayer, collisionLayer });
+                return Inheritance.callSuper(&self.base, "isCollision", .{ ownerLayer, collisionLayer });
             }
         }
         return false;
@@ -73,14 +79,14 @@ pub const CollidableDamageWeaponBehavior = struct {
 
     // throws Exception
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collisionLayer: ?*CollidableCompositeLayer) void {
-        _ = Inheritance.call(&self.base, "collide", .{ ownerLayer, collisionLayer });
+        _ = Inheritance.callSuper(&self.base, "collide", .{ ownerLayer, collisionLayer });
         self.collided = true;
     }
     
 
     pub fn isCollisionInterface(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface) bool {
         if (Inheritance.call(self.collisionHelper.?, "isCollidable", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface) })) {
-            const layerInterface: ?*AllBinaryLayer = Inheritance.cast(?*AllBinaryLayer, collidableInterfaceCompositeInterface);
+            const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, collidableInterfaceCompositeInterface));
             if (!Object.same(Inheritance.receiver(ownerLayer.?, "getGroupInterface").getGroupInterface()[@intCast(0)], Inheritance.receiver(layerInterface.?, "getGroupInterface").getGroupInterface()[@intCast(0)])) {
                 if (Inheritance.call(Inheritance.fieldPointer(self, "layerCollisionUtil").*.?, "isCollision", .{ ownerLayer, layerInterface })) {
                     return true;
@@ -100,8 +106,8 @@ pub const CollidableDamageWeaponBehavior = struct {
 
     pub fn getCollisionTypeWith(self: *Self, layerInterface: ?*AllBinaryLayer) ?*CollisionType {
         _ = layerInterface;
-        _ = self;
-        return Inheritance.upcast(?*CollisionType, Inheritance.fieldPointer(CollisionTypeFactory.getInstance().?, "COLLISION").*);
+        _ = &self;
+        return Inheritance.upcast(?*CollisionType, Inheritance.upcast(?*CollisionType, Inheritance.fieldPointer(CollisionTypeFactory.getInstance().?, "COLLISION").*));
     }
     
 

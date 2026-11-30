@@ -29,13 +29,19 @@ pub const PointHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getCenterPoint(rectangle: ?*Rectangle) ?*Point {
-        const x: f64 = rectangle.?.getX() + (divide_N65693: { const left_N65693 = rectangle.?.getWidth(); const right_N65693 = PointHelper.two; break :divide_N65693 if (comptime @typeInfo(@TypeOf(left_N65693)) == .int or @TypeOf(left_N65693) == comptime_int) @divTrunc(left_N65693, right_N65693) else left_N65693 / right_N65693; });
-        const y: f64 = rectangle.?.getY() + (divide_N65774: { const left_N65774 = rectangle.?.getHeight(); const right_N65774 = PointHelper.two; break :divide_N65774 if (comptime @typeInfo(@TypeOf(left_N65774)) == .int or @TypeOf(left_N65774) == comptime_int) @divTrunc(left_N65774, right_N65774) else left_N65774 / right_N65774; });
+        const x: f64 = Inheritance.plus(Inheritance.receiver(rectangle.?, "getX").getX(), Inheritance.divide(Inheritance.receiver(rectangle.?, "getWidth").getWidth(), PointHelper.two));
+        const y: f64 = Inheritance.plus(Inheritance.receiver(rectangle.?, "getY").getY(), Inheritance.divide(Inheritance.receiver(rectangle.?, "getHeight").getHeight(), PointHelper.two));
         return Inheritance.upcast(?*Point, Inheritance.callStatic(PointFactory, "getInstance", .{ @as(i32, @intFromFloat(x)), @as(i32, @intFromFloat(y)) }));
     }
 };

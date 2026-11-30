@@ -36,10 +36,16 @@ pub const RaceTrackFrictionProperties = struct {
     pub fn create2(roadFriction: i32, groundFriction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.ROAD_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - roadFriction;
-        this.GROUND_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - groundFriction;
+        Inheritance.setDynamic(this);
+        this.jinit2(roadFriction, groundFriction);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, roadFriction: i32, groundFriction: i32) void {
+        _ = &this;
+        this.initFields();
+        this.ROAD_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), roadFriction);
+        this.GROUND_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), groundFriction);
     }
     
 

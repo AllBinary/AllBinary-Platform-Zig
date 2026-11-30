@@ -31,9 +31,15 @@ pub const TopULayerBounds = struct {
     pub fn create1(rectangle: ?*Rectangle) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(LayerBounds, "create1", .{ rectangle }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(rectangle);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, rectangle: ?*Rectangle) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ rectangle });
+        Inheritance.bindOverrides(this);
     }
     
 

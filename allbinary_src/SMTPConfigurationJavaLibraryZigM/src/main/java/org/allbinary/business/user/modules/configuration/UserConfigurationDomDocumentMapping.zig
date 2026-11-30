@@ -25,6 +25,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const UserConfigurationInterface = @import("org/allbinary/business/user/modules/configuration/UserConfigurationInterface.zig").UserConfigurationInterface;
 const UserConfigurationView = @import("org/allbinary/business/user/modules/configuration/UserConfigurationView.zig").UserConfigurationView;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserConfigurationDomDocumentMapping = struct {
     const Self = @This();
@@ -41,18 +42,24 @@ pub const UserConfigurationDomDocumentMapping = struct {
     pub fn create1(userConfigurationInterface: ?*UserConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(userConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, userConfigurationInterface: ?*UserConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.userConfigurationInterface = userConfigurationInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlDoc(self: *Self) ?*Document {
-        const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create());
+        const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create_Method());
         const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.callStatic(UserConfigurationView, "create1", .{ self.userConfigurationInterface }), "toXmlNode", .{ document }));
         _ = Inheritance.call(document.?, "appendChild", .{ node });
-        return document;
+        return Inheritance.upcast(?*Document, document);
     }
     
 

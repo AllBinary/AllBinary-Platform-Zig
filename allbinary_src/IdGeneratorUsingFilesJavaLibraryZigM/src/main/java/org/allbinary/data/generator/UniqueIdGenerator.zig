@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
+const IOException = @import("java/io/IOException.zig").IOException;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const AbDataInputStream = @import("org/allbinary/logic/io/AbDataInputStream.zig").AbDataInputStream;
 const AbDataOutputStream = @import("org/allbinary/logic/io/AbDataOutputStream.zig").AbDataOutputStream;
@@ -28,8 +28,11 @@ const DataOutputStreamFactory = @import("org/allbinary/logic/io/DataOutputStream
 const StreamUtil = @import("org/allbinary/logic/io/StreamUtil.zig").StreamUtil;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const IdGeneratorInterface = @import("org/allbinary/data/generator/IdGeneratorInterface.zig").IdGeneratorInterface;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UniqueIdGenerator = struct {
     const Self = @This();
@@ -51,8 +54,14 @@ pub const UniqueIdGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -63,9 +72,9 @@ pub const UniqueIdGenerator = struct {
             _ = Inheritance.call(idData.?, "writeLong", .{ value });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
+//             if (Inheritance.call((jclinit_N66317: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66317 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("initialize"), e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("initialize"), e });
 //             }
     }
     
@@ -88,8 +97,8 @@ pub const UniqueIdGenerator = struct {
         var idData: ?*AbDataInputStream = null;
         var idOutData: ?*AbDataOutputStream = null;
         { // try
-            const idFile: ?*AbFileInputStream = Inheritance.callStatic(AbFileInputStream, "create1", .{ self.newFile });
-            idData = Inheritance.upcast(@TypeOf(idData), Inheritance.callStatic(AbDataInputStream, "create1", .{ idFile }));
+            const idFile: ?*AbFileInputStream = Inheritance.upcast(?*AbFileInputStream, Inheritance.callStatic(AbFileInputStream, "createFromAbFile", .{ self.newFile }));
+            idData = Inheritance.callStatic(AbDataInputStream, "create1", .{ idFile });
             self.id = Inheritance.receiver(idData.?, "readLong").readLong();
             const idOutFile: ?*AbFileOutputStream = Inheritance.upcast(?*AbFileOutputStream, Inheritance.callStatic(AbFileOutputStream, "createFromAbFile", .{ self.newFile }));
             idOutData = Inheritance.callStatic(AbDataOutputStream, "create1", .{ idOutFile });
@@ -98,9 +107,9 @@ pub const UniqueIdGenerator = struct {
             return Inheritance.upcast(?*String, String.valueOf(idLong.?));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
+//             if (Inheritance.call((jclinit_N67230: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67230 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("getNext"), e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("getNext"), e });
 //             }
 //             return String.literal("Error");
         { // finally

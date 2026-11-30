@@ -29,14 +29,20 @@ pub const ForcedLogUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn log(message: ?*String, anyType: ?Object) void {
         _ = anyType;
         { // try
-            std.debug.panic("{any}", .{exception: { _ = message; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ message }; break :exception error.Exception; }});
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "EXCEPTION").*, anyType, String.literal("log"), e });

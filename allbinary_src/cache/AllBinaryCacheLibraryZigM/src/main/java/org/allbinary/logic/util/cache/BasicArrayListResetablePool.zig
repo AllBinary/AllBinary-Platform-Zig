@@ -32,14 +32,20 @@ pub const BasicArrayListResetablePool = struct {
     pub fn create1(cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbstractArrayListPool, "create1", .{ cacheableInterfaceFactoryInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(cacheableInterfaceFactoryInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ cacheableInterfaceFactoryInterface });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -47,7 +53,7 @@ pub const BasicArrayListResetablePool = struct {
     pub fn remove(self: *Self, key: ?Object) ?*CacheableInterface {
         const size: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "buffers").*.?, "size").size();
         if (size > 0) {
-            return Inheritance.cast(?*CacheableInterface, Inheritance.call(Inheritance.fieldPointer(self, "buffers").*.?, "removeAt", .{ size - 1 }));
+            return Inheritance.upcast(?*CacheableInterface, Inheritance.upcast(?*CacheableInterface, Inheritance.cast(?*CacheableInterface, Inheritance.call(Inheritance.fieldPointer(self, "buffers").*.?, "removeAt", .{ size - 1 }))));
         } else {
             return Inheritance.upcast(?*CacheableInterface, Inheritance.call(Inheritance.fieldPointer(self, "cacheableInterfaceFactoryInterface").*.?, "getInstance", .{ key }));
         }

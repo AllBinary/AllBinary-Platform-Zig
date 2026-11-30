@@ -25,11 +25,18 @@ pub const SensorActionFactory = struct {
     pub const java_name = "org.allbinary.game.layer.SensorActionFactory";
     ATTACK: ?*SensorAction = null,
     EVADE: ?*SensorAction = null,
-    var instance: ?*SensorActionFactory = undefined;
+    var instance: ?*SensorActionFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SensorActionFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,15 +46,23 @@ pub const SensorActionFactory = struct {
     
 
     pub fn getInstance() ?*SensorActionFactory {
-        return Inheritance.upcast(?*SensorActionFactory, SensorActionFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SensorActionFactory, Inheritance.upcast(?*SensorActionFactory, SensorActionFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

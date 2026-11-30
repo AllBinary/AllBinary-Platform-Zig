@@ -44,13 +44,19 @@ pub const SecretComposite = struct {
     pub fn create3(secretKey: ?*SecretKey, cipher: ?*Cipher, key: []i8) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseSecretComposite.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(secretKey, cipher, key);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, secretKey: ?*SecretKey, cipher: ?*Cipher, key: []i8) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.secretKey = secretKey;
         this.cipher = cipher;
         this.key = key;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -58,14 +64,14 @@ pub const SecretComposite = struct {
     pub fn encrypt(self: *Self, arrayParameter: []i8) []i8 {
         var array = arrayParameter;
         array = Inheritance.upcast(@TypeOf(array), Inheritance.call(self, "mutilate", .{ array }));
-        _ = Inheritance.call(self.cipher.?, "init", .{ Cipher.ENCRYPT_MODE, self.secretKey });
+        _ = Inheritance.call(self.cipher.?, "init", .{ (jclinit_N66089: { Inheritance.clinit(Cipher); break :jclinit_N66089 Inheritance.Declaring(Cipher, "ENCRYPT_MODE").ENCRYPT_MODE; }), self.secretKey });
         return Inheritance.call(self.cipher.?, "doFinal", .{ array });
     }
     
 
     // throws Exception
     pub fn decrypt(self: *Self, array: []i8) []i8 {
-        _ = Inheritance.call(self.cipher.?, "init", .{ Cipher.DECRYPT_MODE, self.secretKey });
+        _ = Inheritance.call(self.cipher.?, "init", .{ (jclinit_N66250: { Inheritance.clinit(Cipher); break :jclinit_N66250 Inheritance.Declaring(Cipher, "DECRYPT_MODE").DECRYPT_MODE; }), self.secretKey });
         return Inheritance.call(self, "mutilate", .{ Inheritance.call(self.cipher.?, "doFinal", .{ array }) });
     }
     
@@ -76,8 +82,8 @@ pub const SecretComposite = struct {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(self.key.len))) : (index += 1) {
             const value: i8 = self.key[@intCast(index)];
-            if (@as(i32, @intCast(value)) < 8 and @as(i32, @intCast(value)) > 0) {
-                array = Inheritance.upcast(@TypeOf(array), Inheritance.call(self.byteUtil.?, "xorByte", .{ array, @as(i32, @intCast(value)) }));
+            if (Inheritance.number(i32, value) < 8 and Inheritance.number(i32, value) > 0) {
+                array = Inheritance.upcast(@TypeOf(array), Inheritance.call(self.byteUtil.?, "xorByte", .{ array, Inheritance.number(i32, value) }));
             }
             }
         }

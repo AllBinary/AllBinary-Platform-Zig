@@ -20,12 +20,12 @@ pub const BundleContext = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getBundlesFn: *const fn (pointer: *anyopaque) []?*Bundle,
-    installBundleFn: *const fn (pointer: *anyopaque, location: ?*String) ?*Bundle,
-    registerServiceFn: *const fn (pointer: *anyopaque, clazz: ?*String, service: ?Object, properties: ?*Dictionary) ?*ServiceRegistration,
-    getServiceFn: *const fn (pointer: *anyopaque, reference: ?*ServiceReference) ?Object,
-    getServiceReferencesFn: *const fn (pointer: *anyopaque, clazz: ?*String, filter: ?*String) []?*ServiceReference,
-    getServiceReferenceFn: *const fn (pointer: *anyopaque, clazz: ?*String) ?*ServiceReference,
+    getBundlesFn: *const fn (interface_pointer: *anyopaque) []?*Bundle,
+    installBundleFn: *const fn (interface_pointer: *anyopaque, location: ?*String) ?*Bundle,
+    registerServiceFn: *const fn (interface_pointer: *anyopaque, clazz: ?*String, service: ?Object, properties: ?*Dictionary) ?*ServiceRegistration,
+    getServiceFn: *const fn (interface_pointer: *anyopaque, reference: ?*ServiceReference) ?Object,
+    getServiceReferencesFn: *const fn (interface_pointer: *anyopaque, clazz: ?*String, filter: ?*String) []?*ServiceReference,
+    getServiceReferenceFn: *const fn (interface_pointer: *anyopaque, clazz: ?*String) ?*ServiceReference,
 
     pub fn getBundles(self: *Self) []?*Bundle {
         return self.getBundlesFn(self.pointer);
@@ -57,35 +57,36 @@ pub const BundleContext = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getBundles(pointer: *anyopaque) []?*Bundle {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getBundles(interface_pointer: *anyopaque) []?*Bundle {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getBundles").getBundles();
             }
-            fn installBundle(pointer: *anyopaque, location: ?*String) ?*Bundle {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Bundle, Inheritance.receiver(implementation, "installBundle").installBundle(location));
+            fn installBundle(interface_pointer: *anyopaque, location: ?*String) ?*Bundle {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Bundle, Inheritance.call(implementation, "installBundle", .{ location }));
             }
-            fn registerService(pointer: *anyopaque, clazz: ?*String, service: ?Object, properties: ?*Dictionary) ?*ServiceRegistration {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*ServiceRegistration, Inheritance.receiver(implementation, "registerService").registerService(clazz, service, properties));
+            fn registerService(interface_pointer: *anyopaque, clazz: ?*String, service: ?Object, properties: ?*Dictionary) ?*ServiceRegistration {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*ServiceRegistration, Inheritance.call(implementation, "registerService", .{ clazz, service, properties }));
             }
-            fn getService(pointer: *anyopaque, reference: ?*ServiceReference) ?Object {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?Object, Inheritance.receiver(implementation, "getService").getService(reference));
+            fn getService(interface_pointer: *anyopaque, reference: ?*ServiceReference) ?Object {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?Object, Inheritance.call(implementation, "getService", .{ reference }));
             }
-            fn getServiceReferences(pointer: *anyopaque, clazz: ?*String, filter: ?*String) []?*ServiceReference {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "getServiceReferences").getServiceReferences(clazz, filter);
+            fn getServiceReferences(interface_pointer: *anyopaque, clazz: ?*String, filter: ?*String) []?*ServiceReference {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "getServiceReferences", .{ clazz, filter });
             }
-            fn getServiceReference(pointer: *anyopaque, clazz: ?*String) ?*ServiceReference {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*ServiceReference, Inheritance.receiver(implementation, "getServiceReference").getServiceReference(clazz));
+            fn getServiceReference(interface_pointer: *anyopaque, clazz: ?*String) ?*ServiceReference {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*ServiceReference, Inheritance.call(implementation, "getServiceReference", .{ clazz }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

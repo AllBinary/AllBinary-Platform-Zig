@@ -34,20 +34,32 @@ pub const DynamicInitDb = struct {
     pub fn create1(abeClientInformation: ?*AbeClientInformationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InitDb.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(abeClientInformation);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         _ = Inheritance.call(this, "setHelper", .{ Inheritance.callStatic(InitDbHelperFactory, "getInstance", .{ abeClientInformation }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InitDb.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, databaseConnectionInfoInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         _ = Inheritance.call(this, "setHelper", .{ Inheritance.callStatic(InitDbHelperFactory, "getInstance", .{ abeClientInformation, databaseConnectionInfoInterface }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

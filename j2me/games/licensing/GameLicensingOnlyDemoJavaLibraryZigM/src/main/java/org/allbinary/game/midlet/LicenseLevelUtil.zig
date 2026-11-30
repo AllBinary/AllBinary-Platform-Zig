@@ -22,28 +22,43 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const LicenseLevelUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.midlet.LicenseLevelUtil";
-    var instance: ?*LicenseLevelUtil = undefined;
+    var instance: ?*LicenseLevelUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LicenseLevelUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*LicenseLevelUtil {
-        return Inheritance.upcast(?*LicenseLevelUtil, LicenseLevelUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LicenseLevelUtil, Inheritance.upcast(?*LicenseLevelUtil, LicenseLevelUtil.instance));
     }
     
 
     pub fn getMaxLevel(self: *Self, maxLevel: i32, demoLevel: i32) i32 {
         _ = maxLevel;
-        _ = self;
+        _ = &self;
         return demoLevel;
     }
 };

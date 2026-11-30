@@ -29,6 +29,7 @@ const EmailInfo = @import("org/allbinary/logic/communication/smtp/info/EmailInfo
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const ServiceClientInformationInterfaceFactory = @import("org/allbinary/logic/system/security/licensing/ServiceClientInformationInterfaceFactory.zig").ServiceClientInformationInterfaceFactory;
 const TagHelper = @import("admin/taghelpers/TagHelper.zig").TagHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicTextEmailHelper = struct {
     const Self = @This();
@@ -48,23 +49,29 @@ pub const BasicTextEmailHelper = struct {
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TagHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.pageContext = pageContext;
         this.hashMap = hashMap;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn send(self: *Self) void {
-        const adminEmailSubject: ?*String = Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ String.literal("Subject") }));
-        const adminEmailTextBody: ?*String = Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ String.literal("Body") }));
-        const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody }));
+        const adminEmailSubject: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ String.literal("Subject") })));
+        const adminEmailTextBody: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ String.literal("Body") })));
+        const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody })));
         const adminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ adminBasicEmailInfo });
-        const adminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(AdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, UserEmailEventNameData.INSTALLER }));
-        _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ UserEmailEventNameData.INSTALLER, adminEmailInfo });
+        const adminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(AdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, (jclinit_N66505: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N66505 Inheritance.Declaring(UserEmailEventNameData, "INSTALLER").INSTALLER; }) }));
+        _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ (jclinit_N66563: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N66563 Inheritance.Declaring(UserEmailEventNameData, "INSTALLER").INSTALLER; }), adminEmailInfo });
     }
 };
 

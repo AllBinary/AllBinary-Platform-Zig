@@ -29,33 +29,33 @@ pub const OrderHistoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setUserNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setDefaultShippingAddressFn: *const fn (pointer: *anyopaque, shippingAddress: ?*StreetAddress) void,
-    setBillingAddressFn: *const fn (pointer: *anyopaque, billingAddress: ?*StreetAddress) void,
-    setPaymentInfoFn: *const fn (pointer: *anyopaque, payment: ?*Payment) void,
-    setShipDateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setOrderDateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTransDateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setCancelDateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setStatusFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSubTotalFn: *const fn (pointer: *anyopaque, value: ?*Money) void,
-    setShippingCostFn: *const fn (pointer: *anyopaque, value: ?*Money) void,
-    setTaxesFn: *const fn (pointer: *anyopaque, value: ?*Money) void,
-    setTotalFn: *const fn (pointer: *anyopaque, value: ?*Money) void,
-    getUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getShippingAddressFn: *const fn (pointer: *anyopaque) ?*StreetAddress,
-    getBillingAddressFn: *const fn (pointer: *anyopaque) ?*StreetAddress,
-    getPaymentInfoFn: *const fn (pointer: *anyopaque) ?*Payment,
-    getShipDateFn: *const fn (pointer: *anyopaque) ?*String,
-    getOrderDateFn: *const fn (pointer: *anyopaque) ?*String,
-    getTransDateFn: *const fn (pointer: *anyopaque) ?*String,
-    getCancelDateFn: *const fn (pointer: *anyopaque) ?*String,
-    getStatusFn: *const fn (pointer: *anyopaque) ?*String,
-    getSubTotalFn: *const fn (pointer: *anyopaque) ?*Money,
-    getShippingCostFn: *const fn (pointer: *anyopaque) ?*Money,
-    getTaxesFn: *const fn (pointer: *anyopaque) ?*Money,
-    getTotalFn: *const fn (pointer: *anyopaque) ?*Money,
-    getPaymentMethodFn: *const fn (pointer: *anyopaque) ?*String,
+    setUserNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setDefaultShippingAddressFn: *const fn (interface_pointer: *anyopaque, shippingAddress: ?*StreetAddress) void,
+    setBillingAddressFn: *const fn (interface_pointer: *anyopaque, billingAddress: ?*StreetAddress) void,
+    setPaymentInfoFn: *const fn (interface_pointer: *anyopaque, payment: ?*Payment) void,
+    setShipDateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setOrderDateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTransDateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setCancelDateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setStatusFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSubTotalFn: *const fn (interface_pointer: *anyopaque, value: ?*Money) void,
+    setShippingCostFn: *const fn (interface_pointer: *anyopaque, value: ?*Money) void,
+    setTaxesFn: *const fn (interface_pointer: *anyopaque, value: ?*Money) void,
+    setTotalFn: *const fn (interface_pointer: *anyopaque, value: ?*Money) void,
+    getUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getShippingAddressFn: *const fn (interface_pointer: *anyopaque) ?*StreetAddress,
+    getBillingAddressFn: *const fn (interface_pointer: *anyopaque) ?*StreetAddress,
+    getPaymentInfoFn: *const fn (interface_pointer: *anyopaque) ?*Payment,
+    getShipDateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getOrderDateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTransDateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCancelDateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getStatusFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSubTotalFn: *const fn (interface_pointer: *anyopaque) ?*Money,
+    getShippingCostFn: *const fn (interface_pointer: *anyopaque) ?*Money,
+    getTaxesFn: *const fn (interface_pointer: *anyopaque) ?*Money,
+    getTotalFn: *const fn (interface_pointer: *anyopaque) ?*Money,
+    getPaymentMethodFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn setUserName(self: *Self, value: ?*String) void {
         return self.setUserNameFn(self.pointer, value);
@@ -171,118 +171,119 @@ pub const OrderHistoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setUserName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserName").setUserName(value);
+            fn setUserName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserName", .{ value });
             }
-            fn setDefaultShippingAddress(pointer: *anyopaque, shippingAddress: ?*StreetAddress) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDefaultShippingAddress").setDefaultShippingAddress(shippingAddress);
+            fn setDefaultShippingAddress(interface_pointer: *anyopaque, shippingAddress: ?*StreetAddress) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDefaultShippingAddress", .{ shippingAddress });
             }
-            fn setBillingAddress(pointer: *anyopaque, billingAddress: ?*StreetAddress) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setBillingAddress").setBillingAddress(billingAddress);
+            fn setBillingAddress(interface_pointer: *anyopaque, billingAddress: ?*StreetAddress) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setBillingAddress", .{ billingAddress });
             }
-            fn setPaymentInfo(pointer: *anyopaque, payment: ?*Payment) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPaymentInfo").setPaymentInfo(payment);
+            fn setPaymentInfo(interface_pointer: *anyopaque, payment: ?*Payment) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPaymentInfo", .{ payment });
             }
-            fn setShipDate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setShipDate").setShipDate(value);
+            fn setShipDate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setShipDate", .{ value });
             }
-            fn setOrderDate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setOrderDate").setOrderDate(value);
+            fn setOrderDate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setOrderDate", .{ value });
             }
-            fn setTransDate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTransDate").setTransDate(value);
+            fn setTransDate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTransDate", .{ value });
             }
-            fn setCancelDate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCancelDate").setCancelDate(value);
+            fn setCancelDate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCancelDate", .{ value });
             }
-            fn setStatus(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStatus").setStatus(value);
+            fn setStatus(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStatus", .{ value });
             }
-            fn setSubTotal(pointer: *anyopaque, value: ?*Money) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSubTotal").setSubTotal(value);
+            fn setSubTotal(interface_pointer: *anyopaque, value: ?*Money) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSubTotal", .{ value });
             }
-            fn setShippingCost(pointer: *anyopaque, value: ?*Money) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setShippingCost").setShippingCost(value);
+            fn setShippingCost(interface_pointer: *anyopaque, value: ?*Money) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setShippingCost", .{ value });
             }
-            fn setTaxes(pointer: *anyopaque, value: ?*Money) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTaxes").setTaxes(value);
+            fn setTaxes(interface_pointer: *anyopaque, value: ?*Money) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTaxes", .{ value });
             }
-            fn setTotal(pointer: *anyopaque, value: ?*Money) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTotal").setTotal(value);
+            fn setTotal(interface_pointer: *anyopaque, value: ?*Money) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTotal", .{ value });
             }
-            fn getUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
             }
-            fn getShippingAddress(pointer: *anyopaque) ?*StreetAddress {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getShippingAddress(interface_pointer: *anyopaque) ?*StreetAddress {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StreetAddress, Inheritance.receiver(implementation, "getShippingAddress").getShippingAddress());
             }
-            fn getBillingAddress(pointer: *anyopaque) ?*StreetAddress {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getBillingAddress(interface_pointer: *anyopaque) ?*StreetAddress {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StreetAddress, Inheritance.receiver(implementation, "getBillingAddress").getBillingAddress());
             }
-            fn getPaymentInfo(pointer: *anyopaque) ?*Payment {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPaymentInfo(interface_pointer: *anyopaque) ?*Payment {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Payment, Inheritance.receiver(implementation, "getPaymentInfo").getPaymentInfo());
             }
-            fn getShipDate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getShipDate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getShipDate").getShipDate());
             }
-            fn getOrderDate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getOrderDate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getOrderDate").getOrderDate());
             }
-            fn getTransDate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTransDate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTransDate").getTransDate());
             }
-            fn getCancelDate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCancelDate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCancelDate").getCancelDate());
             }
-            fn getStatus(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStatus(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStatus").getStatus());
             }
-            fn getSubTotal(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSubTotal(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getSubTotal").getSubTotal());
             }
-            fn getShippingCost(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getShippingCost(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getShippingCost").getShippingCost());
             }
-            fn getTaxes(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTaxes(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getTaxes").getTaxes());
             }
-            fn getTotal(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTotal(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getTotal").getTotal());
             }
-            fn getPaymentMethod(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPaymentMethod(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPaymentMethod").getPaymentMethod());
             }
         };

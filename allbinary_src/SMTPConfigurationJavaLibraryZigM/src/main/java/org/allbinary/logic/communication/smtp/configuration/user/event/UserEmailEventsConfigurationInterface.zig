@@ -24,6 +24,7 @@ const UserEmailEventListenerInterface = @import("org/allbinary/logic/communicati
 const UserEmailEventNameData = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventNameData.zig").UserEmailEventNameData;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const UserEmailEventConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationInterface.zig").UserEmailEventConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const UserEmailEventsConfigurationInterface = struct {
@@ -32,9 +33,9 @@ pub const UserEmailEventsConfigurationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getEventConfigurationHashMapFn: *const fn (pointer: *anyopaque) ?*HashMap,
-    addUserEmailEventConfigurationFn: *const fn (pointer: *anyopaque, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void,
-    getEventListenerFn: *const fn (pointer: *anyopaque, abeClientInformation: ?*AbeClientInformationInterface, userEmailEventNameData: ?*UserEmailEventNameData, userInterface: ?*UserInterface) ?*UserEmailEventListenerInterface,
+    getEventConfigurationHashMapFn: *const fn (interface_pointer: *anyopaque) ?*HashMap,
+    addUserEmailEventConfigurationFn: *const fn (interface_pointer: *anyopaque, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void,
+    getEventListenerFn: *const fn (interface_pointer: *anyopaque, abeClientInformation: ?*AbeClientInformationInterface, userEmailEventNameData: ?*UserEmailEventNameData, userInterface: ?*UserInterface) ?*UserEmailEventListenerInterface,
 
     pub fn getEventConfigurationHashMap(self: *Self) ?*HashMap {
         return self.getEventConfigurationHashMapFn(self.pointer);
@@ -54,23 +55,24 @@ pub const UserEmailEventsConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getEventConfigurationHashMap(pointer: *anyopaque) ?*HashMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getEventConfigurationHashMap(interface_pointer: *anyopaque) ?*HashMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HashMap, Inheritance.receiver(implementation, "getEventConfigurationHashMap").getEventConfigurationHashMap());
             }
-            fn addUserEmailEventConfiguration(pointer: *anyopaque, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addUserEmailEventConfiguration").addUserEmailEventConfiguration(userEmailEventConfigurationInterface);
+            fn addUserEmailEventConfiguration(interface_pointer: *anyopaque, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addUserEmailEventConfiguration", .{ userEmailEventConfigurationInterface });
             }
-            fn getEventListener(pointer: *anyopaque, abeClientInformation: ?*AbeClientInformationInterface, userEmailEventNameData: ?*UserEmailEventNameData, userInterface: ?*UserInterface) ?*UserEmailEventListenerInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.receiver(implementation, "getEventListener").getEventListener(abeClientInformation, userEmailEventNameData, userInterface));
+            fn getEventListener(interface_pointer: *anyopaque, abeClientInformation: ?*AbeClientInformationInterface, userEmailEventNameData: ?*UserEmailEventNameData, userInterface: ?*UserInterface) ?*UserEmailEventListenerInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.call(implementation, "getEventListener", .{ abeClientInformation, userEmailEventNameData, userInterface }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

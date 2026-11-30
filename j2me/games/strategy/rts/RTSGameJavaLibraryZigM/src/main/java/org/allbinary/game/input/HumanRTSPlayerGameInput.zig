@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const RTSFormInput = @import("org/allbinary/game/input/form/RTSFormInput.zig").RTSFormInput;
 const MultiSelectPaintable = @import("org/allbinary/game/layer/MultiSelectPaintable.zig").MultiSelectPaintable;
 const RTSGameStrings = @import("org/allbinary/game/layer/RTSGameStrings.zig").RTSGameStrings;
@@ -66,6 +66,7 @@ const ViewPositionBase = @import("org/allbinary/view/ViewPositionBase.zig").View
 const LayerPositionFinderInterface = @import("org/allbinary/game/input/LayerPositionFinderInterface.zig").LayerPositionFinderInterface;
 const RTSPlayerGameInput = @import("org/allbinary/game/input/RTSPlayerGameInput.zig").RTSPlayerGameInput;
 const SelectRTSLayerVisitorFactoryInterface = @import("org/allbinary/game/input/SelectRTSLayerVisitorFactoryInterface.zig").SelectRTSLayerVisitorFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HumanRTSPlayerGameInput = struct {
     const Self = @This();
@@ -95,13 +96,13 @@ pub const HumanRTSPlayerGameInput = struct {
         this.gameStateFactory = Inheritance.upcast(?*GameStateFactory, GameStateFactory.getInstance());
         this.rectangleCollisionUtil = Inheritance.upcast(?*RectangleCollisionUtil, RectangleCollisionUtil.getInstance());
         this.touchMotionGestureFactory = Inheritance.upcast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.getInstance());
-        this.PRESSED = Inheritance.upcast(?*MotionGestureInput, this.touchMotionGestureFactory.?.PRESSED);
-        this.RELEASED = Inheritance.upcast(?*MotionGestureInput, this.touchMotionGestureFactory.?.RELEASED);
+        this.PRESSED = Inheritance.upcast(?*MotionGestureInput, Inheritance.fieldPointer(this.touchMotionGestureFactory.?, "PRESSED").*);
+        this.RELEASED = Inheritance.upcast(?*MotionGestureInput, Inheritance.fieldPointer(this.touchMotionGestureFactory.?, "RELEASED").*);
         
         
         this.selectedRtsLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, CollidableDestroyableDamageableLayer.getNullInstance());
-        this.startPoint = Inheritance.upcast(?*GPoint, PointFactory.getInstance().?.ZERO_ZERO);
-        this.endPoint = Inheritance.upcast(?*GPoint, PointFactory.getInstance().?.ZERO_ZERO);
+        this.startPoint = Inheritance.upcast(?*GPoint, Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
+        this.endPoint = Inheritance.upcast(?*GPoint, Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
         this.POSSIBLE = String.literal("Possible: ");
         this.AT = String.literal("At: ");
         this.METHOD = String.literal("makeSelection");
@@ -114,20 +115,26 @@ pub const HumanRTSPlayerGameInput = struct {
     pub fn create8(gameCanvas: ?*AllBinaryGameCanvas, inputList: ?*BasicArrayList, playerInputId: i32, towerInfoPaintable: ?*RTSLayerInfoPaintable, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerPositionFinderInterface: ?*LayerPositionFinderInterface, selectRTSLayerVisitorFactoryInterface: ?*SelectRTSLayerVisitorFactoryInterface, touchButtonsBuilderFactory: ?*TouchButtonsBuilderFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RTSPlayerGameInput, "create7", .{ gameCanvas, inputList, playerInputId, towerInfoPaintable, rtsPlayerLayerInterface, layerPositionFinderInterface, selectRTSLayerVisitorFactoryInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(gameCanvas, inputList, playerInputId, towerInfoPaintable, rtsPlayerLayerInterface, layerPositionFinderInterface, selectRTSLayerVisitorFactoryInterface, touchButtonsBuilderFactory);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, gameCanvas: ?*AllBinaryGameCanvas, inputList: ?*BasicArrayList, playerInputId: i32, towerInfoPaintable: ?*RTSLayerInfoPaintable, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerPositionFinderInterface: ?*LayerPositionFinderInterface, selectRTSLayerVisitorFactoryInterface: ?*SelectRTSLayerVisitorFactoryInterface, touchButtonsBuilderFactory: ?*TouchButtonsBuilderFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ gameCanvas, inputList, playerInputId, towerInfoPaintable, rtsPlayerLayerInterface, layerPositionFinderInterface, selectRTSLayerVisitorFactoryInterface });
         this.initFields();
         this.touchButtonsBuilderFactory = touchButtonsBuilderFactory;
         const basicColorFactory: ?*BasicColorFactory = Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.getInstance());
-        this.notYoursGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.NOT_YOURS, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 2 }), basicColorFactory.?.PINK, BooleanFactory.getInstance().?.FALSE });
+        this.notYoursGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "NOT_YOURS").*, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "PINK").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
         _ = Inheritance.call(BasicMotionGesturesHandler.getInstance().?, "addListenerInterface", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager);
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
         _ = Inheritance.call(self.notYoursGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
     }
@@ -135,7 +142,7 @@ pub const HumanRTSPlayerGameInput = struct {
 
     // throws Exception
     pub fn processDraggingMotionInput(self: *Self, layerManager: ?*AllBinaryLayerManager) bool {
-        const motionGestureEvent: ?*MotionGestureEvent = Inheritance.cast(?*MotionGestureEvent, Inheritance.call(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "get", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "size").size() - 1 }));
+        const motionGestureEvent: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.call(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "get", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "size").size() - 1 })));
         const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(motionGestureEvent.?, "getMotionGesture").getMotionGesture());
         const rtsFormInput: ?*RTSFormInput = Inheritance.upcast(?*RTSFormInput, Inheritance.receiver(self, "getSelectedRtsFormInput").getSelectedRtsFormInput());
         if (Object.same(motionGestureInput, self.PRESSED)) {
@@ -166,7 +173,7 @@ pub const HumanRTSPlayerGameInput = struct {
     
 
     pub fn makeSelection(self: *Self) void {
-        const rtsLayerList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(Inheritance.receiver(self, "getRtsPlayerLayerInterface").getRtsPlayerLayerInterface().?, "getPlayerOwnedRTSLayers").getPlayerOwnedRTSLayers().?.rtsLayerList);
+        const rtsLayerList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.fieldPointer(Inheritance.receiverOf(Inheritance.receiver(self, "getRtsPlayerLayerInterface").getRtsPlayerLayerInterface().?, "getPlayerOwnedRTSLayers").getPlayerOwnedRTSLayers().?, "rtsLayerList").*);
         var rectX1: i32 = self.startPoint.?.getX();
         var rectY1: i32 = self.startPoint.?.getY();
         var rectX2: i32 = self.endPoint.?.getX();
@@ -193,18 +200,18 @@ pub const HumanRTSPlayerGameInput = struct {
         {
             var index: i32 = rtsLayerList.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            rtsLayer = Inheritance.cast(?*RTSLayer, Inheritance.call(rtsLayerList.?, "get", .{ index }));
+            rtsLayer = Inheritance.upcast(@TypeOf(rtsLayer), Inheritance.cast(?*RTSLayer, Inheritance.call(rtsLayerList.?, "get", .{ index })));
             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
             const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(rtsLayer.?, "getViewPosition").getViewPosition());
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.POSSIBLE });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.SPACE });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.AT });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast((Inheritance.receiver(viewPosition.?, "getX").getX() + Inheritance.receiver(rtsLayer.?, "getHalfWidth").getHalfWidth()))) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, (Inheritance.plus(Inheritance.receiver(viewPosition.?, "getX").getX(), Inheritance.receiver(rtsLayer.?, "getHalfWidth").getHalfWidth()))) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.SPACE });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast((Inheritance.receiver(viewPosition.?, "getY").getY() + Inheritance.receiver(rtsLayer.?, "getHalfHeight").getHalfHeight()))) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, (Inheritance.plus(Inheritance.receiver(viewPosition.?, "getY").getY(), Inheritance.receiver(rtsLayer.?, "getHalfHeight").getHalfHeight()))) });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, self.METHOD });
-            if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ rectX1, rectY1, rectX2, rectY2, Inheritance.receiver(viewPosition.?, "getX").getX() + Inheritance.receiver(rtsLayer.?, "getHalfWidth").getHalfWidth(), Inheritance.receiver(viewPosition.?, "getY").getY() + Inheritance.receiver(rtsLayer.?, "getHalfHeight").getHalfHeight() })) {
+            if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ rectX1, rectY1, rectX2, rectY2, Inheritance.plus(Inheritance.receiver(viewPosition.?, "getX").getX(), Inheritance.receiver(rtsLayer.?, "getHalfWidth").getHalfWidth()), Inheritance.plus(Inheritance.receiver(viewPosition.?, "getY").getY(), Inheritance.receiver(rtsLayer.?, "getHalfHeight").getHalfHeight()) })) {
                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.ADDING }).?, "append", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() }))), self, self.METHOD });
                 _ = Inheritance.receiver(rtsLayer.?, "select").select();
                 _ = Inheritance.call(Inheritance.receiver(self, "getSelectedBuildingPlayerGameInput").getSelectedBuildingPlayerGameInput().?, "addSelectedRTSLayer", .{ rtsLayer });
@@ -213,7 +220,7 @@ pub const HumanRTSPlayerGameInput = struct {
         }
         const gameLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.receiverOf(Inheritance.receiver(self, "getSelectedBuildingPlayerGameInput").getSelectedBuildingPlayerGameInput().?, "getLastSelectedRtsLayer").getLastSelectedRtsLayer());
         if (!Object.same(gameLayer, CollidableDestroyableDamageableLayer.getNullInstance())) {
-            const lastRTSLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, gameLayer);
+            const lastRTSLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, gameLayer));
             if (!Object.same(Inheritance.receiver(lastRTSLayer.?, "getScrollSelectionForm").getScrollSelectionForm(), ScrollSelectionForm.getNullScrollSelectionForm())) {
                 _ = Inheritance.call(self, "updateForm", .{ Inheritance.receiver(lastRTSLayer.?, "getScrollSelectionForm").getScrollSelectionForm(), Inheritance.receiver(lastRTSLayer.?, "getRTSFormInput").getRTSFormInput() });
                 _ = Inheritance.call(self, "setSelectedRtsLayer", .{ lastRTSLayer });
@@ -229,17 +236,17 @@ pub const HumanRTSPlayerGameInput = struct {
         {
             var index: i32 = Inheritance.receiverOf(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "size").size() - 1;
             while (index >= 0) : (index -= 1) {
-            const motionGestureEvent: ?*MotionGestureEvent = Inheritance.cast(?*MotionGestureEvent, Inheritance.call(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "get", .{ index }));
+            const motionGestureEvent: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.call(Inheritance.receiver(self, "getMotionGestureInputList").getMotionGestureInputList().?, "get", .{ index })));
             const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(motionGestureEvent.?, "getMotionGesture").getMotionGesture());
             const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(motionGestureEvent.?, "getCurrentPoint").getCurrentPoint());
-            if (Object.same(motionGestureInput, self.touchMotionGestureFactory.?.PRESSED)) {
+            if (Object.same(motionGestureInput, Inheritance.fieldPointer(self.touchMotionGestureFactory.?, "PRESSED").*)) {
                 self.startPoint = point;
                 self.endPoint = point;
-            } else if (Object.same(motionGestureInput, self.touchMotionGestureFactory.?.RELEASED)) {
+            } else if (Object.same(motionGestureInput, Inheritance.fieldPointer(self.touchMotionGestureFactory.?, "RELEASED").*)) {
                 self.endPoint = point;
                 _ = self.makeSelection();
-                self.startPoint = Inheritance.upcast(@TypeOf(self.startPoint), PointFactory.getInstance().?.ZERO_ZERO);
-                self.endPoint = Inheritance.upcast(@TypeOf(self.endPoint), PointFactory.getInstance().?.ZERO_ZERO);
+                self.startPoint = Inheritance.upcast(@TypeOf(self.startPoint), Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
+                self.endPoint = Inheritance.upcast(@TypeOf(self.endPoint), Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
             } else {
                 self.endPoint = point;
             }
@@ -265,8 +272,8 @@ pub const HumanRTSPlayerGameInput = struct {
 
     pub fn setSelectedRtsFormInput(self: *Self, selectedRtsFormInput: ?*RTSFormInput) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonLabels.getInstance().?.START }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ selectedRtsFormInput }) }))), self, String.literal("setSelectedRtsFormInput") });
-        _ = Inheritance.call(&self.base, "setSelectedRtsFormInput", .{ selectedRtsFormInput });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ selectedRtsFormInput }) }))), self, String.literal("setSelectedRtsFormInput") });
+        _ = Inheritance.callSuper(&self.base, "setSelectedRtsFormInput", .{ selectedRtsFormInput });
         _ = Inheritance.call(self, "setSelectedRtsLayer", .{ CollidableDestroyableDamageableLayer.getNullInstance() });
     }
     
@@ -301,10 +308,10 @@ pub const HumanRTSPlayerGameInput = struct {
         const gameCanvas: ?*AllBinaryGameCanvas = Inheritance.upcast(?*AllBinaryGameCanvas, Inheritance.receiver(self, "getGameCanvas").getGameCanvas());
         if (!Object.same(rtSLayer, CollidableDestroyableDamageableLayer.getNullInstance())) {
             _ = Inheritance.call(Inheritance.receiver(self, "getRtsPlayerLayerInterface").getRtsPlayerLayerInterface().?, "add", .{ SelectBuildingSound.getInstance() });
-            const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, rtSLayer);
+            const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, rtSLayer));
             _ = Inheritance.receiver(rtsLayer.?, "select").select();
             _ = Inheritance.call(self, "updateFormForLayer", .{ rtsLayer });
-            if (Object.same(Inheritance.receiver(gameCanvas.?, "getGameState").getGameState(), self.gameStateFactory.?.PLAYING_GAME_STATE)) {
+            if (Object.same(Inheritance.receiver(gameCanvas.?, "getGameState").getGameState(), Inheritance.fieldPointer(self.gameStateFactory.?, "PLAYING_GAME_STATE").*)) {
                 if (Inheritance.receiver(rtsLayer.?, "isSelfUpgradeable").isSelfUpgradeable()) {
                     _ = Inheritance.call(gameCanvas.?, "updateCurrentTouchInputFactory", .{ RTSTouchButtonsBuilder.create() });
                 } else {
@@ -312,7 +319,7 @@ pub const HumanRTSPlayerGameInput = struct {
                 }
             } else {
                 const endLevelTouchButtonsBuilder: ?*EndLevelTouchButtonsBuilder = EndLevelTouchButtonsBuilder.create();
-                if (self.touchButtonsBuilderFactory != null) {
+                if (!Object.isNull(self.touchButtonsBuilderFactory)) {
                     _ = Inheritance.call(endLevelTouchButtonsBuilder.?, "add", .{ self.touchButtonsBuilderFactory.?.getInstance() });
                 }
                 _ = Inheritance.call(gameCanvas.?, "updateCurrentTouchInputFactory", .{ endLevelTouchButtonsBuilder });
@@ -322,11 +329,11 @@ pub const HumanRTSPlayerGameInput = struct {
             _ = Inheritance.call(Inheritance.receiver(self, "getRtsPlayerLayerInterface").getRtsPlayerLayerInterface().?, "setCurrentScrollSelectionForm", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getRtsPlayerLayerInterface").getRtsPlayerLayerInterface().?, "getBuildingScrollSelectionForm").getBuildingScrollSelectionForm() });
             _ = Inheritance.call(self, "setSelectedRtsFormInput", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getRtsPlayerLayerInterface").getRtsPlayerLayerInterface().?, "getRTSFormInput").getRTSFormInput() });
             _ = Inheritance.call(Inheritance.receiver(self, "getSelectedBuildingPlayerGameInput").getSelectedBuildingPlayerGameInput().?, "setSelectedRTSLayer", .{ CollidableDestroyableDamageableLayer.getNullInstance() });
-            if (Object.same(Inheritance.receiver(gameCanvas.?, "getGameState").getGameState(), self.gameStateFactory.?.PLAYING_GAME_STATE)) {
+            if (Object.same(Inheritance.receiver(gameCanvas.?, "getGameState").getGameState(), Inheritance.fieldPointer(self.gameStateFactory.?, "PLAYING_GAME_STATE").*)) {
                 _ = Inheritance.call(gameCanvas.?, "updateCurrentTouchInputFactory", .{ NoBuildingSelectedTouchButtonsBuilder.create() });
             } else {
                 const endLevelNoBuildingSelectedTouchButtonsBuilder: ?*EndLevelNoBuildingSelectedTouchButtonsBuilder = EndLevelNoBuildingSelectedTouchButtonsBuilder.create();
-                if (self.touchButtonsBuilderFactory != null) {
+                if (!Object.isNull(self.touchButtonsBuilderFactory)) {
                     _ = Inheritance.call(endLevelNoBuildingSelectedTouchButtonsBuilder.?, "add", .{ self.touchButtonsBuilderFactory.?.getInstance() });
                 }
                 _ = Inheritance.call(gameCanvas.?, "updateCurrentTouchInputFactory", .{ endLevelNoBuildingSelectedTouchButtonsBuilder });
@@ -341,13 +348,13 @@ pub const HumanRTSPlayerGameInput = struct {
     pub fn updatePaintable(self: *Self) void {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(Inheritance.receiver(self, "getSelectedBuildingPlayerGameInput").getSelectedBuildingPlayerGameInput().?, "getSelectedBasicArrayList").getSelectedBasicArrayList());
         if (list.?.size() > 1) {
-            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(self, "getGameCanvas").getGameCanvas());
+            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(self, "getGameCanvas").getGameCanvas()));
             const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
             _ = Inheritance.call(self.multiSelectPaintable.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
             _ = Inheritance.call(self.multiSelectPaintable.?, "update", .{ list });
             _ = Inheritance.call(Inheritance.receiver(self, "getRTSLayerInfoPaintable").getRTSLayerInfoPaintable().?, "updateRTSLayerInfoSelection", .{ self.multiSelectPaintable });
         } else if (list.?.size() == 1) {
-            const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ 0 }));
+            const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ 0 })));
             _ = Inheritance.call(Inheritance.receiver(self, "getRTSLayerInfoPaintable").getRTSLayerInfoPaintable().?, "updateRTSLayerInfoSelection", .{ Inheritance.receiver(rtsLayer.?, "createHudPaintable").createHudPaintable() });
         } else {
             _ = Inheritance.call(Inheritance.receiver(self, "getRTSLayerInfoPaintable").getRTSLayerInfoPaintable().?, "updateRTSLayerInfoInit", .{ NullInitUpdatePaintable.getInstance() });
@@ -356,9 +363,9 @@ pub const HumanRTSPlayerGameInput = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
-        if (!Object.same(self.startPoint, PointFactory.getInstance().?.ZERO_ZERO) and !Object.same(self.endPoint, PointFactory.getInstance().?.ZERO_ZERO)) {
-            _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(BasicColorFactory.getInstance().?.RED.?, "intValue").intValue() });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
+        if (!Object.same(self.startPoint, Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*) and !Object.same(self.endPoint, Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*)) {
+            _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*.?, "intValue").intValue() });
             var rectX1: i32 = self.startPoint.?.getX();
             var rectY1: i32 = self.startPoint.?.getY();
             var rectX2: i32 = self.endPoint.?.getX();
@@ -383,12 +390,12 @@ pub const HumanRTSPlayerGameInput = struct {
 
     pub fn onScrolledMotionGestureEvent(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         _ = motionGestureEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSelectedRtsLayer(self: *Self) ?*CollidableDestroyableDamageableLayer {
-        return self.selectedRtsLayer;
+        return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, self.selectedRtsLayer);
     }
     
 

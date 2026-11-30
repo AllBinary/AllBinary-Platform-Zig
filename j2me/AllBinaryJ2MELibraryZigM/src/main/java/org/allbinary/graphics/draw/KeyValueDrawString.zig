@@ -46,10 +46,16 @@ pub const KeyValueDrawString = struct {
     pub fn create2(label: ?*String, x: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(label, x);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, label: ?*String, x: i32) void {
+        _ = &this;
         this.initFields();
         this.LABEL = label;
         this.labelX = x;
-        return this;
     }
     
 

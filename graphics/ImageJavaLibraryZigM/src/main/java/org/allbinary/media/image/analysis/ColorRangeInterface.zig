@@ -26,19 +26,19 @@ pub const ColorRangeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getMinRedFn: *const fn (pointer: *anyopaque) i32,
-    setMinRedFn: *const fn (pointer: *anyopaque, minRed: i32) void,
-    getMaxRedFn: *const fn (pointer: *anyopaque) i32,
-    setMaxRedFn: *const fn (pointer: *anyopaque, maxRed: i32) void,
-    getMinGreenFn: *const fn (pointer: *anyopaque) i32,
-    setMinGreenFn: *const fn (pointer: *anyopaque, minGreen: i32) void,
-    getMaxGreenFn: *const fn (pointer: *anyopaque) i32,
-    setMaxGreenFn: *const fn (pointer: *anyopaque, maxGreen: i32) void,
-    getMinBlueFn: *const fn (pointer: *anyopaque) i32,
-    setMinBlueFn: *const fn (pointer: *anyopaque, minBlue: i32) void,
-    getMaxBlueFn: *const fn (pointer: *anyopaque) i32,
-    setMaxBlueFn: *const fn (pointer: *anyopaque, maxBlue: i32) void,
-    isInRangeFn: *const fn (pointer: *anyopaque, color: ?*Color) bool,
+    getMinRedFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMinRedFn: *const fn (interface_pointer: *anyopaque, minRed: i32) void,
+    getMaxRedFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMaxRedFn: *const fn (interface_pointer: *anyopaque, maxRed: i32) void,
+    getMinGreenFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMinGreenFn: *const fn (interface_pointer: *anyopaque, minGreen: i32) void,
+    getMaxGreenFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMaxGreenFn: *const fn (interface_pointer: *anyopaque, maxGreen: i32) void,
+    getMinBlueFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMinBlueFn: *const fn (interface_pointer: *anyopaque, minBlue: i32) void,
+    getMaxBlueFn: *const fn (interface_pointer: *anyopaque) i32,
+    setMaxBlueFn: *const fn (interface_pointer: *anyopaque, maxBlue: i32) void,
+    isInRangeFn: *const fn (interface_pointer: *anyopaque, color: ?*Color) bool,
 
     pub fn getMinRed(self: *Self) i32 {
         return self.getMinRedFn(self.pointer);
@@ -98,63 +98,64 @@ pub const ColorRangeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getMinRed(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMinRed(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMinRed").getMinRed();
             }
-            fn setMinRed(pointer: *anyopaque, minRed: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMinRed").setMinRed(minRed);
+            fn setMinRed(interface_pointer: *anyopaque, minRed: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMinRed", .{ minRed });
             }
-            fn getMaxRed(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMaxRed(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMaxRed").getMaxRed();
             }
-            fn setMaxRed(pointer: *anyopaque, maxRed: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMaxRed").setMaxRed(maxRed);
+            fn setMaxRed(interface_pointer: *anyopaque, maxRed: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMaxRed", .{ maxRed });
             }
-            fn getMinGreen(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMinGreen(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMinGreen").getMinGreen();
             }
-            fn setMinGreen(pointer: *anyopaque, minGreen: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMinGreen").setMinGreen(minGreen);
+            fn setMinGreen(interface_pointer: *anyopaque, minGreen: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMinGreen", .{ minGreen });
             }
-            fn getMaxGreen(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMaxGreen(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMaxGreen").getMaxGreen();
             }
-            fn setMaxGreen(pointer: *anyopaque, maxGreen: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMaxGreen").setMaxGreen(maxGreen);
+            fn setMaxGreen(interface_pointer: *anyopaque, maxGreen: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMaxGreen", .{ maxGreen });
             }
-            fn getMinBlue(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMinBlue(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMinBlue").getMinBlue();
             }
-            fn setMinBlue(pointer: *anyopaque, minBlue: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMinBlue").setMinBlue(minBlue);
+            fn setMinBlue(interface_pointer: *anyopaque, minBlue: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMinBlue", .{ minBlue });
             }
-            fn getMaxBlue(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMaxBlue(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMaxBlue").getMaxBlue();
             }
-            fn setMaxBlue(pointer: *anyopaque, maxBlue: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMaxBlue").setMaxBlue(maxBlue);
+            fn setMaxBlue(interface_pointer: *anyopaque, maxBlue: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMaxBlue", .{ maxBlue });
             }
-            fn isInRange(pointer: *anyopaque, color: ?*Color) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isInRange").isInRange(color);
+            fn isInRange(interface_pointer: *anyopaque, color: ?*Color) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isInRange", .{ color });
             }
         };
         const this = allocator.create(Self) catch unreachable;

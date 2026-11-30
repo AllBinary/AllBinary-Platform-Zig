@@ -35,17 +35,23 @@ pub const HealLayerCircularStaticPool = struct {
     pub fn create2(allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryLayerCircularPool.create().*;
-        _ = Inheritance.call(&this.base, "initAllBinaryLayerCircularPool", .{ allbinaryLayerFactoryInterface, total });
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(allbinaryLayerFactoryInterface, total);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        _ = Inheritance.callSuper(&this.base, "initAllBinaryLayerCircularPool", .{ allbinaryLayerFactoryInterface, total });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn visit(self: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
-        const healLayer: ?*HealLayer = Inheritance.cast(?*HealLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance());
-        const healthInterfaceCompositeInterface: ?*HealthInterfaceCompositeInterface = Inheritance.cast(?*HealthInterfaceCompositeInterface, sourceLayerInterface);
+        const healLayer: ?*HealLayer = Inheritance.upcast(?*HealLayer, Inheritance.cast(?*HealLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const healthInterfaceCompositeInterface: ?*HealthInterfaceCompositeInterface = Inheritance.upcast(?*HealthInterfaceCompositeInterface, Inheritance.cast(?*HealthInterfaceCompositeInterface, sourceLayerInterface));
         const healthInterface: ?*HealthInterface = Inheritance.upcast(?*HealthInterface, healthInterfaceCompositeInterface.?.getHealthInterface());
         _ = Inheritance.call(healLayer.?, "visit", .{ healthInterface });
     }

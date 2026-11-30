@@ -21,15 +21,21 @@ pub const OpenGLObject3dProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn process(self: *Self, gl: ?*GL10, object3d: ?Object) void {
         _ = gl;
         _ = object3d;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -37,7 +43,7 @@ pub const OpenGLObject3dProcessor = struct {
         _ = gl;
         _ = object3d;
         _ = index;
-        _ = self;
+        _ = &self;
     }
 };
 

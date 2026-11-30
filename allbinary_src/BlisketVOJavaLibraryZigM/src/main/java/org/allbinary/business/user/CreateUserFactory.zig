@@ -24,6 +24,7 @@ const UserRoleB = @import("org/allbinary/business/user/role/UserRoleB.zig").User
 const UserRoleData = @import("org/allbinary/business/user/role/UserRoleData.zig").UserRoleData;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const UserInterface = @import("org/allbinary/business/user/UserInterface.zig").UserInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CreateUserFactory = struct {
     const Self = @This();
@@ -33,22 +34,28 @@ pub const CreateUserFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(hashMap: ?*HashMap) ?*UserInterface {
-        if (hashMap != null) {
-            const roleString: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Object.toString(Object.of(UserRoleData.NAME)) }));
+        if (!Object.isNull(hashMap)) {
+            const roleString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Object.toString(Object.of((jclinit_N65856: { Inheritance.clinit(UserRoleData); break :jclinit_N65856 Inheritance.Declaring(UserRoleData, "NAME").NAME; }))) })));
             if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ roleString })) {
                 const role: ?*UserRole = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "getRole", .{ roleString }));
                 return Inheritance.upcast(?*UserInterface, Inheritance.call(role.?.getUserFactory().?, "getInstance", .{ hashMap }));
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("No Role Specified"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Role Specified") }; break :exception error.Exception; }});
             }
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Null HashMap"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Null HashMap") }; break :exception error.Exception; }});
         }
     }
 };

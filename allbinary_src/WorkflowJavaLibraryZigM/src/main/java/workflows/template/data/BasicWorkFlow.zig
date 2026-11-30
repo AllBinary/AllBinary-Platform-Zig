@@ -29,7 +29,10 @@ const AbeClientInformationInterface = @import("org/allbinary/logic/system/securi
 const ServiceClientInformationInterfaceFactory = @import("org/allbinary/logic/system/security/licensing/ServiceClientInformationInterfaceFactory.zig").ServiceClientInformationInterfaceFactory;
 const TransformFactory = @import("org/allbinary/logic/visual/transform/TransformFactory.zig").TransformFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicWorkFlow = struct {
     const Self = @This();
@@ -55,44 +58,50 @@ pub const BasicWorkFlow = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.WORKFLOW })) {
+        if (Inheritance.call((jclinit_N66292: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66292 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "WORKFLOW").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Properties: "), Object.toString(Object.of(propertiesHashMap))), this, String.literal("BasicWorkFlow()") });
         }
         this.propertiesHashMap = propertiesHashMap;
         this.pageContext = pageContext;
-        this.validationDomNodeInterface = Inheritance.cast(?*ValidationComponentInterface, Inheritance.call(TransformFactory.getInstance().?, "getInstance", .{ this.abeClientInformation, propertiesHashMap, pageContext }));
-        return this;
+        this.validationDomNodeInterface = Inheritance.upcast(@TypeOf(this.validationDomNodeInterface), Inheritance.cast(?*ValidationComponentInterface, Inheritance.call(TransformFactory.getInstance().?, "getInstance", .{ this.abeClientInformation, propertiesHashMap, pageContext })));
     }
     
 
     // throws Exception
     pub fn getName(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.getPropertiesHashMap().?, "get", .{ WorkFlowData.getInstance().?.NAME }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.getPropertiesHashMap().?, "get", .{ Inheritance.fieldPointer(WorkFlowData.getInstance().?, "NAME").* }))));
     }
     
 
     pub fn getPropertiesHashMap(self: *Self) ?*HashMap {
-        return self.propertiesHashMap;
+        return Inheritance.upcast(?*HashMap, self.propertiesHashMap);
     }
     
 
     pub fn getPageContext(self: *Self) ?*PageContext {
-        return self.pageContext;
+        return Inheritance.upcast(?*PageContext, self.pageContext);
     }
     
 
     // throws Exception
     pub fn process(self: *Self) ?*Integer {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.WORKFLOW })) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.PROCESS });
+        if (Inheritance.call((jclinit_N66817: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66817 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "WORKFLOW").* })) {
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
         }
         if (Inheritance.receiverOf(Inheritance.receiver(self.validationDomNodeInterface.?, "isValid").isValid().?, "booleanValue").booleanValue()) {
             _ = Inheritance.call(self.pageContext.?.getOut().?, "print", .{ Inheritance.receiver(self.validationDomNodeInterface.?, "view").view() });
-            return Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ TagSupport.EVAL_BODY_INCLUDE }));
+            return Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ (jclinit_N67147: { Inheritance.clinit(TagSupport); break :jclinit_N67147 Inheritance.Declaring(TagSupport, "EVAL_BODY_INCLUDE").EVAL_BODY_INCLUDE; }) }));
         } else {
             _ = Inheritance.call(self.pageContext.?.getOut().?, "print", .{ Inheritance.receiver(self.validationDomNodeInterface.?, "validationInfo").validationInfo() });
-            return Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ TagSupport.SKIP_BODY }));
+            return Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ (jclinit_N67048: { Inheritance.clinit(TagSupport); break :jclinit_N67048 Inheritance.Declaring(TagSupport, "SKIP_BODY").SKIP_BODY; }) }));
         }
     }
 };

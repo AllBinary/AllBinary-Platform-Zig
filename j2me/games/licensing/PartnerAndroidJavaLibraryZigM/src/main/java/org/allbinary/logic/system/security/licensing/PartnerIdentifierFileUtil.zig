@@ -18,23 +18,31 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
-// const InputStreamReader = @import("java/io/InputStreamReader.zig").InputStreamReader;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
+const InputStreamReader = @import("java/io/InputStreamReader.zig").InputStreamReader;
 const ResourceUtil = @import("org/allbinary/data/resource/ResourceUtil.zig").ResourceUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PartnerIdentifierFileUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil";
     logUtil: ?*LogUtil = null,
     FILE_NAME: ?*String = null,
-    var instance: ?*PartnerIdentifierFileUtil = undefined;
+    var instance: ?*PartnerIdentifierFileUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PartnerIdentifierFileUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +51,23 @@ pub const PartnerIdentifierFileUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PartnerIdentifierFileUtil {
-        return Inheritance.upcast(?*PartnerIdentifierFileUtil, PartnerIdentifierFileUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PartnerIdentifierFileUtil, Inheritance.upcast(?*PartnerIdentifierFileUtil, PartnerIdentifierFileUtil.instance));
     }
     
 
@@ -62,17 +78,17 @@ pub const PartnerIdentifierFileUtil = struct {
             const inputStreamReader: ?*InputStreamReader = Inheritance.callStatic(InputStreamReader, "create1", .{ inputStream });
             const chars: []u16 = array_N66150: { const array_N66150_array = allocator.alloc(u16, @intCast(30)) catch unreachable; @memset(array_N66150_array, 0); break :array_N66150 array_N66150_array; };
             const size: i32 = Inheritance.call(inputStreamReader.?, "read", .{ chars });
-            var partnerString: ?*String = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+            var partnerString: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
             if (size > 0) {
                 partnerString = Inheritance.callStatic(String, "create3", .{ chars, 0, size });
             }
             _ = inputStreamReader.?.close();
-            return partnerString;
+            return Inheritance.upcast(?*String, partnerString);
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.GET, e });
-//             return Inheritance.upcast(?*String, StringUtil.getInstance().?.NULL_STRING);
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET").*, e });
+//             return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*));
     }
 };
 

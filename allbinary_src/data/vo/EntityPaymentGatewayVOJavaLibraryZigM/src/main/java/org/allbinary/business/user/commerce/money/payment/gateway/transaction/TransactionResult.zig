@@ -29,6 +29,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const PaymentTransactionKeysFactory = @import("org/allbinary/business/user/commerce/money/payment/gateway/transaction/PaymentTransactionKeysFactory.zig").PaymentTransactionKeysFactory;
 const TransactionResultInterface = @import("org/allbinary/business/user/commerce/money/payment/gateway/transaction/TransactionResultInterface.zig").TransactionResultInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransactionResult = struct {
     const Self = @This();
@@ -48,74 +49,86 @@ pub const TransactionResult = struct {
     }
     
 
-    pub fn create1(result: ?*String) *Self {
+    pub fn create1__String(result: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__String(result);
+        return this;
+    }
+
+    pub fn jinit1__String(this: *Self, result: ?*String) void {
+        _ = &this;
         this.initFields();
         { // try
             this.result = result;
-            const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ CommonSeps.getInstance().?.AMPERSAND });
+            const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "AMPERSAND").* });
             const tokens: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(tokenizer.?, "getTokensFromString", .{ result, BasicArrayListD.create() }));
-            const tokenizer2: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ CommonSeps.getInstance().?.EQUALS });
+            const tokenizer2: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "EQUALS").* });
             const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(tokenizer2.?, "getTokens", .{ tokens }));
             _ = Inheritance.call(this.keyValuePairs.?, "putAll", .{ hashtable });
         }
         // catch (Exception e):
 //             const exceptionMessage: ?*String = String.literal("TransactionResult Constructor Failed"); _ = exceptionMessage;
-//             _ = Inheritance.call(this.logUtil.?, "putF", .{ exceptionMessage, this, this.commonStrings.?.CONSTRUCTOR });
-        return this;
+//             _ = Inheritance.call(this.logUtil.?, "putF", .{ exceptionMessage, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(keyValuePairsParameter: ?*HashMap) *Self {
-        var keyValuePairs = keyValuePairsParameter;
+    pub fn create1__HashMap(keyValuePairsParameter: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(keyValuePairsParameter);
+        return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, keyValuePairsParameter: ?*HashMap) void {
+        _ = &this;
+        var keyValuePairs = keyValuePairsParameter;
         this.initFields();
         keyValuePairs = keyValuePairs;
         this.result = String.literal("Needs to have the hashmap converted to string for other constructor");
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.result;
+        return Inheritance.upcast(?*String, self.result);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
-        return self.keyValuePairs;
+        return Inheritance.upcast(?*HashMap, self.keyValuePairs);
     }
     
 
     pub fn getAllPossibleKeys(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const paymentTransactionKeysFactory: ?*PaymentTransactionKeysFactory = Inheritance.upcast(?*PaymentTransactionKeysFactory, PaymentTransactionKeysFactory.getInstance());
         const verisignResponseKeys: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.RESULT)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.PNREF)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.RESPMSG)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.AUTHCODE)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.AVSADDR)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.AVSZIP)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.ORIGRESULT)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.STATUS)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.FRAUDCODE)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.FRAUDMSG)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.ERRCODE)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.SCORE)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.REASON1)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.REASON2)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.REASON3)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION1)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION2)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION3)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION4)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION5)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION6)) });
-        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(paymentTransactionKeysFactory.?.EXCEPTION7)) });
-        return verisignResponseKeys;
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "RESULT").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "PNREF").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "RESPMSG").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "AUTHCODE").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "AVSADDR").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "AVSZIP").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "ORIGRESULT").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "STATUS").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "FRAUDCODE").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "FRAUDMSG").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "ERRCODE").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "SCORE").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "REASON1").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "REASON2").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "REASON3").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION1").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION2").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION3").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION4").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION5").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION6").*)) });
+        _ = Inheritance.call(verisignResponseKeys.?, "add", .{ Object.toString(Object.of(Inheritance.fieldPointer(paymentTransactionKeysFactory.?, "EXCEPTION7").*)) });
+        return Inheritance.upcast(?*BasicArrayList, verisignResponseKeys);
     }
     
 
@@ -126,121 +139,121 @@ pub const TransactionResult = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const key: ?*String = Inheritance.cast(?*String, Inheritance.call(keyVector.?, "get", .{ i }));
+            const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(keyVector.?, "get", .{ i })));
             if (Inheritance.call(self.keyValuePairs.?, "containsKey", .{ key })) {
                 _ = Inheritance.call(valueVector.?, "add", .{ Inheritance.call(self.keyValuePairs.?, "get", .{ key }) });
             } else {
                 const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-                _ = Inheritance.call(valueVector.?, "add", .{ stringUtil.?.EMPTY_STRING });
+                _ = Inheritance.call(valueVector.?, "add", .{ Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
             }
             }
         }
-        return valueVector;
+        return Inheritance.upcast(?*BasicArrayList, valueVector);
     }
     
 
     pub fn getPnRef(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.PNREF)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "PNREF").*)) }))));
     }
     
 
     pub fn getRespMsg(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.RESPMSG)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "RESPMSG").*)) }))));
     }
     
 
     pub fn getResult(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.RESULT)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "RESULT").*)) }))));
     }
     
 
     pub fn getScore(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.SCORE)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "SCORE").*)) }))));
     }
     
 
     pub fn getStatus(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.STATUS)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "STATUS").*)) }))));
     }
     
 
     pub fn getFraudCode(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.FRAUDCODE)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "FRAUDCODE").*)) }))));
     }
     
 
     pub fn getFraudMsg(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.FRAUDMSG)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "FRAUDMSG").*)) }))));
     }
     
 
     pub fn getOrigResult(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.ORIGRESULT)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "ORIGRESULT").*)) }))));
     }
     
 
     pub fn getAvsAddr(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.AVSADDR)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "AVSADDR").*)) }))));
     }
     
 
     pub fn getAvsZip(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.AVSZIP)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "AVSZIP").*)) }))));
     }
     
 
     pub fn getErrCode(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.ERRCODE)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "ERRCODE").*)) }))));
     }
     
 
     pub fn getException1(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION1)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION1").*)) }))));
     }
     
 
     pub fn getException2(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION2)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION2").*)) }))));
     }
     
 
     pub fn getException3(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION3)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION3").*)) }))));
     }
     
 
     pub fn getException4(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION4)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION4").*)) }))));
     }
     
 
     pub fn getException5(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION5)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION5").*)) }))));
     }
     
 
     pub fn getException6(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION6)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION6").*)) }))));
     }
     
 
     pub fn getException7(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.EXCEPTION7)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "EXCEPTION7").*)) }))));
     }
     
 
     pub fn getReason1(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.REASON1)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "REASON1").*)) }))));
     }
     
 
     pub fn getReason2(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.REASON2)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "REASON2").*)) }))));
     }
     
 
     pub fn getReason3(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(PaymentTransactionKeysFactory.getInstance().?.REASON3)) }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.keyValuePairs.?, "get", .{ Object.toString(Object.of(Inheritance.fieldPointer(PaymentTransactionKeysFactory.getInstance().?, "REASON3").*)) }))));
     }
 };
 

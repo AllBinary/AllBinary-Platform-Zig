@@ -47,16 +47,22 @@ pub const VectorExplosionAnimationFactory = struct {
     pub fn create2(basicColor: ?*BasicColor, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(basicColor, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, basicColor: ?*BasicColor, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.animationBehaviorFactory = animationBehaviorFactory;
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
-        return this;
     }
     
 
     // throws Exception
     pub fn getInstanceAnimation(self: *Self, animationInterface: ?*Animation) ?*Animation {
-        const vectorRotationAnimationInterface: ?*VectorAnimationInterface = Inheritance.cast(?*VectorAnimationInterface, animationInterface);
+        const vectorRotationAnimationInterface: ?*VectorAnimationInterface = Inheritance.upcast(?*VectorAnimationInterface, Inheritance.cast(?*VectorAnimationInterface, animationInterface));
         const frame: i32 = Inheritance.receiver(vectorRotationAnimationInterface.?, "getFrame").getFrame();
         const framePoints: [][]i32 = Inheritance.call(vectorRotationAnimationInterface.?, "getPoints", .{ frame });
         const points: [][][]i32 = Inheritance.call(self.vectorExplosionGenerator.?, "getInstance", .{ framePoints, 6, Inheritance.fieldPointer(self.vectorExplosionGenerator.?, "ROTATION").* });
@@ -70,7 +76,7 @@ pub const VectorExplosionAnimationFactory = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
 };
 

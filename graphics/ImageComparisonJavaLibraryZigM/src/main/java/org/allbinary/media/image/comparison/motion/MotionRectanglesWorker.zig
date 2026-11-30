@@ -40,6 +40,7 @@ const MotionRectangleConstraintsInterface = @import("org/allbinary/media/image/c
 const MotionRectangles = @import("org/allbinary/media/image/comparison/motion/MotionRectangles.zig").MotionRectangles;
 const MotionRectanglesResultsEvent = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesResultsEvent.zig").MotionRectanglesResultsEvent;
 const MotionRectanglesResultsFrameCacheable = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesResultsFrameCacheable.zig").MotionRectanglesResultsFrameCacheable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MotionRectanglesWorker = struct {
     const Self = @This();
@@ -66,11 +67,17 @@ pub const MotionRectanglesWorker = struct {
     pub fn create1(motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(motionRectangleConstraintsInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.motionRectangleConstraintsInterface = motionRectangleConstraintsInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -103,13 +110,13 @@ pub const MotionRectanglesWorker = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ true });
             const timeHelper: ?*TimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1000 });
             _ = timeHelper.?.setStartTimeTNT();
-            const imageComparisonResultsEvent: ?*ImageComparisonResultsEvent = Inheritance.cast(?*ImageComparisonResultsEvent, Inheritance.call(self.imageComparisonInfoVector.?, "get", .{ 0 }));
-            const imageComparisonInfo: ?*ImageComparisonResult = Inheritance.cast(?*ImageComparisonResult, Inheritance.receiver(imageComparisonResultsEvent.?, "getImageComparisonResult").getImageComparisonResult());
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(imageComparisonInfo)), self, self.commonStrings.?.RUN });
+            const imageComparisonResultsEvent: ?*ImageComparisonResultsEvent = Inheritance.upcast(?*ImageComparisonResultsEvent, Inheritance.cast(?*ImageComparisonResultsEvent, Inheritance.call(self.imageComparisonInfoVector.?, "get", .{ 0 })));
+            const imageComparisonInfo: ?*ImageComparisonResult = Inheritance.upcast(?*ImageComparisonResult, Inheritance.cast(?*ImageComparisonResult, Inheritance.receiver(imageComparisonResultsEvent.?, "getImageComparisonResult").getImageComparisonResult()));
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(imageComparisonInfo)), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             const allMotionRectangles: ?*AllMotionRectangles = Inheritance.callStatic(AllMotionRectangles, "create1", .{ imageComparisonInfo });
             _ = Inheritance.call(AllMotionRectanglesResultsCacheSingleton.getInstance().?, "add", .{ Inheritance.callStatic(MotionRectanglesResultsFrameCacheable, "create2", .{ allMotionRectangles, imageComparisonInfo.?.getFrameTwo() }) });
             const consolidatedMotionRectangles: ?*ConsolidateMotionRectangles = Inheritance.callStatic(ConsolidateMotionRectangles, "create1", .{ allMotionRectangles });
@@ -120,12 +127,12 @@ pub const MotionRectanglesWorker = struct {
             _ = Inheritance.call(self, "fireEvent", .{ Inheritance.callStatic(MotionRectanglesResultsEvent, "create3", .{ self, imageComparisonInfo.?.getFrameTwo(), Inheritance.cast(?*MotionRectangles, constrainedMotionRectangles) }) });
             _ = Inheritance.call(self.imageComparisonInfoVector.?, "remove", .{ imageComparisonResultsEvent });
             self.index += 1;
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ CommonLabels.getInstance().?.ELAPSED + timeHelper.?.getElapsedTNT(), self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "ELAPSED").*, timeHelper.?.getElapsedTNT()), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ false });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
     }
 };
 

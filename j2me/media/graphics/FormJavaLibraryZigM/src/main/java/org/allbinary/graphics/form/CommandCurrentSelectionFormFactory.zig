@@ -36,7 +36,13 @@ pub const CommandCurrentSelectionFormFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -45,7 +51,7 @@ pub const CommandCurrentSelectionFormFactory = struct {
         if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(TouchFeatureFactory.getInstance().?, "TOUCH_ENABLED").* })) {
             const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.callStatic(CommandCurrentSelectionForm, "create6", .{ title, items, border, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor }));
             _ = Inheritance.call(scrollSelectionForm.?, "init", .{ rectangle, formType });
-            return scrollSelectionForm;
+            return Inheritance.upcast(?*ScrollSelectionForm, scrollSelectionForm);
         } else {
             return Inheritance.upcast(?*ScrollSelectionForm, ScrollSelectionFormNoneFactory.getInstance());
         }

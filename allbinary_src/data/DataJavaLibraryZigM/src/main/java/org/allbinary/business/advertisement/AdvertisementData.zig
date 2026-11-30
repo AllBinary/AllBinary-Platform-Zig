@@ -24,11 +24,18 @@ pub const AdvertisementData = struct {
     pub const java_name = "org.allbinary.business.advertisement.AdvertisementData";
     NAME: ?*String = null,
     DESCRIPTION: ?*String = null,
-    var instance: ?*AdvertisementData = undefined;
+    var instance: ?*AdvertisementData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AdvertisementData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -38,15 +45,23 @@ pub const AdvertisementData = struct {
     
 
     pub fn getInstance() ?*AdvertisementData {
-        return Inheritance.upcast(?*AdvertisementData, AdvertisementData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AdvertisementData, Inheritance.upcast(?*AdvertisementData, AdvertisementData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

@@ -31,15 +31,21 @@ pub const CollidableHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*CollisionHelper {
         if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "COLLISIONS_WITH_SOURCE").* })) {
-            return Inheritance.callStatic(CollisionHelper, "create1", .{ AllBinaryLayer.NULL_ALLBINARY_LAYER });
+            return Inheritance.callStatic(CollisionHelper, "create1", .{ (jclinit_N65807: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65807 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }) });
         } else {
-            return Inheritance.upcast(?*CollisionHelper, Inheritance.callStatic(SourceCollisionHelper, "create1", .{ AllBinaryLayer.NULL_ALLBINARY_LAYER }));
+            return Inheritance.upcast(?*CollisionHelper, Inheritance.callStatic(SourceCollisionHelper, "create1", .{ (jclinit_N65765: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65765 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }) }));
         }
     }
 };

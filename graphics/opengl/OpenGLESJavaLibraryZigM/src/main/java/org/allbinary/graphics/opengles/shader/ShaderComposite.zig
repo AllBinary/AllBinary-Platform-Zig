@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 const OpenGLProcessor = @import("org/allbinary/graphics/opengles/OpenGLProcessor.zig").OpenGLProcessor;
 const NullOpenGLProcessorFactory = @import("org/allbinary/graphics/opengles/NullOpenGLProcessorFactory.zig").NullOpenGLProcessorFactory;
 const CompositeShaderUpdater = @import("org/allbinary/graphics/opengles/shader/CompositeShaderUpdater.zig").CompositeShaderUpdater;
@@ -85,6 +85,13 @@ pub const ShaderComposite = struct {
     pub fn create8(requiresOpenGLVersion: ?*String, shaderArray: []?*Shader, compositeShaderUpdater: ?*CompositeShaderUpdater, shaderInitializer: ?*ShaderInitializer, modelViewProjection: ?*ModelViewProjection, colorOpenGLProcessor: ?*OpenGLProcessor, vertexOpenGLProcessor: ?*OpenGLProcessor, disableProgramShaderOpenGLProcessor: ?*OpenGLProcessor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit8(requiresOpenGLVersion, shaderArray, compositeShaderUpdater, shaderInitializer, modelViewProjection, colorOpenGLProcessor, vertexOpenGLProcessor, disableProgramShaderOpenGLProcessor);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, requiresOpenGLVersion: ?*String, shaderArray: []?*Shader, compositeShaderUpdater: ?*CompositeShaderUpdater, shaderInitializer: ?*ShaderInitializer, modelViewProjection: ?*ModelViewProjection, colorOpenGLProcessor: ?*OpenGLProcessor, vertexOpenGLProcessor: ?*OpenGLProcessor, disableProgramShaderOpenGLProcessor: ?*OpenGLProcessor) void {
+        _ = &this;
         this.initFields();
         this.requiresOpenGLVersion = requiresOpenGLVersion;
         this.shaderArray = shaderArray;
@@ -94,12 +101,11 @@ pub const ShaderComposite = struct {
         this.colorOpenGLProcessor = colorOpenGLProcessor;
         this.vertexOpenGLProcessor = vertexOpenGLProcessor;
         this.disableProgramShaderOpenGLProcessor = disableProgramShaderOpenGLProcessor;
-        return this;
     }
     
 
     pub fn init(self: *Self, gl: ?*GL10) void {
-        self.programHandle = Inheritance.call(self.shaderInitializer.?, "init", .{ gl, self.shaderArray, self.compositeShaderUpdater.?.attributeArray });
+        self.programHandle = Inheritance.call(self.shaderInitializer.?, "init", .{ gl, self.shaderArray, Inheritance.fieldPointer(self.compositeShaderUpdater.?, "attributeArray").* });
     }
 };
 

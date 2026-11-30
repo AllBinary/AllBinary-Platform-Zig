@@ -50,19 +50,25 @@ pub const SimpleTextPaintable = struct {
         
         this.topScoresWidth = 0;
         this.fontHeight = 0;
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66108: { Inheritance.clinit(Anchor); break :jclinit_N66108 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create2(text: ?*String, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(text, basicColor);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, text: ?*String, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.text = text;
         this.basicColor = basicColor;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -88,7 +94,7 @@ pub const SimpleTextPaintable = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 
@@ -99,7 +105,7 @@ pub const SimpleTextPaintable = struct {
     
 
     pub fn getText(self: *Self) ?*String {
-        return self.text;
+        return Inheritance.upcast(?*String, self.text);
     }
 };
 

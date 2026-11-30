@@ -41,36 +41,42 @@ pub const AdvertisementCampaign = struct {
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
         this.hashMap = hashMap;
-        return this;
     }
     
 
     pub fn getComponent(self: *Self) ?Object {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ AdvertisementCampaignData.getInstance().?.NAME }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ Inheritance.fieldPointer(AdvertisementCampaignData.getInstance().?, "NAME").* }))));
     }
     
 
     pub fn setComponentName(self: *Self, name: ?*String) void {
-        _ = Inheritance.call(self.hashMap.?, "put", .{ DynamicObjectData.NAME, name });
+        _ = Inheritance.call(self.hashMap.?, "put", .{ (jclinit_N65973: { Inheritance.clinit(DynamicObjectData); break :jclinit_N65973 Inheritance.Declaring(DynamicObjectData, "NAME").NAME; }), name });
     }
     
 
     pub fn setName(self: *Self, name: ?*String) void {
-        _ = Inheritance.call(self.hashMap.?, "put", .{ AdvertisementCampaignData.getInstance().?.NAME, name });
+        _ = Inheritance.call(self.hashMap.?, "put", .{ Inheritance.fieldPointer(AdvertisementCampaignData.getInstance().?, "NAME").*, name });
     }
     
 
     pub fn search(self: *Self, advertisementSearchInterface: ?*AdvertisementSearchInterface) ?*AdvertisementsInterface {
         _ = advertisementSearchInterface;
-        _ = self;
+        _ = &self;
         return null;
     }
 };

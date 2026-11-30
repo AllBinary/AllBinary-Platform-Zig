@@ -44,10 +44,16 @@ pub const LayerManager = struct {
     pub fn create1(layerManagerLogging: ?*LayerManagerLoggingBase) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(layerManagerLogging);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, layerManagerLogging: ?*LayerManagerLoggingBase) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         this.layerManagerLogging = layerManagerLogging;
-        return this;
     }
     
 
@@ -65,7 +71,7 @@ pub const LayerManager = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                nextLayerInterface = Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.list.?, "get", .{ index }));
+                nextLayerInterface = Inheritance.upcast(@TypeOf(nextLayerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.list.?, "get", .{ index })));
                 if (Inheritance.arithmetic(.greater, Inheritance.receiver(layerInterface.?, "getZP").getZP(), Inheritance.receiver(nextLayerInterface.?, "getZP").getZP())) {
                     _ = Inheritance.call(self.list.?, "addAt", .{ index, layerInterface });
                     return;
@@ -84,7 +90,7 @@ pub const LayerManager = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            nextLayerInterface = Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.list.?, "get", .{ index }));
+            nextLayerInterface = Inheritance.upcast(@TypeOf(nextLayerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.list.?, "get", .{ index })));
             if (Inheritance.arithmetic(.greater, Inheritance.receiver(layerInterface.?, "getZP").getZP(), Inheritance.receiver(nextLayerInterface.?, "getZP").getZP())) {
                 _ = Inheritance.call(self, "appendAt", .{ layerInterface, index });
                 return;
@@ -122,7 +128,7 @@ pub const LayerManager = struct {
     
 
     pub fn getLayerAt(self: *Self, index: i32) ?*Layer {
-        return Inheritance.cast(?*Layer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+        return Inheritance.upcast(?*Layer, Inheritance.upcast(?*Layer, Inheritance.cast(?*Layer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)])));
     }
     
 
@@ -154,7 +160,7 @@ pub const LayerManager = struct {
             {
                 var index: i32 = self.list.?.size();
                 while (value_N68215: { index -= 1; break :value_N68215 index; } >= 0) {
-                comp = Inheritance.cast(?*Layer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                comp = Inheritance.upcast(@TypeOf(comp), Inheritance.cast(?*Layer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 if (!Object.isNull(comp) and comp.?.isVisible()) {
                     _ = Inheritance.call(comp.?, "paint", .{ g });
                 }

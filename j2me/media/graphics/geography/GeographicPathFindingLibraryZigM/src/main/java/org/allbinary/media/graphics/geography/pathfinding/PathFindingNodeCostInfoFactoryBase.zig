@@ -21,34 +21,50 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const PathFindingNodeCostInfoFactoryBaseInterface = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNodeCostInfoFactoryBaseInterface.zig").PathFindingNodeCostInfoFactoryBaseInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const PathFindingNodeCostInfoFactoryBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBase";
     pub const java_interfaces = .{ PathFindingNodeCostInfoFactoryBaseInterface };
     // Implements PathFindingNodeCostInfoFactoryBaseInterface
-    pub var NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: ?*PathFindingNodeCostInfoFactoryBase = undefined;
+    pub var NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: ?*PathFindingNodeCostInfoFactoryBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE = PathFindingNodeCostInfoFactoryBase.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
-    pub fn create(self: *Self, geographicMapInterface: ?*BasicGeographicMap, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) void {
+    pub fn create_Method(self: *Self, geographicMapInterface: ?*BasicGeographicMap, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) void {
         _ = geographicMapInterface;
         _ = comingFromGeographicMapCellPosition;
         _ = geographicMapCellPosition;
         _ = costFromStart;
         _ = costToEnd;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -58,7 +74,7 @@ pub const PathFindingNodeCostInfoFactoryBase = struct {
         _ = geographicMapInterface;
         _ = comingFromGeographicMapCellPosition;
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

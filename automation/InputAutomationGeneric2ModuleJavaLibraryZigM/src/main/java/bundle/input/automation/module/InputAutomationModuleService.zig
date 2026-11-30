@@ -36,9 +36,15 @@ pub const InputAutomationModuleService = struct {
     pub fn create1(inputAutomationModuleInterfaceArray: []?*InputAutomationModuleFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(inputAutomationModuleInterfaceArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, inputAutomationModuleInterfaceArray: []?*InputAutomationModuleFactoryInterface) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setInputAutomationModuleInterfaceArray", .{ inputAutomationModuleInterfaceArray });
-        return this;
     }
     
 

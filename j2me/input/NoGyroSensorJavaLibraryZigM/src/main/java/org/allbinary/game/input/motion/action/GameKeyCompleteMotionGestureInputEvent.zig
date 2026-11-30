@@ -34,30 +34,36 @@ pub const GameKeyCompleteMotionGestureInputEvent = struct {
     // Implements GameKeyEventSourceInterface
 
     fn initFields(this: *Self) void {
-        this.gameKey = Inheritance.upcast(?*GameKey, GameKey.NULL_GAME_KEY);
-        this.gameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
+        this.gameKey = Inheritance.upcast(?*GameKey, (jclinit_N65825: { Inheritance.clinit(GameKey); break :jclinit_N65825 Inheritance.Declaring(GameKey, "NULL_GAME_KEY").NULL_GAME_KEY; }));
+        this.gameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N65871: { Inheritance.clinit(GameKeyEvent); break :jclinit_N65871 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
     }
     
 
     pub fn create3(name: ?*String, motionGestureInput: ?*MotionGestureInput, inputToGameKeyMapping: ?*InputToGameKeyMapping) *Self {
-        _ = inputToGameKeyMapping;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CompleteMotionGestureInputEvent, "create2", .{ name, motionGestureInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(name, motionGestureInput, inputToGameKeyMapping);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, motionGestureInput: ?*MotionGestureInput, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
+        _ = &this;
+        _ = inputToGameKeyMapping;
+        Inheritance.construct(&this.base, "create2", .{ name, motionGestureInput });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn update(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -67,7 +73,7 @@ pub const GameKeyCompleteMotionGestureInputEvent = struct {
     
 
     pub fn getGameKeyEvent(self: *Self) ?*GameKeyEvent {
-        return self.gameKeyEvent;
+        return Inheritance.upcast(?*GameKeyEvent, self.gameKeyEvent);
     }
     
 
@@ -77,7 +83,7 @@ pub const GameKeyCompleteMotionGestureInputEvent = struct {
     
 
     pub fn getGameKey(self: *Self) ?*GameKey {
-        return self.gameKey;
+        return Inheritance.upcast(?*GameKey, self.gameKey);
     }
 };
 

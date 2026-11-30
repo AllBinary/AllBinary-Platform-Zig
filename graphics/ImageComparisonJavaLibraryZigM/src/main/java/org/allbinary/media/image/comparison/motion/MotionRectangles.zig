@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const ImageComparisonResult = @import("org/allbinary/media/image/comparison/ImageComparisonResult.zig").ImageComparisonResult;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MotionRectangles = struct {
     const Self = @This();
@@ -41,16 +42,22 @@ pub const MotionRectangles = struct {
     pub fn create2(name: ?*String, imageComparisonResult: ?*ImageComparisonResult) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, imageComparisonResult);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, imageComparisonResult: ?*ImageComparisonResult) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         _ = Inheritance.call(this, "setImageComparisonResult", .{ imageComparisonResult });
         _ = Inheritance.call(this, "setVector", .{ BasicArrayListD.create() });
-        return this;
     }
     
 
     pub fn getVector(self: *Self) ?*BasicArrayList {
-        return self.rectangleVector;
+        return Inheritance.upcast(?*BasicArrayList, self.rectangleVector);
     }
     
 
@@ -60,12 +67,12 @@ pub const MotionRectangles = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getImageComparisonResult(self: *Self) ?*ImageComparisonResult {
-        return self.imageComparisonResult;
+        return Inheritance.upcast(?*ImageComparisonResult, self.imageComparisonResult);
     }
     
 

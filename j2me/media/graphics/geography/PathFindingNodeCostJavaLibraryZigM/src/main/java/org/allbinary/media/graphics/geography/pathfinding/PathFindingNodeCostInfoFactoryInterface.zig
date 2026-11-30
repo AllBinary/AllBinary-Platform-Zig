@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const PathFindingNodeCostInfo = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNodeCostInfo.zig").PathFindingNodeCostInfo;
 const PathFindingNodeCostInfoFactoryBaseInterface = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNodeCostInfoFactoryBaseInterface.zig").PathFindingNodeCostInfoFactoryBaseInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const PathFindingNodeCostInfoFactoryInterface = struct {
@@ -30,12 +31,12 @@ pub const PathFindingNodeCostInfoFactoryInterface = struct {
     object: Object,
     base: PathFindingNodeCostInfoFactoryBaseInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInstanceFn: *const fn (pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) ?*PathFindingNodeCostInfo,
-    getInstanceFn: *const fn (pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingNodeCostInfo,
-    getTotalCostFn: *const fn (pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) i64,
+    getInstance4Fn: *const fn (interface_pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) ?*PathFindingNodeCostInfo,
+    getInstanceFn: *const fn (interface_pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingNodeCostInfo,
+    getTotalCostFn: *const fn (interface_pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) i64,
 
-    pub fn getInstance(self: *Self, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) ?*PathFindingNodeCostInfo {
-        return self.getInstanceFn(self.pointer, comingFromGeographicMapCellPosition, geographicMapCellPosition, costFromStart, costToEnd);
+    pub fn getInstance4(self: *Self, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) ?*PathFindingNodeCostInfo {
+        return self.getInstance4Fn(self.pointer, comingFromGeographicMapCellPosition, geographicMapCellPosition, costFromStart, costToEnd);
     }
 
     pub fn getInstance(self: *Self, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingNodeCostInfo {
@@ -52,27 +53,28 @@ pub const PathFindingNodeCostInfoFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInstance(pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) ?*PathFindingNodeCostInfo {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PathFindingNodeCostInfo, Inheritance.receiver(implementation, "getInstance").getInstance(comingFromGeographicMapCellPosition, geographicMapCellPosition, costFromStart, costToEnd));
+            fn getInstance4(interface_pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition, costFromStart: i64, costToEnd: i64) ?*PathFindingNodeCostInfo {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PathFindingNodeCostInfo, Inheritance.call(implementation, "getInstance", .{ comingFromGeographicMapCellPosition, geographicMapCellPosition, costFromStart, costToEnd }));
             }
-            fn getInstance(pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingNodeCostInfo {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PathFindingNodeCostInfo, Inheritance.receiver(implementation, "getInstance").getInstance(comingFromGeographicMapCellPosition, geographicMapCellPosition));
+            fn getInstance(interface_pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingNodeCostInfo {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PathFindingNodeCostInfo, Inheritance.call(implementation, "getInstance", .{ comingFromGeographicMapCellPosition, geographicMapCellPosition }));
             }
-            fn getTotalCost(pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) i64 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "getTotalCost").getTotalCost(comingFromGeographicMapCellPosition, geographicMapCellPosition);
+            fn getTotalCost(interface_pointer: *anyopaque, comingFromGeographicMapCellPosition: ?*GeographicMapCellPosition, geographicMapCellPosition: ?*GeographicMapCellPosition) i64 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "getTotalCost", .{ comingFromGeographicMapCellPosition, geographicMapCellPosition });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = PathFindingNodeCostInfoFactoryBaseInterface.of(object).?.*, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .getInstanceFn = Methods.getInstance, .getTotalCostFn = Methods.getTotalCost };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = PathFindingNodeCostInfoFactoryBaseInterface.of(object).?.*, .toStringFn = Methods.toString, .getInstance4Fn = Methods.getInstance4, .getInstanceFn = Methods.getInstance, .getTotalCostFn = Methods.getTotalCost };
         return this;
     }
 };

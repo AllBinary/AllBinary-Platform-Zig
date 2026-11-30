@@ -31,9 +31,15 @@ pub const SourceCollisionHelper = struct {
     pub fn create1(layerInterface: ?*AllBinaryLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollisionHelper, "create1", .{ layerInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(layerInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, layerInterface: ?*AllBinaryLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ layerInterface });
+        Inheritance.bindOverrides(this);
     }
     
 

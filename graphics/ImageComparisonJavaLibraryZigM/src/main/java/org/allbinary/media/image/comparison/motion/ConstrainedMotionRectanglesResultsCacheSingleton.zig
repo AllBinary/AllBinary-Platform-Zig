@@ -24,12 +24,20 @@ const CacheInterfaceFactory = @import("org/allbinary/logic/util/cache/CacheInter
 const CachePolicyFactory = @import("org/allbinary/logic/util/cache/CachePolicyFactory.zig").CachePolicyFactory;
 const CacheTypeFactory = @import("org/allbinary/logic/util/cache/CacheTypeFactory.zig").CacheTypeFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ConstrainedMotionRectanglesResultsCacheSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.comparison.motion.ConstrainedMotionRectanglesResultsCacheSingleton";
     logUtil: ?*LogUtil = null,
     var cacheInterface: ?*CacheInterface = null;
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInitializer();
+    }
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
@@ -43,25 +51,33 @@ pub const ConstrainedMotionRectanglesResultsCacheSingleton = struct {
         const STATIC_BLOCK: ?*String = String.literal("Static Block");
         const instance: ?*String = String.literal("MotionRectanglesResultsCacheSingleton");
         { // try
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, instance, STATIC_BLOCK });
-            ConstrainedMotionRectanglesResultsCacheSingleton.cacheInterface = Inheritance.upcast(@TypeOf(ConstrainedMotionRectanglesResultsCacheSingleton.cacheInterface), Inheritance.callStatic(CacheInterfaceFactory, "getInstance", .{ CacheTypeFactory.getInstance().?.CACHE, CachePolicyFactory.getInstance().?.ONE_MINUTE_FIVE_MAX }));
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.END, instance, STATIC_BLOCK });
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, instance, STATIC_BLOCK });
+            ConstrainedMotionRectanglesResultsCacheSingleton.cacheInterface = Inheritance.upcast(@TypeOf(ConstrainedMotionRectanglesResultsCacheSingleton.cacheInterface), Inheritance.callStatic(CacheInterfaceFactory, "getInstance", .{ Inheritance.fieldPointer(CacheTypeFactory.getInstance().?, "CACHE").*, Inheritance.fieldPointer(CachePolicyFactory.getInstance().?, "ONE_MINUTE_FIVE_MAX").* }));
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "END").*, instance, STATIC_BLOCK });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, instance, STATIC_BLOCK, e });
+//             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, instance, STATIC_BLOCK, e });
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CacheInterface {
-        return Inheritance.upcast(?*CacheInterface, ConstrainedMotionRectanglesResultsCacheSingleton.cacheInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*CacheInterface, Inheritance.upcast(?*CacheInterface, ConstrainedMotionRectanglesResultsCacheSingleton.cacheInterface));
     }
 };
 

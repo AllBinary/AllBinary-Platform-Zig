@@ -53,17 +53,24 @@ pub const AbeClientLicense = struct {
     pub fn create1(hashtable: ?*ABHashtable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(hashtable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, hashtable: ?*ABHashtable) void {
+        _ = &this;
         this.initFields();
         this.hashtable = Inheritance.upcast(@TypeOf(this.hashtable), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
         const abeClientInformationData: ?*AbeClientInformationData = Inheritance.upcast(?*AbeClientInformationData, AbeClientInformationData.getInstance());
-        const keyValue: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ abeClientInformationData.?.KEY }));
-        if (keyValue != null) {
+        const keyValue: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ Inheritance.fieldPointer(abeClientInformationData.?, "KEY").* }));
+        if (!Object.isNull(keyValue)) {
             if (Object.instanceOf(Object.of(keyValue), String)) {
-                _ = Inheritance.call(this.hashtable.?, "put", .{ abeClientInformationData.?.KEY, keyValue });
+                _ = Inheritance.call(this.hashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "KEY").*, keyValue });
             }
         }
-        this.id = Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ abeClientInformationData.?.LICENSEID }));
-        const vector: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ abeClientInformationData.?.LICENSESERVERS }));
+        this.id = Inheritance.upcast(@TypeOf(this.id), Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSEID").* })));
+        const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSESERVERS").* })));
         this.servers = Inheritance.upcast(@TypeOf(this.servers), BasicArrayListD.create());
         const size: i32 = vector.?.size();
         {
@@ -73,16 +80,15 @@ pub const AbeClientLicense = struct {
             }
         }
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        _ = Inheritance.call(this, "setSpecial", .{ Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ abeClientInformationData.?.SPECIAL })) }) });
-        const licenseTypeString: ?*String = Inheritance.upcast(?*String, Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ abeClientInformationData.?.LICENSE_TYPE })) }));
+        _ = Inheritance.call(this, "setSpecial", .{ Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ Inheritance.fieldPointer(abeClientInformationData.?, "SPECIAL").* })) }) });
+        const licenseTypeString: ?*String = Inheritance.upcast(?*String, Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSE_TYPE").* })) }));
         this.licenseType = Inheritance.upcast(@TypeOf(this.licenseType), Inheritance.call(LicenseTypeFactory.getInstance().?, "getInstance", .{ licenseTypeString }));
-        return this;
     }
     
 
     pub fn hasRequiredKeys(resultHashtable: ?*ABHashtable) bool {
         const abeClientInformationData: ?*AbeClientInformationData = Inheritance.upcast(?*AbeClientInformationData, AbeClientInformationData.getInstance());
-        if (Inheritance.call(resultHashtable.?, "containsKey", .{ abeClientInformationData.?.LICENSEID }) and Inheritance.call(resultHashtable.?, "containsKey", .{ abeClientInformationData.?.LICENSESERVERS }) and Inheritance.call(resultHashtable.?, "containsKey", .{ abeClientInformationData.?.KEY }) and Inheritance.call(resultHashtable.?, "containsKey", .{ abeClientInformationData.?.LICENSE_TYPE })) {
+        if (Inheritance.call(resultHashtable.?, "containsKey", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSEID").* }) and Inheritance.call(resultHashtable.?, "containsKey", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSESERVERS").* }) and Inheritance.call(resultHashtable.?, "containsKey", .{ Inheritance.fieldPointer(abeClientInformationData.?, "KEY").* }) and Inheritance.call(resultHashtable.?, "containsKey", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSE_TYPE").* })) {
             return true;
         } else {
             return false;
@@ -96,23 +102,23 @@ pub const AbeClientLicense = struct {
     
 
     pub fn getKey(self: *Self, keyName: ?*String) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.hashtable.?, "get", .{ keyName }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.hashtable.?, "get", .{ keyName }))));
     }
     
 
     pub fn getLicenseId(self: *Self) ?*String {
-        return self.id;
+        return Inheritance.upcast(?*String, self.id);
     }
     
 
     pub fn getServers(self: *Self) ?*BasicArrayList {
-        return self.servers;
+        return Inheritance.upcast(?*BasicArrayList, self.servers);
     }
     
 
     pub fn isValid(self: *Self) bool {
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
-        if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.call(self, "getKey", .{ AbeClientInformationData.getInstance().?.KEY }) })) {
+        if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.call(self, "getKey", .{ Inheritance.fieldPointer(AbeClientInformationData.getInstance().?, "KEY").* }) })) {
             return true;
         }
         return false;
@@ -136,7 +142,7 @@ pub const AbeClientLicense = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const nextServerString: ?*String = Inheritance.cast(?*String, Inheritance.call(serverVector.?, "get", .{ index }));
+            const nextServerString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(serverVector.?, "get", .{ index })));
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Server: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ nextServerString });
             _ = Inheritance.call(stringBuffer.?, "append", .{ BREAK });
@@ -152,12 +158,12 @@ pub const AbeClientLicense = struct {
     
 
     pub fn getSpecial(self: *Self) ?*String {
-        return self.special;
+        return Inheritance.upcast(?*String, self.special);
     }
     
 
     pub fn getLicenseType(self: *Self) ?*LicenseType {
-        return self.licenseType;
+        return Inheritance.upcast(?*LicenseType, self.licenseType);
     }
 };
 

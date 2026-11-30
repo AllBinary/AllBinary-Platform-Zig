@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicQueue = struct {
     const Self = @This();
@@ -34,8 +35,14 @@ pub const BasicQueue = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -63,7 +70,7 @@ pub const BasicQueue = struct {
         defer javaMonitor.exit();
         const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.queueVector.?, "get", .{ self.queueVector.?.size() - 1 }));
         _ = Inheritance.call(self.queueVector.?, "remove", .{ anyType });
-        return anyType;
+        return Inheritance.upcast(?Object, anyType);
     }
 };
 

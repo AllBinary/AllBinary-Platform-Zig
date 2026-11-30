@@ -36,21 +36,27 @@ pub const ImageArrayRotationAnimationCacheable = struct {
     pub fn create2(anyType: ?Object, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "create6", .{ Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getImageArray").getImageArray(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getAngleInfoP").getAngleInfoP(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getTotalAngle").getTotalAngle(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getDx").getDx(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getDy").getDy(), animationBehavior }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(anyType, animationBehavior);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, anyType: ?Object, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create6", .{ Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getImageArray").getImageArray(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getAngleInfoP").getAngleInfoP(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getTotalAngle").getTotalAngle(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getDx").getDx(), Inheritance.receiverOf((Inheritance.cast(?*ImageArrayRotationAnimationInfo, anyType)).?, "getDy").getDy(), animationBehavior });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
 };
 

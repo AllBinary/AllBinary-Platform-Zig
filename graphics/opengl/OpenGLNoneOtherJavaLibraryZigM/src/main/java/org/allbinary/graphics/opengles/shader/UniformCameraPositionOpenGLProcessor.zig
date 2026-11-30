@@ -29,20 +29,26 @@ pub const UniformCameraPositionOpenGLProcessor = struct {
     
 
     pub fn create2(shaderComposite: ?*ShaderComposite, handleIndex: i32) *Self {
-        _ = shaderComposite;
-        _ = handleIndex;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = OpenGLObject3dProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(shaderComposite, handleIndex);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, shaderComposite: ?*ShaderComposite, handleIndex: i32) void {
+        _ = &this;
+        _ = shaderComposite;
+        _ = handleIndex;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn process(self: *Self, gl: ?*GL10, anyType: ?Object) void {
         _ = gl;
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
 };
 

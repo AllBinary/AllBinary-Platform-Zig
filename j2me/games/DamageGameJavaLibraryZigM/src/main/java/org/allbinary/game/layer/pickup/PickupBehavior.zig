@@ -45,11 +45,18 @@ pub const PickupBehavior = struct {
     countedIndex: i32 = 0,
     ownerLayerInterface: ?*CollidableCompositeLayer = null,
     // Implements PickupBehaviorInterface
-    pub var NULL_PICKUP_BEHAVIOR: ?Object = undefined;
+    pub var NULL_PICKUP_BEHAVIOR: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PICKUP_BEHAVIOR = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -60,26 +67,34 @@ pub const PickupBehavior = struct {
     
 
     pub fn getNullInstance() ?*PickupBehavior {
+        Self.jclinit();
         if (Object.same(PickupBehavior.NULL_PICKUP_BEHAVIOR, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             PickupBehavior.NULL_PICKUP_BEHAVIOR = Inheritance.upcast(@TypeOf(PickupBehavior.NULL_PICKUP_BEHAVIOR), Inheritance.callStatic(PickupBehavior, "create2", .{ CollidableCompositeLayer.getNullInstance(), 0 }));
         }
-        return Inheritance.cast(?*PickupBehavior, PickupBehavior.NULL_PICKUP_BEHAVIOR);
+        return Inheritance.upcast(?*PickupBehavior, Inheritance.upcast(?*PickupBehavior, Inheritance.cast(?*PickupBehavior, PickupBehavior.NULL_PICKUP_BEHAVIOR)));
     }
     
 
     pub fn create2(ownerLayerInterface: ?*CollidableCompositeLayer, countedIndex: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(ownerLayerInterface, countedIndex);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownerLayerInterface: ?*CollidableCompositeLayer, countedIndex: i32) void {
+        _ = &this;
         this.initFields();
         this.ownerLayerInterface = ownerLayerInterface;
         this.countedIndex = countedIndex;
-        return this;
     }
     
 
     pub fn doPickup(self: *Self, pickupProcessorInterface: ?*PickupProcessorInterface) void {
         { // try
-            const healthInterfaceCompositeInterface: ?*HealthInterfaceCompositeInterface = Inheritance.cast(?*HealthInterfaceCompositeInterface, self.ownerLayerInterface);
+            const healthInterfaceCompositeInterface: ?*HealthInterfaceCompositeInterface = Inheritance.upcast(?*HealthInterfaceCompositeInterface, Inheritance.cast(?*HealthInterfaceCompositeInterface, self.ownerLayerInterface));
             if (Inheritance.receiverOf(healthInterfaceCompositeInterface.?.getHealthInterface().?, "isAlive").isAlive()) {
                 _ = Inheritance.call(pickupProcessorInterface.?, "process", .{ self.ownerLayerInterface });
             }
@@ -98,11 +113,11 @@ pub const PickupBehavior = struct {
             if (Object.same(pickedUpLayerType, Inheritance.fieldPointer(pickedUpLayerTypeFactory.?, "BEAM").*) or Object.same(pickedUpLayerType, Inheritance.fieldPointer(pickedUpLayerTypeFactory.?, "MINE").*) or Object.same(pickedUpLayerType, Inheritance.fieldPointer(pickedUpLayerTypeFactory.?, "PROJECTILE").*) or Object.same(pickedUpLayerType, Inheritance.fieldPointer(pickedUpLayerTypeFactory.?, "ENHANCEMENT").*)) {
                 _ = Inheritance.call(self, "add", .{ Inheritance.cast(?*CountedPickedUpLayerInterfaceFactoryInterface, pickedUpLayerInterfaceFactoryInterface) });
             } else if (Object.same(pickedUpLayerInterfaceFactoryInterface.?.getPickedUpLayerType(), Inheritance.fieldPointer(pickedUpLayerTypeFactory.?, "PART").*)) {
-                const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface);
+                const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface));
                 _ = Inheritance.call(collidableDestroyableDamageableLayer.?, "addPart", .{ pickedUpLayerInterfaceFactoryInterface });
             } else if (Object.same(pickedUpLayerType, Inheritance.fieldPointer(pickedUpLayerTypeFactory.?, "NONE").*)) {
             } else {
-                const pickupProcessorInterface: ?*PickupProcessorInterface = Inheritance.cast(?*PickupProcessorInterface, pickedUpLayerInterfaceFactoryInterface);
+                const pickupProcessorInterface: ?*PickupProcessorInterface = Inheritance.upcast(?*PickupProcessorInterface, Inheritance.cast(?*PickupProcessorInterface, pickedUpLayerInterfaceFactoryInterface));
                 _ = Inheritance.call(self, "doPickup", .{ pickupProcessorInterface });
             }
             _ = Inheritance.receiver(pickupLayerInterface.?, "setPickedUp").setPickedUp();
@@ -120,14 +135,14 @@ pub const PickupBehavior = struct {
     
 
     pub fn addAt(self: *Self, countedPickedUpLayerInterfaceFactoryInterface: ?*CountedPickedUpLayerInterfaceFactoryInterface, partIndex: i32) void {
-        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface);
-        const countedLayerInterfaceFactory: ?*CountedLayerInterfaceFactoryPart = Inheritance.cast(?*CountedLayerInterfaceFactoryPart, Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(partIndex)]);
+        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface));
+        const countedLayerInterfaceFactory: ?*CountedLayerInterfaceFactoryPart = Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, Inheritance.cast(?*CountedLayerInterfaceFactoryPart, Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(partIndex)]));
         _ = Inheritance.call(countedLayerInterfaceFactory.?, "setTotal", .{ Inheritance.plus(countedLayerInterfaceFactory.?.getTotal(), Inheritance.receiver(countedPickedUpLayerInterfaceFactoryInterface.?, "getTotal").getTotal()) });
     }
     
 
     pub fn getFirstAvailableCountedLayerInterfaceFactory(self: *Self, pickedUpLayerTypeArray: []?*PickedUpLayerType) ?*CountedLayerInterfaceFactoryPart {
-        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface);
+        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface));
         const partInterfaceArray: []?*PartInterface = Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray();
         const size: i32 = @as(i32, @intCast(partInterfaceArray.len));
         var nextCountedLayerInterfaceFactory: ?*CountedLayerInterfaceFactoryPart = null;
@@ -135,45 +150,45 @@ pub const PickupBehavior = struct {
         {
             var index: i32 = self.countedIndex;
             while (index < size) : (index += 1) {
-            nextCountedLayerInterfaceFactory = Inheritance.cast(?*CountedLayerInterfaceFactoryPart, Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(index)]);
+            nextCountedLayerInterfaceFactory = Inheritance.upcast(@TypeOf(nextCountedLayerInterfaceFactory), Inheritance.cast(?*CountedLayerInterfaceFactoryPart, Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(index)]));
             countedPickedUpLayerInterfaceFactory = Inheritance.upcast(@TypeOf(countedPickedUpLayerInterfaceFactory), nextCountedLayerInterfaceFactory.?.getCountedPickedUpLayerInterfaceFactory());
             {
                 var index2: i32 = @as(i32, @intCast(pickedUpLayerTypeArray.len));
                 while (value_N68362: { index2 -= 1; break :value_N68362 index2; } >= 0) {
                 if (Object.same(Inheritance.receiver(countedPickedUpLayerInterfaceFactory.?, "getPickedUpLayerType").getPickedUpLayerType(), pickedUpLayerTypeArray[@intCast(index2)])) {
                     if (Inheritance.arithmetic(.greater, nextCountedLayerInterfaceFactory.?.getTotal(), 0)) {
-                        return nextCountedLayerInterfaceFactory;
+                        return Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, nextCountedLayerInterfaceFactory);
                     }
                 }
                 }
             }
             }
         }
-        return Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, CountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY);
+        return Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, (jclinit_N68495: { Inheritance.clinit(CountedLayerInterfaceFactoryPart); break :jclinit_N68495 Inheritance.Declaring(CountedLayerInterfaceFactoryPart, "NULL_COUNTED_LAYER_INTERFACE_FACTORY").NULL_COUNTED_LAYER_INTERFACE_FACTORY; })));
     }
     
 
     // throws Exception
     pub fn getCountedLayerInterfaceFactoryForSlot(self: *Self, slotIndex: i32) ?*CountedLayerInterfaceFactoryPart {
         var currentSlot: i32 = 0;
-        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface);
+        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.ownerLayerInterface));
         const partInterfaceArray: []?*PartInterface = Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray();
         const size: i32 = @as(i32, @intCast(partInterfaceArray.len));
         var nextCountedLayerInterfaceFactory: ?*CountedLayerInterfaceFactoryPart = null;
         {
             var index: i32 = self.countedIndex;
             while (index < size) : (index += 1) {
-            nextCountedLayerInterfaceFactory = Inheritance.cast(?*CountedLayerInterfaceFactoryPart, Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(index)]);
+            nextCountedLayerInterfaceFactory = Inheritance.upcast(@TypeOf(nextCountedLayerInterfaceFactory), Inheritance.cast(?*CountedLayerInterfaceFactoryPart, Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(index)]));
             if (Inheritance.arithmetic(.greater, nextCountedLayerInterfaceFactory.?.getTotal(), 0)) {
                 if (currentSlot == slotIndex) {
-                    return nextCountedLayerInterfaceFactory;
+                    return Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, nextCountedLayerInterfaceFactory);
                 } else {
                     currentSlot += 1;
                 }
             }
             }
         }
-        return Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, CountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY);
+        return Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, Inheritance.upcast(?*CountedLayerInterfaceFactoryPart, (jclinit_N69024: { Inheritance.clinit(CountedLayerInterfaceFactoryPart); break :jclinit_N69024 Inheritance.Declaring(CountedLayerInterfaceFactoryPart, "NULL_COUNTED_LAYER_INTERFACE_FACTORY").NULL_COUNTED_LAYER_INTERFACE_FACTORY; })));
     }
     
 

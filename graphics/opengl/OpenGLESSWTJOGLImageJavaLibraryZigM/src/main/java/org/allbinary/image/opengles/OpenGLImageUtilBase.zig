@@ -18,10 +18,12 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const IOException = @import("java/io/IOException.zig").IOException;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 const OpenGLBitmap = @import("org/allbinary/graphics/OpenGLBitmap.zig").OpenGLBitmap;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const OpenGLImageUtilBase = struct {
     const Self = @This();
@@ -30,7 +32,13 @@ pub const OpenGLImageUtilBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -38,7 +46,7 @@ pub const OpenGLImageUtilBase = struct {
         _ = alphaBitmap;
         _ = originalBitmap;
         _ = index;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -48,7 +56,7 @@ pub const OpenGLImageUtilBase = struct {
         _ = originalBitmap;
         _ = alpha;
         _ = basicColor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -56,7 +64,7 @@ pub const OpenGLImageUtilBase = struct {
     // throws IOException
     pub fn createImage(self: *Self, name: ?*String) ?*OpenGLBitmap {
         _ = name;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -64,7 +72,7 @@ pub const OpenGLImageUtilBase = struct {
     // throws Exception
     pub fn createImageFromInputStream(self: *Self, inputStream: ?*InputStream) ?*OpenGLBitmap {
         _ = inputStream;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

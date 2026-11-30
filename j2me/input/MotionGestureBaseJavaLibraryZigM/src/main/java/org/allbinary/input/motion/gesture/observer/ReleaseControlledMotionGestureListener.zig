@@ -58,10 +58,16 @@ pub const ReleaseControlledMotionGestureListener = struct {
     pub fn create1(signed: ?*CompleteMotionGestureListenerInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(signed);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, signed: ?*CompleteMotionGestureListenerInterface) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         this.signed = signed;
-        return this;
     }
     
 
@@ -120,7 +126,7 @@ pub const ReleaseControlledMotionGestureListener = struct {
 
     pub fn onScrolledMotionGestureEvent(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         _ = motionGestureEvent;
-        _ = self;
+        _ = &self;
     }
     
 

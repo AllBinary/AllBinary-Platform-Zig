@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const PointHelper = @import("org/allbinary/input/automation/PointHelper.zig").PointHelper;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const AbstractInputRobot = struct {
     const Self = @This();
@@ -38,28 +40,34 @@ pub const AbstractInputRobot = struct {
     pub fn create1(helpSet: ?*HelpSet) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(helpSet);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, helpSet: ?*HelpSet) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setHelpSet", .{ helpSet });
-        return this;
     }
     
 
     pub fn getHelpSet(self: *Self) ?*HelpSet {
-        return self.helpSet;
+        return Inheritance.upcast(?*HelpSet, self.helpSet);
     }
     
 
     pub fn mouseMove(self: *Self, point: ?*Point) void {
-        _ = Inheritance.call(self, "mouseMove", .{ point.?.x, point.?.y });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.literal("Moved Mouse To: x: "), point.?.x), String.literal(" y: ")), point.?.y), self, String.literal("moveMouse") });
+        _ = Inheritance.call(self, "mouseMove", .{ Inheritance.fieldPointer(point.?, "x").*, Inheritance.fieldPointer(point.?, "y").* });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.literal("Moved Mouse To: x: "), Inheritance.fieldPointer(point.?, "x").*), String.literal(" y: ")), Inheritance.fieldPointer(point.?, "y").*), self, String.literal("moveMouse") });
     }
     
 
     // throws Exception
     pub fn mouseMoveToTarget3(self: *Self, rectangle: ?*Rectangle, x: ?*Integer, y: ?*Integer) void {
         const point: ?*Point = Inheritance.upcast(?*Point, Inheritance.callStatic(PointHelper, "getCenterPoint", .{ rectangle }));
-        _ = Inheritance.call(self, "mouseMove", .{ point.?.x + x, point.?.y + y });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.plus(String.plus(String.literal("Moved Mouse To: x: "), point.?.x), String.literal(" y: ")), point.?.y), String.literal(" in the middle of: ")), rectangle), self, String.literal("moveMouseToTarget") });
+        _ = Inheritance.call(self, "mouseMove", .{ Inheritance.fieldPointer(point.?, "x").* + x, Inheritance.fieldPointer(point.?, "y").* + y });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.plus(String.plus(String.literal("Moved Mouse To: x: "), Inheritance.fieldPointer(point.?, "x").*), String.literal(" y: ")), Inheritance.fieldPointer(point.?, "y").*), String.literal(" in the middle of: ")), rectangle), self, String.literal("moveMouseToTarget") });
     }
     
 
@@ -72,7 +80,7 @@ pub const AbstractInputRobot = struct {
     pub fn mouseMove2(self: *Self, x: ?*Integer, y: ?*Integer) void {
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     

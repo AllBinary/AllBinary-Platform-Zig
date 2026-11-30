@@ -30,8 +30,11 @@ const QuoteRequest = @import("org/allbinary/business/user/quoterequest/QuoteRequ
 const QuoteRequestEntityFactory = @import("org/allbinary/data/tables/user/quoterequest/QuoteRequestEntityFactory.zig").QuoteRequestEntityFactory;
 const WeblisketSession = @import("org/allbinary/logic/communication/http/request/session/WeblisketSession.zig").WeblisketSession;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const ModifyTable = @import("admin/taghelpers/ModifyTable.zig").ModifyTable;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //TWB - Am I missing the correct Quote Request? Probably not
 pub const QuoteRequestHelper = struct {
@@ -54,17 +57,23 @@ pub const QuoteRequestHelper = struct {
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ModifyTable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        const request: ?*HttpServletRequest = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
+        const request: ?*HttpServletRequest = Inheritance.upcast(?*HttpServletRequest, Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
         this.weblisketSession = Inheritance.callStatic(WeblisketSession, "create2", .{ hashMap, pageContext });
         this.quoteRequest = Inheritance.callStatic(QuoteRequest, "create2", .{ this.weblisketSession.?.getUserName(), request });
-        const storeName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ StoreFrontData.getInstance().?.NAME }));
-        if (storeName != null) {
+        const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* })));
+        if (!Object.isNull(storeName)) {
             this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ storeName }));
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -83,17 +92,17 @@ pub const QuoteRequestHelper = struct {
             const values: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.quoteRequest.?.toVector());
             _ = Inheritance.call(Inheritance.receiverOf(QuoteRequestEntityFactory.getInstance().?, "getQuoteRequestEntityInstance").getQuoteRequestEntityInstance().?, "insert", .{ values });
             const success: ?*String = String.literal("New QuoteRequest Successfully added to the QuoteRequest Table");
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N66867: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66867 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("add()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to add QuoteRequest"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("add()"), e });
+//             if (Inheritance.call((jclinit_N67025: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67025 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("add()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -102,23 +111,23 @@ pub const QuoteRequestHelper = struct {
             const values: ?*HashMap = Inheritance.upcast(?*HashMap, self.quoteRequest.?.toHashMap());
             _ = Inheritance.call(Inheritance.receiverOf(QuoteRequestEntityFactory.getInstance().?, "getQuoteRequestEntityInstance").getQuoteRequestEntityInstance().?, "update", .{ self.quoteRequest.?.getUserName(), values });
             const success: ?*String = String.literal("New QuoteRequest Successfully updated");
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N67362: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67362 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("update()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to update QuoteRequest"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("update()"), e });
+//             if (Inheritance.call((jclinit_N67520: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67520 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("update()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
     pub fn delete(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(self, "commonStrings").*.?.NOT_IMPLEMENTED);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*));
     }
 };
 

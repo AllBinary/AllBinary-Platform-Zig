@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const Globals = @import("org/allbinary/globals/Globals.zig").Globals;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TestRemoteLogUtil = struct {
     const Self = @This();
@@ -31,18 +32,24 @@ pub const TestRemoteLogUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        _ = Inheritance.call(Globals.getInstance().?, "init", .{ Inheritance.receiverOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(this).?.class))).?, "getClassLoader").getClassLoader(), TestRemoteLogUtil.PATH });
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        _ = Inheritance.call(Globals.getInstance().?, "init", .{ @import("java/lang/ClassLoader.zig").ClassLoader.of(@as(?*anyopaque, @ptrCast(@constCast(Object.of(this).?.class)))), TestRemoteLogUtil.PATH });
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, String.literal("Test"), String.literal("TestClass"), exception: { _ = String.literal("Pretend Exception"); break :exception error.Exception; } });
-        return this;
+        _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, String.literal("Test"), String.literal("TestClass"), exception: { _ = .{ String.literal("Pretend Exception") }; break :exception error.Exception; } });
     }
     
 
     // throws Exception
     pub fn main(args: []?*String) void {
         _ = args;
-        TestRemoteLogUtil.create();
+        _ = TestRemoteLogUtil.create();
     }
 };
 

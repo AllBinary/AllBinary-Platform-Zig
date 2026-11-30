@@ -27,8 +27,8 @@ pub const GenericModuleConfigurationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getSelectedGenericProfileFn: *const fn (pointer: *anyopaque) ?*GenericProfile,
-    setSelectedGenericProfileFn: *const fn (pointer: *anyopaque, selectedGenericProfile: ?*GenericProfile) void,
+    getSelectedGenericProfileFn: *const fn (interface_pointer: *anyopaque) ?*GenericProfile,
+    setSelectedGenericProfileFn: *const fn (interface_pointer: *anyopaque, selectedGenericProfile: ?*GenericProfile) void,
 
     pub fn getSelectedGenericProfile(self: *Self) ?*GenericProfile {
         return self.getSelectedGenericProfileFn(self.pointer);
@@ -44,19 +44,20 @@ pub const GenericModuleConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getSelectedGenericProfile(pointer: *anyopaque) ?*GenericProfile {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSelectedGenericProfile(interface_pointer: *anyopaque) ?*GenericProfile {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GenericProfile, Inheritance.receiver(implementation, "getSelectedGenericProfile").getSelectedGenericProfile());
             }
-            fn setSelectedGenericProfile(pointer: *anyopaque, selectedGenericProfile: ?*GenericProfile) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSelectedGenericProfile").setSelectedGenericProfile(selectedGenericProfile);
+            fn setSelectedGenericProfile(interface_pointer: *anyopaque, selectedGenericProfile: ?*GenericProfile) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSelectedGenericProfile", .{ selectedGenericProfile });
             }
         };
         const this = allocator.create(Self) catch unreachable;

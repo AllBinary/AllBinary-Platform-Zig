@@ -55,7 +55,7 @@ pub const HealthHudWidget = struct {
         this.max = 0;
         
         this.gameTickTimeDelayHelper = Inheritance.upcast(?*GameTickTimeDelayHelper, GameTickTimeDelayHelperFactory.getInstance());
-        this.timeDelayHelper = Inheritance.upcast(?*TimeDelayHelper, NoTimeDelayHelper.SINGLETON);
+        this.timeDelayHelper = Inheritance.upcast(?*TimeDelayHelper, (jclinit_N66893: { Inheritance.clinit(NoTimeDelayHelper); break :jclinit_N66893 Inheritance.Declaring(NoTimeDelayHelper, "SINGLETON").SINGLETON; }));
         this.slowBeatTimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1280 });
         this.mediumBeatTimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 640 });
         this.fastBeatTimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 320 });
@@ -65,19 +65,25 @@ pub const HealthHudWidget = struct {
     pub fn create4(animationInterface: ?*Animation, healthInterface: ?*Health, location: i32, direction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(animationInterface, healthInterface, location, direction);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, animationInterface: ?*Animation, healthInterface: ?*Health, location: i32, direction: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* });
         this.initFields();
         this.animationInterface = animationInterface;
         this.healthInterface = healthInterface;
         _ = Inheritance.call(this.healthInterface.?, "addListener", .{ this });
-        this.healthScale = ((divide_N66298: { const left_N66298 = this.healthInterface.?.getMaxHealth(); const right_N66298 = 6; break :divide_N66298 if (comptime @typeInfo(@TypeOf(left_N66298)) == .int or @TypeOf(left_N66298) == comptime_int) @divTrunc(left_N66298, right_N66298) else left_N66298 / right_N66298; })) + 1;
+        this.healthScale = (Inheritance.divide(this.healthInterface.?.getMaxHealth(), 6)) + 1;
         _ = this.onHealthChange();
         Inheritance.fieldPointer(this, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, healthInterface.?.getMaxHealth(), 16));
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 16;
         this.xArray = Inheritance.upcast(@TypeOf(this.xArray), array_N66436: { const array_N66436_array = allocator.alloc(i32, @intCast(30)) catch unreachable; @memset(array_N66436_array, 0); break :array_N66436 array_N66436_array; });
         _ = this.update();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -94,14 +100,14 @@ pub const HealthHudWidget = struct {
     
 
     pub fn setX(self: *Self, x: i32) void {
-        _ = Inheritance.call(&self.base, "setX", .{ x });
+        _ = Inheritance.callSuper(&self.base, "setX", .{ x });
         _ = self.update();
     }
     
 
     pub fn onHealthChange(self: *Self) void {
-        self.max = ((divide_N67112: { const left_N67112 = self.healthInterface.?.getHealth(); const right_N67112 = self.healthScale; break :divide_N67112 if (comptime @typeInfo(@TypeOf(left_N67112)) == .int or @TypeOf(left_N67112) == comptime_int) @divTrunc(left_N67112, right_N67112) else left_N67112 / right_N67112; }));
-        self.timeDelayHelper = Inheritance.upcast(@TypeOf(self.timeDelayHelper), NoTimeDelayHelper.SINGLETON);
+        self.max = (Inheritance.divide(self.healthInterface.?.getHealth(), self.healthScale));
+        self.timeDelayHelper = Inheritance.upcast(@TypeOf(self.timeDelayHelper), (jclinit_N67168: { Inheritance.clinit(NoTimeDelayHelper); break :jclinit_N67168 Inheritance.Declaring(NoTimeDelayHelper, "SINGLETON").SINGLETON; }));
         if (self.max <= 1 and self.healthInterface.?.isAlive()) {
             self.max = 1;
             if (Inheritance.arithmetic(.greater, Inheritance.arithmetic(.subtract, self.healthScale, self.healthInterface.?.getHealth()), @divTrunc((self.healthScale * 2), 3))) {
@@ -130,7 +136,7 @@ pub const HealthHudWidget = struct {
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

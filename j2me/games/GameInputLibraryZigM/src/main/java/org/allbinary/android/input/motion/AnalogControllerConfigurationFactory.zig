@@ -30,11 +30,18 @@ pub const AnalogControllerConfigurationFactory = struct {
     SCALE_VALUE: i32 = 0,
     available: bool = false,
     analogControllerConfigurationEvent: ?*AnalogControllerConfigurationEvent = null,
-    var instance: ?*AnalogControllerConfigurationFactory = undefined;
+    var instance: ?*AnalogControllerConfigurationFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnalogControllerConfigurationFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const AnalogControllerConfigurationFactory = struct {
     
 
     pub fn getInstance() ?*AnalogControllerConfigurationFactory {
-        return Inheritance.upcast(?*AnalogControllerConfigurationFactory, AnalogControllerConfigurationFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnalogControllerConfigurationFactory, Inheritance.upcast(?*AnalogControllerConfigurationFactory, AnalogControllerConfigurationFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 

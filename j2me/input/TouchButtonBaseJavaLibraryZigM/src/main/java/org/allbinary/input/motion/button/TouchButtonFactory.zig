@@ -29,11 +29,18 @@ pub const TouchButtonFactory = struct {
     list: ?*BasicArrayList = null,
     savedList: ?*BasicArrayList = null,
     saved: bool = false,
-    var SINGLETON: ?*TouchButtonFactory = undefined;
+    var SINGLETON: ?*TouchButtonFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = TouchButtonFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +52,23 @@ pub const TouchButtonFactory = struct {
     
 
     pub fn getInstance() ?*TouchButtonFactory {
-        return Inheritance.upcast(?*TouchButtonFactory, TouchButtonFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*TouchButtonFactory, Inheritance.upcast(?*TouchButtonFactory, TouchButtonFactory.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -91,14 +106,14 @@ pub const TouchButtonFactory = struct {
     // throws Exception
     pub fn setList(self: *Self, list: ?*BasicArrayList) void {
         if (Object.isNull(list)) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Null List"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Null List") }; break :exception error.Exception; }});
         }
         self.list = list;
     }
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

@@ -30,25 +30,41 @@ const SmallIntegerSingletonFactory = @import("org/allbinary/logic/math/SmallInte
 const Waypoint = @import("org/allbinary/game/layer/waypoint/Waypoint.zig").Waypoint;
 const WaypointInfoHudPaintable = @import("org/allbinary/game/layer/waypoint/WaypointInfoHudPaintable.zig").WaypointInfoHudPaintable;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WorkWaypoint = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.waypoint.WorkWaypoint";
     base: Waypoint = undefined,
-    pub var ID: ?*Integer = undefined;
+    pub var ID: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         ID = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 25 }));
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Waypoint);
+        staticInit();
+    }
     
 
     pub fn create1(ownerLayer: ?*PathFindingLayerInterface) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Waypoint, "create2", .{ ownerLayer, WorkSound.getInstance() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(ownerLayer);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, ownerLayer: ?*PathFindingLayerInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayer, WorkSound.getInstance() });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -66,25 +82,25 @@ pub const WorkWaypoint = struct {
             {
                 var index: i32 = occupyList.?.size();
                 while (value_N66645: { index -= 1; break :value_N66645 index; } >= 0) {
-                geologicalGeographicMapCellPosition = Inheritance.cast(?*GeologicalGeographicMapCellPosition, Inheritance.call(occupyList.?, "get", .{ index }));
+                geologicalGeographicMapCellPosition = Inheritance.upcast(@TypeOf(geologicalGeographicMapCellPosition), Inheritance.cast(?*GeologicalGeographicMapCellPosition, Inheritance.call(occupyList.?, "get", .{ index })));
                 geologicalResource = Inheritance.upcast(@TypeOf(geologicalResource), Inheritance.receiver(geologicalGeographicMapCellPosition.?, "getGeologicalResource").getGeologicalResource());
-                if (geologicalResource.?.getTotal() >= 1) {
+                if (Inheritance.arithmetic(.greater_equal, geologicalResource.?.getTotal(), 1)) {
                     outOfResources = false;
-                    const maxResourceLoad: i32 = @as(i32, @intCast(Inheritance.receiver(unitLayer.?, "getMaxResourceLoad").getMaxResourceLoad()));
+                    const maxResourceLoad: i32 = Inheritance.number(i32, Inheritance.receiver(unitLayer.?, "getMaxResourceLoad").getMaxResourceLoad());
                     _ = Inheritance.call(geologicalResource.?, "remove", .{ maxResourceLoad });
                     _ = Inheritance.call(unitLayer.?, "setLoad", .{ maxResourceLoad });
                 }
                 }
             }
-            const waypointInfoHudPaintable: ?*WaypointInfoHudPaintable = Inheritance.cast(?*WaypointInfoHudPaintable, Inheritance.receiver(Inheritance.fieldPointer(self, "ownerLayer").*.?, "getHudPaintable").getHudPaintable());
+            const waypointInfoHudPaintable: ?*WaypointInfoHudPaintable = Inheritance.upcast(?*WaypointInfoHudPaintable, Inheritance.cast(?*WaypointInfoHudPaintable, Inheritance.receiver(Inheritance.fieldPointer(self, "ownerLayer").*.?, "getHudPaintable").getHudPaintable()));
             if (Object.same(Inheritance.fieldPointer(self, "ownerLayer").*, Inheritance.receiver(waypointInfoHudPaintable.?, "getRtsLayer").getRtsLayer())) {
                 _ = Inheritance.receiver(waypointInfoHudPaintable.?, "updateSelectionInfo").updateSelectionInfo();
             }
             if (!outOfResources) {
-                const unitWaypointBehavior: ?*UnitWaypointBehavior = Inheritance.cast(?*UnitWaypointBehavior, Inheritance.receiver(unitLayer.?, "getWaypointBehavior").getWaypointBehavior());
+                const unitWaypointBehavior: ?*UnitWaypointBehavior = Inheritance.upcast(?*UnitWaypointBehavior, Inheritance.cast(?*UnitWaypointBehavior, Inheritance.receiver(unitLayer.?, "getWaypointBehavior").getWaypointBehavior()));
                 var rtsLayer: ?*RTSLayer = null;
                 while (Inheritance.receiverOf(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "size").size() > 0) {
-                    rtsLayer = Inheritance.cast(?*RTSLayer, Inheritance.call(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "get", .{ 0 }));
+                    rtsLayer = Inheritance.upcast(@TypeOf(rtsLayer), Inheritance.cast(?*RTSLayer, Inheritance.call(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "get", .{ 0 })));
                     if (Inheritance.receiver(rtsLayer.?, "isDestroyed").isDestroyed()) {
                         _ = Inheritance.call(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "remove", .{ rtsLayer });
                     } else {
@@ -98,7 +114,7 @@ pub const WorkWaypoint = struct {
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 2;
     }
 };

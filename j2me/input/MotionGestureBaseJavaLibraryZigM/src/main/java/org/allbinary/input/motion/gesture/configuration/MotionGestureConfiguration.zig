@@ -53,8 +53,14 @@ pub const MotionGestureConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -69,7 +75,7 @@ pub const MotionGestureConfiguration = struct {
     
 
     pub fn getAssociateCommandActionsList(self: *Self) ?*BasicArrayList {
-        return self.activeCommands;
+        return Inheritance.upcast(?*BasicArrayList, self.activeCommands);
     }
     
 
@@ -114,7 +120,7 @@ pub const MotionGestureConfiguration = struct {
     
 
     pub fn getButton(self: *Self) ?*String {
-        return self.button;
+        return Inheritance.upcast(?*String, self.button);
     }
     
 
@@ -124,7 +130,7 @@ pub const MotionGestureConfiguration = struct {
     
 
     pub fn getColor(self: *Self) ?*BasicColor {
-        return self.color;
+        return Inheritance.upcast(?*BasicColor, self.color);
     }
     
 

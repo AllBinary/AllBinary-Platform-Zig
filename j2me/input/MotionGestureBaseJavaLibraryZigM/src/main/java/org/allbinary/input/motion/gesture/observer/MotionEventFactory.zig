@@ -44,11 +44,17 @@ pub const MotionEventFactory = struct {
     pub fn create2(source: ?Object, id: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(source, id);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, source: ?Object, id: i32) void {
+        _ = &this;
         this.initFields();
         this.source = source;
         this.id = id;
         MotionEventFactory.index = Inheritance.upcast(@TypeOf(MotionEventFactory.index), Inheritance.receiverOf(Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "LAST_MOTION").*.?, "getId").getId());
-        return this;
     }
     
 

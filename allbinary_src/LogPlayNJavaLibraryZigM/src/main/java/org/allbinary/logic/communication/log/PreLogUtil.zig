@@ -18,12 +18,14 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const JavaNative = @import("java/lang/JavaNative.zig");
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const PlayN = @import("playn/core/PlayN.zig").PlayN;
 const LogFormatUtil = @import("org/allbinary/logic/communication/log/LogFormatUtil.zig").LogFormatUtil;
+const Throwable = @import("java/lang/Throwable.zig").Throwable;
 
 //ActualPlatform
 pub const PreLogUtil = struct {
@@ -35,16 +37,22 @@ pub const PreLogUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn put(specialMessage: ?*String, anyType: ?Object, functionName: ?*String) void {
         var className: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(PreLogUtil, "getClassName", .{ anyType }));
-        if (className == null) {
-            className = Inheritance.upcast(@TypeOf(className), CommonStrings.getInstance().?.EMPTY);
+        if (Object.isNull(className)) {
+            className = Inheritance.upcast(@TypeOf(className), Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
         }
-        className = Inheritance.upcast(@TypeOf(className), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ className }).?, "append", .{ CommonSeps.getInstance().?.FORWARD_SLASH }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ anyType }) }))));
+        className = Inheritance.upcast(@TypeOf(className), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ className }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "FORWARD_SLASH").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ anyType }) }))));
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(LogFormatUtil.getInstance().?, "getS", .{ className, functionName, specialMessage }));
         _ = Inheritance.call(PlayN.log().?, "debug", .{ String.plus(PreLogUtil.LOG_SUCCESS, message) });
     }
@@ -52,10 +60,10 @@ pub const PreLogUtil = struct {
 
     pub fn putOE(specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
         var className: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(PreLogUtil, "getClassName", .{ anyType }));
-        if (className == null) {
-            className = Inheritance.upcast(@TypeOf(className), CommonStrings.getInstance().?.EMPTY);
+        if (Object.isNull(className)) {
+            className = Inheritance.upcast(@TypeOf(className), Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
         }
-        className = Inheritance.upcast(@TypeOf(className), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ className }).?, "append", .{ CommonSeps.getInstance().?.FORWARD_SLASH }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ anyType }) }))));
+        className = Inheritance.upcast(@TypeOf(className), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ className }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "FORWARD_SLASH").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ anyType }) }))));
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(LogFormatUtil.getInstance().?, "get", .{ className, functionName, specialMessage, exception }));
         _ = Inheritance.call(PlayN.log().?, "error", .{ String.plus(PreLogUtil.LOG_SUCCESS, message), Inheritance.cast(?anyerror, exception) });
     }
@@ -74,8 +82,7 @@ pub const PreLogUtil = struct {
     
 
     pub fn getClassName(anyType: ?Object) ?*String {
-        _ = anyType;
-        @panic("abstract method getClassName");
+        return JavaNative.call(?*String, "swt-win32-4430.dll", "Java_org_allbinary_logic_communication_log_PreLogUtil_getClassName", .{ anyType });
     }
 };
 

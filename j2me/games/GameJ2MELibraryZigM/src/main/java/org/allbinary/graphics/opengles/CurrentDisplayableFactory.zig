@@ -60,11 +60,18 @@ pub const CurrentDisplayableFactory = struct {
     openGlReadydisplayable: ?*Displayable = null,
     runnable: ?*GameRunnable = null,
     usedRunnable: ?*GameRunnable = null,
-    var instance: ?*CurrentDisplayableFactory = undefined;
+    var instance: ?*CurrentDisplayableFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CurrentDisplayableFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -86,20 +93,28 @@ pub const CurrentDisplayableFactory = struct {
     
 
     pub fn getInstance() ?*CurrentDisplayableFactory {
-        return Inheritance.upcast(?*CurrentDisplayableFactory, CurrentDisplayableFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CurrentDisplayableFactory, Inheritance.upcast(?*CurrentDisplayableFactory, CurrentDisplayableFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ Inheritance.fieldPointer(this.canvasStrings.?, "ABOUT").* });
         _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ Inheritance.fieldPointer(this.canvasStrings.?, "OPTIONS").* });
-        _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ GameInputMappingCanvas.NAME });
-        _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ GameInputMappingInstructionsCanvas.NAME });
-        _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ HighScoresCanvas.NAME });
-        return this;
+        _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ (jclinit_N67119: { Inheritance.clinit(GameInputMappingCanvas); break :jclinit_N67119 Inheritance.Declaring(GameInputMappingCanvas, "NAME").NAME; }) });
+        _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ (jclinit_N67161: { Inheritance.clinit(GameInputMappingInstructionsCanvas); break :jclinit_N67161 Inheritance.Declaring(GameInputMappingInstructionsCanvas, "NAME").NAME; }) });
+        _ = Inheritance.call(this.DEFAULT_CHILD_NAME_LIST.?, "add", .{ (jclinit_N67203: { Inheritance.clinit(HighScoresCanvas); break :jclinit_N67203 Inheritance.Declaring(HighScoresCanvas, "NAME").NAME; }) });
     }
     
 
@@ -127,7 +142,7 @@ pub const CurrentDisplayableFactory = struct {
     
 
     pub fn getOpenGlReadydisplayable(self: *Self) ?*Displayable {
-        return self.openGlReadydisplayable;
+        return Inheritance.upcast(?*Displayable, self.openGlReadydisplayable);
     }
     
 
@@ -156,8 +171,8 @@ pub const CurrentDisplayableFactory = struct {
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             const stringMaker: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringMaker.?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ self.openGlReadydisplayable }) });
-            if (SWTUtil.isSWT and !Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
-                _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ SWTUtil.SWT }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ self.RUNNABLE }).?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ NullRunnable.getInstance() }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
+            if ((jclinit_N68567: { Inheritance.clinit(SWTUtil); break :jclinit_N68567 SWTUtil.isSWT; }) and !Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
+                _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ (jclinit_N69537: { Inheritance.clinit(SWTUtil); break :jclinit_N69537 Inheritance.Declaring(SWTUtil, "SWT").SWT; }) }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ self.RUNNABLE }).?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ NullRunnable.getInstance() }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
                 _ = Inheritance.call(self, "setUsedRunnable", .{ NullWaitGameRunnable.getInstance() });
             } else if (J2MEUtil.isHTML()) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(GraphicsStrings.getInstance().?, "HTML").* }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ self.RUNNABLE }).?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ self.runnable }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
@@ -174,12 +189,12 @@ pub const CurrentDisplayableFactory = struct {
     
 
     pub fn getDisplayable(self: *Self) ?*Displayable {
-        return self.displayable;
+        return Inheritance.upcast(?*Displayable, self.displayable);
     }
     
 
     pub fn getUsedRunnable(self: *Self) ?*GameRunnable {
-        return self.usedRunnable;
+        return Inheritance.upcast(?*GameRunnable, self.usedRunnable);
     }
     
 

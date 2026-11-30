@@ -33,13 +33,19 @@ pub const BasicArrayListS = struct {
     pub fn create1(size: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicArrayList, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT_ARRAY").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(size);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, size: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT_ARRAY").* });
         if (size < 0) {
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Init Size Exception: ") }).?, "appendint", .{ size }))); break :exception error.IllegalArgumentException; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Init Size Exception: ") }).?, "appendint", .{ size }))) }; break :exception error.IllegalArgumentException; }});
         }
         Inheritance.fieldPointer(this, "objectArray").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "objectArray").*), array_N65851: { const array_N65851_array = allocator.alloc(?Object, @intCast(size)) catch unreachable; @memset(array_N65851_array, null); break :array_N65851 array_N65851_array; });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

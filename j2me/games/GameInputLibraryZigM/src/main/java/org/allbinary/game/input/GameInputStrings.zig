@@ -38,11 +38,18 @@ pub const GameInputStrings = struct {
     UDPATE_CURRENT_TOUCH_INPUT_FACTORY: ?*String = null,
     ENABLE_PLAYER_GAME_INPUTS: ?*String = null,
     ENABLE_PLAYER_GAME_INPUT: ?*String = null,
-    var instance: ?*GameInputStrings = undefined;
+    var instance: ?*GameInputStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameInputStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -65,15 +72,23 @@ pub const GameInputStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameInputStrings {
-        return Inheritance.upcast(?*GameInputStrings, GameInputStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameInputStrings, Inheritance.upcast(?*GameInputStrings, GameInputStrings.instance));
     }
 };
 

@@ -33,11 +33,19 @@ pub const AnalogControllerConfigurationEventHandler = struct {
     pub const java_name = "org.allbinary.android.input.motion.event.AnalogControllerConfigurationEventHandler";
     base: BasicEventHandler = undefined,
     list: ?*BasicArrayList = null,
-    var instance: ?*AnalogControllerConfigurationEventHandler = undefined;
+    var instance: ?*AnalogControllerConfigurationEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnalogControllerConfigurationEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,17 +54,25 @@ pub const AnalogControllerConfigurationEventHandler = struct {
     
 
     pub fn getInstance() ?*AnalogControllerConfigurationEventHandler {
-        return Inheritance.upcast(?*AnalogControllerConfigurationEventHandler, AnalogControllerConfigurationEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnalogControllerConfigurationEventHandler, Inheritance.upcast(?*AnalogControllerConfigurationEventHandler, AnalogControllerConfigurationEventHandler.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -75,7 +91,7 @@ pub const AnalogControllerConfigurationEventHandler = struct {
 
     pub fn removeListener(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -85,20 +101,20 @@ pub const AnalogControllerConfigurationEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66543: { index -= 1; break :value_N66543 index; } >= 0) {
             { // try
-                const playerGameInput: ?*AnalogControllerConfigurationEventListenerInterface = Inheritance.cast(?*AnalogControllerConfigurationEventListenerInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const playerGameInput: ?*AnalogControllerConfigurationEventListenerInterface = Inheritance.upcast(?*AnalogControllerConfigurationEventListenerInterface, Inheritance.cast(?*AnalogControllerConfigurationEventListenerInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(playerGameInput.?, "onAnalogControllerConfigurationEvent", .{ Inheritance.cast(?*AnalogControllerConfigurationEvent, eventObject) });
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
-        _ = Inheritance.call(&self.base, "fireEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "fireEvent", .{ eventObject });
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const analogControllerConfigurationEventListenerInterface: ?*AnalogControllerConfigurationEventListenerInterface = Inheritance.upcast(?*AnalogControllerConfigurationEventListenerInterface, (Inheritance.cast(?*AnalogControllerConfigurationEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(analogControllerConfigurationEventListenerInterface.?, "onAnalogControllerConfigurationEvent", .{ Inheritance.cast(?*AnalogControllerConfigurationEvent, eventObject) });
     }

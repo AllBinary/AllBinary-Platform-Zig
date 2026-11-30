@@ -33,29 +33,44 @@ pub const InGameOptionsForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.InGameOptionsForm";
     base: CommandForm = undefined,
-    pub var DISPLAY: ?*Command = undefined;
-    pub var SAVE: ?*Command = undefined;
-    pub var DEFAULT: ?*Command = undefined;
+    pub var DISPLAY: ?*Command = null;
+    pub var SAVE: ?*Command = null;
+    pub var DEFAULT: ?*Command = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        DISPLAY = Inheritance.callStatic(Command, "create4", .{ String.literal("Options In Game"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 1 });
-        SAVE = Inheritance.callStatic(Command, "create4", .{ String.literal("Save"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 1 });
-        DEFAULT = Inheritance.callStatic(Command, "create4", .{ String.literal("Default"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 1 });
+        DISPLAY = Inheritance.callStatic(Command, "create4", .{ String.literal("Options In Game"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N65928: { Inheritance.clinit(Command); break :jclinit_N65928 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 1 });
+        SAVE = Inheritance.callStatic(Command, "create4", .{ String.literal("Save"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66029: { Inheritance.clinit(Command); break :jclinit_N66029 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 1 });
+        DEFAULT = Inheritance.callStatic(Command, "create4", .{ String.literal("Default"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66130: { Inheritance.clinit(Command); break :jclinit_N66130 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CommandForm);
+        staticInit();
     }
     
 
     pub fn create4(commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CommandForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(commandListener, title, backgrounBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         const gameFeatureFormUtil: ?*GameFeatureFormUtil = Inheritance.upcast(?*GameFeatureFormUtil, GameFeatureFormUtil.getInstance());
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(InGameFeatureChoiceGroups.getExclusiveInstance().?, "get").get(), Choice.EXCLUSIVE });
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(InGameFeatureChoiceGroups.getMultipleInstance().?, "get").get(), Choice.MULTIPLE });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(InGameFeatureChoiceGroups.getExclusiveInstance().?, "get").get(), (jclinit_N66379: { Inheritance.clinit(Choice); break :jclinit_N66379 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(InGameFeatureChoiceGroups.getMultipleInstance().?, "get").get(), (jclinit_N66445: { Inheritance.clinit(Choice); break :jclinit_N66445 Inheritance.Declaring(Choice, "MULTIPLE").MULTIPLE; }) });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

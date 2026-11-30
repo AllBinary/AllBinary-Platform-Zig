@@ -13,16 +13,24 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const JsMethod = @import("jsinterop/annotations/JsMethod.zig").JsMethod;
 const System = @import("java/lang/System.zig").System;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const ArrayUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.ArrayUtil";
     mathUtil: ?*MathUtil = null,
-    var instance: ?*ArrayUtil = undefined;
+    var instance: ?*ArrayUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ArrayUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -30,15 +38,23 @@ pub const ArrayUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ArrayUtil {
-        return Inheritance.upcast(?*ArrayUtil, ArrayUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ArrayUtil, Inheritance.upcast(?*ArrayUtil, ArrayUtil.instance));
     }
     
 
@@ -112,7 +128,7 @@ pub const ArrayUtil = struct {
     
 
     pub fn reverse(self: *Self, intArray: []i32) void {
-        _ = self;
+        _ = &self;
         const length: i32 = @as(i32, @intCast(intArray.len)) - 1;
         var temp: i32 = 0;
         const size: i32 = @divTrunc(length, 2);
@@ -128,7 +144,7 @@ pub const ArrayUtil = struct {
     
 
     pub fn flip(self: *Self, intArray: []i32, width: i32, height: i32) void {
-        _ = self;
+        _ = &self;
         const length: i32 = height - 1;
         var temp: i32 = 0;
         var index: i32 = 0;
@@ -152,7 +168,7 @@ pub const ArrayUtil = struct {
     
 
     pub fn toStringFromTwoDimensionaArray(self: *Self, twoDimensionalIntArray: [][]i32) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const endIndex: i32 = @as(i32, @intCast(twoDimensionalIntArray.len));
@@ -177,7 +193,7 @@ pub const ArrayUtil = struct {
     
 
     pub fn toStringFromObjectArray(self: *Self, objectArray: []?Object) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         {
@@ -192,7 +208,7 @@ pub const ArrayUtil = struct {
     
 
     pub fn toStringFromByteArray(self: *Self, byteArray: []i8) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         {

@@ -23,11 +23,18 @@ pub const InitEmulatorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.emulator.InitEmulatorFactory";
     initEmulator: bool = false,
-    var instance: ?*InitEmulatorFactory = undefined;
+    var instance: ?*InitEmulatorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InitEmulatorFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -35,15 +42,23 @@ pub const InitEmulatorFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*InitEmulatorFactory {
-        return Inheritance.upcast(?*InitEmulatorFactory, InitEmulatorFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InitEmulatorFactory, Inheritance.upcast(?*InitEmulatorFactory, InitEmulatorFactory.instance));
     }
     
 

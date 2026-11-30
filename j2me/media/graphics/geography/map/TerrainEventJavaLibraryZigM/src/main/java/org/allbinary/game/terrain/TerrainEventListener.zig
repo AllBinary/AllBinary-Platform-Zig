@@ -28,8 +28,14 @@ pub const TerrainEventListener = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -46,7 +52,7 @@ pub const TerrainEventListener = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

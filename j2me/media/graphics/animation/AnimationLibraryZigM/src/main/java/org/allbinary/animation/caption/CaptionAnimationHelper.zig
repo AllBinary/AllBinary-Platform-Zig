@@ -50,11 +50,17 @@ pub const CaptionAnimationHelper = struct {
     pub fn create5(captionAnimation: ?*Animation, captionDx: i32, captionDy: i32, dx: i32, dy: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CaptionAnimationHelperBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit5(captionAnimation, captionDx, captionDy, dx, dy);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, captionAnimation: ?*Animation, captionDx: i32, captionDy: i32, dx: i32, dy: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.captionAnimation = Inheritance.upcast(@TypeOf(this.captionAnimation), Inheritance.callStatic(CaptionAnimation, "create6", .{ captionAnimation, this.textAnimation, captionDx, captionDy, dx, dy }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

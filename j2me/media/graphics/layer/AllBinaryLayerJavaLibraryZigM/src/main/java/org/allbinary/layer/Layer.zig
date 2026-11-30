@@ -36,11 +36,18 @@ pub const Layer = struct {
     width: i32 = 0,
     height: i32 = 0,
     visible: bool = false,
-    pub var ID: ?*Integer = undefined;
+    pub var ID: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         ID = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -55,12 +62,19 @@ pub const Layer = struct {
     
 
     pub fn create2(width: i32, height: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(width, height);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, width: i32, height: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setLayerWidth", .{ width });
         _ = Inheritance.call(this, "setLayerHeight", .{ height });
-        return this;
     }
     
 
@@ -110,7 +124,7 @@ pub const Layer = struct {
     
 
     pub fn getDepth(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -151,7 +165,7 @@ pub const Layer = struct {
 
     pub fn toStringAppend(self: *Self, stringBuffer: ?*StringMaker) void {
         _ = stringBuffer;
-        _ = self;
+        _ = &self;
     }
 };
 

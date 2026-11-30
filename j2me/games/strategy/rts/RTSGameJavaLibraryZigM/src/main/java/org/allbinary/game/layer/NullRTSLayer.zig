@@ -31,6 +31,8 @@ const Sound = @import("org/allbinary/media/audio/Sound.zig").Sound;
 const NullPathFindingLayer = @import("org/allbinary/game/layer/NullPathFindingLayer.zig").NullPathFindingLayer;
 const PlayerOwnedRTSLayers = @import("org/allbinary/game/layer/PlayerOwnedRTSLayers.zig").PlayerOwnedRTSLayers;
 const RTSPlayerLayerInterface = @import("org/allbinary/game/layer/RTSPlayerLayerInterface.zig").RTSPlayerLayerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const NullRTSLayer = struct {
     const Self = @This();
@@ -38,24 +40,39 @@ pub const NullRTSLayer = struct {
     pub const java_interfaces = .{ RTSPlayerLayerInterface };
     base: NullPathFindingLayer = undefined,
     // Implements RTSPlayerLayerInterface
-    pub var NULL_RTS_LAYER: ?*NullRTSLayer = undefined;
+    pub var NULL_RTS_LAYER: ?*NullRTSLayer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_RTS_LAYER = NullRTSLayer.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(NullPathFindingLayer);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = NullPathFindingLayer.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -63,51 +80,51 @@ pub const NullRTSLayer = struct {
     // throws Exception
     pub fn processInput(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         _ = layerManager;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn initInputProcessors(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getGameNotificationHud(self: *Self) ?*GameNotificationHud {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCurrentScrollSelectionForm(self: *Self) ?*ScrollSelectionForm {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn setCurrentScrollSelectionForm(self: *Self, currentScrollSelectionForm: ?*ScrollSelectionForm) void {
         _ = currentScrollSelectionForm;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getBuildingScrollSelectionForm(self: *Self) ?*ScrollSelectionForm {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getPlayerGameInput(self: *Self) ?*PlayerGameInput {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -115,7 +132,7 @@ pub const NullRTSLayer = struct {
     // throws Exception
     pub fn onDestroyed(self: *Self, destroyedEvent: ?*DestroyedEvent) void {
         _ = destroyedEvent;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -123,38 +140,38 @@ pub const NullRTSLayer = struct {
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCapital(self: *Self) ?*Capital {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getRTSFormInput(self: *Self) ?*RTSFormInput {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*RTSFormInput, NullRTSFormInputFactory.getInstance());
     }
     
 
     pub fn add(self: *Self, sound: ?*Sound) void {
         _ = sound;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getPlayerOwnedRTSLayers(self: *Self) ?*PlayerOwnedRTSLayers {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn implmentsArtificialIntelligenceCompositeInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

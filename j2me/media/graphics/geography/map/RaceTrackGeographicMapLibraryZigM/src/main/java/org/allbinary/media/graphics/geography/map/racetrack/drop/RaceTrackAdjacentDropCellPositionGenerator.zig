@@ -44,6 +44,7 @@ const RaceTrackGeographicMapCellTypeFactory = @import("org/allbinary/media/graph
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 const RaceTrackAdjacentDropLayerFactory = @import("org/allbinary/media/graphics/geography/map/racetrack/drop/RaceTrackAdjacentDropLayerFactory.zig").RaceTrackAdjacentDropLayerFactory;
 const RaceTrackDropCellPositionGenerator = @import("org/allbinary/media/graphics/geography/map/racetrack/drop/RaceTrackDropCellPositionGenerator.zig").RaceTrackDropCellPositionGenerator;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RaceTrackAdjacentDropCellPositionGenerator = struct {
     const Self = @This();
@@ -54,11 +55,19 @@ pub const RaceTrackAdjacentDropCellPositionGenerator = struct {
     surroundingCellPositions: []?*GeographicMapCellPosition = &.{},
     hashtable: ?*ABHashtable = null,
     geographicMapDirectionUtil: ?*GeographicMapDirectionUtil = null,
-    var SINGLETON: ?*RaceTrackAdjacentDropCellPositionGenerator = undefined;
+    var SINGLETON: ?*RaceTrackAdjacentDropCellPositionGenerator = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = RaceTrackAdjacentDropCellPositionGenerator.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(RaceTrackDropCellPositionGenerator);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -71,76 +80,84 @@ pub const RaceTrackAdjacentDropCellPositionGenerator = struct {
     
 
     pub fn getInstance() ?*DropCellPositionGeneratorInterface {
-        return Inheritance.upcast(?*DropCellPositionGeneratorInterface, RaceTrackAdjacentDropCellPositionGenerator.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*DropCellPositionGeneratorInterface, Inheritance.upcast(?*DropCellPositionGeneratorInterface, RaceTrackAdjacentDropCellPositionGenerator.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RaceTrackDropCellPositionGenerator.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getFirstNonRoadAdjacentCellPosition(self: *Self, column: i32, row: i32) ?*GeographicMapCellPosition {
-        var nonRoadGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        var nonRoadGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66741: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66741 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
         const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiverOf(Inheritance.fieldPointer(self, "raceTrackGeographicMap").*.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
         self.surroundingCellPositions[@intCast(0)] = Inheritance.upcast(@TypeOf(self.surroundingCellPositions[@intCast(0)]), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column, row - 1 }));
         self.surroundingCellPositions[@intCast(1)] = Inheritance.upcast(@TypeOf(self.surroundingCellPositions[@intCast(1)]), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column, row + 1 }));
         self.surroundingCellPositions[@intCast(2)] = Inheritance.upcast(@TypeOf(self.surroundingCellPositions[@intCast(2)]), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column - 1, row }));
         self.surroundingCellPositions[@intCast(3)] = Inheritance.upcast(@TypeOf(self.surroundingCellPositions[@intCast(3)]), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column + 1, row }));
-        const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.cast(?*BaseRaceTrackGeographicMap, Inheritance.fieldPointer(self, "raceTrackGeographicMap").*);
-        const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(baseRaceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
+        const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.upcast(?*BaseRaceTrackGeographicMap, Inheritance.cast(?*BaseRaceTrackGeographicMap, Inheritance.fieldPointer(self, "raceTrackGeographicMap").*));
+        const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(baseRaceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
         var raceTrackGeographicMapCellType: ?*RaceTrackGeographicMapCellType = null;
         {
             var index: i32 = @as(i32, @intCast(self.surroundingCellPositions.len));
             while (value_N67479: { index -= 1; break :value_N67479 index; } >= 0) {
             geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), self.surroundingCellPositions[@intCast(index)]);
-            raceTrackGeographicMapCellType = Inheritance.cast(?*RaceTrackGeographicMapCellType, Inheritance.call(Inheritance.fieldPointer(self, "raceTrackGeographicMap").*.?, "getCellTypeAt", .{ geographicMapCellPosition }));
+            raceTrackGeographicMapCellType = Inheritance.upcast(@TypeOf(raceTrackGeographicMapCellType), Inheritance.cast(?*RaceTrackGeographicMapCellType, Inheritance.call(Inheritance.fieldPointer(self, "raceTrackGeographicMap").*.?, "getCellTypeAt", .{ geographicMapCellPosition })));
             if (!Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "isPath", .{ raceTrackGeographicMapCellType })) {
                 nonRoadGeographicMapCellPosition = geographicMapCellPosition;
                 break;
             }
             }
         }
-        return nonRoadGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, nonRoadGeographicMapCellPosition);
     }
     
 
     // throws Exception
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
-        _ = Inheritance.call(self.hashtable.?, "put", .{ AllBinaryGameLayerManager.ID, allBinaryGameLayerManager });
-        _ = Inheritance.call(&self.base, "update", .{ allBinaryGameLayerManager, geographicMapInterface });
+        _ = Inheritance.call(self.hashtable.?, "put", .{ (jclinit_N67739: { Inheritance.clinit(AllBinaryGameLayerManager); break :jclinit_N67739 Inheritance.Declaring(AllBinaryGameLayerManager, "ID").ID; }), allBinaryGameLayerManager });
+        _ = Inheritance.callSuper(&self.base, "update", .{ allBinaryGameLayerManager, geographicMapInterface });
     }
     
 
     // throws Exception
     pub fn drop(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, index: i32) void {
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "get", .{ index }));
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "get", .{ index })));
         const randomGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self, "getFirstNonRoadAdjacentCellPosition", .{ Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn(), Inheritance.receiver(geographicMapCellPosition.?, "getRow").getRow() }));
-        if (randomGeographicMapCellPosition == null) {
+        if (Object.isNull(randomGeographicMapCellPosition)) {
             return;
         }
         const dropCellPositionHistory: ?*DropCellPositionHistory = Inheritance.upcast(?*DropCellPositionHistory, DropCellPositionHistory.getInstance());
         if (!Inheritance.call(dropCellPositionHistory.?, "isCellPositionWithDrop", .{ geographicMapCellPosition })) {
             const direction: ?*Direction = Inheritance.upcast(?*Direction, Inheritance.call(self.geographicMapDirectionUtil.?, "getDirectionFromCellPositionToAdjacentCellPosition", .{ randomGeographicMapCellPosition, geographicMapCellPosition }));
-            const objectCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.hashtable.?, "get", .{ self.groupCommonFactory.?.ID }));
-            if (objectCanBeNull != null) {
+            const objectCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.hashtable.?, "get", .{ Inheritance.fieldPointer(self.groupCommonFactory.?, "ID").* }));
+            if (!Object.isNull(objectCanBeNull)) {
             } else {
-                _ = Inheritance.call(self.hashtable.?, "put", .{ self.groupCommonFactory.?.ID, BasicGroupFactory.getInstance().?.NONE_ARRAY });
+                _ = Inheritance.call(self.hashtable.?, "put", .{ Inheritance.fieldPointer(self.groupCommonFactory.?, "ID").*, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").* });
             }
-            _ = Inheritance.call(self.hashtable.?, "put", .{ DirectionFactory.getInstance().?.NAME, direction });
+            _ = Inheritance.call(self.hashtable.?, "put", .{ Inheritance.fieldPointer(DirectionFactory.getInstance().?, "NAME").*, direction });
             const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(randomGeographicMapCellPosition.?, "getPoint").getPoint());
             const x: i32 = point.?.getX();
             const y: i32 = point.?.getY();
             const z: i32 = point.?.getZ();
             const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(Inheritance.receiverOf(RaceTrackAdjacentDropLayerFactory.getInstance().?, "getRandomInstance").getRandomInstance().?, "getNextInstance", .{ self.hashtable, x, y, z }));
-            const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.cast(?*BaseRaceTrackGeographicMap, Inheritance.fieldPointer(self, "raceTrackGeographicMap").*);
+            const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.upcast(?*BaseRaceTrackGeographicMap, Inheritance.cast(?*BaseRaceTrackGeographicMap, Inheritance.fieldPointer(self, "raceTrackGeographicMap").*));
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.layerCoveringCellPositionsUtil.?, "getAll", .{ baseRaceTrackGeographicMap, randomGeographicMapCellPosition, layerInterface, BasicArrayListD.create() }));
             if (Inheritance.call(dropCellPositionHistory.?, "anyCellPositionWithDrop", .{ list })) {
                 return;

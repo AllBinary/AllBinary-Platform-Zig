@@ -46,10 +46,17 @@ pub const HealthBar = struct {
     
 
     pub fn create4(layerInterface: ?*AllBinaryLayer, healthInterface: ?*Health, animationInterface: ?*HealthBarAnimation, direction: i32) *Self {
-        _ = direction;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(layerInterface, healthInterface, animationInterface, direction);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, layerInterface: ?*AllBinaryLayer, healthInterface: ?*Health, animationInterface: ?*HealthBarAnimation, direction: i32) void {
+        _ = &this;
+        _ = direction;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.allbinaryLayer = layerInterface;
         this.animationInterface = animationInterface;
@@ -57,12 +64,11 @@ pub const HealthBar = struct {
         _ = Inheritance.call(this.healthInterface.?, "addListener", .{ this });
         _ = this.onHealthChange();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn onHealthChange(self: *Self) void {
-        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ (divide_N66050: { const left_N66050 = Inheritance.arithmetic(.multiply, self.healthInterface.?.getHealth(), Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth()); const right_N66050 = self.healthInterface.?.getMaxHealth(); break :divide_N66050 if (comptime @typeInfo(@TypeOf(left_N66050)) == .int or @TypeOf(left_N66050) == comptime_int) @divTrunc(left_N66050, right_N66050) else left_N66050 / right_N66050; }) });
+        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ Inheritance.divide(Inheritance.arithmetic(.multiply, self.healthInterface.?.getHealth(), Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth()), self.healthInterface.?.getMaxHealth()) });
     }
     
 

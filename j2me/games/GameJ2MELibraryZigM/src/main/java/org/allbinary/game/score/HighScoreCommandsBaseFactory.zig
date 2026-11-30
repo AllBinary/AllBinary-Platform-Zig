@@ -38,9 +38,15 @@ pub const HighScoreCommandsBaseFactory = struct {
     pub fn create1(HIGH_SCORE_COMMANDS: []?*Command) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(HIGH_SCORE_COMMANDS);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, HIGH_SCORE_COMMANDS: []?*Command) void {
+        _ = &this;
         this.initFields();
         this.HIGH_SCORE_COMMANDS = HIGH_SCORE_COMMANDS;
-        return this;
     }
     
 
@@ -67,7 +73,7 @@ pub const HighScoreCommandsBaseFactory = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.literal("No Such Command"); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such Command") }; break :exception error.Exception; }});
     }
 };
 

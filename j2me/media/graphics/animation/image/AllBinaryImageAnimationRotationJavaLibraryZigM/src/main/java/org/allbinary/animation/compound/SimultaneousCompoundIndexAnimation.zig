@@ -40,11 +40,17 @@ pub const SimultaneousCompoundIndexAnimation = struct {
     pub fn create2(animationInterfaceArray: []?*IndexedAnimation, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(animationInterfaceArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, animationInterfaceArray: []?*IndexedAnimation, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.animationInterfaceArray = animationInterfaceArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -97,12 +103,12 @@ pub const SimultaneousCompoundIndexAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

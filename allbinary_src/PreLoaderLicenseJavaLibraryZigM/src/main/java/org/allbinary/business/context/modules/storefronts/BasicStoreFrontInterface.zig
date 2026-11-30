@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const BasicStoreFrontInterface = struct {
@@ -27,38 +28,38 @@ pub const BasicStoreFrontInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestHtmlPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getCurrentHostNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getCurrentHostNamePathFn: *const fn (pointer: *anyopaque) ?*String,
-    getCurrentHomeHostNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getCurrentHomeHostNamePathFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getBasketNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getHomeHostNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getHomeHostNamePathFn: *const fn (pointer: *anyopaque) ?*String,
-    getHostNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getHostNamePathFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestHomeHostNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestHomeHostNamePathFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestHostNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestHostNamePathFn: *const fn (pointer: *anyopaque) ?*String,
-    getStaticPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getCategoryPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getSubStoresFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getTagLocationFn: *const fn (pointer: *anyopaque) ?*String,
-    getPackageLocationFn: *const fn (pointer: *anyopaque) ?*String,
-    getInventoryControlFn: *const fn (pointer: *anyopaque) ?*String,
-    getFtpFn: *const fn (pointer: *anyopaque) ?*String,
-    getFtpPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getFtpUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getFtpPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestFtpFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestFtpPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestFtpUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestFtpPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    getTimeCreatedFn: *const fn (pointer: *anyopaque) ?*String,
-    getLastModifiedFn: *const fn (pointer: *anyopaque) ?*String,
+    getTestHtmlPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCurrentHostNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCurrentHostNamePathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCurrentHomeHostNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCurrentHomeHostNamePathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getBasketNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getHomeHostNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getHomeHostNamePathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getHostNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getHostNamePathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestHomeHostNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestHomeHostNamePathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestHostNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestHostNamePathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getStaticPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCategoryPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSubStoresFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getTagLocationFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPackageLocationFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getInventoryControlFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFtpFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFtpPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFtpUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFtpPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestFtpFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestFtpPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestFtpUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestFtpPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTimeCreatedFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLastModifiedFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn getTestHtmlPath(self: *Self) ?*String {
         return self.getTestHtmlPathFn(self.pointer);
@@ -194,138 +195,139 @@ pub const BasicStoreFrontInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getTestHtmlPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestHtmlPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestHtmlPath").getTestHtmlPath());
             }
-            fn getCurrentHostName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCurrentHostName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCurrentHostName").getCurrentHostName());
             }
-            fn getCurrentHostNamePath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCurrentHostNamePath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCurrentHostNamePath").getCurrentHostNamePath());
             }
-            fn getCurrentHomeHostName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCurrentHomeHostName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCurrentHomeHostName").getCurrentHomeHostName());
             }
-            fn getCurrentHomeHostNamePath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCurrentHomeHostNamePath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCurrentHomeHostNamePath").getCurrentHomeHostNamePath());
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn getUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
             }
-            fn getBasketName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getBasketName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getBasketName").getBasketName());
             }
-            fn getHomeHostName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHomeHostName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getHomeHostName").getHomeHostName());
             }
-            fn getHomeHostNamePath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHomeHostNamePath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getHomeHostNamePath").getHomeHostNamePath());
             }
-            fn getHostName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHostName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getHostName").getHostName());
             }
-            fn getHostNamePath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHostNamePath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getHostNamePath").getHostNamePath());
             }
-            fn getTestHomeHostName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestHomeHostName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestHomeHostName").getTestHomeHostName());
             }
-            fn getTestHomeHostNamePath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestHomeHostNamePath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestHomeHostNamePath").getTestHomeHostNamePath());
             }
-            fn getTestHostName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestHostName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestHostName").getTestHostName());
             }
-            fn getTestHostNamePath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestHostNamePath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestHostNamePath").getTestHostNamePath());
             }
-            fn getStaticPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStaticPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStaticPath").getStaticPath());
             }
-            fn getCategoryPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCategoryPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCategoryPath").getCategoryPath());
             }
-            fn getSubStores(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSubStores(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getSubStores").getSubStores());
             }
-            fn getTagLocation(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTagLocation(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTagLocation").getTagLocation());
             }
-            fn getPackageLocation(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPackageLocation(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPackageLocation").getPackageLocation());
             }
-            fn getInventoryControl(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInventoryControl(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getInventoryControl").getInventoryControl());
             }
-            fn getFtp(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFtp(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFtp").getFtp());
             }
-            fn getFtpPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFtpPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFtpPath").getFtpPath());
             }
-            fn getFtpUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFtpUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFtpUserName").getFtpUserName());
             }
-            fn getFtpPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFtpPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFtpPassword").getFtpPassword());
             }
-            fn getTestFtp(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestFtp(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestFtp").getTestFtp());
             }
-            fn getTestFtpPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestFtpPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestFtpPath").getTestFtpPath());
             }
-            fn getTestFtpUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestFtpUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestFtpUserName").getTestFtpUserName());
             }
-            fn getTestFtpPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestFtpPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestFtpPassword").getTestFtpPassword());
             }
-            fn getTimeCreated(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTimeCreated(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTimeCreated").getTimeCreated());
             }
-            fn getLastModified(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLastModified(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLastModified").getLastModified());
             }
         };

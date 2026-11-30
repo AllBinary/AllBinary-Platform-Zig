@@ -47,7 +47,7 @@ pub const HtmlForm = struct {
         this.ACTION = String.literal("ACTION=\"");
         this.GET = String.literal("GET\"");
         this.POST = String.literal("POST\"");
-        this.METHODS = @constCast(&[_]?*String{ this.GET, this.POST })[0..];
+        this.METHODS = @constCast(&[_]?*String{ Inheritance.upcast(?*String, this.GET), Inheritance.upcast(?*String, this.POST) })[0..];
         this.METHOD = String.literal("METHOD=\"");
         this.method = null;
         
@@ -58,10 +58,16 @@ pub const HtmlForm = struct {
     pub fn create1(action: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(action);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, action: ?*String) void {
+        _ = &this;
         this.initFields();
         this.action = action;
         this.inputs = Inheritance.upcast(@TypeOf(this.inputs), BasicArrayListD.create());
-        return this;
     }
     
 
@@ -87,7 +93,7 @@ pub const HtmlForm = struct {
 
     pub fn toString(self: *Self) ?*String {
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        var result: ?*String = Inheritance.upcast(?*String, stringUtil.?.EMPTY_STRING);
+        var result: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         const inputArray: []?Object = self.inputs.?.toArray();
         const inputSize: i32 = @as(i32, @intCast(inputArray.len));
         result = self.FORMBEGIN;
@@ -106,7 +112,7 @@ pub const HtmlForm = struct {
             }
         }
         result = String.plus(result, self.FORMEND);
-        return result;
+        return Inheritance.upcast(?*String, result);
     }
 };
 

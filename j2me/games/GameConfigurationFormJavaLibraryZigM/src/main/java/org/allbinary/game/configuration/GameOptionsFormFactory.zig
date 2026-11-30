@@ -30,11 +30,18 @@ pub const GameOptionsFormFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameOptionsFormFactory";
     logUtil: ?*LogUtil = null,
-    var instance: ?*GameOptionsFormFactory = undefined;
+    var instance: ?*GameOptionsFormFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameOptionsFormFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,20 +50,28 @@ pub const GameOptionsFormFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameOptionsFormFactory {
-        return Inheritance.upcast(?*GameOptionsFormFactory, GameOptionsFormFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameOptionsFormFactory, Inheritance.upcast(?*GameOptionsFormFactory, GameOptionsFormFactory.instance));
     }
     
 
     pub fn init(self: *Self, commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) ?*CommandForm {
-        _ = self;
+        _ = &self;
         { // try
             return Inheritance.upcast(?*CommandForm, Inheritance.callStatic(GameOptionsForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }));
         }

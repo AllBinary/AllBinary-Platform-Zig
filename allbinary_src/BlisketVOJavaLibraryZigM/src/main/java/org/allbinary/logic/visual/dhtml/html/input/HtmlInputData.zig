@@ -31,11 +31,18 @@ pub const HtmlInputData = struct {
     RESET: ?*String = null,
     SUBMIT: ?*String = null,
     TYPES: []?*String = &.{},
-    var instance: ?*HtmlInputData = undefined;
+    var instance: ?*HtmlInputData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HtmlInputData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,19 +54,27 @@ pub const HtmlInputData = struct {
         this.PASSWORD = String.literal("password");
         this.RESET = String.literal("reset");
         this.SUBMIT = String.literal("submit");
-        this.TYPES = @constCast(&[_]?*String{ this.TEXT, this.RADIO, this.CHECKBOX, this.HIDDEN, this.IMAGE, this.PASSWORD, this.RADIO, this.RESET, this.SUBMIT })[0..];
+        this.TYPES = @constCast(&[_]?*String{ Inheritance.upcast(?*String, this.TEXT), Inheritance.upcast(?*String, this.RADIO), Inheritance.upcast(?*String, this.CHECKBOX), Inheritance.upcast(?*String, this.HIDDEN), Inheritance.upcast(?*String, this.IMAGE), Inheritance.upcast(?*String, this.PASSWORD), Inheritance.upcast(?*String, this.RADIO), Inheritance.upcast(?*String, this.RESET), Inheritance.upcast(?*String, this.SUBMIT) })[0..];
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*HtmlInputData {
-        return Inheritance.upcast(?*HtmlInputData, HtmlInputData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HtmlInputData, Inheritance.upcast(?*HtmlInputData, HtmlInputData.instance));
     }
 };
 

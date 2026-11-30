@@ -32,41 +32,47 @@ pub const PlatformImage = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getImage(self: *Self, graphicsSurface2: ?Object) ?Object {
         _ = graphicsSurface2;
-        _ = self;
-        return Inheritance.upcast(?Object, NullImage.NULL_IMAGE);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, (jclinit_N65618: { Inheritance.clinit(NullImage); break :jclinit_N65618 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
     }
     
 
     pub fn getSurfaceWidth(self: *Self, graphicsSurface2: ?Object, width: i32) i32 {
         _ = graphicsSurface2;
-        _ = self;
+        _ = &self;
         return width;
     }
     
 
     pub fn getSurfaceHeight(self: *Self, graphicsSurface2: ?Object, height: i32) i32 {
         _ = graphicsSurface2;
-        _ = self;
+        _ = &self;
         return height;
     }
     
 
     pub fn getWidth(self: *Self, image: ?*Image, width: i32) i32 {
         _ = image;
-        _ = self;
+        _ = &self;
         return width;
     }
     
 
     pub fn getHeight(self: *Self, image: ?*Image, height: i32) i32 {
         _ = image;
-        _ = self;
+        _ = &self;
         return height;
     }
     
@@ -76,7 +82,7 @@ pub const PlatformImage = struct {
         _ = width;
         _ = height;
         _ = image;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -88,7 +94,7 @@ pub const PlatformImage = struct {
         _ = anchor;
         _ = g2;
         _ = g;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -103,7 +109,7 @@ pub const PlatformImage = struct {
         _ = y_dst;
         _ = anchor;
         _ = g;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -116,7 +122,7 @@ pub const PlatformImage = struct {
         _ = width;
         _ = height;
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -129,13 +135,13 @@ pub const PlatformImage = struct {
         _ = width;
         _ = height;
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getData(self: *Self, image: ?*Image) []i32 {
         _ = image;
-        _ = self;
+        _ = &self;
         return Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
     }
 };

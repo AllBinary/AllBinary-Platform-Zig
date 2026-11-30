@@ -36,7 +36,7 @@ pub const NullGameCanvas = struct {
     pub const java_name = "org.allbinary.game.displayable.canvas.NullGameCanvas";
     base: AllBinaryGameCanvas = undefined,
     runningNull: bool = false,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
     pub const NO_GAME: ?*String = String.literal("No Background Game");
     pub const TYPE: i32 = 1;
 
@@ -45,12 +45,21 @@ pub const NullGameCanvas = struct {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryGameCanvas);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.runningNull = true;
     }
     
 
     pub fn createNull() ?*NullGameCanvas {
+        Self.jclinit();
         { // try
             return Inheritance.callStatic(NullGameCanvas, "create1", .{ AllBinaryGameLayerManager.getNullInstance() });
         }
@@ -61,30 +70,39 @@ pub const NullGameCanvas = struct {
     
 
     pub fn getInstance() ?*NullGameCanvas {
+        Self.jclinit();
         if (Object.same(NullGameCanvas.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             NullGameCanvas.instance = Inheritance.upcast(@TypeOf(NullGameCanvas.instance), NullGameCanvas.createNull());
         }
-        return Inheritance.cast(?*NullGameCanvas, NullGameCanvas.instance);
+        return Inheritance.upcast(?*NullGameCanvas, Inheritance.upcast(?*NullGameCanvas, Inheritance.cast(?*NullGameCanvas, NullGameCanvas.instance)));
     }
     
 
     // throws Exception
     pub fn createCanvas(gameLayerManager: ?*AllBinaryGameLayerManager) ?*NullGameCanvas {
+        Self.jclinit();
         const nullGameCanvas: ?*NullGameCanvas = Inheritance.callStatic(NullGameCanvas, "create1", .{ gameLayerManager });
         _ = Inheritance.call(nullGameCanvas.?, "setInitialized", .{ true });
         _ = Inheritance.call(nullGameCanvas.?, "setTitle", .{ NullGameCanvas.NO_GAME });
-        return nullGameCanvas;
+        return Inheritance.upcast(?*NullGameCanvas, nullGameCanvas);
     }
     
 
     pub fn create1(gameLayerManager: ?*AllBinaryGameLayerManager) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryGameCanvas, "create5", .{ NullCommandListener.NULL_COMMAND_LISTENER, gameLayerManager, NoHighScoresFactory.getInstance(), BasicBuildGameInitializerFactory.NULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY, false }).*;
-        this.initFields();
-        _ = Inheritance.call(&this.base, "setWait", .{ 1200 });
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(gameLayerManager);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, gameLayerManager: ?*AllBinaryGameLayerManager) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ (jclinit_N66551: { Inheritance.clinit(NullCommandListener); break :jclinit_N66551 Inheritance.Declaring(NullCommandListener, "NULL_COMMAND_LISTENER").NULL_COMMAND_LISTENER; }), gameLayerManager, NoHighScoresFactory.getInstance(), (jclinit_N66591: { Inheritance.clinit(BasicBuildGameInitializerFactory); break :jclinit_N66591 Inheritance.Declaring(BasicBuildGameInitializerFactory, "NULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY").NULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY; }), false });
+        this.initFields();
+        _ = Inheritance.callSuper(&this.base, "setWait", .{ 1200 });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -134,13 +152,13 @@ pub const NullGameCanvas = struct {
     // throws Exception
     pub fn buildGameInit(self: *Self, isProgress: bool) void {
         _ = isProgress;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn draw(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -155,7 +173,7 @@ pub const NullGameCanvas = struct {
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return NullGameCanvas.TYPE;
     }
 };

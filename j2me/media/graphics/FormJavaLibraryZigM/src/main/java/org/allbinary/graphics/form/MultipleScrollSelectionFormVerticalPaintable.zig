@@ -39,11 +39,17 @@ pub const MultipleScrollSelectionFormVerticalPaintable = struct {
     pub fn create1(multipleScrollSelectionForm: ?*MultipleScrollSelectionHorizontalForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ItemIndexPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(multipleScrollSelectionForm);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, multipleScrollSelectionForm: ?*MultipleScrollSelectionHorizontalForm) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.multipleScrollSelectionForm = multipleScrollSelectionForm;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

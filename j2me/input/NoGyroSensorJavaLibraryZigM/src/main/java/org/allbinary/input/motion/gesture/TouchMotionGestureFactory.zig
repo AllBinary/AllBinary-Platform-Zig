@@ -39,11 +39,18 @@ pub const TouchMotionGestureFactory = struct {
     SCROLL_DOWN: ?*MotionGestureInput = null,
     NO_MOTION: ?*MotionGestureInput = null,
     LAST_MOTION: ?*MotionGestureInput = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -66,16 +73,25 @@ pub const TouchMotionGestureFactory = struct {
     
 
     pub fn getInstance() ?*TouchMotionGestureFactory {
+        Self.jclinit();
         if (Object.same(TouchMotionGestureFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             TouchMotionGestureFactory.instance = Inheritance.upcast(@TypeOf(TouchMotionGestureFactory.instance), TouchMotionGestureFactory.create());
         }
-        return Inheritance.cast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.instance);
+        return Inheritance.upcast(?*TouchMotionGestureFactory, Inheritance.upcast(?*TouchMotionGestureFactory, Inheritance.cast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const MAX: i32 = Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*;
         this.LEFT = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 3, String.literal("Left Touch") });
@@ -92,7 +108,6 @@ pub const TouchMotionGestureFactory = struct {
         this.SCROLL_DOWN = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 14, String.literal("Scroll Down") });
         this.NO_MOTION = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 2, String.literal("No Motion") });
         this.LAST_MOTION = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 19, String.literal("Last Motion") });
-        return this;
     }
 };
 

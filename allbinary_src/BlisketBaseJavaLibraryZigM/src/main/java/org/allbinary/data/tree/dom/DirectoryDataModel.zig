@@ -30,6 +30,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const DomNodeInterface = @import("org/allbinary/data/tree/dom/DomNodeInterface.zig").DomNodeInterface;
 const FileDomDataModel = @import("org/allbinary/data/tree/dom/FileDomDataModel.zig").FileDomDataModel;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DirectoryDataModel = struct {
     const Self = @This();
@@ -51,10 +52,16 @@ pub const DirectoryDataModel = struct {
     pub fn create1(file: ?*AbFile) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*AbFile) void {
+        _ = &this;
         this.initFields();
         this.fileBasicArrayList = Inheritance.upcast(@TypeOf(this.fileBasicArrayList), Inheritance.call(Directory.getInstance().?, "search", .{ file }));
-        this.transformDocumentInterface = Inheritance.cast(?*TransformDocumentInterface, TransformDocumentFactory.getInstance());
-        return this;
+        this.transformDocumentInterface = Inheritance.upcast(@TypeOf(this.transformDocumentInterface), Inheritance.cast(?*TransformDocumentInterface, TransformDocumentFactory.getInstance()));
     }
     
 
@@ -65,7 +72,7 @@ pub const DirectoryDataModel = struct {
 
     // throws Exception
     pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -76,7 +83,7 @@ pub const DirectoryDataModel = struct {
     
 
     pub fn getTransformDocumentInterface(self: *Self) ?*TransformDocumentInterface {
-        return self.transformDocumentInterface;
+        return Inheritance.upcast(?*TransformDocumentInterface, self.transformDocumentInterface);
     }
     
 
@@ -89,12 +96,12 @@ pub const DirectoryDataModel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            nextFile = Inheritance.cast(?*AbFile, Inheritance.call(self.fileBasicArrayList.?, "get", .{ index }));
+            nextFile = Inheritance.upcast(@TypeOf(nextFile), Inheritance.cast(?*AbFile, Inheritance.call(self.fileBasicArrayList.?, "get", .{ index })));
             fileNode = Inheritance.upcast(@TypeOf(fileNode), Inheritance.call(Inheritance.callStatic(FileDomDataModel, "create1", .{ nextFile }), "toXmlNode", .{ document }));
             _ = Inheritance.call(dirNode.?, "appendChild", .{ fileNode });
             }
         }
-        return dirNode;
+        return Inheritance.upcast(?*Node, dirNode);
     }
     
 

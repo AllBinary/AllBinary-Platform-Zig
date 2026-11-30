@@ -25,6 +25,7 @@ const ModDomHelper = @import("org/allbinary/data/tree/dom/ModDomHelper.zig").Mod
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const TimeCreated = @import("org/allbinary/business/time/created/TimeCreated.zig").TimeCreated;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TimeCreatedView = struct {
     const Self = @This();
@@ -37,33 +38,45 @@ pub const TimeCreatedView = struct {
     }
     
 
-    pub fn create1(timeCreated: ?*TimeCreated) *Self {
+    pub fn create1__TimeCreated(timeCreated: ?*TimeCreated) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__TimeCreated(timeCreated);
+        return this;
+    }
+
+    pub fn jinit1__TimeCreated(this: *Self, timeCreated: ?*TimeCreated) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setTimeCreated", .{ timeCreated });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
+        return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setTimeCreated", .{ Inheritance.callStatic(TimeCreated, "create1", .{ Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ node }) }) });
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createTextNode", .{ document, EntryData.getInstance().?.TIMECREATED, Object.toString(Object.of(self.getTimeCreated())) }));
+        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createTextNode", .{ document, Inheritance.fieldPointer(EntryData.getInstance().?, "TIMECREATED").*, Object.toString(Object.of(self.getTimeCreated())) }));
     }
     
 
     pub fn getTimeCreated(self: *Self) ?*TimeCreated {
-        return self.timeCreated;
+        return Inheritance.upcast(?*TimeCreated, self.timeCreated);
     }
     
 

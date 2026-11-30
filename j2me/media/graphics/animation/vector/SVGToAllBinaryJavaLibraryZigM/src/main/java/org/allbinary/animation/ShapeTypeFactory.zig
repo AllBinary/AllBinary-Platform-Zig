@@ -30,11 +30,18 @@ pub const ShapeTypeFactory = struct {
     LINE: ?*ShapeType = null,
     CIRCLE: ?*ShapeType = null,
     RECTANGLE: ?*ShapeType = null,
-    var instance: ?*ShapeTypeFactory = undefined;
+    var instance: ?*ShapeTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ShapeTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,21 +49,33 @@ pub const ShapeTypeFactory = struct {
         this.KEY_CIRCLE = String.literal("circle");
         this.KEY_RECTANGLE = String.literal("rectangle");
         this.KEY_RECT = String.literal("rect");
-        this.LINE = Inheritance.callStatic(ShapeType, "create1", .{ this.KEY_LINE });
-        this.CIRCLE = Inheritance.callStatic(ShapeType, "create1", .{ this.KEY_CIRCLE });
-        this.RECTANGLE = Inheritance.callStatic(ShapeType, "create1", .{ this.KEY_RECTANGLE });
-    }
-
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.initFields();
-        return this;
+        
+        
+        
     }
     
 
     pub fn getInstance() ?*ShapeTypeFactory {
-        return Inheritance.upcast(?*ShapeTypeFactory, ShapeTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ShapeTypeFactory, Inheritance.upcast(?*ShapeTypeFactory, ShapeTypeFactory.instance));
+    }
+    
+
+    pub fn create() *Self {
+        Self.jclinit();
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        this.LINE = Inheritance.callStatic(ShapeType, "create1", .{ this.KEY_LINE });
+        this.CIRCLE = Inheritance.callStatic(ShapeType, "create1", .{ this.KEY_CIRCLE });
+        this.RECTANGLE = Inheritance.callStatic(ShapeType, "create1", .{ this.KEY_RECTANGLE });
     }
 };
 

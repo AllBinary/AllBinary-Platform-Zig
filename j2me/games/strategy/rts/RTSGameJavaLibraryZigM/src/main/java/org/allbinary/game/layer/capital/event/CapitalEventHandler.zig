@@ -22,6 +22,7 @@ const EventListenerInterface = @import("org/allbinary/logic/util/event/EventList
 const BasicEventHandler = @import("org/allbinary/logic/util/event/handler/BasicEventHandler.zig").BasicEventHandler;
 const CapitalEvent = @import("org/allbinary/game/layer/capital/event/CapitalEvent.zig").CapitalEvent;
 const CapitalEventListenerInterface = @import("org/allbinary/game/layer/capital/event/CapitalEventListenerInterface.zig").CapitalEventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CapitalEventHandler = struct {
     const Self = @This();
@@ -32,15 +33,21 @@ pub const CapitalEventHandler = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const capitalEventListenerInterface: ?*CapitalEventListenerInterface = Inheritance.upcast(?*CapitalEventListenerInterface, (Inheritance.cast(?*CapitalEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(capitalEventListenerInterface.?, "onCapitalChangeEvent", .{ Inheritance.cast(?*CapitalEvent, eventObject) });
     }

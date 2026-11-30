@@ -23,6 +23,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const GraphicItemFactory = @import("org/allbinary/graphics/j2me/workarea/tools/GraphicItemFactory.zig").GraphicItemFactory;
 const GraphicsItemInterfaceFactoryInterface = @import("org/allbinary/graphics/j2me/workarea/tools/GraphicsItemInterfaceFactoryInterface.zig").GraphicsItemInterfaceFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ToolFactory = struct {
     const Self = @This();
@@ -32,11 +33,18 @@ pub const ToolFactory = struct {
     selectedTool: ?*GraphicsItemInterfaceFactoryInterface = null,
     tool: ?*String = null,
     SELECTED_LABEL: ?*String = null,
-    var instance: ?*ToolFactory = undefined;
+    var instance: ?*ToolFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ToolFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,15 +56,23 @@ pub const ToolFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ToolFactory {
-        return Inheritance.upcast(?*ToolFactory, ToolFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ToolFactory, Inheritance.upcast(?*ToolFactory, ToolFactory.instance));
     }
     
 
@@ -66,16 +82,16 @@ pub const ToolFactory = struct {
             self.tool = tool;
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("setSelectionTool"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("setSelectionTool"), e });
     }
     
 
     pub fn getSelectedToolFactory(self: *Self) ?*GraphicsItemInterfaceFactoryInterface {
         _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.plus(String.literal("Tool In Use: "), self.tool) });
-        if (self.tool != null) {
+        if (!Object.isNull(self.tool)) {
             self.selectedTool = Inheritance.upcast(@TypeOf(self.selectedTool), Inheritance.call(GraphicItemFactory.getInstance().?, "getInstance", .{ self.tool }));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("New Tool: "), self.selectedTool), self, String.literal("getSelectedToolFactory") });
-            return self.selectedTool;
+            return Inheritance.upcast(?*GraphicsItemInterfaceFactoryInterface, self.selectedTool);
         } else {
             return null;
         }

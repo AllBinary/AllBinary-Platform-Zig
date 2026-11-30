@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
-// const GL11 = @import("javax/microedition/khronos/opengles/GL11.zig").GL11;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const GL11 = @import("javax/microedition/khronos/opengles/GL11.zig").GL11;
 const AndroidUtil = @import("org/allbinary/AndroidUtil.zig").AndroidUtil;
 const OpenGLESGL10ImageFactory = @import("org/allbinary/image/opengles/OpenGLESGL10ImageFactory.zig").OpenGLESGL10ImageFactory;
 const OpenGLESGL11VBOImageFactory = @import("org/allbinary/image/opengles/OpenGLESGL11VBOImageFactory.zig").OpenGLESGL11VBOImageFactory;
@@ -37,6 +37,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const OpenGLFeature = @import("org/allbinary/graphics/opengles/OpenGLFeature.zig").OpenGLFeature;
 const OpenGLFeatureFactory = @import("org/allbinary/graphics/opengles/OpenGLFeatureFactory.zig").OpenGLFeatureFactory;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OpenGLCapabilities = struct {
     const Self = @This();
@@ -71,11 +72,18 @@ pub const OpenGLCapabilities = struct {
     glExtensionGPUShader4: bool = false,
     glExtensionGPUShader100: bool = false,
     vertexBufferObjectSupport: bool = false,
-    var instance: ?*OpenGLCapabilities = undefined;
+    var instance: ?*OpenGLCapabilities = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLCapabilities.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -83,14 +91,14 @@ pub const OpenGLCapabilities = struct {
         this.CUSTOM_GL_SURFACE_VIEW = true;
         this.stringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
         this.initialized = false;
-        this.glVersionString = Inheritance.upcast(?*String, this.stringUtil.?.EMPTY_STRING);
-        this.glShaderVersionString = Inheritance.upcast(?*String, this.stringUtil.?.EMPTY_STRING);
+        this.glVersionString = Inheritance.upcast(?*String, Inheritance.fieldPointer(this.stringUtil.?, "EMPTY_STRING").*);
+        this.glShaderVersionString = Inheritance.upcast(?*String, Inheritance.fieldPointer(this.stringUtil.?, "EMPTY_STRING").*);
         this.shaderVersion = 0;
-        this.glRenderer = Inheritance.upcast(?*String, this.stringUtil.?.EMPTY_STRING);
-        this.glVendor = Inheritance.upcast(?*String, this.stringUtil.?.EMPTY_STRING);
-        this.glExtensions = Inheritance.upcast(?*String, this.stringUtil.?.EMPTY_STRING);
+        this.glRenderer = Inheritance.upcast(?*String, Inheritance.fieldPointer(this.stringUtil.?, "EMPTY_STRING").*);
+        this.glVendor = Inheritance.upcast(?*String, Inheritance.fieldPointer(this.stringUtil.?, "EMPTY_STRING").*);
+        this.glExtensions = Inheritance.upcast(?*String, Inheritance.fieldPointer(this.stringUtil.?, "EMPTY_STRING").*);
         this.possiblyAccelerated = false;
-        this.acceleratedString = Inheritance.upcast(?*String, this.stringUtil.?.EMPTY_STRING);
+        this.acceleratedString = Inheritance.upcast(?*String, Inheritance.fieldPointer(this.stringUtil.?, "EMPTY_STRING").*);
         this.maxTextureSize = 64;
         this.VERSION_1_0 = String.literal("1.0");
         this.VERSION_1_1 = String.literal("1.1");
@@ -113,15 +121,23 @@ pub const OpenGLCapabilities = struct {
     
 
     pub fn getInstance() ?*OpenGLCapabilities {
-        return Inheritance.upcast(?*OpenGLCapabilities, OpenGLCapabilities.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLCapabilities, Inheritance.upcast(?*OpenGLCapabilities, OpenGLCapabilities.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -131,7 +147,7 @@ pub const OpenGLCapabilities = struct {
     
 
     pub fn requireInitialization(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -142,41 +158,41 @@ pub const OpenGLCapabilities = struct {
             const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
             const openGLImageSpecificFactory: ?*OpenGLImageSpecificFactory = Inheritance.upcast(?*OpenGLImageSpecificFactory, OpenGLImageSpecificFactory.getInstance());
             const stringBuffer: ?*StringMaker = StringMaker.create();
-            self.glVersionString = Inheritance.upcast(@TypeOf(self.glVersionString), Inheritance.call(gl.?, "glGetString", .{ GL10.GL_VERSION }));
+            self.glVersionString = Inheritance.upcast(@TypeOf(self.glVersionString), Inheritance.call(gl.?, "glGetString", .{ (jclinit_N67662: { Inheritance.clinit(GL10); break :jclinit_N67662 Inheritance.Declaring(GL10, "GL_VERSION").GL_VERSION; }) }));
             const GL_SHADING_LANGUAGE_VERSION: i32 = 0x8b8c;
             self.glShaderVersionString = Inheritance.upcast(@TypeOf(self.glShaderVersionString), Inheritance.call(gl.?, "glGetString", .{ GL_SHADING_LANGUAGE_VERSION }));
-            if (self.glShaderVersionString == null) {
-                self.glShaderVersionString = Inheritance.upcast(@TypeOf(self.glShaderVersionString), self.stringUtil.?.EMPTY_STRING);
+            if (Object.isNull(self.glShaderVersionString)) {
+                self.glShaderVersionString = Inheritance.upcast(@TypeOf(self.glShaderVersionString), Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*);
             }
             { // try
-                if (self.glShaderVersionString != null and Inheritance.call(self.glShaderVersionString.?, "indexOf", .{ '.' }) >= 0) {
+                if (!Object.isNull(self.glShaderVersionString) and Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glShaderVersionString.?, "indexOf", .{ '.' }), 0)) {
                     const startIndex: i32 = Inheritance.call(self.glShaderVersionString.?, "lastIndexOf", .{ ' ' });
                     if (startIndex >= 0) {
                         self.glShaderVersionString = Inheritance.upcast(@TypeOf(self.glShaderVersionString), Inheritance.call(self.glShaderVersionString.?, "substring", .{ startIndex + 1 }));
                     }
-                    self.shaderVersion = (std.fmt.parseInt(i32, Inheritance.call(self.glShaderVersionString.?, "replace", .{ CommonSeps.getInstance().?.PERIOD, StringUtil.getInstance().?.EMPTY_STRING }).?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
+                    self.shaderVersion = (std.fmt.parseInt(i32, Inheritance.call(self.glShaderVersionString.?, "replace", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "PERIOD").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
                 }
             }
             // catch (Exception e):
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, METHOD_NAME, e });
-            self.glRenderer = Inheritance.upcast(@TypeOf(self.glRenderer), Inheritance.call(gl.?, "glGetString", .{ GL10.GL_RENDERER }));
-            self.glVendor = Inheritance.upcast(@TypeOf(self.glVendor), Inheritance.call(gl.?, "glGetString", .{ GL10.GL_VENDOR }));
-            self.glExtensions = Inheritance.upcast(@TypeOf(self.glExtensions), Inheritance.call(gl.?, "glGetString", .{ GL10.GL_EXTENSIONS }));
-            if (Inheritance.call(self.glExtensions.?, "indexOf", .{ self.GL_EXT_GPU_SHADER_100 }) >= 0) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, METHOD_NAME, e });
+            self.glRenderer = Inheritance.upcast(@TypeOf(self.glRenderer), Inheritance.call(gl.?, "glGetString", .{ (jclinit_N68346: { Inheritance.clinit(GL10); break :jclinit_N68346 Inheritance.Declaring(GL10, "GL_RENDERER").GL_RENDERER; }) }));
+            self.glVendor = Inheritance.upcast(@TypeOf(self.glVendor), Inheritance.call(gl.?, "glGetString", .{ (jclinit_N68401: { Inheritance.clinit(GL10); break :jclinit_N68401 Inheritance.Declaring(GL10, "GL_VENDOR").GL_VENDOR; }) }));
+            self.glExtensions = Inheritance.upcast(@TypeOf(self.glExtensions), Inheritance.call(gl.?, "glGetString", .{ (jclinit_N68456: { Inheritance.clinit(GL10); break :jclinit_N68456 Inheritance.Declaring(GL10, "GL_EXTENSIONS").GL_EXTENSIONS; }) }));
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glExtensions.?, "indexOf", .{ self.GL_EXT_GPU_SHADER_100 }), 0)) {
                 self.glExtensionGPUShader100 = true;
             } else {
                 self.glExtensionGPUShader100 = false;
             }
-            if (Inheritance.call(self.glExtensions.?, "indexOf", .{ self.GL_EXT_GPU_SHADER4 }) >= 0) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glExtensions.?, "indexOf", .{ self.GL_EXT_GPU_SHADER4 }), 0)) {
                 self.glExtensionGPUShader4 = true;
             } else {
                 self.glExtensionGPUShader4 = false;
             }
-            if (self.glRenderer == null) {
-                self.glRenderer = Inheritance.upcast(@TypeOf(self.glRenderer), self.stringUtil.?.EMPTY_STRING);
+            if (Object.isNull(self.glRenderer)) {
+                self.glRenderer = Inheritance.upcast(@TypeOf(self.glRenderer), Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*);
             }
-            if (Inheritance.call(self.glRenderer.?.toLowerCase().?, "indexOf", .{ String.literal("pixelflinger") }) >= 0) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glRenderer.?.toLowerCase().?, "indexOf", .{ String.literal("pixelflinger") }), 0)) {
                 self.acceleratedString = Inheritance.upcast(@TypeOf(self.acceleratedString), String.plus(String.literal("Probably Not for "), self.glRenderer));
                 self.possiblyAccelerated = false;
             } else {
@@ -184,12 +200,12 @@ pub const OpenGLCapabilities = struct {
                 self.possiblyAccelerated = true;
             }
             self.glExtensionDrawTexture = false;
-            if (self.glVersionString == null) {
-                self.glVersionString = Inheritance.upcast(@TypeOf(self.glVersionString), self.stringUtil.?.EMPTY_STRING);
+            if (Object.isNull(self.glVersionString)) {
+                self.glVersionString = Inheritance.upcast(@TypeOf(self.glVersionString), Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*);
                 self.glVersion = self.VERSION_UNK;
-            } else if (Inheritance.call(self.glVersionString.?, "indexOf", .{ String.literal(" 1.0") }) >= 0) {
+            } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glVersionString.?, "indexOf", .{ String.literal(" 1.0") }), 0)) {
                 self.glVersion = self.VERSION_1_0;
-            } else if (Inheritance.call(self.glVersionString.?, "indexOf", .{ String.literal(" 1.1") }) >= 0) {
+            } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glVersionString.?, "indexOf", .{ String.literal(" 1.1") }), 0)) {
                 self.glVersion = self.VERSION_1_1;
             } else {
                 self.glVersion = self.VERSION_UNK;
@@ -199,15 +215,15 @@ pub const OpenGLCapabilities = struct {
             } else if (Object.instanceOf(Object.of(gl), GL10)) {
                 self.glInstanceVersion = self.VERSION_1_0;
             }
-            if (self.glVendor == null) {
-                self.glVendor = Inheritance.upcast(@TypeOf(self.glVendor), self.stringUtil.?.EMPTY_STRING);
+            if (Object.isNull(self.glVendor)) {
+                self.glVendor = Inheritance.upcast(@TypeOf(self.glVendor), Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*);
             }
-            if (self.glExtensions == null) {
-                self.glExtensions = Inheritance.upcast(@TypeOf(self.glExtensions), self.stringUtil.?.EMPTY_STRING);
+            if (Object.isNull(self.glExtensions)) {
+                self.glExtensions = Inheritance.upcast(@TypeOf(self.glExtensions), Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*);
             }
             if (self.possiblyAccelerated) {
-                _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("VBO:?") }).?, "appendboolean", .{ (Object.same(self.glInstanceVersion, self.VERSION_1_1)) }).?, "append", .{ String.literal("||") }).?, "appendboolean", .{ Inheritance.call(self, "isExtension", .{ openGLFeatureFactory.?.OPENGL_VERTEX_BUFFER_OBJECT }) }))), self, METHOD_NAME });
-                if ((Object.same(self.glInstanceVersion, self.VERSION_1_1) or Inheritance.call(self, "isExtension", .{ openGLFeatureFactory.?.OPENGL_VERTEX_BUFFER_OBJECT }))) {
+                _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("VBO:?") }).?, "appendboolean", .{ (Object.same(self.glInstanceVersion, self.VERSION_1_1)) }).?, "append", .{ String.literal("||") }).?, "appendboolean", .{ Inheritance.call(self, "isExtension", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_VERTEX_BUFFER_OBJECT").* }) }))), self, METHOD_NAME });
+                if ((Object.same(self.glInstanceVersion, self.VERSION_1_1) or Inheritance.call(self, "isExtension", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_VERTEX_BUFFER_OBJECT").* }))) {
                     if (AndroidUtil.isAndroid()) {
                         _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("VBO implementation was detected, but disabled by default for Android"), self, METHOD_NAME });
                     } else {
@@ -216,30 +232,30 @@ pub const OpenGLCapabilities = struct {
                 }
             }
             const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-            if (Inheritance.call(features.?, "isDefault", .{ openGLFeatureFactory.?.OPENGL_AUTO_SELECT })) {
+            if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AUTO_SELECT").* })) {
                 if (self.vertexBufferObjectSupport) {
                     _ = Inheritance.call(openGLImageSpecificFactory.?, "setImageFactory", .{ OpenGLESGL11VBOImageFactory.create() });
                 } else {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("OpenGL is on but ") });
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ openGLFeatureFactory.?.OPENGL_DRAW_TEXTURE }) });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_DRAW_TEXTURE").* }) });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" was not available") });
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(stringBuffer)), self, METHOD_NAME });
                     _ = Inheritance.call(openGLImageSpecificFactory.?, "setImageFactory", .{ OpenGLESGL10ImageFactory.create() });
                 }
             } else {
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ openGLFeatureFactory.?.OPENGL_AUTO_SELECT }) });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AUTO_SELECT").* }) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" is not on") });
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(stringBuffer)), self, METHOD_NAME });
                 _ = Inheritance.call(openGLImageSpecificFactory.?, "setImageFactory", .{ OpenGLESGL10ImageFactory.create() });
             }
             const maxTextureSizeArray: []i32 = array_N70471: { const array_N70471_array = allocator.alloc(i32, @intCast(1)) catch unreachable; @memset(array_N70471_array, 0); break :array_N70471 array_N70471_array; };
-            _ = Inheritance.call(gl.?, "glGetIntegerv", .{ GL10.GL_MAX_TEXTURE_SIZE, maxTextureSizeArray, 0 });
+            _ = Inheritance.call(gl.?, "glGetIntegerv", .{ (jclinit_N70531: { Inheritance.clinit(GL10); break :jclinit_N70531 Inheritance.Declaring(GL10, "GL_MAX_TEXTURE_SIZE").GL_MAX_TEXTURE_SIZE; }), maxTextureSizeArray, 0 });
             self.maxTextureSize = maxTextureSizeArray[@intCast(0)];
             self.initialized = true;
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, METHOD_NAME, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, METHOD_NAME, e });
     }
     
 
@@ -272,19 +288,19 @@ pub const OpenGLCapabilities = struct {
 
     pub fn getGlVersion(self: *Self) ?*String {
         _ = self.requireInitialization();
-        return self.glVersion;
+        return Inheritance.upcast(?*String, self.glVersion);
     }
     
 
     pub fn getGlVersionString(self: *Self) ?*String {
         _ = self.requireInitialization();
-        return self.glVersionString;
+        return Inheritance.upcast(?*String, self.glVersionString);
     }
     
 
     pub fn getGlShaderVersion(self: *Self) ?*String {
         _ = self.requireInitialization();
-        return self.glShaderVersionString;
+        return Inheritance.upcast(?*String, self.glShaderVersionString);
     }
     
 
@@ -296,7 +312,7 @@ pub const OpenGLCapabilities = struct {
 
     pub fn getGlRenderer(self: *Self) ?*String {
         _ = self.requireInitialization();
-        return self.glRenderer;
+        return Inheritance.upcast(?*String, self.glRenderer);
     }
     
 
@@ -326,32 +342,32 @@ pub const OpenGLCapabilities = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.glRenderer });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" GL_VENDOR: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.glVendor });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Is Accelerated: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.acceleratedString });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" VBO Support: ") });
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isVertexBufferObjectSupport() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Max Texture Size: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.maxTextureSize });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" GL_EXTENSIONS: ") });
         { // try
-            const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ commonSeps.?.SPACE });
+            const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(tokenizer.?, "getTokensFromString", .{ self.glExtensions, BasicArrayListD.create() }));
             const size: i32 = list.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ list.?.objectArray[@intCast(index)] }) });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)] }) });
                 }
             }
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.TOSTRING, e });
+//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "TOSTRING").*, e });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

@@ -37,11 +37,17 @@ pub const FormPlayerGameInputProcessor = struct {
     pub fn create1(playerGameInputCompositeInterface: ?*PlayerGameInputCompositeInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(playerGameInputCompositeInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, playerGameInputCompositeInterface: ?*PlayerGameInputCompositeInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.playerGameInputCompositeInterface = playerGameInputCompositeInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -31,19 +31,19 @@ pub const AdvertisementSearchInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getWebSiteFn: *const fn (pointer: *anyopaque) ?*AdvertisementWebsiteInterface,
-    getCategoryFn: *const fn (pointer: *anyopaque) ?*AdvertisementCategoryInterface,
-    getSizeConstraintsFn: *const fn (pointer: *anyopaque) ?*TwoDimensionalConstraintInterface,
-    getPricingConstraintsFn: *const fn (pointer: *anyopaque) ?*PriceConstraintInterface,
-    getPageNumberFn: *const fn (pointer: *anyopaque) i32,
-    getProductsPerPageFn: *const fn (pointer: *anyopaque) i32,
-    getSearchParamsFn: *const fn (pointer: *anyopaque) ?*HashMap,
-    setCategoryFn: *const fn (pointer: *anyopaque, advertisementCategoryInterface: ?*AdvertisementCategoryInterface) void,
-    setSizeConstraintsFn: *const fn (pointer: *anyopaque, twoDimensionConstraintsInterface: ?*TwoDimensionalConstraintInterface) void,
-    setPricingConstraintsFn: *const fn (pointer: *anyopaque, priceConstraintInterface: ?*PriceConstraintInterface) void,
-    setPageNumberFn: *const fn (pointer: *anyopaque, pageNumber: i32) void,
-    setProductsPerPageFn: *const fn (pointer: *anyopaque, productsPerPage: i32) void,
-    setSearchParamsFn: *const fn (pointer: *anyopaque, columnAndKeywordHashMap: ?*HashMap) void,
+    getWebSiteFn: *const fn (interface_pointer: *anyopaque) ?*AdvertisementWebsiteInterface,
+    getCategoryFn: *const fn (interface_pointer: *anyopaque) ?*AdvertisementCategoryInterface,
+    getSizeConstraintsFn: *const fn (interface_pointer: *anyopaque) ?*TwoDimensionalConstraintInterface,
+    getPricingConstraintsFn: *const fn (interface_pointer: *anyopaque) ?*PriceConstraintInterface,
+    getPageNumberFn: *const fn (interface_pointer: *anyopaque) i32,
+    getProductsPerPageFn: *const fn (interface_pointer: *anyopaque) i32,
+    getSearchParamsFn: *const fn (interface_pointer: *anyopaque) ?*HashMap,
+    setCategoryFn: *const fn (interface_pointer: *anyopaque, advertisementCategoryInterface: ?*AdvertisementCategoryInterface) void,
+    setSizeConstraintsFn: *const fn (interface_pointer: *anyopaque, twoDimensionConstraintsInterface: ?*TwoDimensionalConstraintInterface) void,
+    setPricingConstraintsFn: *const fn (interface_pointer: *anyopaque, priceConstraintInterface: ?*PriceConstraintInterface) void,
+    setPageNumberFn: *const fn (interface_pointer: *anyopaque, pageNumber: i32) void,
+    setProductsPerPageFn: *const fn (interface_pointer: *anyopaque, productsPerPage: i32) void,
+    setSearchParamsFn: *const fn (interface_pointer: *anyopaque, columnAndKeywordHashMap: ?*HashMap) void,
 
     pub fn getWebSite(self: *Self) ?*AdvertisementWebsiteInterface {
         return self.getWebSiteFn(self.pointer);
@@ -103,63 +103,64 @@ pub const AdvertisementSearchInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getWebSite(pointer: *anyopaque) ?*AdvertisementWebsiteInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWebSite(interface_pointer: *anyopaque) ?*AdvertisementWebsiteInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AdvertisementWebsiteInterface, Inheritance.receiver(implementation, "getWebSite").getWebSite());
             }
-            fn getCategory(pointer: *anyopaque) ?*AdvertisementCategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCategory(interface_pointer: *anyopaque) ?*AdvertisementCategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AdvertisementCategoryInterface, Inheritance.receiver(implementation, "getCategory").getCategory());
             }
-            fn getSizeConstraints(pointer: *anyopaque) ?*TwoDimensionalConstraintInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSizeConstraints(interface_pointer: *anyopaque) ?*TwoDimensionalConstraintInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TwoDimensionalConstraintInterface, Inheritance.receiver(implementation, "getSizeConstraints").getSizeConstraints());
             }
-            fn getPricingConstraints(pointer: *anyopaque) ?*PriceConstraintInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPricingConstraints(interface_pointer: *anyopaque) ?*PriceConstraintInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*PriceConstraintInterface, Inheritance.receiver(implementation, "getPricingConstraints").getPricingConstraints());
             }
-            fn getPageNumber(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPageNumber(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getPageNumber").getPageNumber();
             }
-            fn getProductsPerPage(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getProductsPerPage(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getProductsPerPage").getProductsPerPage();
             }
-            fn getSearchParams(pointer: *anyopaque) ?*HashMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSearchParams(interface_pointer: *anyopaque) ?*HashMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HashMap, Inheritance.receiver(implementation, "getSearchParams").getSearchParams());
             }
-            fn setCategory(pointer: *anyopaque, advertisementCategoryInterface: ?*AdvertisementCategoryInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCategory").setCategory(advertisementCategoryInterface);
+            fn setCategory(interface_pointer: *anyopaque, advertisementCategoryInterface: ?*AdvertisementCategoryInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCategory", .{ advertisementCategoryInterface });
             }
-            fn setSizeConstraints(pointer: *anyopaque, twoDimensionConstraintsInterface: ?*TwoDimensionalConstraintInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSizeConstraints").setSizeConstraints(twoDimensionConstraintsInterface);
+            fn setSizeConstraints(interface_pointer: *anyopaque, twoDimensionConstraintsInterface: ?*TwoDimensionalConstraintInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSizeConstraints", .{ twoDimensionConstraintsInterface });
             }
-            fn setPricingConstraints(pointer: *anyopaque, priceConstraintInterface: ?*PriceConstraintInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPricingConstraints").setPricingConstraints(priceConstraintInterface);
+            fn setPricingConstraints(interface_pointer: *anyopaque, priceConstraintInterface: ?*PriceConstraintInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPricingConstraints", .{ priceConstraintInterface });
             }
-            fn setPageNumber(pointer: *anyopaque, pageNumber: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPageNumber").setPageNumber(pageNumber);
+            fn setPageNumber(interface_pointer: *anyopaque, pageNumber: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPageNumber", .{ pageNumber });
             }
-            fn setProductsPerPage(pointer: *anyopaque, productsPerPage: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setProductsPerPage").setProductsPerPage(productsPerPage);
+            fn setProductsPerPage(interface_pointer: *anyopaque, productsPerPage: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setProductsPerPage", .{ productsPerPage });
             }
-            fn setSearchParams(pointer: *anyopaque, columnAndKeywordHashMap: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSearchParams").setSearchParams(columnAndKeywordHashMap);
+            fn setSearchParams(interface_pointer: *anyopaque, columnAndKeywordHashMap: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSearchParams", .{ columnAndKeywordHashMap });
             }
         };
         const this = allocator.create(Self) catch unreachable;

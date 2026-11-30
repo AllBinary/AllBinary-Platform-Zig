@@ -16,11 +16,18 @@ pub const PlacedLayerFactory = struct {
     pub const java_name = "org.allbinary.game.layer.drop.PlacedLayerFactory";
     list: ?*BasicArrayList = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
-    var instance: ?*PlacedLayerFactory = undefined;
+    var instance: ?*PlacedLayerFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PlacedLayerFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -30,10 +37,17 @@ pub const PlacedLayerFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -43,7 +57,8 @@ pub const PlacedLayerFactory = struct {
     
 
     pub fn getInstance() ?*PlacedLayerFactory {
-        return Inheritance.upcast(?*PlacedLayerFactory, PlacedLayerFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PlacedLayerFactory, Inheritance.upcast(?*PlacedLayerFactory, PlacedLayerFactory.instance));
     }
     
 
@@ -53,7 +68,7 @@ pub const PlacedLayerFactory = struct {
     
 
     pub fn getRandomInstance(self: *Self) ?*AllBinaryLayerFactoryInterface {
-        return Inheritance.cast(?*AllBinaryLayerFactoryInterface, Inheritance.call(self.basicArrayListUtil.?, "getRandom", .{ self.list }));
+        return Inheritance.upcast(?*AllBinaryLayerFactoryInterface, Inheritance.upcast(?*AllBinaryLayerFactoryInterface, Inheritance.cast(?*AllBinaryLayerFactoryInterface, Inheritance.call(self.basicArrayListUtil.?, "getRandom", .{ self.list }))));
     }
     
 

@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const GameInfo = @import("org/allbinary/game/GameInfo.zig").GameInfo;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const RemoteHighScores = @import("org/allbinary/game/score/remote/RemoteHighScores.zig").RemoteHighScores;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const RemoteHighScoresProcessorInterface = struct {
@@ -29,7 +30,7 @@ pub const RemoteHighScoresProcessorInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    processFn: *const fn (pointer: *anyopaque, remoteHighScores: ?*RemoteHighScores, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) void,
+    processFn: *const fn (interface_pointer: *anyopaque, remoteHighScores: ?*RemoteHighScores, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) void,
 
     pub fn process(self: *Self, remoteHighScores: ?*RemoteHighScores, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) void {
         return self.processFn(self.pointer, remoteHighScores, abeClientInformation, gameInfo);
@@ -41,15 +42,16 @@ pub const RemoteHighScoresProcessorInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn process(pointer: *anyopaque, remoteHighScores: ?*RemoteHighScores, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "process").process(remoteHighScores, abeClientInformation, gameInfo);
+            fn process(interface_pointer: *anyopaque, remoteHighScores: ?*RemoteHighScores, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "process", .{ remoteHighScores, abeClientInformation, gameInfo });
             }
         };
         const this = allocator.create(Self) catch unreachable;

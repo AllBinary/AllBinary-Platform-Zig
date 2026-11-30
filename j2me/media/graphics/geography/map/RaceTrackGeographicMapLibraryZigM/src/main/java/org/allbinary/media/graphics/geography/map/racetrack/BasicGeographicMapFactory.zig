@@ -27,6 +27,7 @@ const GeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geogr
 const AllBinaryTiledLayerFactoryInterface = @import("org/allbinary/media/graphics/geography/map/racetrack/AllBinaryTiledLayerFactoryInterface.zig").AllBinaryTiledLayerFactoryInterface;
 const RaceTrackData = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackData.zig").RaceTrackData;
 const RaceTrackInfo = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackInfo.zig").RaceTrackInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicGeographicMapFactory = struct {
     const Self = @This();
@@ -35,14 +36,20 @@ pub const BasicGeographicMapFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData, tiledLayerFactoryInterface: ?*AllBinaryTiledLayerFactoryInterface, geographicMapCellPositionFactoryInterface: ?*GeographicMapCellPositionFactoryInterface, geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory) ?*BasicGeographicMap {
-        _ = self;
-        return Inheritance.callStatic(BasicGeographicMap, "create9", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ Inheritance.receiverOf(raceTrackInfo.?.getId().?, "intValue").intValue() + 100 + 1 }), raceTrackInfo.?.getName(), raceTrackData.?.getCellTypeIdToGeographicMapCellTypeArray(), Inheritance.call(tiledLayerFactoryInterface.?, "getMiniInstance", .{ raceTrackData }), BasicColorFactory.getInstance().?.CLEAR_COLOR, BasicColorFactory.getInstance().?.CLEAR_COLOR, geographicMapCellPositionFactoryInterface, GeographicMapCellPositionBaseFactory.create(), geographicMapCellTypeFactory });
+        _ = &self;
+        return Inheritance.callStatic(BasicGeographicMap, "create9", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ Inheritance.receiverOf(raceTrackInfo.?.getId().?, "intValue").intValue() + 100 + 1 }), raceTrackInfo.?.getName(), raceTrackData.?.getCellTypeIdToGeographicMapCellTypeArray(), Inheritance.call(tiledLayerFactoryInterface.?, "getMiniInstance", .{ raceTrackData }), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*, geographicMapCellPositionFactoryInterface, GeographicMapCellPositionBaseFactory.create(), geographicMapCellTypeFactory });
     }
 };
 

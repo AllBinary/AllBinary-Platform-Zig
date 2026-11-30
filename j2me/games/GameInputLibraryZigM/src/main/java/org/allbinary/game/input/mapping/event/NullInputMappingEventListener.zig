@@ -28,30 +28,44 @@ pub const NullInputMappingEventListener = struct {
     pub const java_name = "org.allbinary.game.input.mapping.event.NullInputMappingEventListener";
     pub const java_interfaces = .{ InputMappingEventListenerInterface };
     // Implements InputMappingEventListenerInterface
-    pub var NULL_INPUT_MAPPING_EVENT_LISTENER: ?*NullInputMappingEventListener = undefined;
+    pub var NULL_INPUT_MAPPING_EVENT_LISTENER: ?*NullInputMappingEventListener = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_INPUT_MAPPING_EVENT_LISTENER = NullInputMappingEventListener.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn onInputMappingEvent(self: *Self, inputMappingEvent: ?*InputMappingEvent) void {
         _ = inputMappingEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = self;
+        _ = &self;
     }
 };
 

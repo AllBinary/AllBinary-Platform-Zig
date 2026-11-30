@@ -30,6 +30,7 @@ const CommonLabels = @import("org/allbinary/string/CommonLabels.zig").CommonLabe
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const VectorCenterGenerator = struct {
     const Self = @This();
@@ -62,8 +63,14 @@ pub const VectorCenterGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -74,13 +81,13 @@ pub const VectorCenterGenerator = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const item: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ graphicItemArray[@intCast(index)] }));
+            const item: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ graphicItemArray[@intCast(index)] })));
             if (Object.same(item.?.getName(), LinesGraphicItem.getStaticName())) {
                 _ = Inheritance.call(self, "getInstance", .{ Inheritance.receiverOf(item.?.getPointsInterface().?, "getPoints").getPoints() });
             }
             }
         }
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.literal("minX: "), self.minX), String.literal(" minY: ")), self.minY), String.literal(" maxX: ")), self.maxX), String.literal(" maxY: ")), self.maxY), self, self.commonStrings.?.GET_INSTANCE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.literal("minX: "), self.minX), String.literal(" minY: ")), self.minY), String.literal(" maxX: ")), self.maxX), String.literal(" maxY: ")), self.maxY), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
         _ = Inheritance.call(self, "setWidth", .{ self.maxX - self.minX });
         _ = Inheritance.call(self, "setHeight", .{ self.maxY - self.minY });
         var max: i32 = self.getWidth();
@@ -89,8 +96,8 @@ pub const VectorCenterGenerator = struct {
         }
         const middle: i32 = @divTrunc(max, 2);
         const commonLabels: ?*CommonLabels = Inheritance.upcast(?*CommonLabels, CommonLabels.getInstance());
-        const s: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ commonLabels.?.WIDTH_LABEL }).?, "appendint", .{ self.getWidth() }).?, "append", .{ commonLabels.?.HEIGHT_LABEL }).?, "appendint", .{ self.getHeight() }).?, "append", .{ String.literal(" max: ") }).?, "appendint", .{ max }).?, "append", .{ String.literal(" middle: ") }).?, "appendint", .{ middle }))));
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ s, self, self.commonStrings.?.GET_INSTANCE });
+        const s: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(commonLabels.?, "WIDTH_LABEL").* }).?, "appendint", .{ self.getWidth() }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "HEIGHT_LABEL").* }).?, "appendint", .{ self.getHeight() }).?, "append", .{ String.literal(" max: ") }).?, "appendint", .{ max }).?, "append", .{ String.literal(" middle: ") }).?, "appendint", .{ middle }))));
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ s, self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
         const currentMiddleX: i32 = self.minX + @divTrunc(self.getWidth(), 2);
         const currentMiddleY: i32 = self.minY + @divTrunc(self.getHeight(), 2);
         self.dx = middle - currentMiddleX;
@@ -101,13 +108,13 @@ pub const VectorCenterGenerator = struct {
     // throws Exception
     pub fn transform(self: *Self, hashMap: ?*HashMap) void {
         _ = Inheritance.call(self, "calculate", .{ hashMap });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal(" dx: ") }).?, "appendint", .{ self.dx }).?, "append", .{ String.literal(" dy: ") }).?, "appendint", .{ self.dy }))), self, self.commonStrings.?.GET_INSTANCE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal(" dx: ") }).?, "appendint", .{ self.dx }).?, "append", .{ String.literal(" dy: ") }).?, "appendint", .{ self.dy }))), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
         const graphicItemArray: []?Object = Inheritance.receiverOf(hashMap.?.keySet().?, "toArray").toArray();
         const size: i32 = @as(i32, @intCast(graphicItemArray.len));
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const item: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ graphicItemArray[@intCast(index)] }));
+            const item: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ graphicItemArray[@intCast(index)] })));
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(VectorCenterGenerator, "translate", .{ Inheritance.receiverOf(item.?.getPointsInterface().?, "getPoints").getPoints(), self.dx, self.dy }));
             const newPoints: ?*Points = Points.create();
             _ = Inheritance.call(newPoints.?, "addPoints", .{ list });
@@ -124,24 +131,24 @@ pub const VectorCenterGenerator = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const point: ?*GPoint = Inheritance.cast(?*GPoint, Inheritance.call(pointVector.?, "get", .{ index }));
-                if (point.?.getX() < self.minX) {
+                const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.cast(?*GPoint, Inheritance.call(pointVector.?, "get", .{ index })));
+                if (Inheritance.arithmetic(.less, point.?.getX(), self.minX)) {
                     self.minX = point.?.getX();
                 }
-                if (point.?.getX() > self.maxX) {
+                if (Inheritance.arithmetic(.greater, point.?.getX(), self.maxX)) {
                     self.maxX = point.?.getX();
                 }
-                if (point.?.getY() < self.minY) {
+                if (Inheritance.arithmetic(.less, point.?.getY(), self.minY)) {
                     self.minY = point.?.getY();
                 }
-                if (point.?.getY() > self.maxY) {
+                if (Inheritance.arithmetic(.greater, point.?.getY(), self.maxY)) {
                     self.maxY = point.?.getY();
                 }
                 }
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.GET_INSTANCE, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").*, e });
 //             std.debug.panic("{any}", .{e});
     }
     

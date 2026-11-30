@@ -35,20 +35,26 @@ pub const GameRunnable = struct {
     fn initFields(this: *Self) void {
         this.WAIT = 240;
         this.FAST = 60;
-        this.waitInMillis = @as(i64, @intCast(this.WAIT));
+        this.waitInMillis = Inheritance.number(i64, this.WAIT);
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn run(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "process").process();
     }
     

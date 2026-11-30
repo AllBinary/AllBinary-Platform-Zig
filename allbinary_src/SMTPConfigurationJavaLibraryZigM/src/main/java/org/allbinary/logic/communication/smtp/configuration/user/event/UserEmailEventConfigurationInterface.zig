@@ -26,11 +26,11 @@ pub const UserEmailEventConfigurationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    setNameFn: *const fn (pointer: *anyopaque, name: ?*String) void,
-    getEventListenerClassPathFn: *const fn (pointer: *anyopaque) ?*String,
-    setEventListenerClassPathFn: *const fn (pointer: *anyopaque, eventListenerClassPath: ?*String) void,
-    logFn: *const fn (pointer: *anyopaque) ?*String,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setNameFn: *const fn (interface_pointer: *anyopaque, name: ?*String) void,
+    getEventListenerClassPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setEventListenerClassPathFn: *const fn (interface_pointer: *anyopaque, eventListenerClassPath: ?*String) void,
+    logFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn getName(self: *Self) ?*String {
         return self.getNameFn(self.pointer);
@@ -58,30 +58,31 @@ pub const UserEmailEventConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn setName(pointer: *anyopaque, name: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setName").setName(name);
+            fn setName(interface_pointer: *anyopaque, name: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setName", .{ name });
             }
-            fn getEventListenerClassPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getEventListenerClassPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getEventListenerClassPath").getEventListenerClassPath());
             }
-            fn setEventListenerClassPath(pointer: *anyopaque, eventListenerClassPath: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setEventListenerClassPath").setEventListenerClassPath(eventListenerClassPath);
+            fn setEventListenerClassPath(interface_pointer: *anyopaque, eventListenerClassPath: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setEventListenerClassPath", .{ eventListenerClassPath });
             }
-            fn log(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "log").log());
             }
         };

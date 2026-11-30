@@ -60,8 +60,14 @@ pub const DbConnectionInfo = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -79,27 +85,27 @@ pub const DbConnectionInfo = struct {
     
 
     pub fn getUrl(self: *Self) ?*String {
-        return self.url;
+        return Inheritance.upcast(?*String, self.url);
     }
     
 
     pub fn getJdbcDriver(self: *Self) ?*String {
-        return self.jdbcDriver;
+        return Inheritance.upcast(?*String, self.jdbcDriver);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getUserName(self: *Self) ?*String {
-        return self.userName;
+        return Inheritance.upcast(?*String, self.userName);
     }
     
 
     pub fn getPassword(self: *Self) ?*String {
-        return self.password;
+        return Inheritance.upcast(?*String, self.password);
     }
     
 
@@ -108,32 +114,32 @@ pub const DbConnectionInfo = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.getSchema() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.SCHEMA_SEP });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.getServer() });
-        if (self.getPort() != null and Inheritance.receiverOf(self.getPort().?, "length").length() > 1) {
-            _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.COLON });
+        if (!Object.isNull(self.getPort()) and Inheritance.receiverOf(self.getPort().?, "length").length() > 1) {
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.getPort() });
         }
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         self.host = Inheritance.upcast(@TypeOf(self.host), Object.toString(Object.of(stringBuffer)));
     }
     
 
     pub fn getHost(self: *Self) ?*String {
-        return self.host;
+        return Inheritance.upcast(?*String, self.host);
     }
     
 
     pub fn getSchema(self: *Self) ?*String {
-        return self.schema;
+        return Inheritance.upcast(?*String, self.schema);
     }
     
 
     pub fn getServer(self: *Self) ?*String {
-        return self.server;
+        return Inheritance.upcast(?*String, self.server);
     }
     
 
     pub fn getPort(self: *Self) ?*String {
-        return self.port;
+        return Inheritance.upcast(?*String, self.port);
     }
     
 
@@ -179,12 +185,12 @@ pub const DbConnectionInfo = struct {
     
 
     pub fn getUserNameKey(self: *Self) ?*String {
-        return self.USER_NAME_KEY;
+        return Inheritance.upcast(?*String, self.USER_NAME_KEY);
     }
     
 
     pub fn getPasswordKey(self: *Self) ?*String {
-        return self.PASSWORD_KEY;
+        return Inheritance.upcast(?*String, self.PASSWORD_KEY);
     }
 };
 

@@ -28,11 +28,18 @@ pub const StoreRoleFactory = struct {
     roles: ?*BasicArrayList = null,
     subscriberRoles: ?*BasicArrayList = null,
     wholesaleRoles: ?*BasicArrayList = null,
-    var instance: ?*StoreRoleFactory = undefined;
+    var instance: ?*StoreRoleFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StoreRoleFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,13 +50,22 @@ pub const StoreRoleFactory = struct {
     
 
     pub fn getInstance() ?*StoreRoleFactory {
-        return Inheritance.upcast(?*StoreRoleFactory, StoreRoleFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StoreRoleFactory, Inheritance.upcast(?*StoreRoleFactory, StoreRoleFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const basicUserRoleFactory: ?*BasicUserRoleFactory = Inheritance.upcast(?*BasicUserRoleFactory, BasicUserRoleFactory.getInstance());
         _ = Inheritance.call(this.roles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "CUSTOMER").* });
@@ -57,22 +73,21 @@ pub const StoreRoleFactory = struct {
         _ = Inheritance.call(this.roles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "WHOLESALECUSTOMER").* });
         _ = Inheritance.call(this.subscriberRoles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "SUBSCRIBERCUSTOMER").* });
         _ = Inheritance.call(this.wholesaleRoles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "WHOLESALECUSTOMER").* });
-        return this;
     }
     
 
     pub fn getRoles(self: *Self) ?*BasicArrayList {
-        return self.roles;
+        return Inheritance.upcast(?*BasicArrayList, self.roles);
     }
     
 
     pub fn getSubscriberRoles(self: *Self) ?*BasicArrayList {
-        return self.subscriberRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.subscriberRoles);
     }
     
 
     pub fn getWholesaleRoles(self: *Self) ?*BasicArrayList {
-        return self.wholesaleRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.wholesaleRoles);
     }
 };
 

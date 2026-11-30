@@ -27,11 +27,18 @@ pub const HardwareFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.HardwareFactory";
     SINGLETON: ?*HardwareInterface = null,
-    var instance: ?*HardwareFactory = undefined;
+    var instance: ?*HardwareFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HardwareFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const HardwareFactory = struct {
     
 
     pub fn getInstance() ?*HardwareFactory {
-        return Inheritance.upcast(?*HardwareFactory, HardwareFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HardwareFactory, Inheritance.upcast(?*HardwareFactory, HardwareFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -56,7 +71,7 @@ pub const HardwareFactory = struct {
     pub fn getInstance1(self: *Self, os: ?*OperatingSystemInterface) ?*HardwareInterface {
         _ = os;
         { // try
-            return self.SINGLETON;
+            return Inheritance.upcast(?*HardwareInterface, self.SINGLETON);
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});

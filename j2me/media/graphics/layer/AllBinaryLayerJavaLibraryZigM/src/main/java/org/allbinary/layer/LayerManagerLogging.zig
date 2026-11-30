@@ -43,12 +43,20 @@ pub const LayerManagerLogging = struct {
     REMOVE: ?*String = null,
     DID_NOT_REMOVE: ?*String = null,
     CLEAR: ?*String = null,
-    var instance: ?*LayerManagerLogging = undefined;
+    var instance: ?*LayerManagerLogging = null;
     var removeFailed: bool = false;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LayerManagerLogging.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(LayerManagerLoggingBase);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -65,17 +73,25 @@ pub const LayerManagerLogging = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = LayerManagerLoggingBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*LayerManagerLogging {
-        return Inheritance.upcast(?*LayerManagerLogging, LayerManagerLogging.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LayerManagerLogging, Inheritance.upcast(?*LayerManagerLogging, LayerManagerLogging.instance));
     }
     
 

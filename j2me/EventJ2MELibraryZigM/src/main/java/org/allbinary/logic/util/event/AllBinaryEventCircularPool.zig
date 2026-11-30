@@ -31,11 +31,17 @@ pub const AllBinaryEventCircularPool = struct {
     pub fn create1(max: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseCircularPool.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(max);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, max: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         Inheritance.fieldPointer(this, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "OBJECT_ARRAY").*), array_N65685: { const array_N65685_array = allocator.alloc(?Object, @intCast(max)) catch unreachable; @memset(array_N65685_array, null); break :array_N65685 array_N65685_array; });
         Inheritance.fieldPointer(this, "circularIndexUtil").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "circularIndexUtil").*), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ max }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

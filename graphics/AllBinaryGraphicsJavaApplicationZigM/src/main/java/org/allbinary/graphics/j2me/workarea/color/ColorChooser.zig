@@ -18,6 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+// const BorderLayout = @import("java/awt/BorderLayout.zig").BorderLayout;
+// const JColorChooser = @import("javax/swing/JColorChooser.zig").JColorChooser;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
 
 pub const ColorChooser = struct {
     const Self = @This();
@@ -33,18 +36,24 @@ pub const ColorChooser = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = this.initComponents();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn initComponents(self: *Self) void {
         self.jColorChooser1 = JColorChooser.create();
         _ = Inheritance.call(self, "setLayout", .{ BorderLayout.create() });
-        _ = Inheritance.call(self, "add", .{ self.jColorChooser1, java.awt.?.BorderLayout.?.CENTER });
+        _ = Inheritance.call(self, "add", .{ self.jColorChooser1, (jclinit_N65799: { Inheritance.clinit(BorderLayout); break :jclinit_N65799 Inheritance.Declaring(BorderLayout, "CENTER").CENTER; }) });
     }
 };
 

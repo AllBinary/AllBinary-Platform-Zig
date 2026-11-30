@@ -38,17 +38,23 @@ pub const CapturedImageWorkerResultsEvent = struct {
     pub fn create3(anyType: ?Object, frame: ?*Long, bufferedImage: ?*BufferedImage) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(anyType, frame, bufferedImage);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, anyType: ?Object, frame: ?*Long, bufferedImage: ?*BufferedImage) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         this.frame = frame;
         _ = Inheritance.call(this, "setBufferedImage", .{ bufferedImage });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getBufferedImage(self: *Self) ?*BufferedImage {
-        return self.bufferedImage;
+        return Inheritance.upcast(?*BufferedImage, self.bufferedImage);
     }
     
 
@@ -58,7 +64,7 @@ pub const CapturedImageWorkerResultsEvent = struct {
     
 
     pub fn getFrame(self: *Self) ?*Long {
-        return self.frame;
+        return Inheritance.upcast(?*Long, self.frame);
     }
 };
 

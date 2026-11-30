@@ -22,18 +22,32 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const MineVectorData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.vector.MineVectorData";
-    pub var points: [][][]i32 = undefined;
+    pub var points: [][][]i32 = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         points = @constCast(&[_][][]i32{ @constCast(&[_][]i32{ @constCast(&[_]i32{ 10, 5 })[0..], @constCast(&[_]i32{ 2, 6 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 2, 2 })[0..], @constCast(&[_]i32{ 10, 9 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 10, 2 })[0..], @constCast(&[_]i32{ 2, 9 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 2, 5 })[0..], @constCast(&[_]i32{ 10, 6 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 7, 9 })[0..], @constCast(&[_]i32{ 5, 2 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 7, 2 })[0..], @constCast(&[_]i32{ 5, 9 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..] })[0..] })[0..];
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

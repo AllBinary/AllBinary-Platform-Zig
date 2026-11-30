@@ -34,14 +34,20 @@ pub const CreditCardType = struct {
     pub fn create1(cardType: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(cardType);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, cardType: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = cardType;
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

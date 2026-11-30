@@ -46,11 +46,17 @@ pub const VectorAnimationInterfaceFactory = struct {
     pub fn create3(currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(currentPoints, basicColor, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.currentPoints = currentPoints;
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         this.animationBehaviorFactory = animationBehaviorFactory;
-        return this;
     }
     
 
@@ -67,13 +73,13 @@ pub const VectorAnimationInterfaceFactory = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -22,17 +22,26 @@ const InputAutomationModuleFactoryInterface = @import("org/allbinary/input/autom
 const InputAutomationModuleServiceFactory = @import("org/allbinary/input/automation/module/osgi/InputAutomationModuleServiceFactory.zig").InputAutomationModuleServiceFactory;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const GenericModuleFactory = @import("org/allbinary/input/automation/module/generic/GenericModuleFactory.zig").GenericModuleFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationGenericModuleServiceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.automation.module.generic.InputAutomationGenericModuleServiceFactory";
     base: InputAutomationModuleServiceFactory = undefined,
     logUtil: ?*LogUtil = null,
-    var inputAutomationGenericModuleServiceFactory: ?*InputAutomationGenericModuleServiceFactory = undefined;
+    var inputAutomationGenericModuleServiceFactory: ?*InputAutomationGenericModuleServiceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         inputAutomationGenericModuleServiceFactory = InputAutomationGenericModuleServiceFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(InputAutomationModuleServiceFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,9 +50,17 @@ pub const InputAutomationGenericModuleServiceFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InputAutomationModuleServiceFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         { // try
             const inputAutomationModuleInterfaceArray: []?*InputAutomationModuleFactoryInterface = array_N65837: { const array_N65837_array = allocator.alloc(?*InputAutomationModuleFactoryInterface, @intCast(1)) catch unreachable; @memset(array_N65837_array, null); break :array_N65837 array_N65837_array; };
@@ -51,14 +68,14 @@ pub const InputAutomationGenericModuleServiceFactory = struct {
             _ = Inheritance.call(this, "setInputAutomationModuleInterfaceArray", .{ inputAutomationModuleInterfaceArray });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(this, "commonStrings").*.?.EXCEPTION, this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR, e });
+//             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "EXCEPTION").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").*, e });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*InputAutomationGenericModuleServiceFactory {
-        return Inheritance.upcast(?*InputAutomationGenericModuleServiceFactory, InputAutomationGenericModuleServiceFactory.inputAutomationGenericModuleServiceFactory);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputAutomationGenericModuleServiceFactory, Inheritance.upcast(?*InputAutomationGenericModuleServiceFactory, InputAutomationGenericModuleServiceFactory.inputAutomationGenericModuleServiceFactory));
     }
 };
 

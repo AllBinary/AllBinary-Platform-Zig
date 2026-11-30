@@ -52,12 +52,23 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+// const GridLayout = @import("java/awt/GridLayout.zig").GridLayout;
+const KeyEvent = @import("java/awt/event/KeyEvent.zig").KeyEvent;
+// const KeyListener = @import("java/awt/event/KeyListener.zig").KeyListener;
+// const MouseEvent = @import("java/awt/event/MouseEvent.zig").MouseEvent;
+// const MouseListener = @import("java/awt/event/MouseListener.zig").MouseListener;
+// const MouseMotionListener = @import("java/awt/event/MouseMotionListener.zig").MouseMotionListener;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
+const Color = JPanel.Color;
+const Dimension = JPanel.Dimension;
+const Graphics = JPanel.Graphics;
 const CanvasDom = @import("org/allbinary/graphics/j2me/workarea/canvas/CanvasDom.zig").CanvasDom;
 const CanvasTreeLabel = @import("org/allbinary/graphics/j2me/workarea/canvas/CanvasTreeLabel.zig").CanvasTreeLabel;
 const Grid = @import("org/allbinary/graphics/j2me/workarea/canvas/Grid.zig").Grid;
 const IntegerDimension = @import("org/allbinary/graphics/j2me/workarea/canvas/IntegerDimension.zig").IntegerDimension;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Double = @import("java/lang/Double.zig").Double;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CanvasJPanel = struct {
     const Self = @This();
@@ -79,13 +90,21 @@ pub const CanvasJPanel = struct {
     // Implements KeyListener
     // Implements MyGraphicItemEventListener
     var frame: i32 = 0;
-    var gridColor: ?*Color = undefined;
-    var backgroundColor: ?*Color = undefined;
+    var gridColor: ?*Color = null;
+    var backgroundColor: ?*Color = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        gridColor = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf(BasicColorFactory.getInstance().?.WHITE.?, "intValue").intValue() });
-        backgroundColor = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf(BasicColorFactory.getInstance().?.CLEAR_COLOR.?, "intValue").intValue() });
+        gridColor = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*.?, "intValue").intValue() });
+        backgroundColor = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*.?, "intValue").intValue() });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(JPanel);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -104,9 +123,17 @@ pub const CanvasJPanel = struct {
     
 
     pub fn create4(workAreaJTreeJPanel: ?*WorkAreaJTreeJPanel, dimension: ?*Dimension, x: i32, y: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(workAreaJTreeJPanel, dimension, x, y);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, workAreaJTreeJPanel: ?*WorkAreaJTreeJPanel, dimension: ?*Dimension, x: i32, y: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.grid = Grid.create();
         { // try
@@ -117,18 +144,25 @@ pub const CanvasJPanel = struct {
             _ = Inheritance.call(this, "setCanvasSize", .{ x, y });
         }
         // catch (Exception e):
-//             if (Inheritance.callStatic(LOGGING, "contains", .{ LOGGING.GRAPHICSCREATION })) {
+//             if (Inheritance.callStatic(LOGGING, "contains", .{ (jclinit_N67678: { Inheritance.clinit(LOGGING); break :jclinit_N67678 Inheritance.Declaring(LOGGING, "GRAPHICSCREATION").GRAPHICSCREATION; }) })) {
 //                 _ = Inheritance.call(this.guiLog.?, "put", .{ String.literal("Constructor Error"), this, String.literal("contructor"), e });
 //             }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create3(workAreaJTreeJPanel: ?*WorkAreaJTreeJPanel, dimension: ?*Dimension, canvasDom: ?*CanvasDom) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(workAreaJTreeJPanel, dimension, canvasDom);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, workAreaJTreeJPanel: ?*WorkAreaJTreeJPanel, dimension: ?*Dimension, canvasDom: ?*CanvasDom) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.grid = Inheritance.callStatic(Grid, "create1", .{ canvasDom.?.getGrid() });
         { // try
@@ -143,7 +177,7 @@ pub const CanvasJPanel = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const graphicItemTreeNode: ?*MutableTreeNode = Inheritance.cast(?*MutableTreeNode, graphicItemArray[@intCast(index)]);
+                const graphicItemTreeNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, Inheritance.cast(?*MutableTreeNode, graphicItemArray[@intCast(index)]));
                 _ = Inheritance.call(this.canvasTreeNode.?, "add", .{ graphicItemTreeNode });
                 }
             }
@@ -154,22 +188,21 @@ pub const CanvasJPanel = struct {
             _ = Inheritance.receiver(this.workAreaJTreeJPanel.?, "repaint").repaint();
         }
         // catch (Exception e):
-//             if (Inheritance.callStatic(LOGGING, "contains", .{ LOGGING.GRAPHICSCREATION })) {
+//             if (Inheritance.callStatic(LOGGING, "contains", .{ (jclinit_N68530: { Inheritance.clinit(LOGGING); break :jclinit_N68530 Inheritance.Declaring(LOGGING, "GRAPHICSCREATION").GRAPHICSCREATION; }) })) {
 //                 _ = Inheritance.call(this.guiLog.?, "put", .{ String.literal("Constructor Error"), this, String.literal("contructor"), e });
 //             }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn initMyComponents(self: *Self) void {
-        self.frameLabel = Inheritance.callStatic(CanvasTreeLabel, "create1", .{ String.plus(String.literal("FrameLabel"), String.valueOf(Inheritance.callStatic(Integer, "create1", .{ CanvasJPanel.frame }).?)) });
+        self.frameLabel = Inheritance.callStatic(CanvasTreeLabel, "create1", .{ String.plus(String.literal("FrameLabel"), String.valueOf(Inheritance.callStatic(Integer, "create1", .{ CanvasJPanel.frame }))) });
         self.canvasTreeNode = Inheritance.callStatic(DefaultMutableTreeNode, "create1", .{ self.frameLabel });
         CanvasJPanel.frame += 1;
         _ = Inheritance.call(self.workAreaJTreeJPanel.?, "add", .{ self.getTreeNode() });
         self.graphicItemHashMap = Inheritance.upcast(@TypeOf(self.graphicItemHashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        self.grid.?.grid = Inheritance.upcast(@TypeOf(self.grid.?.grid), Inheritance.call(PointFactory.getInstance().?, "createXY", .{ 0, 0 }));
+        Inheritance.fieldPointer(self.grid.?, "grid").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.grid.?, "grid").*), Inheritance.call(PointFactory.getInstance().?, "createXY", .{ 0, 0 }));
         _ = Inheritance.call(self, "setCanvasDimension", .{ Inheritance.callStatic(IntegerDimension, "create2", .{ 0, 0 }) });
         self.selectedTool = null;
         _ = Inheritance.call(self, "addKeyListener", .{ self });
@@ -180,35 +213,35 @@ pub const CanvasJPanel = struct {
     
 
     pub fn getTreeNode(self: *Self) ?*MutableTreeNode {
-        return Inheritance.upcast(?*MutableTreeNode, self.canvasTreeNode);
+        return Inheritance.upcast(?*MutableTreeNode, Inheritance.upcast(?*MutableTreeNode, self.canvasTreeNode));
     }
     
 
     pub fn initComponents(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(self, "setLayout", .{ Inheritance.callStatic(GridLayout, "create2", .{ 1, 1 }) });
     }
     
 
     // throws Exception
     pub fn setCanvasSize(self: *Self, x: i32, y: i32) void {
-        self.grid.?.isGridPossible = true;
+        Inheritance.fieldPointer(self.grid.?, "isGridPossible").* = true;
         if (x <= 0) {
-            self.grid.?.isGridPossible = false;
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("X Size Error: "), x); _ = self; _ = String.literal("setWorkAreaSize"); break :exception error.GraphicsException; }});
+            Inheritance.fieldPointer(self.grid.?, "isGridPossible").* = false;
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("X Size Error: "), x), self, String.literal("setWorkAreaSize") }; break :exception error.GraphicsException; }});
         }
         if (y <= 0) {
-            self.grid.?.isGridPossible = false;
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Y Size Error: "), y); _ = self; _ = String.literal("setWorkAreaSize"); break :exception error.GraphicsException; }});
+            Inheritance.fieldPointer(self.grid.?, "isGridPossible").* = false;
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Y Size Error: "), y), self, String.literal("setWorkAreaSize") }; break :exception error.GraphicsException; }});
         }
-        if (x > Inheritance.receiver(self, "getWidth").getWidth()) {
-            self.grid.?.isGridPossible = false;
+        if (Inheritance.arithmetic(.greater, x, Inheritance.receiver(self, "getWidth").getWidth())) {
+            Inheritance.fieldPointer(self.grid.?, "isGridPossible").* = false;
         }
-        if (y > Inheritance.receiver(self, "getHeight").getHeight()) {
-            self.grid.?.isGridPossible = false;
+        if (Inheritance.arithmetic(.greater, y, Inheritance.receiver(self, "getHeight").getHeight())) {
+            Inheritance.fieldPointer(self.grid.?, "isGridPossible").* = false;
         }
         _ = Inheritance.call(self, "setCanvasDimension", .{ Inheritance.callStatic(IntegerDimension, "create2", .{ x, y }) });
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
     }
     
 
@@ -219,14 +252,14 @@ pub const CanvasJPanel = struct {
 
     pub fn setGrid2(self: *Self, xSize: i32, ySize: i32) void {
         { // try
-            if (xSize >= (divide_N69887: { const left_N69887 = Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth(); const right_N69887 = 2; break :divide_N69887 if (comptime @typeInfo(@TypeOf(left_N69887)) == .int or @TypeOf(left_N69887) == comptime_int) @divTrunc(left_N69887, right_N69887) else left_N69887 / right_N69887; }) or xSize < 1) {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.plus(String.plus(String.literal("X Size Error: "), xSize), String.literal(" WorkArea X: ")), Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth()); _ = self; _ = String.literal("setGrid"); break :exception error.GraphicsException; }});
+            if (Inheritance.arithmetic(.greater_equal, xSize, Inheritance.divide(Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth(), 2)) or xSize < 1) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.plus(String.plus(String.literal("X Size Error: "), xSize), String.literal(" WorkArea X: ")), Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth()), self, String.literal("setGrid") }; break :exception error.GraphicsException; }});
             }
-            if (ySize >= (divide_N70031: { const left_N70031 = Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight(); const right_N70031 = 2; break :divide_N70031 if (comptime @typeInfo(@TypeOf(left_N70031)) == .int or @TypeOf(left_N70031) == comptime_int) @divTrunc(left_N70031, right_N70031) else left_N70031 / right_N70031; }) or ySize < 1) {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.plus(String.plus(String.literal("Y Size Error"), ySize), String.literal(" WorkArea Y: ")), Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight()); _ = self; _ = String.literal("setGrid"); break :exception error.GraphicsException; }});
+            if (Inheritance.arithmetic(.greater_equal, ySize, Inheritance.divide(Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight(), 2)) or ySize < 1) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.plus(String.plus(String.literal("Y Size Error"), ySize), String.literal(" WorkArea Y: ")), Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight()), self, String.literal("setGrid") }; break :exception error.GraphicsException; }});
             }
-            self.grid.?.grid = Inheritance.upcast(@TypeOf(self.grid.?.grid), Inheritance.call(PointFactory.getInstance().?, "createXY", .{ xSize, ySize }));
-            self.grid.?.isChanged = true;
+            Inheritance.fieldPointer(self.grid.?, "grid").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.grid.?, "grid").*), Inheritance.call(PointFactory.getInstance().?, "createXY", .{ xSize, ySize }));
+            Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         }
         // catch (Exception e):
     }
@@ -234,10 +267,10 @@ pub const CanvasJPanel = struct {
 
     // throws Exception
     pub fn setDefaultGrid(self: *Self) void {
-        const xPixelsPerWorkAreaPixel: i32 = (divide_N70358: { const left_N70358 = Inheritance.receiver(self, "getWidth").getWidth(); const right_N70358 = Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth(); break :divide_N70358 if (comptime @typeInfo(@TypeOf(left_N70358)) == .int or @TypeOf(left_N70358) == comptime_int) @divTrunc(left_N70358, right_N70358) else left_N70358 / right_N70358; }); _ = xPixelsPerWorkAreaPixel;
-        const yPixelsPerWorkAreaPixel: i32 = (divide_N70416: { const left_N70416 = Inheritance.receiver(self, "getHeight").getHeight(); const right_N70416 = Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight(); break :divide_N70416 if (comptime @typeInfo(@TypeOf(left_N70416)) == .int or @TypeOf(left_N70416) == comptime_int) @divTrunc(left_N70416, right_N70416) else left_N70416 / right_N70416; }); _ = yPixelsPerWorkAreaPixel;
+        const xPixelsPerWorkAreaPixel: i32 = Inheritance.divide(Inheritance.receiver(self, "getWidth").getWidth(), Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth()); _ = xPixelsPerWorkAreaPixel;
+        const yPixelsPerWorkAreaPixel: i32 = Inheritance.divide(Inheritance.receiver(self, "getHeight").getHeight(), Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight()); _ = yPixelsPerWorkAreaPixel;
         _ = Inheritance.call(self, "setGrid", .{ 1, 1 });
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
     }
     
 
@@ -263,14 +296,14 @@ pub const CanvasJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const graphicItemNode: ?*MutableTreeNode = Inheritance.cast(?*MutableTreeNode, graphicItemArray[@intCast(index)]);
-            const graphicItem: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemNode }));
+            const graphicItemNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, Inheritance.cast(?*MutableTreeNode, graphicItemArray[@intCast(index)]));
+            const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemNode })));
             if (Object.same(graphicItem.?.getName(), LinesGraphicItem.getStaticName())) {
-                while (Inheritance.receiverOf(graphicItem.?.getPointsInterface().?, "getSize").getSize() > 2) {
+                while (Inheritance.arithmetic(.greater, Inheritance.receiverOf(graphicItem.?.getPointsInterface().?, "getSize").getSize(), 2)) {
                     const newGraphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.call(Inheritance.call(GraphicItemFactory.getInstance().?, "getInstance", .{ graphicItem.?.getName() }).?, "getInstance", .{ self }));
                     const pointOne: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.callStatic(GPoint, "getInstance", .{ graphicItem.?.removePoint() }));
                     const pointTwo: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.callStatic(GPoint, "getInstance", .{ graphicItem.?.removePoint() }));
-                    if (pointOne != null and pointTwo != null) {
+                    if (!Object.isNull(pointOne) and !Object.isNull(pointTwo)) {
                         _ = Inheritance.call(newGraphicItem.?, "addPoint", .{ pointOne });
                         _ = Inheritance.call(newGraphicItem.?, "addPoint", .{ pointTwo });
                     }
@@ -283,7 +316,7 @@ pub const CanvasJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
-            const newGraphicItem: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(newPoints.?, "get", .{ index }));
+            const newGraphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(newPoints.?, "get", .{ index })));
             _ = Inheritance.call(self.canvasTreeNode.?, "add", .{ newGraphicItem.?.getTreeNode() });
             _ = Inheritance.call(self.getGraphicItemHashMap().?, "put", .{ newGraphicItem.?.getTreeNode(), newGraphicItem });
             }
@@ -302,8 +335,8 @@ pub const CanvasJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const item: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemArray[@intCast(index)] }));
-            const basicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(VectorExplosionGenerator.getInstance().?, "createList", .{ Inheritance.receiverOf(item.?.getPointsInterface().?, "getPoints").getPoints(), howMuch, VectorExplosionGenerator.getInstance().?.RANDOM }));
+            const item: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemArray[@intCast(index)] })));
+            const basicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(VectorExplosionGenerator.getInstance().?, "createList", .{ Inheritance.receiverOf(item.?.getPointsInterface().?, "getPoints").getPoints(), howMuch, Inheritance.fieldPointer(VectorExplosionGenerator.getInstance().?, "RANDOM").* }));
             const newPoints: ?*Points = Points.create();
             _ = Inheritance.call(newPoints.?, "addPoints", .{ basicArrayList });
             _ = Inheritance.call(item.?, "setPointsInterface", .{ newPoints });
@@ -323,7 +356,7 @@ pub const CanvasJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const item: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemArray[@intCast(index)] }));
+            const item: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemArray[@intCast(index)] })));
             const basicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(VectorMirrorGenerator.getInstance().?, "getInstance", .{ Inheritance.receiverOf(item.?.getPointsInterface().?, "getPoints").getPoints(), width }));
             const newPoints: ?*Points = Points.create();
             _ = Inheritance.call(newPoints.?, "addPoints", .{ basicArrayList });
@@ -348,8 +381,8 @@ pub const CanvasJPanel = struct {
             const newNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, self.selectedTool.?.getTreeNode());
             _ = Inheritance.call(self.getGraphicItemHashMap().?, "put", .{ newNode, self.selectedTool });
             _ = Inheritance.call(self.canvasTreeNode.?, "add", .{ newNode });
-            if (self.getSelectedTool() == null) {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("No Tool Selected"); _ = self; _ = String.literal("setSelectedTool"); break :exception error.GraphicsException; }});
+            if (Object.isNull(self.getSelectedTool())) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Tool Selected"), self, String.literal("setSelectedTool") }; break :exception error.GraphicsException; }});
             }
         }
         // catch (Exception e):
@@ -371,8 +404,8 @@ pub const CanvasJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const treeNode: ?*MutableTreeNode = Inheritance.cast(?*MutableTreeNode, mutableTreeNodeArray[@intCast(index)]);
-            const graphicItem: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ treeNode }));
+            const treeNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, Inheritance.cast(?*MutableTreeNode, mutableTreeNodeArray[@intCast(index)]));
+            const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ treeNode })));
             _ = Inheritance.call(self, "duplicateGraphicItem", .{ graphicItem });
             }
         }
@@ -380,12 +413,12 @@ pub const CanvasJPanel = struct {
     
 
     pub fn getGraphicItemHashMap(self: *Self) ?*HashMap {
-        return self.graphicItemHashMap;
+        return Inheritance.upcast(?*HashMap, self.graphicItemHashMap);
     }
     
 
     pub fn getXPixelsPerWorkAreaPixel(self: *Self) i32 {
-        const x: i32 = (divide_N74221: { const left_N74221 = Inheritance.receiverOf(self.getGrid().?.grid.?, "getX").getX() * (Inheritance.receiver(self, "getWidth").getWidth() - 10); const right_N74221 = Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth(); break :divide_N74221 if (comptime @typeInfo(@TypeOf(left_N74221)) == .int or @TypeOf(left_N74221) == comptime_int) @divTrunc(left_N74221, right_N74221) else left_N74221 / right_N74221; });
+        const x: i32 = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiverOf(self.getGrid().?.grid.?, "getX").getX(), (Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getWidth").getWidth(), 10))), Inheritance.receiverOf(self.getCanvasDimension().?, "getWidth").getWidth());
         if (Inheritance.receiverOf(self.getGrid().?, "getZoom").getZoom() == 1) {
             return 1;
         } else {
@@ -395,7 +428,7 @@ pub const CanvasJPanel = struct {
     
 
     pub fn getYPixelsPerWorkAreaPixel(self: *Self) i32 {
-        const y: i32 = (divide_N74420: { const left_N74420 = Inheritance.receiverOf(self.getGrid().?.grid.?, "getY").getY() * (Inheritance.receiver(self, "getHeight").getHeight() - 10); const right_N74420 = Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight(); break :divide_N74420 if (comptime @typeInfo(@TypeOf(left_N74420)) == .int or @TypeOf(left_N74420) == comptime_int) @divTrunc(left_N74420, right_N74420) else left_N74420 / right_N74420; });
+        const y: i32 = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiverOf(self.getGrid().?.grid.?, "getY").getY(), (Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getHeight").getHeight(), 10))), Inheritance.receiverOf(self.getCanvasDimension().?, "getHeight").getHeight());
         if (Inheritance.receiverOf(self.getGrid().?, "getZoom").getZoom() == 1) {
             return 1;
         } else {
@@ -405,7 +438,7 @@ pub const CanvasJPanel = struct {
     
 
     pub fn getSelectedTool(self: *Self) ?*GraphicItemInterface {
-        return self.selectedTool;
+        return Inheritance.upcast(?*GraphicItemInterface, self.selectedTool);
     }
     
 
@@ -416,7 +449,7 @@ pub const CanvasJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const item: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemArray[@intCast(index)] }));
+            const item: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ graphicItemArray[@intCast(index)] })));
             _ = Inheritance.call(item.?, "paint", .{ graphics, angleDouble, self.getCanvasDimension(), self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
             }
         }
@@ -424,22 +457,22 @@ pub const CanvasJPanel = struct {
     
 
     pub fn drawGrid(self: *Self, graphics: ?*Graphics) void {
-        const xAdjust: i32 = (divide_N75101: { const left_N75101 = (@rem(Inheritance.receiver(self, "getWidth").getWidth(), self.getXPixelsPerWorkAreaPixel())); const right_N75101 = 2; break :divide_N75101 if (comptime @typeInfo(@TypeOf(left_N75101)) == .int or @TypeOf(left_N75101) == comptime_int) @divTrunc(left_N75101, right_N75101) else left_N75101 / right_N75101; });
-        const yAdjust: i32 = (divide_N75164: { const left_N75164 = (@rem(Inheritance.receiver(self, "getHeight").getHeight(), self.getYPixelsPerWorkAreaPixel())); const right_N75164 = 2; break :divide_N75164 if (comptime @typeInfo(@TypeOf(left_N75164)) == .int or @TypeOf(left_N75164) == comptime_int) @divTrunc(left_N75164, right_N75164) else left_N75164 / right_N75164; });
+        const xAdjust: i32 = Inheritance.divide((@rem(Inheritance.receiver(self, "getWidth").getWidth(), self.getXPixelsPerWorkAreaPixel())), 2);
+        const yAdjust: i32 = Inheritance.divide((@rem(Inheritance.receiver(self, "getHeight").getHeight(), self.getYPixelsPerWorkAreaPixel())), 2);
         const xLeft: i32 = xAdjust;
         const yUpper: i32 = yAdjust;
-        const xRight: i32 = Inheritance.receiver(self, "getWidth").getWidth() - xAdjust;
-        const yLower: i32 = Inheritance.receiver(self, "getHeight").getHeight() - yAdjust;
+        const xRight: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getWidth").getWidth(), xAdjust);
+        const yLower: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getHeight").getHeight(), yAdjust);
         _ = Inheritance.call(graphics.?, "setColor", .{ CanvasJPanel.gridColor });
         {
             var value: i32 = yAdjust;
-            while (value <= Inheritance.receiver(self, "getHeight").getHeight() - yAdjust) : (value += self.getYPixelsPerWorkAreaPixel()) {
+            while (Inheritance.arithmetic(.less_equal, value, Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getHeight").getHeight(), yAdjust))) : (value += self.getYPixelsPerWorkAreaPixel()) {
             _ = Inheritance.call(graphics.?, "drawLine", .{ xLeft, value, xRight, value });
             }
         }
         {
             var value: i32 = xAdjust;
-            while (value <= Inheritance.receiver(self, "getWidth").getWidth() - xAdjust) : (value += self.getYPixelsPerWorkAreaPixel()) {
+            while (Inheritance.arithmetic(.less_equal, value, Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getWidth").getWidth(), xAdjust))) : (value += self.getYPixelsPerWorkAreaPixel()) {
             _ = Inheritance.call(graphics.?, "drawLine", .{ value, yUpper, value, yLower });
             }
         }
@@ -448,16 +481,16 @@ pub const CanvasJPanel = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         { // try
-            if (self.getGrid().?.isChanged) {
+            if (Inheritance.fieldPointer(self.getGrid().?, "isChanged").*) {
                 _ = Inheritance.call(graphics.?, "setColor", .{ CanvasJPanel.backgroundColor });
-                _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.receiver(self, "getWidth").getWidth(), Inheritance.receiver(self, "getHeight").getHeight() });
-                if (Inheritance.receiverOf(self.getGrid().?, "getZoom").getZoom() > 2 and self.getGrid().?.isGridOn and self.getGrid().?.isGridPossible) {
+                _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.call(self, "getWidth", .{  }), Inheritance.call(self, "getHeight", .{  }) });
+                if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(self.getGrid().?, "getZoom").getZoom(), 2) and Inheritance.fieldPointer(self.getGrid().?, "isGridOn").* and Inheritance.fieldPointer(self.getGrid().?, "isGridPossible").*) {
                     _ = self.setDefaultGrid();
                     _ = Inheritance.call(self, "drawGrid", .{ graphics });
                 }
                 _ = Inheritance.call(self, "drawItems", .{ graphics });
-                _ = Inheritance.call(graphics.?, "drawString", .{ String.valueOf(Inheritance.callStatic(Double, "create1", .{ self.getAngle() }).?), Inheritance.receiver(self, "getWidth").getWidth() - 75, Inheritance.receiver(self, "getHeight").getHeight() - 15 });
-                self.grid.?.isChanged = false;
+                _ = Inheritance.call(graphics.?, "drawString", .{ String.valueOf(Inheritance.callStatic(Double, "create1", .{ self.getAngle() })), Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getWidth").getWidth(), 75), Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getHeight").getHeight(), 15) });
+                Inheritance.fieldPointer(self.grid.?, "isChanged").* = false;
             }
         }
         // catch (Exception e):
@@ -465,10 +498,10 @@ pub const CanvasJPanel = struct {
     
 
     pub fn repaint(self: *Self) void {
-        if (self.grid != null) {
-            self.grid.?.isChanged = true;
+        if (!Object.isNull(self.grid)) {
+            Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         }
-        _ = self.base.repaint();
+        _ = Inheritance.receiver(&self.base, "repaint").repaint();
     }
     
 
@@ -479,23 +512,23 @@ pub const CanvasJPanel = struct {
     
 
     pub fn changed(self: *Self) void {
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
     }
     
 
     pub fn mouseClicked(self: *Self, mouseEvent: ?*MouseEvent) void {
-        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ MouseStrings.getInstance().?.MOUSE_CLICKED_LABEL + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
-        if (self.getSelectedTool() != null and Inheritance.receiverOf(self.getSelectedTool().?, "isActive").isActive()) {
+        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_CLICKED_LABEL").* + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
+        if (!Object.isNull(self.getSelectedTool()) and Inheritance.receiverOf(self.getSelectedTool().?, "isActive").isActive()) {
             const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
             _ = Inheritance.call(graphicItem.?, "mouseClicked", .{ mouseEvent, self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
         } else {
             _ = self.setNewTool();
             const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
-            if (graphicItem != null) {
+            if (!Object.isNull(graphicItem)) {
                 _ = Inheritance.call(graphicItem.?, "mouseClicked", .{ mouseEvent, self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
             }
         }
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         _ = self.repaint();
         _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "updateTree").updateTree();
         _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "expand").expand();
@@ -514,60 +547,60 @@ pub const CanvasJPanel = struct {
     
 
     pub fn mousePressed(self: *Self, mouseEvent: ?*MouseEvent) void {
-        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ MouseStrings.getInstance().?.MOUSE_PRESSED_LABEL + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
-        if (self.getSelectedTool() != null) {
+        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_PRESSED_LABEL").* + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
+        if (!Object.isNull(self.getSelectedTool())) {
             const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
             _ = Inheritance.call(graphicItem.?, "mousePressed", .{ mouseEvent, self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
         }
         _ = Inheritance.receiver(self, "requestFocus").requestFocus();
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         _ = self.repaint();
     }
     
 
     pub fn mouseReleased(self: *Self, mouseEvent: ?*MouseEvent) void {
-        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ MouseStrings.getInstance().?.MOUSE_RELEASED_LABEL + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
+        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_RELEASED_LABEL").* + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
         const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
-        if (graphicItem != null) {
+        if (!Object.isNull(graphicItem)) {
             _ = Inheritance.call(graphicItem.?, "mouseReleased", .{ mouseEvent, self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
         }
         _ = Inheritance.receiver(self, "requestFocus").requestFocus();
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         _ = self.repaint();
     }
     
 
     pub fn mouseDragged(self: *Self, mouseEvent: ?*MouseEvent) void {
-        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ MouseStrings.getInstance().?.MOUSE_DRAGGED_LABEL + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
+        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_DRAGGED_LABEL").* + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
         const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
-        if (graphicItem != null) {
+        if (!Object.isNull(graphicItem)) {
             _ = Inheritance.call(graphicItem.?, "mouseDragged", .{ mouseEvent, self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
         }
         _ = Inheritance.receiver(self, "requestFocus").requestFocus();
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         _ = self.repaint();
     }
     
 
     pub fn mouseMoved(self: *Self, mouseEvent: ?*MouseEvent) void {
-        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ MouseStrings.getInstance().?.MOUSE_MOVED_LABEL + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
-        if (self.getSelectedTool() != null and Inheritance.receiverOf(self.getSelectedTool().?, "isActive").isActive()) {
+        _ = Inheritance.call(StatusFactory.getInstance().?, "setStatusNoLog", .{ Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_MOVED_LABEL").* + Inheritance.call(self, "logMouseEvent", .{ mouseEvent }) });
+        if (!Object.isNull(self.getSelectedTool()) and Inheritance.receiverOf(self.getSelectedTool().?, "isActive").isActive()) {
             const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
             _ = Inheritance.call(graphicItem.?, "mouseMoved", .{ mouseEvent, self.getXPixelsPerWorkAreaPixel(), self.getYPixelsPerWorkAreaPixel() });
         }
         _ = Inheritance.receiver(self, "requestFocus").requestFocus();
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         _ = self.repaint();
     }
     
 
     pub fn logMouseEvent(self: *Self, mouseEvent: ?*MouseEvent) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ PositionStrings.getInstance().?.X_LABEL });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast((divide_N78779: { const left_N78779 = mouseEvent.?.getX(); const right_N78779 = self.getXPixelsPerWorkAreaPixel(); break :divide_N78779 if (comptime @typeInfo(@TypeOf(left_N78779)) == .int or @TypeOf(left_N78779) == comptime_int) @divTrunc(left_N78779, right_N78779) else left_N78779 / right_N78779; }))) });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ PositionStrings.getInstance().?.Y_LABEL });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast((divide_N78928: { const left_N78928 = mouseEvent.?.getY(); const right_N78928 = self.getYPixelsPerWorkAreaPixel(); break :divide_N78928 if (comptime @typeInfo(@TypeOf(left_N78928)) == .int or @TypeOf(left_N78928) == comptime_int) @divTrunc(left_N78928, right_N78928) else left_N78928 / right_N78928; }))) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "X_LABEL").* });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.divide(mouseEvent.?.getX(), self.getXPixelsPerWorkAreaPixel())) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "Y_LABEL").* });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.divide(mouseEvent.?.getY(), self.getYPixelsPerWorkAreaPixel())) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     
@@ -580,16 +613,16 @@ pub const CanvasJPanel = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const graphicItemInterface: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.graphicItemHashMap.?, "get", .{ graphicItemArray[@intCast(index)] }));
+                const graphicItemInterface: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.graphicItemHashMap.?, "get", .{ graphicItemArray[@intCast(index)] })));
                 const keyCode: i32 = keyEvent.?.getKeyCode();
                 if (graphicItemInterface.?.isActive()) {
-                    if (keyCode == keyEvent.?.VK_UP) {
+                    if (keyCode == Inheritance.fieldPointer(keyEvent.?, "VK_UP").*) {
                         _ = Inheritance.call(graphicItemInterface.?, "translate", .{ 0, -1 });
-                    } else if (keyCode == keyEvent.?.VK_DOWN) {
+                    } else if (keyCode == Inheritance.fieldPointer(keyEvent.?, "VK_DOWN").*) {
                         _ = Inheritance.call(graphicItemInterface.?, "translate", .{ 0, 1 });
-                    } else if (keyCode == keyEvent.?.VK_LEFT) {
+                    } else if (keyCode == Inheritance.fieldPointer(keyEvent.?, "VK_LEFT").*) {
                         _ = Inheritance.call(graphicItemInterface.?, "translate", .{ -1, 0 });
-                    } else if (keyCode == keyEvent.?.VK_RIGHT) {
+                    } else if (keyCode == Inheritance.fieldPointer(keyEvent.?, "VK_RIGHT").*) {
                         _ = Inheritance.call(graphicItemInterface.?, "translate", .{ 1, 0 });
                     }
                 }
@@ -598,28 +631,28 @@ pub const CanvasJPanel = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, self.gameInputStrings.?.KEY_PRESSED, e });
-        if (self.getSelectedTool() != null and Inheritance.receiverOf(self.getSelectedTool().?, "isActive").isActive()) {
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.gameInputStrings.?, "KEY_PRESSED").*, e });
+        if (!Object.isNull(self.getSelectedTool()) and Inheritance.receiverOf(self.getSelectedTool().?, "isActive").isActive()) {
             _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.literal("Key Pressed for Tool") });
             const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, self.getSelectedTool());
             _ = Inheritance.call(graphicItem.?, "keyPressed", .{ keyEvent });
         } else {
             _ = self.setNewTool();
         }
-        self.grid.?.isChanged = true;
+        Inheritance.fieldPointer(self.grid.?, "isChanged").* = true;
         _ = self.repaint();
     }
     
 
     pub fn keyReleased(self: *Self, keyEvent: ?*KeyEvent) void {
         _ = keyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn keyTyped(self: *Self, keyEvent: ?*KeyEvent) void {
         _ = keyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -632,9 +665,9 @@ pub const CanvasJPanel = struct {
     
 
     pub fn deselect(self: *Self, evt: ?*MyGraphicItemEvent) void {
-        const graphicItemInterface: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() }));
-        if (graphicItemInterface != null) {
-            _ = Inheritance.call(graphicItemInterface.?, "setColor", .{ Color.WHITE });
+        const graphicItemInterface: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() })));
+        if (!Object.isNull(graphicItemInterface)) {
+            _ = Inheritance.call(graphicItemInterface.?, "setColor", .{ (jclinit_N80394: { Inheritance.clinit(Color); break :jclinit_N80394 Inheritance.Declaring(Color, "WHITE").WHITE; }) });
             _ = graphicItemInterface.?.deactivate();
             _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "repaint").repaint();
         }
@@ -642,9 +675,9 @@ pub const CanvasJPanel = struct {
     
 
     pub fn highlight(self: *Self, evt: ?*MyGraphicItemEvent) void {
-        const graphicItemInterface: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() }));
-        if (graphicItemInterface != null) {
-            _ = Inheritance.call(graphicItemInterface.?, "setColor", .{ Color.YELLOW });
+        const graphicItemInterface: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() })));
+        if (!Object.isNull(graphicItemInterface)) {
+            _ = Inheritance.call(graphicItemInterface.?, "setColor", .{ (jclinit_N80625: { Inheritance.clinit(Color); break :jclinit_N80625 Inheritance.Declaring(Color, "YELLOW").YELLOW; }) });
             _ = graphicItemInterface.?.activate();
             _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "repaint").repaint();
         }
@@ -660,15 +693,15 @@ pub const CanvasJPanel = struct {
         _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "updateTree").updateTree();
         _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "expand").expand();
         _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "repaint").repaint();
-        return newCanvasJPanel;
+        return Inheritance.upcast(?*CanvasJPanel, newCanvasJPanel);
     }
     
 
     // throws Exception
     pub fn duplicate1(self: *Self, event: ?*MyGraphicItemEvent) void {
         const treeNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, Inheritance.receiver(event.?, "getTreeNode").getTreeNode());
-        const graphicItem: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ treeNode }));
-        if (graphicItem != null) {
+        const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ treeNode })));
+        if (!Object.isNull(graphicItem)) {
             _ = Inheritance.call(self, "duplicateGraphicItem", .{ graphicItem });
             _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "updateTree").updateTree();
             _ = Inheritance.receiver(self.workAreaJTreeJPanel.?, "expand").expand();
@@ -679,15 +712,15 @@ pub const CanvasJPanel = struct {
 
     pub fn rotate(self: *Self, event: ?*MyGraphicItemEvent) void {
         const treeNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, Inheritance.receiver(event.?, "getTreeNode").getTreeNode());
-        const graphicItem: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ treeNode }));
-        if (graphicItem != null) {
+        const graphicItem: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(self.getGraphicItemHashMap().?, "get", .{ treeNode })));
+        if (!Object.isNull(graphicItem)) {
             _ = Inheritance.call(graphicItem.?, "addAngle", .{ Inheritance.receiver(event.?, "getAngle").getAngle() });
         }
     }
     
 
     pub fn getCanvasDimension(self: *Self) ?*IntegerDimension {
-        return self.canvasDimension;
+        return Inheritance.upcast(?*IntegerDimension, self.canvasDimension);
     }
     
 
@@ -697,7 +730,7 @@ pub const CanvasJPanel = struct {
     
 
     pub fn getGrid(self: *Self) ?*Grid {
-        return self.grid;
+        return Inheritance.upcast(?*Grid, self.grid);
     }
 };
 

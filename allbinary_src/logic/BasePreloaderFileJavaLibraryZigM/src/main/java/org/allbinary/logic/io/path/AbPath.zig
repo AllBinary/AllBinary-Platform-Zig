@@ -69,6 +69,13 @@ pub const AbPath = struct {
     pub fn create2(aPath: ?*String, name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(aPath, name);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, aPath: ?*String, name: ?*String) void {
+        _ = &this;
         this.initFields();
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aPath })) {
@@ -81,7 +88,6 @@ pub const AbPath = struct {
                 this.nameP = name;
             }
         }
-        return this;
     }
     
 
@@ -99,7 +105,7 @@ pub const AbPath = struct {
             return Inheritance.upcast(?*String, aPath.?.substring2(0, beginIndex));
         }
         self.hasSchemaP = false;
-        return self.EMPTY_STRING;
+        return Inheritance.upcast(?*String, self.EMPTY_STRING);
     }
     
 
@@ -122,13 +128,13 @@ pub const AbPath = struct {
                     beginIndex += 1;
                     self.numberOfSeps += 1;
                     if (self.numberOfSeps > 2) {
-                        std.debug.panic("{any}", .{exception: { _ = String.literal("Should Not Have More Than Two Seps"); break :exception error.Exception; }});
+                        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Should Not Have More Than Two Seps") }; break :exception error.Exception; }});
                     }
                 }
                 tempPath = Inheritance.upcast(@TypeOf(tempPath), tempPath.?.substring2(beginIndex, tempPath.?.length()));
             }
         }
-        return tempPath;
+        return Inheritance.upcast(?*String, tempPath);
     }
     
 
@@ -138,7 +144,7 @@ pub const AbPath = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.nameP;
+        return Inheritance.upcast(?*String, self.nameP);
     }
     
 
@@ -171,7 +177,7 @@ pub const AbPath = struct {
     
 
     pub fn getPath(self: *Self) ?*String {
-        return self.path;
+        return Inheritance.upcast(?*String, self.path);
     }
     
 

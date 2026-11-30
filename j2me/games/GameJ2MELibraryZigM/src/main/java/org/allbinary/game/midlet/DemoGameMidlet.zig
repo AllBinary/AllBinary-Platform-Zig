@@ -41,9 +41,15 @@ pub const DemoGameMidlet = struct {
     pub fn create1(clientInformationFactory: ?*ClientInformationFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameMidlet, "create1", .{ clientInformationFactory }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(clientInformationFactory);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, clientInformationFactory: ?*ClientInformationFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ clientInformationFactory });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -59,7 +65,7 @@ pub const DemoGameMidlet = struct {
     
 
     pub fn getHighestLevel(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 1;
     }
     
@@ -67,14 +73,14 @@ pub const DemoGameMidlet = struct {
     // throws Exception
     pub fn createDemoGameCanvasRunnableInterface(self: *Self) ?*GameCanvasRunnableInterface {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "CREATE").* });
-        return Inheritance.upcast(?*GameCanvasRunnableInterface, NullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE);
+        return Inheritance.upcast(?*GameCanvasRunnableInterface, Inheritance.upcast(?*GameCanvasRunnableInterface, (jclinit_N66240: { Inheritance.clinit(NullGameCanvasRunnable); break :jclinit_N66240 Inheritance.Declaring(NullGameCanvasRunnable, "NULL_GAME_CANVAS_RUNNABLE").NULL_GAME_CANVAS_RUNNABLE; })));
     }
     
 
     // throws Exception
     pub fn createGameCanvasRunnable(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) ?*GameCanvasRunnableInterface {
         _ = allBinaryGameLayerManager;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
@@ -85,12 +91,12 @@ pub const DemoGameMidlet = struct {
     
 
     pub fn demoSetup(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn postDemoSetup(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -123,7 +129,7 @@ pub const DemoGameMidlet = struct {
     
 
     pub fn isReady(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
 };

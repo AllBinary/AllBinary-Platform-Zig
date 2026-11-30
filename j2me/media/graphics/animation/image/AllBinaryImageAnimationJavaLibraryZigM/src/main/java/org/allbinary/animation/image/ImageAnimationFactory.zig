@@ -43,9 +43,15 @@ pub const ImageAnimationFactory = struct {
     pub fn create6(image: ?*Image, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, dx, dy, animationBehaviorFactory }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit6(image, width, height, dx, dy, animationBehaviorFactory);
         return this;
+    }
+
+    pub fn jinit6(this: *Self, image: ?*Image, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, dx, dy, animationBehaviorFactory });
+        Inheritance.bindOverrides(this);
     }
     
 

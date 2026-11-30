@@ -27,31 +27,46 @@ const WebappClassLoaderInfo = @import("org/allbinary/logic/system/loader/WebappC
 pub const BlisketServletUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.servlet.BlisketServletUtil";
-    var instance: ?*BlisketServletUtil = undefined;
+    var instance: ?*BlisketServletUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BlisketServletUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*BlisketServletUtil {
-        return Inheritance.upcast(?*BlisketServletUtil, BlisketServletUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BlisketServletUtil, Inheritance.upcast(?*BlisketServletUtil, BlisketServletUtil.instance));
     }
     
 
     pub fn init(self: *Self, request: ?*HttpServletRequest) void {
-        _ = self;
+        _ = &self;
         const urlGlobals: ?*AppUrlGlobals = AppUrlGlobals.create();
-        _ = Inheritance.call(urlGlobals.?, "setWebappPath", .{ Inheritance.call(request.?.getServletContext().?, "getRealPath", .{ AbPathData.getInstance().?.SEPARATOR }) });
+        _ = Inheritance.call(urlGlobals.?, "setWebappPath", .{ Inheritance.call(request.?.getServletContext().?, "getRealPath", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* }) });
         _ = Inheritance.callStatic(URLGLOBALS, "init", .{ urlGlobals });
-        _ = Inheritance.callStatic(WebappClassLoaderInfo, "setLoader", .{ Inheritance.receiverOf(self.getClass().?, "getClassLoader").getClassLoader() });
+        _ = Inheritance.callStatic(WebappClassLoaderInfo, "setLoader", .{ @import("java/lang/ClassLoader.zig").ClassLoader.of(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class)))) });
     }
 };
 

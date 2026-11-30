@@ -44,34 +44,49 @@ pub const BasicWeaponPart = struct {
     relativeRelationship: ?*RelativeRelationship = null,
     // Implements PartInterface
     // Implements SalvoInterface
-    pub var NULL_BASIC_WEAPON_PART: ?*BasicWeaponPart = undefined;
+    pub var NULL_BASIC_WEAPON_PART: ?*BasicWeaponPart = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_BASIC_WEAPON_PART = Inheritance.upcast(?*BasicWeaponPart, Inheritance.callStatic(BasicWeaponPart, "createBasicWeaponPart", .{ Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }) }));
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.animationInterface = Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
-        this.ownerLayerInterface = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
-        this.weaponProperties = Inheritance.upcast(?*WeaponProperties, WeaponProperties.NULL_WEAPON_PROPERTIES);
+        this.ownerLayerInterface = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N66248: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N66248 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
+        this.weaponProperties = Inheritance.upcast(?*WeaponProperties, (jclinit_N66294: { Inheritance.clinit(WeaponProperties); break :jclinit_N66294 Inheritance.Declaring(WeaponProperties, "NULL_WEAPON_PROPERTIES").NULL_WEAPON_PROPERTIES; }));
         this.scoreableInterface = Inheritance.upcast(?*ScoreableInterface, NoScoreable.getInstance());
-        this.relativeRelationship = Inheritance.upcast(?*RelativeRelationship, RelativeRelationship.NULL_RELATIVE_RELATIONSHIP);
+        this.relativeRelationship = Inheritance.upcast(?*RelativeRelationship, (jclinit_N66386: { Inheritance.clinit(RelativeRelationship); break :jclinit_N66386 Inheritance.Declaring(RelativeRelationship, "NULL_RELATIVE_RELATIONSHIP").NULL_RELATIVE_RELATIONSHIP; }));
     }
     
 
     pub fn createBasicWeaponPart(animationInterface: ?*Animation) ?*BasicWeaponPart {
-        return Inheritance.callStatic(BasicWeaponPart, "create5", .{ animationInterface, AllBinaryLayer.NULL_ALLBINARY_LAYER, WeaponProperties.NULL_WEAPON_PROPERTIES, NoScoreable.getInstance(), RelativeRelationship.NULL_RELATIVE_RELATIONSHIP });
+        Self.jclinit();
+        return Inheritance.callStatic(BasicWeaponPart, "create5", .{ animationInterface, (jclinit_N65964: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65964 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }), (jclinit_N65980: { Inheritance.clinit(WeaponProperties); break :jclinit_N65980 Inheritance.Declaring(WeaponProperties, "NULL_WEAPON_PROPERTIES").NULL_WEAPON_PROPERTIES; }), NoScoreable.getInstance(), (jclinit_N66012: { Inheritance.clinit(RelativeRelationship); break :jclinit_N66012 Inheritance.Declaring(RelativeRelationship, "NULL_RELATIVE_RELATIONSHIP").NULL_RELATIVE_RELATIONSHIP; }) });
     }
     
 
     pub fn create5(animationInterface: ?*Animation, sourceLayerInterface: ?*AllBinaryLayer, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface, relativeRelationship: ?*RelativeRelationship) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(animationInterface, sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, animationInterface: ?*Animation, sourceLayerInterface: ?*AllBinaryLayer, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface, relativeRelationship: ?*RelativeRelationship) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "init", .{ sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship });
         _ = Inheritance.call(this, "setAnimationInterface", .{ animationInterface });
-        return this;
     }
     
 
@@ -96,13 +111,13 @@ pub const BasicWeaponPart = struct {
         _ = otherAngle;
         _ = weaponProperties;
         _ = scoreableInterface;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn getOwnerLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.ownerLayerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.ownerLayerInterface);
     }
     
 
@@ -112,7 +127,7 @@ pub const BasicWeaponPart = struct {
     
 
     pub fn getAnimationInterface(self: *Self) ?*Animation {
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
     
 
@@ -131,12 +146,12 @@ pub const BasicWeaponPart = struct {
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getWeaponProperties(self: *Self) ?*WeaponProperties {
-        return self.weaponProperties;
+        return Inheritance.upcast(?*WeaponProperties, self.weaponProperties);
     }
     
 

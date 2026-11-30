@@ -57,11 +57,18 @@ pub const BasicColorFactory = struct {
     TRANSPARENT_RED: ?*BasicColor = null,
     CLEAR_COLOR: ?*BasicColor = null,
     BORDER_COLOR: ?*BasicColor = null,
-    var instance: ?*BasicColorFactory = undefined;
+    var instance: ?*BasicColorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicColorFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -97,39 +104,47 @@ pub const BasicColorFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicColorFactory {
-        return Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicColorFactory, Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.instance));
     }
     
 
     pub fn createInstance(self: *Self, value: i32) ?*BasicColor {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(BasicColor, "create3", .{ Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ALPHA").*, value, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
     }
     
 
     pub fn createInstanceA(self: *Self, alphaValue: i32, value: i32) ?*BasicColor {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(BasicColor, "create3", .{ alphaValue, value, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
     }
     
 
     pub fn createInstanceAN(self: *Self, alphaValue: i32, value: i32, name: ?*String) ?*BasicColor {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(BasicColor, "create3", .{ alphaValue, value, name });
     }
     
 
     pub fn createInstanceARGB(self: *Self, alphaValue: i32, r: i32, g: i32, b: i32, name: ?*String) ?*BasicColor {
         _ = name;
-        _ = self;
+        _ = &self;
         const ALPHA_MASK: i32 = @as(i32, @bitCast(@as(u32, 0xFF000000)));
         return Inheritance.callStatic(BasicColor, "create3", .{ alphaValue, ((alphaValue << @intCast(24)) & ALPHA_MASK) + ((r << @intCast(16)) & 0x00FF0000) + ((g << @intCast(8)) & 0x0000FF00) + (b & 0x000000FF), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
     }

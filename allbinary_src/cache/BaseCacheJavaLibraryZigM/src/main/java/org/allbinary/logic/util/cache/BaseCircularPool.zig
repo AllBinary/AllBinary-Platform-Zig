@@ -33,15 +33,21 @@ pub const BaseCircularPool = struct {
     OBJECT_ARRAY: []?Object = &.{},
 
     fn initFields(this: *Self) void {
-        this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, CircularIndexUtil.NULL_CIRCULAR_INDEX_UTIL);
+        this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, (jclinit_N65713: { Inheritance.clinit(CircularIndexUtil); break :jclinit_N65713 Inheritance.Declaring(CircularIndexUtil, "NULL_CIRCULAR_INDEX_UTIL").NULL_CIRCULAR_INDEX_UTIL; }));
         this.OBJECT_ARRAY = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT_ARRAY").*;
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -52,7 +58,7 @@ pub const BaseCircularPool = struct {
         defer javaMonitor.exit();
         const anyType: ?Object = Inheritance.upcast(?Object, self.OBJECT_ARRAY[@intCast(self.circularIndexUtil.?.getIndex())]);
         _ = self.circularIndexUtil.?.next();
-        return anyType;
+        return Inheritance.upcast(?Object, anyType);
     }
     
 
@@ -70,7 +76,7 @@ pub const BaseCircularPool = struct {
 
     // throws Exception
     pub fn getInstance(self: *Self, index: i32) ?Object {
-        return Inheritance.upcast(?Object, self.OBJECT_ARRAY[@intCast(index)]);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.OBJECT_ARRAY[@intCast(index)]));
     }
 };
 

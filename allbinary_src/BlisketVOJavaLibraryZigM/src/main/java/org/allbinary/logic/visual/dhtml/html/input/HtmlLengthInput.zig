@@ -41,21 +41,27 @@ pub const HtmlLengthInput = struct {
     pub fn create5(before: ?*String, @"type": ?*String, name: ?*String, value: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HtmlValueInput, "create5", .{ before, @"type", name, value, after }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(before, @"type", name, value, after);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, before: ?*String, @"type": ?*String, name: ?*String, value: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ before, @"type", name, value, after });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setMaxLength(self: *Self, length: ?*Integer) void {
-        @as(i32, @intCast(self.len)) = Inheritance.callStatic(String, "create1", .{ length.?.toString() });
-        _ = Inheritance.call(self, "addAttribute", .{ self.MAXLENGTH, @as(i32, @intCast(self.len)) });
+        self.length = Inheritance.callStatic(String, "create1", .{ String.valueOf(length.?) });
+        _ = Inheritance.call(self, "addAttribute", .{ self.MAXLENGTH, self.length });
     }
     
 
     pub fn setSize(self: *Self, size: ?*Integer) void {
-        self.size = Inheritance.callStatic(String, "create1", .{ size.?.toString() });
+        self.size = Inheritance.callStatic(String, "create1", .{ String.valueOf(size.?) });
         _ = Inheritance.call(self, "addAttribute", .{ self.MAXLENGTH, self.size });
     }
 };

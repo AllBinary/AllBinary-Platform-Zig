@@ -27,7 +27,7 @@ pub const RequestMapInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getRequestHashMapFn: *const fn (pointer: *anyopaque) ?*HashMap,
+    getRequestHashMapFn: *const fn (interface_pointer: *anyopaque) ?*HashMap,
 
     pub fn getRequestHashMap(self: *Self) ?*HashMap {
         return self.getRequestHashMapFn(self.pointer);
@@ -39,14 +39,15 @@ pub const RequestMapInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getRequestHashMap(pointer: *anyopaque) ?*HashMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRequestHashMap(interface_pointer: *anyopaque) ?*HashMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HashMap, Inheritance.receiver(implementation, "getRequestHashMap").getRequestHashMap());
             }
         };

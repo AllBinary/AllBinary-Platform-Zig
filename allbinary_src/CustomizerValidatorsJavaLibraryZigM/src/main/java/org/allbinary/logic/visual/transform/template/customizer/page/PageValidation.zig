@@ -29,7 +29,10 @@ const TitleData = @import("org/allbinary/logic/visual/transform/template/customi
 const TitleValidation = @import("org/allbinary/logic/visual/transform/template/customizer/widgets/title/TitleValidation.zig").TitleValidation;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PageValidation = struct {
     const Self = @This();
@@ -48,35 +51,53 @@ pub const PageValidation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.title = TitleValidation.create();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
-    pub fn create1(document: ?*Document) *Self {
+    pub fn create1__Document(document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1__Document(document);
+        return this;
+    }
+
+    pub fn jinit1__Document(this: *Self, document: ?*Document) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ TitleData.getInstance().?.NAME, Inheritance.call(document.?, "getElementsByTagName", .{ PageData.getInstance().?.NAME }) }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "NAME").*, Inheritance.call(document.?, "getElementsByTagName", .{ Inheritance.fieldPointer(PageData.getInstance().?, "NAME").* }) }));
         this.title = Inheritance.callStatic(TitleValidation, "create1", .{ node });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(hashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(hashMap);
+        return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "getFormData", .{ hashMap });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -87,23 +108,23 @@ pub const PageValidation = struct {
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            var valid: ?*Boolean = Inheritance.upcast(?*Boolean, Boolean.TRUE);
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("PageValidation"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            var valid: ?*Boolean = Inheritance.upcast(?*Boolean, (jclinit_N66621: { Inheritance.clinit(Boolean); break :jclinit_N66621 Inheritance.Declaring(Boolean, "TRUE").TRUE; }));
+            if (Inheritance.call((jclinit_N66663: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66663 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("PageValidation"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
             }
             if (!Inheritance.receiverOf(Inheritance.receiver(self.title.?, "isValid").isValid().?, "booleanValue").booleanValue()) {
-                valid = Inheritance.upcast(@TypeOf(valid), Boolean.FALSE);
+                valid = Inheritance.upcast(@TypeOf(valid), (jclinit_N66822: { Inheritance.clinit(Boolean); break :jclinit_N66822 Inheritance.Declaring(Boolean, "FALSE").FALSE; }));
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("PageValidation: "), valid), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            if (Inheritance.call((jclinit_N66853: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66853 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("PageValidation: "), valid), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
             }
-            return valid;
+            return Inheritance.upcast(?*Boolean, valid);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N67004: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67004 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67119: { Inheritance.clinit(Boolean); break :jclinit_N67119 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
@@ -116,7 +137,7 @@ pub const PageValidation = struct {
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
+//             if (Inheritance.call((jclinit_N67362: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67362 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Validating Form");
@@ -124,23 +145,23 @@ pub const PageValidation = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ PageData.getInstance().?.NAME }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(PageData.getInstance().?, "NAME").* }));
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(self.title.?, "toXmlNode", .{ document }) });
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

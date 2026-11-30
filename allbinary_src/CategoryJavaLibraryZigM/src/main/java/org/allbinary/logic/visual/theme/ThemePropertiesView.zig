@@ -24,6 +24,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const ThemeData = @import("org/allbinary/logic/visual/theme/ThemeData.zig").ThemeData;
 const ThemeInterface = @import("org/allbinary/logic/visual/theme/ThemeInterface.zig").ThemeInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ThemePropertiesView = struct {
     const Self = @This();
@@ -40,16 +41,22 @@ pub const ThemePropertiesView = struct {
     pub fn create1(themeInterface: ?*ThemeInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(themeInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, themeInterface: ?*ThemeInterface) void {
+        _ = &this;
         this.initFields();
         this.themeInterface = themeInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ThemeData.getInstance().?.NAME, Inheritance.receiver(self.themeInterface.?, "toHashMap").toHashMap() }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(ThemeData.getInstance().?, "NAME").*, Inheritance.receiver(self.themeInterface.?, "toHashMap").toHashMap() }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

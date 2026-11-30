@@ -29,9 +29,9 @@ pub const TransactionResultEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getTransactionResultInterfaceFn: *const fn (pointer: *anyopaque, orderNumber: ?*String) ?*TransactionResultInterface,
-    removeFn: *const fn (pointer: *anyopaque, userName: ?*String, orderNumber: ?*String) void,
-    addFn: *const fn (pointer: *anyopaque, userName: ?*String, orderNumber: ?*String, resultInterface: ?*TransactionResultInterface) void,
+    getTransactionResultInterfaceFn: *const fn (interface_pointer: *anyopaque, orderNumber: ?*String) ?*TransactionResultInterface,
+    removeFn: *const fn (interface_pointer: *anyopaque, userName: ?*String, orderNumber: ?*String) void,
+    addFn: *const fn (interface_pointer: *anyopaque, userName: ?*String, orderNumber: ?*String, resultInterface: ?*TransactionResultInterface) void,
 
     pub fn getTransactionResultInterface(self: *Self, orderNumber: ?*String) ?*TransactionResultInterface {
         return self.getTransactionResultInterfaceFn(self.pointer, orderNumber);
@@ -51,23 +51,24 @@ pub const TransactionResultEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getTransactionResultInterface(pointer: *anyopaque, orderNumber: ?*String) ?*TransactionResultInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*TransactionResultInterface, Inheritance.receiver(implementation, "getTransactionResultInterface").getTransactionResultInterface(orderNumber));
+            fn getTransactionResultInterface(interface_pointer: *anyopaque, orderNumber: ?*String) ?*TransactionResultInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*TransactionResultInterface, Inheritance.call(implementation, "getTransactionResultInterface", .{ orderNumber }));
             }
-            fn remove(pointer: *anyopaque, userName: ?*String, orderNumber: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "remove").remove(userName, orderNumber);
+            fn remove(interface_pointer: *anyopaque, userName: ?*String, orderNumber: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "remove", .{ userName, orderNumber });
             }
-            fn add(pointer: *anyopaque, userName: ?*String, orderNumber: ?*String, resultInterface: ?*TransactionResultInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "add").add(userName, orderNumber, resultInterface);
+            fn add(interface_pointer: *anyopaque, userName: ?*String, orderNumber: ?*String, resultInterface: ?*TransactionResultInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "add", .{ userName, orderNumber, resultInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

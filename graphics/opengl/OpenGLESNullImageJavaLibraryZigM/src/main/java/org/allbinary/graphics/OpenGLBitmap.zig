@@ -23,11 +23,17 @@ pub const OpenGLBitmap = struct {
     pub fn create1(bitmap: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PlatformBitmapBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(bitmap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, bitmap: ?Object) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.bitmap = bitmap;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -39,7 +45,7 @@ pub const OpenGLBitmap = struct {
         _ = y;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -51,12 +57,12 @@ pub const OpenGLBitmap = struct {
         _ = y;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn recycle(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

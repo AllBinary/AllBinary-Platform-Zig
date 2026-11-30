@@ -39,11 +39,19 @@ pub const CountedPickedUpLayerInterfaceFactory = struct {
     base: PickedUpLayerInterfaceFactory = undefined,
     id: i32 = 0,
     // Implements CountedPickedUpLayerInterfaceFactoryInterface
-    pub var NULL_COUNTED_PICKUP_LAYER_FACTORY: ?*CountedPickedUpLayerInterfaceFactory = undefined;
+    pub var NULL_COUNTED_PICKUP_LAYER_FACTORY: ?*CountedPickedUpLayerInterfaceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_COUNTED_PICKUP_LAYER_FACTORY = Inheritance.callStatic(CountedPickedUpLayerInterfaceFactory, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "NONE").*, IconLayer.NULL_ICON_LAYER, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }) });
+        NULL_COUNTED_PICKUP_LAYER_FACTORY = Inheritance.callStatic(CountedPickedUpLayerInterfaceFactory, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "NONE").*, (jclinit_N65820: { Inheritance.clinit(IconLayer); break :jclinit_N65820 Inheritance.Declaring(IconLayer, "NULL_ICON_LAYER").NULL_ICON_LAYER; }), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PickedUpLayerInterfaceFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -53,15 +61,22 @@ pub const CountedPickedUpLayerInterfaceFactory = struct {
     
 
     pub fn create3(pickeUpLayerType: ?*PickedUpLayerType, iconLayer: ?*IconLayer, animationInterface: ?*Animation) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PickedUpLayerInterfaceFactory, "create3", .{ pickeUpLayerType, iconLayer, animationInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(pickeUpLayerType, iconLayer, animationInterface);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, pickeUpLayerType: ?*PickedUpLayerType, iconLayer: ?*IconLayer, animationInterface: ?*Animation) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ pickeUpLayerType, iconLayer, animationInterface });
         this.initFields();
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(CountedPickedUpLayerInterfaceFactoryPool.getInstance().?, "getList").getList());
         this.id = list.?.size();
         _ = Inheritance.call(list.?, "add", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,13 +86,13 @@ pub const CountedPickedUpLayerInterfaceFactory = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn getTotal(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     

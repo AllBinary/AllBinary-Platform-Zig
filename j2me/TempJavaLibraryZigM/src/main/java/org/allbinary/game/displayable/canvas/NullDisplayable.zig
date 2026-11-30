@@ -14,31 +14,47 @@ pub const NullDisplayable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.NullDisplayable";
     base: Canvas = undefined,
-    var SINGLETON: ?*NullDisplayable = undefined;
+    var SINGLETON: ?*NullDisplayable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NullDisplayable.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Canvas);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NullDisplayable {
-        return Inheritance.upcast(?*NullDisplayable, NullDisplayable.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullDisplayable, Inheritance.upcast(?*NullDisplayable, NullDisplayable.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Canvas.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

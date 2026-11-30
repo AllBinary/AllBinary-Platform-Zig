@@ -40,11 +40,18 @@ pub const CommonPhoneStrings = struct {
     POUND: ?*String = null,
     STAR: ?*String = null,
     FIRE: ?*String = null,
-    var instance: ?*CommonPhoneStrings = undefined;
+    var instance: ?*CommonPhoneStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CommonPhoneStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -68,15 +75,23 @@ pub const CommonPhoneStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CommonPhoneStrings {
-        return Inheritance.upcast(?*CommonPhoneStrings, CommonPhoneStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommonPhoneStrings, Inheritance.upcast(?*CommonPhoneStrings, CommonPhoneStrings.instance));
     }
 };
 

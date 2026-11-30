@@ -29,16 +29,24 @@ pub const PaintableForm = struct {
     x: i32 = 0,
     y: i32 = 0,
     formType: ?*FormType = null,
-    var NULL_PAINTABLE_FORM: ?Object = undefined;
+    var NULL_PAINTABLE_FORM: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PAINTABLE_FORM = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ABCustomForm);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.canvasStrings = Inheritance.upcast(?*CanvasStrings, CanvasStrings.getInstance());
-        this.rectangle = Inheritance.upcast(?*Rectangle, RectangleFactory.SINGLETON);
+        this.rectangle = Inheritance.upcast(?*Rectangle, (jclinit_N66225: { Inheritance.clinit(RectangleFactory); break :jclinit_N66225 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }));
         this.x = 0;
         this.y = 0;
         this.formType = Inheritance.upcast(?*FormType, Inheritance.fieldPointer(FormTypeFactory.getInstance().?, "NULL_FORM_TYPE").*);
@@ -46,21 +54,29 @@ pub const PaintableForm = struct {
     
 
     pub fn getNullPaintableForm() ?*PaintableForm {
+        Self.jclinit();
         if (Object.same(PaintableForm.NULL_PAINTABLE_FORM, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             PaintableForm.NULL_PAINTABLE_FORM = Inheritance.upcast(@TypeOf(PaintableForm.NULL_PAINTABLE_FORM), Inheritance.callStatic(PaintableForm, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, array_N66024: { const array_N66024_array = allocator.alloc(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N66024_array, null); break :array_N66024 array_N66024_array; }, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
         }
-        return Inheritance.cast(?*PaintableForm, PaintableForm.NULL_PAINTABLE_FORM);
+        return Inheritance.upcast(?*PaintableForm, Inheritance.upcast(?*PaintableForm, Inheritance.cast(?*PaintableForm, PaintableForm.NULL_PAINTABLE_FORM)));
     }
     
 
     pub fn create4(title: ?*String, items: []?*ABCustomItem, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ABCustomForm, "create4", .{ title, items, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(title, items, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, title: ?*String, items: []?*ABCustomItem, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ title, items, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         _ = Inheritance.call(this, "setSelectedIndex", .{ 0 });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

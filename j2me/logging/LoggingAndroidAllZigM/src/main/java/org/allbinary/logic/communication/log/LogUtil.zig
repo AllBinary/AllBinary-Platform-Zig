@@ -33,11 +33,18 @@ pub const LogUtil = struct {
     commonSeps: ?*CommonSeps = null,
     logFormatUtil: ?*LogFormatUtil = null,
     LABEL: ?*String = null,
-    var instance: ?*LogUtil = undefined;
+    var instance: ?*LogUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,15 +55,23 @@ pub const LogUtil = struct {
     
 
     pub fn getInstance() ?*LogUtil {
-        return Inheritance.upcast(?*LogUtil, LogUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogUtil, Inheritance.upcast(?*LogUtil, LogUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -70,28 +85,28 @@ pub const LogUtil = struct {
     
 
     pub fn putF(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String) void {
-        _ = Inheritance.call(self, "put", .{ specialMessage, anyType, functionName, NullUtil.getInstance().?.NULL_OBJECT });
+        _ = Inheritance.call(self, "put", .{ specialMessage, anyType, functionName, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
     
 
     pub fn putFS(self: *Self, specialMessage: ?*String, string: ?*String, functionName: ?*String) void {
-        _ = Inheritance.call(self, "putS", .{ specialMessage, string, functionName, NullUtil.getInstance().?.NULL_OBJECT });
+        _ = Inheritance.call(self, "putS", .{ specialMessage, string, functionName, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
     
 
     pub fn put(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
         var className: ?*String = self.LABEL;
-        className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) }).?, "append", .{ self.commonSeps.?.COLON }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ anyType }))))}) catch unreachable) }))) });
+        className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ anyType }))))}) catch unreachable) }))) });
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "get", .{ className, functionName, specialMessage, exception }));
-        _ = Inheritance.call(android.util.?.Log.?, "i", .{ self.LABEL, message });
+        _ = Inheritance.call(Inheritance.fieldPointer((jclinit_N66929: { Inheritance.clinit(android); break :jclinit_N66929 android.util; }).?, "Log").*.?, "i", .{ self.LABEL, message });
     }
     
 
     pub fn putS(self: *Self, specialMessage: ?*String, string: ?*String, functionName: ?*String, exception: ?Object) void {
         var className: ?*String = self.LABEL;
-        className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ string }).?, "append", .{ self.commonSeps.?.COLON }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ string }))))}) catch unreachable) }))) });
+        className = Inheritance.callStatic(String, "create1", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ string }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ string }))))}) catch unreachable) }))) });
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "get", .{ className, functionName, specialMessage, exception }));
-        _ = Inheritance.call(android.util.?.Log.?, "i", .{ self.LABEL, message });
+        _ = Inheritance.call(Inheritance.fieldPointer((jclinit_N67397: { Inheritance.clinit(android); break :jclinit_N67397 android.util; }).?, "Log").*.?, "i", .{ self.LABEL, message });
     }
 };
 

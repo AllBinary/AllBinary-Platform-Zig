@@ -19,6 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const Globals = @import("org/allbinary/globals/Globals.zig").Globals;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 
 pub const NoLicense = struct {
     const Self = @This();
@@ -28,7 +30,13 @@ pub const NoLicense = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 

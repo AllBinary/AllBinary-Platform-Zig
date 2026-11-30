@@ -30,7 +30,7 @@ pub const OSGIServiceVisitorInterface = struct {
     object: Object,
     base: VisitorInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    visitFn: *const fn (pointer: *anyopaque, osgiServiceInterface: ?*OSGIServiceInterface) ?*Boolean,
+    visitFn: *const fn (interface_pointer: *anyopaque, osgiServiceInterface: ?*OSGIServiceInterface) ?*Boolean,
 
     pub fn visit(self: *Self, osgiServiceInterface: ?*OSGIServiceInterface) ?*Boolean {
         return self.visitFn(self.pointer, osgiServiceInterface);
@@ -42,15 +42,16 @@ pub const OSGIServiceVisitorInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn visit(pointer: *anyopaque, osgiServiceInterface: ?*OSGIServiceInterface) ?*Boolean {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Boolean, Inheritance.receiver(implementation, "visit").visit(osgiServiceInterface));
+            fn visit(interface_pointer: *anyopaque, osgiServiceInterface: ?*OSGIServiceInterface) ?*Boolean {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Boolean, Inheritance.call(implementation, "visit", .{ osgiServiceInterface }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

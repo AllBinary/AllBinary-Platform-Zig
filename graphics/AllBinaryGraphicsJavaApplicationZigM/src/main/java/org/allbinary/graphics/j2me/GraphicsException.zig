@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const GuiLog = @import("org/allbinary/logic/communication/log/GuiLog.zig").GuiLog;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GraphicsException = struct {
     const Self = @This();
@@ -34,10 +35,17 @@ pub const GraphicsException = struct {
     }
     
 
-    pub fn create3(msg: ?*String, obj: ?Object, method: ?*String) *Self {
+    pub fn create3__String_Any_String(msg: ?*String, obj: ?Object, method: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Exception, "create1", .{ msg }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3__String_Any_String(msg, obj, method);
+        return this;
+    }
+
+    pub fn jinit3__String_Any_String(this: *Self, msg: ?*String, obj: ?Object, method: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ msg });
         this.initFields();
         { // try
             _ = Inheritance.call(this.guiLog.?, "showDialog", .{ msg });
@@ -45,15 +53,21 @@ pub const GraphicsException = struct {
         }
         // catch (Exception e):
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create3(msg: ?*String, className: ?*String, method: ?*String) *Self {
+    pub fn create3__String_String_String(msg: ?*String, className: ?*String, method: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Exception, "create1", .{ msg }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3__String_String_String(msg, className, method);
+        return this;
+    }
+
+    pub fn jinit3__String_String_String(this: *Self, msg: ?*String, className: ?*String, method: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ msg });
         this.initFields();
         { // try
             _ = Inheritance.call(this.guiLog.?, "showDialog", .{ msg });
@@ -61,7 +75,6 @@ pub const GraphicsException = struct {
         }
         // catch (Exception e):
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

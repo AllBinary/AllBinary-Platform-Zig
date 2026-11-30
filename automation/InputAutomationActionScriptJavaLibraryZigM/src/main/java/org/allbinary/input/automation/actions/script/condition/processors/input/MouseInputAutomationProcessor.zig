@@ -24,6 +24,7 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const MouseActionScriptInputInterface = @import("org/allbinary/input/automation/actions/script/condition/processors/input/MouseActionScriptInputInterface.zig").MouseActionScriptInputInterface;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MouseInputAutomationProcessor = struct {
     const Self = @This();
@@ -33,7 +34,13 @@ pub const MouseInputAutomationProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -41,9 +48,9 @@ pub const MouseInputAutomationProcessor = struct {
     pub fn process(mouseActionScriptInputInterface: ?*MouseActionScriptInputInterface) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Start - Processing Mouse Input at: ") }).?, "append", .{ Object.toString(Object.of(Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint())) }).?, "append", .{ String.literal(" clicks: ") }).?, "appendint", .{ @as(i32, @intCast(Inheritance.receiver(mouseActionScriptInputInterface.?, "getButtonClicks").getButtonClicks())) }))), String.literal("MouseInputAutomationProcessor"), commonStrings.?.PROCESS });
+        _ = Inheritance.call(logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Start - Processing Mouse Input at: ") }).?, "append", .{ Object.toString(Object.of(Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint())) }).?, "append", .{ String.literal(" clicks: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(mouseActionScriptInputInterface.?, "getButtonClicks").getButtonClicks()) }))), String.literal("MouseInputAutomationProcessor"), Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
         const inputRobotInterface: ?*InputRobotInterface = Inheritance.upcast(?*InputRobotInterface, Inheritance.receiver(mouseActionScriptInputInterface.?, "getInputRobotInterface").getInputRobotInterface());
-        if (Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint().?.x != -1 and Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint().?.y != -1) {
+        if (Inheritance.fieldPointer(Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint().?, "x").* != -1 and Inheritance.fieldPointer(Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint().?, "y").* != -1) {
             _ = Inheritance.call(inputRobotInterface.?, "mouseMove", .{ Inheritance.receiver(mouseActionScriptInputInterface.?, "getPoint").getPoint() });
         }
         _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(Inheritance.receiver(mouseActionScriptInputInterface.?, "getTime").getTime()), .awake) catch {});

@@ -46,23 +46,29 @@ pub const ImageArrayBaseRotationAnimation = struct {
     fn initFields(this: *Self) void {
         this.imageModifierUtil = Inheritance.upcast(?*ImageModifierUtil, ImageModifierUtil.getInstanceOrCreate());
         
-        this.imageArray = NullImage.NULL_IMAGE_ARRAY;
+        this.imageArray = (jclinit_N65991: { Inheritance.clinit(NullImage); break :jclinit_N65991 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; });
         
         this.totalFrames = 0;
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N67800: { Inheritance.clinit(Anchor); break :jclinit_N67800 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create3(originalImageArray: []?*Image, angleInfo: ?*AngleInfo, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(originalImageArray, angleInfo, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, originalImageArray: []?*Image, angleInfo: ?*AngleInfo, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
         this.initFields();
         this.originalImageArray = originalImageArray;
         _ = Inheritance.call(this, "setImageArray", .{ Inheritance.call(this.imageModifierUtil.?, "getImageArray", .{ originalImageArray }) });
         this.currentImage = Inheritance.upcast(@TypeOf(this.currentImage), this.imageArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(this, "circularIndexUtil").*.?, "getIndex").getIndex())]);
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -74,7 +80,7 @@ pub const ImageArrayBaseRotationAnimation = struct {
 
     pub fn setAlpha(self: *Self, alpha: i32) void {
         if (Inheritance.fieldPointer(self, "alphaP").* != alpha) {
-            _ = Inheritance.call(&self.base, "setAlpha", .{ alpha });
+            _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
             _ = self.imageModifierUtil.?.reset();
             const index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
             _ = Inheritance.call(self.imageModifierUtil.?, "setAlpha", .{ self.originalImageArray[@intCast(index)], self.imageArray[@intCast(index)], index, Inheritance.fieldPointer(self, "alphaP").* });
@@ -99,7 +105,7 @@ pub const ImageArrayBaseRotationAnimation = struct {
     
 
     pub fn setFrame(self: *Self, index2: i32) void {
-        _ = Inheritance.call(&self.base, "setFrame", .{ index2 });
+        _ = Inheritance.callSuper(&self.base, "setFrame", .{ index2 });
         const index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
         _ = Inheritance.call(self.imageModifierUtil.?, "setAlpha", .{ self.originalImageArray[@intCast(index)], self.imageArray[@intCast(index)], index, Inheritance.fieldPointer(self, "alphaP").* });
         self.currentImage = Inheritance.upcast(@TypeOf(self.currentImage), self.imageArray[@intCast(index)]);
@@ -108,12 +114,12 @@ pub const ImageArrayBaseRotationAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

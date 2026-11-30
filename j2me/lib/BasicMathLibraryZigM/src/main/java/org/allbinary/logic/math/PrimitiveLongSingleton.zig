@@ -29,11 +29,18 @@ pub const PrimitiveLongSingleton = struct {
     NUMBER_CHAR_ARRAY: []u16 = &.{},
     NUMBER_CHAR_ARRAYS: [][]u16 = &.{},
     ZERO: []u16 = &.{},
-    var instance: ?*PrimitiveLongSingleton = undefined;
+    var instance: ?*PrimitiveLongSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PrimitiveLongSingleton.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +52,23 @@ pub const PrimitiveLongSingleton = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PrimitiveLongSingleton {
-        return Inheritance.upcast(?*PrimitiveLongSingleton, PrimitiveLongSingleton.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PrimitiveLongSingleton, Inheritance.upcast(?*PrimitiveLongSingleton, PrimitiveLongSingleton.instance));
     }
     
 
@@ -68,7 +83,7 @@ pub const PrimitiveLongSingleton = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("numberAsChar was not in array: ") }).?, "appendchar", .{ numberAsChar }))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("numberAsChar was not in array: ") }).?, "appendchar", .{ numberAsChar }))) }; break :exception error.Exception; }});
     }
 };
 

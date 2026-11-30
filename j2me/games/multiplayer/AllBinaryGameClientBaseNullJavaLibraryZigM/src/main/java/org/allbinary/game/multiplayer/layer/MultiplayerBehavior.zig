@@ -23,34 +23,48 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const MultiplayerBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.multiplayer.layer.MultiplayerBehavior";
-    pub var NULL_MULTIPLAYER_BEHAVIOR: ?*MultiplayerBehavior = undefined;
+    pub var NULL_MULTIPLAYER_BEHAVIOR: ?*MultiplayerBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_MULTIPLAYER_BEHAVIOR = Inheritance.callStatic(MultiplayerBehavior, "create1", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create1(username: ?*String) *Self {
-        _ = username;
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(username);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, username: ?*String) void {
+        _ = &this;
+        _ = username;
     }
     
 
     pub fn startTick(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn endTick(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getApproximateElapsed(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

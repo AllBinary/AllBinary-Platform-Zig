@@ -27,28 +27,43 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.ImageFactory";
-    var instance: ?*ImageFactory = undefined;
+    var instance: ?*ImageFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ImageFactory {
-        return Inheritance.upcast(?*ImageFactory, ImageFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageFactory, Inheritance.upcast(?*ImageFactory, ImageFactory.instance));
     }
     
 
     // throws Exception
     pub fn createImageUrl(self: *Self, url: ?*String) ?*Image {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImage", .{ url }));
     }
     
@@ -56,7 +71,7 @@ pub const ImageFactory = struct {
     // throws Exception
     pub fn createImage(self: *Self, caller: ?*String, width: i32, height: i32) ?*Image {
         _ = caller;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.call(MIDPUtil.getInstance().?, "createImageWH", .{ width, height }));
     }
     
@@ -64,15 +79,15 @@ pub const ImageFactory = struct {
     // throws Exception
     pub fn createImageFromInputStream2(self: *Self, key: ?Object, inputStream: ?*InputStream) ?*Image {
         _ = key;
-        _ = self;
+        _ = &self;
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(MIDPUtil.getInstance().?, "createImageFromInputStream", .{ inputStream }));
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     // throws Exception
     pub fn createImageFromInputStream(self: *Self, inputStream: ?*InputStream) ?*Image {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.call(MIDPUtil.getInstance().?, "createImageFromInputStream", .{ inputStream }));
     }
 };

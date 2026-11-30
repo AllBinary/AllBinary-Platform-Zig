@@ -33,11 +33,19 @@ pub const ReleaseTouchInputToGameKeyEventAction = struct {
     pub const java_name = "org.allbinary.input.motion.touch.action.ReleaseTouchInputToGameKeyEventAction";
     base: GameKeyCompleteMotionGestureInputEvent = undefined,
     NONE: ?*GameKey = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameKeyCompleteMotionGestureInputEvent);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,17 +54,26 @@ pub const ReleaseTouchInputToGameKeyEventAction = struct {
     
 
     pub fn getInstance() ?*GameKeyCompleteMotionGestureInputEvent {
+        Self.jclinit();
         if (Object.same(ReleaseTouchInputToGameKeyEventAction.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             ReleaseTouchInputToGameKeyEventAction.instance = Inheritance.upcast(@TypeOf(ReleaseTouchInputToGameKeyEventAction.instance), ReleaseTouchInputToGameKeyEventAction.create());
         }
-        return Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, ReleaseTouchInputToGameKeyEventAction.instance);
+        return Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, ReleaseTouchInputToGameKeyEventAction.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameKeyCompleteMotionGestureInputEvent, "create3", .{ String.literal("Release Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "RELEASED").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Release Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "RELEASED").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
         this.initFields();
         { // try
             _ = Inheritance.call(this, "setGameKey", .{ this.NONE });
@@ -66,12 +83,11 @@ pub const ReleaseTouchInputToGameKeyEventAction = struct {
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn update(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

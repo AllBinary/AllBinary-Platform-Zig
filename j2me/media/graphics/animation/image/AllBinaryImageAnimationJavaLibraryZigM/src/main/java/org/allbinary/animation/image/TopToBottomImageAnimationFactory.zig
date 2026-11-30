@@ -34,9 +34,15 @@ pub const TopToBottomImageAnimationFactory = struct {
     pub fn create3(image: ?*Image, sequenceArray: []i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, sequenceArray, image.?.getWidth(), image.?.getHeight(), 0, 0, animationBehaviorFactory }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(image, sequenceArray, animationBehaviorFactory);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, image: ?*Image, sequenceArray: []i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, sequenceArray, image.?.getWidth(), image.?.getHeight(), 0, 0, animationBehaviorFactory });
+        Inheritance.bindOverrides(this);
     }
     
 

@@ -32,41 +32,49 @@ pub const SWTJOGLProcessor = struct {
     pub const java_interfaces = .{ Runnable };
     glHolder: ?*GLHolder = null,
     // Implements Runnable
-    var instance: ?*SWTJOGLProcessor = undefined;
+    var instance: ?*SWTJOGLProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SWTJOGLProcessor.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.glHolder = GLHolder.create() // Java anonymous class body: implement it as a named type
-//         
-// 
-//         pub fn run(self: *Self, renderer: ?Object) void {
-//             _ = renderer;
-//             _ = self;
-//         }
-;
+        this.glHolder = Inheritance.upcast(?*GLHolder, Anonymous1.create(this));
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*SWTJOGLProcessor {
-        return Inheritance.upcast(?*SWTJOGLProcessor, SWTJOGLProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SWTJOGLProcessor, Inheritance.upcast(?*SWTJOGLProcessor, SWTJOGLProcessor.instance));
     }
     
 
     pub fn init(self: *Self, display: ?Object, comp: ?Object) void {
         _ = display;
         _ = comp;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -77,62 +85,62 @@ pub const SWTJOGLProcessor = struct {
 
     pub fn setRenderer(self: *Self, renderer: ?Object) void {
         _ = renderer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isJOGL(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn createSurface(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSurfaceCreated(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSurfaceChangedForEvent(self: *Self, event: ?Object) void {
         _ = event;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSurfaceChanged(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSurfaceChangedWH(self: *Self, width: i32, height: i32) void {
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addListener(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addListeners(self: *Self, midlet: ?*MIDlet) void {
         _ = midlet;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn run(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -140,20 +148,20 @@ pub const SWTJOGLProcessor = struct {
         _ = width;
         _ = height;
         _ = ratio;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setRatioProcessor(self: *Self, ratioProcessor: ?*RatioProcessor) void {
         _ = ratioProcessor;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn charWidth(self: *Self, font: ?*Font, ch: u16) i32 {
         _ = font;
         _ = ch;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -163,7 +171,7 @@ pub const SWTJOGLProcessor = struct {
         _ = ch;
         _ = offset;
         _ = length;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -171,7 +179,7 @@ pub const SWTJOGLProcessor = struct {
     pub fn stringWidth(self: *Self, font: ?*Font, str: ?*String) i32 {
         _ = font;
         _ = str;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -181,8 +189,35 @@ pub const SWTJOGLProcessor = struct {
         _ = str;
         _ = offset;
         _ = len;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
+
+    // Java anonymous class body: new GLHolder() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.graphics.threed.SWTJOGLProcessor$1";
+        base: GLHolder = undefined,
+        jouter: ?*Self = null,
+
+        pub fn create(jouter: ?*Self) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+        
+
+        pub fn run(jself: *Self1, renderer: ?Object) void {
+            const self = jself.jouter.?;
+            _ = &self;
+            _ = &jself;
+            _ = renderer;
+            _ = &self;
+        }
+    };
 };
 

@@ -40,13 +40,19 @@ pub const CharacterFrictionProperties = struct {
     pub fn create3(airFriction: i32, waterFriction: i32, collisionFriction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = FrictionProperties.create().*;
-        this.initFields();
-        this.AIR_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - airFriction;
-        this.COLLISION_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - collisionFriction;
-        this.WATER_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - waterFriction;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(airFriction, waterFriction, collisionFriction);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, airFriction: i32, waterFriction: i32, collisionFriction: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        this.initFields();
+        this.AIR_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), airFriction);
+        this.COLLISION_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), collisionFriction);
+        this.WATER_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), waterFriction);
+        Inheritance.bindOverrides(this);
     }
     
 

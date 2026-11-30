@@ -31,11 +31,18 @@ pub const OrientationMotionGestureFactory = struct {
     DOWN: ?*MotionGestureInput = null,
     ROLL_LEFT: ?*MotionGestureInput = null,
     ROLL_RIGHT: ?*MotionGestureInput = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,16 +57,25 @@ pub const OrientationMotionGestureFactory = struct {
     
 
     pub fn getInstance() ?*OrientationMotionGestureFactory {
+        Self.jclinit();
         if (Object.same(OrientationMotionGestureFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             OrientationMotionGestureFactory.instance = Inheritance.upcast(@TypeOf(OrientationMotionGestureFactory.instance), OrientationMotionGestureFactory.create());
         }
-        return Inheritance.cast(?*OrientationMotionGestureFactory, OrientationMotionGestureFactory.instance);
+        return Inheritance.upcast(?*OrientationMotionGestureFactory, Inheritance.upcast(?*OrientationMotionGestureFactory, Inheritance.cast(?*OrientationMotionGestureFactory, OrientationMotionGestureFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const MAX: i32 = Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*;
         this.LEFT = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 20, String.literal("Left Orient") });
@@ -68,7 +84,6 @@ pub const OrientationMotionGestureFactory = struct {
         this.DOWN = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 23, String.literal("Down Orient") });
         this.ROLL_LEFT = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 24, String.literal("Roll Left") });
         this.ROLL_RIGHT = Inheritance.callStatic(MotionGestureInput, "create2", .{ MAX - 25, String.literal("Roll Right") });
-        return this;
     }
 };
 

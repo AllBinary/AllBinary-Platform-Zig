@@ -26,6 +26,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const GeographicMapCellType = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellType.zig").GeographicMapCellType;
 const GeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellTypeFactory.zig").GeographicMapCellTypeFactory;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SimpleGeographicMap = struct {
     const Self = @This();
@@ -45,8 +46,8 @@ pub const SimpleGeographicMap = struct {
         
         
         
-        this.foregroundBasicColor = Inheritance.upcast(?*BasicColor, BasicColorFactory.getInstance().?.NULL_COLOR);
-        this.backgroundBasicColor = Inheritance.upcast(?*BasicColor, BasicColorFactory.getInstance().?.NULL_COLOR);
+        this.foregroundBasicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "NULL_COLOR").*);
+        this.backgroundBasicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "NULL_COLOR").*);
         this.geographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
     }
     
@@ -54,6 +55,13 @@ pub const SimpleGeographicMap = struct {
     pub fn create6(id: ?*Integer, name: ?*String, cellTypeIdToGeographicMapCellType: []i32, tiledLayer: ?*AllBinaryTiledLayer, foregroundBasicColor: ?*BasicColor, backgroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit6(id, name, cellTypeIdToGeographicMapCellType, tiledLayer, foregroundBasicColor, backgroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, id: ?*Integer, name: ?*String, cellTypeIdToGeographicMapCellType: []i32, tiledLayer: ?*AllBinaryTiledLayer, foregroundBasicColor: ?*BasicColor, backgroundBasicColor: ?*BasicColor) void {
+        _ = &this;
         this.initFields();
         this.id = id;
         this.name = name;
@@ -61,27 +69,26 @@ pub const SimpleGeographicMap = struct {
         this.tiledLayer = tiledLayer;
         _ = Inheritance.call(this, "setBackgroundBasicColor", .{ backgroundBasicColor });
         _ = Inheritance.call(this, "setForegroundBasicColor", .{ foregroundBasicColor });
-        return this;
     }
     
 
     pub fn getId(self: *Self) ?*Integer {
-        return self.id;
+        return Inheritance.upcast(?*Integer, self.id);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getAllBinaryTiledLayer(self: *Self) ?*AllBinaryTiledLayer {
-        return self.tiledLayer;
+        return Inheritance.upcast(?*AllBinaryTiledLayer, self.tiledLayer);
     }
     
 
@@ -103,7 +110,7 @@ pub const SimpleGeographicMap = struct {
     
 
     pub fn getForegroundBasicColor(self: *Self) ?*BasicColor {
-        return self.foregroundBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.foregroundBasicColor);
     }
     
 
@@ -113,7 +120,7 @@ pub const SimpleGeographicMap = struct {
     
 
     pub fn getBackgroundBasicColor(self: *Self) ?*BasicColor {
-        return self.backgroundBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.backgroundBasicColor);
     }
     
 

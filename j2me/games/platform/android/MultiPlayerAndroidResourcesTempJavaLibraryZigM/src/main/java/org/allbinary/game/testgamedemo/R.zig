@@ -19,32 +19,50 @@ pub const R = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
     }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+    }
     pub const attr = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.attr";
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const drawable = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.drawable";
         pub const testgamedemo_icon: i32 = 0x7f020000;
         pub const testgamedemo_wait_256_by_256: i32 = 0x7f020001;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const id = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.id";
         pub const ad_area_bottom: i32 = 0x7f060002;
         pub const ad_area_left: i32 = 0x7f060003;
@@ -53,27 +71,39 @@ pub const R = struct {
         pub const testgamedemo: i32 = 0x7f060000;
         pub const testgamedemo_gl: i32 = 0x7f060005;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const layout = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.layout";
         pub const testgamedemo_ad_overlay_layout: i32 = 0x7f030000;
         pub const testgamedemo_gl_layout: i32 = 0x7f030001;
         pub const testgamedemo_layout: i32 = 0x7f030002;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const raw = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.raw";
         pub const @"error": i32 = 0x7f040000;
         pub const licenseinitdata: i32 = 0x7f040001;
@@ -120,22 +150,34 @@ pub const R = struct {
         pub const touch_button_up_arrow_64_by_64: i32 = 0x7f040043;
         pub const touch_button_generic_action_arrow_64_by_64: i32 = 0x7f040009;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
     pub const string = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.game.testgamedemo.string";
         pub const progressbar_in_title_string: i32 = 0x7f050001;
         pub const testgamedemo_app_name: i32 = 0x7f050000;
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
     }
     };
 };

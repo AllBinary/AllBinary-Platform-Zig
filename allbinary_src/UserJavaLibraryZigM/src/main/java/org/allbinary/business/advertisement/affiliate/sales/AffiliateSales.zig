@@ -28,13 +28,19 @@ pub const AffiliateSales = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
-        _ = self;
-        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+        _ = &self;
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65619: { Inheritance.clinit(Boolean); break :jclinit_N65619 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
 };
 

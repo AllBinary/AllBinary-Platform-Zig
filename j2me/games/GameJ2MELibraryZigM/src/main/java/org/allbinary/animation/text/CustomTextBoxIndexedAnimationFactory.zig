@@ -51,11 +51,17 @@ pub const CustomTextBoxIndexedAnimationFactory = struct {
     pub fn create2(fontSize: i32, maxLength: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(fontSize, maxLength);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, fontSize: i32, maxLength: i32) void {
+        _ = &this;
         this.initFields();
         this.scaleProperties = ScaleProperties.create();
         Inheritance.fieldPointer(this.scaleProperties.?, "scaleHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.scaleProperties.?, "scaleHeight").*), fontSize);
         this.maxLength = maxLength;
-        return this;
     }
     
 
@@ -63,9 +69,9 @@ pub const CustomTextBoxIndexedAnimationFactory = struct {
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
         const abToGBUtil: ?*ABToGBUtil = Inheritance.upcast(?*ABToGBUtil, ABToGBUtil.getInstance());
-        const abCanvas: ?*AllBinaryGameCanvas = Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.fieldPointer(abToGBUtil.?, "abCanvas").*);
-        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.callStatic(Font, "getFont", .{ Font.FACE_SYSTEM, Font.STYLE_PLAIN, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").* }));
-        const customTextBox: ?*CustomTextBox = Inheritance.upcast(?*CustomTextBox, Inheritance.callStatic(CustomTextBox2, "create8", .{ Inheritance.receiver(abCanvas.?, "getCustomCommandListener").getCustomCommandListener(), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, self.maxLength, TextField.ANY, font, Inheritance.receiverOf(Inheritance.receiver(abCanvas.?, "getLayerManager").getLayerManager().?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiverOf(Inheritance.receiver(abCanvas.?, "getLayerManager").getLayerManager().?, "getForegroundBasicColor").getForegroundBasicColor() }));
+        const abCanvas: ?*AllBinaryGameCanvas = Inheritance.upcast(?*AllBinaryGameCanvas, Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.fieldPointer(abToGBUtil.?, "abCanvas").*));
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.callStatic(Font, "getFont", .{ (jclinit_N66351: { Inheritance.clinit(Font); break :jclinit_N66351 Inheritance.Declaring(Font, "FACE_SYSTEM").FACE_SYSTEM; }), (jclinit_N66367: { Inheritance.clinit(Font); break :jclinit_N66367 Inheritance.Declaring(Font, "STYLE_PLAIN").STYLE_PLAIN; }), Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").* }));
+        const customTextBox: ?*CustomTextBox = Inheritance.upcast(?*CustomTextBox, Inheritance.callStatic(CustomTextBox2, "create8", .{ Inheritance.receiver(abCanvas.?, "getCustomCommandListener").getCustomCommandListener(), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, self.maxLength, (jclinit_N66526: { Inheritance.clinit(TextField); break :jclinit_N66526 Inheritance.Declaring(TextField, "ANY").ANY; }), font, Inheritance.receiverOf(Inheritance.receiver(abCanvas.?, "getLayerManager").getLayerManager().?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiverOf(Inheritance.receiver(abCanvas.?, "getLayerManager").getLayerManager().?, "getForegroundBasicColor").getForegroundBasicColor() }));
         return Inheritance.upcast(?*Animation, Inheritance.callStatic(CustomTextBoxIndexedAnimation, "create1", .{ customTextBox }));
     }
     

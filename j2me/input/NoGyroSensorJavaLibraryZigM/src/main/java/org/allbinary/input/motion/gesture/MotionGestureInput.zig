@@ -30,11 +30,17 @@ pub const MotionGestureInput = struct {
     pub fn create2(id: i32, name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Input, "create2", .{ id, name }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(id, name);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, id: i32, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ id, name });
         const inputFactory: ?*InputFactory = Inheritance.upcast(?*InputFactory, InputFactory.getInstance());
         _ = Inheritance.call(inputFactory.?, "add", .{ Inheritance.receiver(this, "getId").getId(), this });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

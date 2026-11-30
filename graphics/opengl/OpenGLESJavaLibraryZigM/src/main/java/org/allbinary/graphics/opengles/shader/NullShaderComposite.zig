@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 const NullOpenGLProcessorFactory = @import("org/allbinary/graphics/opengles/NullOpenGLProcessorFactory.zig").NullOpenGLProcessorFactory;
 const OpenGLCapabilities = @import("org/allbinary/graphics/opengles/OpenGLCapabilities.zig").OpenGLCapabilities;
 const OpenGLProcessor = @import("org/allbinary/graphics/opengles/OpenGLProcessor.zig").OpenGLProcessor;
@@ -32,33 +32,64 @@ pub const NullShaderComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.NullShaderComposite";
     base: ShaderComposite = undefined,
-    var instance: ?*NullShaderComposite = undefined;
+    var instance: ?*NullShaderComposite = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = NullShaderComposite.create8(OpenGLCapabilities.getInstance().?.VERSION_2_0, @constCast(&[_]?*Shader{ Shader.create(), Shader.create() })[0..], CompositeShaderUpdater.getInstance(), ShaderInitializer.getInstance(), ModelViewProjection.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance()) // Java anonymous class body: implement it as a named type
-//         
-// 
-//         pub fn init(self: *Self, gl: ?*GL10) void {
-//             _ = gl;
-//             _ = self;
-//         }
-;
+        instance = Inheritance.upcast(?*NullShaderComposite, Anonymous1.create(Inheritance.fieldPointer(OpenGLCapabilities.getInstance().?, "VERSION_2_0").*, @constCast(&[_]?*Shader{ Inheritance.upcast(?*Shader, Shader.create()), Inheritance.upcast(?*Shader, Shader.create()) })[0..], CompositeShaderUpdater.getInstance(), ShaderInitializer.getInstance(), ModelViewProjection.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance()));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ShaderComposite);
+        staticInit();
     }
     
 
     pub fn getInstance() ?*ShaderComposite {
-        return Inheritance.upcast(?*ShaderComposite, NullShaderComposite.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ShaderComposite, Inheritance.upcast(?*ShaderComposite, NullShaderComposite.instance));
     }
     
 
     pub fn create8(requiresOpenGLVersion: ?*String, shaderArray: []?*Shader, compositeShaderUpdater: ?*CompositeShaderUpdater, shaderInitializer: ?*ShaderInitializer, modelViewProjection: ?*ModelViewProjection, colorOpenGLProcessor: ?*OpenGLProcessor, vertexOpenGLProcessor: ?*OpenGLProcessor, disableProgramShaderOpenGLProcessor: ?*OpenGLProcessor) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ShaderComposite, "create8", .{ requiresOpenGLVersion, shaderArray, compositeShaderUpdater, shaderInitializer, modelViewProjection, colorOpenGLProcessor, vertexOpenGLProcessor, disableProgramShaderOpenGLProcessor }).*;
-        Inheritance.fieldPointer(this, "useProgramShaderOpenGLProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "useProgramShaderOpenGLProcessor").*), NullOpenGLProcessorFactory.getInstance());
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit8(requiresOpenGLVersion, shaderArray, compositeShaderUpdater, shaderInitializer, modelViewProjection, colorOpenGLProcessor, vertexOpenGLProcessor, disableProgramShaderOpenGLProcessor);
         return this;
     }
+
+    pub fn jinit8(this: *Self, requiresOpenGLVersion: ?*String, shaderArray: []?*Shader, compositeShaderUpdater: ?*CompositeShaderUpdater, shaderInitializer: ?*ShaderInitializer, modelViewProjection: ?*ModelViewProjection, colorOpenGLProcessor: ?*OpenGLProcessor, vertexOpenGLProcessor: ?*OpenGLProcessor, disableProgramShaderOpenGLProcessor: ?*OpenGLProcessor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ requiresOpenGLVersion, shaderArray, compositeShaderUpdater, shaderInitializer, modelViewProjection, colorOpenGLProcessor, vertexOpenGLProcessor, disableProgramShaderOpenGLProcessor });
+        Inheritance.fieldPointer(this, "useProgramShaderOpenGLProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "useProgramShaderOpenGLProcessor").*), NullOpenGLProcessorFactory.getInstance());
+        Inheritance.bindOverrides(this);
+    }
+
+    // Java anonymous class body: new NullShaderComposite() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.graphics.opengles.shader.NullShaderComposite$1";
+        base: NullShaderComposite = undefined,
+
+        pub fn create(a1: anytype, a2: anytype, a3: anytype, a4: anytype, a5: anytype, a6: anytype, a7: anytype, a8: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create8", .{ a1, a2, a3, a4, a5, a6, a7, a8 });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+        
+
+        pub fn init(self: *Self1, gl: ?*GL10) void {
+            _ = gl;
+            _ = &self;
+        }
+    };
 };
 

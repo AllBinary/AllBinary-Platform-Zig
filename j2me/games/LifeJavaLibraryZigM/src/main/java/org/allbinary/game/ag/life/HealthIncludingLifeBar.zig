@@ -55,10 +55,17 @@ pub const HealthIncludingLifeBar = struct {
     
 
     pub fn create5(layerInterface: ?*AllBinaryLayer, life: ?*Life, healthInterface: ?*Health, animationInterface: ?*HealthBarAnimation, direction: i32) *Self {
-        _ = direction;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit5(layerInterface, life, healthInterface, animationInterface, direction);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, layerInterface: ?*AllBinaryLayer, life: ?*Life, healthInterface: ?*Health, animationInterface: ?*HealthBarAnimation, direction: i32) void {
+        _ = &this;
+        _ = direction;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.allbinaryLayer = layerInterface;
         this.animationInterface = animationInterface;
@@ -67,12 +74,11 @@ pub const HealthIncludingLifeBar = struct {
         _ = Inheritance.call(this.healthInterface.?, "addListener", .{ this });
         _ = this.onHealthChange();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn onHealthChange(self: *Self) void {
-        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ (divide_N66561: { const left_N66561 = (Inheritance.arithmetic(.multiply, (Inheritance.plus(self.healthInterface.?.getHealth(), (Inheritance.arithmetic(.multiply, self.healthInterface.?.getMaxHealth(), self.life.?.get())))), Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth())); const right_N66561 = (Inheritance.plus(self.healthInterface.?.getMaxHealth(), (Inheritance.arithmetic(.multiply, self.healthInterface.?.getMaxHealth(), self.life.?.getStartLives())))); break :divide_N66561 if (comptime @typeInfo(@TypeOf(left_N66561)) == .int or @TypeOf(left_N66561) == comptime_int) @divTrunc(left_N66561, right_N66561) else left_N66561 / right_N66561; }) });
+        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ Inheritance.divide((Inheritance.arithmetic(.multiply, (Inheritance.plus(self.healthInterface.?.getHealth(), (Inheritance.arithmetic(.multiply, self.healthInterface.?.getMaxHealth(), self.life.?.get())))), Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth())), (Inheritance.plus(self.healthInterface.?.getMaxHealth(), (Inheritance.arithmetic(.multiply, self.healthInterface.?.getMaxHealth(), self.life.?.getStartLives()))))) });
     }
     
 

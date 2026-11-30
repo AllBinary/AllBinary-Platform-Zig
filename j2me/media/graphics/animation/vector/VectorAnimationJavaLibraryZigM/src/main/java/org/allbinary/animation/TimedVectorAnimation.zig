@@ -38,10 +38,16 @@ pub const TimedVectorAnimation = struct {
     pub fn create3(currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(VectorAnimation, "create3", .{ currentPoints, basicColor, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(currentPoints, basicColor, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ currentPoints, basicColor, animationBehavior });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

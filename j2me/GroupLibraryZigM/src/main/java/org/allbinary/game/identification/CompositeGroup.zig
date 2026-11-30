@@ -44,9 +44,15 @@ pub const CompositeGroup = struct {
     pub fn create1(groupInterface: ?*Group) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(groupInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, groupInterface: ?*Group) void {
+        _ = &this;
         this.initFields();
         this.groupInterface = groupInterface;
-        return this;
     }
     
 
@@ -78,7 +84,7 @@ pub const CompositeGroup = struct {
     
 
     pub fn getGroup(self: *Self) ?*Group {
-        return self.groupInterface;
+        return Inheritance.upcast(?*Group, self.groupInterface);
     }
 };
 

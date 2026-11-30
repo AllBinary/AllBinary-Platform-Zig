@@ -33,11 +33,18 @@ pub const LogUtil = struct {
     pub const java_name = "org.allbinary.logic.communication.log.LogUtil";
     logFormatUtil: ?*LogFormatUtil = null,
     LOG_SUCCESS: ?*String = null,
-    var instance: ?*LogUtil = undefined;
+    var instance: ?*LogUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,15 +54,23 @@ pub const LogUtil = struct {
     
 
     pub fn getInstance() ?*LogUtil {
-        return Inheritance.upcast(?*LogUtil, LogUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogUtil, Inheritance.upcast(?*LogUtil, LogUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 

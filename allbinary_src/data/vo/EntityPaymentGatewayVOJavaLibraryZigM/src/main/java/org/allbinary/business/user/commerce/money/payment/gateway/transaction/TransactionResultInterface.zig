@@ -27,29 +27,29 @@ pub const TransactionResultInterface = struct {
     pub const java_name = "org.allbinary.business.user.commerce.money.payment.gateway.transaction.TransactionResultInterface";
     pointer: *anyopaque,
     object: Object,
-    toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getValuesFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getResultFn: *const fn (pointer: *anyopaque) ?*String,
-    getPnRefFn: *const fn (pointer: *anyopaque) ?*String,
-    getRespMsgFn: *const fn (pointer: *anyopaque) ?*String,
-    getAvsAddrFn: *const fn (pointer: *anyopaque) ?*String,
-    getAvsZipFn: *const fn (pointer: *anyopaque) ?*String,
-    getOrigResultFn: *const fn (pointer: *anyopaque) ?*String,
-    getStatusFn: *const fn (pointer: *anyopaque) ?*String,
-    getFraudCodeFn: *const fn (pointer: *anyopaque) ?*String,
-    getFraudMsgFn: *const fn (pointer: *anyopaque) ?*String,
-    getErrCodeFn: *const fn (pointer: *anyopaque) ?*String,
-    getScoreFn: *const fn (pointer: *anyopaque) ?*String,
-    getReason1Fn: *const fn (pointer: *anyopaque) ?*String,
-    getReason2Fn: *const fn (pointer: *anyopaque) ?*String,
-    getReason3Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException1Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException2Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException3Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException4Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException5Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException6Fn: *const fn (pointer: *anyopaque) ?*String,
-    getException7Fn: *const fn (pointer: *anyopaque) ?*String,
+    toStringFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getValuesFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getResultFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPnRefFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getRespMsgFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getAvsAddrFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getAvsZipFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getOrigResultFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getStatusFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFraudCodeFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFraudMsgFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getErrCodeFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getScoreFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getReason1Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getReason2Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getReason3Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException1Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException2Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException3Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException4Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException5Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException6Fn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getException7Fn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn toString(self: *Self) ?*String {
         return self.toStringFn(self.pointer);
@@ -145,98 +145,99 @@ pub const TransactionResultInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
-            fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn toString(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
             }
-            fn getValues(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getValues(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getValues").getValues());
             }
-            fn getResult(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getResult(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getResult").getResult());
             }
-            fn getPnRef(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPnRef(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPnRef").getPnRef());
             }
-            fn getRespMsg(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRespMsg(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getRespMsg").getRespMsg());
             }
-            fn getAvsAddr(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAvsAddr(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getAvsAddr").getAvsAddr());
             }
-            fn getAvsZip(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAvsZip(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getAvsZip").getAvsZip());
             }
-            fn getOrigResult(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getOrigResult(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getOrigResult").getOrigResult());
             }
-            fn getStatus(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStatus(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStatus").getStatus());
             }
-            fn getFraudCode(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFraudCode(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFraudCode").getFraudCode());
             }
-            fn getFraudMsg(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFraudMsg(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFraudMsg").getFraudMsg());
             }
-            fn getErrCode(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getErrCode(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getErrCode").getErrCode());
             }
-            fn getScore(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getScore(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getScore").getScore());
             }
-            fn getReason1(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getReason1(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getReason1").getReason1());
             }
-            fn getReason2(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getReason2(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getReason2").getReason2());
             }
-            fn getReason3(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getReason3(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getReason3").getReason3());
             }
-            fn getException1(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException1(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException1").getException1());
             }
-            fn getException2(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException2(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException2").getException2());
             }
-            fn getException3(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException3(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException3").getException3());
             }
-            fn getException4(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException4(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException4").getException4());
             }
-            fn getException5(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException5(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException5").getException5());
             }
-            fn getException6(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException6(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException6").getException6());
             }
-            fn getException7(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getException7(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getException7").getException7());
             }
         };

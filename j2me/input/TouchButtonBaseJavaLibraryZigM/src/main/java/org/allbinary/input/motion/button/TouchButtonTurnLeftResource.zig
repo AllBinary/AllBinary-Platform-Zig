@@ -24,25 +24,41 @@ pub const TouchButtonTurnLeftResource = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonTurnLeftResource";
     base: TouchButtonResource = undefined,
-    var instance: ?*TouchButtonResource = undefined;
+    var instance: ?*TouchButtonResource = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?*TouchButtonResource, TouchButtonTurnLeftResource.create());
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(TouchButtonResource);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*TouchButtonResource {
-        return Inheritance.upcast(?*TouchButtonResource, TouchButtonTurnLeftResource.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TouchButtonResource, Inheritance.upcast(?*TouchButtonResource, TouchButtonTurnLeftResource.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TouchButtonResource, "create2", .{ String.literal("/touch_button_turn_left_arrow_64_by_64.png"), String.literal("/touch_button_turn_left_arrow_hint_64_by_64.png") }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ String.literal("/touch_button_turn_left_arrow_64_by_64.png"), String.literal("/touch_button_turn_left_arrow_hint_64_by_64.png") });
+        Inheritance.bindOverrides(this);
     }
 };
 

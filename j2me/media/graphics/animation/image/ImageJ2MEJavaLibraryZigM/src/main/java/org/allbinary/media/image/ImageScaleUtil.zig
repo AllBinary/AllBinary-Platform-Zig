@@ -25,23 +25,38 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageScaleUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageScaleUtil";
-    var instance: ?*ImageScaleUtil = undefined;
+    var instance: ?*ImageScaleUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageScaleUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ImageScaleUtil {
-        return Inheritance.upcast(?*ImageScaleUtil, ImageScaleUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageScaleUtil, Inheritance.upcast(?*ImageScaleUtil, ImageScaleUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -60,8 +75,8 @@ pub const ImageScaleUtil = struct {
         _ = scaleDenominatorY;
         _ = cached;
         _ = mutable;
-        _ = self;
-        return originalImage;
+        _ = &self;
+        return Inheritance.upcast(?*Image, originalImage);
     }
 };
 

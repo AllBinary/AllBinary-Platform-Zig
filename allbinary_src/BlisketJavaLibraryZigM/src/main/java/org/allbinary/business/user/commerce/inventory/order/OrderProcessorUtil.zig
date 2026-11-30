@@ -22,16 +22,24 @@ const OrderIdGenerator = @import("org/allbinary/data/generator/OrderIdGenerator.
 const OrderHistoryEntity = @import("org/allbinary/data/tables/user/commerce/inventory/order/OrderHistoryEntity.zig").OrderHistoryEntity;
 const OrderItemsEntity = @import("org/allbinary/data/tables/user/commerce/inventory/order/OrderItemsEntity.zig").OrderItemsEntity;
 const Order = @import("org/allbinary/business/user/commerce/inventory/order/Order.zig").Order;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OrderProcessorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.commerce.inventory.order.OrderProcessorUtil";
     ORDER_PROCESSED: ?*String = null,
-    var instance: ?*OrderProcessorUtil = undefined;
+    var instance: ?*OrderProcessorUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OrderProcessorUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,15 +47,23 @@ pub const OrderProcessorUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*OrderProcessorUtil {
-        return Inheritance.upcast(?*OrderProcessorUtil, OrderProcessorUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OrderProcessorUtil, Inheritance.upcast(?*OrderProcessorUtil, OrderProcessorUtil.instance));
     }
     
 
@@ -58,7 +74,7 @@ pub const OrderProcessorUtil = struct {
         _ = Inheritance.call(order.?, "setId", .{ Inheritance.receiver(OrderIdGenerator.create(), "getNext").getNext() });
         _ = Inheritance.call(orderItems.?, "insert", .{ userName, order });
         _ = Inheritance.call(orderHistory.?, "insert", .{ userName, order });
-        return self.ORDER_PROCESSED;
+        return Inheritance.upcast(?*String, self.ORDER_PROCESSED);
     }
 };
 

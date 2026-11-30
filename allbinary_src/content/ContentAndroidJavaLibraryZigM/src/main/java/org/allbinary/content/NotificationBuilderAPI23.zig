@@ -18,12 +18,12 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Command = @import("javax/microedition/lcdui/Command.zig").Command;
-const Notification = @import("android/app/Notification.zig").Notification;
-const Builder = @import("android/app/Notification/Builder.zig").Builder;
-const PendingIntent = @import("android/app/PendingIntent.zig").PendingIntent;
-const Context = @import("android/content/Context.zig").Context;
-const Parcelable = @import("android/os/Parcelable.zig").Parcelable;
+const Command = @import("javax/microedition/lcdui/Command.zig").Command;
+// const Notification = @import("android/app/Notification.zig").Notification;
+// const Builder = @import("android/app/Notification/Builder.zig").Builder;
+// const PendingIntent = @import("android/app/PendingIntent.zig").PendingIntent;
+// const Context = @import("android/content/Context.zig").Context;
+// const Parcelable = @import("android/os/Parcelable.zig").Parcelable;
 const NotificationBuilder = @import("org/allbinary/content/NotificationBuilder.zig").NotificationBuilder;
 const System = @import("java/lang/System.zig").System;
 const Integer = @import("java/lang/Integer.zig").Integer;
@@ -36,16 +36,22 @@ pub const NotificationBuilderAPI23 = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = NotificationBuilder.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn build(self: *Self, context: ?*Context, command: ?*Command, message: ?*String, integer: ?*Integer, pendingIntent: ?*PendingIntent) ?*Parcelable {
-        _ = self;
+        _ = &self;
         const notification: ?*Notification = Inheritance.upcast(?*Notification, Inheritance.receiverOf(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.callStatic(Builder, "create1", .{ context }), "setSmallIcon", .{ integer.?.intValue() }).?, "setTicker", .{ message }).?, "setWhen", .{ std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds() }).?, "setContentTitle", .{ command.?.getLabel() }).?, "setContentText", .{ message }).?, "setContentIntent", .{ pendingIntent }).?, "build").build());
-        return Inheritance.upcast(?*Parcelable, notification);
+        return Inheritance.upcast(?*Parcelable, Inheritance.upcast(?*Parcelable, notification));
     }
 };
 

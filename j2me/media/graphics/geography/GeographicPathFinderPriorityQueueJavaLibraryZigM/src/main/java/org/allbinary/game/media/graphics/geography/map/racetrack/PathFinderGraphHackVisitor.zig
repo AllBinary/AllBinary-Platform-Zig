@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const BasePathFinderGraphVisitor = @import("org/allbinary/game/media/graphics/geography/map/racetrack/BasePathFinderGraphVisitor.zig").BasePathFinderGraphVisitor;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //1.4.2
 pub const PathFinderGraphHackVisitor = struct {
@@ -32,9 +33,15 @@ pub const PathFinderGraphHackVisitor = struct {
     pub fn create4(geographicMapInterface: ?*BasicGeographicMap, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasePathFinderGraphVisitor, "create4", .{ geographicMapInterface, edgeMinimum, minPathWeight, maxPathWeight }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(geographicMapInterface, edgeMinimum, minPathWeight, maxPathWeight);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, geographicMapInterface: ?*BasicGeographicMap, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ geographicMapInterface, edgeMinimum, minPathWeight, maxPathWeight });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -50,7 +57,7 @@ pub const PathFinderGraphHackVisitor = struct {
     pub fn fixStart(self: *Self, graph: ?Object, startPathFindingNodeList: ?*BasicArrayList) void {
         _ = graph;
         _ = startPathFindingNodeList;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -58,14 +65,14 @@ pub const PathFinderGraphHackVisitor = struct {
     pub fn fixEnd(self: *Self, graph: ?Object, endPathFindingNodeList: ?*BasicArrayList) void {
         _ = graph;
         _ = endPathFindingNodeList;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn fixOverPassEdges(self: *Self, graph: ?Object) void {
         _ = graph;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -74,20 +81,20 @@ pub const PathFinderGraphHackVisitor = struct {
         _ = startPathFindingNodeList;
         _ = endPathFindingNodeList;
         _ = pathList;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn removeOverPassEdges(self: *Self, pathList: ?*BasicArrayList) void {
         _ = pathList;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isValid(self: *Self, graphPath: ?Object) bool {
         _ = graphPath;
-        _ = self;
+        _ = &self;
         return false;
     }
 };

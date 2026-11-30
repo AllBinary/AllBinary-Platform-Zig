@@ -37,20 +37,26 @@ pub const ReloadTechnology = struct {
     pub fn create1(maxLevel: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(maxLevel);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, maxLevel: i32) void {
+        _ = &this;
         this.initFields();
         this.maxLevel = maxLevel;
-        return this;
     }
     
 
     pub fn isCompleted(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getPercentComplete(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -66,24 +72,24 @@ pub const ReloadTechnology = struct {
     
 
     pub fn getCost(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn downgrade(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getDowngradeCost(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn isDowngradeable(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -110,7 +116,7 @@ pub const ReloadTechnology = struct {
     
 
     pub fn isSelfUpgradeable(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
 };

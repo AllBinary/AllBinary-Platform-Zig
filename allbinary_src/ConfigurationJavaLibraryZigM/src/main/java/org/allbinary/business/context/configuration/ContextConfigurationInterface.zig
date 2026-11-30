@@ -27,8 +27,8 @@ pub const ContextConfigurationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getEmailServerConfigurationInterfaceFn: *const fn (pointer: *anyopaque) ?*EmailServerConfigurationInterface,
-    setEmailServerConfigurationInterfaceFn: *const fn (pointer: *anyopaque, emailServerConfigurationInterface: ?*EmailServerConfigurationInterface) void,
+    getEmailServerConfigurationInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*EmailServerConfigurationInterface,
+    setEmailServerConfigurationInterfaceFn: *const fn (interface_pointer: *anyopaque, emailServerConfigurationInterface: ?*EmailServerConfigurationInterface) void,
 
     pub fn getEmailServerConfigurationInterface(self: *Self) ?*EmailServerConfigurationInterface {
         return self.getEmailServerConfigurationInterfaceFn(self.pointer);
@@ -44,19 +44,20 @@ pub const ContextConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getEmailServerConfigurationInterface(pointer: *anyopaque) ?*EmailServerConfigurationInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getEmailServerConfigurationInterface(interface_pointer: *anyopaque) ?*EmailServerConfigurationInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*EmailServerConfigurationInterface, Inheritance.receiver(implementation, "getEmailServerConfigurationInterface").getEmailServerConfigurationInterface());
             }
-            fn setEmailServerConfigurationInterface(pointer: *anyopaque, emailServerConfigurationInterface: ?*EmailServerConfigurationInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setEmailServerConfigurationInterface").setEmailServerConfigurationInterface(emailServerConfigurationInterface);
+            fn setEmailServerConfigurationInterface(interface_pointer: *anyopaque, emailServerConfigurationInterface: ?*EmailServerConfigurationInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setEmailServerConfigurationInterface", .{ emailServerConfigurationInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

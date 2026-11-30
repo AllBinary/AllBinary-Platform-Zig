@@ -22,16 +22,24 @@ const Layer = @import("org/allbinary/layer/Layer.zig").Layer;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicGeographicMapUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.BasicGeographicMapUtil";
     logUtil: ?*LogUtil = null,
-    var instance: ?*BasicGeographicMapUtil = undefined;
+    var instance: ?*BasicGeographicMapUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicGeographicMapUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,21 +47,29 @@ pub const BasicGeographicMapUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicGeographicMapUtil {
-        return Inheritance.upcast(?*BasicGeographicMapUtil, BasicGeographicMapUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicGeographicMapUtil, Inheritance.upcast(?*BasicGeographicMapUtil, BasicGeographicMapUtil.instance));
     }
     
 
     // throws Exception
     pub fn getBorderingRow(self: *Self, direction: i32, oldGeographicMapCellPosition: ?*GeographicMapCellPosition) i32 {
-        _ = self;
+        _ = &self;
         const LOCATION_CHANGE: i32 = 1;
         switch (direction) {
             0 => {
@@ -66,10 +82,10 @@ pub const BasicGeographicMapUtil = struct {
                 return Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow() + LOCATION_CHANGE;
             },
             3 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow() - LOCATION_CHANGE;
+                return Inheritance.arithmetic(.subtract, Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow(), LOCATION_CHANGE);
             },
             else => {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("Only Four Directions"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Only Four Directions") }; break :exception error.Exception; }});
             },
         }
     }
@@ -77,11 +93,11 @@ pub const BasicGeographicMapUtil = struct {
 
     // throws Exception
     pub fn getBorderingColumn(self: *Self, direction: i32, oldGeographicMapCellPosition: ?*GeographicMapCellPosition) i32 {
-        _ = self;
+        _ = &self;
         const LOCATION_CHANGE: i32 = 1;
         switch (direction) {
             0 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn() - LOCATION_CHANGE;
+                return Inheritance.arithmetic(.subtract, Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn(), LOCATION_CHANGE);
             },
             1 => {
                 return Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn() + LOCATION_CHANGE;
@@ -93,7 +109,7 @@ pub const BasicGeographicMapUtil = struct {
                 return Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn();
             },
             else => {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("Only Four Directions"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Only Four Directions") }; break :exception error.Exception; }});
             },
         }
     }
@@ -101,7 +117,7 @@ pub const BasicGeographicMapUtil = struct {
 
     // throws Exception
     pub fn isSameCellPosition(self: *Self, fromGeographicMapCellPosition: ?*GeographicMapCellPosition, toGeographicMapCellPosition: ?*GeographicMapCellPosition) bool {
-        _ = self;
+        _ = &self;
         const fromColumn: i32 = Inheritance.receiver(fromGeographicMapCellPosition.?, "getColumn").getColumn();
         const fromRow: i32 = Inheritance.receiver(fromGeographicMapCellPosition.?, "getRow").getRow();
         const goColumn: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getColumn").getColumn();
@@ -121,7 +137,7 @@ pub const BasicGeographicMapUtil = struct {
     
 
     pub fn getAllBinaryTiledLayerArray(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, tiledLayerArray: []?*Layer, startIndex: i32) []?*Layer {
-        _ = self;
+        _ = &self;
         var geographicMapInterface: ?*BasicGeographicMap = null;
         const size: i32 = @as(i32, @intCast(geographicMapInterfaceArray.len));
         var count: i32 = 0;
@@ -137,7 +153,7 @@ pub const BasicGeographicMapUtil = struct {
     
 
     pub fn move(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, dx: i32, dy: i32) void {
-        _ = self;
+        _ = &self;
         var geographicMapInterface: ?*BasicGeographicMap = null;
         const size: i32 = @as(i32, @intCast(geographicMapInterfaceArray.len));
         {
@@ -151,7 +167,7 @@ pub const BasicGeographicMapUtil = struct {
     
 
     pub fn setPosition(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, x: i32, y: i32) void {
-        _ = self;
+        _ = &self;
         var geographicMapInterface: ?*BasicGeographicMap = null;
         const size: i32 = @as(i32, @intCast(geographicMapInterfaceArray.len));
         {

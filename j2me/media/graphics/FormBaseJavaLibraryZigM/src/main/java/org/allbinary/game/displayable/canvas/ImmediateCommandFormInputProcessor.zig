@@ -43,11 +43,17 @@ pub const ImmediateCommandFormInputProcessor = struct {
     pub fn create4(gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCommandCanvas: ?*GameCommandCanvas, form: ?*ScrollSelectionForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CommandFormInputProcessor, "create4", .{ gameKeyEventList, playerInputId, gameCommandCanvas, form }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(gameKeyEventList, playerInputId, gameCommandCanvas, form);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCommandCanvas: ?*GameCommandCanvas, form: ?*ScrollSelectionForm) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ gameKeyEventList, playerInputId, gameCommandCanvas, form });
         this.initFields();
         this.gameCommandCanvas = gameCommandCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -56,7 +62,7 @@ pub const ImmediateCommandFormInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            _ = Inheritance.call(&self.base, "onPressGameKeyEvent", .{ gameKeyEvent });
+            _ = Inheritance.callSuper(&self.base, "onPressGameKeyEvent", .{ gameKeyEvent });
             if (self.timeHelper.?.isTimeTNT()) {
                 _ = Inheritance.receiver(self, "processInputList").processInputList();
                 _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
@@ -72,7 +78,7 @@ pub const ImmediateCommandFormInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            _ = Inheritance.call(&self.base, "onDownGameKeyEvent", .{ gameKeyEvent });
+            _ = Inheritance.callSuper(&self.base, "onDownGameKeyEvent", .{ gameKeyEvent });
             if (self.timeHelper.?.isTimeTNT()) {
                 _ = Inheritance.receiver(self, "processInputList").processInputList();
                 _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
@@ -88,7 +94,7 @@ pub const ImmediateCommandFormInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            _ = Inheritance.call(&self.base, "onUpGameKeyEvent", .{ gameKeyEvent });
+            _ = Inheritance.callSuper(&self.base, "onUpGameKeyEvent", .{ gameKeyEvent });
             if (self.timeHelper.?.isTimeTNT()) {
                 _ = Inheritance.receiver(self, "processInputList").processInputList();
                 _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });
@@ -101,7 +107,7 @@ pub const ImmediateCommandFormInputProcessor = struct {
 
     pub fn onMotionGestureEvent(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         { // try
-            _ = Inheritance.call(&self.base, "onMotionGestureEvent", .{ motionGestureEvent });
+            _ = Inheritance.callSuper(&self.base, "onMotionGestureEvent", .{ motionGestureEvent });
             if (self.timeHelper.?.isTimeTNT()) {
                 _ = Inheritance.receiver(self, "processInputList").processInputList();
                 _ = Inheritance.call(Inheritance.fieldPointer(self.gameCommandCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ Inheritance.receiver(self, "getCanvas").getCanvas() });

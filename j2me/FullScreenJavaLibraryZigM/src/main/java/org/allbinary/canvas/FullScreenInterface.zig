@@ -18,6 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const FullScreenInterface = struct {
@@ -26,10 +27,10 @@ pub const FullScreenInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    isFullScreenModeFn: *const fn (pointer: *anyopaque) bool,
-    setFullScreenModeFn: *const fn (pointer: *anyopaque, mode: bool) void,
-    stopWaitingFn: *const fn (pointer: *anyopaque) void,
-    waitOnNotifyFn: *const fn (pointer: *anyopaque, wait: i32) void,
+    isFullScreenModeFn: *const fn (interface_pointer: *anyopaque) bool,
+    setFullScreenModeFn: *const fn (interface_pointer: *anyopaque, mode: bool) void,
+    stopWaitingFn: *const fn (interface_pointer: *anyopaque) void,
+    waitOnNotifyFn: *const fn (interface_pointer: *anyopaque, wait: i32) void,
 
     pub fn isFullScreenMode(self: *Self) bool {
         return self.isFullScreenModeFn(self.pointer);
@@ -53,27 +54,28 @@ pub const FullScreenInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn isFullScreenMode(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isFullScreenMode(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isFullScreenMode").isFullScreenMode();
             }
-            fn setFullScreenMode(pointer: *anyopaque, mode: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setFullScreenMode").setFullScreenMode(mode);
+            fn setFullScreenMode(interface_pointer: *anyopaque, mode: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setFullScreenMode", .{ mode });
             }
-            fn stopWaiting(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn stopWaiting(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "stopWaiting").stopWaiting();
             }
-            fn waitOnNotify(pointer: *anyopaque, wait: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "waitOnNotify").waitOnNotify(wait);
+            fn waitOnNotify(interface_pointer: *anyopaque, wait: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "waitOnNotify", .{ wait });
             }
         };
         const this = allocator.create(Self) catch unreachable;

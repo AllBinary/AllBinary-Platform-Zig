@@ -29,17 +29,31 @@ pub const NullXmlRpcHandler = struct {
     pub const java_name = "org.apache.xmlrpc.NullXmlRpcHandler";
     pub const java_interfaces = .{ XmlRpcHandler };
     // Implements XmlRpcHandler
-    pub var NULL_XML_RPC_HANDLER: ?*NullXmlRpcHandler = undefined;
+    pub var NULL_XML_RPC_HANDLER: ?*NullXmlRpcHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_XML_RPC_HANDLER = NullXmlRpcHandler.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -47,8 +61,8 @@ pub const NullXmlRpcHandler = struct {
     pub fn execute(self: *Self, method: ?*String, params: ?*BasicArrayList) ?Object {
         _ = method;
         _ = params;
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
 };
 

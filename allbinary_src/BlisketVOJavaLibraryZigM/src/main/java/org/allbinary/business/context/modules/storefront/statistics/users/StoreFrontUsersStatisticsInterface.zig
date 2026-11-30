@@ -30,8 +30,8 @@ pub const StoreFrontUsersStatisticsInterface = struct {
     object: Object,
     base: TableMappingInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNumberOfUsersFn: *const fn (pointer: *anyopaque) ?*Long,
-    getNumberOfUsersByRoleFn: *const fn (pointer: *anyopaque, role: ?*String) ?*Long,
+    getNumberOfUsersFn: *const fn (interface_pointer: *anyopaque) ?*Long,
+    getNumberOfUsersByRoleFn: *const fn (interface_pointer: *anyopaque, role: ?*String) ?*Long,
 
     pub fn getNumberOfUsers(self: *Self) ?*Long {
         return self.getNumberOfUsersFn(self.pointer);
@@ -47,19 +47,20 @@ pub const StoreFrontUsersStatisticsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getNumberOfUsers(pointer: *anyopaque) ?*Long {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getNumberOfUsers(interface_pointer: *anyopaque) ?*Long {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Long, Inheritance.receiver(implementation, "getNumberOfUsers").getNumberOfUsers());
             }
-            fn getNumberOfUsersByRole(pointer: *anyopaque, role: ?*String) ?*Long {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Long, Inheritance.receiver(implementation, "getNumberOfUsersByRole").getNumberOfUsersByRole(role));
+            fn getNumberOfUsersByRole(interface_pointer: *anyopaque, role: ?*String) ?*Long {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Long, Inheritance.call(implementation, "getNumberOfUsersByRole", .{ role }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

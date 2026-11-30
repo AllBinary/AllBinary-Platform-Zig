@@ -31,11 +31,18 @@ pub const InputProbability = struct {
     repeatLikelyhoodIntegerArray: []?*Integer = &.{},
     max: i32 = 0,
     timeDelayHelper: ?*TimeDelayHelper = null,
-    pub var INPUT_PROBABILITY: ?*Integer = undefined;
+    pub var INPUT_PROBABILITY: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         INPUT_PROBABILITY = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,14 +55,21 @@ pub const InputProbability = struct {
     
 
     pub fn create4(likelyhoodIntegerArray: [][]?*Integer, repeatLikelyhoodIntegerArray: []?*Integer, max: i32, timeDelayHelper: ?*TimeDelayHelper) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(likelyhoodIntegerArray, repeatLikelyhoodIntegerArray, max, timeDelayHelper);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, likelyhoodIntegerArray: [][]?*Integer, repeatLikelyhoodIntegerArray: []?*Integer, max: i32, timeDelayHelper: ?*TimeDelayHelper) void {
+        _ = &this;
         this.initFields();
         this.likelyhoodIntegerArray = likelyhoodIntegerArray;
         this.repeatLikelyhoodIntegerArray = repeatLikelyhoodIntegerArray;
         this.max = max;
         this.timeDelayHelper = timeDelayHelper;
-        return this;
     }
     
 
@@ -75,14 +89,14 @@ pub const InputProbability = struct {
     
 
     pub fn getTimeDelayHelper(self: *Self) ?*TimeDelayHelper {
-        return self.timeDelayHelper;
+        return Inheritance.upcast(?*TimeDelayHelper, self.timeDelayHelper);
     }
     
 
     pub fn toHashtable(self: *Self) ?*ABHashtable {
         const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
         _ = Inheritance.call(hashtable.?, "put", .{ InputProbability.INPUT_PROBABILITY, self });
-        return hashtable;
+        return Inheritance.upcast(?*ABHashtable, hashtable);
     }
 };
 

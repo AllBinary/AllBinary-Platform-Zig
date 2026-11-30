@@ -26,28 +26,43 @@ const ScreenRepaintProcessor = @import("org/allbinary/graphics/displayable/scree
 pub const ScreenRepaintProcessorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.ScreenRepaintProcessorFactory";
-    var instance: ?*ScreenRepaintProcessorFactory = undefined;
+    var instance: ?*ScreenRepaintProcessorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ScreenRepaintProcessorFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ScreenRepaintProcessorFactory {
-        return Inheritance.upcast(?*ScreenRepaintProcessorFactory, ScreenRepaintProcessorFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ScreenRepaintProcessorFactory, Inheritance.upcast(?*ScreenRepaintProcessorFactory, ScreenRepaintProcessorFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn create_Method(self: *Self, displayable: ?*Displayable) ?*Processor {
-        _ = self;
+        _ = &self;
         if (!J2MEUtil.isJ2ME()) {
             return Inheritance.upcast(?*Processor, Inheritance.callStatic(ScreenRepaintProcessor, "create1", .{ displayable }));
         } else {

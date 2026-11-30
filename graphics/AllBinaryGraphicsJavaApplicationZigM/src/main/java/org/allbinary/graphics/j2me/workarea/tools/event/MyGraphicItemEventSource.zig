@@ -37,31 +37,43 @@ pub const MyGraphicItemEventSource = struct {
     pub fn create2(command: ?*String, treeNode: ?*MutableTreeNode) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(command, treeNode);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, command: ?*String, treeNode: ?*MutableTreeNode) void {
+        _ = &this;
         this.initFields();
         this.command = command;
         this.treeNode = treeNode;
-        return this;
     }
     
 
     pub fn create3(command: ?*String, angle: f64, treeNode: ?*MutableTreeNode) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(command, angle, treeNode);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, command: ?*String, angle: f64, treeNode: ?*MutableTreeNode) void {
+        _ = &this;
         this.initFields();
         this.command = command;
         this.treeNode = treeNode;
         _ = Inheritance.call(this, "setAngle", .{ angle });
-        return this;
     }
     
 
     pub fn getCommand(self: *Self) ?*String {
-        return self.command;
+        return Inheritance.upcast(?*String, self.command);
     }
     
 
     pub fn getTreeNode(self: *Self) ?*MutableTreeNode {
-        return self.treeNode;
+        return Inheritance.upcast(?*MutableTreeNode, self.treeNode);
     }
     
 

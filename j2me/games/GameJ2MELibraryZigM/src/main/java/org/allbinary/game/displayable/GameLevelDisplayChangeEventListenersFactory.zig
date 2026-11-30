@@ -28,11 +28,18 @@ pub const GameLevelDisplayChangeEventListenersFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.GameLevelDisplayChangeEventListenersFactory";
     list: ?*BasicArrayList = null,
-    var instance: ?*GameLevelDisplayChangeEventListenersFactory = undefined;
+    var instance: ?*GameLevelDisplayChangeEventListenersFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameLevelDisplayChangeEventListenersFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const GameLevelDisplayChangeEventListenersFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameLevelDisplayChangeEventListenersFactory {
-        return Inheritance.upcast(?*GameLevelDisplayChangeEventListenersFactory, GameLevelDisplayChangeEventListenersFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameLevelDisplayChangeEventListenersFactory, Inheritance.upcast(?*GameLevelDisplayChangeEventListenersFactory, GameLevelDisplayChangeEventListenersFactory.instance));
     }
     
 
@@ -64,7 +79,7 @@ pub const GameLevelDisplayChangeEventListenersFactory = struct {
         {
             var index: i32 = self.list.?.size();
             while (value_N66206: { index -= 1; break :value_N66206 index; } >= 0) {
-            displayChangeEventListener = Inheritance.cast(?*DisplayChangeEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+            displayChangeEventListener = Inheritance.upcast(@TypeOf(displayChangeEventListener), Inheritance.cast(?*DisplayChangeEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(displayChangeEventHandler.?, "removeListener", .{ displayChangeEventListener });
             }
         }

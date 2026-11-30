@@ -26,17 +26,23 @@ pub const LicenseServerInitFileUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn write(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

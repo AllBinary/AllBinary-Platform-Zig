@@ -28,6 +28,7 @@ const AbeLicenseInterface = @import("org/allbinary/logic/system/security/licensi
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const XmlRpcAbeLicenseRetrievalClient = @import("org/allbinary/logic/system/security/licensing/client/XmlRpcAbeLicenseRetrievalClient.zig").XmlRpcAbeLicenseRetrievalClient;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbeLicenseClient = struct {
     const Self = @This();
@@ -46,8 +47,14 @@ pub const AbeLicenseClient = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -57,9 +64,9 @@ pub const AbeLicenseClient = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.GET });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
             const xmlRpcAbeLicenseClient: ?*XmlRpcAbeClient = Inheritance.upcast(?*XmlRpcAbeClient, Inheritance.callStatic(XmlRpcAbeLicenseRetrievalClient, "create1", .{ abeClientInformation }));
-            const abeLicenseInterface: ?*AbeLicenseInterface = Inheritance.cast(?*AbeLicenseInterface, Inheritance.call(xmlRpcAbeLicenseClient.?, "get", .{ null }));
+            const abeLicenseInterface: ?*AbeLicenseInterface = Inheritance.upcast(?*AbeLicenseInterface, Inheritance.cast(?*AbeLicenseInterface, Inheritance.call(xmlRpcAbeLicenseClient.?, "get", .{ null })));
             const licenseId: ?*String = Inheritance.upcast(?*String, abeLicenseInterface.?.getLicenseId());
             const servers: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, abeLicenseInterface.?.getServers());
             var isNewLicenseId: bool = false;
@@ -78,8 +85,8 @@ pub const AbeLicenseClient = struct {
                 _ = Inheritance.call(LicenseInitInfoUtil.getInstance().?, "write", .{ initInfo });
                 _ = abeClientInformation.?.init();
             }
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.GET });
-            return abeLicenseInterface;
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
+            return Inheritance.upcast(?*AbeLicenseInterface, abeLicenseInterface);
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});

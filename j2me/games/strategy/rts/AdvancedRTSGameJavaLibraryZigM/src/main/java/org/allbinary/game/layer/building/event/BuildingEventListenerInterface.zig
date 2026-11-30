@@ -19,6 +19,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const RTSLayerEvent = @import("org/allbinary/game/layer/RTSLayerEvent.zig").RTSLayerEvent;
 const EventListenerInterface = @import("org/allbinary/logic/util/event/EventListenerInterface.zig").EventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const BuildingEventListenerInterface = struct {
@@ -28,7 +29,7 @@ pub const BuildingEventListenerInterface = struct {
     object: Object,
     base: EventListenerInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    onBuildingEventFn: *const fn (pointer: *anyopaque, event: ?*RTSLayerEvent) void,
+    onBuildingEventFn: *const fn (interface_pointer: *anyopaque, event: ?*RTSLayerEvent) void,
 
     pub fn onBuildingEvent(self: *Self, event: ?*RTSLayerEvent) void {
         return self.onBuildingEventFn(self.pointer, event);
@@ -40,15 +41,16 @@ pub const BuildingEventListenerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn onBuildingEvent(pointer: *anyopaque, event: ?*RTSLayerEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onBuildingEvent").onBuildingEvent(event);
+            fn onBuildingEvent(interface_pointer: *anyopaque, event: ?*RTSLayerEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onBuildingEvent", .{ event });
             }
         };
         const this = allocator.create(Self) catch unreachable;

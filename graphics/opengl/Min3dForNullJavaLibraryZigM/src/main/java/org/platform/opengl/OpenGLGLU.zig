@@ -6,27 +6,43 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const OpenGLGLU = struct {
     const Self = @This();
     pub const java_name = "org.platform.opengl.OpenGLGLU";
-    var instance: ?*OpenGLGLU = undefined;
+    var instance: ?*OpenGLGLU = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLGLU.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*OpenGLGLU {
-        return Inheritance.upcast(?*OpenGLGLU, OpenGLGLU.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLGLU, Inheritance.upcast(?*OpenGLGLU, OpenGLGLU.instance));
     }
     
 
@@ -41,7 +57,7 @@ pub const OpenGLGLU = struct {
         _ = upX;
         _ = upY;
         _ = upZ;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -59,7 +75,7 @@ pub const OpenGLGLU = struct {
         _ = viewOffset;
         _ = win;
         _ = winOffset;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -77,7 +93,7 @@ pub const OpenGLGLU = struct {
         _ = viewOffset;
         _ = obj;
         _ = objOffset;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -90,7 +106,7 @@ pub const OpenGLGLU = struct {
         _ = top;
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

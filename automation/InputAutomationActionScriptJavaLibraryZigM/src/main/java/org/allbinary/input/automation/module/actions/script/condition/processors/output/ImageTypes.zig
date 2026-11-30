@@ -29,6 +29,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const ImageActionScriptOutputData = @import("org/allbinary/input/automation/module/actions/script/condition/processors/output/ImageActionScriptOutputData.zig").ImageActionScriptOutputData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageTypes = struct {
     const Self = @This();
@@ -43,29 +44,41 @@ pub const ImageTypes = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const childNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ImageActionScriptOutputData.TYPE }) == 0) {
+            if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66103: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66103 Inheritance.Declaring(ImageActionScriptOutputData, "TYPE").TYPE; }) }) == 0) {
                 const nextImageTypeString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                 _ = Inheritance.call(this.getVector().?, "add", .{ Inheritance.callStatic(InputImageType, "getInstance", .{ nextImageTypeString }) });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("ImageTypes Unknown Node"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("ImageTypes Unknown Node") }; break :exception error.Exception; }});
             }
             }
         }
-        return this;
     }
     
 
@@ -78,27 +91,27 @@ pub const ImageTypes = struct {
             _ = Inheritance.call(imageTypes.?.getVector().?, "add", .{ imageType });
             }
         }
-        return imageTypes;
+        return Inheritance.upcast(?*ImageTypes, imageTypes);
     }
     
 
     pub fn getVector(self: *Self) ?*BasicArrayList {
-        return self.vector;
+        return Inheritance.upcast(?*BasicArrayList, self.vector);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const newNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ ImageActionScriptOutputData.TYPES }));
+        const newNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66791: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66791 Inheritance.Declaring(ImageActionScriptOutputData, "TYPES").TYPES; }) }));
         const size: i32 = self.vector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const imageType: ?*InputImageType = Inheritance.cast(?*InputImageType, Inheritance.call(self.vector.?, "get", .{ index }));
-            _ = Inheritance.call(newNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createTextNode", .{ document, ImageActionScriptOutputData.TYPE, imageType.?.getName() }) });
+            const imageType: ?*InputImageType = Inheritance.upcast(?*InputImageType, Inheritance.cast(?*InputImageType, Inheritance.call(self.vector.?, "get", .{ index })));
+            _ = Inheritance.call(newNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createTextNode", .{ document, (jclinit_N66996: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66996 Inheritance.Declaring(ImageActionScriptOutputData, "TYPE").TYPE; }), imageType.?.getName() }) });
             }
         }
-        return newNode;
+        return Inheritance.upcast(?*Node, newNode);
     }
     
 
@@ -109,7 +122,7 @@ pub const ImageTypes = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const imageType: ?*InputImageType = Inheritance.cast(?*InputImageType, Inheritance.call(self.vector.?, "get", .{ index }));
+            const imageType: ?*InputImageType = Inheritance.upcast(?*InputImageType, Inheritance.cast(?*InputImageType, Inheritance.call(self.vector.?, "get", .{ index })));
             _ = Inheritance.call(stringBuffer.?, "append", .{ imageType.?.getName() });
             if (index < size - 1) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(", ") });

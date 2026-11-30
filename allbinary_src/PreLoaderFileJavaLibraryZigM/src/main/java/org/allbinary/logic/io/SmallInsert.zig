@@ -18,12 +18,15 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const DataOutputStream = @import("java/io/DataOutputStream.zig").DataOutputStream;
-// const FileOutputStream = @import("java/io/FileOutputStream.zig").FileOutputStream;
+const DataOutputStream = @import("java/io/DataOutputStream.zig").DataOutputStream;
+const FileOutputStream = @import("java/io/FileOutputStream.zig").FileOutputStream;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const AbFileSystem = @import("org/allbinary/logic/io/file/AbFileSystem.zig").AbFileSystem;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SmallInsert = struct {
     const Self = @This();
@@ -44,10 +47,16 @@ pub const SmallInsert = struct {
     pub fn create1(fileName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(fileName);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, fileName: ?*String) void {
+        _ = &this;
         this.initFields();
         this.fileName = fileName;
         this.string = Inheritance.upcast(@TypeOf(this.string), Inheritance.call(AbFileSystem.getInstance().?, "readAsString", .{ fileName }));
-        return this;
     }
     
 
@@ -59,8 +68,8 @@ pub const SmallInsert = struct {
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("insertAtBeginning"), e });
+//             if (Inheritance.call((jclinit_N66293: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66293 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("insertAtBeginning"), e });
 //             }
 //             return false;
     }
@@ -84,8 +93,8 @@ pub const SmallInsert = struct {
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("after"), e });
+//             if (Inheritance.call((jclinit_N67077: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67077 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("after"), e });
 //             }
 //             return false;
     }
@@ -99,8 +108,8 @@ pub const SmallInsert = struct {
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("insertAtEnd"), e });
+//             if (Inheritance.call((jclinit_N67470: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67470 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("insertAtEnd"), e });
 //             }
 //             return false;
     }

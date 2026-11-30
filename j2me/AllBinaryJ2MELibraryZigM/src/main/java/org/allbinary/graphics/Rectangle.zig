@@ -41,16 +41,22 @@ pub const Rectangle = struct {
     pub fn create3(point: ?*GPoint, width: i32, height: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(point, width, height);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, point: ?*GPoint, width: i32, height: i32) void {
+        _ = &this;
         this.initFields();
         this.point = point;
         this.width = width;
         this.height = height;
-        return this;
     }
     
 
     pub fn getPoint(self: *Self) ?*GPoint {
-        return self.point;
+        return Inheritance.upcast(?*GPoint, self.point);
     }
     
 

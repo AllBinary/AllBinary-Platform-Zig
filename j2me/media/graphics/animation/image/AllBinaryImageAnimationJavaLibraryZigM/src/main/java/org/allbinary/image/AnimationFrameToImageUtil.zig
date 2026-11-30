@@ -27,28 +27,43 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AnimationFrameToImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.AnimationFrameToImageUtil";
-    var instance: ?*AnimationFrameToImageUtil = undefined;
+    var instance: ?*AnimationFrameToImageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnimationFrameToImageUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AnimationFrameToImageUtil {
-        return Inheritance.upcast(?*AnimationFrameToImageUtil, AnimationFrameToImageUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnimationFrameToImageUtil, Inheritance.upcast(?*AnimationFrameToImageUtil, AnimationFrameToImageUtil.instance));
     }
     
 
     // throws Exception
     pub fn getInstanceTranslate(self: *Self, width: i32, height: i32, animationInterface: ?*Animation) ?*Image {
-        _ = self;
+        _ = &self;
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "get", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(AnimationFrameToImageUtil.instance).?.class))).?))).name), ((width * 3) >> @intCast(1)), ((height * 3) >> @intCast(1)) }));
         const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, image.?.getGraphics());
         const tranlateX: i32 = (width >> @intCast(2));
@@ -56,17 +71,17 @@ pub const AnimationFrameToImageUtil = struct {
         _ = Inheritance.call(graphics.?, "translate", .{ tranlateX, tranlateY });
         _ = Inheritance.call(animationInterface.?, "paintXY", .{ graphics, 0, 0 });
         _ = Inheritance.call(graphics.?, "translate", .{ -tranlateX, -tranlateY });
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     // throws Exception
     pub fn getInstanceWH(self: *Self, width: i32, height: i32, animationInterface: ?*Animation) ?*Image {
-        _ = self;
+        _ = &self;
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "get", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(AnimationFrameToImageUtil.instance).?.class))).?))).name), width, height }));
         const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, image.?.getGraphics());
         _ = Inheritance.call(animationInterface.?, "paintXY", .{ graphics, 0, 0 });
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
 };
 

@@ -22,16 +22,24 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const AbeLicenseInterfaceFactory = @import("org/allbinary/logic/system/security/licensing/AbeLicenseInterfaceFactory.zig").AbeLicenseInterfaceFactory;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbKeys = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.AbKeys";
     logUtil: ?*LogUtil = null,
-    var instance: ?*AbKeys = undefined;
+    var instance: ?*AbKeys = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbKeys.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +48,23 @@ pub const AbKeys = struct {
     
 
     pub fn getInstance() ?*AbKeys {
-        return Inheritance.upcast(?*AbKeys, AbKeys.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbKeys, Inheritance.upcast(?*AbKeys, AbKeys.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -68,7 +84,7 @@ pub const AbKeys = struct {
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Licensing Failure"), self, String.literal("getKey()"), e });
-//             std.debug.panic("{any}", .{exception: { _ = String.literal("Unknown License Failure"); break :exception error.LicensingException; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Unknown License Failure") }; break :exception error.LicensingException; }});
     }
 };
 

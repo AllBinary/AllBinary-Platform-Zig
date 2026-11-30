@@ -28,6 +28,7 @@ const PathFinder = @import("org/allbinary/media/graphics/geography/pathfinding/P
 const PathFindingInfo = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingInfo.zig").PathFindingInfo;
 const PathFindingNodeCostInfoFactory = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNodeCostInfoFactory.zig").PathFindingNodeCostInfoFactory;
 const BasicArrayListS = @import("org/allbinary/util/BasicArrayListS.zig").BasicArrayListS;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //1.4.2
 pub const PathFindingInfoFactory = struct {
@@ -36,12 +37,20 @@ pub const PathFindingInfoFactory = struct {
     base: BasePathFindingInfoFactory = undefined,
     pathFindingInfo: ?*PathFindingInfo = null,
     pathFinder: ?*PathFinder = null,
-    var instance: ?*PathFindingInfoFactory = undefined;
+    var instance: ?*PathFindingInfoFactory = null;
     var MAX: i32 = 32768;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PathFindingInfoFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasePathFindingInfoFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,24 +61,33 @@ pub const PathFindingInfoFactory = struct {
     
 
     pub fn getInstance() ?*PathFindingInfoFactory {
-        return Inheritance.upcast(?*PathFindingInfoFactory, PathFindingInfoFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PathFindingInfoFactory, Inheritance.upcast(?*PathFindingInfoFactory, PathFindingInfoFactory.instance));
     }
     
 
     pub fn initMax(max: i32) void {
+        Self.jclinit();
         PathFindingInfoFactory.MAX = Inheritance.upcast(@TypeOf(PathFindingInfoFactory.MAX), max);
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasePathFindingInfoFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.pathFindingInfo = Inheritance.callStatic(PathFindingInfo, "create3", .{ Inheritance.callStatic(PathFindingNodeCostInfoFactory, "create1", .{ PathFindingInfoFactory.MAX }), Inheritance.callStatic(BasicArrayListS, "create1", .{ 1 }), Inheritance.callStatic(BasicArrayListS, "create1", .{ 1 }) });
         this.pathFinder = PathFinder.create();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -80,13 +98,13 @@ pub const PathFindingInfoFactory = struct {
         _ = Inheritance.call(self, "init", .{ geographicMapInterface, pathFindingInfo, mapArray });
         _ = Inheritance.call(self.pathFinder.?, "init", .{ geographicMapInterface });
         _ = Inheritance.call(pathFindingInfo.?, "setPathFinder", .{ self.pathFinder });
-        return pathFindingInfo;
+        return Inheritance.upcast(?*PathFindingInfo, pathFindingInfo);
     }
     
 
     // throws Exception
     pub fn init(self: *Self, geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, mapArray: [][]i32) void {
-        _ = Inheritance.call(&self.base, "init", .{ geographicMapInterface, pathFindingInfo, mapArray });
+        _ = Inheritance.callSuper(&self.base, "init", .{ geographicMapInterface, pathFindingInfo, mapArray });
         _ = Inheritance.call(self, "buildPathFindingNodes", .{ geographicMapInterface, pathFindingInfo, mapArray });
     }
     
@@ -97,7 +115,7 @@ pub const PathFindingInfoFactory = struct {
         _ = pathFindingInfo;
         _ = mapArray;
         _ = cellPosition;
-        _ = self;
+        _ = &self;
     }
     
 

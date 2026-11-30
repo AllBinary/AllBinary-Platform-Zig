@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
-// const IOException = @import("java/io/IOException.zig").IOException;
+const IOException = @import("java/io/IOException.zig").IOException;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const ImageProcessedVisitor = @import("org/allbinary/media/image/ImageProcessedVisitor.zig").ImageProcessedVisitor;
@@ -30,11 +30,18 @@ pub const CanvasTrimUtil = struct {
     pub const java_name = "org.allbinary.media.image.CanvasTrimUtil";
     logUtil: ?*LogUtil = null,
     stringUtil: ?*StringUtil = null,
-    var instance: ?*CanvasTrimUtil = undefined;
+    var instance: ?*CanvasTrimUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CanvasTrimUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const CanvasTrimUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CanvasTrimUtil {
-        return Inheritance.upcast(?*CanvasTrimUtil, CanvasTrimUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CanvasTrimUtil, Inheritance.upcast(?*CanvasTrimUtil, CanvasTrimUtil.instance));
     }
     
 
@@ -65,8 +80,8 @@ pub const CanvasTrimUtil = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             bufferedImage = Inheritance.upcast(@TypeOf(bufferedImage), bufferedImageArray[@intCast(index)]);
-            subBufferedImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(subBufferedImageArray[@intCast(index)]), Inheritance.call(bufferedImage.?, "getSubimage", .{ cutCanvasFromLeftReduction, cutCanvasFromTopReduction, bufferedImage.?.getWidth() - cutCanvasFromLeftReduction - cutCanvasFromRightReduction, bufferedImage.?.getHeight() - cutCanvasFromTopReduction - cutCanvasFromBottomReduction }));
-            _ = Inheritance.call(visitor.?, "visit", .{ subBufferedImageArray[@intCast(index)], self.stringUtil.?.EMPTY_STRING, index });
+            subBufferedImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(subBufferedImageArray[@intCast(index)]), Inheritance.call(bufferedImage.?, "getSubimage", .{ cutCanvasFromLeftReduction, cutCanvasFromTopReduction, Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, bufferedImage.?.getWidth(), cutCanvasFromLeftReduction), cutCanvasFromRightReduction), Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, bufferedImage.?.getHeight(), cutCanvasFromTopReduction), cutCanvasFromBottomReduction) }));
+            _ = Inheritance.call(visitor.?, "visit", .{ subBufferedImageArray[@intCast(index)], Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*, index });
             }
         }
     }

@@ -38,18 +38,24 @@ pub const BasicMenuInputProcessor = struct {
 
     fn initFields(this: *Self) void {
         this.motionGestureEventList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        this.canvas = Inheritance.upcast(?*Canvas, NullCanvas.NULL_CANVAS);
+        this.canvas = Inheritance.upcast(?*Canvas, (jclinit_N65911: { Inheritance.clinit(NullCanvas); break :jclinit_N65911 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }));
     }
     
 
     pub fn create3(gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*Canvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PlayerGameInput, "create3", .{ gameKeyEventList, BasicArrayListD.create(), playerInputId }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(gameKeyEventList, playerInputId, gameCanvas);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*Canvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ gameKeyEventList, BasicArrayListD.create(), playerInputId });
         this.initFields();
         this.canvas = gameCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -60,7 +66,7 @@ pub const BasicMenuInputProcessor = struct {
 
     pub fn onScrolledMotionGestureEvent(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         _ = motionGestureEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -70,13 +76,13 @@ pub const BasicMenuInputProcessor = struct {
     
 
     pub fn getCanvas(self: *Self) ?*MyCanvas {
-        return Inheritance.cast(?*MyCanvas, self.canvas);
+        return Inheritance.upcast(?*MyCanvas, Inheritance.upcast(?*MyCanvas, Inheritance.cast(?*MyCanvas, self.canvas)));
     }
     
 
     // throws Exception
     pub fn processInputList(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
 };

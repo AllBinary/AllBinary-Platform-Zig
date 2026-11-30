@@ -28,11 +28,18 @@ pub const CharacterSetData = struct {
     UTF_16: ?*String = null,
     UTF_16BE: ?*String = null,
     UTF_16LE: ?*String = null,
-    var instance: ?*CharacterSetData = undefined;
+    var instance: ?*CharacterSetData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CharacterSetData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const CharacterSetData = struct {
     
 
     pub fn getInstance() ?*CharacterSetData {
-        return Inheritance.upcast(?*CharacterSetData, CharacterSetData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CharacterSetData, Inheritance.upcast(?*CharacterSetData, CharacterSetData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

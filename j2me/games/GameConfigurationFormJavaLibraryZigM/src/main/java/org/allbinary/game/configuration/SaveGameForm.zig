@@ -20,11 +20,11 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").CommandListener;
 const TextField = @import("javax/microedition/lcdui/TextField.zig").TextField;
+const MIDPUtil = @import("org/allbinary/MIDPUtil.zig").MIDPUtil;
 const GameCommandsFactory = @import("org/allbinary/game/commands/GameCommandsFactory.zig").GameCommandsFactory;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const CommandForm = @import("org/allbinary/graphics/displayable/screen/CommandForm.zig").CommandForm;
 const ABSystemWrapper = @import("org/allbinary/logic/ABSystemWrapper.zig").ABSystemWrapper;
-const MEUtil = @import("org/allbinary/logic/MEUtil.zig").MEUtil;
 const Long = @import("java/lang/Long.zig").Long;
 const Exception = @import("java/lang/Exception.zig").Exception;
 
@@ -32,42 +32,59 @@ pub const SaveGameForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.SaveGameForm";
     base: CommandForm = undefined,
-    meUtil: ?*MEUtil = null,
-    var FORM: ?*CommandForm = undefined;
+    meUtil: ?*MIDPUtil = null,
+    var FORM: ?*CommandForm = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         FORM = Inheritance.upcast(?*CommandForm, CommandForm.getNullCommandForm());
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CommandForm);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.meUtil = Inheritance.upcast(?*MEUtil, MEUtil.getInstance());
+        this.meUtil = Inheritance.upcast(?*MIDPUtil, MIDPUtil.getInstance());
     }
     
 
     // throws Exception
     pub fn createForm(commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) ?*CommandForm {
+        Self.jclinit();
         SaveGameForm.FORM = Inheritance.upcast(@TypeOf(SaveGameForm.FORM), Inheritance.callStatic(SaveGameForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }));
-        return Inheritance.upcast(?*CommandForm, SaveGameForm.FORM);
+        return Inheritance.upcast(?*CommandForm, Inheritance.upcast(?*CommandForm, SaveGameForm.FORM));
     }
     
 
     pub fn getInstance() ?*CommandForm {
-        return Inheritance.upcast(?*CommandForm, SaveGameForm.FORM);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommandForm, Inheritance.upcast(?*CommandForm, SaveGameForm.FORM));
     }
     
 
     pub fn create4(commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CommandForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(commandListener, title, backgrounBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         const timeString: ?*String = Inheritance.upcast(?*String, String.valueOf(Inheritance.receiverOf(ABSystemWrapper.getInstance().?, "currentTimeMillis").currentTimeMillis()));
-        _ = Inheritance.call(this.meUtil.?, "appendItem", .{ this, Inheritance.callStatic(TextField, "create4", .{ String.literal("Name: "), timeString, 30, TextField.ANY }) });
+        _ = Inheritance.call(this.meUtil.?, "appendItem", .{ this, Inheritance.callStatic(TextField, "create4", .{ String.literal("Name: "), timeString, 30, (jclinit_N66386: { Inheritance.clinit(TextField); break :jclinit_N66386 Inheritance.Declaring(TextField, "ANY").ANY; }) }) });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

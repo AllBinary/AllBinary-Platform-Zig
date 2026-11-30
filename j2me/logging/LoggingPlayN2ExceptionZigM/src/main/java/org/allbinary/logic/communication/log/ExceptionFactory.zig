@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const JsType = @import("jsinterop/annotations/JsType.zig").JsType;
+const Throwable = @import("java/lang/Throwable.zig").Throwable;
 
 pub const ExceptionFactory = struct {
     const Self = @This();
@@ -27,12 +28,18 @@ pub const ExceptionFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn createThrowable(message: ?*String) ?anyerror {
-        return exception: { _ = message; break :exception error.Throwable; };
+        return exception: { _ = .{ message }; break :exception error.Throwable; };
     }
 };
 

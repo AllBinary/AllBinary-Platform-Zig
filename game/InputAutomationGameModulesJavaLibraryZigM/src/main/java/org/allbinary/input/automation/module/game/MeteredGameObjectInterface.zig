@@ -27,9 +27,9 @@ pub const MeteredGameObjectInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getRatiosFn: *const fn (pointer: *anyopaque) []?*Double,
-    isGoodFn: *const fn (pointer: *anyopaque) bool,
-    isDroppingFn: *const fn (pointer: *anyopaque) bool,
+    getRatiosFn: *const fn (interface_pointer: *anyopaque) []?*Double,
+    isGoodFn: *const fn (interface_pointer: *anyopaque) bool,
+    isDroppingFn: *const fn (interface_pointer: *anyopaque) bool,
 
     pub fn getRatios(self: *Self) []?*Double {
         return self.getRatiosFn(self.pointer);
@@ -49,22 +49,23 @@ pub const MeteredGameObjectInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getRatios(pointer: *anyopaque) []?*Double {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRatios(interface_pointer: *anyopaque) []?*Double {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getRatios").getRatios();
             }
-            fn isGood(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isGood(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isGood").isGood();
             }
-            fn isDropping(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isDropping(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isDropping").isDropping();
             }
         };

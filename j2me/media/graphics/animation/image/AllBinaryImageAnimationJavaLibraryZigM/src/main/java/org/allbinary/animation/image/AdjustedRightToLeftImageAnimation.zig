@@ -40,11 +40,17 @@ pub const AdjustedRightToLeftImageAnimation = struct {
     pub fn create4(image: ?*Image, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RightToLeftImageAnimation, "create2", .{ image, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(image, dx, dy, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, image: ?*Image, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ image, animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "init", .{ dx, dy });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -56,7 +62,7 @@ pub const AdjustedRightToLeftImageAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x + self.dx, y + self.dy });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x + self.dx, y + self.dy });
     }
 };
 

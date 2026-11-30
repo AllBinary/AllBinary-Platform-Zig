@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 const UserRoleData = @import("org/allbinary/business/user/role/UserRoleData.zig").UserRoleData;
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const StoreValidationTransformTag = @import("tags/StoreValidationTransformTag.zig").StoreValidationTransformTag;
+const GLOBALS2 = @import("org/allbinary/globals/GLOBALS2.zig").GLOBALS2;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UsersTag = struct {
     const Self = @This();
@@ -37,10 +39,16 @@ pub const UsersTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = StoreValidationTransformTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -54,19 +62,19 @@ pub const UsersTag = struct {
         { // try
             _ = Inheritance.call(self, "setName", .{ String.literal("Generic Users View") });
             _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.user.UsersValidationView") });
-            if (Inheritance.receiver(self, "getCommand").getCommand() != null) {
-                _ = Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "put", .{ UserRoleData.NAME, self.role });
-                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ org.allbinary.?.globals.?.GLOBALS2.?.VIEW }) == 0) {
+            if (!Object.isNull(Inheritance.receiver(self, "getCommand").getCommand())) {
+                _ = Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "put", .{ (jclinit_N65960: { Inheritance.clinit(UserRoleData); break :jclinit_N65960 Inheritance.Declaring(UserRoleData, "NAME").NAME; }), self.role });
+                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N66017: { Inheritance.clinit(GLOBALS2); break :jclinit_N66017 Inheritance.Declaring(GLOBALS2, "VIEW").VIEW; }) }) == 0) {
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()) }; break :exception error.Exception; }});
                 }
-                return self.base.doStartTag();
+                return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
             }
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Command Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Command Null") }; break :exception error.Exception; }});
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

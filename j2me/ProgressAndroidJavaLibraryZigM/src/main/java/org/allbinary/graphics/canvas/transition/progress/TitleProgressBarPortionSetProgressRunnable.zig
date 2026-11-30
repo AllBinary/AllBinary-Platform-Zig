@@ -20,10 +20,11 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
 const AndroidBasicTitleProgressBar = @import("org/allbinary/graphics/canvas/transition/progress/AndroidBasicTitleProgressBar.zig").AndroidBasicTitleProgressBar;
 const ProgressCanvas = @import("org/allbinary/graphics/canvas/transition/progress/ProgressCanvas.zig").ProgressCanvas;
 const ProgressRunnable = @import("org/allbinary/graphics/canvas/transition/progress/ProgressRunnable.zig").ProgressRunnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TitleProgressBarPortionSetProgressRunnable = struct {
     const Self = @This();
@@ -39,21 +40,27 @@ pub const TitleProgressBarPortionSetProgressRunnable = struct {
     pub fn create2(midletActivity: ?*Activity, progressCanvas: ?*ProgressCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ProgressRunnable, "create2", .{ midletActivity, progressCanvas }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(midletActivity, progressCanvas);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, midletActivity: ?*Activity, progressCanvas: ?*ProgressCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ midletActivity, progressCanvas });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn run(self: *Self) void {
         { // try
-            const progressCanvas: ?*AndroidBasicTitleProgressBar = Inheritance.cast(?*AndroidBasicTitleProgressBar, Inheritance.fieldPointer(self, "progressCanvas").*);
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "midletActivity").*.?, "onSetProgress", .{ @as(i32, @intCast((Inheritance.receiver(Inheritance.fieldPointer(self, "progressCanvas").*.?, "getValue").getValue() + (divide_N65935: { const left_N65935 = Inheritance.receiver(Inheritance.fieldPointer(self, "progressCanvas").*.?, "getMaxValue").getMaxValue(); const right_N65935 = Inheritance.receiver(progressCanvas.?, "getPortion").getPortion(); break :divide_N65935 if (comptime @typeInfo(@TypeOf(left_N65935)) == .int or @TypeOf(left_N65935) == comptime_int) @divTrunc(left_N65935, right_N65935) else left_N65935 / right_N65935; })))), Inheritance.receiver(Inheritance.fieldPointer(self, "progressCanvas").*.?, "getText").getText() });
+            const progressCanvas: ?*AndroidBasicTitleProgressBar = Inheritance.upcast(?*AndroidBasicTitleProgressBar, Inheritance.cast(?*AndroidBasicTitleProgressBar, Inheritance.fieldPointer(self, "progressCanvas").*));
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "midletActivity").*.?, "onSetProgress", .{ Inheritance.number(i32, (Inheritance.plus(Inheritance.receiver(Inheritance.fieldPointer(self, "progressCanvas").*.?, "getValue").getValue(), Inheritance.divide(Inheritance.receiver(Inheritance.fieldPointer(self, "progressCanvas").*.?, "getMaxValue").getMaxValue(), Inheritance.receiver(progressCanvas.?, "getPortion").getPortion())))), Inheritance.receiver(Inheritance.fieldPointer(self, "progressCanvas").*.?, "getText").getText() });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
     }
 };
 

@@ -24,37 +24,53 @@ pub const NoScoreable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.NoScoreable";
     base: Scoreable = undefined,
-    var SINGLETON: ?*NoScoreable = undefined;
+    var SINGLETON: ?*NoScoreable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NoScoreable.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Scoreable);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NoScoreable {
-        return Inheritance.upcast(?*NoScoreable, NoScoreable.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoScoreable, Inheritance.upcast(?*NoScoreable, NoScoreable.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Scoreable, "create1", .{ 0 }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ 0 });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn addPoints(self: *Self, points: i32) void {
         _ = points;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn removePoints(self: *Self, points: i32) void {
         _ = points;
-        _ = self;
+        _ = &self;
     }
 };
 

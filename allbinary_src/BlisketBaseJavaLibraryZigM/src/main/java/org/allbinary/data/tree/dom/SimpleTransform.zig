@@ -27,6 +27,7 @@ const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const XslHelper = @import("org/allbinary/data/tree/dom/XslHelper.zig").XslHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SimpleTransform = struct {
     const Self = @This();
@@ -44,19 +45,25 @@ pub const SimpleTransform = struct {
     pub fn create2(xsltFilePath: ?*AbPath, dataFilePath: ?*AbPath) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(xsltFilePath, dataFilePath);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, xsltFilePath: ?*AbPath, dataFilePath: ?*AbPath) void {
+        _ = &this;
         this.initFields();
         this.xsltFilePath = xsltFilePath;
         this.dataFilePath = dataFilePath;
-        return this;
     }
     
 
     // throws Exception
     pub fn transform(self: *Self) ?*String {
         const inputStream: ?*AbFileLocalInputStream = Inheritance.callStatic(AbFileLocalInputStream, "create1", .{ Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ self.xsltFilePath }) });
-        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ Inheritance.callStatic(AbFileLocalInputStream, "create1", .{ Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ self.dataFilePath }) }) }));
+        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ Inheritance.callStatic(AbFileLocalInputStream, "create1", .{ Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ self.dataFilePath }) }) }));
         const result: ?*String = Inheritance.upcast(?*String, Inheritance.call(XslHelper.getInstance().?, "translate", .{ Inheritance.callStatic(StreamSource, "create1", .{ inputStream }), Inheritance.callStatic(StreamSource, "create1", .{ Inheritance.callStatic(StringBufferInputStream, "create1", .{ Inheritance.callStatic(XmlDocumentHelper, "toString", .{ document }) }) }) }));
-        return result;
+        return Inheritance.upcast(?*String, result);
     }
 };
 

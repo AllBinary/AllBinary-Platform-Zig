@@ -39,10 +39,10 @@ pub const BasePatrolAI = struct {
     xTotalDistance: i32 = 0,
     lastKeyDirection: i32 = 0,
     keyDirection: i32 = 0,
-    pub var MAX_DISTANCE: ?*Integer = undefined;
-    pub var DIRECTION_ARRAY: ?*Integer = undefined;
-    pub var FIRING_DISTANCE: ?*Integer = undefined;
-    pub var SPEED: ?*Integer = undefined;
+    pub var MAX_DISTANCE: ?*Integer = null;
+    pub var DIRECTION_ARRAY: ?*Integer = null;
+    pub var FIRING_DISTANCE: ?*Integer = null;
+    pub var SPEED: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -52,24 +52,39 @@ pub const BasePatrolAI = struct {
         SPEED = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 5 }));
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicAI);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         
         
         this.xTotalDistance = 0;
-        this.lastKeyDirection = Canvas.RIGHT;
-        this.keyDirection = Canvas.RIGHT;
+        this.lastKeyDirection = (jclinit_N66246: { Inheritance.clinit(Canvas); break :jclinit_N66246 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; });
+        this.keyDirection = (jclinit_N66288: { Inheritance.clinit(Canvas); break :jclinit_N66288 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; });
     }
     
 
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        this.maxDistance = Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ BasePatrolAI.MAX_DISTANCE }));
+        this.maxDistance = Inheritance.upcast(@TypeOf(this.maxDistance), Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ BasePatrolAI.MAX_DISTANCE })));
         this.currentDistance = this.maxDistance.?.intValue();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -80,7 +95,7 @@ pub const BasePatrolAI = struct {
     
 
     pub fn updateTotalDistance(self: *Self) void {
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
         const velocityProperties: ?*BasicVelocityProperties = Inheritance.upcast(?*BasicVelocityProperties, velocityInterfaceCompositeInterface.?.getVelocityProperties());
         self.xTotalDistance += Inheritance.receiverOf(velocityProperties.?.getVelocityXBasicDecimalP().?, "getScaled").getScaled();
     }
@@ -96,12 +111,12 @@ pub const BasePatrolAI = struct {
     
 
     pub fn nextDirection(self: *Self) void {
-        if (self.lastKeyDirection == Canvas.LEFT) {
-            self.keyDirection = Canvas.RIGHT;
+        if (self.lastKeyDirection == (jclinit_N67018: { Inheritance.clinit(Canvas); break :jclinit_N67018 Inheritance.Declaring(Canvas, "LEFT").LEFT; })) {
+            self.keyDirection = (jclinit_N67192: { Inheritance.clinit(Canvas); break :jclinit_N67192 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; });
             self.lastKeyDirection = self.keyDirection;
             self.xTotalDistance = 0;
-        } else if (self.lastKeyDirection == Canvas.RIGHT) {
-            self.keyDirection = Canvas.LEFT;
+        } else if (self.lastKeyDirection == (jclinit_N67053: { Inheritance.clinit(Canvas); break :jclinit_N67053 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; })) {
+            self.keyDirection = (jclinit_N67093: { Inheritance.clinit(Canvas); break :jclinit_N67093 Inheritance.Declaring(Canvas, "LEFT").LEFT; });
             self.lastKeyDirection = self.keyDirection;
             self.xTotalDistance = 0;
         }
@@ -109,7 +124,7 @@ pub const BasePatrolAI = struct {
     
 
     pub fn disable(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

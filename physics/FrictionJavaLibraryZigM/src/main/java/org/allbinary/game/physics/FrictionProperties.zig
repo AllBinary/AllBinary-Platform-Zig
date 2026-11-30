@@ -30,13 +30,19 @@ pub const FrictionProperties = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn friction(self: *Self, velocityProperties: ?*VelocityProperties, nominator: i32) void {
-        _ = self;
-        _ = Inheritance.call(DragVelocityBehavior.instance.?, "reduce", .{ velocityProperties, nominator, FrictionData.getFrictionDenominator() });
+        _ = &self;
+        _ = Inheritance.call((jclinit_N65724: { Inheritance.clinit(DragVelocityBehavior); break :jclinit_N65724 DragVelocityBehavior.instance; }).?, "reduce", .{ velocityProperties, nominator, FrictionData.getFrictionDenominator() });
     }
 };
 

@@ -37,18 +37,24 @@ pub const BasicRandomAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
-        _ = self;
-        const visitor: ?*Visitor = Inheritance.cast(?*Visitor, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, BasicAI.AI_VISITOR) }));
+        _ = &self;
+        const visitor: ?*Visitor = Inheritance.upcast(?*Visitor, Inheritance.cast(?*Visitor, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N65881: { Inheritance.clinit(BasicAI); break :jclinit_N65881 Inheritance.Declaring(BasicAI, "AI_VISITOR").AI_VISITOR; })) })));
         if (Object.isNull(visitor)) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Visitor Provided"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Visitor Provided") }; break :exception error.Exception; }});
         }
-        const inputProbability: ?*InputProbability = Inheritance.cast(?*InputProbability, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, InputProbability.INPUT_PROBABILITY) }));
+        const inputProbability: ?*InputProbability = Inheritance.upcast(?*InputProbability, Inheritance.cast(?*InputProbability, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N66024: { Inheritance.clinit(InputProbability); break :jclinit_N66024 Inheritance.Declaring(InputProbability, "INPUT_PROBABILITY").INPUT_PROBABILITY; })) })));
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(BasicRandomAI, "create4", .{ ownerLayerInterface, gameInput, inputProbability, visitor }));
     }
 };

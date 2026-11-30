@@ -29,27 +29,33 @@ pub const LayerManagerLoggingBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn append(self: *Self, layerInterface: ?*AllBinaryLayer) void {
         _ = layerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn appendAt(self: *Self, layerInterface: ?*AllBinaryLayer, index: i32) void {
         _ = layerInterface;
         _ = index;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn remove(self: *Self, layerInterface: ?*AllBinaryLayer) void {
         _ = layerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -57,12 +63,12 @@ pub const LayerManagerLoggingBase = struct {
         _ = layerManager;
         _ = layerInterface;
         _ = result;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

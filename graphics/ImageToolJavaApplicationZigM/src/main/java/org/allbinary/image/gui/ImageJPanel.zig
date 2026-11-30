@@ -22,6 +22,9 @@ const Inheritance = @import("zig/Inheritance.zig");
 const CanvasStrings = @import("org/allbinary/graphics/displayable/CanvasStrings.zig").CanvasStrings;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+// const GroupLayout = @import("javax/swing/GroupLayout.zig").GroupLayout;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
+const Graphics = JPanel.Graphics;
 const Short = @import("java/lang/Short.zig").Short;
 
 pub const ImageJPanel = struct {
@@ -46,19 +49,25 @@ pub const ImageJPanel = struct {
     pub fn create1(bufferedImage: ?*BufferedImage) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(bufferedImage);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, bufferedImage: ?*BufferedImage) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = this.initComponents();
         this.bufferedImage = bufferedImage;
         _ = Inheritance.call(this, "setSize", .{ Inheritance.call(this.bufferedImage.?, "getWidth", .{ null }), Inheritance.call(this.bufferedImage.?, "getHeight", .{ null }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         if (!self.isDrawn) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.canvasStrings.?.PAINT });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.canvasStrings.?, "PAINT").* });
             _ = Inheritance.call(graphics.?, "drawImage", .{ self.bufferedImage, 0, 0, Inheritance.call(self.bufferedImage.?, "getWidth", .{ null }), Inheritance.call(self.bufferedImage.?, "getHeight", .{ null }), null });
             self.isDrawn = true;
         }
@@ -68,8 +77,8 @@ pub const ImageJPanel = struct {
     pub fn initComponents(self: *Self) void {
         const layout: ?*GroupLayout = Inheritance.callStatic(GroupLayout, "create1", .{ self });
         _ = Inheritance.call(self, "setLayout", .{ layout });
-        _ = Inheritance.call(layout.?, "setHorizontalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ javax.swing.?.GroupLayout.?.Alignment.?.LEADING }).?, "addGap", .{ 0, 400, @as(i16, std.math.maxInt(i16)) }) });
-        _ = Inheritance.call(layout.?, "setVerticalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ javax.swing.?.GroupLayout.?.Alignment.?.LEADING }).?, "addGap", .{ 0, 300, @as(i16, std.math.maxInt(i16)) }) });
+        _ = Inheritance.call(layout.?, "setHorizontalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ (jclinit_N66512: { Inheritance.clinit(GroupLayout); break :jclinit_N66512 GroupLayout.Alignment; }).LEADING }).?, "addGap", .{ 0, 400, @as(i16, std.math.maxInt(i16)) }) });
+        _ = Inheritance.call(layout.?, "setVerticalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ (jclinit_N66613: { Inheritance.clinit(GroupLayout); break :jclinit_N66613 GroupLayout.Alignment; }).LEADING }).?, "addGap", .{ 0, 300, @as(i16, std.math.maxInt(i16)) }) });
     }
 };
 

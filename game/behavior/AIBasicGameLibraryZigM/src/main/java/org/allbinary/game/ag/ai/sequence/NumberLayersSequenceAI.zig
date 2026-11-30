@@ -40,11 +40,17 @@ pub const NumberLayersSequenceAI = struct {
     pub fn create4(numberOfEnemiesLeft: i32, artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SequenceAI, "create3", .{ artificialIntelligenceInterface, ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(numberOfEnemiesLeft, artificialIntelligenceInterface, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, numberOfEnemiesLeft: i32, artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ artificialIntelligenceInterface, ownerLayerInterface, gameInput });
         this.initFields();
         this.numberOfLayersLeft = numberOfEnemiesLeft;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -55,7 +61,7 @@ pub const NumberLayersSequenceAI = struct {
                 _ = Inheritance.call(self, "setIndex", .{ 1 });
             }
         }
-        _ = Inheritance.call(&self.base, "processAI", .{ allBinaryLayerManager });
+        _ = Inheritance.callSuper(&self.base, "processAI", .{ allBinaryLayerManager });
     }
 };
 

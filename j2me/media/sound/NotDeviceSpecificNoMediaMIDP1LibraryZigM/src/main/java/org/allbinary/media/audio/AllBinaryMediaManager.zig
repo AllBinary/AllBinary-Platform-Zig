@@ -40,7 +40,13 @@ pub const AllBinaryMediaManager = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -83,7 +89,7 @@ pub const AllBinaryMediaManager = struct {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonString: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonString.?, "START").*, AllBinaryMediaManager.THIS, String.literal("creatPlayer(InputStream)") });
-        return Inheritance.cast(?*Player, NoPlayer.NO_PLAYER);
+        return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, Inheritance.cast(?*Player, (jclinit_N66607: { Inheritance.clinit(NoPlayer); break :jclinit_N66607 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; }))));
     }
     
 
@@ -92,7 +98,7 @@ pub const AllBinaryMediaManager = struct {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonString: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonString.?, "START").*, AllBinaryMediaManager.THIS, String.literal("creatPlayer(locator)") });
-        return Inheritance.cast(?*Player, NoPlayer.NO_PLAYER);
+        return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, Inheritance.cast(?*Player, (jclinit_N66869: { Inheritance.clinit(NoPlayer); break :jclinit_N66869 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; }))));
     }
     
 

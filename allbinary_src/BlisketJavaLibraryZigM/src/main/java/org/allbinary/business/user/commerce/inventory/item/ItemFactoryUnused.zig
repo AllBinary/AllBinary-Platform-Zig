@@ -24,6 +24,7 @@ const MoneyException = @import("org/allbinary/business/user/commerce/money/Money
 const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInterface.zig").TableMappingInterface;
 const RequestParams = @import("org/allbinary/logic/communication/http/request/RequestParams.zig").RequestParams;
 const Item = @import("org/allbinary/business/user/commerce/inventory/item/Item.zig").Item;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ItemFactoryUnused = struct {
     const Self = @This();
@@ -33,20 +34,26 @@ pub const ItemFactoryUnused = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws MoneyException
-    pub fn getInstance(hashMap: ?*HashMap) ?*TableMappingInterface {
-        return Inheritance.cast(?*TableMappingInterface, Inheritance.callStatic(Item, "create1", .{ hashMap }));
+    pub fn getInstance__HashMap(hashMap: ?*HashMap) ?*TableMappingInterface {
+        return Inheritance.upcast(?*TableMappingInterface, Inheritance.upcast(?*TableMappingInterface, Inheritance.cast(?*TableMappingInterface, Inheritance.callStatic(Item, "create1", .{ hashMap }))));
     }
     
 
     // throws Exception, MoneyException
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance(request: ?*HttpServletRequest) ?*TableMappingInterface {
-        return Inheritance.cast(?*TableMappingInterface, Inheritance.callStatic(Item, "create1", .{ Inheritance.callStatic(RequestParams, "create1", .{ request }).toHashMap() }));
+    pub fn getInstance__HttpServletRequest(request: ?*HttpServletRequest) ?*TableMappingInterface {
+        return Inheritance.upcast(?*TableMappingInterface, Inheritance.upcast(?*TableMappingInterface, Inheritance.cast(?*TableMappingInterface, Inheritance.callStatic(Item, "create1", .{ Inheritance.callStatic(RequestParams, "create1", .{ request }).toHashMap() }))));
     }
 };
 

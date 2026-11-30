@@ -30,9 +30,15 @@ pub const HtmlSubmitInput = struct {
     pub fn create4(before: ?*String, name: ?*String, value: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HtmlValueInput, "create5", .{ before, HtmlInputData.getInstance().?.SUBMIT, name, value, after }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(before, name, value, after);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, before: ?*String, name: ?*String, value: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ before, Inheritance.fieldPointer(HtmlInputData.getInstance().?, "SUBMIT").*, name, value, after });
+        Inheritance.bindOverrides(this);
     }
 };
 

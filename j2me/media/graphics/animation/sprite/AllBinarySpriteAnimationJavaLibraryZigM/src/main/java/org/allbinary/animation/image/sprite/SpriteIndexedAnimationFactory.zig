@@ -57,7 +57,7 @@ pub const SpriteIndexedAnimationFactory = struct {
     pub fn createCWH(image: ?*Image, basicColorArray: []?*BasicColor, width: i32, height: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) ?*SpriteIndexedAnimationFactory {
         const spriteIndexedAnimationFactory: ?*SpriteIndexedAnimationFactory = Inheritance.callStatic(SpriteIndexedAnimationFactory, "create8", .{ image, basicColorArray, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory });
         _ = Inheritance.receiver(spriteIndexedAnimationFactory.?, "initHWH").initHWH();
-        return spriteIndexedAnimationFactory;
+        return Inheritance.upcast(?*SpriteIndexedAnimationFactory, spriteIndexedAnimationFactory);
     }
     
 
@@ -70,11 +70,17 @@ pub const SpriteIndexedAnimationFactory = struct {
     pub fn create8(image: ?*Image, basicColorArray: []?*BasicColor, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, sequenceArray, width, height, dx, dy, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(image, basicColorArray, sequenceArray, width, height, dx, dy, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, image: ?*Image, basicColorArray: []?*BasicColor, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, sequenceArray, width, height, dx, dy, animationBehaviorFactory });
         this.initFields();
         this.basicColorArray = basicColorArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -57,9 +57,15 @@ pub const BasicPersitance = struct {
     pub fn create1(recordId: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(recordId);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, recordId: ?*String) void {
+        _ = &this;
         this.initFields();
         this.recordId = recordId;
-        return this;
     }
     
 
@@ -75,7 +81,7 @@ pub const BasicPersitance = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const integer: ?*Integer = Inheritance.cast(?*Integer, Inheritance.fieldPointer(self.idList.?, "objectArray").*[@intCast(index)]);
+            const integer: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.fieldPointer(self.idList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self, "delete", .{ abeClientInformation, integer.?.intValue() });
             }
         }
@@ -85,7 +91,7 @@ pub const BasicPersitance = struct {
 
     // throws Exception
     pub fn delete(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, deleteId: i32) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N66693: { Inheritance.clinit(NullRecordStore); break :jclinit_N66693 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.persistanceStrings.?, "DELETING_WITH_ID").* }).?, "appendint", .{ deleteId }))), self, Inheritance.fieldPointer(self.commonStrings.?, "delete").* });
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
@@ -108,12 +114,12 @@ pub const BasicPersitance = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.valueList;
+        return Inheritance.upcast(?*BasicArrayList, self.valueList);
     }
     
 
     pub fn getIds(self: *Self) ?*BasicArrayList {
-        return self.idList;
+        return Inheritance.upcast(?*BasicArrayList, self.idList);
     }
     
 

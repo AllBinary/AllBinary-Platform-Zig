@@ -25,6 +25,7 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const ValidationInterface = @import("org/allbinary/logic/control/validate/ValidationInterface.zig").ValidationInterface;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CssElementValidationFactory = @import("org/allbinary/logic/visual/dhtml/style/css/CssElementValidationFactory.zig").CssElementValidationFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssElementsValidationFactory = struct {
     const Self = @This();
@@ -34,12 +35,18 @@ pub const CssElementsValidationFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
-    pub fn getInstance(cssElementStyleNodeList: ?*BasicArrayList) ?*BasicArrayList {
+    pub fn getInstance__BasicArrayList(cssElementStyleNodeList: ?*BasicArrayList) ?*BasicArrayList {
         const styles: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const size: i32 = cssElementStyleNodeList.?.size();
         var cssElementStyleNode: ?*Node = null;
@@ -47,20 +54,20 @@ pub const CssElementsValidationFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            cssElementStyleNode = Inheritance.cast(?*Node, Inheritance.call(cssElementStyleNodeList.?, "get", .{ index }));
-            cssValidationInterface = Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(CssElementValidationFactory, "getInstance", .{ cssElementStyleNode }));
+            cssElementStyleNode = Inheritance.upcast(@TypeOf(cssElementStyleNode), Inheritance.cast(?*Node, Inheritance.call(cssElementStyleNodeList.?, "get", .{ index })));
+            cssValidationInterface = Inheritance.upcast(@TypeOf(cssValidationInterface), Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(CssElementValidationFactory, "getInstance", .{ cssElementStyleNode })));
             _ = Inheritance.call(styles.?, "add", .{ cssValidationInterface });
             }
         }
-        return styles;
+        return Inheritance.upcast(?*BasicArrayList, styles);
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance(hashMap: ?*HashMap) ?*BasicArrayList {
+    pub fn getInstance__HashMap(hashMap: ?*HashMap) ?*BasicArrayList {
         _ = hashMap;
         const styles: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        return styles;
+        return Inheritance.upcast(?*BasicArrayList, styles);
     }
 };
 

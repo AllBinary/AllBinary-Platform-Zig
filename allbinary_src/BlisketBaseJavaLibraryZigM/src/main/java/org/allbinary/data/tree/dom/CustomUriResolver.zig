@@ -31,8 +31,11 @@ const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathData;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const TransformInfoTemplateData = @import("org/allbinary/logic/visual/transform/info/template/TransformInfoTemplateData.zig").TransformInfoTemplateData;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicUriResolver = @import("org/allbinary/data/tree/dom/BasicUriResolver.zig").BasicUriResolver;
 const URIResolverStrings = @import("org/allbinary/data/tree/dom/URIResolverStrings.zig").URIResolverStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomUriResolver = struct {
     const Self = @This();
@@ -54,10 +57,16 @@ pub const CustomUriResolver = struct {
     pub fn create2(path: ?*String, basicURIResolver: ?*BasicUriResolver) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(path, basicURIResolver);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, path: ?*String, basicURIResolver: ?*BasicUriResolver) void {
+        _ = &this;
         this.initFields();
         this.path = path;
         this.basicURIResolver = basicURIResolver;
-        return this;
     }
     
 
@@ -66,34 +75,34 @@ pub const CustomUriResolver = struct {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.path });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ href });
-            const fileAbPath: ?*AbPath = Inheritance.cast(?*AbPath, Inheritance.callStatic(AbFilePath, "create1", .{ Object.toString(Object.of(stringBuffer)) }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XMLLOGGING })) {
+            const fileAbPath: ?*AbPath = Inheritance.upcast(?*AbPath, Inheritance.cast(?*AbPath, Inheritance.callStatic(AbFilePath, "create1", .{ Object.toString(Object.of(stringBuffer)) })));
+            if (Inheritance.call((jclinit_N66635: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66635 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XMLLOGGING").* })) {
                 _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ self.uriResolverStrings.?.ATTEMPT });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.uriResolverStrings.?, "ATTEMPT").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ href });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ self.uriResolverStrings.?.BASE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.uriResolverStrings.?, "BASE").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ base });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ self.uriResolverStrings.?.NEW_PATH });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.uriResolverStrings.?, "NEW_PATH").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(fileAbPath)) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ self.uriResolverStrings.?.NOTE });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ self.uriResolverStrings.?.URL_GLOBAL });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ self.uriResolverStrings.?.REQUIRED_EXTENSION });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.uriResolverStrings.?, "NOTE").* });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.uriResolverStrings.?, "URL_GLOBAL").* });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.uriResolverStrings.?, "REQUIRED_EXTENSION").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicURIResolver.?.getExtension() });
             }
-            return Inheritance.upcast(?*Source, Inheritance.callStatic(StreamSource, "create1", .{ Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoTemplateData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoTemplateData.getInstance().?.ENCRYPTED_EXTENSION }), "getInputStream", .{ fileAbPath }) }));
+            return Inheritance.upcast(?*Source, Inheritance.callStatic(StreamSource, "create1", .{ Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoTemplateData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoTemplateData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "getInputStream", .{ fileAbPath }) }));
         }
         // catch (TransformerException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
-//             std.debug.panic("{any}", .{exception: { _ = e; break :exception error.TransformerException; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ e }; break :exception error.TransformerException; }});
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.path;
+        return Inheritance.upcast(?*String, self.path);
     }
 };
 

@@ -29,18 +29,30 @@ pub const ABHashtable = struct {
     pub fn create1(initialCapacity: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Hashtable, "create1", .{ initialCapacity }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(initialCapacity);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, initialCapacity: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ initialCapacity });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Hashtable, "create", .{  }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{  });
+        Inheritance.bindOverrides(this);
     }
 };
 

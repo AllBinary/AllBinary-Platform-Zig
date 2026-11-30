@@ -36,11 +36,17 @@ pub const DemoGameMidletEvent = struct {
     pub fn create2(anyType: ?Object, demoGameMidletState: ?*DemoGameMidletState) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(anyType, demoGameMidletState);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, anyType: ?Object, demoGameMidletState: ?*DemoGameMidletState) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         this.demoGameMidletState = demoGameMidletState;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -55,7 +61,7 @@ pub const DemoGameMidletEvent = struct {
     
 
     pub fn getDemoGameMidletState(self: *Self) ?*DemoGameMidletState {
-        return self.demoGameMidletState;
+        return Inheritance.upcast(?*DemoGameMidletState, self.demoGameMidletState);
     }
 };
 

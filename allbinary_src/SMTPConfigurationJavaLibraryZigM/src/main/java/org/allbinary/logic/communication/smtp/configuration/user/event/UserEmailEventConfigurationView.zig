@@ -30,6 +30,7 @@ const UserEmailEventConfiguration = @import("org/allbinary/logic/communication/s
 const UserEmailEventConfigurationData = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationData.zig").UserEmailEventConfigurationData;
 const UserEmailEventConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationInterface.zig").UserEmailEventConfigurationInterface;
 const UserEmailEventConfigurationMapping = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationMapping.zig").UserEmailEventConfigurationMapping;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailEventConfigurationView = struct {
     const Self = @This();
@@ -42,28 +43,40 @@ pub const UserEmailEventConfigurationView = struct {
     }
     
 
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
+        return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         const childNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        const name: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ UserEmailEventConfigurationData.NAME, childNodeList }));
-        _ = Inheritance.call(hashMap.?, "put", .{ UserEmailEventConfigurationData.NAME, name });
-        const eventListenerClassPath: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ UserEmailEventConfigurationData.LISTENER_CLASSPATH, childNodeList }));
-        _ = Inheritance.call(hashMap.?, "put", .{ UserEmailEventConfigurationData.LISTENER_CLASSPATH, eventListenerClassPath });
+        const name: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ (jclinit_N65999: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N65999 Inheritance.Declaring(UserEmailEventConfigurationData, "NAME").NAME; }), childNodeList }));
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66061: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66061 Inheritance.Declaring(UserEmailEventConfigurationData, "NAME").NAME; }), name });
+        const eventListenerClassPath: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ (jclinit_N66116: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66116 Inheritance.Declaring(UserEmailEventConfigurationData, "LISTENER_CLASSPATH").LISTENER_CLASSPATH; }), childNodeList }));
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66178: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66178 Inheritance.Declaring(UserEmailEventConfigurationData, "LISTENER_CLASSPATH").LISTENER_CLASSPATH; }), eventListenerClassPath });
         _ = Inheritance.call(this, "setUserEmailEventConfigurationInterface", .{ Inheritance.cast(?*UserEmailEventConfigurationInterface, Inheritance.callStatic(UserEmailEventConfiguration, "create1", .{ hashMap })) });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) *Self {
+    pub fn create1__UserEmailEventConfigurationInterface(userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__UserEmailEventConfigurationInterface(userEmailEventConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1__UserEmailEventConfigurationInterface(this: *Self, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setUserEmailEventConfigurationInterface", .{ userEmailEventConfigurationInterface });
-        return this;
     }
     
 
@@ -71,13 +84,13 @@ pub const UserEmailEventConfigurationView = struct {
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const userEmailEventConfigurationMapping: ?*UserEmailEventConfigurationMapping = Inheritance.callStatic(UserEmailEventConfigurationMapping, "create1", .{ self.getUserEmailEventConfigurationInterface() });
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, userEmailEventConfigurationMapping.?.toHashMap());
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, UserEmailEventConfigurationData.NAME, hashMap }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N66511: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66511 Inheritance.Declaring(UserEmailEventConfigurationData, "NAME").NAME; }), hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn getUserEmailEventConfigurationInterface(self: *Self) ?*UserEmailEventConfigurationInterface {
-        return self.userEmailEventConfigurationInterface;
+        return Inheritance.upcast(?*UserEmailEventConfigurationInterface, self.userEmailEventConfigurationInterface);
     }
     
 

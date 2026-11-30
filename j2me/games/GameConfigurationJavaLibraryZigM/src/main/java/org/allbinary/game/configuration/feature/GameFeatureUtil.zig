@@ -41,11 +41,18 @@ pub const GameFeatureUtil = struct {
     enumerationUtil: ?*EnumerationUtil = null,
     ON_GAME_FEATURE_CHANGE: ?*String = null,
     GAME_FEATURE_CHANGED: ?*String = null,
-    var instance: ?*GameFeatureUtil = undefined;
+    var instance: ?*GameFeatureUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameFeatureUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -57,15 +64,23 @@ pub const GameFeatureUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameFeatureUtil {
-        return Inheritance.upcast(?*GameFeatureUtil, GameFeatureUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameFeatureUtil, Inheritance.upcast(?*GameFeatureUtil, GameFeatureUtil.instance));
     }
     
 
@@ -173,7 +188,7 @@ pub const GameFeatureUtil = struct {
         const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiverOf(Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get().?, "keys").keys());
         var name: ?*String = null;
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
-            name = Inheritance.cast(?*String, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }));
+            name = Inheritance.upcast(@TypeOf(name), Inheritance.cast(?*String, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })));
             if (Inheritance.call(self.tsUtil.?, "compareTo", .{ itemLabel, name }) == 0) {
                 return true;
             }
@@ -194,8 +209,8 @@ pub const GameFeatureUtil = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            anyType = Inheritance.cast(?Object, objectArray[@intCast(index)]);
-            basicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ anyType }));
+            anyType = Inheritance.upcast(@TypeOf(anyType), Inheritance.cast(?Object, objectArray[@intCast(index)]));
+            basicArrayList = Inheritance.upcast(@TypeOf(basicArrayList), Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ anyType })));
             _ = Inheritance.call(self, "updateExclusiveList", .{ gameFeature, basicArrayList });
             }
         }
@@ -204,7 +219,7 @@ pub const GameFeatureUtil = struct {
 
     // throws Exception
     pub fn updateExclusiveList(self: *Self, gameFeature: ?*Feature, list: ?*BasicArrayList) void {
-        _ = self;
+        _ = &self;
         if (Inheritance.call(list.?, "contains", .{ gameFeature })) {
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             const addIndex: i32 = Inheritance.call(list.?, "indexOf", .{ gameFeature });

@@ -14,11 +14,18 @@ pub const FontDebugBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.font.FontDebugBase";
     SET_FONT: ?*String = null,
-    var instanceBase: ?*FontDebugBase = undefined;
+    var instanceBase: ?*FontDebugBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceBase = FontDebugBase.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -26,15 +33,23 @@ pub const FontDebugBase = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*FontDebugBase {
-        return Inheritance.upcast(?*FontDebugBase, FontDebugBase.instanceBase);
+        Self.jclinit();
+        return Inheritance.upcast(?*FontDebugBase, Inheritance.upcast(?*FontDebugBase, FontDebugBase.instanceBase));
     }
     
 
@@ -43,14 +58,14 @@ pub const FontDebugBase = struct {
         _ = convertedTextSize;
         _ = displayMetrics;
         _ = stringBuffer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn debugDpi(self: *Self, densityDpi: i32, stringBuffer: ?*StringMaker) void {
         _ = densityDpi;
         _ = stringBuffer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -59,7 +74,7 @@ pub const FontDebugBase = struct {
         _ = convertedTextSize;
         _ = longestDimensionTotalPixels;
         _ = stringBuffer;
-        _ = self;
+        _ = &self;
     }
 };
 

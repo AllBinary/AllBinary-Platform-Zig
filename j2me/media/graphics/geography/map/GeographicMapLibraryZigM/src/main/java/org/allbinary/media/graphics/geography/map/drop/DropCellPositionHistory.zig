@@ -30,11 +30,18 @@ pub const DropCellPositionHistory = struct {
     cellPositionFactory: ?*CellPositionFactory = null,
     positionList: ?*BasicArrayList = null,
     layerList: ?*BasicArrayList = null,
-    var SINGLETON: ?*DropCellPositionHistory = undefined;
+    var SINGLETON: ?*DropCellPositionHistory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = DropCellPositionHistory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +51,23 @@ pub const DropCellPositionHistory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*DropCellPositionHistory {
-        return Inheritance.upcast(?*DropCellPositionHistory, DropCellPositionHistory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*DropCellPositionHistory, Inheritance.upcast(?*DropCellPositionHistory, DropCellPositionHistory.SINGLETON));
     }
     
 
@@ -122,22 +137,22 @@ pub const DropCellPositionHistory = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            cellPosition = Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index }));
+            cellPosition = Inheritance.upcast(@TypeOf(cellPosition), Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })));
             if (Inheritance.call(self, "isCellPositionWithDrop", .{ cellPosition })) {
-                return cellPosition;
+                return Inheritance.upcast(?*CellPosition, cellPosition);
             }
             }
         }
-        return Inheritance.upcast(?*CellPosition, self.cellPositionFactory.?.NONE);
+        return Inheritance.upcast(?*CellPosition, Inheritance.upcast(?*CellPosition, Inheritance.fieldPointer(self.cellPositionFactory.?, "NONE").*));
     }
     
 
     pub fn getLayerInterface(self: *Self, cellPosition: ?*CellPosition) ?*AllBinaryLayer {
         const index: i32 = Inheritance.call(self.positionList.?, "indexOf", .{ cellPosition });
         if (index >= 0) {
-            return Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.layerList.?, "get", .{ index }));
+            return Inheritance.upcast(?*AllBinaryLayer, Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.layerList.?, "get", .{ index }))));
         } else {
-            return Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+            return Inheritance.upcast(?*AllBinaryLayer, Inheritance.upcast(?*AllBinaryLayer, (jclinit_N67567: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N67567 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; })));
         }
     }
 };

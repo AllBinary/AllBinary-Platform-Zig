@@ -26,30 +26,45 @@ const RTSLayerUtil = @import("org/allbinary/game/layer/RTSLayerUtil.zig").RTSLay
 pub const AdvancedRTSLayerUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.AdvancedRTSLayerUtil";
-    var instance: ?*AdvancedRTSLayerUtil = undefined;
+    var instance: ?*AdvancedRTSLayerUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AdvancedRTSLayerUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AdvancedRTSLayerUtil {
-        return Inheritance.upcast(?*AdvancedRTSLayerUtil, AdvancedRTSLayerUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AdvancedRTSLayerUtil, Inheritance.upcast(?*AdvancedRTSLayerUtil, AdvancedRTSLayerUtil.instance));
     }
     
 
     pub fn createFakeRTSLayerHashtable(self: *Self, baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap) ?*ABHashtable {
-        _ = self;
+        _ = &self;
         const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(RTSLayerUtil.getInstance().?, "createFakeRTSLayerHashtable", .{ baseRaceTrackGeographicMap }));
-        _ = Inheritance.call(hashtable.?, "put", .{ WorkWaypoint.ID, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 50 }) });
-        return hashtable;
+        _ = Inheritance.call(hashtable.?, "put", .{ (jclinit_N65938: { Inheritance.clinit(WorkWaypoint); break :jclinit_N65938 Inheritance.Declaring(WorkWaypoint, "ID").ID; }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 50 }) });
+        return Inheritance.upcast(?*ABHashtable, hashtable);
     }
 };
 

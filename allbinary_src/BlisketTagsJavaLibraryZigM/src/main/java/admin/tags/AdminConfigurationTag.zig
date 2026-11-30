@@ -31,11 +31,17 @@ pub const AdminConfigurationTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TableTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         _ = Inheritance.call(this, "setTagHelperFactory", .{ AdminConfigurationHelperFactory.create() });
         _ = Inheritance.call(this, "setTagRequestHelperFactory", .{ AdminConfigurationRequestHelperFactory.create() });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

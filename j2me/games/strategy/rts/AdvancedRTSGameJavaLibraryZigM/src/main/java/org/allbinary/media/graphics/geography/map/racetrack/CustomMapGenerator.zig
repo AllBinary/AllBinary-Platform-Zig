@@ -27,6 +27,7 @@ const GeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geogr
 const DropCellPositionHistory = @import("org/allbinary/media/graphics/geography/map/drop/DropCellPositionHistory.zig").DropCellPositionHistory;
 const CustomMapGeneratorBase = @import("org/allbinary/media/graphics/geography/map/racetrack/CustomMapGeneratorBase.zig").CustomMapGeneratorBase;
 const RaceTrackGeographicMap = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackGeographicMap.zig").RaceTrackGeographicMap;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomMapGenerator = struct {
     const Self = @This();
@@ -48,7 +49,14 @@ pub const CustomMapGenerator = struct {
     pub fn create1(raceTrackGeographicMap: ?*RaceTrackGeographicMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomMapGeneratorBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(raceTrackGeographicMap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, raceTrackGeographicMap: ?*RaceTrackGeographicMap) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.raceTrackGeographicMap = raceTrackGeographicMap;
         this.geographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(this.geographicMapCellTypeFactory), Inheritance.receiver(this.raceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
@@ -56,10 +64,9 @@ pub const CustomMapGenerator = struct {
         const size2: i32 = @as(i32, @intCast(mapArray[@intCast(0)].len));
         this.customMapArray = Inheritance.upcast(@TypeOf(this.customMapArray), array_N66168: { const array_N66168_array = allocator.alloc([]i32, @intCast(@as(i32, @intCast(mapArray.len)))) catch unreachable; for (array_N66168_array) |*array_N66168_row| { array_N66168_row.* = allocator.alloc(i32, @intCast(size2)) catch unreachable; @memset(array_N66168_row.*, 0); } break :array_N66168 array_N66168_array; });
         if (@as(i32, @intCast(mapArray.len)) != @as(i32, @intCast(this.customMapArray.len)) or @as(i32, @intCast(mapArray[@intCast(0)].len)) != @as(i32, @intCast(this.customMapArray[@intCast(0)].len))) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Array Incorrect"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Array Incorrect") }; break :exception error.Exception; }});
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -88,10 +95,10 @@ pub const CustomMapGenerator = struct {
         const cellPosition: ?*CellPosition = Inheritance.upcast(?*CellPosition, Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column, row }));
         if (Inheritance.call(self.dropCellPositionHistory.?, "isCellPositionWithDrop", .{ cellPosition })) {
             const layer: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self.dropCellPositionHistory.?, "getLayerInterface", .{ cellPosition }));
-            if (Object.same(layer, AllBinaryLayer.NULL_ALLBINARY_LAYER)) {
+            if (Object.same(layer, (jclinit_N67188: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N67188 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }))) {
                 return emptyType;
             }
-            const rtsLayer: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, layer);
+            const rtsLayer: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, layer));
             if (!(Object.same(Inheritance.receiver(rtsLayer.?, "getType").getType(), WaypointLayer.getStaticType()))) {
                 return emptyType;
             }

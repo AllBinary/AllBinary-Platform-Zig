@@ -59,13 +59,21 @@ pub const GameInputMappingCanvas = struct {
     inputFactory: ?*InputFactory = null,
     // Implements InputMappingInterface
     pub const NAME: ?*String = String.literal("GameInputMappingCanvas");
-    pub var DISPLAY: ?*Command = undefined;
-    pub var DEFAULT: ?*Command = undefined;
+    pub var DISPLAY: ?*Command = null;
+    pub var DEFAULT: ?*Command = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        DISPLAY = Inheritance.callStatic(Command, "create4", .{ String.literal("Controls"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 2 });
-        DEFAULT = Inheritance.callStatic(Command, "create4", .{ String.literal("Default"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 2 });
+        DISPLAY = Inheritance.callStatic(Command, "create4", .{ String.literal("Controls"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66394: { Inheritance.clinit(Command); break :jclinit_N66394 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 2 });
+        DEFAULT = Inheritance.callStatic(Command, "create4", .{ String.literal("Default"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66495: { Inheritance.clinit(Command); break :jclinit_N66495 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 2 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameCommandCanvas);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -82,21 +90,28 @@ pub const GameInputMappingCanvas = struct {
     
 
     pub fn create4(abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, helpPaintable: ?*HelpPaintable) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameCommandCanvas, "create4", .{ commandListener, GameInputMappingCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(abeClientInformation, commandListener, allBinaryGameLayerManager, helpPaintable);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, helpPaintable: ?*HelpPaintable) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, GameInputMappingCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         if (Object.isNull(helpPaintable)) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Help Paintable Exception"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Help Paintable Exception") }; break :exception error.Exception; }});
         }
         this.abeClientInformation = abeClientInformation;
-        this.helpPaintable = Inheritance.cast(?*InputMappingHelpPaintable, helpPaintable);
+        this.helpPaintable = Inheritance.upcast(@TypeOf(this.helpPaintable), Inheritance.cast(?*InputMappingHelpPaintable, helpPaintable));
         this.inputMapping = Inheritance.upcast(@TypeOf(this.inputMapping), Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance());
         this.paintable = ProcessPaintable.create();
         this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), false }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -114,7 +129,7 @@ pub const GameInputMappingCanvas = struct {
         _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "addCommand", .{ GameInputMappingCanvas.DEFAULT });
-        _ = Inheritance.call(self, "addCommand", .{ GameInputMappingInstructionsCanvas.DISPLAY });
+        _ = Inheritance.call(self, "addCommand", .{ (jclinit_N67620: { Inheritance.clinit(GameInputMappingInstructionsCanvas); break :jclinit_N67620 Inheritance.Declaring(GameInputMappingInstructionsCanvas, "DISPLAY").DISPLAY; }) });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
     }
     
@@ -137,7 +152,7 @@ pub const GameInputMappingCanvas = struct {
     pub fn keyPressedByDevice(self: *Self, keyCode: i32, deviceId: i32) void {
         _ = deviceId;
         _ = Inheritance.call(self, "addGameKey", .{ keyCode, false });
-        _ = Inheritance.call(&self.base, "keyPressedByDevice", .{ keyCode, 0 });
+        _ = Inheritance.callSuper(&self.base, "keyPressedByDevice", .{ keyCode, 0 });
     }
     
 
@@ -269,7 +284,7 @@ pub const GameInputMappingCanvas = struct {
         _ = Inheritance.call(self.colorFillPaintable.?, "paint", .{ graphics });
         _ = Inheritance.call(self.helpPaintable.?, "paint", .{ graphics });
         _ = Inheritance.call(self.paintable.?, "paint", .{ graphics });
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
 };
 

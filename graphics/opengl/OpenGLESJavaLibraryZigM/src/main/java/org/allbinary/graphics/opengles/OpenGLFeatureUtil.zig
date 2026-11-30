@@ -26,11 +26,18 @@ pub const OpenGLFeatureUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLFeatureUtil";
     anyThreed: bool = false,
-    var instance: ?*OpenGLFeatureUtil = undefined;
+    var instance: ?*OpenGLFeatureUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLFeatureUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,19 +47,27 @@ pub const OpenGLFeatureUtil = struct {
     
 
     pub fn getInstance() ?*OpenGLFeatureUtil {
-        return Inheritance.upcast(?*OpenGLFeatureUtil, OpenGLFeatureUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLFeatureUtil, Inheritance.upcast(?*OpenGLFeatureUtil, OpenGLFeatureUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const openGLConfiguration: ?*OpenGLConfiguration = Inheritance.upcast(?*OpenGLConfiguration, OpenGLConfiguration.getInstance());
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
-        this.anyThreed = openGLConfiguration.?.isOpenGL() and (Inheritance.call(features.?, "isFeature", .{ openGLFeatureFactory.?.OPENGL_2D_AND_3D }) or Inheritance.call(features.?, "isFeature", .{ openGLFeatureFactory.?.OPENGL_3D }));
-        return this;
+        this.anyThreed = openGLConfiguration.?.isOpenGL() and (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_2D_AND_3D").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_3D").* }));
     }
     
 

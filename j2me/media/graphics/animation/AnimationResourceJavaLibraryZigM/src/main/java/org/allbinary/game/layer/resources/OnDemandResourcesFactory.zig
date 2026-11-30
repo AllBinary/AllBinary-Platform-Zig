@@ -27,20 +27,26 @@ pub const OnDemandResourcesFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn size(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn remove(self: *Self, layerId: i32) ?*OnDemandResources {
         _ = layerId;
-        _ = self;
-        return Inheritance.upcast(?*OnDemandResources, OnDemandResources.NULL_ON_DEMAND_RESOURCES);
+        _ = &self;
+        return Inheritance.upcast(?*OnDemandResources, Inheritance.upcast(?*OnDemandResources, (jclinit_N65630: { Inheritance.clinit(OnDemandResources); break :jclinit_N65630 Inheritance.Declaring(OnDemandResources, "NULL_ON_DEMAND_RESOURCES").NULL_ON_DEMAND_RESOURCES; })));
     }
 };
 

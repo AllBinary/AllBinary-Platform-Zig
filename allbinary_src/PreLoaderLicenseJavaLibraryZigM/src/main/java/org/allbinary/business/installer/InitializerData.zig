@@ -64,11 +64,18 @@ pub const InitializerData = struct {
     STATICPAGESSCHEMA: ?*String = null,
     STATICPAGESSERVER: ?*String = null,
     STATICPAGESPORT: ?*String = null,
-    var instance: ?*InitializerData = undefined;
+    var instance: ?*InitializerData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InitializerData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -116,20 +123,28 @@ pub const InitializerData = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*InitializerData {
-        return Inheritance.upcast(?*InitializerData, InitializerData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InitializerData, Inheritance.upcast(?*InitializerData, InitializerData.instance));
     }
     
 
     pub fn getJdbcDriverSolutionInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("The following describes the possible problems and solutions regarding the Jdbc Driver error(s):<p/>") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("1. A JDBC driver you specified is not in your classpath.<br/>") });

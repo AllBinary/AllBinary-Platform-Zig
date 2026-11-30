@@ -32,6 +32,7 @@ const ProcessingFrameIndexFactory = @import("org/allbinary/input/media/image/cap
 const ScreenScavangerRobot = @import("org/allbinary/input/media/image/capture/ScreenScavangerRobot.zig").ScreenScavangerRobot;
 const Long = @import("java/lang/Long.zig").Long;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ScreenCaptureImagesWorker = struct {
     const Self = @This();
@@ -43,7 +44,7 @@ pub const ScreenCaptureImagesWorker = struct {
     running: bool = false,
     screenScavangerRobot: ?*ScreenScavangerRobot = null,
     // Implements CaptureWorkerInterface
-    var index: i64 = undefined;
+    var index: i64 = 0;
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
@@ -56,12 +57,18 @@ pub const ScreenCaptureImagesWorker = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.screenScavangerRobot = ScreenScavangerRobot.create();
         ScreenCaptureImagesWorker.index = Inheritance.upcast(@TypeOf(ScreenCaptureImagesWorker.index), ProcessingFrameIndexFactory.next());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -84,13 +91,13 @@ pub const ScreenCaptureImagesWorker = struct {
     // throws Exception
     pub fn setThread(self: *Self, thread: ?*Thread) void {
         _ = thread;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ true });
             const timeHelper: ?*TimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1000 });
             while (self.isRunning()) {
@@ -101,13 +108,13 @@ pub const ScreenCaptureImagesWorker = struct {
                 _ = Inheritance.call(CapturedBufferedImagesCacheSingleton.getInstance().?, "add", .{ Inheritance.callStatic(BufferedImageFrameCacheable, "create2", .{ bufferedImage, frame }) });
                 const capturedImageEvent: ?*CapturedImageWorkerResultsEvent = Inheritance.callStatic(CapturedImageWorkerResultsEvent, "create3", .{ self, frame, bufferedImage });
                 _ = Inheritance.call(self, "fireEvent", .{ capturedImageEvent });
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ CommonLabels.getInstance().?.ELAPSED + timeHelper.?.getElapsedTNT(), self, self.commonStrings.?.RUN });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "ELAPSED").*, timeHelper.?.getElapsedTNT()), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
                 _ = Inheritance.call(self, "setRunning", .{ false });
             }
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
     }
 };
 

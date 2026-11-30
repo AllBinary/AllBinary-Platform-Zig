@@ -39,14 +39,20 @@ pub const IIOImageCacheable = struct {
     pub fn create1(key: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(key);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, key: ?*String) void {
+        _ = &this;
         this.initFields();
         this.key = key;
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.key);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.key));
     }
     
 
@@ -56,7 +62,7 @@ pub const IIOImageCacheable = struct {
     
 
     pub fn getIioImage(self: *Self) ?*IIOImage {
-        return self.iioImage;
+        return Inheritance.upcast(?*IIOImage, self.iioImage);
     }
     
 

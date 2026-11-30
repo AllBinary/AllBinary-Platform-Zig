@@ -131,7 +131,14 @@ pub const GameCommandCanvas = struct {
     pub fn create4(cmdListener: ?*CommandListener, name: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MyCanvas, "create2", .{ name, Inheritance.fieldPointer(CanvasStrings.getInstance().?, "EMPTY_CHILD_NAME_LIST").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(cmdListener, name, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, cmdListener: ?*CommandListener, name: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ name, Inheritance.fieldPointer(CanvasStrings.getInstance().?, "EMPTY_CHILD_NAME_LIST").* });
         this.initFields();
         this.repaintBehavior = Inheritance.upcast(@TypeOf(this.repaintBehavior), RepaintBehavior.getInstance());
         this.foregroundBasicColor = foregroundBasicColor;
@@ -139,7 +146,7 @@ pub const GameCommandCanvas = struct {
         this.foregroundColor = this.foregroundBasicColor.?.intValue();
         this.backgroundColor = this.backgroundBasicColor.?.intValue();
         _ = Inheritance.call(this, "initCommands", .{ cmdListener });
-        if (!Object.same(cmdListener, NullCommandListener.NULL_COMMAND_LISTENER)) {
+        if (!Object.same(cmdListener, (jclinit_N68393: { Inheritance.clinit(NullCommandListener); break :jclinit_N68393 Inheritance.Declaring(NullCommandListener, "NULL_COMMAND_LISTENER").NULL_COMMAND_LISTENER; }))) {
             { // try
                 _ = this.initMenu();
                 _ = this.repaintProcessor.?.process();
@@ -148,7 +155,6 @@ pub const GameCommandCanvas = struct {
 //                 std.debug.panic("{any}", .{error.RuntimeException});
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -209,10 +215,10 @@ pub const GameCommandCanvas = struct {
 
     pub fn createRectangle(self: *Self, size: i32) ?*Rectangle {
         const height: i32 = size * self.fontHeight;
-        const startY: i32 = Inheritance.arithmetic(.subtract, ((divide_N70488: { const left_N70488 = Inheritance.arithmetic(.multiply, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight").getLastHeight(), 2); const right_N70488 = 3; break :divide_N70488 if (comptime @typeInfo(@TypeOf(left_N70488)) == .int or @TypeOf(left_N70488) == comptime_int) @divTrunc(left_N70488, right_N70488) else left_N70488 / right_N70488; })), height);
+        const startY: i32 = Inheritance.arithmetic(.subtract, (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight").getLastHeight(), 2), 3)), height);
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
         const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 30, startY }), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth").getLastWidth(), 30), startY });
-        return rectangle;
+        return Inheritance.upcast(?*Rectangle, rectangle);
     }
     
 
@@ -240,7 +246,7 @@ pub const GameCommandCanvas = struct {
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return GameCommandCanvas.id;
     }
     
@@ -326,7 +332,7 @@ pub const GameCommandCanvas = struct {
     
 
     pub fn getMenuInputProcessor(self: *Self) ?*BasicMenuInputProcessor {
-        return self.menuInputProcessor;
+        return Inheritance.upcast(?*BasicMenuInputProcessor, self.menuInputProcessor);
     }
 };
 

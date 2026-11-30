@@ -36,11 +36,17 @@ pub const CachePolicy = struct {
     pub fn create3(name: ?*String, maxTime: i64, maxSize: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(name, maxTime, maxSize);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, maxTime: i64, maxSize: i64) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         _ = Inheritance.call(this, "setMaxTime", .{ maxTime });
         _ = Inheritance.call(this, "setMaxSize", .{ maxSize });
-        return this;
     }
     
 
@@ -65,7 +71,7 @@ pub const CachePolicy = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

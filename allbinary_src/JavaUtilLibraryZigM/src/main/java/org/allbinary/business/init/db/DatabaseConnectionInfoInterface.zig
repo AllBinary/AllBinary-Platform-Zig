@@ -26,24 +26,24 @@ pub const DatabaseConnectionInfoInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getUrlFn: *const fn (pointer: *anyopaque) ?*String,
-    getJdbcDriverFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    getHostFn: *const fn (pointer: *anyopaque) ?*String,
-    getSchemaFn: *const fn (pointer: *anyopaque) ?*String,
-    getServerFn: *const fn (pointer: *anyopaque) ?*String,
-    getPortFn: *const fn (pointer: *anyopaque) ?*String,
-    setJdbcDriverFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setUserNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPasswordFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSchemaFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setServerFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPortFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    getUserNameKeyFn: *const fn (pointer: *anyopaque) ?*String,
-    getPasswordKeyFn: *const fn (pointer: *anyopaque) ?*String,
+    getUrlFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getJdbcDriverFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getHostFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSchemaFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getServerFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPortFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setJdbcDriverFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setUserNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPasswordFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSchemaFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setServerFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPortFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    getUserNameKeyFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPasswordKeyFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn getUrl(self: *Self) ?*String {
         return self.getUrlFn(self.pointer);
@@ -123,82 +123,83 @@ pub const DatabaseConnectionInfoInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getUrl(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUrl(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUrl").getUrl());
             }
-            fn getJdbcDriver(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getJdbcDriver(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getJdbcDriver").getJdbcDriver());
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn getUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
             }
-            fn getPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPassword").getPassword());
             }
-            fn getHost(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHost(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getHost").getHost());
             }
-            fn getSchema(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSchema(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSchema").getSchema());
             }
-            fn getServer(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getServer(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getServer").getServer());
             }
-            fn getPort(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPort(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPort").getPort());
             }
-            fn setJdbcDriver(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setJdbcDriver").setJdbcDriver(value);
+            fn setJdbcDriver(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setJdbcDriver", .{ value });
             }
-            fn setName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setName").setName(value);
+            fn setName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setName", .{ value });
             }
-            fn setUserName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserName").setUserName(value);
+            fn setUserName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserName", .{ value });
             }
-            fn setPassword(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPassword").setPassword(value);
+            fn setPassword(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPassword", .{ value });
             }
-            fn setSchema(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSchema").setSchema(value);
+            fn setSchema(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSchema", .{ value });
             }
-            fn setServer(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setServer").setServer(value);
+            fn setServer(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setServer", .{ value });
             }
-            fn setPort(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPort").setPort(value);
+            fn setPort(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPort", .{ value });
             }
-            fn getUserNameKey(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserNameKey(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserNameKey").getUserNameKey());
             }
-            fn getPasswordKey(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPasswordKey(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPasswordKey").getPasswordKey());
             }
         };

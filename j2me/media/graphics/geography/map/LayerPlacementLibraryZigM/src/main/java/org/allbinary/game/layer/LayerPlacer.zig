@@ -49,10 +49,16 @@ pub const LayerPlacer = struct {
     pub fn create2(layerInterfaceVisitor: ?*LayerInterfaceVisitor, dimension: ?*GPoint) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(layerInterfaceVisitor, dimension);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, layerInterfaceVisitor: ?*LayerInterfaceVisitor, dimension: ?*GPoint) void {
+        _ = &this;
         this.initFields();
         this.layerInterfaceVisitor = layerInterfaceVisitor;
         this.dimension = dimension;
-        return this;
     }
     
 
@@ -63,7 +69,7 @@ pub const LayerPlacer = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            layerPlacementInterface = Inheritance.cast(?*LayerPlacementInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            layerPlacementInterface = Inheritance.upcast(@TypeOf(layerPlacementInterface), Inheritance.cast(?*LayerPlacementInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self, "process", .{ layerPlacementInterface });
             }
         }
@@ -83,8 +89,8 @@ pub const LayerPlacer = struct {
         var z: i32 = 0;
         var layerInterface: ?*AllBinaryLayer = null;
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
-            point = Inheritance.cast(?*GPoint, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }));
-            layerHashtable = Inheritance.cast(?*ABHashtable, Inheritance.call(hashtable.?, "get", .{ point }));
+            point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })));
+            layerHashtable = Inheritance.upcast(@TypeOf(layerHashtable), Inheritance.cast(?*ABHashtable, Inheritance.call(hashtable.?, "get", .{ point })));
             x = Inheritance.plus(point.?.getX(), relativePoint.?.getX());
             y = Inheritance.plus(point.?.getY(), relativePoint.?.getY());
             z = Inheritance.plus(point.?.getZ(), relativePoint.?.getZ());
@@ -101,17 +107,17 @@ pub const LayerPlacer = struct {
         if (Object.same(layerPlacementType, Inheritance.fieldPointer(LayerPlacementTypeFactory.getInstance().?, "MAP").*)) {
             const width: i32 = layerPlacementInterface.?.getWidth();
             const height: i32 = layerPlacementInterface.?.getHeight();
-            const x: i32 = ((divide_N67840: { const left_N67840 = (Inheritance.arithmetic(.subtract, self.dimension.?.getX(), width)); const right_N67840 = 2; break :divide_N67840 if (comptime @typeInfo(@TypeOf(left_N67840)) == .int or @TypeOf(left_N67840) == comptime_int) @divTrunc(left_N67840, right_N67840) else left_N67840 / right_N67840; }));
-            const y: i32 = ((divide_N67919: { const left_N67919 = (Inheritance.arithmetic(.subtract, self.dimension.?.getY(), height)); const right_N67919 = 2; break :divide_N67919 if (comptime @typeInfo(@TypeOf(left_N67919)) == .int or @TypeOf(left_N67919) == comptime_int) @divTrunc(left_N67919, right_N67919) else left_N67919 / right_N67919; }));
+            const x: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.dimension.?.getX(), width)), 2));
+            const y: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.dimension.?.getY(), height)), 2));
             return Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         } else if (Object.same(layerPlacementType, Inheritance.fieldPointer(LayerPlacementTypeFactory.getInstance().?, "UP").*)) {
             const width: i32 = layerPlacementInterface.?.getWidth();
             const height: i32 = layerPlacementInterface.?.getHeight();
-            const x: i32 = ((divide_N67579: { const left_N67579 = (Inheritance.arithmetic(.subtract, self.dimension.?.getX(), width)); const right_N67579 = 2; break :divide_N67579 if (comptime @typeInfo(@TypeOf(left_N67579)) == .int or @TypeOf(left_N67579) == comptime_int) @divTrunc(left_N67579, right_N67579) else left_N67579 / right_N67579; }));
+            const x: i32 = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.dimension.?.getX(), width)), 2));
             const y: i32 = -height;
             return Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("PlacementType Not Recognized"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PlacementType Not Recognized") }; break :exception error.Exception; }});
         }
     }
 };

@@ -38,10 +38,16 @@ pub const HighScoresHelper2 = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HighScoresHelperBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -51,12 +57,12 @@ pub const HighScoresHelper2 = struct {
     
 
     pub fn getSelectedHighScores(self: *Self) ?*HighScores {
-        return self.selectedHighScores;
+        return Inheritance.upcast(?*HighScores, self.selectedHighScores);
     }
     
 
     pub fn setHighScoresArray(self: *Self, highScoresArrayP: []?*HighScores) void {
-        _ = Inheritance.call(&self.base, "setHighScoresArray", .{ highScoresArrayP });
+        _ = Inheritance.callSuper(&self.base, "setHighScoresArray", .{ highScoresArrayP });
         _ = Inheritance.call(self.circularIndexUtil.?, "setSize", .{ @as(i32, @intCast(Inheritance.fieldPointer(self, "highScoresArrayP").*.len)) });
         _ = self.selectHighScores();
     }

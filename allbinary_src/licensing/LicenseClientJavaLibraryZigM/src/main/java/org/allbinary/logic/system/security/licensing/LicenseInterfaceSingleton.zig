@@ -24,27 +24,43 @@ const AbeNoLicense = @import("org/allbinary/logic/system/security/licensing/AbeN
 pub const LicenseInterfaceSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LicenseInterfaceSingleton";
-    var licenseInterface: ?*AbeLicenseInterface = undefined;
+    var licenseInterface: ?*AbeLicenseInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         licenseInterface = Inheritance.upcast(?*AbeLicenseInterface, AbeNoLicense.getInstance());
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AbeLicenseInterface {
-        return Inheritance.upcast(?*AbeLicenseInterface, LicenseInterfaceSingleton.licenseInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbeLicenseInterface, Inheritance.upcast(?*AbeLicenseInterface, LicenseInterfaceSingleton.licenseInterface));
     }
     
 
     pub fn init(licenseInterface_: ?*AbeLicenseInterface) void {
-        if (licenseInterface_ != null) {
+        Self.jclinit();
+        if (!Object.isNull(licenseInterface_)) {
             LicenseInterfaceSingleton.licenseInterface = Inheritance.upcast(@TypeOf(LicenseInterfaceSingleton.licenseInterface), licenseInterface_);
         }
     }

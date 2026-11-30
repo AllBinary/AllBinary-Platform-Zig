@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const EventObject = @import("java/util/EventObject.zig").EventObject;
+const EventObject = @import("java/util/EventObject.zig").EventObject;
 const EmailInfo = @import("org/allbinary/logic/communication/smtp/info/EmailInfo.zig").EmailInfo;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const UserEmailEventNameData = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventNameData.zig").UserEmailEventNameData;
@@ -39,20 +39,26 @@ pub const EmailEvent = struct {
     
 
     pub fn create4(emailEventHandler: ?Object, userEmailEventNameData: ?*UserEmailEventNameData, emailInfo: ?*EmailInfo, attempts: i32) *Self {
-        _ = attempts;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(EventObject, "create1", .{ emailEventHandler }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(emailEventHandler, userEmailEventNameData, emailInfo, attempts);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, emailEventHandler: ?Object, userEmailEventNameData: ?*UserEmailEventNameData, emailInfo: ?*EmailInfo, attempts: i32) void {
+        _ = &this;
+        _ = attempts;
+        Inheritance.construct(&this.base, "create1", .{ emailEventHandler });
         this.initFields();
         this.userEmailEventNameData = userEmailEventNameData;
         this.emailInfo = emailInfo;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getEmailInfo(self: *Self) ?*EmailInfo {
-        return self.emailInfo;
+        return Inheritance.upcast(?*EmailInfo, self.emailInfo);
     }
     
 

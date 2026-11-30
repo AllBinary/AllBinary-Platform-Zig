@@ -25,6 +25,7 @@ const StoreFrontInterface = @import("org/allbinary/business/context/modules/stor
 const UserInterface = @import("org/allbinary/business/user/UserInterface.zig").UserInterface;
 const UserRole = @import("org/allbinary/business/user/role/UserRole.zig").UserRole;
 const BasicDataTableInterface = @import("org/allbinary/data/tables/BasicDataTableInterface.zig").BasicDataTableInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const UserEntityInterface = struct {
@@ -34,16 +35,16 @@ pub const UserEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getAdministratorsFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getStoreManagersFn: *const fn (pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList,
-    getCustomersFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getUsersWithRoleFn: *const fn (pointer: *anyopaque, userRole: ?*UserRole) ?*BasicArrayList,
-    getUsersFn: *const fn (pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList,
-    getUserFn: *const fn (pointer: *anyopaque, userName: ?*String) ?*UserInterface,
-    loginFn: *const fn (pointer: *anyopaque, userName: ?*String, password: ?*String) ?*String,
-    deleteWhereFn: *const fn (pointer: *anyopaque, key: ?*String, value: ?*String) void,
-    insertFn: *const fn (pointer: *anyopaque, values: ?*BasicArrayList) void,
-    updateFn: *const fn (pointer: *anyopaque, userName: ?*String, updatedValues: ?*HashMap) void,
+    getAdministratorsFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getStoreManagersFn: *const fn (interface_pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList,
+    getCustomersFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getUsersWithRoleFn: *const fn (interface_pointer: *anyopaque, userRole: ?*UserRole) ?*BasicArrayList,
+    getUsersFn: *const fn (interface_pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList,
+    getUserFn: *const fn (interface_pointer: *anyopaque, userName: ?*String) ?*UserInterface,
+    loginFn: *const fn (interface_pointer: *anyopaque, userName: ?*String, password: ?*String) ?*String,
+    deleteWhereFn: *const fn (interface_pointer: *anyopaque, key: ?*String, value: ?*String) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, values: ?*BasicArrayList) void,
+    updateFn: *const fn (interface_pointer: *anyopaque, userName: ?*String, updatedValues: ?*HashMap) void,
 
     pub fn getAdministrators(self: *Self) ?*BasicArrayList {
         return self.getAdministratorsFn(self.pointer);
@@ -91,51 +92,52 @@ pub const UserEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getAdministrators(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAdministrators(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getAdministrators").getAdministrators());
             }
-            fn getStoreManagers(pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getStoreManagers").getStoreManagers(storeFrontInterface));
+            fn getStoreManagers(interface_pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getStoreManagers", .{ storeFrontInterface }));
             }
-            fn getCustomers(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCustomers(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getCustomers").getCustomers());
             }
-            fn getUsersWithRole(pointer: *anyopaque, userRole: ?*UserRole) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getUsersWithRole").getUsersWithRole(userRole));
+            fn getUsersWithRole(interface_pointer: *anyopaque, userRole: ?*UserRole) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getUsersWithRole", .{ userRole }));
             }
-            fn getUsers(pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getUsers").getUsers(storeFrontInterface));
+            fn getUsers(interface_pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getUsers", .{ storeFrontInterface }));
             }
-            fn getUser(pointer: *anyopaque, userName: ?*String) ?*UserInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*UserInterface, Inheritance.receiver(implementation, "getUser").getUser(userName));
+            fn getUser(interface_pointer: *anyopaque, userName: ?*String) ?*UserInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*UserInterface, Inheritance.call(implementation, "getUser", .{ userName }));
             }
-            fn login(pointer: *anyopaque, userName: ?*String, password: ?*String) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "login").login(userName, password));
+            fn login(interface_pointer: *anyopaque, userName: ?*String, password: ?*String) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "login", .{ userName, password }));
             }
-            fn deleteWhere(pointer: *anyopaque, key: ?*String, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "deleteWhere").deleteWhere(key, value);
+            fn deleteWhere(interface_pointer: *anyopaque, key: ?*String, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "deleteWhere", .{ key, value });
             }
-            fn insert(pointer: *anyopaque, values: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(values);
+            fn insert(interface_pointer: *anyopaque, values: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ values });
             }
-            fn update(pointer: *anyopaque, userName: ?*String, updatedValues: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(userName, updatedValues);
+            fn update(interface_pointer: *anyopaque, userName: ?*String, updatedValues: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ userName, updatedValues });
             }
         };
         const this = allocator.create(Self) catch unreachable;

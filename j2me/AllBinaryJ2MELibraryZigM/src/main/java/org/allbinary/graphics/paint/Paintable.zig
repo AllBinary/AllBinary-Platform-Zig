@@ -31,25 +31,31 @@ pub const Paintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

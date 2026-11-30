@@ -29,11 +29,18 @@ pub const GameConfigurationSingleton = struct {
     pub const java_name = "org.allbinary.game.configuration.GameConfigurationSingleton";
     list: ?*BasicArrayList = null,
     hashtable: ?*ABHashtable = null,
-    var SINGLETON: ?*GameConfigurationSingleton = undefined;
+    var SINGLETON: ?*GameConfigurationSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = GameConfigurationSingleton.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,27 +51,35 @@ pub const GameConfigurationSingleton = struct {
     
 
     pub fn getInstance() ?*GameConfigurationSingleton {
-        return Inheritance.upcast(?*GameConfigurationSingleton, GameConfigurationSingleton.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameConfigurationSingleton, Inheritance.upcast(?*GameConfigurationSingleton, GameConfigurationSingleton.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
         this.hashtable = Inheritance.upcast(@TypeOf(this.hashtable), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
-        return this;
     }
     
 
     pub fn getInstanceByName(self: *Self, name: ?*String) ?*GameConfiguration {
-        return Inheritance.cast(?*GameConfiguration, Inheritance.call(self.hashtable.?, "get", .{ name }));
+        return Inheritance.upcast(?*GameConfiguration, Inheritance.upcast(?*GameConfiguration, Inheritance.cast(?*GameConfiguration, Inheritance.call(self.hashtable.?, "get", .{ name }))));
     }
     
 
     pub fn getOptionsBasicArrayList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
     
 
@@ -74,7 +89,7 @@ pub const GameConfigurationSingleton = struct {
     
 
     pub fn getHashtable(self: *Self) ?*ABHashtable {
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
 };
 

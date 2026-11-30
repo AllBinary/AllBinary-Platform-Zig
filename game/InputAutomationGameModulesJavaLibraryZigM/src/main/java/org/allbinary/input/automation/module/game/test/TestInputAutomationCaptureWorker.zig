@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const AbstractInputAutomationWorker = @import("org/allbinary/input/automation/module/AbstractInputAutomationWorker.zig").AbstractInputAutomationWorker;
@@ -32,6 +32,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const J2SECacheInterface = @import("org/allbinary/logic/util/cache/J2SECacheInterface.zig").J2SECacheInterface;
 const ImageComparatorConstraintsInterface = @import("org/allbinary/media/image/comparison/ImageComparatorConstraintsInterface.zig").ImageComparatorConstraintsInterface;
 const MotionRectangleConstraintsInterface = @import("org/allbinary/media/image/comparison/motion/MotionRectangleConstraintsInterface.zig").MotionRectangleConstraintsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TestInputAutomationCaptureWorker = struct {
     const Self = @This();
@@ -55,22 +56,28 @@ pub const TestInputAutomationCaptureWorker = struct {
     
 
     pub fn create4(inputAutomationActionInterface: ?*InputAutomationActionInterface, genericProfileActions: ?*GenericProfileActions, imageComparatorConstraintsInterface: ?*ImageComparatorConstraintsInterface, motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface) *Self {
-        _ = imageComparatorConstraintsInterface;
-        _ = motionRectangleConstraintsInterface;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbstractInputAutomationWorker, "create1", .{ inputAutomationActionInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(inputAutomationActionInterface, genericProfileActions, imageComparatorConstraintsInterface, motionRectangleConstraintsInterface);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, inputAutomationActionInterface: ?*InputAutomationActionInterface, genericProfileActions: ?*GenericProfileActions, imageComparatorConstraintsInterface: ?*ImageComparatorConstraintsInterface, motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface) void {
+        _ = &this;
+        _ = imageComparatorConstraintsInterface;
+        _ = motionRectangleConstraintsInterface;
+        Inheritance.construct(&this.base, "create1", .{ inputAutomationActionInterface });
         this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ this.MESSAGE, this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ this.MESSAGE, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         _ = Inheritance.call(this, "setGenericProfileActions", .{ genericProfileActions });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processDataWorkerResults(self: *Self) void {
-        const cacheInterface: ?*J2SECacheInterface = Inheritance.cast(?*J2SECacheInterface, CapturedBufferedImagesCacheSingleton.getInstance());
+        const cacheInterface: ?*J2SECacheInterface = Inheritance.upcast(?*J2SECacheInterface, Inheritance.cast(?*J2SECacheInterface, CapturedBufferedImagesCacheSingleton.getInstance()));
         if (Inheritance.receiverOf(Inheritance.receiver(cacheInterface.?, "keySet").keySet().?, "size").size() > 0) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.IMAGE_AVAILABLE_SO_PROCESSING, self, self.PROCESS_DATA_WORKER_RESULTS });
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.receiverOf(Inheritance.receiver(cacheInterface.?, "keySet").keySet().?, "toArray").toArray()[@intCast(0)]);
@@ -81,8 +88,8 @@ pub const TestInputAutomationCaptureWorker = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const actionNameString: ?*String = Inheritance.cast(?*String, actionNameArray[@intCast(index)]);
-                const genericProfileAction: ?*GenericProfileAction = Inheritance.cast(?*GenericProfileAction, Inheritance.call(hashMap.?, "get", .{ actionNameString }));
+                const actionNameString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, actionNameArray[@intCast(index)]));
+                const genericProfileAction: ?*GenericProfileAction = Inheritance.upcast(?*GenericProfileAction, Inheritance.cast(?*GenericProfileAction, Inheritance.call(hashMap.?, "get", .{ actionNameString })));
                 const genericProfileActionScript: ?*GenericProfileActionScript = Inheritance.upcast(?*GenericProfileActionScript, genericProfileAction.?.getGenericProfileActionScript());
                 const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(genericProfileActionScript.?, "getProfileActionConditionInterfaceVector").getProfileActionConditionInterfaceVector()); _ = vector;
                 }
@@ -96,14 +103,14 @@ pub const TestInputAutomationCaptureWorker = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").* });
         _ = Inheritance.receiver(self, "startDataWorkers").startDataWorkers();
         _ = self.processDataWorkerResults();
     }
     
 
     pub fn getGenericProfileActions(self: *Self) ?*GenericProfileActions {
-        return self.genericProfileActions;
+        return Inheritance.upcast(?*GenericProfileActions, self.genericProfileActions);
     }
     
 

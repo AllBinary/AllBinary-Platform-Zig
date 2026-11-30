@@ -23,11 +23,18 @@ pub const ColorData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.visual.dhtml.style.color.ColorData";
     NAME: ?*String = null,
-    var instance: ?*ColorData = undefined;
+    var instance: ?*ColorData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ColorData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const ColorData = struct {
     
 
     pub fn getInstance() ?*ColorData {
-        return Inheritance.upcast(?*ColorData, ColorData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ColorData, Inheritance.upcast(?*ColorData, ColorData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

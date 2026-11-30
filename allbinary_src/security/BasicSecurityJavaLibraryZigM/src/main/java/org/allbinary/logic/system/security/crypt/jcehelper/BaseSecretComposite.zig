@@ -24,24 +24,38 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseSecretComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.crypt.jcehelper.BaseSecretComposite";
-    pub var NULL_SECRET_COMPOSITE: ?*BaseSecretComposite = undefined;
+    pub var NULL_SECRET_COMPOSITE: ?*BaseSecretComposite = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_SECRET_COMPOSITE = BaseSecretComposite.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn encrypt(self: *Self, array: []i8) []i8 {
         _ = array;
-        _ = self;
+        _ = &self;
         return Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_BYTE_ARRAY").*;
     }
     
@@ -49,7 +63,7 @@ pub const BaseSecretComposite = struct {
     // throws Exception
     pub fn decrypt(self: *Self, array: []i8) []i8 {
         _ = array;
-        _ = self;
+        _ = &self;
         return Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_BYTE_ARRAY").*;
     }
 };

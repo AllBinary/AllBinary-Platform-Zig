@@ -26,6 +26,7 @@ const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/B
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const GeographicMapCellPositionFactoryInitVisitorInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInitVisitorInterface.zig").GeographicMapCellPositionFactoryInitVisitorInterface;
 const GeographicMapCellPositionFactoryInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInterface.zig").GeographicMapCellPositionFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicGeographicMapCellPositionFactory = struct {
     const Self = @This();
@@ -52,6 +53,13 @@ pub const BasicGeographicMapCellPositionFactory = struct {
     pub fn create1(geographicMapInterface: ?*BasicGeographicMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(geographicMapInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, geographicMapInterface: ?*BasicGeographicMap) void {
+        _ = &this;
         this.initFields();
         this.geographicMapInterface = geographicMapInterface;
         this.geographicMapCellPositionFactoryInterface = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionFactoryInterface), Inheritance.receiver(this.geographicMapInterface.?, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface());
@@ -60,7 +68,6 @@ pub const BasicGeographicMapCellPositionFactory = struct {
         this.rows = Inheritance.receiver(this.tiledLayer.?, "getRows").getRows();
         this.geographicMapCellPositionArray = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionArray), array_N66179: { const array_N66179_array = allocator.alloc([]?*GeographicMapCellPosition, @intCast(this.rows)) catch unreachable; for (array_N66179_array) |*array_N66179_row| { array_N66179_row.* = allocator.alloc(?*GeographicMapCellPosition, @intCast(this.columns)) catch unreachable; @memset(array_N66179_row.*, null); } break :array_N66179 array_N66179_array; });
         _ = this.init();
-        return this;
     }
     
 
@@ -107,7 +114,7 @@ pub const BasicGeographicMapCellPositionFactory = struct {
         }
         // catch (Exception e):
 //             const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance()); _ = commonSeps;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ commonSeps.?.BRACKET_OPEN }).?, "appendint", .{ rows }).?, "append", .{ commonSeps.?.BRACKET_CLOSE }).?, "append", .{ commonSeps.?.BRACKET_OPEN }).?, "appendint", .{ columns }).?, "append", .{ commonSeps.?.BRACKET_CLOSE }))), self, String.literal("visit"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_OPEN").* }).?, "appendint", .{ rows }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_CLOSE").* }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_OPEN").* }).?, "appendint", .{ columns }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_CLOSE").* }))), self, String.literal("visit"), e });
 //             std.debug.panic("{any}", .{e});
     }
     
@@ -127,11 +134,11 @@ pub const BasicGeographicMapCellPositionFactory = struct {
     // throws Exception
     pub fn createInstance(self: *Self, i_column: i32, i_row: i32, width: i32, height: i32) ?*GeographicMapCellPosition {
         var cellPositionCanBeNull: ?Object = Inheritance.upcast(?Object, self.geographicMapCellPositionArray[@intCast(i_row)][@intCast(i_column)]);
-        if (cellPositionCanBeNull == null) {
+        if (Object.isNull(cellPositionCanBeNull)) {
             cellPositionCanBeNull = Inheritance.upcast(@TypeOf(cellPositionCanBeNull), Inheritance.call(self.geographicMapCellPositionFactoryInterface.?, "getInstance", .{ self.geographicMapInterface, i_column, i_row, self.columns, self.rows, width, height }));
-            self.geographicMapCellPositionArray[@intCast(i_row)][@intCast(i_column)] = Inheritance.cast(?*GeographicMapCellPosition, cellPositionCanBeNull);
+            self.geographicMapCellPositionArray[@intCast(i_row)][@intCast(i_column)] = Inheritance.upcast(@TypeOf(self.geographicMapCellPositionArray[@intCast(i_row)][@intCast(i_column)]), Inheritance.cast(?*GeographicMapCellPosition, cellPositionCanBeNull));
         }
-        return Inheritance.cast(?*GeographicMapCellPosition, cellPositionCanBeNull);
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, cellPositionCanBeNull)));
     }
     
 

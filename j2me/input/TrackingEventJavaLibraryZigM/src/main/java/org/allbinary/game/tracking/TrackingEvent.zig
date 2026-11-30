@@ -30,20 +30,26 @@ pub const TrackingEvent = struct {
     layerInterface: ?*AllBinaryLayer = null,
 
     fn initFields(this: *Self) void {
-        this.layerInterface = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.layerInterface = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65699: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65699 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
     }
     
 
     pub fn create1(allBinaryLayerInterface: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ allBinaryLayerInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(allBinaryLayerInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, allBinaryLayerInterface: ?Object) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ allBinaryLayerInterface });
         this.initFields();
         if (!Object.same(allBinaryLayerInterface, TrackingEventHandler.getInstance())) {
             _ = Inheritance.call(this, "setLayerInterface", .{ Inheritance.cast(?*AllBinaryLayer, allBinaryLayerInterface) });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,7 +59,7 @@ pub const TrackingEvent = struct {
     
 
     pub fn getLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.layerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.layerInterface);
     }
     
 

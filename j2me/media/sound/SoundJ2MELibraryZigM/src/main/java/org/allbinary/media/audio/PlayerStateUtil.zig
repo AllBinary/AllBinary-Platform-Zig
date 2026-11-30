@@ -30,11 +30,18 @@ pub const PlayerStateUtil = struct {
     PREFETCHED: ?*String = null,
     STARTED: ?*String = null,
     CLOSED: ?*String = null,
-    var instance: ?*PlayerStateUtil = undefined;
+    var instance: ?*PlayerStateUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PlayerStateUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,31 +54,39 @@ pub const PlayerStateUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PlayerStateUtil {
-        return Inheritance.upcast(?*PlayerStateUtil, PlayerStateUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PlayerStateUtil, Inheritance.upcast(?*PlayerStateUtil, PlayerStateUtil.instance));
     }
     
 
     pub fn convert(self: *Self, state: i32) ?*String {
-        if (state == Player.UNREALIZED) {
-            return self.UNREALIZED;
-        } else if (state == Player.REALIZED) {
-            return self.REALIZED;
-        } else if (state == Player.PREFETCHED) {
-            return self.PREFETCHED;
-        } else if (state == Player.STARTED) {
-            return self.STARTED;
-        } else if (state == Player.CLOSED) {
-            return self.CLOSED;
+        if (state == (jclinit_N66008: { Inheritance.clinit(Player); break :jclinit_N66008 Inheritance.Declaring(Player, "UNREALIZED").UNREALIZED; })) {
+            return Inheritance.upcast(?*String, self.UNREALIZED);
+        } else if (state == (jclinit_N66040: { Inheritance.clinit(Player); break :jclinit_N66040 Inheritance.Declaring(Player, "REALIZED").REALIZED; })) {
+            return Inheritance.upcast(?*String, self.REALIZED);
+        } else if (state == (jclinit_N66072: { Inheritance.clinit(Player); break :jclinit_N66072 Inheritance.Declaring(Player, "PREFETCHED").PREFETCHED; })) {
+            return Inheritance.upcast(?*String, self.PREFETCHED);
+        } else if (state == (jclinit_N66104: { Inheritance.clinit(Player); break :jclinit_N66104 Inheritance.Declaring(Player, "STARTED").STARTED; })) {
+            return Inheritance.upcast(?*String, self.STARTED);
+        } else if (state == (jclinit_N66136: { Inheritance.clinit(Player); break :jclinit_N66136 Inheritance.Declaring(Player, "CLOSED").CLOSED; })) {
+            return Inheritance.upcast(?*String, self.CLOSED);
         }
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(self.commonStrings.?, "UNKNOWN").*);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(self.commonStrings.?, "UNKNOWN").*));
     }
 };
 

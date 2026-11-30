@@ -33,53 +33,69 @@ const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingL
 const RTSLayer2LogHelper = @import("org/allbinary/game/layer/RTSLayer2LogHelper.zig").RTSLayer2LogHelper;
 const SelectionHudPaintable = @import("org/allbinary/game/layer/SelectionHudPaintable.zig").SelectionHudPaintable;
 const WaypointBehaviorBase = @import("org/allbinary/game/layer/WaypointBehaviorBase.zig").WaypointBehaviorBase;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const NullPathFindingLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.NullPathFindingLayer";
     pub const java_interfaces = .{ PathFindingLayerInterface };
     // Implements PathFindingLayerInterface
-    pub var NULL_PATH_FINDING_LAYER: ?*NullPathFindingLayer = undefined;
+    pub var NULL_PATH_FINDING_LAYER: ?*NullPathFindingLayer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PATH_FINDING_LAYER = NullPathFindingLayer.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn getEndGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn shouldHandleStartSameAsEnd(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getGeographicMapCellPositionArea(self: *Self) ?*GeographicMapCellPositionAreaBase {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getHudPaintable(self: *Self) ?*SelectionHudPaintable {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -87,19 +103,19 @@ pub const NullPathFindingLayer = struct {
     // throws Exception
     pub fn handleCost(self: *Self, ownerLayer: ?*PathFindingLayerInterface) void {
         _ = ownerLayer;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getParentLayer(self: *Self) ?*PathFindingLayerInterface {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getRTSLayer2LogHelper(self: *Self) ?*RTSLayer2LogHelper {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -107,7 +123,7 @@ pub const NullPathFindingLayer = struct {
     // throws Exception
     pub fn setTarget(self: *Self, targetGameLayer: ?*PathFindingLayerInterface) void {
         _ = targetGameLayer;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -116,14 +132,14 @@ pub const NullPathFindingLayer = struct {
     pub fn init(self: *Self, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void {
         _ = geographicMapCellHistory;
         _ = geographicMapCellPositionBasicArrayList;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getMoveOutOfBuildAreaPath(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -131,14 +147,14 @@ pub const NullPathFindingLayer = struct {
     // throws Exception
     pub fn setClosestGeographicMapCellHistory(self: *Self, pathsList: ?*BasicArrayList) void {
         _ = pathsList;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn teleportTo(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -146,32 +162,32 @@ pub const NullPathFindingLayer = struct {
     // throws Exception
     pub fn setLoad(self: *Self, resource: i32) void {
         _ = resource;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn getSurroundingGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn isSelected(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn shouldAddWaypointFromBuilding(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn isShowMoreCaptionStates(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -179,7 +195,7 @@ pub const NullPathFindingLayer = struct {
     // throws Exception
     pub fn trackTo(self: *Self, reason: ?*String) void {
         _ = reason;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -188,7 +204,7 @@ pub const NullPathFindingLayer = struct {
     pub fn trackToDXY(self: *Self, dx: i32, dy: i32) void {
         _ = dx;
         _ = dy;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -197,88 +213,88 @@ pub const NullPathFindingLayer = struct {
     pub fn buildingChase(self: *Self, allbinaryLayer: ?*AllBinaryLayer, cellPosition: ?*GeographicMapCellPosition) bool {
         _ = allbinaryLayer;
         _ = cellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getTrackingEvent(self: *Self) ?*TrackingEvent {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn allStop(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn isWaypointListEmptyOrOnlyTargets(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn getCurrentGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn getTopLeftGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCaptionAnimationHelper(self: *Self) ?*CaptionAnimationHelperBase {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getWaypointBehavior(self: *Self) ?*WaypointBehaviorBase {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getWaypointLogHelper(self: *Self) ?*WaypointLogHelper {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getWaypoint2LogHelper(self: *Self) ?*Waypoint2LogHelper {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getWaypointRunnableLogHelper(self: *Self) ?*WaypointRunnableLogHelper {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getGroupInterface(self: *Self) []?*Group {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn isDestroyed(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

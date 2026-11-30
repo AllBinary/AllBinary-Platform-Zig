@@ -24,11 +24,18 @@ pub const FontFamilyData = struct {
     pub const java_name = "org.allbinary.logic.visual.dhtml.style.css.property.font.FontFamilyData";
     NAME: ?*String = null,
     VALUE: ?*String = null,
-    var instance: ?*FontFamilyData = undefined;
+    var instance: ?*FontFamilyData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FontFamilyData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -38,15 +45,23 @@ pub const FontFamilyData = struct {
     
 
     pub fn getInstance() ?*FontFamilyData {
-        return Inheritance.upcast(?*FontFamilyData, FontFamilyData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FontFamilyData, Inheritance.upcast(?*FontFamilyData, FontFamilyData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

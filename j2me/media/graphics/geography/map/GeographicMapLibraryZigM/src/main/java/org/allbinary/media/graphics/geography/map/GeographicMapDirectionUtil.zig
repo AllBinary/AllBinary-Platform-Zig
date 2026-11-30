@@ -23,6 +23,7 @@ const Direction = @import("org/allbinary/direction/Direction.zig").Direction;
 const DirectionFactory = @import("org/allbinary/direction/DirectionFactory.zig").DirectionFactory;
 const CellPosition = @import("org/allbinary/graphics/CellPosition.zig").CellPosition;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapDirectionUtil = struct {
     const Self = @This();
@@ -30,11 +31,18 @@ pub const GeographicMapDirectionUtil = struct {
     MESSAGE: ?*String = null,
     ERROR: ?*String = null,
     EQUAL: ?*String = null,
-    var instance: ?*GeographicMapDirectionUtil = undefined;
+    var instance: ?*GeographicMapDirectionUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GeographicMapDirectionUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +53,23 @@ pub const GeographicMapDirectionUtil = struct {
     
 
     pub fn getInstance() ?*GeographicMapDirectionUtil {
-        return Inheritance.upcast(?*GeographicMapDirectionUtil, GeographicMapDirectionUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GeographicMapDirectionUtil, Inheritance.upcast(?*GeographicMapDirectionUtil, GeographicMapDirectionUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -65,19 +81,19 @@ pub const GeographicMapDirectionUtil = struct {
         const goRow: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getRow").getRow();
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (fromColumn - 1 == goColumn) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.LEFT);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "LEFT").*));
         } else if (fromColumn + 1 == goColumn) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.RIGHT);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "RIGHT").*));
         } else if (fromRow - 1 == goRow) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.UP);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP").*));
         } else if (fromRow + 1 == goRow) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.DOWN);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN").*));
         } else if (Object.same(fromGeographicMapCellPosition, toGeographicMapCellPosition)) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.NO_DIRECTION);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "NO_DIRECTION").*));
         } else if (fromRow == goRow and fromColumn == goColumn) {
-            std.debug.panic("{any}", .{exception: { _ = self.MESSAGE; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ self.MESSAGE }; break :exception error.Exception; }});
         }
-        return Inheritance.upcast(?*Direction, directionFactory.?.NOT_BORDERED_WITH);
+        return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "NOT_BORDERED_WITH").*));
     }
     
 
@@ -90,58 +106,58 @@ pub const GeographicMapDirectionUtil = struct {
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (fromRow == goRow) {
             if (fromColumn - 1 == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.LEFT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "LEFT").*));
             } else if (fromColumn + 1 == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.RIGHT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "RIGHT").*));
             }
         } else if (fromRow - 1 == goRow) {
             if (fromColumn == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.UP);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP").*));
             }
             if (fromColumn - 1 == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.UP_LEFT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP_LEFT").*));
             } else if (fromColumn + 1 == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.UP_RIGHT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP_RIGHT").*));
             }
         } else if (fromRow + 1 == goRow) {
             if (fromColumn == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.DOWN);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN").*));
             }
             if (fromColumn - 1 == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.DOWN_LEFT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN_LEFT").*));
             } else if (fromColumn + 1 == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.DOWN_RIGHT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN_RIGHT").*));
             }
         } else if (Object.same(fromGeographicMapCellPosition, toGeographicMapCellPosition)) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.NO_DIRECTION);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "NO_DIRECTION").*));
         } else if (fromRow == goRow and fromColumn == goColumn) {
-            std.debug.panic("{any}", .{exception: { _ = self.MESSAGE; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ self.MESSAGE }; break :exception error.Exception; }});
         }
-        return Inheritance.upcast(?*Direction, directionFactory.?.NOT_BORDERED_WITH);
+        return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "NOT_BORDERED_WITH").*));
     }
     
 
     // throws Exception
     pub fn getDirectionFromCellPositionToCellPosition(self: *Self, fromGeographicMapCellPosition: ?*GeographicMapCellPosition, toGeographicMapCellPosition: ?*GeographicMapCellPosition) ?*Direction {
-        _ = self;
+        _ = &self;
         const fromColumn: i32 = Inheritance.receiver(fromGeographicMapCellPosition.?, "getColumn").getColumn();
         const fromRow: i32 = Inheritance.receiver(fromGeographicMapCellPosition.?, "getRow").getRow();
         const goColumn: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getColumn").getColumn();
         const goRow: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getRow").getRow();
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (fromColumn > goColumn) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.LEFT);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "LEFT").*));
         } else if (fromColumn < goColumn) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.RIGHT);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "RIGHT").*));
         } else if (fromRow > goRow) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.UP);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP").*));
         } else if (fromRow < goRow) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.DOWN);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN").*));
         }
         const stringMaker: ?*StringMaker = StringMaker.create();
         const string: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.callStatic(CellPosition, "toStringCellPosition", .{ fromGeographicMapCellPosition }) }).?, "append", .{ String.literal(" == ") }).?, "append", .{ Inheritance.callStatic(CellPosition, "toStringCellPosition", .{ toGeographicMapCellPosition }) }))));
         _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
-        std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("Error: ") }).?, "append", .{ string }))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("Error: ") }).?, "append", .{ string }))) }; break :exception error.Exception; }});
     }
     
 
@@ -153,28 +169,28 @@ pub const GeographicMapDirectionUtil = struct {
         const goRow: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getRow").getRow();
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (Object.same(fromGeographicMapCellPosition, toGeographicMapCellPosition)) {
-            return Inheritance.upcast(?*Direction, directionFactory.?.NO_DIRECTION);
+            return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "NO_DIRECTION").*));
         } else if (fromRow == goRow) {
             if (fromColumn > goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.LEFT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "LEFT").*));
             } else if (fromColumn < goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.RIGHT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "RIGHT").*));
             }
         } else if (fromRow > goRow) {
             if (fromColumn > goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.UP_LEFT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP_LEFT").*));
             } else if (fromColumn < goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.UP_RIGHT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP_RIGHT").*));
             } else if (fromColumn == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.UP);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "UP").*));
             }
         } else if (fromRow < goRow) {
             if (fromColumn > goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.DOWN_LEFT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN_LEFT").*));
             } else if (fromColumn < goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.DOWN_RIGHT);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN_RIGHT").*));
             } else if (fromColumn == goColumn) {
-                return Inheritance.upcast(?*Direction, directionFactory.?.DOWN);
+                return Inheritance.upcast(?*Direction, Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "DOWN").*));
             }
         }
         const stringBuffer: ?*StringMaker = StringMaker.create();
@@ -182,7 +198,7 @@ pub const GeographicMapDirectionUtil = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.callStatic(CellPosition, "toStringCellPosition", .{ fromGeographicMapCellPosition }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.EQUAL });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.callStatic(CellPosition, "toStringCellPosition", .{ toGeographicMapCellPosition }) });
-        std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(stringBuffer)); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.Exception; }});
     }
 };
 

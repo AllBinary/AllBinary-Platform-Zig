@@ -40,13 +40,19 @@ pub const OrientationToGameKeyEvent = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(SensorFeatureFactory.getInstance().?, "NO_ORIENTATION").* })) {
             this.allBinaryGyroSensor = Inheritance.upcast(@TypeOf(this.allBinaryGyroSensor), NoGyroSensor.create());
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Such Feature"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Such Feature") }; break :exception error.Exception; }});
         }
-        return this;
     }
     
 
@@ -56,13 +62,13 @@ pub const OrientationToGameKeyEvent = struct {
     
 
     pub fn getAllBinaryGyroSensor(self: *Self) ?*AllBinaryOrientationSensor {
-        return self.allBinaryGyroSensor;
+        return Inheritance.upcast(?*AllBinaryOrientationSensor, self.allBinaryGyroSensor);
     }
     
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -72,7 +78,7 @@ pub const OrientationToGameKeyEvent = struct {
         _ = yaw;
         _ = pitch;
         _ = roll;
-        _ = self;
+        _ = &self;
     }
 };
 

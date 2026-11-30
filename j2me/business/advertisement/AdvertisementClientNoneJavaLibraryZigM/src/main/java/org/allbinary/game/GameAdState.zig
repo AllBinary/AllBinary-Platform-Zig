@@ -36,22 +36,28 @@ pub const GameAdState = struct {
     pub fn create1(adConfiguration: ?*AdConfiguration) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameAdStateBase, "create1", .{ adConfiguration }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(adConfiguration);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, adConfiguration: ?*AdConfiguration) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ adConfiguration });
         _ = Inheritance.call(VirtualKeyboardEventHandler.getInstance().?, "addListenerInterface", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn onVirtualKeyboardEvent(self: *Self, virtualKeyboardEvent: ?*VirtualKeyboardEvent) void {
         _ = virtualKeyboardEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
-        _ = Inheritance.call(&self.base, "onEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "onEvent", .{ eventObject });
     }
 };
 

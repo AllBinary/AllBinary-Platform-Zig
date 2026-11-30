@@ -19,9 +19,9 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const FileNotFoundException = @import("java/io/FileNotFoundException.zig").FileNotFoundException;
-// const FileOutputStream = @import("java/io/FileOutputStream.zig").FileOutputStream;
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const OutputStream = @import("java/io/OutputStream.zig").OutputStream;
+const FileOutputStream = @import("java/io/FileOutputStream.zig").FileOutputStream;
+const IOException = @import("java/io/IOException.zig").IOException;
+const OutputStream = @import("java/io/OutputStream.zig").OutputStream;
 // const FileChannel = @import("java/nio/channels/FileChannel.zig").FileChannel;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbFileNativeUtil = @import("org/allbinary/logic/io/file/AbFileNativeUtil.zig").AbFileNativeUtil;
@@ -67,11 +67,17 @@ pub const AbFileOutputStream = struct {
     pub fn create1(fileOutputStream: ?*FileOutputStream) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = OutputStream.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(fileOutputStream);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, fileOutputStream: ?*FileOutputStream) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.fileOutputStream = fileOutputStream;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -87,7 +93,7 @@ pub const AbFileOutputStream = struct {
     
 
     // throws IOException
-    pub fn write(self: *Self, buffer: []i8) void {
+    pub fn write__byteArray(self: *Self, buffer: []i8) void {
         _ = Inheritance.call(self.fileOutputStream.?, "write", .{ buffer });
     }
     
@@ -100,7 +106,7 @@ pub const AbFileOutputStream = struct {
 
     // throws IOException
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn write(self: *Self, b: i32) void {
+    pub fn write__int(self: *Self, b: i32) void {
         _ = Inheritance.call(self.fileOutputStream.?, "write", .{ b });
     }
 };

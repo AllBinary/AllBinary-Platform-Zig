@@ -40,22 +40,28 @@ pub const LimitCommandsVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         this.isNotSmallDisplay = (displayInfo.?.isPortrait() and Inheritance.arithmetic(.greater, displayInfo.?.getLastHeight(), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "SMALL_WIDTH").*)) or (!displayInfo.?.isPortrait() and Inheritance.arithmetic(.greater, displayInfo.?.getLastHeight(), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "SMALL_HEIGHT").*));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
-        const command: ?*Command = Inheritance.cast(?*Command, anyType);
+        const command: ?*Command = Inheritance.upcast(?*Command, Inheritance.cast(?*Command, anyType));
         const booleanFactory: ?*BooleanFactory = Inheritance.upcast(?*BooleanFactory, BooleanFactory.getInstance());
         if (self.isNotSmallDisplay or command.?.getPriority() == 1 or Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_COMMAND").*) or Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_WITHOUT_PROGRESS_COMMAND").*)) {
-            return Inheritance.upcast(?Object, Inheritance.fieldPointer(booleanFactory.?, "TRUE").*);
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(booleanFactory.?, "TRUE").*));
         } else {
-            return Inheritance.upcast(?Object, Inheritance.fieldPointer(booleanFactory.?, "FALSE").*);
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(booleanFactory.?, "FALSE").*));
         }
     }
 };

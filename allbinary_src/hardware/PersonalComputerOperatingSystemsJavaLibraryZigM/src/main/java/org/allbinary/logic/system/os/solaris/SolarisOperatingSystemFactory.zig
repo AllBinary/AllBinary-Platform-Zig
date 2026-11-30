@@ -33,11 +33,18 @@ pub const SolarisOperatingSystemFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.os.solaris.SolarisOperatingSystemFactory";
     logUtil: ?*LogUtil = null,
-    var instance: ?*SolarisOperatingSystemFactory = undefined;
+    var instance: ?*SolarisOperatingSystemFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SolarisOperatingSystemFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,20 +53,28 @@ pub const SolarisOperatingSystemFactory = struct {
     
 
     pub fn getInstance() ?*SolarisOperatingSystemFactory {
-        return Inheritance.upcast(?*SolarisOperatingSystemFactory, SolarisOperatingSystemFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SolarisOperatingSystemFactory, Inheritance.upcast(?*SolarisOperatingSystemFactory, SolarisOperatingSystemFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getOperatingSystemInstance(self: *Self) ?*GenericOperatingSystem {
-        _ = self;
+        _ = &self;
         { // try
             const operatingSystems: ?*OperatingSystems = Inheritance.upcast(?*OperatingSystems, OperatingSystems.getInstance());
             const osName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(SystemProperties.getInstance().?, "getName").getName());
@@ -70,17 +85,17 @@ pub const SolarisOperatingSystemFactory = struct {
                 if (operatingSystems.?.isUnknownSpecificOSAllowed()) {
                     operatingSystemInterface = Inheritance.upcast(@TypeOf(operatingSystemInterface), SolarisOS.create());
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Specific Solaris OS Not Supported: "), osName); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Specific Solaris OS Not Supported: "), osName) }; break :exception error.Exception; }});
                 }
             }
-            return operatingSystemInterface;
+            return Inheritance.upcast(?*GenericOperatingSystem, operatingSystemInterface);
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
+//             if (Inheritance.call((jclinit_N66430: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66430 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
-//             return Inheritance.upcast(?*GenericOperatingSystem, NoOperatingSystem.NO_OPERATING_SYSTEM);
+//             return Inheritance.upcast(?*GenericOperatingSystem, Inheritance.upcast(?*GenericOperatingSystem, (jclinit_N66604: { Inheritance.clinit(NoOperatingSystem); break :jclinit_N66604 Inheritance.Declaring(NoOperatingSystem, "NO_OPERATING_SYSTEM").NO_OPERATING_SYSTEM; })));
     }
 };
 

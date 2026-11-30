@@ -30,11 +30,18 @@ pub const LayerCollisionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.LayerCollisionUtil";
     collisionProcessor: ?*CollisionProcessor = null,
-    var instance: ?*LayerCollisionUtil = undefined;
+    var instance: ?*LayerCollisionUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LayerCollisionUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,13 +50,22 @@ pub const LayerCollisionUtil = struct {
     
 
     pub fn getInstance() ?*LayerCollisionUtil {
-        return Inheritance.upcast(?*LayerCollisionUtil, LayerCollisionUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LayerCollisionUtil, Inheritance.upcast(?*LayerCollisionUtil, LayerCollisionUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const gameFeatureFactory: ?*GameFeatureFactory = Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.getInstance());
@@ -58,7 +74,6 @@ pub const LayerCollisionUtil = struct {
         } else {
             this.collisionProcessor = Inheritance.upcast(@TypeOf(this.collisionProcessor), Collision2DProcessor.create());
         }
-        return this;
     }
     
 

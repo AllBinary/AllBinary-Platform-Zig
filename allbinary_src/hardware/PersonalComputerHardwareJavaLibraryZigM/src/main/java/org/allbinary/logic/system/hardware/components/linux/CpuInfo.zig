@@ -23,24 +23,24 @@ pub const CpuInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.components.linux.CpuInfo";
     name: ?*String = null,
-    pub var PROCESSOR: ?*CpuInfo = undefined;
-    pub var VENDORID: ?*CpuInfo = undefined;
-    pub var CPUFAMILY: ?*CpuInfo = undefined;
-    pub var MODEL: ?*CpuInfo = undefined;
-    pub var MODELNAME: ?*CpuInfo = undefined;
-    pub var STEPPING: ?*CpuInfo = undefined;
-    pub var CPUMHZ: ?*CpuInfo = undefined;
-    pub var CACHESIZE: ?*CpuInfo = undefined;
-    pub var FDIVBUG: ?*CpuInfo = undefined;
-    pub var HLTBUG: ?*CpuInfo = undefined;
-    pub var F00FBUG: ?*CpuInfo = undefined;
-    pub var COMABUG: ?*CpuInfo = undefined;
-    pub var FPU: ?*CpuInfo = undefined;
-    pub var FPUEXCEPTION: ?*CpuInfo = undefined;
-    pub var CPUIDLEVEL: ?*CpuInfo = undefined;
-    pub var WP: ?*CpuInfo = undefined;
-    pub var FLAGS: ?*CpuInfo = undefined;
-    pub var BOGOMIPS: ?*CpuInfo = undefined;
+    pub var PROCESSOR: ?*CpuInfo = null;
+    pub var VENDORID: ?*CpuInfo = null;
+    pub var CPUFAMILY: ?*CpuInfo = null;
+    pub var MODEL: ?*CpuInfo = null;
+    pub var MODELNAME: ?*CpuInfo = null;
+    pub var STEPPING: ?*CpuInfo = null;
+    pub var CPUMHZ: ?*CpuInfo = null;
+    pub var CACHESIZE: ?*CpuInfo = null;
+    pub var FDIVBUG: ?*CpuInfo = null;
+    pub var HLTBUG: ?*CpuInfo = null;
+    pub var F00FBUG: ?*CpuInfo = null;
+    pub var COMABUG: ?*CpuInfo = null;
+    pub var FPU: ?*CpuInfo = null;
+    pub var FPUEXCEPTION: ?*CpuInfo = null;
+    pub var CPUIDLEVEL: ?*CpuInfo = null;
+    pub var WP: ?*CpuInfo = null;
+    pub var FLAGS: ?*CpuInfo = null;
+    pub var BOGOMIPS: ?*CpuInfo = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -64,6 +64,13 @@ pub const CpuInfo = struct {
         BOGOMIPS = Inheritance.callStatic(CpuInfo, "create1", .{ String.literal("bogomips") });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         _ = this;
         
@@ -71,16 +78,23 @@ pub const CpuInfo = struct {
     
 
     pub fn create1(name: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

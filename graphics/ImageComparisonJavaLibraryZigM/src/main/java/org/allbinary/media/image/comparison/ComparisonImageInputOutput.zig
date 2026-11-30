@@ -34,6 +34,7 @@ const ImageComparisonResult = @import("org/allbinary/media/image/comparison/Imag
 const ImageComparisonResultCacheSingleton = @import("org/allbinary/media/image/comparison/ImageComparisonResultCacheSingleton.zig").ImageComparisonResultCacheSingleton;
 const ImageComparisonResultFrameCacheable = @import("org/allbinary/media/image/comparison/ImageComparisonResultFrameCacheable.zig").ImageComparisonResultFrameCacheable;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ComparisonImageInputOutput = struct {
     const Self = @This();
@@ -50,8 +51,14 @@ pub const ComparisonImageInputOutput = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -59,15 +66,15 @@ pub const ComparisonImageInputOutput = struct {
     pub fn save(self: *Self, frame: ?*Long) void {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         if (frame > 0) {
-            const imageComparisonResultFrameCacheable: ?*ImageComparisonResultFrameCacheable = Inheritance.cast(?*ImageComparisonResultFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, ImageComparisonResultCacheSingleton.getInstance())).?, "get", .{ frame }));
-            if (imageComparisonResultFrameCacheable != null) {
+            const imageComparisonResultFrameCacheable: ?*ImageComparisonResultFrameCacheable = Inheritance.upcast(?*ImageComparisonResultFrameCacheable, Inheritance.cast(?*ImageComparisonResultFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, ImageComparisonResultCacheSingleton.getInstance())).?, "get", .{ frame })));
+            if (!Object.isNull(imageComparisonResultFrameCacheable)) {
                 const imageComparisonResult: ?*ImageComparisonResult = Inheritance.upcast(?*ImageComparisonResult, imageComparisonResultFrameCacheable.?.getImageComparisonResult());
                 _ = Inheritance.call(self, "save", .{ imageComparisonResult, imageComparisonResultFrameCacheable.?.getFrame() });
             } else {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Comparison Results Not Available for Output: "), frame), self, commonStrings.?.SAVE });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Comparison Results Not Available for Output: "), frame), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
             }
         } else {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("No Comparison Results: for first frame: "), frame), self, commonStrings.?.SAVE });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("No Comparison Results: for first frame: "), frame), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
         }
     }
     
@@ -76,22 +83,22 @@ pub const ComparisonImageInputOutput = struct {
     pub fn save2(self: *Self, imageComparisonResult: ?*ImageComparisonResult, frame: ?*Long) void {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const filePathStringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ ImageOutputData.SAVE_PATH });
+        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ (jclinit_N66678: { Inheritance.clinit(ImageOutputData); break :jclinit_N66678 Inheritance.Declaring(ImageOutputData, "SAVE_PATH").SAVE_PATH; }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.callStatic(LongUtil, "fillIn", .{ String.valueOf(frame.?) }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ ComparisonImageInputOutput.ROOT_NAME });
         const filePathStringBuffer1: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ Object.toString(Object.of(filePathStringBuffer)) });
         _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ String.literal("_1") });
-        _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
+        _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
         const filePath1: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(filePathStringBuffer1)));
         const filePathStringBuffer2: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ Object.toString(Object.of(filePathStringBuffer)) });
         _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ String.literal("_2") });
-        _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
+        _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
         const filePath2: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(filePathStringBuffer2)));
         const bufferedImageCacheables: []?*BufferedImageCacheable = Inheritance.callStatic(ChangedPixelsUtil, "generateBufferedImageChacheables", .{ imageComparisonResult });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Comparison Image File Path 1: "), filePath1), self, commonStrings.?.SAVE });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Comparison Image File Path 2: "), filePath2), self, commonStrings.?.SAVE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Comparison Image File Path 1: "), filePath1), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Comparison Image File Path 2: "), filePath2), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
         const bufferedImageArray: []?*BufferedImage = array_N67422: { const array_N67422_array = allocator.alloc(?*BufferedImage, @intCast(2)) catch unreachable; @memset(array_N67422_array, null); break :array_N67422 array_N67422_array; };
         bufferedImageArray[@intCast(0)] = Inheritance.upcast(@TypeOf(bufferedImageArray[@intCast(0)]), bufferedImageCacheables[@intCast(0)].?.getBufferedImage());
         bufferedImageArray[@intCast(1)] = Inheritance.upcast(@TypeOf(bufferedImageArray[@intCast(1)]), bufferedImageCacheables[@intCast(1)].?.getBufferedImage());

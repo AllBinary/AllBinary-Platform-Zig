@@ -28,6 +28,7 @@ const BooleanUtil = @import("org/allbinary/logic/java/bool/BooleanUtil.zig").Boo
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const InitException = @import("org/allbinary/business/init/InitException.zig").InitException;
 const InitInfoEntity = @import("org/allbinary/business/init/InitInfoEntity.zig").InitInfoEntity;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InitInfo = struct {
     const Self = @This();
@@ -39,11 +40,18 @@ pub const InitInfo = struct {
     mainPath: ?*AbPath = null,
     testHtmlPath: ?*AbPath = null,
     hasRead: bool = false,
-    var instance: ?*InitInfo = undefined;
+    var instance: ?*InitInfo = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InitInfo.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,15 +66,23 @@ pub const InitInfo = struct {
     
 
     pub fn getInstance() ?*InitInfo {
-        return Inheritance.upcast(?*InitInfo, InitInfo.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InitInfo, Inheritance.upcast(?*InitInfo, InitInfo.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -77,16 +93,16 @@ pub const InitInfo = struct {
         defer javaMonitor.exit();
         { // try
             const initInfoEntity: ?*InitInfoEntity = InitInfoEntity.create();
-            if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
+            if (Inheritance.call((jclinit_N66291: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66291 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("created entity"), String.literal("InitInfo"), String.literal("set()") });
             }
             if (!Inheritance.receiver(initInfoEntity.?, "is").is()) {
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
+                if (Inheritance.call((jclinit_N66541: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66541 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("adding"), String.literal("InitInfo"), String.literal("set()") });
                 }
                 _ = Inheritance.receiver(initInfoEntity.?, "add").add();
             } else {
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
+                if (Inheritance.call((jclinit_N66417: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66417 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("update"), String.literal("InitInfo"), String.literal("set()") });
                 }
                 _ = Inheritance.receiver(initInfoEntity.?, "update").update();
@@ -94,7 +110,7 @@ pub const InitInfo = struct {
             self.hasRead = false;
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N66697: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66697 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.literal("error"), String.literal("InitInfo"), String.literal("set()"), e });
 //             }
     }
@@ -105,12 +121,12 @@ pub const InitInfo = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            self.testing = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.TESTING }));
-            self.mainPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.MAINPATH })), StringUtil.getInstance().?.EMPTY_STRING });
-            self.testHtmlPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.TESTHTMLPATH })), StringUtil.getInstance().?.EMPTY_STRING });
+            self.testing = Inheritance.upcast(@TypeOf(self.testing), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.TESTING })));
+            self.mainPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.MAINPATH })), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+            self.testHtmlPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ self.TESTHTMLPATH })), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N67152: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67152 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.literal("error"), String.literal("InitInfo"), String.literal("set()"), e });
 //             }
     }
@@ -128,7 +144,7 @@ pub const InitInfo = struct {
             _ = Inheritance.receiver(initInfoEntity.?, "get").get();
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N67476: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67476 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.literal("error"), String.literal("InitInfo"), String.literal("set()"), e });
 //             }
 //             return;
@@ -154,7 +170,7 @@ pub const InitInfo = struct {
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N67794: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67794 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.literal("error"), String.literal("InitInfo"), String.literal("updateIfNeeded()"), e });
 //             }
 //             return;
@@ -167,7 +183,7 @@ pub const InitInfo = struct {
             return Inheritance.call(BooleanUtil.getInstance().?, "getFromString", .{ self.testing });
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N68030: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68030 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.literal("error"), String.literal("InitInfo"), String.literal("updateIfNeeded()"), e });
 //             }
 //             return false;
@@ -176,13 +192,13 @@ pub const InitInfo = struct {
 
     pub fn getTesting(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return self.testing;
+        return Inheritance.upcast(?*String, self.testing);
     }
     
 
     pub fn getTestHtmlPath(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        if (self.testHtmlPath != null) {
+        if (!Object.isNull(self.testHtmlPath)) {
             return Inheritance.upcast(?*String, Object.toString(Object.of(self.testHtmlPath)));
         } else {
             return null;
@@ -192,7 +208,7 @@ pub const InitInfo = struct {
 
     pub fn getMainPath(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        if (self.mainPath != null) {
+        if (!Object.isNull(self.mainPath)) {
             return Inheritance.upcast(?*String, Object.toString(Object.of(self.mainPath)));
         } else {
             return null;
@@ -201,36 +217,37 @@ pub const InitInfo = struct {
     
 
     pub fn setTesting(self: *Self, value: ?*String) void {
-        self.testing = Inheritance.upcast(@TypeOf(self.testing), value);
+        self.testing = value;
     }
     
 
     pub fn setTestHtmlPath(self: *Self, value: ?*AbPath) void {
-        self.testHtmlPath = Inheritance.upcast(@TypeOf(self.testHtmlPath), value);
+        self.testHtmlPath = value;
     }
     
 
     pub fn setMainPath(self: *Self, value: ?*AbPath) void {
-        self.mainPath = Inheritance.upcast(@TypeOf(self.mainPath), value);
+        self.mainPath = value;
     }
     
 
     pub fn isMainPathValid(self: *Self, abPath: ?*AbPath) bool {
         _ = abPath;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn isTestHtmlPathValid(self: *Self, abPath: ?*AbPath) bool {
         _ = abPath;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     // throws Exception
     pub fn isTestingValid(self: *Self, testing: ?*String) bool {
+        _ = &self;
         return Inheritance.call(BooleanUtil.getInstance().?, "isStringBoolean", .{ testing });
     }
     
@@ -240,7 +257,7 @@ pub const InitInfo = struct {
         _ = Inheritance.call(hashMap.?, "put", .{ self.TESTING, self.getTesting() });
         _ = Inheritance.call(hashMap.?, "put", .{ self.MAINPATH, self.getMainPath() });
         _ = Inheritance.call(hashMap.?, "put", .{ self.TESTHTMLPATH, self.getTestHtmlPath() });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
 };
 

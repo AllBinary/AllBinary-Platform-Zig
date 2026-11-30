@@ -18,11 +18,12 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const ImageScaleUtil = @import("org/allbinary/media/image/ImageScaleUtil.zig").ImageScaleUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ScaleBaseProcessor = @import("org/allbinary/animation/image/ScaleBaseProcessor.zig").ScaleBaseProcessor;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ScaleProcessor = struct {
     const Self = @This();
@@ -31,11 +32,19 @@ pub const ScaleProcessor = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     imageScaleUtil: ?*ImageScaleUtil = null,
-    var instanceC: ?*ScaleProcessor = undefined;
+    var instanceC: ?*ScaleProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = ScaleProcessor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ScaleBaseProcessor);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,17 +54,25 @@ pub const ScaleProcessor = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ScaleBaseProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*ScaleBaseProcessor {
-        return Inheritance.upcast(?*ScaleBaseProcessor, ScaleProcessor.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*ScaleBaseProcessor, Inheritance.upcast(?*ScaleBaseProcessor, ScaleProcessor.instanceC));
     }
     
 
@@ -64,7 +81,7 @@ pub const ScaleProcessor = struct {
             _ = Inheritance.call(self.imageScaleUtil.?, "scale2", .{ originalImage, originalImageArray, ximageToShowArray, unused, scaleX, scaleY, maxScaleX, maxScaleY });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.UPDATE, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").*, e });
     }
 };
 

@@ -37,44 +37,59 @@ const SpecialUpGameInputProcessor = @import("org/allbinary/game/layer/special/Sp
 pub const AnalogInputBuilder = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.special.AnalogInputBuilder";
-    var instance: ?*AnalogInputBuilder = undefined;
+    var instance: ?*AnalogInputBuilder = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnalogInputBuilder.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AnalogInputBuilder {
-        return Inheritance.upcast(?*AnalogInputBuilder, AnalogInputBuilder.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnalogInputBuilder, Inheritance.upcast(?*AnalogInputBuilder, AnalogInputBuilder.instance));
     }
     
 
     pub fn disable(self: *Self, inputProcessorArray: []?*GameInputProcessor, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer) void {
-        _ = self;
-        inputProcessorArray[@intCast(Canvas.UP)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.UP)]), Inheritance.callStatic(SpecialUpGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.DOWN)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.DOWN)]), Inheritance.callStatic(SpecialDownGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.RIGHT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.RIGHT)]), Inheritance.callStatic(SpecialRightGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.LEFT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.LEFT)]), Inheritance.callStatic(SpecialLeftGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.KEY_NUM0)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.KEY_NUM0)]), Inheritance.callStatic(Special1GameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.KEY_NUM5)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.KEY_NUM5)]), Inheritance.callStatic(Special3GameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        _ = &self;
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "UP").UP)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "UP").UP)]), Inheritance.callStatic(SpecialUpGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)]), Inheritance.callStatic(SpecialDownGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)]), Inheritance.callStatic(SpecialRightGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)]), Inheritance.callStatic(SpecialLeftGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0)]), Inheritance.callStatic(Special1GameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM5").KEY_NUM5)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM5").KEY_NUM5)]), Inheritance.callStatic(Special3GameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
     }
     
 
     pub fn enable(self: *Self, inputProcessorArray: []?*GameInputProcessor, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer) void {
-        _ = self;
-        inputProcessorArray[@intCast(Canvas.UP)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.UP)]), Inheritance.callStatic(SpecialAnalogUpGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.DOWN)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.DOWN)]), Inheritance.callStatic(SpecialAnalogDownGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.RIGHT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.RIGHT)]), Inheritance.callStatic(SpecialAnalogRightGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.LEFT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.LEFT)]), Inheritance.callStatic(SpecialAnalogLeftGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.KEY_NUM0)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.KEY_NUM0)]), Inheritance.callStatic(SpecialAnalogLeftTriggerGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
-        inputProcessorArray[@intCast(Canvas.KEY_NUM5)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Canvas.KEY_NUM5)]), Inheritance.callStatic(SpecialAnalogRightTriggerGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        _ = &self;
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "UP").UP)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "UP").UP)]), Inheritance.callStatic(SpecialAnalogUpGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)]), Inheritance.callStatic(SpecialAnalogDownGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)]), Inheritance.callStatic(SpecialAnalogRightGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)]), Inheritance.callStatic(SpecialAnalogLeftGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0)]), Inheritance.callStatic(SpecialAnalogLeftTriggerGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
+        inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM5").KEY_NUM5)] = Inheritance.upcast(@TypeOf(inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM5").KEY_NUM5)]), Inheritance.callStatic(SpecialAnalogRightTriggerGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }));
     }
 };
 

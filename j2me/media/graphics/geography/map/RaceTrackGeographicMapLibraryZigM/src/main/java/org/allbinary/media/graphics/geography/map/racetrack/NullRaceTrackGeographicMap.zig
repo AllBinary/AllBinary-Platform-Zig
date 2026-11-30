@@ -29,46 +29,62 @@ const RaceTrackData = @import("org/allbinary/media/graphics/geography/map/racetr
 const RaceTrackGeographicMapInterface = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackGeographicMapInterface.zig").RaceTrackGeographicMapInterface;
 const RaceTrackInfo = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackInfo.zig").RaceTrackInfo;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const NullRaceTrackGeographicMap = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.NullRaceTrackGeographicMap";
     pub const java_interfaces = .{ RaceTrackGeographicMapInterface };
     // Implements RaceTrackGeographicMapInterface
-    pub var NULL_RACE_TRACK_GEOGRAPHIC_MAP: ?*NullRaceTrackGeographicMap = undefined;
+    pub var NULL_RACE_TRACK_GEOGRAPHIC_MAP: ?*NullRaceTrackGeographicMap = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_RACE_TRACK_GEOGRAPHIC_MAP = NullRaceTrackGeographicMap.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getId(self: *Self) ?*Integer {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getAllBinaryTiledLayer(self: *Self) ?*AllBinaryTiledLayer {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -78,7 +94,7 @@ pub const NullRaceTrackGeographicMap = struct {
         _ = layer;
         _ = currentCellPositionArray;
         _ = cellPositionArray;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -87,7 +103,7 @@ pub const NullRaceTrackGeographicMap = struct {
     pub fn getCellPositionAtXY(self: *Self, x: i32, y: i32) ?*GeographicMapCellPosition {
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -96,14 +112,14 @@ pub const NullRaceTrackGeographicMap = struct {
     pub fn getCellPositionAtXYNoThrow(self: *Self, x: i32, y: i32) ?*GeographicMapCellPosition {
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCellTypeFromMapCellTypeInt(self: *Self, cellTypeId: i32) i32 {
         _ = cellTypeId;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -112,7 +128,7 @@ pub const NullRaceTrackGeographicMap = struct {
     pub fn getCellTypeAtXY(self: *Self, x: i32, y: i32) ?*GeographicMapCellType {
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -120,57 +136,57 @@ pub const NullRaceTrackGeographicMap = struct {
     // throws Exception
     pub fn getCellTypeAt(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellType {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getGeographicMapCellPositionFactory(self: *Self) ?*BasicGeographicMapCellPositionFactory {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getGeographicMapCellPositionFactoryInterface(self: *Self) ?*GeographicMapCellPositionFactoryInterface {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getForegroundBasicColor(self: *Self) ?*BasicColor {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getBackgroundBasicColor(self: *Self) ?*BasicColor {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getRaceTrackInfo(self: *Self) ?*RaceTrackInfo {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn setRaceTrackInfo(self: *Self, aRaceTrackInfo: ?*RaceTrackInfo) void {
         _ = aRaceTrackInfo;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getRaceTrackData(self: *Self) ?*RaceTrackData {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn setRaceTrackData(self: *Self, raceTrackData: ?*RaceTrackData) void {
         _ = raceTrackData;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

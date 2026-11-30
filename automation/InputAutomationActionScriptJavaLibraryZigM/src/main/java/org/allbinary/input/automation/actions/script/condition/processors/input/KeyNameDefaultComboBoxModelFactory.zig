@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const KeyEvent = @import("java/awt/event/KeyEvent.zig").KeyEvent;
+const KeyEvent = @import("java/awt/event/KeyEvent.zig").KeyEvent;
 const KeySingletonFactory = @import("org/allbinary/input/KeySingletonFactory.zig").KeySingletonFactory;
 const Integer = @import("java/lang/Integer.zig").Integer;
 
@@ -30,7 +30,13 @@ pub const KeyNameDefaultComboBoxModelFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -44,7 +50,7 @@ pub const KeyNameDefaultComboBoxModelFactory = struct {
             _ = Inheritance.call(defaultComboBoxModel.?, "addElement", .{ keyAsString });
             }
         }
-        return defaultComboBoxModel;
+        return Inheritance.upcast(?*DefaultComboBoxModel, defaultComboBoxModel);
     }
 };
 

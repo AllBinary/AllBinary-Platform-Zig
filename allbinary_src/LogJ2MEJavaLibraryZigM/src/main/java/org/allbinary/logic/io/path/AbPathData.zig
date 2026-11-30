@@ -28,11 +28,18 @@ pub const AbPathData = struct {
     EXTENSION_SEP: ?*String = null,
     SEPARATORCHAR: u16 = 0,
     SEPARATOR: ?*String = null,
-    var instance: ?*AbPathData = undefined;
+    var instance: ?*AbPathData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbPathData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const AbPathData = struct {
     
 
     pub fn getInstance() ?*AbPathData {
-        return Inheritance.upcast(?*AbPathData, AbPathData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbPathData, Inheritance.upcast(?*AbPathData, AbPathData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

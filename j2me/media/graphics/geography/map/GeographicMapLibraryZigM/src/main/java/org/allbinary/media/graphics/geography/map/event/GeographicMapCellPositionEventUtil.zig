@@ -22,6 +22,7 @@ const CellPositionFactory = @import("org/allbinary/graphics/CellPositionFactory.
 const GeographicMapCellPositionTracking = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionTracking.zig").GeographicMapCellPositionTracking;
 const GeographicMapCellPositionEvent = @import("org/allbinary/media/graphics/geography/map/event/GeographicMapCellPositionEvent.zig").GeographicMapCellPositionEvent;
 const GeographicMapCellPositionEventHandler = @import("org/allbinary/media/graphics/geography/map/event/GeographicMapCellPositionEventHandler.zig").GeographicMapCellPositionEventHandler;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapCellPositionEventUtil = struct {
     const Self = @This();
@@ -38,9 +39,15 @@ pub const GeographicMapCellPositionEventUtil = struct {
     pub fn create1(anyType: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.geographicMapCellPositionEvent = Inheritance.callStatic(GeographicMapCellPositionEvent, "create2", .{ anyType, CellPositionFactory.getInstance().?.NONE });
+        Inheritance.setDynamic(this);
+        this.jinit1(anyType);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, anyType: ?Object) void {
+        _ = &this;
+        this.initFields();
+        this.geographicMapCellPositionEvent = Inheritance.callStatic(GeographicMapCellPositionEvent, "create2", .{ anyType, Inheritance.fieldPointer(CellPositionFactory.getInstance().?, "NONE").* });
     }
     
 

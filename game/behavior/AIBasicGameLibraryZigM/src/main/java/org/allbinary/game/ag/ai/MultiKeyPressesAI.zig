@@ -45,18 +45,24 @@ pub const MultiKeyPressesAI = struct {
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(KeyPressesAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ hashtable, ownerLayerInterface, gameInput });
         this.initFields();
         _ = this.update();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = self;
+        _ = &self;
     }
     
 

@@ -25,6 +25,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const SearchData = @import("org/allbinary/logic/control/search/SearchData.zig").SearchData;
 const SearchParams = @import("org/allbinary/logic/control/search/SearchParams.zig").SearchParams;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TableSearchRequest = struct {
     const Self = @This();
@@ -48,13 +49,19 @@ pub const TableSearchRequest = struct {
     pub fn create4(keywords: ?*String, searchParams: ?*SearchParams, xslFile: ?*String, contentType: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(keywords, searchParams, xslFile, contentType);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, keywords: ?*String, searchParams: ?*SearchParams, xslFile: ?*String, contentType: ?*String) void {
+        _ = &this;
         this.initFields();
         this.keywords = keywords;
         this.searchParams = searchParams;
         this.xslFile = xslFile;
         this.pageName = this.pageName;
         this.contentType = contentType;
-        return this;
     }
     
 
@@ -84,35 +91,35 @@ pub const TableSearchRequest = struct {
     
 
     pub fn getKeywords(self: *Self) ?*String {
-        return self.keywords;
+        return Inheritance.upcast(?*String, self.keywords);
     }
     
 
     pub fn getParams(self: *Self) ?*SearchParams {
-        return self.searchParams;
+        return Inheritance.upcast(?*SearchParams, self.searchParams);
     }
     
 
     // throws Exception
     pub fn getXslFile(self: *Self) ?*String {
-        const path: ?*String = Inheritance.upcast(?*String, String.plus(URLGLOBALS.getMainPath() + FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH, self.xslFile));
-        return path;
+        const path: ?*String = Inheritance.upcast(?*String, String.plus(Inheritance.plus(URLGLOBALS.getMainPath(), Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").*), self.xslFile));
+        return Inheritance.upcast(?*String, path);
     }
     
 
     pub fn getFileBaseName(self: *Self) ?*String {
-        return self.pageName;
+        return Inheritance.upcast(?*String, self.pageName);
     }
     
 
     pub fn getContentType(self: *Self) ?*String {
-        return self.contentType;
+        return Inheritance.upcast(?*String, self.contentType);
     }
     
 
     // throws Exception
     pub fn getFileBaseNameNode(self: *Self, document: ?*Document) ?*Node {
-        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, SearchData.FILENAME, self.getFileBaseName() }));
+        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N66831: { Inheritance.clinit(SearchData); break :jclinit_N66831 Inheritance.Declaring(SearchData, "FILENAME").FILENAME; }), self.getFileBaseName() }));
     }
 };
 

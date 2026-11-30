@@ -32,11 +32,18 @@ pub const GroupFactory = struct {
     NULL_GROUP_ARRAY: []?*Group = &.{},
     list: ?*BasicArrayList = null,
     index: i32 = 0,
-    var instance: ?*GroupFactory = undefined;
+    var instance: ?*GroupFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GroupFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,29 +54,37 @@ pub const GroupFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GroupFactory {
-        return Inheritance.upcast(?*GroupFactory, GroupFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GroupFactory, Inheritance.upcast(?*GroupFactory, GroupFactory.instance));
     }
     
 
     pub fn getNextGroup(self: *Self) ?*Group {
-        const group: ?*Group = Inheritance.cast(?*Group, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(self.index)]);
+        const group: ?*Group = Inheritance.upcast(?*Group, Inheritance.cast(?*Group, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(self.index)]));
         self.index += 1;
-        return group;
+        return Inheritance.upcast(?*Group, group);
     }
     
 
     pub fn getNextGroupByName(self: *Self, name: ?*String) ?*Group {
         const group: ?*Group = Inheritance.upcast(?*Group, self.getNextGroup());
         _ = Inheritance.call(group.?, "setName", .{ name });
-        return group;
+        return Inheritance.upcast(?*Group, group);
     }
     
 
@@ -81,7 +96,7 @@ pub const GroupFactory = struct {
         self.index = 0;
         var size: i32 = self.list.?.size();
         var name: ?*String = null;
-        while (size < @as(i32, @intCast(groups))) {
+        while (size < Inheritance.number(i32, groups)) {
             name = Inheritance.upcast(@TypeOf(name), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
             if (size < @as(i32, @intCast(nameArray.len))) {
                 name = Inheritance.upcast(@TypeOf(name), nameArray[@intCast(size)]);
@@ -89,7 +104,7 @@ pub const GroupFactory = struct {
                 _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
                 name = Inheritance.upcast(@TypeOf(name), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ TEAM }).?, "appendint", .{ size }))));
             }
-            _ = Inheritance.call(self.list.?, "add", .{ Inheritance.callStatic(Group, "create2", .{ name, @as(i16, @intCast((size + 3))) }) });
+            _ = Inheritance.call(self.list.?, "add", .{ Inheritance.callStatic(Group, "create2", .{ name, Inheritance.number(i16, (size + 3)) }) });
             size += 1;
         }
     }

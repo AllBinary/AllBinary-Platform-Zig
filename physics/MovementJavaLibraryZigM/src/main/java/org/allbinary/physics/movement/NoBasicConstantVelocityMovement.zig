@@ -33,16 +33,22 @@ pub const NoBasicConstantVelocityMovement = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicConstantVelocityMovement, "create2", .{ BasicDecimal.ZERO_BIGDECIMAL, BasicVelocityProperties.create() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ (jclinit_N65703: { Inheritance.clinit(BasicDecimal); break :jclinit_N65703 Inheritance.Declaring(BasicDecimal, "ZERO_BIGDECIMAL").ZERO_BIGDECIMAL; }), BasicVelocityProperties.create() });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
         _ = layer;
-        _ = self;
+        _ = &self;
     }
 };
 

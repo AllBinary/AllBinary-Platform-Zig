@@ -23,6 +23,7 @@ const Command = @import("javax/microedition/lcdui/Command.zig").Command;
 const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").CommandListener;
 const Item = @import("javax/microedition/lcdui/Item.zig").Item;
 const TextField = @import("javax/microedition/lcdui/TextField.zig").TextField;
+const MIDPUtil = @import("org/allbinary/MIDPUtil.zig").MIDPUtil;
 const GameCommandsFactory = @import("org/allbinary/game/commands/GameCommandsFactory.zig").GameCommandsFactory;
 const GameFeatureChoiceGroups = @import("org/allbinary/game/configuration/feature/GameFeatureChoiceGroups.zig").GameFeatureChoiceGroups;
 const GameFeatureFormUtil = @import("org/allbinary/game/configuration/feature/GameFeatureFormUtil.zig").GameFeatureFormUtil;
@@ -35,7 +36,6 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 const MyCommandsFactory = @import("org/allbinary/graphics/displayable/command/MyCommandsFactory.zig").MyCommandsFactory;
 const CommandForm = @import("org/allbinary/graphics/displayable/screen/CommandForm.zig").CommandForm;
 const OrientationData = @import("org/allbinary/input/gyro/OrientationData.zig").OrientationData;
-const MEUtil = @import("org/allbinary/logic/MEUtil.zig").MEUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
@@ -55,28 +55,34 @@ pub const GameOptionsForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameOptionsForm";
     base: CommandForm = undefined,
-    meUtil: ?*MEUtil = null,
+    meUtil: ?*MIDPUtil = null,
 
     fn initFields(this: *Self) void {
-        this.meUtil = Inheritance.upcast(?*MEUtil, MEUtil.getInstance());
+        this.meUtil = Inheritance.upcast(?*MIDPUtil, MIDPUtil.getInstance());
     }
     
 
     pub fn create4(commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CommandForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(commandListener, title, backgrounBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         _ = this.addConfiguration();
         const gameFeatureFormUtil: ?*GameFeatureFormUtil = Inheritance.upcast(?*GameFeatureFormUtil, GameFeatureFormUtil.getInstance());
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get(), Choice.EXCLUSIVE });
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(GameFeatureChoiceGroups.getMultipleInstance().?, "get").get(), Choice.MULTIPLE });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get(), (jclinit_N66595: { Inheritance.clinit(Choice); break :jclinit_N66595 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(GameFeatureChoiceGroups.getMultipleInstance().?, "get").get(), (jclinit_N66661: { Inheritance.clinit(Choice); break :jclinit_N66661 Inheritance.Declaring(Choice, "MULTIPLE").MULTIPLE; }) });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         _ = Inheritance.call(this, "setItemStateListener", .{ Inheritance.callStatic(GameFeatureItemStateListener, "create1", .{ this }) });
         _ = this.addTextFieldsIfSimulated();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -93,7 +99,7 @@ pub const GameOptionsForm = struct {
         if (!Object.isNull(hashtable)) {
             const listCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ key }));
             if (!Object.isNull(listCanBeNull)) {
-                const list: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, listCanBeNull);
+                const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, listCanBeNull));
                 if (Inheritance.call(list.?, "contains", .{ Inheritance.fieldPointer(SensorFeatureFactory.getInstance().?, "SIMULATED_ORIENTATION_SENSORS").* })) {
                     _ = self.addTextFields();
                 }
@@ -111,8 +117,8 @@ pub const GameOptionsForm = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            gameConfigurationTextInput = Inheritance.cast(?*GameConfigurationTextInput, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, objectArray[@intCast(index)]) }));
-            textField = Inheritance.callStatic(TextField, "create4", .{ gameConfigurationTextInput.?.getLabel(), gameConfigurationTextInput.?.getText(), 30, TextField.ANY });
+            gameConfigurationTextInput = Inheritance.upcast(@TypeOf(gameConfigurationTextInput), Inheritance.cast(?*GameConfigurationTextInput, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, objectArray[@intCast(index)]) })));
+            textField = Inheritance.callStatic(TextField, "create4", .{ gameConfigurationTextInput.?.getLabel(), gameConfigurationTextInput.?.getText(), 30, (jclinit_N67776: { Inheritance.clinit(TextField); break :jclinit_N67776 Inheritance.Declaring(TextField, "ANY").ANY; }) });
             _ = Inheritance.call(self.meUtil.?, "appendItem", .{ self, textField });
             }
         }
@@ -131,7 +137,7 @@ pub const GameOptionsForm = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            gameConfiguration = Inheritance.cast(?*GameConfiguration, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            gameConfiguration = Inheritance.upcast(@TypeOf(gameConfiguration), Inheritance.cast(?*GameConfiguration, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ NAME }).?, "append", .{ Object.toString(Object.of(gameConfiguration)) }))), self, METHOD_NAME });
             gauge = Inheritance.callStatic(GameConfigurationGauge, "create1", .{ gameConfiguration });
@@ -181,7 +187,7 @@ pub const GameOptionsForm = struct {
         {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
-            integer = Inheritance.cast(?*Integer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            integer = Inheritance.upcast(@TypeOf(integer), Inheritance.cast(?*Integer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(keyValuePersistance.?, "delete", .{ abeClientInformation, integer.?.intValue() });
             }
         }

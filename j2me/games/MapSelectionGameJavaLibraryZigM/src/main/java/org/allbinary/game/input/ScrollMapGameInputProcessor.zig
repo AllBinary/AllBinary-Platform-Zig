@@ -36,11 +36,17 @@ pub const ScrollMapGameInputProcessor = struct {
     pub fn create1(scrollMapPlayerGameInput: ?*ScrollMapPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameInputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(scrollMapPlayerGameInput);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, scrollMapPlayerGameInput: ?*ScrollMapPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.scrollMapPlayerGameInput = scrollMapPlayerGameInput;
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

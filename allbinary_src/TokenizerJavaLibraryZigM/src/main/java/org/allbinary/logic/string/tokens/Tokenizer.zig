@@ -41,12 +41,18 @@ pub const Tokenizer = struct {
     pub fn create1(sep: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(sep);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, sep: ?*String) void {
+        _ = &this;
         this.initFields();
         if (Inheritance.call(TsUtil.getInstance().?, "compareTo", .{ sep, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }) == 0) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Sep provided is not valid"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Sep provided is not valid") }; break :exception error.Exception; }});
         }
         this.sep = sep;
-        return this;
     }
     
 
@@ -77,7 +83,7 @@ pub const Tokenizer = struct {
                 break;
             }
         }
-        return tokenList;
+        return Inheritance.upcast(?*BasicArrayList, tokenList);
     }
     
 
@@ -94,7 +100,7 @@ pub const Tokenizer = struct {
                 break;
             }
         }
-        return tokenVector;
+        return Inheritance.upcast(?*BasicArrayList, tokenVector);
     }
     
 
@@ -106,14 +112,14 @@ pub const Tokenizer = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            string = Inheritance.cast(?*String, Inheritance.fieldPointer(stringVector.?, "objectArray").*[@intCast(index)]);
+            string = Inheritance.upcast(@TypeOf(string), Inheritance.cast(?*String, Inheritance.fieldPointer(stringVector.?, "objectArray").*[@intCast(index)]));
             end = Inheritance.call(string.?, "indexOf", .{ self.sep });
             if (end >= 0) {
                 _ = Inheritance.call(tokenHashtable.?, "put", .{ string.?.substring2(0, end), string.?.substring2(end + 1, string.?.length()) });
             }
             }
         }
-        return tokenHashtable;
+        return Inheritance.upcast(?*ABHashtable, tokenHashtable);
     }
 };
 

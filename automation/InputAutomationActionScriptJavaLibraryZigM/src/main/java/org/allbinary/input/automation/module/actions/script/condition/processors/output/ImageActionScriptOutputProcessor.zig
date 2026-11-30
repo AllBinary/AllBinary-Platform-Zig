@@ -28,6 +28,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const ImageActionScriptOutputInterface = @import("org/allbinary/input/automation/module/actions/script/condition/processors/output/ImageActionScriptOutputInterface.zig").ImageActionScriptOutputInterface;
 const ImageTypes = @import("org/allbinary/input/automation/module/actions/script/condition/processors/output/ImageTypes.zig").ImageTypes;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageActionScriptOutputProcessor = struct {
     const Self = @This();
@@ -42,8 +43,14 @@ pub const ImageActionScriptOutputProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -51,14 +58,14 @@ pub const ImageActionScriptOutputProcessor = struct {
     pub fn process(imageActionScriptOutputInterface: ?*ImageActionScriptOutputInterface, frame: ?*Long) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(String.literal("Start - Processing at: "), Object.toString(Object.of(imageActionScriptOutputInterface))), String.literal("ImageActionScriptOutputProcessor"), commonStrings.?.PROCESS });
+        _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(String.literal("Start - Processing at: "), Object.toString(Object.of(imageActionScriptOutputInterface))), String.literal("ImageActionScriptOutputProcessor"), Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
         const imageTypes: ?*ImageTypes = Inheritance.upcast(?*ImageTypes, Inheritance.receiver(imageActionScriptOutputInterface.?, "getImageTypes").getImageTypes());
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, imageTypes.?.getVector());
         const size: i32 = vector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const imageType: ?*InputImageType = Inheritance.cast(?*InputImageType, Inheritance.call(vector.?, "get", .{ index }));
+            const imageType: ?*InputImageType = Inheritance.upcast(?*InputImageType, Inheritance.cast(?*InputImageType, Inheritance.call(vector.?, "get", .{ index })));
             const imageIOInterface: ?*ImageIOInterface = Inheritance.upcast(?*ImageIOInterface, Inheritance.callStatic(InputImageIOInterfaceFactory, "getInstance", .{ imageType }));
             _ = Inheritance.call(imageIOInterface.?, "save", .{ frame });
             }

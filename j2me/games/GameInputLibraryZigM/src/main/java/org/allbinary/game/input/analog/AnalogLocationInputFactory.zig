@@ -14,11 +14,18 @@ pub const AnalogLocationInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.analog.AnalogLocationInputFactory";
     list: ?*BasicArrayList = null,
-    var instance: ?*AnalogLocationInputFactory = undefined;
+    var instance: ?*AnalogLocationInputFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnalogLocationInputFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -27,24 +34,32 @@ pub const AnalogLocationInputFactory = struct {
     
 
     pub fn getInstance() ?*AnalogLocationInputFactory {
-        return Inheritance.upcast(?*AnalogLocationInputFactory, AnalogLocationInputFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnalogLocationInputFactory, Inheritance.upcast(?*AnalogLocationInputFactory, AnalogLocationInputFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn addPlayer(self: *Self, playerInputId: i32) void {
-        var analogLocationInput: ?*AnalogLocationInput = Inheritance.upcast(?*AnalogLocationInput, AnalogLocationInput.NULL_ANALOG_LOCATION_INPUT);
+        var analogLocationInput: ?*AnalogLocationInput = Inheritance.upcast(?*AnalogLocationInput, (jclinit_N65821: { Inheritance.clinit(AnalogLocationInput); break :jclinit_N65821 Inheritance.Declaring(AnalogLocationInput, "NULL_ANALOG_LOCATION_INPUT").NULL_ANALOG_LOCATION_INPUT; }));
         if (playerInputId < self.list.?.size()) {
-            analogLocationInput = Inheritance.cast(?*AnalogLocationInput, Inheritance.call(self.list.?, "get", .{ playerInputId }));
+            analogLocationInput = Inheritance.upcast(@TypeOf(analogLocationInput), Inheritance.cast(?*AnalogLocationInput, Inheritance.call(self.list.?, "get", .{ playerInputId })));
         }
-        if (Object.same(analogLocationInput, AnalogLocationInput.NULL_ANALOG_LOCATION_INPUT)) {
+        if (Object.same(analogLocationInput, (jclinit_N65970: { Inheritance.clinit(AnalogLocationInput); break :jclinit_N65970 Inheritance.Declaring(AnalogLocationInput, "NULL_ANALOG_LOCATION_INPUT").NULL_ANALOG_LOCATION_INPUT; }))) {
             analogLocationInput = Inheritance.callStatic(AnalogLocationInput, "create1", .{ playerInputId });
             _ = Inheritance.call(self.list.?, "add", .{ analogLocationInput });
         }
@@ -52,12 +67,12 @@ pub const AnalogLocationInputFactory = struct {
     
 
     pub fn getInstanceForPlayer(self: *Self, playerInputId: i32) ?*AnalogLocationInput {
-        return Inheritance.cast(?*AnalogLocationInput, Inheritance.call(self.list.?, "get", .{ playerInputId }));
+        return Inheritance.upcast(?*AnalogLocationInput, Inheritance.upcast(?*AnalogLocationInput, Inheritance.cast(?*AnalogLocationInput, Inheritance.call(self.list.?, "get", .{ playerInputId }))));
     }
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

@@ -36,11 +36,18 @@ pub const NullGameCanvasRunnable = struct {
     pub const java_interfaces = .{ GameCanvasRunnableInterface };
     gameStateFactory: ?*GameStateFactory = null,
     // Implements GameCanvasRunnableInterface
-    pub var NULL_GAME_CANVAS_RUNNABLE: ?*NullGameCanvasRunnable = undefined;
+    pub var NULL_GAME_CANVAS_RUNNABLE: ?*NullGameCanvasRunnable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GAME_CANVAS_RUNNABLE = NullGameCanvasRunnable.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,43 +55,50 @@ pub const NullGameCanvasRunnable = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getTitle(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn isInitialized(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn isPaused(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn unPause(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn pause(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isHighScoreSubmitted(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -92,51 +106,51 @@ pub const NullGameCanvasRunnable = struct {
     // throws Exception
     pub fn setHighScoreSubmitted(self: *Self, highScoreSubmitted: bool) void {
         _ = highScoreSubmitted;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn processGameOver(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isGameOver(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         _ = cmdListener;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn getCurrentStateHashtable(self: *Self) ?*ABHashtable {
-        _ = self;
-        return Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*);
+        _ = &self;
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
     
 
     // throws Exception
     pub fn getLoadStateHashtable(self: *Self) ?*ABHashtable {
-        _ = self;
-        return Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*);
+        _ = &self;
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
     
 
     // throws Exception
     pub fn setLoadStateHashtable(self: *Self, hashtable: ?*ABHashtable) void {
         _ = hashtable;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     
@@ -144,54 +158,54 @@ pub const NullGameCanvasRunnable = struct {
     // throws Exception
     pub fn setGameState(self: *Self, gameState: ?*GameState) void {
         _ = gameState;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getGameState(self: *Self) ?*GameState {
-        return Inheritance.upcast(?*GameState, Inheritance.fieldPointer(self.gameStateFactory.?, "NO_GAME_STATE").*);
+        return Inheritance.upcast(?*GameState, Inheritance.upcast(?*GameState, Inheritance.fieldPointer(self.gameStateFactory.?, "NO_GAME_STATE").*));
     }
     
 
     pub fn itemStateChanged(self: *Self, item: ?*Item) void {
         _ = item;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isRunning(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn setRunning(self: *Self, isRunning_: bool) void {
         _ = isRunning_;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn setThread(self: *Self, thread: ?*Thread) void {
         _ = thread;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn run(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

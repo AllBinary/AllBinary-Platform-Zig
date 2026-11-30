@@ -23,18 +23,32 @@ const Long = @import("java/lang/Long.zig").Long;
 pub const LongData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.java.number.LongData";
-    pub var MAX_LONG_LENGTH: i32 = undefined;
+    pub var MAX_LONG_LENGTH: i32 = 0;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        MAX_LONG_LENGTH = String.valueOf(Inheritance.callStatic(Long, "create1", .{ @as(i64, std.math.maxInt(i64)) }).?).?.length();
+        MAX_LONG_LENGTH = String.valueOf(Inheritance.callStatic(Long, "create1", .{ @as(i64, std.math.maxInt(i64)) })).?.length();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

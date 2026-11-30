@@ -46,9 +46,15 @@ pub const MotionEventCircularPool = struct {
     pub fn create1(id: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(id);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, id: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.eventPool.?, "initAllBinaryEventCircularPool", .{ Inheritance.callStatic(MotionEventFactory, "create2", .{ this.eventPool, id }) });
-        return this;
     }
     
 
@@ -57,7 +63,7 @@ pub const MotionEventCircularPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        return Inheritance.cast(?*MotionGestureEvent, Inheritance.call(self.eventPool.?, "getInstance", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(motionGestureInput.?, "getId").getId(), self.MIN) }));
+        return Inheritance.upcast(?*MotionGestureEvent, Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.call(self.eventPool.?, "getInstance", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(motionGestureInput.?, "getId").getId(), self.MIN) }))));
     }
 };
 

@@ -26,6 +26,14 @@ const JTreeInterface = @import("org/allbinary/input/automation/actions/script/JT
 const CustomTreeNodeInterface = @import("org/allbinary/input/automation/actions/script/condition/CustomTreeNodeInterface.zig").CustomTreeNodeInterface;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+// const Dimension = @import("java/awt/Dimension.zig").Dimension;
+// const GridLayout = @import("java/awt/GridLayout.zig").GridLayout;
+// const MouseAdapter = @import("java/awt/event/MouseAdapter.zig").MouseAdapter;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
+// const JScrollPane = @import("javax/swing/JScrollPane.zig").JScrollPane;
+// const JTree = @import("javax/swing/JTree.zig").JTree;
+const JPopupMenu = JPanel.JPopupMenu;
+const JComponent = JPanel.JComponent;
 const GenericProfileActionScript = @import("org/allbinary/input/automation/module/generic/configuration/profile/actions/script/GenericProfileActionScript.zig").GenericProfileActionScript;
 
 pub const GenericProfileActionScriptJPanel = struct {
@@ -53,12 +61,18 @@ pub const GenericProfileActionScriptJPanel = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ this.commonStrings.?.START, this, this.commonStrings.?.CONSTRUCTOR });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         _ = this.initComponents();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,7 +85,7 @@ pub const GenericProfileActionScriptJPanel = struct {
     
 
     pub fn getGenericProfileActionScript(self: *Self) ?*GenericProfileActionScript {
-        return self.genericProfileActionScript;
+        return Inheritance.upcast(?*GenericProfileActionScript, self.genericProfileActionScript);
     }
     
 
@@ -81,7 +95,7 @@ pub const GenericProfileActionScriptJPanel = struct {
     
 
     pub fn getActionScriptJTree(self: *Self) ?*JTree {
-        return self.actionScriptJTree;
+        return Inheritance.upcast(?*JTree, self.actionScriptJTree);
     }
     
 
@@ -95,18 +109,7 @@ pub const GenericProfileActionScriptJPanel = struct {
         self.actionScriptJTree = JTree.create();
         _ = Inheritance.call(self, "setLayout", .{ Inheritance.callStatic(GridLayout, "create2", .{ 1, 0 }) });
         _ = Inheritance.call(self.actionScriptJTree.?, "setPreferredSize", .{ Inheritance.callStatic(Dimension, "create2", .{ 500, 500 }) });
-        _ = Inheritance.call(self.actionScriptJTree.?, "addMouseListener", .{ MouseAdapter.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             pub fn mouseClicked(self: *Self, evt: ?*MouseEvent) void {
-//                 _ = Inheritance.call(self, "actionScriptJTreeMouseClicked", .{ evt });
-//             }
-//             
-// 
-//             pub fn mouseReleased(self: *Self, evt: ?*MouseEvent) void {
-//                 _ = Inheritance.call(self, "actionScriptJTreeMouseReleased", .{ evt });
-//             }
- });
+        _ = Inheritance.call(self.actionScriptJTree.?, "addMouseListener", .{ Inheritance.upcast(?*MouseAdapter, Anonymous1.create(self)) });
         _ = Inheritance.call(self.jScrollPane1.?, "setViewportView", .{ self.actionScriptJTree });
         _ = Inheritance.call(self, "add", .{ self.jScrollPane1 });
     }
@@ -114,12 +117,12 @@ pub const GenericProfileActionScriptJPanel = struct {
 
     pub fn actionScriptJTreeMouseReleased(self: *Self, evt: ?*MouseEvent) void {
         const button: i32 = evt.?.getButton();
-        if (button == MouseEvent.BUTTON3) {
+        if (button == (jclinit_N67197: { Inheritance.clinit(MouseEvent); break :jclinit_N67197 Inheritance.Declaring(MouseEvent, "BUTTON3").BUTTON3; })) {
             const treePath: ?*TreePath = Inheritance.upcast(?*TreePath, Inheritance.receiverOf(self.getActionScriptJTree().?, "getSelectionPath").getSelectionPath());
-            if (treePath != null) {
+            if (!Object.isNull(treePath)) {
                 const anyType: ?Object = Inheritance.upcast(?Object, treePath.?.getLastPathComponent());
                 if (Object.instanceOf(Object.of(anyType), CustomTreeNodeInterface)) {
-                    const customTreeNodeInterface: ?*CustomTreeNodeInterface = Inheritance.cast(?*CustomTreeNodeInterface, anyType);
+                    const customTreeNodeInterface: ?*CustomTreeNodeInterface = Inheritance.upcast(?*CustomTreeNodeInterface, Inheritance.cast(?*CustomTreeNodeInterface, anyType));
                     const jPopupMenu: ?*JPopupMenu = Inheritance.upcast(?*JPopupMenu, Inheritance.receiver(customTreeNodeInterface.?, "getJPopupMenu").getJPopupMenu());
                     _ = Inheritance.call(jPopupMenu.?, "show", .{ Inheritance.cast(?*JComponent, evt.?.getSource()), evt.?.getX(), evt.?.getY() });
                 }
@@ -130,7 +133,41 @@ pub const GenericProfileActionScriptJPanel = struct {
 
     pub fn actionScriptJTreeMouseClicked(self: *Self, evt: ?*MouseEvent) void {
         _ = evt;
-        _ = self;
+        _ = &self;
     }
+
+    // Java anonymous class body: new MouseAdapter() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.input.automation.module.generic.configuration.profile.actions.script.GenericProfileActionScriptJPanel$1";
+        base: MouseAdapter = undefined,
+        jouter: ?*Self = null,
+
+        pub fn create(jouter: ?*Self) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            pub fn mouseClicked(jself: *Self1, evt: ?*MouseEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                _ = Inheritance.call(self, "actionScriptJTreeMouseClicked", .{ evt });
+            }
+            
+
+            pub fn mouseReleased(jself: *Self1, evt: ?*MouseEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                _ = Inheritance.call(self, "actionScriptJTreeMouseReleased", .{ evt });
+            }
+    };
 };
 

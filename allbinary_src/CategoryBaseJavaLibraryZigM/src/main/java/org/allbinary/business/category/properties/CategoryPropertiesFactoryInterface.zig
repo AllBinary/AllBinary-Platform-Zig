@@ -27,7 +27,7 @@ pub const CategoryPropertiesFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInstanceFn: *const fn (pointer: *anyopaque) ?*CategoryPropertiesInterface,
+    getInstanceFn: *const fn (interface_pointer: *anyopaque) ?*CategoryPropertiesInterface,
 
     pub fn getInstance(self: *Self) ?*CategoryPropertiesInterface {
         return self.getInstanceFn(self.pointer);
@@ -39,14 +39,15 @@ pub const CategoryPropertiesFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInstance(pointer: *anyopaque) ?*CategoryPropertiesInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInstance(interface_pointer: *anyopaque) ?*CategoryPropertiesInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.receiver(implementation, "getInstance").getInstance());
             }
         };

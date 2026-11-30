@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Manager = @import("javax/microedition/media/Manager.zig").Manager;
-// const MediaException = @import("javax/microedition/media/MediaException.zig").MediaException;
-// const Player = @import("javax/microedition/media/Player.zig").Player;
+const Manager = @import("javax/microedition/media/Manager.zig").Manager;
+const MediaException = @import("javax/microedition/media/MediaException.zig").MediaException;
+const Player = @import("javax/microedition/media/Player.zig").Player;
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
 const Features = @import("org/allbinary/game/configuration/feature/Features.zig").Features;
 const GameFeatureFactory = @import("org/allbinary/game/configuration/feature/GameFeatureFactory.zig").GameFeatureFactory;
@@ -30,6 +30,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const NoPlayer = @import("org/allbinary/media/audio/NoPlayer.zig").NoPlayer;
 const Sounds = @import("org/allbinary/media/audio/Sounds.zig").Sounds;
 const SoundsFactoryInterface = @import("org/allbinary/media/audio/SoundsFactoryInterface.zig").SoundsFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //MediaMIDP2ForHTMLJavaLibrary
 pub const AllBinaryMediaManager = struct {
@@ -41,7 +42,13 @@ pub const AllBinaryMediaManager = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -64,7 +71,7 @@ pub const AllBinaryMediaManager = struct {
     pub fn init(soundsFactoryInterface: ?*SoundsFactoryInterface) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonString: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "putF", .{ commonString.?.START, AllBinaryMediaManager.THIS, commonString.?.INIT });
+        _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonString.?, "START").*, AllBinaryMediaManager.THIS, Inheritance.fieldPointer(commonString.?, "INIT").* });
         _ = Inheritance.call(ProgressCanvasFactory.getInstance().?, "addNormalPortion", .{ 50, String.literal("Media Manager") });
         _ = Inheritance.callStatic(Sounds, "create1", .{ soundsFactoryInterface }).init();
     }
@@ -80,14 +87,14 @@ pub const AllBinaryMediaManager = struct {
 
     // throws Exception
     pub fn createPlayer(resource: ?*String) ?*Player {
-        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ GameFeatureFactory.getInstance().?.SOUND })) {
-            if (Inheritance.call(TsUtil.getInstance().?, "compareTo", .{ resource, Manager.TONE_DEVICE_LOCATOR }) == 0) {
+        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "SOUND").* })) {
+            if (Inheritance.call(TsUtil.getInstance().?, "compareTo", .{ resource, (jclinit_N66638: { Inheritance.clinit(Manager); break :jclinit_N66638 Inheritance.Declaring(Manager, "TONE_DEVICE_LOCATOR").TONE_DEVICE_LOCATOR; }) }) == 0) {
                 return Inheritance.upcast(?*Player, Inheritance.callStatic(Manager, "createPlayer", .{ resource }));
             } else {
                 return Inheritance.upcast(?*Player, Inheritance.callStatic(Manager, "createPlayer", .{ resource.?.substring2(0, resource.?.length() - 4) }));
             }
         } else {
-            return Inheritance.upcast(?*Player, NoPlayer.NO_PLAYER);
+            return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, (jclinit_N66574: { Inheritance.clinit(NoPlayer); break :jclinit_N66574 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; })));
         }
     }
     
@@ -97,7 +104,7 @@ pub const AllBinaryMediaManager = struct {
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ GameFeatureFactory.getInstance().?.SOUND })) {
+        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "SOUND").* })) {
             _ = Inheritance.callStatic(Manager, "playTone", .{ frequency, time, volume });
         }
     }

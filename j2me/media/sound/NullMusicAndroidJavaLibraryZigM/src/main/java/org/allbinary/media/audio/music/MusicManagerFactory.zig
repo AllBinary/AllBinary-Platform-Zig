@@ -29,12 +29,18 @@ pub const MusicManagerFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn createMusicManager(soundList: ?*BasicArrayList) ?*MusicManager {
-        return Inheritance.callStatic(MusicManager, "create2", .{ MusicService, soundList });
+        return Inheritance.callStatic(MusicManager, "create2", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(MusicService)))), soundList });
     }
 };
 

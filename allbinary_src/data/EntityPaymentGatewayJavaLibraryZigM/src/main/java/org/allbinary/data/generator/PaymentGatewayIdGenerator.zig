@@ -22,6 +22,7 @@ const PATH_GLOBALS = @import("org/allbinary/globals/PATH_GLOBALS.zig").PATH_GLOB
 const URLGLOBALS = @import("org/allbinary/globals/URLGLOBALS.zig").URLGLOBALS;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const UniqueIdGenerator = @import("org/allbinary/data/generator/UniqueIdGenerator.zig").UniqueIdGenerator;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentGatewayIdGenerator = struct {
     const Self = @This();
@@ -37,16 +38,22 @@ pub const PaymentGatewayIdGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = UniqueIdGenerator.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getMainPath() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.INIT_PATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.IDFILE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ UniqueIdGenerator.EXT });
-        _ = Inheritance.call(&this.base, "setFile", .{ Object.toString(Object.of(stringBuffer)), this.IDFILE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N65899: { Inheritance.clinit(UniqueIdGenerator); break :jclinit_N65899 Inheritance.Declaring(UniqueIdGenerator, "EXT").EXT; }) });
+        _ = Inheritance.callSuper(&this.base, "setFile", .{ Object.toString(Object.of(stringBuffer)), this.IDFILE });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

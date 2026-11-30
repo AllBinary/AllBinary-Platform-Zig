@@ -27,22 +27,37 @@ pub const DestroyableBaseBehavior = struct {
     pub const java_name = "org.allbinary.game.combat.destroy.DestroyableBaseBehavior";
     pub const java_interfaces = .{ DestroyableInterface };
     // Implements DestroyableInterface
-    var instance: ?*DestroyableBaseBehavior = undefined;
+    var instance: ?*DestroyableBaseBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DestroyableBaseBehavior.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*DestroyableBaseBehavior {
-        return Inheritance.upcast(?*DestroyableBaseBehavior, DestroyableBaseBehavior.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DestroyableBaseBehavior, Inheritance.upcast(?*DestroyableBaseBehavior, DestroyableBaseBehavior.instance));
     }
     
 
@@ -53,14 +68,14 @@ pub const DestroyableBaseBehavior = struct {
 
     // throws Exception
     pub fn isDestroyed(self: *Self) bool {
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
         _ = destroyed;
-        _ = self;
+        _ = &self;
     }
 };
 

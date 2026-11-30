@@ -47,11 +47,17 @@ pub const GameFrameRunnable = struct {
     pub fn create1(allBinaryGameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameRunnable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(allBinaryGameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.allBinaryGameCanvas = allBinaryGameCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

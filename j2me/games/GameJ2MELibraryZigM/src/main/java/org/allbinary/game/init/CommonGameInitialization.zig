@@ -45,16 +45,22 @@ pub const CommonGameInitialization = struct {
     pub fn create2(resourceInitializationArray: []?*ResourceInitialization, portion: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseGameInitialization, "create2", .{ resourceInitializationArray, portion }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(resourceInitializationArray, portion);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, resourceInitializationArray: []?*ResourceInitialization, portion: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ resourceInitializationArray, portion });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, level: i32) void {
-        _ = Inheritance.call(&self.base, "init", .{ abeClientInformation, commandListener, level });
+        _ = Inheritance.callSuper(&self.base, "init", .{ abeClientInformation, commandListener, level });
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
         if (!Inheritance.receiver(self, "isGameInitialized").isGameInitialized() and level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel()) {
             _ = Inheritance.call(self, "setGameInitialized", .{ true });
@@ -68,13 +74,13 @@ pub const CommonGameInitialization = struct {
             _ = self.initGame();
             _ = Inheritance.receiver(Inheritance.fieldPointer(self, "resourceInitializationArray").*[@intCast(Inheritance.fieldPointer(self, "GAME_RESOURCES").*)].?, "init").init();
         }
-        _ = Inheritance.call(&self.base, "resourceInitialization", .{ level });
+        _ = Inheritance.callSuper(&self.base, "resourceInitialization", .{ level });
     }
     
 
     // throws Exception
     pub fn initGame(self: *Self) void {
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
 };
 

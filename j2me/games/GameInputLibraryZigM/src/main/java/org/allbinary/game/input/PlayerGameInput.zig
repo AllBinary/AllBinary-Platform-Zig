@@ -48,11 +48,17 @@ pub const PlayerGameInput = struct {
     pub fn create3(gameKeyEventList: ?*BasicArrayList, removalGameKeyEventList: ?*BasicArrayList, playerInputId: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameInput, "create2", .{ gameKeyEventList, removalGameKeyEventList }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(gameKeyEventList, removalGameKeyEventList, playerInputId);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, gameKeyEventList: ?*BasicArrayList, removalGameKeyEventList: ?*BasicArrayList, playerInputId: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ gameKeyEventList, removalGameKeyEventList });
         this.initFields();
         this.playerInputId = playerInputId;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

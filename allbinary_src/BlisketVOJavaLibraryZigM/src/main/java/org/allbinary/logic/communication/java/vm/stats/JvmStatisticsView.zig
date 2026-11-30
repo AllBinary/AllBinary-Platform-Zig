@@ -25,6 +25,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const JvmStatisticsData = @import("org/allbinary/logic/communication/java/vm/stats/JvmStatisticsData.zig").JvmStatisticsData;
 const JvmStatisticsMapping = @import("org/allbinary/logic/communication/java/vm/stats/JvmStatisticsMapping.zig").JvmStatisticsMapping;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const JvmStatisticsView = struct {
     const Self = @This();
@@ -36,17 +37,23 @@ pub const JvmStatisticsView = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(JvmStatisticsMapping, "create", .{  }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{  });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self, "toHashMap").toHashMap());
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, JvmStatisticsData.NAME, hashMap }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N65868: { Inheritance.clinit(JvmStatisticsData); break :jclinit_N65868 Inheritance.Declaring(JvmStatisticsData, "NAME").NAME; }), hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

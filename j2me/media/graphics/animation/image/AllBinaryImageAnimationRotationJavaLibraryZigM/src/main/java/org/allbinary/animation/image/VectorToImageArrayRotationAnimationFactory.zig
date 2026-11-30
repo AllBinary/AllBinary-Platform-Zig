@@ -44,7 +44,7 @@ pub const VectorToImageArrayRotationAnimationFactory = struct {
     angleIncrement: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.imageArray = NullImage.NULL_IMAGE_ARRAY;
+        this.imageArray = (jclinit_N65979: { Inheritance.clinit(NullImage); break :jclinit_N65979 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; });
         this.angleIncrement = 0;
     }
     
@@ -52,18 +52,24 @@ pub const VectorToImageArrayRotationAnimationFactory = struct {
     pub fn create3(vectorInfo: ?*VectorInfo, basicColor: ?*BasicColor, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ Inheritance.call(AnimationFrameToImageUtil.getInstance().?, "getInstanceTranslate", .{ vectorInfo.?.getWidth(), vectorInfo.?.getHeight(), Inheritance.callStatic(VectorAnimation, "createVectorAnimation", .{ vectorInfo.?.getPoints(), basicColor, animationBehaviorFactory.?.getOrCreateInstance() }) }), PrimitiveIntUtil.getArrayInstance(), 0, 0, 0, 0, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(vectorInfo, basicColor, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, vectorInfo: ?*VectorInfo, basicColor: ?*BasicColor, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ Inheritance.call(AnimationFrameToImageUtil.getInstance().?, "getInstanceTranslate", .{ vectorInfo.?.getWidth(), vectorInfo.?.getHeight(), Inheritance.callStatic(VectorAnimation, "createVectorAnimation", .{ vectorInfo.?.getPoints(), basicColor, animationBehaviorFactory.?.getOrCreateInstance() }) }), PrimitiveIntUtil.getArrayInstance(), 0, 0, 0, 0, animationBehaviorFactory });
         this.initFields();
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
         const angleFactory: ?*AngleFactory = Inheritance.upcast(?*AngleFactory, AngleFactory.getInstance());
-        self.angleIncrement = (divide_N66410: { const left_N66410 = Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*; const right_N66410 = Inheritance.receiverOf(GameConfigurationCentral.getInstance().?, "getGameControlFidelity").getGameControlFidelity(); break :divide_N66410 if (comptime @typeInfo(@TypeOf(left_N66410)) == .int or @TypeOf(left_N66410) == comptime_int) @divTrunc(left_N66410, right_N66410) else left_N66410 / right_N66410; });
+        self.angleIncrement = Inheritance.divide(Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*, Inheritance.receiverOf(GameConfigurationCentral.getInstance().?, "getGameControlFidelity").getGameControlFidelity());
         self.imageArray = Inheritance.upcast(@TypeOf(self.imageArray), Inheritance.call(ImageToRotationImageArrayUtil.getInstance().?, "generate", .{ Inheritance.receiver(self, "getImage").getImage(), self.getAngleIncrement(), Inheritance.number(i32, Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*) }));
     }
     
@@ -72,9 +78,9 @@ pub const VectorToImageArrayRotationAnimationFactory = struct {
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
         if (Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").* != 0 or Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").* != 0) {
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "create6", .{ self.imageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ @as(i16, @intCast(self.getAngleIncrement())) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").*, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "create6", .{ self.imageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, self.getAngleIncrement()) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dx").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "animationFactoryInitializationVisitor").*.?, "dy").*, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
         } else {
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "createAnimation", .{ self.imageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ @as(i16, @intCast(self.angleIncrement)) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayRotationAnimation, "createAnimation", .{ self.imageArray, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, self.angleIncrement) }), Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*), Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
         }
     }
     
@@ -86,7 +92,7 @@ pub const VectorToImageArrayRotationAnimationFactory = struct {
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

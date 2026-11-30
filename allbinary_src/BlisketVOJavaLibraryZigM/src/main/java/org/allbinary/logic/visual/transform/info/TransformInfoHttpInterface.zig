@@ -31,9 +31,9 @@ pub const TransformInfoHttpInterface = struct {
     object: Object,
     base: TransformInfoInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getWeblisketSessionFn: *const fn (pointer: *anyopaque) ?*WeblisketSessionInterface,
-    getPageContextFn: *const fn (pointer: *anyopaque) ?*PageContext,
-    getPropertiesHashMapFn: *const fn (pointer: *anyopaque) ?*HashMap,
+    getWeblisketSessionFn: *const fn (interface_pointer: *anyopaque) ?*WeblisketSessionInterface,
+    getPageContextFn: *const fn (interface_pointer: *anyopaque) ?*PageContext,
+    getPropertiesHashMapFn: *const fn (interface_pointer: *anyopaque) ?*HashMap,
 
     pub fn getWeblisketSession(self: *Self) ?*WeblisketSessionInterface {
         return self.getWeblisketSessionFn(self.pointer);
@@ -53,22 +53,23 @@ pub const TransformInfoHttpInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getWeblisketSession(pointer: *anyopaque) ?*WeblisketSessionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWeblisketSession(interface_pointer: *anyopaque) ?*WeblisketSessionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*WeblisketSessionInterface, Inheritance.receiver(implementation, "getWeblisketSession").getWeblisketSession());
             }
-            fn getPageContext(pointer: *anyopaque) ?*PageContext {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPageContext(interface_pointer: *anyopaque) ?*PageContext {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*PageContext, Inheritance.receiver(implementation, "getPageContext").getPageContext());
             }
-            fn getPropertiesHashMap(pointer: *anyopaque) ?*HashMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPropertiesHashMap(interface_pointer: *anyopaque) ?*HashMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HashMap, Inheritance.receiver(implementation, "getPropertiesHashMap").getPropertiesHashMap());
             }
         };

@@ -30,6 +30,7 @@ const MotionRectangles = @import("org/allbinary/media/image/comparison/motion/Mo
 const MotionRectanglesImageInputOutput = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesImageInputOutput.zig").MotionRectanglesImageInputOutput;
 const MotionRectanglesResultsEvent = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesResultsEvent.zig").MotionRectanglesResultsEvent;
 const MotionRectanglesResultsListener = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesResultsListener.zig").MotionRectanglesResultsListener;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SaveMotionRectanglesResultsWorker = struct {
     const Self = @This();
@@ -52,14 +53,20 @@ pub const SaveMotionRectanglesResultsWorker = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.motionRectanglesVector = Inheritance.upcast(@TypeOf(this.motionRectanglesVector), BasicArrayListD.create());
-        return this;
     }
     
 
     pub fn getMotionRectanglesVector(self: *Self) ?*BasicArrayList {
-        return self.motionRectanglesVector;
+        return Inheritance.upcast(?*BasicArrayList, self.motionRectanglesVector);
     }
     
 
@@ -92,19 +99,19 @@ pub const SaveMotionRectanglesResultsWorker = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ true });
             const timeHelper: ?*TimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1000 });
             _ = timeHelper.?.setStartTimeTNT();
-            const motionRectanglesResultsEvent: ?*MotionRectanglesResultsEvent = Inheritance.cast(?*MotionRectanglesResultsEvent, Inheritance.call(self.getMotionRectanglesVector().?, "get", .{ 0 }));
+            const motionRectanglesResultsEvent: ?*MotionRectanglesResultsEvent = Inheritance.upcast(?*MotionRectanglesResultsEvent, Inheritance.cast(?*MotionRectanglesResultsEvent, Inheritance.call(self.getMotionRectanglesVector().?, "get", .{ 0 })));
             const motionRectangles: ?*MotionRectangles = Inheritance.upcast(?*MotionRectangles, Inheritance.receiver(motionRectanglesResultsEvent.?, "getMotionRectangles").getMotionRectangles());
             _ = Inheritance.call(MotionRectanglesImageInputOutput.create(), "save", .{ motionRectangles, Inheritance.receiver(motionRectanglesResultsEvent.?, "getFrame").getFrame() });
             _ = Inheritance.call(self.getMotionRectanglesVector().?, "remove", .{ motionRectangles });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ CommonLabels.getInstance().?.ELAPSED + timeHelper.?.getElapsedTNT(), self, self.commonStrings.?.RUN });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "ELAPSED").*, timeHelper.?.getElapsedTNT()), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
     }
 };
 

@@ -25,16 +25,24 @@ const BundleContext = @import("org/osgi/framework/BundleContext.zig").BundleCont
 const ServiceReference = @import("org/osgi/framework/ServiceReference.zig").ServiceReference;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const OSGIServiceInterface = @import("org/allbinary/osgi/OSGIServiceInterface.zig").OSGIServiceInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OSGIServiceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.osgi.service.OSGIServiceUtil";
     logUtil: ?*LogUtil = null,
-    var instance: ?*OSGIServiceUtil = undefined;
+    var instance: ?*OSGIServiceUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OSGIServiceUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,39 +51,47 @@ pub const OSGIServiceUtil = struct {
     
 
     pub fn getInstance() ?*OSGIServiceUtil {
-        return Inheritance.upcast(?*OSGIServiceUtil, OSGIServiceUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OSGIServiceUtil, Inheritance.upcast(?*OSGIServiceUtil, OSGIServiceUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn getServicesObjectVector(self: *Self, bundleContext: ?*BundleContext, serviceReferences: []?*ServiceReference) ?*BasicArrayList {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        if (serviceReferences != null) {
+        if (!Object.isNull(serviceReferences)) {
             const size: i32 = @as(i32, @intCast(serviceReferences.len));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Service References: "), size), self, String.literal("getServicesObjectVector") });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 const serviceReference: ?*ServiceReference = Inheritance.upcast(?*ServiceReference, serviceReferences[@intCast(index)]);
-                if (serviceReference != null) {
-                    const osgiServiceInterface: ?*OSGIServiceInterface = Inheritance.cast(?*OSGIServiceInterface, Inheritance.call(bundleContext.?, "getService", .{ serviceReference }));
-                    if (osgiServiceInterface == null) {
-                        std.debug.panic("{any}", .{exception: { _ = String.literal("No Service For Reference"); break :exception error.Exception; }});
+                if (!Object.isNull(serviceReference)) {
+                    const osgiServiceInterface: ?*OSGIServiceInterface = Inheritance.upcast(?*OSGIServiceInterface, Inheritance.cast(?*OSGIServiceInterface, Inheritance.call(bundleContext.?, "getService", .{ serviceReference })));
+                    if (Object.isNull(osgiServiceInterface)) {
+                        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Service For Reference") }; break :exception error.Exception; }});
                     }
                     _ = Inheritance.call(vector.?, "add", .{ osgiServiceInterface });
                 }
                 }
             }
         }
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

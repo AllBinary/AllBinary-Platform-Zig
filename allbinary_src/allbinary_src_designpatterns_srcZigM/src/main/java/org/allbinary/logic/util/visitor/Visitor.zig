@@ -27,11 +27,18 @@ pub const Visitor = struct {
     pub const java_interfaces = .{ VisitorInterface };
     nullUtil: ?*NullUtil = null,
     // Implements VisitorInterface
-    var instance: ?*Visitor = undefined;
+    var instance: ?*Visitor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Visitor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,21 +46,29 @@ pub const Visitor = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         _ = anyType;
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(self.nullUtil.?, "NULL_OBJECT").*);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(self.nullUtil.?, "NULL_OBJECT").*));
     }
     
 
     pub fn getInstance() ?*Visitor {
-        return Inheritance.upcast(?*Visitor, Visitor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*Visitor, Inheritance.upcast(?*Visitor, Visitor.instance));
     }
 };
 

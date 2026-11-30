@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const JspTagException = @import("javax/servlet/jsp/JspTagException.zig").JspTagException;
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const StoreValidationTransformTag = @import("tags/StoreValidationTransformTag.zig").StoreValidationTransformTag;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ViewCustomizersTag = struct {
     const Self = @This();
@@ -31,9 +32,15 @@ pub const ViewCustomizersTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = StoreValidationTransformTag.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -42,11 +49,11 @@ pub const ViewCustomizersTag = struct {
         { // try
             _ = Inheritance.call(self, "setName", .{ String.literal("Add Validation Customizers View") });
             _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.admin.customizers.CustomizersValidationView") });
-            return self.base.doStartTag();
+            return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

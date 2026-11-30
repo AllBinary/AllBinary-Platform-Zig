@@ -57,11 +57,17 @@ pub const PopupMenuInputProcessor = struct {
     pub fn create4(gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*MyCanvas, rectangle: ?*Rectangle) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicMenuInputProcessor, "create3", .{ gameKeyEventList, playerInputId, gameCanvas }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(gameKeyEventList, playerInputId, gameCanvas, rectangle);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*MyCanvas, rectangle: ?*Rectangle) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ gameKeyEventList, playerInputId, gameCanvas });
         this.initFields();
         this.rectangle = rectangle;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -72,8 +78,8 @@ pub const PopupMenuInputProcessor = struct {
 
     // throws Exception
     pub fn processInput(self: *Self, key: i32) i32 {
-        if (key == Canvas.KEY_STAR) {
-            const gameCanvas: ?*AllBinaryGameCanvas = Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.receiver(self, "getCanvas").getCanvas());
+        if (key == (jclinit_N66498: { Inheritance.clinit(Canvas); break :jclinit_N66498 Inheritance.Declaring(Canvas, "KEY_STAR").KEY_STAR; })) {
+            const gameCanvas: ?*AllBinaryGameCanvas = Inheritance.upcast(?*AllBinaryGameCanvas, Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.receiver(self, "getCanvas").getCanvas()));
             _ = Inheritance.receiver(gameCanvas.?, "toggleMenu").toggleMenu();
             return 1;
         }
@@ -92,7 +98,7 @@ pub const PopupMenuInputProcessor = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                gameKeyEvent = Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+                gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
                 if (!Object.isNull(gameKeyEvent)) {
                     key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
                     if (Inheritance.call(self, "processInput", .{ key }) == 1) {
@@ -118,7 +124,7 @@ pub const PopupMenuInputProcessor = struct {
     pub fn processMotionInputs(self: *Self) i32 {
         const lastIndex: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "size").size() - 1;
         if (lastIndex >= 0) {
-            const motionGestureEvent: ?*MotionGestureEvent = Inheritance.cast(?*MotionGestureEvent, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "objectArray").*[@intCast(lastIndex)]);
+            const motionGestureEvent: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "objectArray").*[@intCast(lastIndex)]));
             _ = Inheritance.call(self, "processMotionInput", .{ motionGestureEvent });
         }
         _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "motionGestureEventList").*.?, "clear").clear();
@@ -139,7 +145,7 @@ pub const PopupMenuInputProcessor = struct {
             const rectPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(self.rectangle.?, "getPoint").getPoint());
             if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ rectPoint.?.getX(), rectPoint.?.getY(), Inheritance.receiver(self.rectangle.?, "getMaxX").getMaxX() + 20, Inheritance.receiver(self.rectangle.?, "getMaxY").getMaxY(), point.?.getX(), point.?.getY() })) {
                 if (self.clickTimeHelper.?.isTimeTNT()) {
-                    const gameCanvas: ?*AllBinaryGameCanvas = Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.receiver(self, "getCanvas").getCanvas());
+                    const gameCanvas: ?*AllBinaryGameCanvas = Inheritance.upcast(?*AllBinaryGameCanvas, Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.receiver(self, "getCanvas").getCanvas()));
                     _ = Inheritance.receiver(gameCanvas.?, "toggleMenu").toggleMenu();
                 }
             }

@@ -23,11 +23,18 @@ pub const LifeResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.life.LifeResources";
     RESOURCE: ?*String = null,
-    var SINGLETON: ?*LifeResources = undefined;
+    var SINGLETON: ?*LifeResources = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = LifeResources.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const LifeResources = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LifeResources {
-        return Inheritance.upcast(?*LifeResources, LifeResources.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*LifeResources, Inheritance.upcast(?*LifeResources, LifeResources.SINGLETON));
     }
 };
 

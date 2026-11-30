@@ -18,6 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const Point = ProfileActionScriptInputInterface.Point;
 const ProfileActionScriptInputInterface = @import("org/allbinary/input/automation/actions/script/condition/processors/input/ProfileActionScriptInputInterface.zig").ProfileActionScriptInputInterface;
 
 // Java interface: an implementation is a pointer and a table of functions
@@ -28,11 +29,11 @@ pub const MouseActionScriptInputInterface = struct {
     object: Object,
     base: ProfileActionScriptInputInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setPointFn: *const fn (pointer: *anyopaque, point: ?*Point) void,
-    getPointFn: *const fn (pointer: *anyopaque) ?*Point,
-    getButtonClicksFn: *const fn (pointer: *anyopaque) i32,
-    setButtonClicksFn: *const fn (pointer: *anyopaque, buttons: i32) void,
-    logFn: *const fn (pointer: *anyopaque) void,
+    setPointFn: *const fn (interface_pointer: *anyopaque, point: ?*Point) void,
+    getPointFn: *const fn (interface_pointer: *anyopaque) ?*Point,
+    getButtonClicksFn: *const fn (interface_pointer: *anyopaque) i32,
+    setButtonClicksFn: *const fn (interface_pointer: *anyopaque, buttons: i32) void,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn setPoint(self: *Self, point: ?*Point) void {
         return self.setPointFn(self.pointer, point);
@@ -60,30 +61,31 @@ pub const MouseActionScriptInputInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setPoint(pointer: *anyopaque, point: ?*Point) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPoint").setPoint(point);
+            fn setPoint(interface_pointer: *anyopaque, point: ?*Point) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPoint", .{ point });
             }
-            fn getPoint(pointer: *anyopaque) ?*Point {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPoint(interface_pointer: *anyopaque) ?*Point {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Point, Inheritance.receiver(implementation, "getPoint").getPoint());
             }
-            fn getButtonClicks(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getButtonClicks(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getButtonClicks").getButtonClicks();
             }
-            fn setButtonClicks(pointer: *anyopaque, buttons: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setButtonClicks").setButtonClicks(buttons);
+            fn setButtonClicks(interface_pointer: *anyopaque, buttons: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setButtonClicks", .{ buttons });
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
         };

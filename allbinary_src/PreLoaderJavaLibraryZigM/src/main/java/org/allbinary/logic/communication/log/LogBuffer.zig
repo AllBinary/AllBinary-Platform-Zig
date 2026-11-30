@@ -39,9 +39,15 @@ pub const LogBuffer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.logEntryVector = Inheritance.upcast(@TypeOf(this.logEntryVector), BasicArrayListD.create());
-        return this;
     }
     
 
@@ -55,7 +61,7 @@ pub const LogBuffer = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const log: ?*Log = Inheritance.cast(?*Log, Inheritance.call(self.logEntryVector.?, "get", .{ index }));
+            const log: ?*Log = Inheritance.upcast(?*Log, Inheritance.cast(?*Log, Inheritance.call(self.logEntryVector.?, "get", .{ index })));
             _ = Inheritance.call(self.logUtil.?, "putL", .{ log });
             }
         }

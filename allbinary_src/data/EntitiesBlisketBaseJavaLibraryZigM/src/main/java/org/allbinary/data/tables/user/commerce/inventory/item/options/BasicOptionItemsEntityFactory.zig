@@ -20,17 +20,27 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicOptionItemsEntity = @import("org/allbinary/data/tables/user/commerce/inventory/item/options/BasicOptionItemsEntity.zig").BasicOptionItemsEntity;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicOptionItemsEntityFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.tables.user.commerce.inventory.item.options.BasicOptionItemsEntityFactory";
     logUtil: ?*LogUtil = null,
-    var instance: ?*BasicOptionItemsEntityFactory = undefined;
+    var instance: ?*BasicOptionItemsEntityFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicOptionItemsEntityFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,27 +49,35 @@ pub const BasicOptionItemsEntityFactory = struct {
     
 
     pub fn getInstance() ?*BasicOptionItemsEntityFactory {
-        return Inheritance.upcast(?*BasicOptionItemsEntityFactory, BasicOptionItemsEntityFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicOptionItemsEntityFactory, Inheritance.upcast(?*BasicOptionItemsEntityFactory, BasicOptionItemsEntityFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getBasicOptionItemsEntityInstance(self: *Self) ?*BasicOptionItemsEntity {
-        _ = self;
+        _ = &self;
         { // try
             return BasicOptionItemsEntity.create();
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.ENTITYFACTORYERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.GET_INSTANCE, e });
+//             if (Inheritance.call((jclinit_N66046: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66046 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "ENTITYFACTORYERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
 //             return null;
     }

@@ -27,7 +27,13 @@ pub const ItemPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -36,7 +42,7 @@ pub const ItemPaintable = struct {
         _ = currentIndex;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
 };
 

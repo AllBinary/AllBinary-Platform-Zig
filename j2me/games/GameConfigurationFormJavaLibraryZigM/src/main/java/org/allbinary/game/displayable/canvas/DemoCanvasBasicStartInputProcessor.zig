@@ -38,9 +38,15 @@ pub const DemoCanvasBasicStartInputProcessor = struct {
     pub fn create2(gameKeyEventList: ?*BasicArrayList, gameCanvas: ?*RunnableCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicMenuInputProcessor, "create3", .{ gameKeyEventList, -1, gameCanvas }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(gameKeyEventList, gameCanvas);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, gameKeyEventList: ?*BasicArrayList, gameCanvas: ?*RunnableCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ gameKeyEventList, -1, gameCanvas });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -52,11 +58,11 @@ pub const DemoCanvasBasicStartInputProcessor = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            gameKeyEvent = Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Start GameKey: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ gameKeyEvent }) }))), self, Inheritance.fieldPointer(GameInputStrings.getInstance().?, "PROCESS_INPUT").* });
             }
         }
-        _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getCanvas").getCanvas().?, "getCustomCommandListener").getCustomCommandListener().?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "START_COMMAND").*, NullCanvas.NULL_CANVAS });
+        _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getCanvas").getCanvas().?, "getCustomCommandListener").getCustomCommandListener().?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "START_COMMAND").*, (jclinit_N66353: { Inheritance.clinit(NullCanvas); break :jclinit_N66353 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
         return size;
     }
 };

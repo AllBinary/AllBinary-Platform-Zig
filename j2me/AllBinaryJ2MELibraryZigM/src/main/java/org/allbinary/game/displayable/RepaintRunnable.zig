@@ -40,11 +40,17 @@ pub const RepaintRunnable = struct {
     pub fn create1(canvas: ?*Canvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ARunnable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(canvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, canvas: ?*Canvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.canvas = canvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

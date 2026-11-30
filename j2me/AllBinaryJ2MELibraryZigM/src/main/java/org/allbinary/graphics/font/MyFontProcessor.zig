@@ -24,38 +24,55 @@ const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 pub const MyFontProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.font.MyFontProcessor";
-    var instance: ?*MyFontProcessor = undefined;
+    var instance: ?*MyFontProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MyFontProcessor.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn defaultCharWidth(font: ?*Font) i32 {
+        Self.jclinit();
         return Inheritance.call(font.?, "charWidth", .{ 'C' });
     }
     
 
     pub fn defaultStringWidth(font: ?*Font, size: i32) i32 {
+        Self.jclinit();
         return Inheritance.arithmetic(.multiply, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }), size);
     }
     
 
     pub fn getInstance() ?*MyFontProcessor {
-        return Inheritance.upcast(?*MyFontProcessor, MyFontProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MyFontProcessor, Inheritance.upcast(?*MyFontProcessor, MyFontProcessor.instance));
     }
     
 
     pub fn process(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

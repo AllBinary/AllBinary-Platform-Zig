@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Closeable = @import("java/io/Closeable.zig").Closeable;
-// const FileReader = @import("java/io/FileReader.zig").FileReader;
+const Closeable = @import("java/io/Closeable.zig").Closeable;
+const FileReader = @import("java/io/FileReader.zig").FileReader;
 // const LineNumberReader = @import("java/io/LineNumberReader.zig").LineNumberReader;
 const NullCloseable = @import("org/allbinary/logic/io/NullCloseable.zig").NullCloseable;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
@@ -33,6 +33,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AndroidHardware = struct {
     const Self = @This();
@@ -58,27 +59,33 @@ pub const AndroidHardware = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "init", .{ this.DEVICES });
         const size: i32 = this.componentInterfaceVector.?.size();
         if (size < this.MINHARDWARE) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Enough Data For A Valid License On Linux"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Enough Data For A Valid License On Linux") }; break :exception error.Exception; }});
         }
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self, filePath: ?*String) void {
-        var lineNumberReader: ?*Closeable = Inheritance.upcast(?*Closeable, NullCloseable.NULL_CLOSEABLE);
+        var lineNumberReader: ?*Closeable = Inheritance.upcast(?*Closeable, (jclinit_N66498: { Inheritance.clinit(NullCloseable); break :jclinit_N66498 Inheritance.Declaring(NullCloseable, "NULL_CLOSEABLE").NULL_CLOSEABLE; }));
         { // try
             lineNumberReader = Inheritance.upcast(@TypeOf(lineNumberReader), Inheritance.call(self, "get", .{ filePath }));
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Hardware Data: "), Object.toString(Object.of(self))), self, self.commonStrings.?.INIT, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Hardware Data: "), Object.toString(Object.of(self))), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").*, e });
 //             std.debug.panic("{any}", .{e});
         { // finally
-            if (lineNumberReader != null) {
+            if (!Object.isNull(lineNumberReader)) {
                 _ = lineNumberReader.?.close();
             }
         }
@@ -90,9 +97,9 @@ pub const AndroidHardware = struct {
         self.componentInterfaceVector = Inheritance.upcast(@TypeOf(self.componentInterfaceVector), BasicArrayListD.create());
         const pciFile: ?*FileReader = Inheritance.callStatic(FileReader, "create1", .{ filePath });
         const lineNumberReader: ?*LineNumberReader = Inheritance.callStatic(LineNumberReader, "create1", .{ pciFile });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("File Found"), self, self.commonStrings.?.CONSTRUCTOR });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("File Found"), self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").* });
         var nextLine: ?*String = Inheritance.upcast(?*String, lineNumberReader.?.readLine());
-        while (nextLine != null) {
+        while (!Object.isNull(nextLine)) {
             nextLine = Inheritance.upcast(@TypeOf(nextLine), lineNumberReader.?.readLine());
             _ = Inheritance.call(self.componentInterfaceVector.?, "add", .{ Inheritance.callStatic(UnknownHardware, "create1", .{ nextLine }) });
         }
@@ -101,7 +108,7 @@ pub const AndroidHardware = struct {
     
 
     pub fn getComponent(self: *Self, index: i32) ?*HardwareComponentInterface {
-        return Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardwareComponentInterface, Inheritance.upcast(?*HardwareComponentInterface, Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }))));
     }
     
 
@@ -111,9 +118,9 @@ pub const AndroidHardware = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const componentInterface: ?*HardwareComponentInterface = Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }));
+            const componentInterface: ?*HardwareComponentInterface = Inheritance.upcast(?*HardwareComponentInterface, Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index })));
             _ = Inheritance.call(stringBuilder.?, "append", .{ Object.toString(Object.of(componentInterface)) });
-            _ = Inheritance.call(stringBuilder.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+            _ = Inheritance.call(stringBuilder.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuilder)));
@@ -122,15 +129,15 @@ pub const AndroidHardware = struct {
 
     pub fn compareTo(self: *Self, hardwareInterface: ?*HardwareInterface) bool {
         _ = hardwareInterface;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn difference(self: *Self, hardwareInterface: ?*HardwareInterface) ?*ABHashtable {
         _ = hardwareInterface;
-        _ = self;
-        return Inheritance.upcast(?*ABHashtable, StdUtil.getInstance().?.NULL_TABLE);
+        _ = &self;
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
 };
 

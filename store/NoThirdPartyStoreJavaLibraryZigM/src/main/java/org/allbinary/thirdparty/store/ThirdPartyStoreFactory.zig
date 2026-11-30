@@ -24,23 +24,38 @@ const ThirdPartyStore = @import("org/allbinary/thirdparty/store/ThirdPartyStore.
 pub const ThirdPartyStoreFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thirdparty.store.ThirdPartyStoreFactory";
-    var instance: ?*NoThirdPartyStore = undefined;
+    var instance: ?*NoThirdPartyStore = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoThirdPartyStore.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ThirdPartyStore {
-        return Inheritance.upcast(?*ThirdPartyStore, ThirdPartyStoreFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThirdPartyStore, Inheritance.upcast(?*ThirdPartyStore, ThirdPartyStoreFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

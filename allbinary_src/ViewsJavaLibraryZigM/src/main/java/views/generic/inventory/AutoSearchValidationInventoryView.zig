@@ -33,33 +33,39 @@ pub const AutoSearchValidationInventoryView = struct {
     pub fn create1(searchRequest: ?*SearchRequest) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(InventorySearch, "create1", .{ searchRequest }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(searchRequest);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, searchRequest: ?*SearchRequest) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ searchRequest });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
-        _ = self;
-        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+        _ = &self;
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65743: { Inheritance.clinit(Boolean); break :jclinit_N65743 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

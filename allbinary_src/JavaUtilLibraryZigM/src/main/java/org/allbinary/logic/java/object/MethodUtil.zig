@@ -18,9 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Method = @import("java/lang/reflect/Method.zig").Method;
+const Method = @import("java/lang/reflect/Method.zig").Method;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const ParamsUtil = @import("org/allbinary/logic/java/anyType/ParamsUtil.zig").ParamsUtil;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const MethodUtil = struct {
     const Self = @This();
@@ -30,13 +31,19 @@ pub const MethodUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn viewAll(myClass: ?*anyopaque, lineBreak: ?*String) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const method: []?*Method = myClass.?.getMethods();
+        const method: []?*Method = @import("java/lang/Class.zig").Class.getMethods(myClass);
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Methods: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ lineBreak });
         {

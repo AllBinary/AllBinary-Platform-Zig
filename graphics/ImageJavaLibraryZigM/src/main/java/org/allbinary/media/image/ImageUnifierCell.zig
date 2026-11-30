@@ -35,15 +35,21 @@ pub const ImageUnifierCell = struct {
     pub fn create2(width: ?*Integer, height: ?*Integer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(width, height);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, width: ?*Integer, height: ?*Integer) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setWidth", .{ width });
         _ = Inheritance.call(this, "setHeight", .{ height });
-        return this;
     }
     
 
     pub fn getWidth(self: *Self) ?*Integer {
-        return self.width;
+        return Inheritance.upcast(?*Integer, self.width);
     }
     
 
@@ -53,7 +59,7 @@ pub const ImageUnifierCell = struct {
     
 
     pub fn getHeight(self: *Self) ?*Integer {
-        return self.height;
+        return Inheritance.upcast(?*Integer, self.height);
     }
     
 

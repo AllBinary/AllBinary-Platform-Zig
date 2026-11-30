@@ -40,16 +40,22 @@ pub const GameKeyFromMotionGestureEventListener = struct {
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.previousGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
+        this.previousGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N65999: { Inheritance.clinit(GameKeyEvent); break :jclinit_N65999 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CompleteMotionGestureInputEventListener.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -61,14 +67,14 @@ pub const GameKeyFromMotionGestureEventListener = struct {
 
     pub fn onCompleteMotionGestureInputEvent(self: *Self, completeMotionGestureInputEvent: ?*CompleteMotionGestureInputEvent) void {
         { // try
-            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent);
+            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent));
             const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "getGameKeyEvent").getGameKeyEvent());
             if (!Object.same(gameKeyEvent, self.previousGameKeyEvent)) {
-                if (!Object.same(self.previousGameKeyEvent, GameKeyEvent.NONE)) {
+                if (!Object.same(self.previousGameKeyEvent, (jclinit_N66296: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66296 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }))) {
                     _ = Inheritance.call(UpGameKeyEventHandler.getInstance().?, "fireEvent", .{ self.previousGameKeyEvent });
                 }
                 self.previousGameKeyEvent = gameKeyEvent;
-                if (!Object.isNull(gameKeyEvent) and !Object.same(gameKeyEvent, GameKeyEvent.NONE)) {
+                if (!Object.isNull(gameKeyEvent) and !Object.same(gameKeyEvent, (jclinit_N66438: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66438 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }))) {
                     _ = Inheritance.call(DownGameKeyEventHandler.getInstance().?, "fireEvent", .{ gameKeyEvent });
                 }
             }

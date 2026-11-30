@@ -34,6 +34,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BlisketBackupFactory = struct {
     const Self = @This();
@@ -42,11 +43,18 @@ pub const BlisketBackupFactory = struct {
     stringUtil: ?*StringUtil = null,
     commonStrings: ?*CommonStrings = null,
     directory: ?*Directory = null,
-    var instance: ?*BlisketBackupFactory = undefined;
+    var instance: ?*BlisketBackupFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BlisketBackupFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -57,21 +65,29 @@ pub const BlisketBackupFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BlisketBackupFactory {
-        return Inheritance.upcast(?*BlisketBackupFactory, BlisketBackupFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BlisketBackupFactory, Inheritance.upcast(?*BlisketBackupFactory, BlisketBackupFactory.instance));
     }
     
 
     // throws Exception
     pub fn getFileBasicArrayList(self: *Self, pathString: ?*String) ?*BasicArrayList {
-        const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ pathString, self.stringUtil.?.EMPTY_STRING });
+        const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ pathString, Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").* });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ path }));
         return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.directory.?, "search", .{ file, true }));
     }
@@ -79,28 +95,28 @@ pub const BlisketBackupFactory = struct {
 
     pub fn backup(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("backup()") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("backup()") });
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.BACKUP_PATH });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "BACKUP_PATH").* });
             const backupPath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, self.stringUtil.?.EMPTY_STRING });
+            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").* });
             const fileBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getFileBasicArrayList", .{ backupPath }));
             _ = Inheritance.call(self, "backup", .{ fileBasicArrayList, String.plus(path.?.toFileSystemString(), String.literal("backup.zip")) });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("backup()"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("backup()"), e });
     }
     
 
     pub fn backupViews(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("backupViews()") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("backupViews()") });
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.BACKUP_PATH });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "BACKUP_PATH").* });
             const backupPath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, self.stringUtil.?.EMPTY_STRING });
+            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").* });
             const fileBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const storeFrontsEntity: ?*StoreFrontsEntity = Inheritance.upcast(?*StoreFrontsEntity, Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance());
             const storeFrontNamesBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(storeFrontsEntity.?, "getStoreFrontNames").getStoreFrontNames());
@@ -110,10 +126,10 @@ pub const BlisketBackupFactory = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                nextStore = Inheritance.cast(?*String, Inheritance.call(storeFrontNamesBasicArrayList.?, "get", .{ index }));
+                nextStore = Inheritance.upcast(@TypeOf(nextStore), Inheritance.cast(?*String, Inheritance.call(storeFrontNamesBasicArrayList.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.VIEWS_PATH });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "VIEWS_PATH").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ nextStore });
                 viewsPath = Inheritance.upcast(@TypeOf(viewsPath), Object.toString(Object.of(stringBuffer)));
                 _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
@@ -128,18 +144,18 @@ pub const BlisketBackupFactory = struct {
             _ = Inheritance.call(self, "backup", .{ fileBasicArrayList, String.plus(path.?.toFileSystemString(), String.literal("backupViews.zip")) });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("backupViews()"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("backupViews()"), e });
     }
     
 
     pub fn backupResources(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("backupResources()") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("backupResources()") });
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.BACKUP_PATH });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "BACKUP_PATH").* });
             const backupPath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, self.stringUtil.?.EMPTY_STRING });
+            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").* });
             const fileBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const storeFrontsEntity: ?*StoreFrontsEntity = Inheritance.upcast(?*StoreFrontsEntity, Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance());
             const storeFrontNamesBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(storeFrontsEntity.?, "getStoreFrontNames").getStoreFrontNames());
@@ -150,7 +166,7 @@ pub const BlisketBackupFactory = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                nextStore = Inheritance.cast(?*String, Inheritance.call(storeFrontNamesBasicArrayList.?, "get", .{ index }));
+                nextStore = Inheritance.upcast(@TypeOf(nextStore), Inheritance.cast(?*String, Inheritance.call(storeFrontNamesBasicArrayList.?, "get", .{ index })));
                 storeFrontInterface = Inheritance.upcast(@TypeOf(storeFrontInterface), Inheritance.call(storeFrontsEntity.?, "getStoreFrontInterface", .{ nextStore }));
                 _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
@@ -169,18 +185,18 @@ pub const BlisketBackupFactory = struct {
             _ = Inheritance.call(self, "backup", .{ fileBasicArrayList, String.plus(path.?.toFileSystemString(), String.literal("backupResources.zip")) });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("backupResources()"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("backupResources()"), e });
     }
     
 
     pub fn backupJsps(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("backupJsps()") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("backupJsps()") });
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.BACKUP_PATH });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "BACKUP_PATH").* });
             const backupPath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, self.stringUtil.?.EMPTY_STRING });
+            const path: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ backupPath, Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").* });
             const fileBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const storeFrontsEntity: ?*StoreFrontsEntity = Inheritance.upcast(?*StoreFrontsEntity, Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance());
             const storeFrontNamesBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(storeFrontsEntity.?, "getStoreFrontNames").getStoreFrontNames());
@@ -189,7 +205,7 @@ pub const BlisketBackupFactory = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                nextStore = Inheritance.cast(?*String, Inheritance.call(storeFrontNamesBasicArrayList.?, "get", .{ index }));
+                nextStore = Inheritance.upcast(@TypeOf(nextStore), Inheritance.cast(?*String, Inheritance.call(storeFrontNamesBasicArrayList.?, "get", .{ index })));
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Backup Store Jsps: "), nextStore), self, String.literal("backupJsps()") });
                 _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
@@ -200,7 +216,7 @@ pub const BlisketBackupFactory = struct {
             _ = Inheritance.call(self, "backup", .{ fileBasicArrayList, String.plus(path.?.toFileSystemString(), String.literal("backupJsps.zip")) });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("backupJsps()"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("backupJsps()"), e });
     }
     
 
@@ -213,11 +229,11 @@ pub const BlisketBackupFactory = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" BasicArrayList: ") });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ fileBasicArrayList.?.size() });
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Creating Backup Zip File: "), Object.toString(Object.of(stringBuffer))), self, String.literal("backup()") });
-            _ = Inheritance.call(ZipFileUtil.getInstance().?, "create", .{ zipFile, fileBasicArrayList });
+            _ = Inheritance.call(ZipFileUtil.getInstance().?, "create_Method", .{ zipFile, fileBasicArrayList });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Created Backup Zip File"), self, String.literal("backup()") });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("backup()"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("backup()"), e });
     }
 };
 

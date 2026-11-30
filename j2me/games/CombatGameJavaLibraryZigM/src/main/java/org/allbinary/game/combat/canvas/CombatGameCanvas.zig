@@ -39,20 +39,35 @@ pub const CombatGameCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.canvas.CombatGameCanvas";
     base: AllBinaryGameCanvas = undefined,
-    pub var basicLayerProcessor: []?*BasicLayerProcessor = undefined;
+    pub var basicLayerProcessor: []?*BasicLayerProcessor = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         basicLayerProcessor = array_N66128: { const array_N66128_array = allocator.alloc(?*BasicLayerProcessor, @intCast(0)) catch unreachable; @memset(array_N66128_array, null); break :array_N66128 array_N66128_array; };
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryGameCanvas);
+        staticInit();
+    }
     
 
     pub fn create5(cmdListener: ?*CommandListener, gameLayerManager: ?*AllBinaryGameLayerManager, highScoresFactoryInterface: ?*HighScoresFactoryInterface, gameInitializationInterfaceFactoryInterface: ?*BasicBuildGameInitializerFactory, buffered: bool) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryGameCanvas, "create5", .{ cmdListener, gameLayerManager, highScoresFactoryInterface, gameInitializationInterfaceFactoryInterface, buffered }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit5(cmdListener, gameLayerManager, highScoresFactoryInterface, gameInitializationInterfaceFactoryInterface, buffered);
         return this;
+    }
+
+    pub fn jinit5(this: *Self, cmdListener: ?*CommandListener, gameLayerManager: ?*AllBinaryGameLayerManager, highScoresFactoryInterface: ?*HighScoresFactoryInterface, gameInitializationInterfaceFactoryInterface: ?*BasicBuildGameInitializerFactory, buffered: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ cmdListener, gameLayerManager, highScoresFactoryInterface, gameInitializationInterfaceFactoryInterface, buffered });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -65,12 +80,12 @@ pub const CombatGameCanvas = struct {
     // throws Exception
     pub fn initApp(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
         _ = self.CombatGameCanvas_init();
-        _ = Inheritance.call(&self.base, "initApp", .{ abeClientInformation });
+        _ = Inheritance.callSuper(&self.base, "initApp", .{ abeClientInformation });
     }
     
 
     pub fn initConfigurablePortion(self: *Self, portion: i32) void {
-        _ = self;
+        _ = &self;
         _ = DestroyedLayerProcessor.init();
         _ = Inheritance.call(ProgressCanvasFactory.getInstance().?, "addNormalPortion", .{ portion, String.literal("Basic Processors") });
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());

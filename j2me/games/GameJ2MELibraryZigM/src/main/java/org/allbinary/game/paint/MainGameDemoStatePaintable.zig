@@ -38,12 +38,18 @@ pub const MainGameDemoStatePaintable = struct {
     pub fn create2(ownershipPaintableInterface: ?*Paintable, menuPaintableInterface: ?*Paintable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(ownershipPaintableInterface, menuPaintableInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownershipPaintableInterface: ?*Paintable, menuPaintableInterface: ?*Paintable) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.ownershipPaintableInterface = ownershipPaintableInterface;
         this.menuPaintableInterface = menuPaintableInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -54,12 +60,12 @@ pub const MainGameDemoStatePaintable = struct {
     
 
     pub fn getOwnershipPaintableInterface(self: *Self) ?*Paintable {
-        return self.ownershipPaintableInterface;
+        return Inheritance.upcast(?*Paintable, self.ownershipPaintableInterface);
     }
     
 
     pub fn getMenuPaintableInterface(self: *Self) ?*Paintable {
-        return self.menuPaintableInterface;
+        return Inheritance.upcast(?*Paintable, self.menuPaintableInterface);
     }
 };
 

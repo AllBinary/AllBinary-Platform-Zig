@@ -36,11 +36,19 @@ pub const TimedFireAI = struct {
     base: BasicAI = undefined,
     maxFireDelayTimeHelper: ?*TimeDelayHelper = null,
     delay: i32 = 0,
-    pub var TIME: ?*Integer = undefined;
+    pub var TIME: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         TIME = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 1 }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicAI);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,23 +58,30 @@ pub const TimedFireAI = struct {
     
 
     pub fn create3(delay: i32, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(delay, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, delay: i32, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.delay = delay;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        const timeFiredInterface: ?*TimeFiredInterface = Inheritance.cast(?*TimeFiredInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-        if (Inheritance.call(self.maxFireDelayTimeHelper.?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* }) and Inheritance.arithmetic(.less, Inheritance.plus(timeFiredInterface.?.getLastFireTime(), self.maxFireDelayTimeHelper.?.delay), self.maxFireDelayTimeHelper.?.getStartTime())) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
-            self.maxFireDelayTimeHelper.?.delay = Inheritance.upcast(@TypeOf(self.maxFireDelayTimeHelper.?.delay), self.delay);
+        const timeFiredInterface: ?*TimeFiredInterface = Inheritance.upcast(?*TimeFiredInterface, Inheritance.cast(?*TimeFiredInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
+        if (Inheritance.call(self.maxFireDelayTimeHelper.?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* }) and Inheritance.arithmetic(.less, Inheritance.plus(timeFiredInterface.?.getLastFireTime(), Inheritance.fieldPointer(self.maxFireDelayTimeHelper.?, "delay").*), self.maxFireDelayTimeHelper.?.getStartTime())) {
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66306: { Inheritance.clinit(Canvas); break :jclinit_N66306 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
+            Inheritance.fieldPointer(self.maxFireDelayTimeHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.maxFireDelayTimeHelper.?, "delay").*), self.delay);
         }
     }
 };

@@ -24,6 +24,7 @@ const StoreUriResolver = @import("org/allbinary/data/tree/dom/StoreUriResolver.z
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const BasicTransformer = @import("org/allbinary/logic/visual/transform/BasicTransformer.zig").BasicTransformer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreTransformer = struct {
     const Self = @This();
@@ -34,10 +35,16 @@ pub const StoreTransformer = struct {
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicTransformer, "create2", .{ abeClientInformation, transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ abeClientInformation, transformInfoInterface });
         _ = Inheritance.call(this, "setURIResolver", .{ Inheritance.cast(?*URIResolver, Inheritance.callStatic(StoreUriResolver, "create2", .{ Inheritance.receiver(this, "getTransformInfoInterface").getTransformInfoInterface(), Inheritance.cast(?*BasicUriResolver, Inheritance.receiver(this, "getURIResolver").getURIResolver()) })) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

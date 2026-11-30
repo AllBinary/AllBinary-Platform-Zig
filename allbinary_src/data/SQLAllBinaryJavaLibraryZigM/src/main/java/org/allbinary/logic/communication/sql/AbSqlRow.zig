@@ -21,7 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const ResultSet = @import("java/sql/ResultSet.zig").ResultSet;
 // const ResultSetMetaData = @import("java/sql/ResultSetMetaData.zig").ResultSetMetaData;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const DbConnectionInfo = @import("org/allbinary/business/init/db/DbConnectionInfo.zig").DbConnectionInfo;
@@ -30,7 +30,10 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const Replace = @import("org/allbinary/logic/string/regex/replace/Replace.zig").Replace;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const AbSqlColumn = @import("org/allbinary/logic/communication/sql/AbSqlColumn.zig").AbSqlColumn;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbSqlRow = struct {
     const Self = @This();
@@ -74,10 +77,16 @@ pub const AbSqlRow = struct {
     pub fn create1(databaseConnectionInfoInterface: ?*DbConnectionInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbSqlColumn, "create1", .{ databaseConnectionInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(databaseConnectionInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, databaseConnectionInfoInterface: ?*DbConnectionInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ databaseConnectionInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -86,9 +95,9 @@ pub const AbSqlRow = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         if (Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ value })) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(self, "stringUtil").*.?.EMPTY_STRING);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stringUtil").*.?, "EMPTY_STRING").*));
         } else {
-            return value;
+            return Inheritance.upcast(?*String, value);
         }
     }
     
@@ -98,9 +107,9 @@ pub const AbSqlRow = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.UPDATE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "UPDATE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SET });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SET").* });
         { // try
             const keyArray: []?Object = Inheritance.receiverOf(updatedKeyValuePairs.?.keySet().?, "toArray").toArray();
             const size: i32 = @as(i32, @intCast(keyArray.len));
@@ -108,35 +117,35 @@ pub const AbSqlRow = struct {
                 var i: i32 = 0;
                 while (i < size) : (i += 1) {
                 const columnName: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(keyArray[@intCast(i)])));
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "commonSeps").*.?.SPACE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonSeps").*.?, "SPACE").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ columnName });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.EQUAL_QUOTE });
-                var columnValue: ?*String = Inheritance.cast(?*String, Inheritance.call(updatedKeyValuePairs.?, "get", .{ columnName }));
-                if (columnValue == null) {
-                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.fieldPointer(self, "stringUtil").*.?.EMPTY_STRING);
+                var columnValue: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(updatedKeyValuePairs.?, "get", .{ columnName })));
+                if (Object.isNull(columnValue)) {
+                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stringUtil").*.?, "EMPTY_STRING").*);
                 } else {
-                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE, self.ESCAPE_QUOTES }), "all", .{ columnValue }));
+                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").*, self.ESCAPE_QUOTES }), "all", .{ columnValue }));
                 }
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ columnValue }) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
                 if (i < size - 1) {
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "commonSeps").*.?.COMMA });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonSeps").*.?, "COMMA").* });
                 }
                 }
             }
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ key });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ value }) });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(self, "executeSQLStatement", .{ sqlStatement });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N68026: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68026 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "SUCCESS_SQL_STATEMENT").*, sqlStatement), self, self.METHOD_UPDATE_WHERE });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N68164: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68164 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_UPDATE_WHERE, e });
 //             }
     }
@@ -148,9 +157,9 @@ pub const AbSqlRow = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.UPDATE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "UPDATE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SET });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SET").* });
         { // try
             const keyArray: []?Object = Inheritance.receiverOf(updatedKeyValuePairs.?.keySet().?, "toArray").toArray();
             const size: i32 = @as(i32, @intCast(keyArray.len));
@@ -158,53 +167,53 @@ pub const AbSqlRow = struct {
                 var i: i32 = 0;
                 while (i < size) : (i += 1) {
                 const columnName: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(keyArray[@intCast(i)])));
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "commonSeps").*.?.SPACE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonSeps").*.?, "SPACE").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ columnName });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.EQUAL_QUOTE });
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+                if (Inheritance.call((jclinit_N68879: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68879 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.COLUMN_NAME_LABEL, columnName), self, self.METHOD_UPDATE_WHERE });
                 }
-                var columnValue: ?*String = Inheritance.cast(?*String, Inheritance.call(updatedKeyValuePairs.?, "get", .{ columnName }));
-                if (columnValue == null) {
-                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.fieldPointer(self, "stringUtil").*.?.EMPTY_STRING);
+                var columnValue: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(updatedKeyValuePairs.?, "get", .{ columnName })));
+                if (Object.isNull(columnValue)) {
+                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stringUtil").*.?, "EMPTY_STRING").*);
                 } else {
-                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE, self.ESCAPE_QUOTES }), "all", .{ columnValue }));
+                    columnValue = Inheritance.upcast(@TypeOf(columnValue), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").*, self.ESCAPE_QUOTES }), "all", .{ columnValue }));
                 }
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ columnValue }) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
                 if (i < size - 1) {
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "commonSeps").*.?.COMMA });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonSeps").*.?, "COMMA").* });
                 }
                 }
             }
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
             const set: ?*Set = Inheritance.upcast(?*Set, whereKeyValuePairs.?.keySet());
             const keyArray2: []?Object = set.?.toArray();
             const size2: i32 = @as(i32, @intCast(keyArray2.len));
             {
                 var i: i32 = 0;
                 while (i < size2) : (i += 1) {
-                const key: ?*String = Inheritance.cast(?*String, keyArray2[@intCast(i)]);
-                const value: ?*String = Inheritance.cast(?*String, Inheritance.call(whereKeyValuePairs.?, "get", .{ key }));
+                const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, keyArray2[@intCast(i)]));
+                const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(whereKeyValuePairs.?, "get", .{ key })));
                 {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ key });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ value }) });
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
                     if (i < size2 - 1) {
-                        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+                        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
                     }
                 }
                 }
             }
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(self, "executeSQLStatement", .{ sqlStatement });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N70194: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70194 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "SUCCESS_SQL_STATEMENT").*, sqlStatement), self, self.METHOD_UPDATE_WHERE });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N70332: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70332 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_UPDATE_WHERE, e });
 //             }
 //             std.debug.panic("{any}", .{e});
@@ -216,23 +225,23 @@ pub const AbSqlRow = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.DELETE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "DELETE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ key });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
         _ = Inheritance.call(stringBuffer.?, "append", .{ value });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
         { // try
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(self, "executeSQLStatement", .{ sqlStatement });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N71024: { Inheritance.clinit(LogConfigTypes); break :jclinit_N71024 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "SUCCESS_SQL_STATEMENT").*, sqlStatement), self, self.METHOD_DELETE_WHERE });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N71162: { Inheritance.clinit(LogConfigTypes); break :jclinit_N71162 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").*, Object.toString(Object.of(stringBuffer))), self, self.METHOD_DELETE_WHERE, e });
 //             }
     }
@@ -243,10 +252,10 @@ pub const AbSqlRow = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.DELETE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "DELETE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
         { // try
             const set: ?*Set = Inheritance.upcast(?*Set, keysAndValues.?.keySet());
             const keyArray: []?Object = set.?.toArray();
@@ -254,25 +263,25 @@ pub const AbSqlRow = struct {
             {
                 var i: i32 = 0;
                 while (i < size) : (i += 1) {
-                const key: ?*String = Inheritance.cast(?*String, keyArray[@intCast(i)]);
+                const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, keyArray[@intCast(i)]));
                 const value: ?*String = Inheritance.callStatic(String, "create1", .{ Inheritance.cast(?*String, Inheritance.call(keysAndValues.?, "get", .{ key })) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ key });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ value }) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
                 if (i < size - 1) {
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
                 }
                 }
             }
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(self, "executeSQLStatement", .{ sqlStatement });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N72304: { Inheritance.clinit(LogConfigTypes); break :jclinit_N72304 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "SUCCESS_SQL_STATEMENT").*, sqlStatement), self, self.METHOD_DELETE_WHERE });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N72442: { Inheritance.clinit(LogConfigTypes); break :jclinit_N72442 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").*, Object.toString(Object.of(stringBuffer))), self, self.METHOD_DELETE_WHERE, e });
 //             }
     }
@@ -280,41 +289,41 @@ pub const AbSqlRow = struct {
 
     pub fn insert(self: *Self, values: ?*BasicArrayList) void {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.INSERT_INTO });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "INSERT_INTO").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.VALUES });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "VALUES").* });
         { // try
             {
                 var i: i32 = 0;
                 while (i < values.?.size() - 1) : (i += 1) {
                 var value: ?*String = Inheritance.upcast(?*String, Inheritance.call(self, "getValue", .{ Inheritance.cast(?*String, Inheritance.call(values.?, "get", .{ i })) }));
-                value = Inheritance.upcast(@TypeOf(value), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.ESCAPE, Inheritance.fieldPointer(self, "sqlStrings").*.?.DOUBLE_ESCAPE }), "all", .{ value }));
+                value = Inheritance.upcast(@TypeOf(value), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "ESCAPE").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "DOUBLE_ESCAPE").* }), "all", .{ value }));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ value });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SINGLE_QUOTE_COMMA_SEP });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SINGLE_QUOTE_COMMA_SEP").* });
                 }
             }
             var value: ?*String = Inheritance.upcast(?*String, Inheritance.call(self, "getValue", .{ Inheritance.cast(?*String, Inheritance.call(values.?, "get", .{ values.?.size() - 1 })) }));
-            value = Inheritance.upcast(@TypeOf(value), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.ESCAPE, Inheritance.fieldPointer(self, "sqlStrings").*.?.DOUBLE_ESCAPE }), "all", .{ value }));
+            value = Inheritance.upcast(@TypeOf(value), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "ESCAPE").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "DOUBLE_ESCAPE").* }), "all", .{ value }));
             _ = Inheritance.call(stringBuffer.?, "append", .{ value });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.INSERT_END });
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(self, "executeSQLStatement", .{ sqlStatement });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            if (Inheritance.call((jclinit_N73487: { Inheritance.clinit(LogConfigTypes); break :jclinit_N73487 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "SUCCESS_SQL_STATEMENT").*, sqlStatement), self, Inheritance.fieldPointer(self, "INSERT").* });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").*, Object.toString(Object.of(stringBuffer))), self, INSERT, e });
+//             if (Inheritance.call((jclinit_N73625: { Inheritance.clinit(LogConfigTypes); break :jclinit_N73625 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").*, Object.toString(Object.of(stringBuffer))), self, Inheritance.Declaring(Self, "INSERT").INSERT, e });
 //             }
     }
     
 
     pub fn getRow(self: *Self, keysAndValues: ?*HashMap) ?*HashMap {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SELECT_ALL_FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SELECT_ALL_FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
         { // try
             var result: ?*HashMap = null;
             const set: ?*Set = Inheritance.upcast(?*Set, keysAndValues.?.keySet());
@@ -323,20 +332,20 @@ pub const AbSqlRow = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const key: ?*String = Inheritance.cast(?*String, keyArray[@intCast(index)]);
+                const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, keyArray[@intCast(index)]));
                 const value: ?*String = Inheritance.callStatic(String, "create1", .{ Inheritance.cast(?*String, Inheritance.call(keysAndValues.?, "get", .{ key })) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ key });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ value }) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
                 if (index < size - 1) {
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
                 }
                 }
             }
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "sqlStrings").*.?.SQL_STATEMENT_LABEL, sqlStatement), self, self.METHOD_GET_ROW });
+            if (Inheritance.call((jclinit_N74712: { Inheritance.clinit(LogConfigTypes); break :jclinit_N74712 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SQL_STATEMENT_LABEL").*, sqlStatement), self, self.METHOD_GET_ROW });
             }
             const rset: ?*ResultSet = Inheritance.upcast(?*ResultSet, Inheritance.call(self, "executeSQLStatement", .{ sqlStatement }));
             const resultSetMetaData: ?*ResultSetMetaData = Inheritance.upcast(?*ResultSetMetaData, rset.?.getMetaData());
@@ -351,18 +360,18 @@ pub const AbSqlRow = struct {
                     _ = Inheritance.call(result.?, "put", .{ columnName, field });
                     }
                 }
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+                if (Inheritance.call((jclinit_N75260: { Inheritance.clinit(LogConfigTypes); break :jclinit_N75260 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.ROW_VALUE_LABEL, Object.toString(Object.of(result))), self, self.METHOD_GET_ROW });
                 }
-                return result;
+                return Inheritance.upcast(?*HashMap, result);
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+            if (Inheritance.call((jclinit_N75425: { Inheritance.clinit(LogConfigTypes); break :jclinit_N75425 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ self.NO_RESULTS_IN_RESULT_SET, self, self.METHOD_GET_ROW });
             }
             return null;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N75557: { Inheritance.clinit(LogConfigTypes); break :jclinit_N75557 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_GET_ROW, e });
 //             }
 //             return null;
@@ -370,15 +379,15 @@ pub const AbSqlRow = struct {
     
 
     pub fn getRows(self: *Self, keysAndValues: ?*HashMap) ?*BasicArrayList {
-        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getRows", .{ keysAndValues, StringUtil.getInstance().?.EMPTY_STRING }));
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getRows", .{ keysAndValues, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }));
     }
     
 
     pub fn getRows2(self: *Self, keysAndValues: ?*HashMap, more: ?*String) ?*BasicArrayList {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SELECT_ALL_FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SELECT_ALL_FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
         { // try
             const rows: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const set: ?*Set = Inheritance.upcast(?*Set, keysAndValues.?.keySet());
@@ -387,19 +396,19 @@ pub const AbSqlRow = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const key: ?*String = Inheritance.cast(?*String, keyArray[@intCast(index)]);
+                const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, keyArray[@intCast(index)]));
                 const value: ?*String = Inheritance.callStatic(String, "create1", .{ Inheritance.cast(?*String, Inheritance.call(keysAndValues.?, "get", .{ key })) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ key });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ value }) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
                 if (index < size - 1) {
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
                 }
                 }
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SQL_STATEMENT_LABEL + stringBuffer, self, self.METHOD_GET_ROWS });
+            if (Inheritance.call((jclinit_N76724: { Inheritance.clinit(LogConfigTypes); break :jclinit_N76724 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SQL_STATEMENT_LABEL").* + stringBuffer, self, self.METHOD_GET_ROWS });
             }
             _ = Inheritance.call(stringBuffer.?, "append", .{ more });
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
@@ -417,15 +426,15 @@ pub const AbSqlRow = struct {
                     }
                 }
                 const resultAsString: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(result)));
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+                if (Inheritance.call((jclinit_N77441: { Inheritance.clinit(LogConfigTypes); break :jclinit_N77441 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.GET_ROW, resultAsString), self, self.METHOD_GET_ROWS });
                 }
                 _ = Inheritance.call(rows.?, "add", .{ result });
             }
-            return rows;
+            return Inheritance.upcast(?*BasicArrayList, rows);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N77645: { Inheritance.clinit(LogConfigTypes); break :jclinit_N77645 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_GET_ROWS, e });
 //             }
 //             return null;
@@ -434,11 +443,11 @@ pub const AbSqlRow = struct {
 
     pub fn getAllRows(self: *Self) ?*BasicArrayList {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SELECT_ALL_FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SELECT_ALL_FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SQL_STATEMENT_LABEL + stringBuffer, self, self.METHOD_GET_ALL_ROWS });
+            if (Inheritance.call((jclinit_N78019: { Inheritance.clinit(LogConfigTypes); break :jclinit_N78019 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SQL_STATEMENT_LABEL").* + stringBuffer, self, self.METHOD_GET_ALL_ROWS });
             }
             const rows: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
@@ -455,15 +464,15 @@ pub const AbSqlRow = struct {
                     _ = Inheritance.call(result.?, "put", .{ columnName, field });
                     }
                 }
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+                if (Inheritance.call((jclinit_N78694: { Inheritance.clinit(LogConfigTypes); break :jclinit_N78694 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.ROW_VALUES_LABEL, Object.toString(Object.of(result))), self, self.METHOD_GET_ALL_ROWS });
                 }
                 _ = Inheritance.call(rows.?, "add", .{ result });
             }
-            return rows;
+            return Inheritance.upcast(?*BasicArrayList, rows);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N78902: { Inheritance.clinit(LogConfigTypes); break :jclinit_N78902 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_GET_ALL_ROWS, e });
 //             }
 //             return null;
@@ -472,11 +481,11 @@ pub const AbSqlRow = struct {
 
     pub fn getRowsWhereBetween4(self: *Self, whereKeyValuePairs: ?*HashMap, betweenColumn: ?*String, smallest: ?*String, largest: ?*String) ?*BasicArrayList {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SELECT_ALL_FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SELECT_ALL_FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
         { // try
             const rows: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
             const set: ?*Set = Inheritance.upcast(?*Set, whereKeyValuePairs.?.keySet());
             var key: ?*String = null;
             var value: ?*String = null;
@@ -485,27 +494,27 @@ pub const AbSqlRow = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                key = Inheritance.cast(?*String, keyArray[@intCast(index)]);
-                value = Inheritance.cast(?*String, Inheritance.call(whereKeyValuePairs.?, "get", .{ key }));
+                key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*String, keyArray[@intCast(index)]));
+                value = Inheritance.upcast(@TypeOf(value), Inheritance.cast(?*String, Inheritance.call(whereKeyValuePairs.?, "get", .{ key })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ key });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.EQUAL_QUOTE });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getValue", .{ value }) });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
                 }
             }
             _ = Inheritance.call(stringBuffer.?, "append", .{ betweenColumn });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.MORE_THAN_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "MORE_THAN_QUOTE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ smallest });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ betweenColumn });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.LESS_THAN_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "LESS_THAN_QUOTE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ largest });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "sqlStrings").*.?.SQL_STATEMENT_LABEL, sqlStatement), self, self.METHOD_GET_ROWS_WHERE_BETWEEN });
+            if (Inheritance.call((jclinit_N80283: { Inheritance.clinit(LogConfigTypes); break :jclinit_N80283 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SQL_STATEMENT_LABEL").*, sqlStatement), self, self.METHOD_GET_ROWS_WHERE_BETWEEN });
             }
             const rset: ?*ResultSet = Inheritance.upcast(?*ResultSet, Inheritance.call(self, "executeSQLStatement", .{ sqlStatement }));
             const resultSetMetaData: ?*ResultSetMetaData = Inheritance.upcast(?*ResultSetMetaData, rset.?.getMetaData());
@@ -526,15 +535,15 @@ pub const AbSqlRow = struct {
                     _ = Inheritance.call(result.?, "put", .{ columnName, field });
                     }
                 }
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+                if (Inheritance.call((jclinit_N80961: { Inheritance.clinit(LogConfigTypes); break :jclinit_N80961 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.ROW_VALUE_LABEL, Object.toString(Object.of(result))), self, self.METHOD_GET_ROWS_WHERE_BETWEEN });
                 }
                 _ = Inheritance.call(rows.?, "add", .{ result });
             }
-            return rows;
+            return Inheritance.upcast(?*BasicArrayList, rows);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N81169: { Inheritance.clinit(LogConfigTypes); break :jclinit_N81169 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_GET_ROWS_WHERE_BETWEEN, e });
 //             }
 //             return null;
@@ -543,23 +552,23 @@ pub const AbSqlRow = struct {
 
     pub fn getRowsWhereBetween(self: *Self, betweenColumn: ?*String, smallest: ?*String, largest: ?*String) ?*BasicArrayList {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.SELECT_ALL_FROM });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SELECT_ALL_FROM").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self, "getTableName").getTableName() });
         { // try
             const rows: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.WHERE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "WHERE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ betweenColumn });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.MORE_THAN_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "MORE_THAN_QUOTE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ smallest });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.AND });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "AND").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ betweenColumn });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.LESS_THAN_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "LESS_THAN_QUOTE").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ largest });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlStrings").*.?.CLOSE_QUOTE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CLOSE_QUOTE").* });
             const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "sqlStrings").*.?.SQL_STATEMENT_LABEL, sqlStatement), self, self.METHOD_GET_ROWS_WHERE_BETWEEN });
+            if (Inheritance.call((jclinit_N82064: { Inheritance.clinit(LogConfigTypes); break :jclinit_N82064 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "SQL_STATEMENT_LABEL").*, sqlStatement), self, self.METHOD_GET_ROWS_WHERE_BETWEEN });
             }
             const rset: ?*ResultSet = Inheritance.upcast(?*ResultSet, Inheritance.call(self, "executeSQLStatement", .{ sqlStatement }));
             const resultSetMetaData: ?*ResultSetMetaData = Inheritance.upcast(?*ResultSetMetaData, rset.?.getMetaData());
@@ -580,15 +589,15 @@ pub const AbSqlRow = struct {
                     _ = Inheritance.call(result.?, "put", .{ columnName, field });
                     }
                 }
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+                if (Inheritance.call((jclinit_N82742: { Inheritance.clinit(LogConfigTypes); break :jclinit_N82742 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.ROW_VALUE_LABEL, Object.toString(Object.of(result))), self, self.METHOD_GET_ROWS_WHERE_BETWEEN });
                 }
                 _ = Inheritance.call(rows.?, "add", .{ result });
             }
-            return rows;
+            return Inheritance.upcast(?*BasicArrayList, rows);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N82950: { Inheritance.clinit(LogConfigTypes); break :jclinit_N82950 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "FAILED_SQL_STATEMENT").* + stringBuffer, self, self.METHOD_GET_ROWS_WHERE_BETWEEN, e });
 //             }
 //             return null;

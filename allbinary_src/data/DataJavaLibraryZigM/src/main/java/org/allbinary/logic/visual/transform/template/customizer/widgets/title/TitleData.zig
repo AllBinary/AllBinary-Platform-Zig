@@ -26,11 +26,18 @@ pub const TitleData = struct {
     TEXT: ?*String = null,
     VIEWNAMEKEY: ?*String = null,
     MAXLEN: i32 = 0,
-    var instance: ?*TitleData = undefined;
+    var instance: ?*TitleData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TitleData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const TitleData = struct {
     
 
     pub fn getInstance() ?*TitleData {
-        return Inheritance.upcast(?*TitleData, TitleData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TitleData, Inheritance.upcast(?*TitleData, TitleData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

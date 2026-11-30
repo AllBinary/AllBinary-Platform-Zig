@@ -29,10 +29,10 @@ pub const ProfileActionScriptInputInterface = struct {
     object: Object,
     base: ProfileActionScriptProcessorInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setInputRobotInterfaceFn: *const fn (pointer: *anyopaque, inputRobotInterface: ?*InputRobotInterface) void,
-    getInputRobotInterfaceFn: *const fn (pointer: *anyopaque) ?*InputRobotInterface,
-    getTimeFn: *const fn (pointer: *anyopaque) i32,
-    setTimeFn: *const fn (pointer: *anyopaque, time: i32) void,
+    setInputRobotInterfaceFn: *const fn (interface_pointer: *anyopaque, inputRobotInterface: ?*InputRobotInterface) void,
+    getInputRobotInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*InputRobotInterface,
+    getTimeFn: *const fn (interface_pointer: *anyopaque) i32,
+    setTimeFn: *const fn (interface_pointer: *anyopaque, time: i32) void,
 
     pub fn setInputRobotInterface(self: *Self, inputRobotInterface: ?*InputRobotInterface) void {
         return self.setInputRobotInterfaceFn(self.pointer, inputRobotInterface);
@@ -56,27 +56,28 @@ pub const ProfileActionScriptInputInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setInputRobotInterface(pointer: *anyopaque, inputRobotInterface: ?*InputRobotInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setInputRobotInterface").setInputRobotInterface(inputRobotInterface);
+            fn setInputRobotInterface(interface_pointer: *anyopaque, inputRobotInterface: ?*InputRobotInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setInputRobotInterface", .{ inputRobotInterface });
             }
-            fn getInputRobotInterface(pointer: *anyopaque) ?*InputRobotInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInputRobotInterface(interface_pointer: *anyopaque) ?*InputRobotInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*InputRobotInterface, Inheritance.receiver(implementation, "getInputRobotInterface").getInputRobotInterface());
             }
-            fn getTime(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTime(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getTime").getTime();
             }
-            fn setTime(pointer: *anyopaque, time: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTime").setTime(time);
+            fn setTime(interface_pointer: *anyopaque, time: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTime", .{ time });
             }
         };
         const this = allocator.create(Self) catch unreachable;

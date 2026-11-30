@@ -26,23 +26,37 @@ pub const NullEventListener = struct {
     pub const java_name = "org.allbinary.logic.util.event.NullEventListener";
     pub const java_interfaces = .{ EventListenerInterface };
     // Implements EventListenerInterface
-    pub var NULL_EVENT_LISTENER: ?*NullEventListener = undefined;
+    pub var NULL_EVENT_LISTENER: ?*NullEventListener = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_EVENT_LISTENER = NullEventListener.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = self;
+        _ = &self;
     }
 };
 

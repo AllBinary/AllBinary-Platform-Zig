@@ -17,11 +17,18 @@ pub const ThreadObjectUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ThreadObjectUtil";
     NULL_PRIORITY_RUNNABLE: ?*PriorityRunnable = null,
-    var instance: ?*ThreadObjectUtil = undefined;
+    var instance: ?*ThreadObjectUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ThreadObjectUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -29,40 +36,48 @@ pub const ThreadObjectUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ThreadObjectUtil {
-        return Inheritance.upcast(?*ThreadObjectUtil, ThreadObjectUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadObjectUtil, Inheritance.upcast(?*ThreadObjectUtil, ThreadObjectUtil.instance));
     }
     
 
     pub fn notifyObject(self: *Self, anyType: ?Object) void {
-        _ = self;
+        _ = &self;
         _ = Object.monitor(anyType).notify();
     }
     
 
     // throws Exception
     pub fn waitObject(self: *Self, anyType: ?Object) void {
-        _ = self;
+        _ = &self;
         _ = Object.monitor(anyType).wait(0);
     }
     
 
     // throws Exception
     pub fn waitObjectFor(self: *Self, anyType: ?Object, delay: i64) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(TsUtil.getInstance().?, "waitFor", .{ anyType, delay });
     }
     
 
     pub fn processThread(self: *Self, runnable: ?*Runnable) void {
-        _ = self;
+        _ = &self;
         const thread: ?*Thread = Inheritance.callStatic(Thread, "create1", .{ runnable });
         _ = thread.?.start();
     }

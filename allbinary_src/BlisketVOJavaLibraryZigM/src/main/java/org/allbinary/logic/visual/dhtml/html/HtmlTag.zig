@@ -35,9 +35,15 @@ pub const HtmlTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.otherAttributes = Inheritance.upcast(@TypeOf(this.otherAttributes), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        return this;
     }
     
 

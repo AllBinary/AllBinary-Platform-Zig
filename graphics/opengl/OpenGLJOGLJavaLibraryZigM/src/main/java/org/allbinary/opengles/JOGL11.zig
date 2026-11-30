@@ -20,6 +20,10 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const GL = @import("com/jogamp/opengl/GL.zig").GL;
 const GL2 = @import("com/jogamp/opengl/GL2.zig").GL2;
+const Buffer = @import("java/nio/Buffer.zig").Buffer;
+const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
+const IntBuffer = @import("java/nio/IntBuffer.zig").IntBuffer;
+const GL11 = @import("javax/microedition/khronos/opengles/GL11.zig").GL11;
 const JOGL10 = @import("org/allbinary/opengles/JOGL10.zig").JOGL10;
 
 //JOGLEToKhronosGL11
@@ -39,20 +43,32 @@ pub const JOGL11 = struct {
     pub fn create1(gl: ?*GL) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.* = Inheritance.callStatic(JOGL11, "create2", .{ gl, Inheritance.cast(?*GL2, gl) }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(gl);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, gl: ?*GL) void {
+        _ = &this;
+        Inheritance.construct(this, "create2", .{ gl, Inheritance.cast(?*GL2, gl) });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn create2(gl: ?*GL, gl2: ?*GL2) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(JOGL10, "create2", .{ gl, gl2 }).*;
-        this.initFields();
-        this.gl11 = Inheritance.upcast(@TypeOf(this.gl11), Inheritance.receiver(this, "getJOGLGL").getJOGLGL());
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(gl, gl2);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, gl: ?*GL, gl2: ?*GL2) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ gl, gl2 });
+        this.initFields();
+        this.gl11 = Inheritance.upcast(@TypeOf(this.gl11), Inheritance.call(this, "getJOGLGL", .{  }));
+        Inheritance.bindOverrides(this);
     }
     
 

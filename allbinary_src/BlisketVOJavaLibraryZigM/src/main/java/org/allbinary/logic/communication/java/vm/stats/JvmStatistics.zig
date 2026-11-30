@@ -36,9 +36,15 @@ pub const JvmStatistics = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.runtime = Inheritance.upcast(@TypeOf(this.runtime), Runtime.getRuntime());
-        return this;
     }
     
 
@@ -178,7 +184,7 @@ pub const JvmStatistics = struct {
     
 
     pub fn getNumberOfThreads(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return Thread.activeCount();
     }
     

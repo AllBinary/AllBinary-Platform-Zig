@@ -36,11 +36,17 @@ pub const SpecialGameInputInterfaceProcessor = struct {
     pub fn create1(collidableDestroyableDamageableLayer: ?*SpecialGameInputInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameInputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(collidableDestroyableDamageableLayer);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, collidableDestroyableDamageableLayer: ?*SpecialGameInputInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.specialGameInputInterface = collidableDestroyableDamageableLayer;
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

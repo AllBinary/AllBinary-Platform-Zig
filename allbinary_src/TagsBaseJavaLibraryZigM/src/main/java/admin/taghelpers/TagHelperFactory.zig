@@ -23,6 +23,8 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const TagHelperFactoryInterface = @import("admin/taghelpers/TagHelperFactoryInterface.zig").TagHelperFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const TagHelperFactory = struct {
     const Self = @This();
@@ -38,8 +40,14 @@ pub const TagHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -47,7 +55,7 @@ pub const TagHelperFactory = struct {
     pub fn getInstance(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
         _ = hashMap;
         _ = pageContext;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

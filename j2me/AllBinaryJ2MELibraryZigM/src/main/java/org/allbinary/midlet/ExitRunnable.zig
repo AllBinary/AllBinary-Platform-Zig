@@ -49,11 +49,17 @@ pub const ExitRunnable = struct {
     pub fn create3(midlet: ?*AllBinaryMidlet, processor: ?*Processor, isProgress: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(midlet, processor, isProgress);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, midlet: ?*AllBinaryMidlet, processor: ?*Processor, isProgress: bool) void {
+        _ = &this;
         this.initFields();
         this.midlet = midlet;
         this.isProgress = isProgress;
         this.processor = processor;
-        return this;
     }
     
 
@@ -61,7 +67,7 @@ pub const ExitRunnable = struct {
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self.midlet.?, "destroyAppInRunnable", .{ false, self.isProgress });
-            _ = Inheritance.call(self.midlet.?, "setDisplay", .{ NullCanvas.NULL_CANVAS });
+            _ = Inheritance.call(self.midlet.?, "setDisplay", .{ (jclinit_N66200: { Inheritance.clinit(NullCanvas); break :jclinit_N66200 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
             _ = Inheritance.receiver(self.midlet.?, "notifyDestroyed").notifyDestroyed();
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = self.processor.?.process();

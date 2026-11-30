@@ -41,12 +41,18 @@ pub const AllBinaryAdjustedSpriteRotationAnimation = struct {
     pub fn create5(sprite: ?*Sprite, image: ?*Image, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinarySpriteRotationAnimation, "create3", .{ sprite, image, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(sprite, image, dx, dy, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, sprite: ?*Sprite, image: ?*Image, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ sprite, image, animationBehavior });
         this.initFields();
         this.dx = dx;
         this.dy = dy;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -38,20 +38,26 @@ pub const ColorCacheable = struct {
     pub fn create1(key: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(key);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, key: ?Object) void {
+        _ = &this;
         this.initFields();
         this.key = key;
         this.color = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf((Inheritance.cast(?*Integer, key)).?, "intValue").intValue() });
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return self.key;
+        return Inheritance.upcast(?Object, self.key);
     }
     
 
     pub fn getColor(self: *Self) ?*Color {
-        return self.color;
+        return Inheritance.upcast(?*Color, self.color);
     }
     
 

@@ -31,11 +31,19 @@ pub const BasicTouchButtonsBuilder = struct {
     pub const java_name = "org.allbinary.input.motion.button.BasicTouchButtonsBuilder";
     base: BaseTouchInput = undefined,
     logUtil: ?*LogUtil = null,
-    var SINGLETON: ?*BasicTouchButtonsBuilder = undefined;
+    var SINGLETON: ?*BasicTouchButtonsBuilder = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = BasicTouchButtonsBuilder.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BaseTouchInput);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,17 +51,25 @@ pub const BasicTouchButtonsBuilder = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseTouchInput.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*BaseTouchInput {
-        return Inheritance.upcast(?*BaseTouchInput, BasicTouchButtonsBuilder.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*BaseTouchInput, Inheritance.upcast(?*BaseTouchInput, BasicTouchButtonsBuilder.SINGLETON));
     }
     
 
@@ -61,7 +77,7 @@ pub const BasicTouchButtonsBuilder = struct {
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "GET_LIST").* });
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-            return list;
+            return Inheritance.upcast(?*BasicArrayList, list);
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "GET_LIST").*, e });

@@ -48,11 +48,18 @@ pub const HighScoreUtil = struct {
     highScoresHelper: ?*HighScoresHelperBaseInterface = null,
     firstTime: bool = false,
     // Implements HighScoresResultsListener
-    pub var SUBMIT_TEXTBOX_COMMAND: ?*Command = undefined;
+    pub var SUBMIT_TEXTBOX_COMMAND: ?*Command = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        SUBMIT_TEXTBOX_COMMAND = Inheritance.callStatic(Command, "create4", .{ String.literal("Submit"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 1 });
+        SUBMIT_TEXTBOX_COMMAND = Inheritance.callStatic(Command, "create4", .{ String.literal("Submit"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66208: { Inheritance.clinit(Command); break :jclinit_N66208 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -69,10 +76,18 @@ pub const HighScoreUtil = struct {
     
 
     pub fn create7(highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresHelper: ?*HighScoresHelperBaseInterface, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, cmdListener: ?*CommandListener, name: ?*String, highScore: ?*HighScore) *Self {
-        _ = cmdListener;
-        _ = name;
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit7(highScoresFactoryInterface, highScoresHelper, abeClientInformation, gameInfo, cmdListener, name, highScore);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresHelper: ?*HighScoresHelperBaseInterface, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, cmdListener: ?*CommandListener, name: ?*String, highScore: ?*HighScore) void {
+        _ = &this;
+        _ = cmdListener;
+        _ = name;
         this.initFields();
         this.highScoresFactoryInterface = highScoresFactoryInterface;
         this.highScoresHelper = highScoresHelper;
@@ -80,7 +95,6 @@ pub const HighScoreUtil = struct {
         this.highScore = highScore;
         this.abeClientInformation = abeClientInformation;
         this.gameInfo = gameInfo;
-        return this;
     }
     
 
@@ -121,7 +135,7 @@ pub const HighScoreUtil = struct {
     
 
     pub fn submit(self: *Self, myCanvas: ?*MyCanvas) void {
-        _ = self;
+        _ = &self;
         const commandListener: ?*CommandListener = Inheritance.upcast(?*CommandListener, Inheritance.receiver(myCanvas.?, "getCustomCommandListener").getCustomCommandListener());
         _ = Inheritance.call(commandListener.?, "commandAction", .{ HighScoreUtil.SUBMIT_TEXTBOX_COMMAND, myCanvas });
     }

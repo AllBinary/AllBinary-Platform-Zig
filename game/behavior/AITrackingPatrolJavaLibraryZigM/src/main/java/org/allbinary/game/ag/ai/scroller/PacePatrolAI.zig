@@ -57,12 +57,18 @@ pub const PacePatrolAI = struct {
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasePatrolAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ hashtable, ownerLayerInterface, gameInput });
         this.initFields();
         _ = Inheritance.call(TrackingEventHandler.getInstance().?, "addListenerInterface", .{ this });
         this.trackingList = Inheritance.upcast(@TypeOf(this.trackingList), BasicArrayListD.create());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -74,22 +80,22 @@ pub const PacePatrolAI = struct {
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (Object.same(direction, Inheritance.fieldPointer(directionFactory.?, "LEFT").*)) {
             if (!Object.same(Inheritance.fieldPointer(self, "lastKeyDirection").*, Inheritance.fieldPointer(self, "keyDirection").*) or !self.isFollowLimitedByTerrain) {
-                _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.LEFT });
+                _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66918: { Inheritance.clinit(Canvas); break :jclinit_N66918 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) });
             }
-            Inheritance.fieldPointer(self, "keyDirection").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "keyDirection").*), Canvas.LEFT);
+            Inheritance.fieldPointer(self, "keyDirection").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "keyDirection").*), (jclinit_N66959: { Inheritance.clinit(Canvas); break :jclinit_N66959 Inheritance.Declaring(Canvas, "LEFT").LEFT; }));
             Inheritance.fieldPointer(self, "lastKeyDirection").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "lastKeyDirection").*), Inheritance.fieldPointer(self, "keyDirection").*);
             Inheritance.fieldPointer(self, "xTotalDistance").* = 0;
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N67041: { Inheritance.clinit(Canvas); break :jclinit_N67041 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
         } else if (Object.same(direction, Inheritance.fieldPointer(directionFactory.?, "RIGHT").*)) {
             if (!Object.same(Inheritance.fieldPointer(self, "lastKeyDirection").*, Inheritance.fieldPointer(self, "keyDirection").*) or !self.isFollowLimitedByTerrain) {
-                _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.RIGHT });
+                _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66700: { Inheritance.clinit(Canvas); break :jclinit_N66700 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) });
             }
-            Inheritance.fieldPointer(self, "keyDirection").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "keyDirection").*), Canvas.RIGHT);
+            Inheritance.fieldPointer(self, "keyDirection").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "keyDirection").*), (jclinit_N66741: { Inheritance.clinit(Canvas); break :jclinit_N66741 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }));
             Inheritance.fieldPointer(self, "lastKeyDirection").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "lastKeyDirection").*), Inheritance.fieldPointer(self, "keyDirection").*);
             Inheritance.fieldPointer(self, "xTotalDistance").* = 0;
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66823: { Inheritance.clinit(Canvas); break :jclinit_N66823 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
         } else {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Inheritance.fieldPointer(self, "keyDirection").* });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ Inheritance.fieldPointer(self, "keyDirection").* });
         }
     }
     
@@ -105,7 +111,7 @@ pub const PacePatrolAI = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            lastTrackingEvent = Inheritance.cast(?*TrackingEvent, Inheritance.call(self.trackingList.?, "get", .{ 0 }));
+            lastTrackingEvent = Inheritance.upcast(@TypeOf(lastTrackingEvent), Inheritance.cast(?*TrackingEvent, Inheritance.call(self.trackingList.?, "get", .{ 0 })));
             lastTrackingLayerInterface = Inheritance.upcast(@TypeOf(lastTrackingLayerInterface), Inheritance.receiver(lastTrackingEvent.?, "getLayerInterface").getLayerInterface());
             const x: i32 = Inheritance.receiver(lastTrackingLayerInterface.?, "getXP").getXP();
             const y: i32 = Inheritance.receiver(lastTrackingLayerInterface.?, "getYP").getYP();
@@ -115,7 +121,7 @@ pub const PacePatrolAI = struct {
             const absYDistance: i32 = Inheritance.abs(yDistance);
             if (absYDistance <= 100) {
                 if (absXDistance < @divTrunc(self.getFiringDistance(), 2)) {
-                    directionCompositeInterface = Inheritance.cast(?*DirectionCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
+                    directionCompositeInterface = Inheritance.upcast(@TypeOf(directionCompositeInterface), Inheritance.cast(?*DirectionCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
                     if (xDistance < 0 and Object.same(directionCompositeInterface.?.getDirection(), Inheritance.fieldPointer(directionFactory.?, "RIGHT").*)) {
                         direction = Inheritance.upcast(@TypeOf(direction), Inheritance.fieldPointer(directionFactory.?, "RIGHT").*);
                     } else if (xDistance > 0 and Object.same(directionCompositeInterface.?.getDirection(), Inheritance.fieldPointer(directionFactory.?, "LEFT").*)) {
@@ -125,12 +131,12 @@ pub const PacePatrolAI = struct {
             }
             }
         }
-        return direction;
+        return Inheritance.upcast(?*Direction, direction);
     }
     
 
     pub fn disable(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 

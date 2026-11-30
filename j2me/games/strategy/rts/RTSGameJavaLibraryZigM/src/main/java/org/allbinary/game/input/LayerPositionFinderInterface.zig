@@ -28,7 +28,7 @@ pub const LayerPositionFinderInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getLayerInterfaceFn: *const fn (pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*AllBinaryLayer,
+    getLayerInterfaceFn: *const fn (interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*AllBinaryLayer,
 
     pub fn getLayerInterface(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*AllBinaryLayer {
         return self.getLayerInterfaceFn(self.pointer, geographicMapCellPosition);
@@ -40,15 +40,16 @@ pub const LayerPositionFinderInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getLayerInterface(pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*AllBinaryLayer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(implementation, "getLayerInterface").getLayerInterface(geographicMapCellPosition));
+            fn getLayerInterface(interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*AllBinaryLayer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(implementation, "getLayerInterface", .{ geographicMapCellPosition }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

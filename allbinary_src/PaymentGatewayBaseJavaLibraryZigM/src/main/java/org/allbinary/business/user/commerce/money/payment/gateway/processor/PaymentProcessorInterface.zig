@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const PaymentException = @import("org/allbinary/business/user/commerce/money/payment/PaymentException.zig").PaymentException;
 const DomNodeInterface = @import("org/allbinary/data/tree/dom/DomNodeInterface.zig").DomNodeInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const PaymentProcessorInterface = struct {
@@ -29,7 +30,7 @@ pub const PaymentProcessorInterface = struct {
     object: Object,
     base: DomNodeInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    processFn: *const fn (pointer: *anyopaque) void,
+    processFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn process(self: *Self) void {
         return self.processFn(self.pointer);
@@ -41,14 +42,15 @@ pub const PaymentProcessorInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn process(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn process(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "process").process();
             }
         };

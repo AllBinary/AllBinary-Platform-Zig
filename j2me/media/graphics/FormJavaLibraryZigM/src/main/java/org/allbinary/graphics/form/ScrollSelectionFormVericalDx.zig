@@ -38,11 +38,17 @@ pub const ScrollSelectionFormVericalDx = struct {
     pub fn create1(scrollSelectionForm: ?*ScrollSelectionForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ItemIndexDx.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(scrollSelectionForm);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, scrollSelectionForm: ?*ScrollSelectionForm) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.scrollSelectionForm = scrollSelectionForm;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -18,48 +18,64 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
+const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
 const Features = @import("org/allbinary/game/configuration/feature/Features.zig").Features;
 const MainFeatureFactory = @import("org/allbinary/game/configuration/feature/MainFeatureFactory.zig").MainFeatureFactory;
-// const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").CommandListener;
+const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").CommandListener;
 const RunnableCanvas = @import("org/allbinary/canvas/RunnableCanvas.zig").RunnableCanvas;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FullScreenUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.FullScreenUtil";
-    var instance: ?*FullScreenUtil = undefined;
+    var instance: ?*FullScreenUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FullScreenUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*FullScreenUtil {
-        return Inheritance.upcast(?*FullScreenUtil, FullScreenUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FullScreenUtil, Inheritance.upcast(?*FullScreenUtil, FullScreenUtil.instance));
     }
     
 
     // throws Exception
     pub fn initOnRun(self: *Self, fullScreenInterface: ?*Canvas, commandListener: ?*CommandListener) void {
         _ = Inheritance.call((Inheritance.cast(?*RunnableCanvas, fullScreenInterface)).?, "waitOnNotify", .{ 0 });
-        if (commandListener != null) {
+        if (!Object.isNull(commandListener)) {
             _ = Inheritance.call(self, "init", .{ fullScreenInterface });
         }
     }
     
 
     pub fn init(self: *Self, fullScreenInterface: ?*Canvas) void {
-        _ = self;
+        _ = &self;
         const mainFeatureFactory: ?*MainFeatureFactory = Inheritance.upcast(?*MainFeatureFactory, MainFeatureFactory.getInstance());
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
-        if (Inheritance.call(features.?, "isFeature", .{ mainFeatureFactory.?.FULL_SCREEN })) {
+        if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(mainFeatureFactory.?, "FULL_SCREEN").* })) {
             _ = Inheritance.call(fullScreenInterface.?, "setFullScreenMode", .{ true });
         } else {
             _ = Inheritance.call(fullScreenInterface.?, "setFullScreenMode", .{ false });
@@ -68,10 +84,10 @@ pub const FullScreenUtil = struct {
     
 
     pub fn isScreenChange(self: *Self, isFullScreen: bool) bool {
-        _ = self;
+        _ = &self;
         const mainFeatureFactory: ?*MainFeatureFactory = Inheritance.upcast(?*MainFeatureFactory, MainFeatureFactory.getInstance());
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
-        if (Inheritance.call(features.?, "isFeature", .{ mainFeatureFactory.?.FULL_SCREEN }) != isFullScreen) {
+        if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(mainFeatureFactory.?, "FULL_SCREEN").* }) != isFullScreen) {
             return true;
         }
         return false;
@@ -79,7 +95,7 @@ pub const FullScreenUtil = struct {
     
 
     pub fn isScreenChangeCanvas(self: *Self, fullScreenInterface: ?*Canvas) bool {
-        return Inheritance.call(self, "isScreenChange", .{ fullScreenInterface.?.isFullScreenMode() });
+        return Inheritance.call(self, "isScreenChange", .{ Inheritance.receiver(fullScreenInterface.?, "isFullScreenMode").isFullScreenMode() });
     }
 };
 

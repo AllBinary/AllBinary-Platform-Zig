@@ -25,11 +25,18 @@ pub const ThreedObjResources = struct {
     const Self = @This();
     pub const java_name = "org.platform.ThreedObjResources";
     hashtable: ?*ABHashtable = null,
-    var instance: ?*ThreedObjResources = undefined;
+    var instance: ?*ThreedObjResources = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ThreedObjResources.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,24 +44,32 @@ pub const ThreedObjResources = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ThreedObjResources {
-        return Inheritance.upcast(?*ThreedObjResources, ThreedObjResources.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreedObjResources, Inheritance.upcast(?*ThreedObjResources, ThreedObjResources.instance));
     }
     
 
     pub fn get(self: *Self, resourceName: ?*String) ?*String {
-        const resourceName2: ?*String = Inheritance.cast(?*String, Inheritance.call(self.hashtable.?, "get", .{ resourceName }));
-        if (resourceName2 != null) {
-            return resourceName2;
+        const resourceName2: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.hashtable.?, "get", .{ resourceName })));
+        if (!Object.isNull(resourceName2)) {
+            return Inheritance.upcast(?*String, resourceName2);
         }
-        return resourceName;
+        return Inheritance.upcast(?*String, resourceName);
     }
 };
 

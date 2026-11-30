@@ -40,19 +40,25 @@ pub const DiveAndDirectionalTrackingAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
-        _ = self;
-        var visitorCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, BasicAI.AI_VISITOR) }));
+        _ = &self;
+        var visitorCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N65878: { Inheritance.clinit(BasicAI); break :jclinit_N65878 Inheritance.Declaring(BasicAI, "AI_VISITOR").AI_VISITOR; })) }));
         if (Object.isNull(visitorCanBeNull)) {
             visitorCanBeNull = Inheritance.upcast(@TypeOf(visitorCanBeNull), ThrustAIVisitorFactory.getInstance());
         }
         const hashtable2: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, BasicProbabilityAIDataFactory.create().getInstance());
-        _ = Inheritance.call(hashtable2.?, "put", .{ BasicAI.AI_VISITOR, LastKeyAIVisitorFactory.getInstance() });
+        _ = Inheritance.call(hashtable2.?, "put", .{ (jclinit_N66074: { Inheritance.clinit(BasicAI); break :jclinit_N66074 Inheritance.Declaring(BasicAI, "AI_VISITOR").AI_VISITOR; }), LastKeyAIVisitorFactory.getInstance() });
         const artificialIntelligenceInterface: ?*ArtificialIntelligenceInterface = Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.call(BasicRandomAIFactory.create(), "getInstance", .{ hashtable2, ownerLayerInterface, gameInput }));
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(DiveAndDirectionalTrackingAI, "create4", .{ ownerLayerInterface, artificialIntelligenceInterface, gameInput, Inheritance.cast(?*Visitor, visitorCanBeNull) }));
     }

@@ -24,6 +24,7 @@ const ProfileActionScriptConditionInterface = @import("org/allbinary/input/autom
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CaptureWorkerUtil = struct {
     const Self = @This();
@@ -38,8 +39,14 @@ pub const CaptureWorkerUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -47,12 +54,12 @@ pub const CaptureWorkerUtil = struct {
     pub fn processProfileActionConditions(vector: ?*BasicArrayList, frame: ?*Long) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, String.literal("CaptureWorkerUtil"), String.literal("processProfileActionConditions") });
+        _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, String.literal("CaptureWorkerUtil"), String.literal("processProfileActionConditions") });
         const size: i32 = vector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const profileActionConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(vector.?, "get", .{ index }));
+            const profileActionConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.upcast(?*ProfileActionScriptConditionInterface, Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(vector.?, "get", .{ index })));
             if (Inheritance.call(profileActionConditionInterface.?, "shouldProcess", .{ frame })) {
                 _ = Inheritance.call(profileActionConditionInterface.?, "process", .{ frame });
             } else {

@@ -32,6 +32,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const TransformInfoHttpStoreInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpStoreInterface.zig").TransformInfoHttpStoreInterface;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RootStoreThemeCategoryProperties = struct {
     const Self = @This();
@@ -42,55 +43,79 @@ pub const RootStoreThemeCategoryProperties = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RootStoreCategoryProperties, "create1", .{ transformInfoInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        Inheritance.bindOverrides(this);
     }
     
 
-    pub fn create2(transformInfoInterface: ?*TransformInfoInterface, abPath: ?*AbPath) *Self {
+    pub fn create2__TransformInfoInterface_AbPath(transformInfoInterface: ?*TransformInfoInterface, abPath: ?*AbPath) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RootStoreCategoryProperties, "create2", .{ transformInfoInterface, abPath }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2__TransformInfoInterface_AbPath(transformInfoInterface, abPath);
         return this;
+    }
+
+    pub fn jinit2__TransformInfoInterface_AbPath(this: *Self, transformInfoInterface: ?*TransformInfoInterface, abPath: ?*AbPath) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ transformInfoInterface, abPath });
+        Inheritance.bindOverrides(this);
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create2(transformInfoInterface: ?*TransformInfoInterface, node: ?*Node) *Self {
+    pub fn create2__TransformInfoInterface_Node(transformInfoInterface: ?*TransformInfoInterface, node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RootStoreCategoryProperties, "create2", .{ transformInfoInterface, node }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2__TransformInfoInterface_Node(transformInfoInterface, node);
         return this;
+    }
+
+    pub fn jinit2__TransformInfoInterface_Node(this: *Self, transformInfoInterface: ?*TransformInfoInterface, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ transformInfoInterface, node });
+        Inheritance.bindOverrides(this);
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create2(transformInfoInterface: ?*TransformInfoInterface, categoryPropertiesHashMap: ?*HashMap) *Self {
+    pub fn create2__TransformInfoInterface_HashMap(transformInfoInterface: ?*TransformInfoInterface, categoryPropertiesHashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RootStoreCategoryProperties, "create2", .{ transformInfoInterface, categoryPropertiesHashMap }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2__TransformInfoInterface_HashMap(transformInfoInterface, categoryPropertiesHashMap);
         return this;
+    }
+
+    pub fn jinit2__TransformInfoInterface_HashMap(this: *Self, transformInfoInterface: ?*TransformInfoInterface, categoryPropertiesHashMap: ?*HashMap) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ transformInfoInterface, categoryPropertiesHashMap });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn initPath(self: *Self) void {
-        const transformInfoHttpStoreInterface: ?*TransformInfoHttpStoreInterface = Inheritance.cast(?*TransformInfoHttpStoreInterface, Inheritance.fieldPointer(self, "transformInfoInterface").*);
+        const transformInfoHttpStoreInterface: ?*TransformInfoHttpStoreInterface = Inheritance.upcast(?*TransformInfoHttpStoreInterface, Inheritance.cast(?*TransformInfoHttpStoreInterface, Inheritance.fieldPointer(self, "transformInfoInterface").*));
         const storeFrontInterface: ?*StoreFrontInterface = Inheritance.upcast(?*StoreFrontInterface, Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiver(transformInfoHttpStoreInterface.?, "getStoreName").getStoreName() }));
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(storeFrontInterface.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.THEMEPATH });
-        const abPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), StringUtil.getInstance().?.EMPTY_STRING });
-        const httpServletRequest: ?*HttpServletRequest = Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(transformInfoHttpStoreInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest());
-        Inheritance.fieldPointer(self, "webAppAbPath").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "webAppAbPath").*), Inheritance.callStatic(AbPath, "create2", .{ String.plus(httpServletRequest.?.getContextPath(), Object.toString(Object.of(abPath))), StringUtil.getInstance().?.EMPTY_STRING }));
-        _ = Inheritance.call(self, "setRootFilePath", .{ Inheritance.callStatic(AbPath, "create2", .{ String.plus(URLGLOBALS.getMainPath(), Object.toString(Object.of(abPath))), StringUtil.getInstance().?.EMPTY_STRING }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "THEMEPATH").* });
+        const abPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+        const httpServletRequest: ?*HttpServletRequest = Inheritance.upcast(?*HttpServletRequest, Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(transformInfoHttpStoreInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest()));
+        Inheritance.fieldPointer(self, "webAppAbPath").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "webAppAbPath").*), Inheritance.callStatic(AbPath, "create2", .{ String.plus(httpServletRequest.?.getContextPath(), Object.toString(Object.of(abPath))), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }));
+        _ = Inheritance.call(self, "setRootFilePath", .{ Inheritance.callStatic(AbPath, "create2", .{ String.plus(URLGLOBALS.getMainPath(), Object.toString(Object.of(abPath))), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }) });
     }
 };
 

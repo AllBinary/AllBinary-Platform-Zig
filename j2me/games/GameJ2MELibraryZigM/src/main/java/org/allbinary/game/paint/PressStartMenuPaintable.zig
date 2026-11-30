@@ -57,7 +57,7 @@ pub const PressStartMenuPaintable = struct {
         this.startString = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1100 });
         this.flash = false;
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66490: { Inheritance.clinit(Anchor); break :jclinit_N66490 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.beginWidth = 0;
         this.line = 0;
     }
@@ -66,7 +66,14 @@ pub const PressStartMenuPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         if (Inheritance.receiverOf(TouchScreenFactory.getInstance().?, "isTouch").isTouch()) {
             this.startString = this.PRESS_START;
@@ -76,7 +83,6 @@ pub const PressStartMenuPaintable = struct {
             this.startString = this.MENU_START;
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

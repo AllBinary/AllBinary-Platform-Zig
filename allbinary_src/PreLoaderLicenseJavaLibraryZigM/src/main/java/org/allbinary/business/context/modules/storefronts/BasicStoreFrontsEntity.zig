@@ -24,8 +24,11 @@ const InitSql = @import("org/allbinary/business/init/InitSql.zig").InitSql;
 const UserDbInitInfo = @import("org/allbinary/business/init/db/UserDbInitInfo.zig").UserDbInitInfo;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicStoreFront = @import("org/allbinary/business/context/modules/storefronts/BasicStoreFront.zig").BasicStoreFront;
 const BasicStoreFrontInterface = @import("org/allbinary/business/context/modules/storefronts/BasicStoreFrontInterface.zig").BasicStoreFrontInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicStoreFrontsEntity = struct {
     const Self = @This();
@@ -43,26 +46,32 @@ pub const BasicStoreFrontsEntity = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(InitSql, "create1", .{ UserDbInitInfo.create() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ UserDbInitInfo.create() });
         this.initFields();
         _ = Inheritance.call(this, "setTable", .{ this.tableName });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getStoreFrontInterface(self: *Self, name: ?*String) ?*BasicStoreFrontInterface {
         const keysAndValues: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(keysAndValues.?, "put", .{ StoreFrontData.getInstance().?.NAME, name });
-        const storeHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.call(&self.base, "getRow", .{ keysAndValues }));
-        if (storeHashMap == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Such Store: "), name); break :exception error.Exception; }});
+        _ = Inheritance.call(keysAndValues.?, "put", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").*, name });
+        const storeHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.callSuper(&self.base, "getRow", .{ keysAndValues }));
+        if (Object.isNull(storeHashMap)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Such Store: "), name) }; break :exception error.Exception; }});
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.FACTORYERROR })) {
+        if (Inheritance.call((jclinit_N66267: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66267 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("StoreFront: "), Object.toString(Object.of(storeHashMap))), self, String.literal("getStore()") });
         }
-        return Inheritance.cast(?*BasicStoreFrontInterface, Inheritance.callStatic(BasicStoreFront, "create1", .{ storeHashMap }));
+        return Inheritance.upcast(?*BasicStoreFrontInterface, Inheritance.upcast(?*BasicStoreFrontInterface, Inheritance.cast(?*BasicStoreFrontInterface, Inheritance.callStatic(BasicStoreFront, "create1", .{ storeHashMap }))));
     }
 };
 

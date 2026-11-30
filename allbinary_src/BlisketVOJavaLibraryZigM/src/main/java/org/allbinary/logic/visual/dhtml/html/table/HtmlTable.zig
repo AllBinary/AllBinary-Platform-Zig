@@ -90,24 +90,30 @@ pub const HtmlTable = struct {
     pub fn create4(before: ?*String, cellpadding: ?*String, cellspacing: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HtmlTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(before, cellpadding, cellspacing, after);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, before: ?*String, cellpadding: ?*String, cellspacing: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.before = before;
         this.cellpadding = cellpadding;
         this.cellspacing = cellspacing;
         this.after = after;
         this.htmlRowsVector = Inheritance.upcast(@TypeOf(this.htmlRowsVector), BasicArrayListD.create());
-        _ = Inheritance.call(this, "addAttribute", .{ this.BORDER, CommonPhoneStrings.getInstance().?.ZERO });
+        _ = Inheritance.call(this, "addAttribute", .{ this.BORDER, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "ZERO").* });
         _ = Inheritance.call(this, "addAttribute", .{ this.CELLPADDING, this.cellpadding });
         _ = Inheritance.call(this, "addAttribute", .{ this.CELLSPACING, this.cellspacing });
         _ = Inheritance.call(this, "addAttribute", .{ this.STYLE, this.BORDERCOLLAPSE });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn addRow(self: *Self, htmlRow: ?*HtmlRow) void {
-        if (self.numberOfColumns < Inheritance.receiver(htmlRow.?, "getNumberOfColumns").getNumberOfColumns()) {
+        if (Inheritance.arithmetic(.less, self.numberOfColumns, Inheritance.receiver(htmlRow.?, "getNumberOfColumns").getNumberOfColumns())) {
             self.numberOfColumns = Inheritance.receiver(htmlRow.?, "getNumberOfColumns").getNumberOfColumns();
         }
         _ = Inheritance.call(self.htmlRowsVector.?, "add", .{ htmlRow });
@@ -116,7 +122,7 @@ pub const HtmlTable = struct {
 
     pub fn toString(self: *Self) ?*String {
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        var result: ?*String = Inheritance.upcast(?*String, stringUtil.?.EMPTY_STRING);
+        var result: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         const attributeKeys: []?Object = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "otherAttributes").*.?, "keySet").keySet().?, "toArray").toArray();
         result = self.before;
         result = String.plus(result, self.START);
@@ -124,9 +130,9 @@ pub const HtmlTable = struct {
         {
             var i: i32 = 0;
             while (i < @as(i32, @intCast(attributeKeys.len))) : (i += 1) {
-            const key: ?*String = Inheritance.cast(?*String, attributeKeys[@intCast(i)]);
-            const value: ?*String = Inheritance.cast(?*String, Inheritance.call(Inheritance.fieldPointer(self, "otherAttributes").*.?, "get", .{ key }));
-            if (value != null and Inheritance.call(value.?, "compareTo", .{ stringUtil.?.EMPTY_STRING }) != 0) {
+            const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, attributeKeys[@intCast(i)]));
+            const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(Inheritance.fieldPointer(self, "otherAttributes").*.?, "get", .{ key })));
+            if (!Object.isNull(value) and Inheritance.call(value.?, "compareTo", .{ Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* }) != 0) {
                 result = String.plus(result, key);
                 result = String.plus(result, String.literal("=\""));
                 result = String.plus(result, value);
@@ -145,7 +151,7 @@ pub const HtmlTable = struct {
         }
         result = String.plus(result, self.ENDTAG);
         result = String.plus(result, self.after);
-        return result;
+        return Inheritance.upcast(?*String, result);
     }
 };
 

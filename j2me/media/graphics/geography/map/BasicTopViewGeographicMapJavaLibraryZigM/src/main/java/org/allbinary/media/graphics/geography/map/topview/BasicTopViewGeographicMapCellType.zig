@@ -54,6 +54,13 @@ pub const BasicTopViewGeographicMapCellType = struct {
     pub fn create3(name: ?*String, types: ?*BasicArrayList, cost: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(name, types, cost);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, types: ?*BasicArrayList, cost: i32) void {
+        _ = &this;
         this.initFields();
         const size: i32 = types.?.size();
         const typeArray: []i32 = array_N66329: { const array_N66329_array = allocator.alloc(i32, @intCast(size)) catch unreachable; @memset(array_N66329_array, 0); break :array_N66329 array_N66329_array; };
@@ -64,8 +71,8 @@ pub const BasicTopViewGeographicMapCellType = struct {
             while (index < size) : (index += 1) {
             typeAsInteger = Inheritance.upcast(@TypeOf(typeAsInteger), (Inheritance.cast(?*Integer, Inheritance.call(types.?, "get", .{ index }))));
             @"type" = typeAsInteger.?.intValue();
-            if (Inheritance.receiverOf(GeographicMapCellTypeFactory.getInstance().?, "getGeographicMapCellTypeArray").getGeographicMapCellTypeArray()[@intCast(@"type")] == null) {
-                Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ name, @"type", cost, 0 });
+            if (Object.isNull(Inheritance.receiverOf(GeographicMapCellTypeFactory.getInstance().?, "getGeographicMapCellTypeArray").getGeographicMapCellTypeArray()[@intCast(@"type")])) {
+                _ = Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ name, @"type", cost, 0 });
             } else {
             }
             typeArray[@intCast(index)] = @"type";
@@ -74,7 +81,6 @@ pub const BasicTopViewGeographicMapCellType = struct {
         this.name = name;
         this.cost = cost;
         this.types = typeArray;
-        return this;
     }
     
 
@@ -108,7 +114,7 @@ pub const BasicTopViewGeographicMapCellType = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            _ = Inheritance.call(Inheritance.call(stringMaker.?, "appendint", .{ self.types[@intCast(index)] }).?, "append", .{ CommonSeps.getInstance().?.COMMA });
+            _ = Inheritance.call(Inheritance.call(stringMaker.?, "appendint", .{ self.types[@intCast(index)] }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA").* });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringMaker)));

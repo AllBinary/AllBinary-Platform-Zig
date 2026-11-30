@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
-// const IOException = @import("java/io/IOException.zig").IOException;
+const IOException = @import("java/io/IOException.zig").IOException;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ImageJ2SERotationUtil = @import("org/allbinary/media/image/ImageJ2SERotationUtil.zig").ImageJ2SERotationUtil;
@@ -33,11 +33,18 @@ pub const ImageArrayRotationUtil = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     TOTAL_ANGLE: ?*String = null,
-    var instance: ?*ImageArrayRotationUtil = undefined;
+    var instance: ?*ImageArrayRotationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageArrayRotationUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,24 +54,32 @@ pub const ImageArrayRotationUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ImageArrayRotationUtil {
-        return Inheritance.upcast(?*ImageArrayRotationUtil, ImageArrayRotationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageArrayRotationUtil, Inheritance.upcast(?*ImageArrayRotationUtil, ImageArrayRotationUtil.instance));
     }
     
 
     // throws IOException
     pub fn process(self: *Self, imageProcessorInput: ?*ImageProcessorInput, input: ?*String, visitor: ?*ImageProcessedVisitor) void {
         var totalAngle: ?*Integer = null;
-        if (Object.same(input, self.commonStrings.?.UP)) {
+        if (Object.same(input, Inheritance.fieldPointer(self.commonStrings.?, "UP").*)) {
             totalAngle = Inheritance.upcast(@TypeOf(totalAngle), Inheritance.callStatic(Integer, "valueOf", .{ -90 }));
-        } else if (Object.same(input, self.commonStrings.?.DOWN)) {
+        } else if (Object.same(input, Inheritance.fieldPointer(self.commonStrings.?, "DOWN").*)) {
             totalAngle = Inheritance.upcast(@TypeOf(totalAngle), Inheritance.callStatic(Integer, "valueOf", .{ 90 }));
         } else {
             totalAngle = Inheritance.upcast(@TypeOf(totalAngle), Inheritance.callStatic(Integer, "valueOf", .{ input }));
@@ -74,7 +89,7 @@ pub const ImageArrayRotationUtil = struct {
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(bufferedImageArray.len))) : (index += 1) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.TOTAL_ANGLE, totalAngle), self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.TOTAL_ANGLE, totalAngle), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             generatedBufferedImage = Inheritance.upcast(@TypeOf(generatedBufferedImage), Inheritance.call(ImageJ2SERotationUtil.getInstance().?, "getRotatedImage", .{ bufferedImageArray[@intCast(index)], totalAngle.?.intValue() }));
             _ = Inheritance.call(visitor.?, "visit", .{ generatedBufferedImage, input, index });
             }

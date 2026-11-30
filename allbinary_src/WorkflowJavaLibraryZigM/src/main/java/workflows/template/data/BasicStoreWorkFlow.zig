@@ -23,6 +23,7 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 const StoreFrontData = @import("org/allbinary/business/context/modules/storefront/StoreFrontData.zig").StoreFrontData;
 const StoreWorkFlowInterface = @import("org/allbinary/logic/control/workflow/StoreWorkFlowInterface.zig").StoreWorkFlowInterface;
 const BasicWorkFlow = @import("workflows/template/data/BasicWorkFlow.zig").BasicWorkFlow;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicStoreWorkFlow = struct {
     const Self = @This();
@@ -34,15 +35,21 @@ pub const BasicStoreWorkFlow = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicWorkFlow, "create2", .{ propertiesHashMap, pageContext }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ propertiesHashMap, pageContext });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getStoreName(self: *Self) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "get", .{ StoreFrontData.getInstance().?.NAME }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "get", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* }))));
     }
 };
 

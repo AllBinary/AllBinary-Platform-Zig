@@ -30,16 +30,22 @@ pub const CustomCustomItem = struct {
     pub fn create3(label: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ABCustomItem, "create3", .{ label, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(label, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, label: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ label, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

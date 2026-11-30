@@ -25,6 +25,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const BaseTouchInput = @import("org/allbinary/input/motion/button/BaseTouchInput.zig").BaseTouchInput;
 const BasicTouchButtonsBuilder = @import("org/allbinary/input/motion/button/BasicTouchButtonsBuilder.zig").BasicTouchButtonsBuilder;
 const BuildingScrollTouchButtonsBuilder = @import("org/allbinary/input/motion/button/BuildingScrollTouchButtonsBuilder.zig").BuildingScrollTouchButtonsBuilder;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const NoBuildingSelectedTouchButtonsBuilder = struct {
     const Self = @This();
@@ -39,23 +40,29 @@ pub const NoBuildingSelectedTouchButtonsBuilder = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseTouchInput.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.CONSTRUCTOR });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "CONSTRUCTOR").* });
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             _ = Inheritance.call(list.?, "addAllList", .{ Inheritance.receiver(BasicTouchButtonsBuilder.create(), "getList").getList() });
             _ = Inheritance.call(list.?, "addAllList", .{ Inheritance.receiver(BuildingScrollTouchButtonsBuilder.create(), "getList").getList() });
-            return list;
+            return Inheritance.upcast(?*BasicArrayList, list);
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.CONSTRUCTOR, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "CONSTRUCTOR").*, e });
 //             return Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
     }
 };

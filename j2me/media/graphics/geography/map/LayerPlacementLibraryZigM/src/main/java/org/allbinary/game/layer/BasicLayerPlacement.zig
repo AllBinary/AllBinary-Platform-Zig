@@ -38,11 +38,17 @@ pub const BasicLayerPlacement = struct {
     pub fn create3(layerType: ?*LayerPlacementType, width: i32, height: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(layerType, width, height);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, layerType: ?*LayerPlacementType, width: i32, height: i32) void {
+        _ = &this;
         this.initFields();
         this.layerType = layerType;
         this.width = width;
         this.height = height;
-        return this;
     }
     
 
@@ -57,7 +63,7 @@ pub const BasicLayerPlacement = struct {
     
 
     pub fn getLayerType(self: *Self) ?*LayerPlacementType {
-        return self.layerType;
+        return Inheritance.upcast(?*LayerPlacementType, self.layerType);
     }
     
 

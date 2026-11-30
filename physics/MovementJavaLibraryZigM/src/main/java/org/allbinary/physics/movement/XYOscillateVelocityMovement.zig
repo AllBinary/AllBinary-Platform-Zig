@@ -44,18 +44,24 @@ pub const XYOscillateVelocityMovement = struct {
     pub fn create3(speedBasicDecimal: ?*BasicDecimal, oscillateMin: i32, oscillateMax: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicConstantVelocityMovement, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(speedBasicDecimal, oscillateMin, oscillateMax);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, speedBasicDecimal: ?*BasicDecimal, oscillateMin: i32, oscillateMax: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) });
         this.initFields();
         this.oscillateMin = oscillateMin;
         this.oscillateMax = oscillateMax;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
-        _ = Inheritance.call(&self.base, "process", .{ layer });
+        _ = Inheritance.callSuper(&self.base, "process", .{ layer });
         if (self.oscillate < self.oscillateMin) {
             self.oscillatePositive = true;
             _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "addint", .{ 3000 });

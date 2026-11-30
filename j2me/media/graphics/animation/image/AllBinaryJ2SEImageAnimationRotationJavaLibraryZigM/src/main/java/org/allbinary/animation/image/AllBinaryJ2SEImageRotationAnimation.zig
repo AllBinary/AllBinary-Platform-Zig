@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
-// const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
 const DisposalUtil = @import("org/allbinary/DisposalUtil.zig").DisposalUtil;
 const AnimationBehavior = @import("org/allbinary/animation/AnimationBehavior.zig").AnimationBehavior;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
@@ -35,6 +35,8 @@ const ModifierBaseProcessor = @import("org/allbinary/animation/image/ModifierBas
 const ScaleBaseProcessor = @import("org/allbinary/animation/image/ScaleBaseProcessor.zig").ScaleBaseProcessor;
 const ScaleProcessor = @import("org/allbinary/animation/image/ScaleProcessor.zig").ScaleProcessor;
 const SetColorProcessor = @import("org/allbinary/animation/image/SetColorProcessor.zig").SetColorProcessor;
+const Throwable = @import("java/lang/Throwable.zig").Throwable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryJ2SEImageRotationAnimation = struct {
     const Self = @This();
@@ -82,7 +84,14 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
     pub fn create5(originalImage: ?*Image, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageBaseRotationAnimation, "create4", .{ image, angleInfo, totalAngle, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(originalImage, image, angleInfo, totalAngle, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, originalImage: ?*Image, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ image, angleInfo, totalAngle, animationBehavior });
         this.initFields();
         this.realOriginalImage = originalImage;
         this.originalImageArray[@intCast(0)] = Inheritance.upcast(@TypeOf(this.originalImageArray[@intCast(0)]), originalImage);
@@ -90,16 +99,15 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
         this.twoImages[@intCast(0)] = Inheritance.upcast(@TypeOf(this.twoImages[@intCast(0)]), image);
         this.twoImages[@intCast(1)] = Inheritance.upcast(@TypeOf(this.twoImages[@intCast(1)]), Inheritance.call(ImageCopyUtil.getInstance().?, "createImageForRotation", .{ image }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Inheritance.receiver(self, "getBasicColorP").getBasicColorP() == null or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getBasicColorP").getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.receiver(self, "getBasicColorP").getBasicColorP()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getBasicColorP").getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         if (changed) {
             self.setColorProcessor = Inheritance.upcast(@TypeOf(self.setColorProcessor), SetColorProcessor.getInstance());
             _ = self.updateImage();
@@ -109,10 +117,10 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
 
     pub fn changeBasicColor(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor() == null or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "changeBasicColor", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "changeBasicColor", .{ basicColor });
         if (changed) {
             self.changeColorProcessor = Inheritance.upcast(@TypeOf(self.changeColorProcessor), ChangeColorProcessor.getInstance());
             _ = self.updateImage();
@@ -125,7 +133,7 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
         if (Inheritance.fieldPointer(self, "alphaP").* != alpha) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setAlpha", .{ alpha });
+        _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
         if (changed) {
             self.alphaProcessor = Inheritance.upcast(@TypeOf(self.alphaProcessor), AlphaProcessor.getInstance());
             _ = self.updateImage();
@@ -154,28 +162,28 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = self.base.nextRotation();
+        _ = Inheritance.receiver(&self.base, "nextRotation").nextRotation();
         _ = self.updateImage();
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = self.base.previousRotation();
+        _ = Inheritance.receiver(&self.base, "previousRotation").previousRotation();
         _ = self.updateImage();
     }
     
 
     pub fn updateImage(self: *Self) void {
         _ = Inheritance.call(self.imageRotationUtil.?, "rotateImage", .{ self.originalImageArray[@intCast(0)], self.twoImages[@intCast(self.bufferedImageIndex)], Inheritance.fieldPointer(self, "angleInfo").*.?.getAngle() + 90 });
-        _ = Inheritance.call(self.alphaProcessor.?, "updateAlpha", .{ self.imageModifierUtil, NullImage.NULL_IMAGE, self.twoImages[@intCast(self.bufferedImageIndex)], 0, Inheritance.fieldPointer(self, "alphaP").* });
-        _ = Inheritance.call(self.setColorProcessor.?, "updateColor", .{ self.imageModifierUtil, NullImage.NULL_IMAGE, self.twoImages[@intCast(self.bufferedImageIndex)], 0, Inheritance.fieldPointer(self, "basicColor").* });
-        _ = Inheritance.call(self.changeColorProcessor.?, "updateColor", .{ self.imageModifierUtil, NullImage.NULL_IMAGE, self.twoImages[@intCast(self.bufferedImageIndex)], 0, Inheritance.fieldPointer(self, "changeBasicColorP").* });
+        _ = Inheritance.call(self.alphaProcessor.?, "updateAlpha", .{ self.imageModifierUtil, (jclinit_N68675: { Inheritance.clinit(NullImage); break :jclinit_N68675 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }), self.twoImages[@intCast(self.bufferedImageIndex)], 0, Inheritance.fieldPointer(self, "alphaP").* });
+        _ = Inheritance.call(self.setColorProcessor.?, "updateColor", .{ self.imageModifierUtil, (jclinit_N68769: { Inheritance.clinit(NullImage); break :jclinit_N68769 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }), self.twoImages[@intCast(self.bufferedImageIndex)], 0, Inheritance.fieldPointer(self, "basicColor").* });
+        _ = Inheritance.call(self.changeColorProcessor.?, "updateColor", .{ self.imageModifierUtil, (jclinit_N68863: { Inheritance.clinit(NullImage); break :jclinit_N68863 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }), self.twoImages[@intCast(self.bufferedImageIndex)], 0, Inheritance.fieldPointer(self, "changeBasicColorP").* });
         _ = self.swap();
     }
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        _ = Inheritance.call(&self.base, "setFrame", .{ index });
+        _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
         _ = self.updateImage();
     }
     
@@ -197,7 +205,7 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
 
     // throws Exception
     pub fn close(self: *Self) void {
-        _ = self.base.close();
+        _ = Inheritance.receiver(&self.base, "close").close();
         const disposalUtil: ?*DisposalUtil = Inheritance.upcast(?*DisposalUtil, DisposalUtil.getInstance());
         const size2: i32 = @as(i32, @intCast(self.twoImages.len));
         {
@@ -220,7 +228,7 @@ pub const AllBinaryJ2SEImageRotationAnimation = struct {
 
     // throws Throwable
     pub fn finalize(self: *Self) void {
-        _ = self.base.finalize();
+        _ = Inheritance.receiver(&self.base, "finalize").finalize();
         const disposalUtil: ?*DisposalUtil = Inheritance.upcast(?*DisposalUtil, DisposalUtil.getInstance());
         const size2: i32 = @as(i32, @intCast(self.twoImages.len));
         {

@@ -71,8 +71,8 @@ pub const RunnableCanvas = struct {
         this.stdUtil = Inheritance.upcast(?*StdUtil, StdUtil.getInstance());
         this.systemWrapper = Inheritance.upcast(?*ABSystemWrapper, ABSystemWrapper.getInstance());
         this.tsUtil = Inheritance.upcast(?*TsUtil, TsUtil.getInstance());
-        this.thread = Inheritance.upcast(?*Thread, NullThread.NULL_THREAD);
-        this.currentThread = Inheritance.upcast(?*Thread, NullThread.NULL_THREAD);
+        this.thread = Inheritance.upcast(?*Thread, (jclinit_N66235: { Inheritance.clinit(NullThread); break :jclinit_N66235 Inheritance.Declaring(NullThread, "NULL_THREAD").NULL_THREAD; }));
+        this.currentThread = Inheritance.upcast(?*Thread, (jclinit_N66281: { Inheritance.clinit(NullThread); break :jclinit_N66281 Inheritance.Declaring(NullThread, "NULL_THREAD").NULL_THREAD; }));
         this.running = false;
         this.loopTimeHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ Inheritance.fieldPointer(NullWaitGameRunnable.getInstance().?, "WAIT").* });
         this.runnableCanvasRefreshHelper = Inheritance.upcast(?*Processor, Processor.getInstance());
@@ -94,7 +94,14 @@ pub const RunnableCanvas = struct {
     pub fn create3(commandListener: ?*CommandListener, childNameList: ?*BasicArrayList, hasParam: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MyCanvas, "create2", .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "UNKNOWN").*, childNameList }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(commandListener, childNameList, hasParam);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, commandListener: ?*CommandListener, childNameList: ?*BasicArrayList, hasParam: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "UNKNOWN").*, childNameList });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("RunnableCanvas delay: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.fieldPointer(this.loopTimeHelper.?, "delay").*) }))), this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         this.runnableCanvasRefreshHelper = Inheritance.upcast(@TypeOf(this.runnableCanvasRefreshHelper), Inheritance.callStatic(RunnableCanvasRefreshHelper, "create1", .{ this }));
@@ -104,7 +111,6 @@ pub const RunnableCanvas = struct {
             _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ String.literal("commandListener was null"), this, String.literal("initCommands") });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -131,7 +137,7 @@ pub const RunnableCanvas = struct {
     pub fn setRunning(self: *Self, running: bool) void {
         self.running = running;
         if (!self.running) {
-            self.thread = Inheritance.upcast(@TypeOf(self.thread), NullThread.NULL_THREAD);
+            self.thread = Inheritance.upcast(@TypeOf(self.thread), (jclinit_N67620: { Inheritance.clinit(NullThread); break :jclinit_N67620 Inheritance.Declaring(NullThread, "NULL_THREAD").NULL_THREAD; }));
             {
                 const monitor_N67638 = Object.monitor(self).enter();
                 defer monitor_N67638.exit();
@@ -165,13 +171,13 @@ pub const RunnableCanvas = struct {
     
 
     pub fn getLoopTimeHelperP(self: *Self) ?*TimeDelayHelper {
-        return self.loopTimeHelper;
+        return Inheritance.upcast(?*TimeDelayHelper, self.loopTimeHelper);
     }
     
 
     pub fn setWait(self: *Self, wait: i32) void {
         Inheritance.fieldPointer(self.loopTimeHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.loopTimeHelper.?, "delay").*), wait);
-        self.pauseWait = @as(i64, @intCast(wait)) * 3;
+        self.pauseWait = Inheritance.number(i64, wait) * 3;
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("setWait - delay: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.fieldPointer(self.loopTimeHelper.?, "delay").*) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "CONSTRUCTOR").* });
     }
     
@@ -234,14 +240,14 @@ pub const RunnableCanvas = struct {
     
 
     pub fn isPausable(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     // throws Exception
     pub fn processGameSleep(self: *Self, sleep: i64) void {
-        _ = self;
+        _ = &self;
         _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(sleep), .awake) catch {});
     }
     
@@ -276,7 +282,7 @@ pub const RunnableCanvas = struct {
     
 
     pub fn isSingleThread(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -288,12 +294,12 @@ pub const RunnableCanvas = struct {
 
     // throws Exception
     pub fn end2(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
 };

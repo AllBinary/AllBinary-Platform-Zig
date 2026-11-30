@@ -37,18 +37,24 @@ pub const ImageAnimation = struct {
 
     fn initFields(this: *Self) void {
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66335: { Inheritance.clinit(Anchor); break :jclinit_N66335 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create2(image: ?*Image, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(image, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, image: ?*Image, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.image = image;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -59,41 +65,41 @@ pub const ImageAnimation = struct {
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = index;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 1;
     }
     
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
@@ -104,7 +110,7 @@ pub const ImageAnimation = struct {
     
 
     pub fn getImage(self: *Self) ?*Image {
-        return self.image;
+        return Inheritance.upcast(?*Image, self.image);
     }
     
 

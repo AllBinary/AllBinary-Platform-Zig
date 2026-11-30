@@ -68,9 +68,16 @@ pub const ImageComparisonResult = struct {
     
 
     pub fn create6(name: ?*String, bufferedImage: ?*BufferedImage, bufferedImage2: ?*BufferedImage, frameOne: ?*Long, frameTwo: ?*Long, tolerance: i32) *Self {
-        _ = tolerance;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit6(name, bufferedImage, bufferedImage2, frameOne, frameTwo, tolerance);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, name: ?*String, bufferedImage: ?*BufferedImage, bufferedImage2: ?*BufferedImage, frameOne: ?*Long, frameTwo: ?*Long, tolerance: i32) void {
+        _ = &this;
+        _ = tolerance;
         this.initFields();
         this.name = name;
         this.nonMatchingPixelVector = Inheritance.upcast(@TypeOf(this.nonMatchingPixelVector), BasicArrayListD.create());
@@ -83,7 +90,7 @@ pub const ImageComparisonResult = struct {
         var imageWidth: i32 = bufferedImage.?.getWidth();
         if (!Object.same(bufferedImage.?.getHeight(), bufferedImage2.?.getHeight())) {
             this.isSameHeight = false;
-            if (imageHeight > bufferedImage2.?.getHeight()) {
+            if (Inheritance.arithmetic(.greater, imageHeight, bufferedImage2.?.getHeight())) {
                 imageHeight = bufferedImage2.?.getHeight();
             }
         } else {
@@ -91,7 +98,7 @@ pub const ImageComparisonResult = struct {
         }
         if (!Object.same(bufferedImage.?.getWidth(), bufferedImage2.?.getWidth())) {
             this.isSameWidth = false;
-            if (imageWidth > bufferedImage2.?.getWidth()) {
+            if (Inheritance.arithmetic(.greater, imageWidth, bufferedImage2.?.getWidth())) {
                 imageWidth = bufferedImage2.?.getWidth();
             }
         } else {
@@ -101,17 +108,16 @@ pub const ImageComparisonResult = struct {
         this.imageHeight = imageHeight;
         if (!this.isSameWidth or !this.isSameHeight) {
             const imageUtil: ?*ImageUtil = Inheritance.upcast(?*ImageUtil, ImageUtil.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("Images were not the same size? Most likely a resolution change."), this, this.commonStrings.?.CONSTRUCTOR });
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("1: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage })), this, this.commonStrings.?.CONSTRUCTOR });
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("2: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage2 })), this, this.commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("Images were not the same size? Most likely a resolution change."), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("1: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage })), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("2: "), Inheritance.call(imageUtil.?, "toString", .{ bufferedImage2 })), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
-        return this;
     }
     
 
     pub fn getMatchingPercent(self: *Self) f32 {
         if (self.matchingPercent == @as(f32, @floatFromInt(-1))) {
-            self.matchingPercent = @as(f32, @floatFromInt(self.pixelsThatMatch)) / @as(f32, @floatFromInt((self.imageWidth * self.imageHeight)));
+            self.matchingPercent = @as(f32, @floatFromInt(self.pixelsThatMatch)) / Inheritance.number(f32, @as(f32, @floatFromInt((self.imageWidth * self.imageHeight))));
         }
         return self.matchingPercent;
     }
@@ -123,7 +129,7 @@ pub const ImageComparisonResult = struct {
     
 
     pub fn getNonMatchingPixelVector(self: *Self) ?*BasicArrayList {
-        return self.nonMatchingPixelVector;
+        return Inheritance.upcast(?*BasicArrayList, self.nonMatchingPixelVector);
     }
     
 
@@ -148,12 +154,12 @@ pub const ImageComparisonResult = struct {
     
 
     pub fn getFrameOne(self: *Self) ?*Long {
-        return self.frameOne;
+        return Inheritance.upcast(?*Long, self.frameOne);
     }
     
 
     pub fn getFrameTwo(self: *Self) ?*Long {
-        return self.frameTwo;
+        return Inheritance.upcast(?*Long, self.frameTwo);
     }
 };
 

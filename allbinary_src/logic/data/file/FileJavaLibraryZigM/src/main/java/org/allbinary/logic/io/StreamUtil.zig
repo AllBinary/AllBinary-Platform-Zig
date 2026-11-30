@@ -30,11 +30,18 @@ pub const StreamUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.StreamUtil";
     logUtil: ?*LogUtil = null,
-    var instance: ?*StreamUtil = undefined;
+    var instance: ?*StreamUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StreamUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,21 +50,29 @@ pub const StreamUtil = struct {
     
 
     pub fn getInstance() ?*StreamUtil {
-        return Inheritance.upcast(?*StreamUtil, StreamUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StreamUtil, Inheritance.upcast(?*StreamUtil, StreamUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn get(self: *Self, inputStream: ?*InputStream, outputStream: ?*OutputStream, buffer: []i8) ?*OutputStream {
-        _ = self;
+        _ = &self;
         var len: i32 = 0;
         while (true) {
             len = Inheritance.call(inputStream.?, "read", .{ buffer, 0, @as(i32, @intCast(buffer.len)) });
@@ -67,7 +82,7 @@ pub const StreamUtil = struct {
             }
             _ = Inheritance.call(outputStream.?, "write", .{ buffer, 0, len });
         }
-        return outputStream;
+        return Inheritance.upcast(?*OutputStream, outputStream);
     }
     
 
@@ -87,7 +102,7 @@ pub const StreamUtil = struct {
     
 
     pub fn close(self: *Self, closeable: ?*Closeable) bool {
-        _ = self;
+        _ = &self;
         { // try
             if (!Object.isNull(closeable)) {
                 _ = closeable.?.close();

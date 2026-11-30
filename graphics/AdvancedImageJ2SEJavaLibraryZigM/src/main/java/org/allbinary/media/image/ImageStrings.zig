@@ -24,11 +24,18 @@ pub const ImageStrings = struct {
     pub const java_name = "org.allbinary.media.image.ImageStrings";
     PNG: ?*String = null,
     PNG_EXTENSION: ?*String = null,
-    var instance: ?*ImageStrings = undefined;
+    var instance: ?*ImageStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,15 +44,23 @@ pub const ImageStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ImageStrings {
-        return Inheritance.upcast(?*ImageStrings, ImageStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageStrings, Inheritance.upcast(?*ImageStrings, ImageStrings.instance));
     }
 };
 

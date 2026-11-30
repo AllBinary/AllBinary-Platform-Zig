@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const DomDocumentMappingInterface = @import("org/allbinary/data/tree/dom/document/mapping/DomDocumentMappingInterface.zig").DomDocumentMappingInterface;
 const TransformDocumentInterface = @import("org/allbinary/logic/visual/transform/data/TransformDocumentInterface.zig").TransformDocumentInterface;
 const CompositeTransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/CompositeTransformInfoInterface.zig").CompositeTransformInfoInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const TransformInterface = struct {
@@ -29,11 +30,12 @@ pub const TransformInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: DomDocumentMappingInterface,
+    base2: CompositeTransformInfoInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getTypeIdFn: *const fn (pointer: *anyopaque) i32,
-    setTransformDocumentInterfaceFn: *const fn (pointer: *anyopaque, viewDocumentInterface: ?*TransformDocumentInterface) void,
-    getTransformDocumentInterfaceFn: *const fn (pointer: *anyopaque) ?*TransformDocumentInterface,
-    viewFn: *const fn (pointer: *anyopaque) ?*String,
+    getTypeIdFn: *const fn (interface_pointer: *anyopaque) i32,
+    setTransformDocumentInterfaceFn: *const fn (interface_pointer: *anyopaque, viewDocumentInterface: ?*TransformDocumentInterface) void,
+    getTransformDocumentInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*TransformDocumentInterface,
+    viewFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn getTypeId(self: *Self) i32 {
         return self.getTypeIdFn(self.pointer);
@@ -57,31 +59,32 @@ pub const TransformInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getTypeId(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTypeId(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getTypeId").getTypeId();
             }
-            fn setTransformDocumentInterface(pointer: *anyopaque, viewDocumentInterface: ?*TransformDocumentInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTransformDocumentInterface").setTransformDocumentInterface(viewDocumentInterface);
+            fn setTransformDocumentInterface(interface_pointer: *anyopaque, viewDocumentInterface: ?*TransformDocumentInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTransformDocumentInterface", .{ viewDocumentInterface });
             }
-            fn getTransformDocumentInterface(pointer: *anyopaque) ?*TransformDocumentInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTransformDocumentInterface(interface_pointer: *anyopaque) ?*TransformDocumentInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TransformDocumentInterface, Inheritance.receiver(implementation, "getTransformDocumentInterface").getTransformDocumentInterface());
             }
-            fn view(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn view(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "view").view());
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DomDocumentMappingInterface.of(object).?.*, .toStringFn = Methods.toString, .getTypeIdFn = Methods.getTypeId, .setTransformDocumentInterfaceFn = Methods.setTransformDocumentInterface, .getTransformDocumentInterfaceFn = Methods.getTransformDocumentInterface, .viewFn = Methods.view };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DomDocumentMappingInterface.of(object).?.*, .base2 = CompositeTransformInfoInterface.of(object).?.*, .toStringFn = Methods.toString, .getTypeIdFn = Methods.getTypeId, .setTransformDocumentInterfaceFn = Methods.setTransformDocumentInterface, .getTransformDocumentInterfaceFn = Methods.getTransformDocumentInterface, .viewFn = Methods.view };
         return this;
     }
 };

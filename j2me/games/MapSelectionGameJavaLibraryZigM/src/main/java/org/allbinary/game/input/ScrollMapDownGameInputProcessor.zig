@@ -22,6 +22,7 @@ const GameKeyEvent = @import("org/allbinary/game/input/event/GameKeyEvent.zig").
 const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager.zig").AllBinaryLayerManager;
 const ScrollMapGameInputProcessor = @import("org/allbinary/game/input/ScrollMapGameInputProcessor.zig").ScrollMapGameInputProcessor;
 const ScrollMapPlayerGameInput = @import("org/allbinary/game/input/ScrollMapPlayerGameInput.zig").ScrollMapPlayerGameInput;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ScrollMapDownGameInputProcessor = struct {
     const Self = @This();
@@ -32,9 +33,15 @@ pub const ScrollMapDownGameInputProcessor = struct {
     pub fn create1(scrollMapPlayerGameInput: ?*ScrollMapPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ScrollMapGameInputProcessor, "create1", .{ scrollMapPlayerGameInput }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(scrollMapPlayerGameInput);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, scrollMapPlayerGameInput: ?*ScrollMapPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ scrollMapPlayerGameInput });
+        Inheritance.bindOverrides(this);
     }
     
 

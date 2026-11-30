@@ -37,6 +37,7 @@ const PathCacheFactory = @import("org/allbinary/media/graphics/geography/pathfin
 const PathFindingInfo = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingInfo.zig").PathFindingInfo;
 const PathGeneratorInterface = @import("org/allbinary/media/graphics/geography/pathfinding/PathGeneratorInterface.zig").PathGeneratorInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StaticPathGenerator = struct {
     const Self = @This();
@@ -55,9 +56,15 @@ pub const StaticPathGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Using Static Path Finding"), this, CommonStrings.getInstance().?.CONSTRUCTOR });
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Using Static Path Finding"), this, Inheritance.fieldPointer(CommonStrings.getInstance().?, "CONSTRUCTOR").* });
     }
     
 
@@ -65,13 +72,13 @@ pub const StaticPathGenerator = struct {
     pub fn init(self: *Self, geographicMapInterface: ?Object, totalPaths: i32) void {
         _ = geographicMapInterface;
         _ = totalPaths;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn getGeographicMapCellPositionListFromBasicGeographicMapCellPositionList(self: *Self, geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory, pathList: ?*BasicArrayList) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const size: i32 = pathList.?.size();
         var basicGeographicMapCellPosition: ?*CellPosition = null;
@@ -79,12 +86,12 @@ pub const StaticPathGenerator = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            basicGeographicMapCellPosition = Inheritance.cast(?*CellPosition, Inheritance.call(pathList.?, "get", .{ index }));
+            basicGeographicMapCellPosition = Inheritance.upcast(@TypeOf(basicGeographicMapCellPosition), Inheritance.cast(?*CellPosition, Inheritance.call(pathList.?, "get", .{ index })));
             geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ Inheritance.receiver(basicGeographicMapCellPosition.?, "getColumn").getColumn(), Inheritance.receiver(basicGeographicMapCellPosition.?, "getRow").getRow() }));
             _ = Inheritance.call(list.?, "add", .{ geographicMapCellPosition });
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
     
 
@@ -96,13 +103,13 @@ pub const StaticPathGenerator = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         { // try
             const pathCacheFactory: ?*PathCacheFactory = Inheritance.upcast(?*PathCacheFactory, PathCacheFactory.getInstance());
-            const mapIdInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.receiverOf(geographicMapInterface.?.getAllBinaryTiledLayer().?, "getDataId").getDataId());
+            const mapIdInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getDataId").getDataId());
             var list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(pathCacheFactory.?, "getOrCreate", .{ mapIdInteger }));
             if (Object.same(list, self.basicArrayListUtil.?.getImmutableInstance())) {
                 list = Inheritance.upcast(@TypeOf(list), BasicArrayListD.create());
                 const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
-                const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, geographicMapInterface.?.getGeographicMapCellPositionFactory());
-                const id: i32 = PathData.getInstance().?.OFFSET + mapIdInteger.?.intValue();
+                const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
+                const id: i32 = Inheritance.plus(Inheritance.fieldPointer(PathData.getInstance().?, "OFFSET").*, mapIdInteger.?.intValue());
                 const basicList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(pathCacheFactory.?, "getOrCreate", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ id }) }));
                 const size: i32 = basicList.?.size();
                 var pathList: ?*BasicArrayList = null;
@@ -116,11 +123,11 @@ pub const StaticPathGenerator = struct {
                 _ = Inheritance.call(pathCacheFactory.?, "add", .{ mapIdInteger, list });
                 _ = Inheritance.call(pathCacheFactory.?, "remove", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ id }) });
             }
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Using Cached Path(s): ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ list }) }))), self, commonStrings.?.GET_INSTANCE });
-            return list;
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Using Cached Path(s): ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ list }) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
+            return Inheritance.upcast(?*BasicArrayList, list);
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.GET_INSTANCE, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             return Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
     }
 };

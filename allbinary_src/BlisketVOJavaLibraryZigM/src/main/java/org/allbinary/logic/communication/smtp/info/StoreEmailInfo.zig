@@ -23,7 +23,10 @@ const StoreFrontInterface = @import("org/allbinary/business/context/modules/stor
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const EmailServerConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/server/EmailServerConfigurationInterface.zig").EmailServerConfigurationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicEmailInfo = @import("org/allbinary/logic/communication/smtp/info/BasicEmailInfo.zig").BasicEmailInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreEmailInfo = struct {
     const Self = @This();
@@ -41,16 +44,22 @@ pub const StoreEmailInfo = struct {
     pub fn create3(storeFrontInterface: ?*StoreFrontInterface, subject: ?*String, textBody: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicEmailInfo, "create2", .{ subject, textBody }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(storeFrontInterface, subject, textBody);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, storeFrontInterface: ?*StoreFrontInterface, subject: ?*String, textBody: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ subject, textBody });
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N65996: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65996 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         }
         this.storeFrontInterface = storeFrontInterface;
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

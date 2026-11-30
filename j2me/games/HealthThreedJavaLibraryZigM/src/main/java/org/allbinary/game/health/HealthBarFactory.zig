@@ -25,6 +25,7 @@ const Health = @import("org/allbinary/game/health/Health.zig").Health;
 const HealthBar = @import("org/allbinary/game/health/HealthBar.zig").HealthBar;
 const HealthBarAnimationInterfaceFactory = @import("org/allbinary/game/health/HealthBarAnimationInterfaceFactory.zig").HealthBarAnimationInterfaceFactory;
 const HealthBarTwodAnimation = @import("org/allbinary/game/health/HealthBarTwodAnimation.zig").HealthBarTwodAnimation;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HealthBarFactory = struct {
     const Self = @This();
@@ -33,16 +34,22 @@ pub const HealthBarFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, layerInterface: ?*AllBinaryLayer, healthInterface: ?*Health, location: i32, direction: i32) ?*HealthBar {
-        _ = self;
+        _ = &self;
         if (Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed()) {
             const featuredAnimationInterfaceFactoryInterfaceFactory: ?*FeaturedAnimationInterfaceFactoryInterfaceFactory = Inheritance.upcast(?*FeaturedAnimationInterfaceFactoryInterfaceFactory, FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance());
-            const healthBarAnimationInterfaceFactory: ?*HealthBarAnimationInterfaceFactory = Inheritance.cast(?*HealthBarAnimationInterfaceFactory, Inheritance.call(featuredAnimationInterfaceFactoryInterfaceFactory.?, "get", .{ Health.NAME }));
+            const healthBarAnimationInterfaceFactory: ?*HealthBarAnimationInterfaceFactory = Inheritance.upcast(?*HealthBarAnimationInterfaceFactory, Inheritance.cast(?*HealthBarAnimationInterfaceFactory, Inheritance.call(featuredAnimationInterfaceFactoryInterfaceFactory.?, "get", .{ (jclinit_N65858: { Inheritance.clinit(Health); break :jclinit_N65858 Inheritance.Declaring(Health, "NAME").NAME; }) })));
             return Inheritance.callStatic(HealthBar, "create4", .{ layerInterface, healthInterface, Inheritance.call(healthBarAnimationInterfaceFactory.?, "getInstanceByLocation", .{ layerInterface, location }), direction });
         } else {
             return Inheritance.callStatic(HealthBar, "create4", .{ layerInterface, healthInterface, Inheritance.callStatic(HealthBarTwodAnimation, "create2", .{ layerInterface, location }), direction });

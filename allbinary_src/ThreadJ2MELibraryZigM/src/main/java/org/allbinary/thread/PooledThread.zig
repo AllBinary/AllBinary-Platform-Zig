@@ -50,12 +50,18 @@ pub const PooledThread = struct {
     pub fn create1(threadPool: ?*ThreadPool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Thread, "create1", .{ threadPool.?.createName() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(threadPool);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, threadPool: ?*ThreadPool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ threadPool.?.createName() });
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         this.threadPool = threadPool;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

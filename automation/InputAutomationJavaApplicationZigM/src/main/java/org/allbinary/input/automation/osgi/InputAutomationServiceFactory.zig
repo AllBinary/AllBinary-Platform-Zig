@@ -31,11 +31,18 @@ pub const InputAutomationServiceFactory = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     // Implements ServiceFactory
-    var inputAutomationServiceFactory: ?*InputAutomationServiceFactory = undefined;
+    var inputAutomationServiceFactory: ?*InputAutomationServiceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         inputAutomationServiceFactory = InputAutomationServiceFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,23 +52,31 @@ pub const InputAutomationServiceFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*InputAutomationServiceFactory {
-        return Inheritance.upcast(?*InputAutomationServiceFactory, InputAutomationServiceFactory.inputAutomationServiceFactory);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputAutomationServiceFactory, Inheritance.upcast(?*InputAutomationServiceFactory, InputAutomationServiceFactory.inputAutomationServiceFactory));
     }
     
 
     pub fn getService(self: *Self, bundle: ?*Bundle, registration: ?*ServiceRegistration) ?Object {
         _ = bundle;
         _ = registration;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("getService") });
-        return Inheritance.upcast(?Object, InputAutomationJFrame.getInstance());
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("getService") });
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, InputAutomationJFrame.getInstance()));
     }
     
 
@@ -69,7 +84,7 @@ pub const InputAutomationServiceFactory = struct {
         _ = bundle;
         _ = registration;
         _ = service;
-        _ = self;
+        _ = &self;
     }
 };
 

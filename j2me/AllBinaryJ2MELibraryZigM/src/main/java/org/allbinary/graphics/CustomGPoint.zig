@@ -27,11 +27,19 @@ pub const CustomGPoint = struct {
     cx: i32 = 0,
     cy: i32 = 0,
     cz: i32 = 0,
-    pub var NULL_CUSTOM_POINT: ?*CustomGPoint = undefined;
+    pub var NULL_CUSTOM_POINT: ?*CustomGPoint = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_CUSTOM_POINT = Inheritance.callStatic(CustomGPoint, "create3", .{ 0, 0, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GPoint);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,22 +50,31 @@ pub const CustomGPoint = struct {
     
 
     pub fn getInstance(point: ?*GPoint) ?*CustomGPoint {
+        Self.jclinit();
         return Inheritance.callStatic(CustomGPoint, "create3", .{ point.?.getX(), point.?.getY(), point.?.getZ() });
     }
     
 
     pub fn getInstance3(x: i32, y: i32) ?*CustomGPoint {
+        Self.jclinit();
         return Inheritance.callStatic(CustomGPoint, "create3", .{ x, y, 3 });
     }
     
 
     pub fn create3(x: i32, y: i32, z: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GPoint, "create3", .{ x, y, z }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(x, y, z);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, x: i32, y: i32, z: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ x, y, z });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

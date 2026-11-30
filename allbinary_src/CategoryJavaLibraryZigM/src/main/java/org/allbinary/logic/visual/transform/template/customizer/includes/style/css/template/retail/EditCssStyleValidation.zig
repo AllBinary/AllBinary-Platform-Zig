@@ -28,6 +28,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CssStyleValidation = @import("org/allbinary/logic/visual/transform/template/customizer/includes/style/css/template/retail/CssStyleValidation.zig").CssStyleValidation;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const EditCssStyleValidation = struct {
     const Self = @This();
@@ -40,69 +41,87 @@ pub const EditCssStyleValidation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CssStyleValidation.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
-    pub fn create1(document: ?*Document) *Self {
+    pub fn create1__Document(document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CssStyleValidation, "create1", .{ document }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1__Document(document);
         return this;
+    }
+
+    pub fn jinit1__Document(this: *Self, document: ?*Document) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ document });
+        Inheritance.bindOverrides(this);
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(hashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CssStyleValidation, "create1", .{ hashMap }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(hashMap);
         return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ hashMap });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
-        return Inheritance.upcast(?*Boolean, self.base.isValid());
+        return Inheritance.upcast(?*Boolean, Inheritance.receiver(&self.base, "isValid").isValid());
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.base.validationInfo());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "validationInfo").validationInfo());
     }
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ StylesData.getInstance().?.NAME }));
-        const styleNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ StyleData.getInstance().?.NAME }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(StylesData.getInstance().?, "NAME").* }));
+        const styleNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(StyleData.getInstance().?, "NAME").* }));
         _ = Inheritance.call(node.?, "appendChild", .{ styleNode });
         _ = Inheritance.call(styleNode.?, "appendChild", .{ Inheritance.call(ColorsView.create(), "toXmlNode", .{ document }) });
         const size: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "cssStyleElementVector").*.?, "size").size();
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const styleDomNodeInterface: ?*DomNodeInterface = Inheritance.cast(?*DomNodeInterface, Inheritance.call(Inheritance.fieldPointer(self, "cssStyleElementVector").*.?, "get", .{ i }));
+            const styleDomNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.cast(?*DomNodeInterface, Inheritance.call(Inheritance.fieldPointer(self, "cssStyleElementVector").*.?, "get", .{ i })));
             _ = Inheritance.call(styleNode.?, "appendChild", .{ Inheritance.call(styleDomNodeInterface.?, "toXmlNode", .{ document }) });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

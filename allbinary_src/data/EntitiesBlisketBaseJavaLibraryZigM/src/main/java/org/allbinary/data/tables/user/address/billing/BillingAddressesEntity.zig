@@ -34,11 +34,17 @@ pub const BillingAddressesEntity = struct {
     pub fn create1(userName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(StreetAddressesEntity, "create1", .{ userName }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(userName);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, userName: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ userName });
         this.initFields();
         _ = Inheritance.call(this, "setTableName", .{ this.TABLENAME });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

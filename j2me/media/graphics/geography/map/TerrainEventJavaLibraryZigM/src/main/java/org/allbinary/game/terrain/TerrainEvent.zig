@@ -30,18 +30,24 @@ pub const TerrainEvent = struct {
     basicTerrainInfo: ?*BasicTerrainInfo = null,
 
     fn initFields(this: *Self) void {
-        this.basicTerrainInfo = Inheritance.upcast(?*BasicTerrainInfo, BasicTerrainInfo.NULL_BASIC_TERRAIN_INFO);
+        this.basicTerrainInfo = Inheritance.upcast(?*BasicTerrainInfo, (jclinit_N65699: { Inheritance.clinit(BasicTerrainInfo); break :jclinit_N65699 Inheritance.Declaring(BasicTerrainInfo, "NULL_BASIC_TERRAIN_INFO").NULL_BASIC_TERRAIN_INFO; }));
     }
     
 
     pub fn create1(basicTerrainInfo: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ basicTerrainInfo }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(basicTerrainInfo);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicTerrainInfo: ?Object) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ basicTerrainInfo });
         this.initFields();
         _ = Inheritance.call(this, "setBasicTerrainInfo", .{ this.basicTerrainInfo });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -55,7 +61,7 @@ pub const TerrainEvent = struct {
     
 
     pub fn getBasicTerrainInfo(self: *Self) ?*BasicTerrainInfo {
-        return self.basicTerrainInfo;
+        return Inheritance.upcast(?*BasicTerrainInfo, self.basicTerrainInfo);
     }
     
 

@@ -31,11 +31,19 @@ pub const GameKeyEvent = struct {
     key: i32 = 0,
     gameActionKey: i32 = 0,
     originalKey: i32 = 0,
-    pub var NONE: ?*GameKeyEvent = undefined;
+    pub var NONE: ?*GameKeyEvent = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NONE = Inheritance.callStatic(GameKeyEvent, "create6", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*, -1, -1, -1, -1, false });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryEventObject);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,14 +56,23 @@ pub const GameKeyEvent = struct {
     
 
     pub fn createEvent(anyType: ?Object, sourceId: i32, key: i32) ?*GameKeyEvent {
+        Self.jclinit();
         return Inheritance.callStatic(GameKeyEvent, "create6", .{ anyType, sourceId, 0, 0, key, false });
     }
     
 
     pub fn create6(anyType: ?Object, sourceId: i32, originalKey: i32, gameActionKey: i32, key: i32, repeated: bool) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(anyType, sourceId, originalKey, gameActionKey, key, repeated);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, anyType: ?Object, sourceId: i32, originalKey: i32, gameActionKey: i32, key: i32, repeated: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         this.sourceId = sourceId;
         _ = Inheritance.call(this, "setOriginalKey", .{ originalKey });
@@ -63,7 +80,6 @@ pub const GameKeyEvent = struct {
         _ = Inheritance.call(this, "setGameActionKey", .{ gameActionKey });
         _ = Inheritance.call(this, "setRepeatEvents", .{ repeated });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

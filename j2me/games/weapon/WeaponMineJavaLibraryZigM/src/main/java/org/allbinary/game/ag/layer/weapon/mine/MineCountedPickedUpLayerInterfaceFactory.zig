@@ -41,52 +41,69 @@ pub const MineCountedPickedUpLayerInterfaceFactory = struct {
     weaponLayerCircularStaticPool: ?*WeaponLayerCircularPool = null,
     weaponProperties: ?*WeaponProperties = null,
     smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = null,
-    var pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface = undefined;
+    var pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+        pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, (jclinit_N66023: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N66023 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CountedPickedUpLayerInterfaceFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
         this.weaponLayerCircularStaticPool = Inheritance.upcast(?*WeaponLayerCircularPool, MineLayerCircularStaticPool.getInstance());
-        this.weaponProperties = Inheritance.callStatic(WeaponProperties, "create5", .{ -1, -1, 0, 8000, @as(i16, @intCast(10)) });
+        this.weaponProperties = Inheritance.callStatic(WeaponProperties, "create5", .{ -1, -1, 0, 8000, Inheritance.number(i16, 10) });
         this.smallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
     }
     
 
     // throws Exception
     pub fn init() void {
+        Self.jclinit();
         MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface), MineCountedPickedUpLayerInterfaceFactory.create());
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CountedPickedUpLayerInterfaceFactory, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "MINE").*, Inheritance.callStatic(IconLayerFactory, "getInstance", .{ Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(MineWeaponResources.getInstance().?, "DROP_ICON_RESOURCE").* }).?, "getInstance", .{ 0 }), 10, 10 }), Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(MineWeaponResources.getInstance().?, "DROP_RESOURCE").* }).?, "getInstance", .{ 0 }) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "MINE").*, Inheritance.callStatic(IconLayerFactory, "getInstance", .{ Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(MineWeaponResources.getInstance().?, "DROP_ICON_RESOURCE").* }).?, "getInstance", .{ 0 }), 10, 10 }), Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(MineWeaponResources.getInstance().?, "DROP_RESOURCE").* }).?, "getInstance", .{ 0 }) });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*PickedUpLayerInterfaceFactoryInterface {
-        return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, MineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface));
     }
     
 
     pub fn getTotal(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 3;
     }
     
 
     // throws Exception
     pub fn getNextInstance(self: *Self, hashtable: ?*ABHashtable, x: i32, y: i32, z: i32) ?*AllBinaryLayer {
-        const sourceLayerInterface: ?*AllBinaryLayer = Inheritance.cast(?*AllBinaryLayer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.smallIntegerSingletonFactory.?, "getAt", .{ 0 })) }));
-        const angle: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.smallIntegerSingletonFactory.?, "getAt", .{ 1 })) }));
-        const scoreableInterface: ?*ScoreableInterface = Inheritance.cast(?*ScoreableInterface, sourceLayerInterface);
+        const sourceLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.smallIntegerSingletonFactory.?, "getAt", .{ 0 })) })));
+        const angle: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.smallIntegerSingletonFactory.?, "getAt", .{ 1 })) })));
+        const scoreableInterface: ?*ScoreableInterface = Inheritance.upcast(?*ScoreableInterface, Inheritance.cast(?*ScoreableInterface, sourceLayerInterface));
         return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ sourceLayerInterface, x, y, z, Inheritance.number(i32, angle.?.intValue()), 0, self.weaponProperties, scoreableInterface }));
     }
 };

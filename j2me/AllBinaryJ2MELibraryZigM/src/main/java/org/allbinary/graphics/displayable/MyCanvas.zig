@@ -66,7 +66,7 @@ pub const MyCanvas = struct {
         
         
         
-        this.commandListener = Inheritance.upcast(?*CommandListener, NullCommandListener.NULL_COMMAND_LISTENER);
+        this.commandListener = Inheritance.upcast(?*CommandListener, (jclinit_N66406: { Inheritance.clinit(NullCommandListener); break :jclinit_N66406 Inheritance.Declaring(NullCommandListener, "NULL_COMMAND_LISTENER").NULL_COMMAND_LISTENER; }));
         this.paused = false;
         this.touchME = TouchJ2ME.create();
     }
@@ -75,7 +75,14 @@ pub const MyCanvas = struct {
     pub fn create2(name: ?*String, childNameList: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Canvas.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(name, childNameList);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, childNameList: ?*BasicArrayList) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         _ = Inheritance.call(this.displayInfo.?, "update", .{ this, Inheritance.fieldPointer(this.canvasStrings.?, "CONSTRUCTOR").* });
@@ -83,7 +90,6 @@ pub const MyCanvas = struct {
         this.childNameList = childNameList;
         this.commandStack = Inheritance.upcast(@TypeOf(this.commandStack), Inheritance.receiverOf(StdUtil.getInstance().?, "createStack").createStack());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -98,7 +104,7 @@ pub const MyCanvas = struct {
     
 
     pub fn setFullScreenMode(self: *Self, mode: bool) void {
-        _ = Inheritance.call(&self.base, "setFullScreenMode", .{ mode });
+        _ = Inheritance.callSuper(&self.base, "setFullScreenMode", .{ mode });
         _ = Inheritance.call(self.displayInfo.?, "update", .{ self, Inheritance.fieldPointer(self.canvasStrings.?, "SET_FULL_SCREEN_MODE").* });
     }
     
@@ -111,7 +117,7 @@ pub const MyCanvas = struct {
     
 
     pub fn getCommandStack(self: *Self) ?*ABStack {
-        return self.commandStack;
+        return Inheritance.upcast(?*ABStack, self.commandStack);
     }
     
 
@@ -129,7 +135,7 @@ pub const MyCanvas = struct {
         defer javaMonitor.exit();
         if (!Inheritance.call(self.commandStack.?, "contains", .{ command })) {
             _ = Inheritance.call(self.commandStack.?, "push", .{ command });
-            _ = Inheritance.call(&self.base, "addCommand", .{ command });
+            _ = Inheritance.callSuper(&self.base, "addCommand", .{ command });
         }
     }
     
@@ -139,7 +145,7 @@ pub const MyCanvas = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self.commandStack.?, "removeElement", .{ command });
-        _ = Inheritance.call(&self.base, "removeCommand", .{ command });
+        _ = Inheritance.callSuper(&self.base, "removeCommand", .{ command });
     }
     
 
@@ -151,20 +157,20 @@ pub const MyCanvas = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            _ = Inheritance.call(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.receiver(self.commandStack.?, "pop").pop()) });
+            _ = Inheritance.callSuper(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.receiver(self.commandStack.?, "pop").pop()) });
             }
         }
     }
     
 
     pub fn setCommandListener(self: *Self, l: ?*CommandListener) void {
-        _ = Inheritance.call(&self.base, "setCommandListener", .{ l });
+        _ = Inheritance.callSuper(&self.base, "setCommandListener", .{ l });
         self.commandListener = l;
     }
     
 
     pub fn getCustomCommandListener(self: *Self) ?*CommandListener {
-        return self.commandListener;
+        return Inheritance.upcast(?*CommandListener, self.commandListener);
     }
     
 
@@ -211,13 +217,13 @@ pub const MyCanvas = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn draw(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -239,21 +245,21 @@ pub const MyCanvas = struct {
     pub fn keyPressedByDevice(self: *Self, keyCode: i32, deviceId: i32) void {
         _ = keyCode;
         _ = deviceId;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn keyRepeatedByDevice(self: *Self, keyCode: i32, deviceId: i32) void {
         _ = keyCode;
         _ = deviceId;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn keyReleasedByDevice(self: *Self, keyCode: i32, deviceId: i32) void {
         _ = keyCode;
         _ = deviceId;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -276,7 +282,7 @@ pub const MyCanvas = struct {
         _ = nextSongSound;
         _ = leftVolume;
         _ = rightVolume;
-        _ = self;
+        _ = &self;
     }
 };
 

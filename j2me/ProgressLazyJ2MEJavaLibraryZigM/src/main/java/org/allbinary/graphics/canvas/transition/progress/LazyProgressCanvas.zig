@@ -23,6 +23,7 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 const NullPaintable = @import("org/allbinary/graphics/paint/NullPaintable.zig").NullPaintable;
 const ImageCacheFactory = @import("org/allbinary/image/ImageCacheFactory.zig").ImageCacheFactory;
 const ProgressCanvas = @import("org/allbinary/graphics/canvas/transition/progress/ProgressCanvas.zig").ProgressCanvas;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LazyProgressCanvas = struct {
     const Self = @This();
@@ -33,28 +34,34 @@ pub const LazyProgressCanvas = struct {
     pub fn create3(title: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ProgressCanvas, "create3", .{ title, backgroundBasicColor, foregroundBasicColor }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(title, backgroundBasicColor, foregroundBasicColor);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, title: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ title, backgroundBasicColor, foregroundBasicColor });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn start(self: *Self) void {
-        _ = self.base.start();
+        _ = Inheritance.receiver(&self.base, "start").start();
         Inheritance.fieldPointer(self, "hasPainted").* = false;
     }
     
 
     pub fn end(self: *Self) void {
         { // try
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.END_METHOD_NAME });
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END_METHOD_NAME").* });
             _ = Inheritance.receiver(self, "endActual").endActual();
             Inheritance.fieldPointer(self, "paintable").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "paintable").*), Inheritance.fieldPointer(self, "GAUGE_PAINTABLE").*);
             _ = Inheritance.receiverOf(ImageCacheFactory.getInstance().?, "runTask").runTask();
             _ = Inheritance.receiverOf(ImageCacheFactory.getInstance().?, "progressEnded").progressEnded();
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.END_METHOD_NAME });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END_METHOD_NAME").* });
     }
     
 
@@ -64,7 +71,7 @@ pub const LazyProgressCanvas = struct {
     
 
     pub fn endFromInitialLazyLoadingComplete(self: *Self) void {
-        _ = self.base.endFromInitialLazyLoadingComplete();
+        _ = Inheritance.receiver(&self.base, "endFromInitialLazyLoadingComplete").endFromInitialLazyLoadingComplete();
         Inheritance.fieldPointer(self, "paintable").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "paintable").*), NullPaintable.getInstance());
     }
     

@@ -37,9 +37,15 @@ pub const CollidableCharacterBehavior = struct {
     pub fn create1(collidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableDestroyableDamageableBehavior, "create1", .{ collidable }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(collidable);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, collidable: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ collidable });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -48,10 +54,10 @@ pub const CollidableCharacterBehavior = struct {
         const collisionTypeFactory: ?*CollisionTypeFactory = Inheritance.upcast(?*CollisionTypeFactory, CollisionTypeFactory.getInstance());
         const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface().?, "getCollisionTypeWith", .{ ownerLayer }));
         if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "PICKUP").*)) {
-            const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, ownerLayer);
+            const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, ownerLayer));
             _ = Inheritance.call(Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPickupBehavior").getPickupBehavior().?, "doPickupLayer", .{ Inheritance.cast(?*PickedUpLayerInterface, collidableInterfaceCompositeInterface) });
         } else {
-            _ = Inheritance.call(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });
+            _ = Inheritance.callSuper(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });
         }
     }
     

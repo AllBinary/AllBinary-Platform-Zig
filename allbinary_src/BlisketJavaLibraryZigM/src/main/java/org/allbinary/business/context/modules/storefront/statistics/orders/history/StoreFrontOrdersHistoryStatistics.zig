@@ -30,6 +30,7 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const StoreFrontOrdersHistoryStatisticsData = @import("org/allbinary/business/context/modules/storefront/statistics/orders/history/StoreFrontOrdersHistoryStatisticsData.zig").StoreFrontOrdersHistoryStatisticsData;
 const StoreFrontOrdersHistoryStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/orders/history/StoreFrontOrdersHistoryStatisticsInterface.zig").StoreFrontOrdersHistoryStatisticsInterface;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreFrontOrdersHistoryStatistics = struct {
     const Self = @This();
@@ -55,6 +56,13 @@ pub const StoreFrontOrdersHistoryStatistics = struct {
     pub fn create1(storeFrontInterface: ?*StoreFrontInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(storeFrontInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, storeFrontInterface: ?*StoreFrontInterface) void {
+        _ = &this;
         this.initFields();
         this.subTotalMoney = Money.create();
         this.shippingCostMoney = Money.create();
@@ -68,7 +76,7 @@ pub const StoreFrontOrdersHistoryStatistics = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            orderHistoryInterface = Inheritance.cast(?*OrderHistoryInterface, Inheritance.call(orderHistoryInterfaceVector.?, "get", .{ index }));
+            orderHistoryInterface = Inheritance.upcast(@TypeOf(orderHistoryInterface), Inheritance.cast(?*OrderHistoryInterface, Inheritance.call(orderHistoryInterfaceVector.?, "get", .{ index })));
             numberOfOrders = numberOfOrders + 1;
             _ = Inheritance.call(this.subTotalMoney.?, "add", .{ orderHistoryInterface.?.getSubTotal() });
             _ = Inheritance.call(this.shippingCostMoney.?, "add", .{ orderHistoryInterface.?.getShippingCost() });
@@ -77,55 +85,54 @@ pub const StoreFrontOrdersHistoryStatistics = struct {
             }
         }
         this.numberOfOrdersLong = Inheritance.callStatic(Long, "create1", .{ numberOfOrders });
-        return this;
     }
     
 
     pub fn getNumberOfOrders(self: *Self) ?*Long {
-        return self.numberOfOrdersLong;
+        return Inheritance.upcast(?*Long, self.numberOfOrdersLong);
     }
     
 
     pub fn getSubTotal(self: *Self) ?*Money {
-        return self.subTotalMoney;
+        return Inheritance.upcast(?*Money, self.subTotalMoney);
     }
     
 
     pub fn getShippingCost(self: *Self) ?*Money {
-        return self.shippingCostMoney;
+        return Inheritance.upcast(?*Money, self.shippingCostMoney);
     }
     
 
     pub fn getTaxes(self: *Self) ?*Money {
-        return self.taxesMoney;
+        return Inheritance.upcast(?*Money, self.taxesMoney);
     }
     
 
     pub fn getTotal(self: *Self) ?*Money {
-        return self.totalMoney;
+        return Inheritance.upcast(?*Money, self.totalMoney);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         const storeFrontOrdersHistoryStatisticsData: ?*StoreFrontOrdersHistoryStatisticsData = Inheritance.upcast(?*StoreFrontOrdersHistoryStatisticsData, StoreFrontOrdersHistoryStatisticsData.getInstance());
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontOrdersHistoryStatisticsData.?.NUMBEROFORDERS, Object.toString(Object.of(self.getNumberOfOrders())) });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontOrdersHistoryStatisticsData.?.SUBTOTAL, Object.toString(Object.of(self.getSubTotal())) });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontOrdersHistoryStatisticsData.?.SHIPPINGCOST, Object.toString(Object.of(self.getShippingCost())) });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontOrdersHistoryStatisticsData.?.TAXES, Object.toString(Object.of(self.getTaxes())) });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontOrdersHistoryStatisticsData.?.TOTAL, Object.toString(Object.of(self.getTotal())) });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontOrdersHistoryStatisticsData.?, "NUMBEROFORDERS").*, Object.toString(Object.of(self.getNumberOfOrders())) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontOrdersHistoryStatisticsData.?, "SUBTOTAL").*, Object.toString(Object.of(self.getSubTotal())) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontOrdersHistoryStatisticsData.?, "SHIPPINGCOST").*, Object.toString(Object.of(self.getShippingCost())) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontOrdersHistoryStatisticsData.?, "TAXES").*, Object.toString(Object.of(self.getTaxes())) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontOrdersHistoryStatisticsData.?, "TOTAL").*, Object.toString(Object.of(self.getTotal())) });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     pub fn toVector(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

@@ -18,39 +18,55 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Activity = @import("android/app/Activity.zig").Activity;
-const View = @import("android/view/View.zig").View;
+// const Activity = @import("android/app/Activity.zig").Activity;
+// const View = @import("android/view/View.zig").View;
 const ActivityFractureUtilAPI5 = @import("org/allbinary/android/api5/ActivityFractureUtilAPI5.zig").ActivityFractureUtilAPI5;
 
 pub const ActivityFractureUtilAPI16 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.api16.ActivityFractureUtilAPI16";
     base: ActivityFractureUtilAPI5 = undefined,
-    var instance16: ?*ActivityFractureUtilAPI16 = undefined;
+    var instance16: ?*ActivityFractureUtilAPI16 = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance16 = ActivityFractureUtilAPI16.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ActivityFractureUtilAPI5);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ActivityFractureUtilAPI5.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*ActivityFractureUtilAPI16 {
-        return Inheritance.upcast(?*ActivityFractureUtilAPI16, ActivityFractureUtilAPI16.instance16);
+        Self.jclinit();
+        return Inheritance.upcast(?*ActivityFractureUtilAPI16, Inheritance.upcast(?*ActivityFractureUtilAPI16, ActivityFractureUtilAPI16.instance16));
     }
     
 
     pub fn setFullScreen(self: *Self, activity: ?*Activity) void {
-        _ = self;
+        _ = &self;
         const decorView: ?*View = Inheritance.upcast(?*View, Inheritance.receiverOf(activity.?.getWindow().?, "getDecorView").getDecorView());
-        const visibility: i32 = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN;
+        const visibility: i32 = (jclinit_N65860: { Inheritance.clinit(View); break :jclinit_N65860 Inheritance.Declaring(View, "SYSTEM_UI_FLAG_HIDE_NAVIGATION").SYSTEM_UI_FLAG_HIDE_NAVIGATION; }) | (jclinit_N65876: { Inheritance.clinit(View); break :jclinit_N65876 Inheritance.Declaring(View, "SYSTEM_UI_FLAG_FULLSCREEN").SYSTEM_UI_FLAG_FULLSCREEN; });
         _ = Inheritance.call(decorView.?, "setSystemUiVisibility", .{ visibility });
     }
 };

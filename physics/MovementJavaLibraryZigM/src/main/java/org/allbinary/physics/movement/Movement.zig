@@ -33,7 +33,13 @@ pub const Movement = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -41,19 +47,19 @@ pub const Movement = struct {
         _ = speedBasicDecimal;
         _ = angle;
         _ = otherAngle;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
         _ = layer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn stop(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

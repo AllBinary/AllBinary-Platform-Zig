@@ -23,6 +23,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CssProperty = @import("org/allbinary/logic/visual/dhtml/style/css/property/CssProperty.zig").CssProperty;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssPropertyView = struct {
     const Self = @This();
@@ -37,27 +38,55 @@ pub const CssPropertyView = struct {
     }
     
 
-    pub fn create1(name: ?*String) *Self {
+    pub fn create1__String(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__String(name);
+        return this;
+    }
+
+    pub fn jinit1__String(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.cssProperty = Inheritance.callStatic(CssProperty, "create1", .{ name });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
+        return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         this.cssProperty = Inheritance.callStatic(CssProperty, "create1", .{ node });
+    }
+    
+
+    // Java overloaded constructor with the same parameter count: Zig needs a different name
+    pub fn create1__CssProperty(cssProperty: ?*CssProperty) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__CssProperty(cssProperty);
         return this;
+    }
+
+    pub fn jinit1__CssProperty(this: *Self, cssProperty: ?*CssProperty) void {
+        _ = &this;
+        this.initFields();
+        this.cssProperty = cssProperty;
     }
     
 
     pub fn getProperty(self: *Self) ?*CssProperty {
-        return self.cssProperty;
+        return Inheritance.upcast(?*CssProperty, self.cssProperty);
     }
     
 

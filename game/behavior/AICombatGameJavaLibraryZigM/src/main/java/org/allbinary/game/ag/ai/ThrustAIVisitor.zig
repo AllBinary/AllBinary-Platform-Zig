@@ -43,22 +43,28 @@ pub const ThrustAIVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         { // try
-            const basicAI: ?*BasicAI = Inheritance.cast(?*BasicAI, anyType);
-            _ = Inheritance.call(basicAI.?, "processKeyAI", .{ Canvas.UP });
+            const basicAI: ?*BasicAI = Inheritance.upcast(?*BasicAI, Inheritance.cast(?*BasicAI, anyType));
+            _ = Inheritance.call(basicAI.?, "processKeyAI", .{ (jclinit_N65993: { Inheritance.clinit(Canvas); break :jclinit_N65993 Inheritance.Declaring(Canvas, "UP").UP; }) });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "VISIT").*, e });
-        return Inheritance.upcast(?Object, self.TRUE);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.TRUE));
     }
 };
 

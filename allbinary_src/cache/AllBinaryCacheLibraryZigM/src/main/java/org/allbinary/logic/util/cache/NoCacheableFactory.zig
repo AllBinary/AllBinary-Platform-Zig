@@ -32,15 +32,21 @@ pub const NoCacheableFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, key: ?Object) ?*CacheableInterface {
         _ = key;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = String.literal("This Factory Does Not"); break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("This Factory Does Not") }; break :exception error.Exception; }});
     }
 };
 

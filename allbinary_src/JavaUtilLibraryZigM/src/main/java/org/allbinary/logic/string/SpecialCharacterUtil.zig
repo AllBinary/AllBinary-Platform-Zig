@@ -33,7 +33,13 @@ pub const SpecialCharacterUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -42,31 +48,31 @@ pub const SpecialCharacterUtil = struct {
         const commonPhoneStrings: ?*CommonPhoneStrings = Inheritance.upcast(?*CommonPhoneStrings, CommonPhoneStrings.getInstance());
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("!"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("@"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonPhoneStrings.?.POUND, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("$"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("%"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("^"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonSeps.?.AMPERSAND, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonPhoneStrings.?.STAR, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonSeps.?.PARENTHESIS_OPEN, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonSeps.?.PARENTHESIS_CLOSE, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonSeps.?.DASH, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonSeps.?.UNDERSCORE, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ MathData.getInstance().?.PLUS, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ commonSeps.?.EQUALS, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("\\"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("|"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ AbPathData.getInstance().?.EXTENSION_SEP, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal(","), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("<"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal(">"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("?"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ AbPathData.getInstance().?.SEPARATOR, stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("~"), stringUtil.?.EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("`"), stringUtil.?.EMPTY_STRING });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("!"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("@"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonPhoneStrings.?, "POUND").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("$"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("%"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("^"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonSeps.?, "AMPERSAND").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonPhoneStrings.?, "STAR").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonSeps.?, "PARENTHESIS_OPEN").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonSeps.?, "PARENTHESIS_CLOSE").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonSeps.?, "DASH").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonSeps.?, "UNDERSCORE").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(MathData.getInstance().?, "PLUS").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("\\"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("|"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal(","), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("<"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal(">"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("?"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("~"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.literal("`"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
 };
 

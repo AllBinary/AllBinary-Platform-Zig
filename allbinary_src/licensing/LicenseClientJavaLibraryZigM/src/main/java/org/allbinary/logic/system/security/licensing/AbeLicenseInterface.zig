@@ -27,14 +27,14 @@ pub const AbeLicenseInterface = struct {
     pub const java_name = "org.allbinary.logic.system.security.licensing.AbeLicenseInterface";
     pointer: *anyopaque,
     object: Object,
-    hasKeyFn: *const fn (pointer: *anyopaque) bool,
-    getKeyFn: *const fn (pointer: *anyopaque, keyName: ?*String) ?*String,
-    getLicenseIdFn: *const fn (pointer: *anyopaque) ?*String,
-    getServersFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getSpecialFn: *const fn (pointer: *anyopaque) ?*String,
-    getLicenseTypeFn: *const fn (pointer: *anyopaque) ?*LicenseType,
-    isValidFn: *const fn (pointer: *anyopaque) bool,
-    toStringFn: *const fn (pointer: *anyopaque) ?*String,
+    hasKeyFn: *const fn (interface_pointer: *anyopaque) bool,
+    getKeyFn: *const fn (interface_pointer: *anyopaque, keyName: ?*String) ?*String,
+    getLicenseIdFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getServersFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getSpecialFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLicenseTypeFn: *const fn (interface_pointer: *anyopaque) ?*LicenseType,
+    isValidFn: *const fn (interface_pointer: *anyopaque) bool,
+    toStringFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn hasKey(self: *Self) bool {
         return self.hasKeyFn(self.pointer);
@@ -70,38 +70,39 @@ pub const AbeLicenseInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
-            fn hasKey(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn hasKey(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "hasKey").hasKey();
             }
-            fn getKey(pointer: *anyopaque, keyName: ?*String) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getKey").getKey(keyName));
+            fn getKey(interface_pointer: *anyopaque, keyName: ?*String) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getKey", .{ keyName }));
             }
-            fn getLicenseId(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLicenseId(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLicenseId").getLicenseId());
             }
-            fn getServers(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getServers(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getServers").getServers());
             }
-            fn getSpecial(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSpecial(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSpecial").getSpecial());
             }
-            fn getLicenseType(pointer: *anyopaque) ?*LicenseType {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLicenseType(interface_pointer: *anyopaque) ?*LicenseType {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*LicenseType, Inheritance.receiver(implementation, "getLicenseType").getLicenseType());
             }
-            fn isValid(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isValid(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isValid").isValid();
             }
-            fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn toString(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
             }
         };

@@ -26,78 +26,93 @@ const J2MEKeyFactory = @import("org/allbinary/game/input/J2MEKeyFactory.zig").J2
 pub const PlatformKeyFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.PlatformKeyFactory";
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PlatformKeyFactory {
+        Self.jclinit();
         if (Object.same(PlatformKeyFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             PlatformKeyFactory.instance = Inheritance.upcast(@TypeOf(PlatformKeyFactory.instance), PlatformKeyFactory.create());
         }
-        return Inheritance.cast(?*PlatformKeyFactory, PlatformKeyFactory.instance);
+        return Inheritance.upcast(?*PlatformKeyFactory, Inheritance.upcast(?*PlatformKeyFactory, Inheritance.cast(?*PlatformKeyFactory, PlatformKeyFactory.instance)));
     }
     
 
     pub fn getString(self: *Self, keyCode: i32) ?*String {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*String, Inheritance.callStatic(J2MEGameKey, "getString", .{ keyCode }));
     }
     
 
     pub fn isSubmission(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isSubmission", .{ input });
     }
     
 
     pub fn isDelete(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isDelete", .{ input });
     }
     
 
     pub fn isBackSpace(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isBackSpace", .{ input });
     }
     
 
     pub fn isLeft(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isLeft", .{ input });
     }
     
 
     pub fn isRight(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isRight", .{ input });
     }
     
 
     pub fn isUp(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isUp", .{ input });
     }
     
 
     pub fn isDown(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isDown", .{ input });
     }
     
 
     pub fn isEnter(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(J2MEKeyFactory.getInstance().?, "isEnter", .{ input });
     }
 };

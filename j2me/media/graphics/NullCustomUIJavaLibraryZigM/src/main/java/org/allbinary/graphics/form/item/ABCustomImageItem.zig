@@ -24,22 +24,28 @@ pub const ABCustomImageItem = struct {
     
 
     pub fn create6(label: ?*String, image: ?*Image, layout: i32, altText: ?*String, basicColor: ?*BasicColor, yOffset: i32) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit6(label, image, layout, altText, basicColor, yOffset);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, label: ?*String, image: ?*Image, layout: i32, altText: ?*String, basicColor: ?*BasicColor, yOffset: i32) void {
+        _ = &this;
         _ = image;
         _ = layout;
         _ = altText;
         _ = yOffset;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = Inheritance.callStatic(ABCustomItem, "create3", .{ label, basicColor, basicColor }).*;
+        Inheritance.construct(&this.base, "create3", .{ label, basicColor, basicColor });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getImage(self: *Self) ?*Image {
-        _ = self;
-        return Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        _ = &self;
+        return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, (jclinit_N65878: { Inheritance.clinit(NullImage); break :jclinit_N65878 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
     }
 };
 

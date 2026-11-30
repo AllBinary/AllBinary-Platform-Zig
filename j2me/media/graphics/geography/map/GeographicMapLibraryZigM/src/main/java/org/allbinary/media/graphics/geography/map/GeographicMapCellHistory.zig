@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
@@ -38,6 +38,7 @@ const BasicDecimal = @import("org/allbinary/logic/math/BasicDecimal.zig").BasicD
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapCellHistory = struct {
     const Self = @This();
@@ -54,11 +55,18 @@ pub const GeographicMapCellHistory = struct {
     fontHeight: i32 = 0,
     RED: i32 = 0,
     // Implements UpdateMyFontInterface
-    pub var NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY: []?*GeographicMapCellHistory = undefined;
+    pub var NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY: []?*GeographicMapCellHistory = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY = array_N66107: { const array_N66107_array = allocator.alloc(?*GeographicMapCellHistory, @intCast(0)) catch unreachable; @memset(array_N66107_array, null); break :array_N66107 array_N66107_array; };
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -77,13 +85,20 @@ pub const GeographicMapCellHistory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
         this.visitedList = Inheritance.upcast(@TypeOf(this.visitedList), BasicArrayListD.create());
         _ = this.init();
-        return this;
     }
     
 
@@ -117,7 +132,7 @@ pub const GeographicMapCellHistory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            geographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(list.?, "get", .{ index }));
+            geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(list.?, "get", .{ index })));
             _ = Inheritance.call(self, "track", .{ geographicMapCellPosition });
             }
         }
@@ -127,18 +142,18 @@ pub const GeographicMapCellHistory = struct {
     pub fn track(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
         if (!Inheritance.call(self.list.?, "contains", .{ geographicMapCellPosition })) {
             _ = Inheritance.call(self.list.?, "add", .{ geographicMapCellPosition });
-            _ = Inheritance.call(self.visitedList.?, "add", .{ self.booleanFactory.?.FALSE });
+            _ = Inheritance.call(self.visitedList.?, "add", .{ Inheritance.fieldPointer(self.booleanFactory.?, "FALSE").* });
         }
     }
     
 
     pub fn getTracked(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
     
 
     pub fn getVisited(self: *Self) ?*BasicArrayList {
-        return self.visitedList;
+        return Inheritance.upcast(?*BasicArrayList, self.visitedList);
     }
     
 
@@ -146,9 +161,9 @@ pub const GeographicMapCellHistory = struct {
         const localList: ?*BasicArrayList = self.list;
         const index: i32 = Inheritance.call(localList.?, "indexOf", .{ geographicMapCellPosition });
         if (localList.?.size() > index + 1) {
-            return Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ index + 1 }));
+            return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ index + 1 }))));
         }
-        return geographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, geographicMapCellPosition);
     }
     
 
@@ -160,13 +175,13 @@ pub const GeographicMapCellHistory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            value = Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index }));
-            if (Object.same(value, self.booleanFactory.?.FALSE)) {
-                return Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ index }));
+            value = Inheritance.upcast(@TypeOf(value), Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index })));
+            if (Object.same(value, Inheritance.fieldPointer(self.booleanFactory.?, "FALSE").*)) {
+                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ index }))));
             }
             }
         }
-        return Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ 0 }));
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ 0 }))));
     }
     
 
@@ -177,8 +192,8 @@ pub const GeographicMapCellHistory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            value = Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index }));
-            if (Object.same(value, self.booleanFactory.?.FALSE)) {
+            value = Inheritance.upcast(@TypeOf(value), Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index })));
+            if (Object.same(value, Inheritance.fieldPointer(self.booleanFactory.?, "FALSE").*)) {
                 return index;
             }
             }
@@ -195,21 +210,21 @@ pub const GeographicMapCellHistory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            geographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(pathList.?, "get", .{ index }));
+            geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(pathList.?, "get", .{ index })));
             if (!Inheritance.call(localList.?, "contains", .{ geographicMapCellPosition })) {
                 _ = Inheritance.call(inPathButNotTrackedList.?, "add", .{ geographicMapCellPosition });
             }
             }
         }
-        return inPathButNotTrackedList;
+        return Inheritance.upcast(?*BasicArrayList, inPathButNotTrackedList);
     }
     
 
     pub fn isVisited(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) bool {
         const index: i32 = Inheritance.call(self.list.?, "indexOf", .{ geographicMapCellPosition });
         if (index != -1) {
-            const value: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index }));
-            if (Object.same(value, self.booleanFactory.?.TRUE)) {
+            const value: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index })));
+            if (Object.same(value, Inheritance.fieldPointer(self.booleanFactory.?, "TRUE").*)) {
                 return true;
             }
         } else {
@@ -222,8 +237,8 @@ pub const GeographicMapCellHistory = struct {
         const index: i32 = Inheritance.call(self.list.?, "indexOf", .{ geographicMapCellPosition });
         var value: ?*Boolean = null;
         if (index != -1) {
-            value = Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index }));
-            const TRUE: ?*Boolean = Inheritance.upcast(?*Boolean, self.booleanFactory.?.TRUE);
+            value = Inheritance.upcast(@TypeOf(value), Inheritance.cast(?*Boolean, Inheritance.call(self.visitedList.?, "get", .{ index })));
+            const TRUE: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(self.booleanFactory.?, "TRUE").*);
             if (!Object.same(value, TRUE)) {
                 _ = Inheritance.call(self.visitedList.?, "set", .{ index, TRUE });
                 self.totalVisited += 1;
@@ -258,7 +273,7 @@ pub const GeographicMapCellHistory = struct {
     // throws Exception
     pub fn isPortionVisited(self: *Self, basicDecimal: ?*BasicDecimal) bool {
         const size: i32 = self.getSize();
-        const numberRequired: i32 = @divTrunc((size << @intCast(basicDecimal.?.getScaledFactor())), @as(i32, @intCast(basicDecimal.?.getUnscaled())));
+        const numberRequired: i32 = @divTrunc((size << @intCast(basicDecimal.?.getScaledFactor())), Inheritance.number(i32, basicDecimal.?.getUnscaled()));
         const numberNotVisited: i32 = self.getSize() - 1 - self.totalVisited;
         if (size - numberNotVisited > numberRequired) {
             return true;
@@ -271,7 +286,7 @@ pub const GeographicMapCellHistory = struct {
     // throws Exception
     pub fn reset(self: *Self) void {
         const localVisitedList: ?*BasicArrayList = self.visitedList;
-        const localFalseBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, self.booleanFactory.?.FALSE);
+        const localFalseBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(self.booleanFactory.?, "FALSE").*);
         const size: i32 = localVisitedList.?.size();
         {
             var index: i32 = size - 1;
@@ -284,8 +299,8 @@ pub const GeographicMapCellHistory = struct {
     
 
     pub fn paintNotVisitedRelativeToPoint(self: *Self, graphics: ?*Graphics, tiledLayer: ?*AllBinaryTiledLayer, point: ?*GPoint) void {
-        const x: i32 = point.?.getX() - Inheritance.receiver(tiledLayer.?, "getXP").getXP();
-        const y: i32 = point.?.getY() - Inheritance.receiver(tiledLayer.?, "getYP").getYP();
+        const x: i32 = Inheritance.arithmetic(.subtract, point.?.getX(), Inheritance.receiver(tiledLayer.?, "getXP").getXP());
+        const y: i32 = Inheritance.arithmetic(.subtract, point.?.getY(), Inheritance.receiver(tiledLayer.?, "getYP").getYP());
         if (self.halfWidth == 0) {
             self.halfWidth = (Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ self.MISSED_INFO }) >> @intCast(1));
         }
@@ -305,8 +320,8 @@ pub const GeographicMapCellHistory = struct {
             {
                 var index: i32 = size;
                 while (value_N71618: { index -= 1; break :value_N71618 index; } >= 0) {
-                geographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.list.?, "get", .{ index }));
-                isCellVisitedBoolean = Inheritance.cast(?*Boolean, Inheritance.call(localVisitedList.?, "get", .{ index }));
+                geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.list.?, "get", .{ index })));
+                isCellVisitedBoolean = Inheritance.upcast(@TypeOf(isCellVisitedBoolean), Inheritance.cast(?*Boolean, Inheritance.call(localVisitedList.?, "get", .{ index })));
                 if (!isCellVisitedBoolean.?.booleanValue()) {
                     _ = Inheritance.call(self, "paintNotVisitedRelativeToPoint", .{ graphics, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer(), Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint() });
                 }
@@ -315,7 +330,7 @@ pub const GeographicMapCellHistory = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("paintNotVisited"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("paintNotVisited"), e });
     }
     
 

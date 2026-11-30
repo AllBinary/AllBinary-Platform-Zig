@@ -38,11 +38,18 @@ pub const RTSGameStrings = struct {
     SELECT_BUILD_SPOT: ?*String = null,
     BUILD_ON_PATH: ?*String = null,
     DRAGGABLE: ?*String = null,
-    var instance: ?*RTSGameStrings = undefined;
+    var instance: ?*RTSGameStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RTSGameStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -65,15 +72,23 @@ pub const RTSGameStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*RTSGameStrings {
-        return Inheritance.upcast(?*RTSGameStrings, RTSGameStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSGameStrings, Inheritance.upcast(?*RTSGameStrings, RTSGameStrings.instance));
     }
 };
 

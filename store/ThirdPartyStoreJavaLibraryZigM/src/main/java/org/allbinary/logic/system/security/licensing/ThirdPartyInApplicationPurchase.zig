@@ -31,13 +31,19 @@ pub const ThirdPartyInApplicationPurchase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn isPurchased(self: *Self, lockableFeature: ?*LockableFeature) bool {
         _ = lockableFeature;
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -45,17 +51,17 @@ pub const ThirdPartyInApplicationPurchase = struct {
     pub fn onCreate(self: *Self, anyType: ?Object, stateObject: ?Object) void {
         _ = anyType;
         _ = stateObject;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onDestroy(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onStart(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -63,52 +69,52 @@ pub const ThirdPartyInApplicationPurchase = struct {
         _ = requestCode;
         _ = resultCode;
         _ = dataObject;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSaveInstanceState(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onStop(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn requestPurchase(self: *Self, lockableFeature: ?*LockableFeature) void {
         _ = lockableFeature;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn requestReceipts(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn add(self: *Self, lockableFeature: ?*LockableFeature) void {
         _ = lockableFeature;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getUserName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn isEnabled(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn requestProducts(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

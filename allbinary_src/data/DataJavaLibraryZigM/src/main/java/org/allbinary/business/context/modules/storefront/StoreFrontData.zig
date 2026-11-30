@@ -56,11 +56,18 @@ pub const StoreFrontData = struct {
     TESTFTPUSERNAME: ?*String = null,
     TESTFTPPASSWORD: ?*String = null,
     SELECTSTORENAME: ?*String = null,
-    var instance: ?*StoreFrontData = undefined;
+    var instance: ?*StoreFrontData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StoreFrontData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -101,15 +108,23 @@ pub const StoreFrontData = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*StoreFrontData {
-        return Inheritance.upcast(?*StoreFrontData, StoreFrontData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StoreFrontData, Inheritance.upcast(?*StoreFrontData, StoreFrontData.instance));
     }
 };
 

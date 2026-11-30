@@ -30,11 +30,18 @@ pub const MathData = struct {
     MINUS: ?*String = null,
     DIVIDE: ?*String = null,
     MULTIPLY: ?*String = null,
-    var instance: ?*MathData = undefined;
+    var instance: ?*MathData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MathData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,20 +55,28 @@ pub const MathData = struct {
     
 
     pub fn getInstance() ?*MathData {
-        return Inheritance.upcast(?*MathData, MathData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MathData, Inheritance.upcast(?*MathData, MathData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
-        this.EQUALS = Inheritance.upcast(@TypeOf(this.EQUALS), commonSeps.?.EQUALS);
+        this.EQUALS = Inheritance.upcast(@TypeOf(this.EQUALS), Inheritance.fieldPointer(commonSeps.?, "EQUALS").*);
         this.MINUS = Inheritance.upcast(@TypeOf(this.MINUS), Inheritance.fieldPointer(commonSeps.?, "DASH").*);
         this.DIVIDE = Inheritance.upcast(@TypeOf(this.DIVIDE), Inheritance.fieldPointer(commonSeps.?, "FORWARD_SLASH").*);
         this.MULTIPLY = Inheritance.upcast(@TypeOf(this.MULTIPLY), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "STAR").*);
-        return this;
     }
 };
 

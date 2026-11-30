@@ -28,28 +28,43 @@ const OverScanColorFillPaintable = @import("org/allbinary/game/paint/OverScanCol
 pub const ColorFillPaintableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.ColorFillPaintableFactory";
-    var instance: ?*ColorFillPaintableFactory = undefined;
+    var instance: ?*ColorFillPaintableFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ColorFillPaintableFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ColorFillPaintableFactory {
-        return Inheritance.upcast(?*ColorFillPaintableFactory, ColorFillPaintableFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ColorFillPaintableFactory, Inheritance.upcast(?*ColorFillPaintableFactory, ColorFillPaintableFactory.instance));
     }
     
 
     pub fn getInstance2(self: *Self, basicColor: ?*BasicColor, forThreedCanvas: bool) ?*ColorFillBasePaintable {
         _ = forThreedCanvas;
-        _ = self;
+        _ = &self;
         const operatingSystem: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
         if (operatingSystem.?.isOverScan()) {
             return Inheritance.upcast(?*ColorFillBasePaintable, Inheritance.callStatic(OverScanColorFillPaintable, "create1", .{ basicColor }));

@@ -35,11 +35,18 @@ pub const AbFile = struct {
     pub const java_interfaces = .{ AbFileInterface };
     file: ?*File = null,
     // Implements AbFileInterface
-    pub var NULL_FILE: ?*AbFile = undefined;
+    pub var NULL_FILE: ?*AbFile = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_FILE = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromRawPath", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,43 +57,55 @@ pub const AbFile = struct {
 
     // throws Exception
     pub fn createAbFileWithChild(file: ?*AbFile, childPathName: ?*String) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ file.?.getFile(), childPathName }) });
     }
     
 
     // throws Exception
     pub fn createAbFile(filePath: ?*String) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ Inheritance.callStatic(AbPath, "create2", .{ filePath, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).toFileSystemString() }) });
     }
     
 
     // throws Exception
     pub fn createAbFilePathAndName(filePath: ?*String, fileName: ?*String) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ Inheritance.callStatic(AbPath, "create2", .{ filePath, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).toFileSystemString(), fileName }) });
     }
     
 
     pub fn createAbFileFromAbPath(abPath: ?*AbPath) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ abPath.?.toFileSystemString() }) });
     }
     
 
     pub fn createAbFileFromRawPath(filePath: ?*String) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ filePath }) });
     }
     
 
     pub fn create1(file: ?*File) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*File) void {
+        _ = &this;
         this.initFields();
         this.file = file;
-        return this;
     }
     
 
     pub fn getFile(self: *Self) ?*File {
-        return self.file;
+        return Inheritance.upcast(?*File, self.file);
     }
     
 
@@ -101,7 +120,7 @@ pub const AbFile = struct {
     
 
     pub fn getParentFile(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.file.?.getParentFile());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.file.?.getParentFile()));
     }
     
 
@@ -121,7 +140,7 @@ pub const AbFile = struct {
     
 
     pub fn getAbsoluteFile(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.file.?.getAbsoluteFile());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.file.?.getAbsoluteFile()));
     }
     
 
@@ -133,7 +152,7 @@ pub const AbFile = struct {
 
     // throws IOException
     pub fn getCanonicalFile(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.file.?.getCanonicalFile());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.file.?.getCanonicalFile()));
     }
     
 
@@ -178,7 +197,7 @@ pub const AbFile = struct {
     
 
     pub fn length(self: *Self) i64 {
-        return @as(i64, @intCast(self.file.?.length()));
+        return Inheritance.number(i64, self.file.?.length());
     }
     
 

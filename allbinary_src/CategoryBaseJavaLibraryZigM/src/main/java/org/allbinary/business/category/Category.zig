@@ -34,9 +34,12 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const CategoryInterface = @import("org/allbinary/business/category/CategoryInterface.zig").CategoryInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const Category = struct {
     const Self = @This();
@@ -68,54 +71,72 @@ pub const Category = struct {
     pub fn create1(categoryPropertiesFactoryInterface: ?*CategoryPropertiesFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(categoryPropertiesFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, categoryPropertiesFactoryInterface: ?*CategoryPropertiesFactoryInterface) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.CATEGORY })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ this.commonStrings.?.CONSTRUCTOR, this, String.literal("Category(CategoryPropertiesFactoryInterface)") });
+        if (Inheritance.call((jclinit_N66544: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66544 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ LogConfigTypeFactory.getInstance().?.CATEGORY })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, this, String.literal("Category(CategoryPropertiesFactoryInterface)") });
         }
         this.categoryPropertiesInterface = Inheritance.upcast(@TypeOf(this.categoryPropertiesInterface), categoryPropertiesFactoryInterface.?.getInstance());
-        this.categoryHierarchyInterface = Inheritance.cast(?*CategoryHierarchyInterface, Inheritance.callStatic(CategoryHierarchy, "create2", .{ this, this }));
+        this.categoryHierarchyInterface = Inheritance.upcast(@TypeOf(this.categoryHierarchyInterface), Inheritance.cast(?*CategoryHierarchyInterface, Inheritance.callStatic(CategoryHierarchy, "create2", .{ this, this })));
         _ = this.log();
-        return this;
     }
     
 
     pub fn create2(categoryPropertiesFactoryInterface: ?*CategoryPropertiesFactoryInterface, level: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(categoryPropertiesFactoryInterface, level);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, categoryPropertiesFactoryInterface: ?*CategoryPropertiesFactoryInterface, level: i32) void {
+        _ = &this;
         this.initFields();
         this.categoryPropertiesInterface = Inheritance.upcast(@TypeOf(this.categoryPropertiesInterface), categoryPropertiesFactoryInterface.?.getInstance());
-        this.categoryHierarchyInterface = Inheritance.cast(?*CategoryHierarchyInterface, Inheritance.callStatic(CategoryHierarchy, "create3", .{ this, this, level }));
+        this.categoryHierarchyInterface = Inheritance.upcast(@TypeOf(this.categoryHierarchyInterface), Inheritance.cast(?*CategoryHierarchyInterface, Inheritance.callStatic(CategoryHierarchy, "create3", .{ this, this, level })));
         _ = this.log();
-        return this;
     }
     
 
     pub fn create3(rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesFactoryInterface: ?*CategoryPropertiesFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.categoryPropertiesInterface = Inheritance.cast(?*CategoryPropertiesInterface, categoryPropertiesFactoryInterface.?.getInstance());
-        this.categoryHierarchyInterface = Inheritance.cast(?*CategoryHierarchyInterface, Inheritance.callStatic(CategoryHierarchy, "create2", .{ rootCategoryInterface, parentCategoryInterface }));
-        _ = this.log();
+        Inheritance.setDynamic(this);
+        this.jinit3(rootCategoryInterface, parentCategoryInterface, categoryPropertiesFactoryInterface);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesFactoryInterface: ?*CategoryPropertiesFactoryInterface) void {
+        _ = &this;
+        this.initFields();
+        this.categoryPropertiesInterface = Inheritance.upcast(@TypeOf(this.categoryPropertiesInterface), Inheritance.cast(?*CategoryPropertiesInterface, categoryPropertiesFactoryInterface.?.getInstance()));
+        this.categoryHierarchyInterface = Inheritance.upcast(@TypeOf(this.categoryHierarchyInterface), Inheritance.cast(?*CategoryHierarchyInterface, Inheritance.callStatic(CategoryHierarchy, "create2", .{ rootCategoryInterface, parentCategoryInterface })));
+        _ = this.log();
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.receiver(self.categoryPropertiesInterface.?, "getKey").getKey());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.receiver(self.categoryPropertiesInterface.?, "getKey").getKey()));
     }
     
 
     // throws Exception
     pub fn getRootFilePath(self: *Self) ?*AbPath {
-        var rootAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Category.NOT_ROOT, StringUtil.getInstance().?.EMPTY_STRING });
+        var rootAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Category.NOT_ROOT, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         const categoryInterface: ?*CategoryInterface = Inheritance.upcast(?*CategoryInterface, self.categoryHierarchyInterface.?.getRoot());
         if (Inheritance.receiverOf(Inheritance.receiver(categoryInterface.?, "getProperties").getProperties().?, "isRoot").isRoot()) {
-            const rootCategoryPropertiesInterface: ?*RootCategoryPropertiesInterface = Inheritance.cast(?*RootCategoryPropertiesInterface, Inheritance.receiver(categoryInterface.?, "getProperties").getProperties());
+            const rootCategoryPropertiesInterface: ?*RootCategoryPropertiesInterface = Inheritance.upcast(?*RootCategoryPropertiesInterface, Inheritance.cast(?*RootCategoryPropertiesInterface, Inheritance.receiver(categoryInterface.?, "getProperties").getProperties()));
             rootAbPath = Inheritance.upcast(@TypeOf(rootAbPath), rootCategoryPropertiesInterface.?.getRootFilePath());
         }
-        return rootAbPath;
+        return Inheritance.upcast(?*AbPath, rootAbPath);
     }
     
 
@@ -152,7 +173,7 @@ pub const Category = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self, "removeDuplicateChild", .{ categoryInterface });
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.CATEGORY })) {
+        if (Inheritance.call((jclinit_N68104: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68104 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ LogConfigTypeFactory.getInstance().?.CATEGORY })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("adding"), self, String.literal("addChild") });
         }
         const childCategoryHierarchyInterface: ?*CategoryHierarchyInterface = Inheritance.upcast(?*CategoryHierarchyInterface, Inheritance.receiver(categoryInterface.?, "getHierarchy").getHierarchy());
@@ -165,7 +186,7 @@ pub const Category = struct {
     
 
     pub fn getChildNodes(self: *Self) ?*BasicArrayList {
-        return self.childCategoryVector;
+        return Inheritance.upcast(?*BasicArrayList, self.childCategoryVector);
     }
     
 
@@ -181,7 +202,7 @@ pub const Category = struct {
             while (index < size) : (index += 1) {
             if (Object.same(self.CATEGORY, Inheritance.call(self.typeVector.?, "get", .{ index }))) {
                 const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.childCategoryVector.?, "get", .{ index }));
-                const currentCategoryInterface: ?*CategoryInterface = Inheritance.cast(?*CategoryInterface, anyType);
+                const currentCategoryInterface: ?*CategoryInterface = Inheritance.upcast(?*CategoryInterface, Inheritance.cast(?*CategoryInterface, anyType));
                 if (Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(currentCategoryInterface.?, "getProperties").getProperties().?, "getValue").getValue().?, "compareTo", .{ Inheritance.receiverOf(Inheritance.receiver(categoryInterface.?, "getProperties").getProperties().?, "getValue").getValue() }) == 0) {
                     _ = Inheritance.call(removalVector.?, "add", .{ currentCategoryInterface });
                     bool_return = true;
@@ -220,14 +241,14 @@ pub const Category = struct {
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.childCategoryVector.?, "get", .{ index }));
             if (Object.same(self.PROPERTIES, Inheritance.call(self.typeVector.?, "get", .{ index }))) {
-                const categoryPropertiesInterface: ?*CategoryPropertiesInterface = Inheritance.cast(?*CategoryPropertiesInterface, anyType);
+                const categoryPropertiesInterface: ?*CategoryPropertiesInterface = Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.cast(?*CategoryPropertiesInterface, anyType));
                 if (Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(categoryInterface.?, "getProperties").getProperties().?, "getValue").getValue().?, "compareTo", .{ Inheritance.receiver(categoryPropertiesInterface.?, "getValue").getValue() }) == 0) {
                     _ = Inheritance.call(removalVector.?, "add", .{ categoryPropertiesInterface });
                     bool_return = true;
                     break;
                 }
             } else if (Object.same(self.CATEGORY, Inheritance.call(self.typeVector.?, "get", .{ index }))) {
-                const existingCategoryInterface: ?*CategoryInterface = Inheritance.cast(?*CategoryInterface, anyType);
+                const existingCategoryInterface: ?*CategoryInterface = Inheritance.upcast(?*CategoryInterface, Inheritance.cast(?*CategoryInterface, anyType));
                 const categoryPropertiesInterface: ?*CategoryPropertiesInterface = Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.receiver(existingCategoryInterface.?, "getProperties").getProperties());
                 if (Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(categoryInterface.?, "getProperties").getProperties().?, "getValue").getValue().?, "compareTo", .{ Inheritance.receiver(categoryPropertiesInterface.?, "getValue").getValue() }) == 0) {
                     _ = Inheritance.call(removalVector.?, "add", .{ existingCategoryInterface });
@@ -244,8 +265,8 @@ pub const Category = struct {
 
     // throws Exception
     pub fn isLeaf(self: *Self) bool {
-        if (self.childCategoryVector == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Category Error"); break :exception error.Exception; }});
+        if (Object.isNull(self.childCategoryVector)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Category Error") }; break :exception error.Exception; }});
         }
         if (self.childCategoryVector.?.size() == 0) {
             return true;
@@ -256,7 +277,7 @@ pub const Category = struct {
     
 
     pub fn getProperties(self: *Self) ?*CategoryPropertiesInterface {
-        return self.categoryPropertiesInterface;
+        return Inheritance.upcast(?*CategoryPropertiesInterface, self.categoryPropertiesInterface);
     }
     
 
@@ -266,7 +287,7 @@ pub const Category = struct {
     
 
     pub fn getHierarchy(self: *Self) ?*CategoryHierarchyInterface {
-        return self.categoryHierarchyInterface;
+        return Inheritance.upcast(?*CategoryHierarchyInterface, self.categoryHierarchyInterface);
     }
     
 
@@ -281,7 +302,7 @@ pub const Category = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         if (!Inheritance.receiverOf(Inheritance.receiver(self.categoryPropertiesInterface.?, "isValid").isValid().?, "booleanValue").booleanValue()) {
-            return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N70704: { Inheritance.clinit(Boolean); break :jclinit_N70704 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
         }
         const size: i32 = self.childCategoryVector.?.size();
         {
@@ -289,25 +310,25 @@ pub const Category = struct {
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.childCategoryVector.?, "get", .{ index }));
             if (Object.same(self.PROPERTIES, Inheritance.call(self.typeVector.?, "get", .{ index }))) {
-                const categoryPropertiesInterface: ?*CategoryPropertiesInterface = Inheritance.cast(?*CategoryPropertiesInterface, anyType);
+                const categoryPropertiesInterface: ?*CategoryPropertiesInterface = Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.cast(?*CategoryPropertiesInterface, anyType));
                 if (!Inheritance.receiverOf(Inheritance.receiver(categoryPropertiesInterface.?, "isValid").isValid().?, "booleanValue").booleanValue()) {
-                    return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                    return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N71143: { Inheritance.clinit(Boolean); break :jclinit_N71143 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
                 }
             } else if (Object.same(self.CATEGORY, Inheritance.call(self.typeVector.?, "get", .{ index }))) {
-                const categoryInterface: ?*CategoryInterface = Inheritance.cast(?*CategoryInterface, anyType);
+                const categoryInterface: ?*CategoryInterface = Inheritance.upcast(?*CategoryInterface, Inheritance.cast(?*CategoryInterface, anyType));
                 if (!Inheritance.receiverOf(Inheritance.receiver(categoryInterface.?, "isValid").isValid().?, "booleanValue").booleanValue()) {
-                    return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                    return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N71028: { Inheritance.clinit(Boolean); break :jclinit_N71028 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
                 }
             }
             }
         }
-        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N71235: { Inheritance.clinit(Boolean); break :jclinit_N71235 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
     
 
     // throws Exception
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -315,14 +336,14 @@ pub const Category = struct {
     // throws Exception
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -330,7 +351,7 @@ pub const Category = struct {
     // throws Exception
     pub fn toHashMap(self: *Self) ?*HashMap {
         const categoryHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.categoryPropertiesInterface.?, "toHashMap").toHashMap());
-        return categoryHashMap;
+        return Inheritance.upcast(?*HashMap, categoryHashMap);
     }
     
 
@@ -338,13 +359,13 @@ pub const Category = struct {
     pub fn toVector(self: *Self) ?*BasicArrayList {
         const categoryVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self.categoryPropertiesInterface.?, "toVector").toVector());
         _ = Inheritance.call(categoryVector.?, "add", .{ self.childCategoryVector });
-        return categoryVector;
+        return Inheritance.upcast(?*BasicArrayList, categoryVector);
     }
     
 
     // throws Exception
     pub fn log(self: *Self) void {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.CATEGORY })) {
+        if (Inheritance.call((jclinit_N71703: { Inheritance.clinit(LogConfigTypes); break :jclinit_N71703 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ LogConfigTypeFactory.getInstance().?.CATEGORY })) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Category Name: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self.categoryPropertiesInterface.?, "getValue").getValue() });

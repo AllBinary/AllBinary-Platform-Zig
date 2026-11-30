@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Serializable = @import("java/io/Serializable.zig").Serializable;
+const Serializable = @import("java/io/Serializable.zig").Serializable;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const ItemInterface = @import("org/allbinary/business/user/commerce/inventory/item/ItemInterface.zig").ItemInterface;
 const Money = @import("org/allbinary/business/user/commerce/money/Money.zig").Money;
 const MoneyException = @import("org/allbinary/business/user/commerce/money/MoneyException.zig").MoneyException;
@@ -47,8 +47,14 @@ pub const Basket = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -57,7 +63,7 @@ pub const Basket = struct {
             const oldNumStr: ?*String = Inheritance.callStatic(String, "create1", .{ Inheritance.cast(?*String, Inheritance.call(self.items.?, "get", .{ id })) });
             const oldNumInt: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ oldNumStr }));
             const numInt: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ num }));
-            const newNumInt: ?*Integer = Inheritance.callStatic(Integer, "create1", .{ oldNumInt.?.intValue() + numInt.?.intValue() });
+            const newNumInt: ?*Integer = Inheritance.callStatic(Integer, "create1", .{ Inheritance.plus(oldNumInt.?.intValue(), numInt.?.intValue()) });
             _ = Inheritance.call(self.items.?, "put", .{ id, String.valueOf(newNumInt.?) });
         } else {
             _ = Inheritance.call(self.items.?, "put", .{ id, num });
@@ -71,7 +77,7 @@ pub const Basket = struct {
     
 
     pub fn adjustItem(self: *Self, id: ?*String, num: ?*String) void {
-        if (Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ num }).?, "intValue").intValue() > 0) {
+        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ num }).?, "intValue").intValue(), 0)) {
             _ = Inheritance.call(self.items.?, "put", .{ id, num });
         } else {
             _ = Inheritance.call(self.items.?, "remove", .{ id });
@@ -93,7 +99,7 @@ pub const Basket = struct {
                 while (index < size) : (index += 1) {
                 product = Inheritance.callStatic(String, "create1", .{ Inheritance.cast(?*String, itemArray[@intCast(index)]) });
                 weightFloat = Inheritance.callStatic(Float, "create1", .{ Inheritance.call(InventoryEntity.create(), "getWeight", .{ product }) });
-                weightFloat = Inheritance.callStatic(Float, "create1", .{ Inheritance.receiverOf(Inheritance.call(self, "getNumberOf", .{ product }).?, "floatValue").floatValue() * weightFloat.?.floatValue() });
+                weightFloat = Inheritance.callStatic(Float, "create1", .{ Inheritance.arithmetic(.multiply, Inheritance.receiverOf(Inheritance.call(self, "getNumberOf", .{ product }).?, "floatValue").floatValue(), weightFloat.?.floatValue()) });
                 _ = Inheritance.call(totalWeight.?, "add", .{ String.valueOf(weightFloat.?) });
                 }
             }
@@ -109,17 +115,17 @@ pub const Basket = struct {
 
     pub fn getIds(self: *Self) ?*Set {
         const set: ?*Set = Inheritance.upcast(?*Set, self.items.?.keySet());
-        return set;
+        return Inheritance.upcast(?*Set, set);
     }
     
 
     pub fn getItems(self: *Self) ?*HashMap {
-        return self.items;
+        return Inheritance.upcast(?*HashMap, self.items);
     }
     
 
     pub fn getNumberOf(self: *Self, product: ?*String) ?*Integer {
-        const numStr: ?*String = Inheritance.cast(?*String, Inheritance.call(self.items.?, "get", .{ product }));
+        const numStr: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.items.?, "get", .{ product })));
         return Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ numStr }));
     }
     
@@ -131,7 +137,7 @@ pub const Basket = struct {
         if (itemsAndNumberInBasket.?.size() > 0) {
             const items: ?*Set = Inheritance.upcast(?*Set, itemsAndNumberInBasket.?.keySet());
             const inventoryEntityFactory: ?*InventoryEntityFactory = Inheritance.upcast(?*InventoryEntityFactory, InventoryEntityFactory.getInstance());
-            const inventoryEntity: ?*InventoryEntity = Inheritance.cast(?*InventoryEntity, inventoryEntityFactory.?.getInventoryEntityInstance());
+            const inventoryEntity: ?*InventoryEntity = Inheritance.upcast(?*InventoryEntity, Inheritance.cast(?*InventoryEntity, inventoryEntityFactory.?.getInventoryEntityInstance()));
             const itemArray: []?Object = items.?.toArray();
             const size: i32 = @as(i32, @intCast(itemArray.len));
             {
@@ -145,7 +151,7 @@ pub const Basket = struct {
                 }
             }
         }
-        return subTotal;
+        return Inheritance.upcast(?*Money, subTotal);
     }
 };
 

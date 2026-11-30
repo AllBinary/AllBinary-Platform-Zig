@@ -25,6 +25,8 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const TransformInfoObjectConfigAndManipulatorFactoryInterface = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigAndManipulatorFactoryInterface.zig").TransformInfoObjectConfigAndManipulatorFactoryInterface;
 const TransformInfoObjectConfigInterface = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigInterface.zig").TransformInfoObjectConfigInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const TransformInfoObjectConfigAndManipulatorFactoryBase = struct {
     const Self = @This();
@@ -40,17 +42,23 @@ pub const TransformInfoObjectConfigAndManipulatorFactoryBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
-    pub fn getInstance3(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface, objectConfigFileAbPath: ?*AbPath) ?*TransformInfoObjectConfigInterface {
+    pub fn getInstance3__AbeClientInformationInterface_TransformInfoInterface_AbPath(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface, objectConfigFileAbPath: ?*AbPath) ?*TransformInfoObjectConfigInterface {
         _ = abeClientInformation;
         _ = transformInfoInterface;
         _ = objectConfigFileAbPath;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -59,18 +67,18 @@ pub const TransformInfoObjectConfigAndManipulatorFactoryBase = struct {
     pub fn getInstance(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface) ?*TransformInfoObjectConfigInterface {
         _ = abeClientInformation;
         _ = transformInfoInterface;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance3(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface, document: ?*Document) ?*TransformInfoObjectConfigInterface {
+    pub fn getInstance3__AbeClientInformationInterface_TransformInfoInterface_Document(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface, document: ?*Document) ?*TransformInfoObjectConfigInterface {
         _ = abeClientInformation;
         _ = transformInfoInterface;
         _ = document;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

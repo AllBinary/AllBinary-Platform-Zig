@@ -35,18 +35,24 @@ pub const TestInputExample = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn up(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn down(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -61,24 +67,24 @@ pub const TestInputExample = struct {
     
 
     pub fn strafeLeft(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn strafeRight(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

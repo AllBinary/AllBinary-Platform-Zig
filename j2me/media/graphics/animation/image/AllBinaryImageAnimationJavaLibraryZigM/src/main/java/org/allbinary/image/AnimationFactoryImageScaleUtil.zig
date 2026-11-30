@@ -33,11 +33,18 @@ pub const AnimationFactoryImageScaleUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.AnimationFactoryImageScaleUtil";
     imageScaleUtil: ?*ImageJ2MEScaleUtil = null,
-    var instance: ?*AnimationFactoryImageScaleUtil = undefined;
+    var instance: ?*AnimationFactoryImageScaleUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnimationFactoryImageScaleUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +52,23 @@ pub const AnimationFactoryImageScaleUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AnimationFactoryImageScaleUtil {
-        return Inheritance.upcast(?*AnimationFactoryImageScaleUtil, AnimationFactoryImageScaleUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnimationFactoryImageScaleUtil, Inheritance.upcast(?*AnimationFactoryImageScaleUtil, AnimationFactoryImageScaleUtil.instance));
     }
     
 
@@ -66,20 +81,20 @@ pub const AnimationFactoryImageScaleUtil = struct {
             if ((scaleX == 1.0 and scaleY == 1.0) or (scaleX == 0.0 or scaleY == 0.0)) {
                 scaledImage = image;
             } else {
-                const scaledWidth: i32 = @as(i32, @intFromFloat((scaleX * @as(f32, @floatFromInt(width)))));
-                const scaledHeight: i32 = @as(i32, @intFromFloat((scaleY * @as(f32, @floatFromInt(height)))));
+                const scaledWidth: i32 = @as(i32, @intFromFloat((scaleX * Inheritance.number(f32, @as(f32, @floatFromInt(width))))));
+                const scaledHeight: i32 = @as(i32, @intFromFloat((scaleY * Inheritance.number(f32, @as(f32, @floatFromInt(height))))));
                 scaledImage = Inheritance.upcast(@TypeOf(scaledImage), Inheritance.call(self.imageScaleUtil.?, "scale", .{ image, scaledWidth, scaledHeight }));
             }
         } else {
             scaledImage = image;
         }
-        return scaledImage;
+        return Inheritance.upcast(?*Image, scaledImage);
     }
     
 
     // throws Exception
     pub fn processAdjust(self: *Self, baseImageAnimationFactory: ?*BaseImageAnimationFactory) void {
-        _ = self;
+        _ = &self;
         const scaleProperties: ?*ScaleProperties = Inheritance.upcast(?*ScaleProperties, baseImageAnimationFactory.?.getScalePropertiesP());
         if (Inheritance.fieldPointer(scaleProperties.?, "scaleWidth").* != 0 and Inheritance.fieldPointer(scaleProperties.?, "scaleHeight").* != 0) {
             const animationFactoryInitializationVisitor: ?*AnimationFactoryInitializationVisitor = Inheritance.upcast(?*AnimationFactoryInitializationVisitor, baseImageAnimationFactory.?.getAnimationFactoryInitializationVisitorP());

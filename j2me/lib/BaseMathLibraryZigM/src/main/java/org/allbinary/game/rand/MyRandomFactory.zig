@@ -35,11 +35,18 @@ pub const MyRandomFactory = struct {
     pub const java_name = "org.allbinary.game.rand.MyRandomFactory";
     mathUtil: ?*MathUtil = null,
     rand: ?*Random = null,
-    var instance: ?*MyRandomFactory = undefined;
+    var instance: ?*MyRandomFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MyRandomFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,16 +56,24 @@ pub const MyRandomFactory = struct {
     
 
     pub fn getInstance() ?*MyRandomFactory {
-        return Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MyRandomFactory, Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.rand = Inheritance.callStatic(Random, "create1", .{ std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds() });
-        return this;
     }
     
 
@@ -69,7 +84,7 @@ pub const MyRandomFactory = struct {
 
     pub fn getNextInt(self: *Self, range: i32) i32 {
         const div: i32 = (@divTrunc(@as(i32, std.math.maxInt(i32)), range)) + 1;
-        return Inheritance.number(i32, ((divide_N66208: { const left_N66208 = self.rand.?.nextInt(); const right_N66208 = div; break :divide_N66208 if (comptime @typeInfo(@TypeOf(left_N66208)) == .int or @TypeOf(left_N66208) == comptime_int) @divTrunc(left_N66208, right_N66208) else left_N66208 / right_N66208; })));
+        return Inheritance.number(i32, (Inheritance.divide(self.rand.?.nextInt(), div)));
     }
     
 
@@ -139,6 +154,7 @@ pub const MyRandomFactory = struct {
 
     pub fn main(args: []?*String) void {
         _ = args;
+        Self.jclinit();
         const randomFactory: ?*MyRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
         const stringBuilder: ?*StringMaker = StringMaker.create();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());

@@ -6,6 +6,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+// const JTree = @import("javax/swing/JTree.zig").JTree;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const JTreeInterface = struct {
@@ -14,8 +15,8 @@ pub const JTreeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    updateJTreeFn: *const fn (pointer: *anyopaque) void,
-    getActionScriptJTreeFn: *const fn (pointer: *anyopaque) ?*JTree,
+    updateJTreeFn: *const fn (interface_pointer: *anyopaque) void,
+    getActionScriptJTreeFn: *const fn (interface_pointer: *anyopaque) ?*JTree,
 
     pub fn updateJTree(self: *Self) void {
         return self.updateJTreeFn(self.pointer);
@@ -31,18 +32,19 @@ pub const JTreeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn updateJTree(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn updateJTree(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "updateJTree").updateJTree();
             }
-            fn getActionScriptJTree(pointer: *anyopaque) ?*JTree {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getActionScriptJTree(interface_pointer: *anyopaque) ?*JTree {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*JTree, Inheritance.receiver(implementation, "getActionScriptJTree").getActionScriptJTree());
             }
         };

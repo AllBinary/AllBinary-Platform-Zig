@@ -32,11 +32,18 @@ pub const CamelCaseUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.CamelCaseUtil";
     commonSeps: ?*CommonSeps = null,
-    var instance: ?*CamelCaseUtil = undefined;
+    var instance: ?*CamelCaseUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CamelCaseUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +51,23 @@ pub const CamelCaseUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CamelCaseUtil {
-        return Inheritance.upcast(?*CamelCaseUtil, CamelCaseUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CamelCaseUtil, Inheritance.upcast(?*CamelCaseUtil, CamelCaseUtil.instance));
     }
     
 
@@ -68,7 +83,7 @@ pub const CamelCaseUtil = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            word = Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ i }));
+            word = Inheritance.upcast(@TypeOf(word), Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ i })));
             word = Inheritance.upcast(@TypeOf(word), (if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ word })) word else Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "appendchar", .{ std.ascii.toUpper(@intCast(Inheritance.call(word.?, "charAt", .{ 0 }))) }).?, "append", .{ Inheritance.call(word.?, "substring", .{ 1 }).?.toLowerCase() })))));
             _ = Inheritance.call(stringBuilder.?, "append", .{ word });
             }

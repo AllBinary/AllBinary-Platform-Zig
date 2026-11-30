@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
+const IOException = @import("java/io/IOException.zig").IOException;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const IdGeneratorEntity = @import("org/allbinary/data/tables/generator/IdGeneratorEntity.zig").IdGeneratorEntity;
@@ -26,8 +26,11 @@ const IdGeneratorEntityFactory = @import("org/allbinary/data/tables/generator/Id
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const IdGeneratorInterface = @import("org/allbinary/data/generator/IdGeneratorInterface.zig").IdGeneratorInterface;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UniqueIdGenerator = struct {
     const Self = @This();
@@ -49,9 +52,15 @@ pub const UniqueIdGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.idGeneratorEntity = Inheritance.cast(?*IdGeneratorEntity, IdGeneratorEntityFactory.getInstance());
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        this.idGeneratorEntity = Inheritance.upcast(@TypeOf(this.idGeneratorEntity), Inheritance.cast(?*IdGeneratorEntity, IdGeneratorEntityFactory.getInstance()));
     }
     
 
@@ -63,9 +72,9 @@ pub const UniqueIdGenerator = struct {
             _ = Inheritance.call(self.idGeneratorEntity.?, "insert", .{ vector });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
+//             if (Inheritance.call((jclinit_N66338: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66338 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("initialize"), e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("initialize"), e });
 //             }
     }
     
@@ -92,9 +101,9 @@ pub const UniqueIdGenerator = struct {
             return Inheritance.upcast(?*String, String.valueOf(idLong.?));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.IDLOGGING })) {
+//             if (Inheritance.call((jclinit_N66891: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66891 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "IDLOGGING").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("getNext"), e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("getNext"), e });
 //             }
 //             return String.literal("Error");
     }

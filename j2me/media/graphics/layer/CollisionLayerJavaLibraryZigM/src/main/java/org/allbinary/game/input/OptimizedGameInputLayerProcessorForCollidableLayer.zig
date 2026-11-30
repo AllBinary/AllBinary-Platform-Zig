@@ -34,23 +34,29 @@ pub const OptimizedGameInputLayerProcessorForCollidableLayer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(LayerProcessor, "create1", .{ OptimizedGameInputLayerManager.create() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ OptimizedGameInputLayerManager.create() });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn processAt(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, layerInterface: ?*AllBinaryLayer, index: i32) void {
         _ = index;
-        _ = self;
-        const gameInputInterface: ?*AllBinaryGameLayer = Inheritance.cast(?*AllBinaryGameLayer, layerInterface);
+        _ = &self;
+        const gameInputInterface: ?*AllBinaryGameLayer = Inheritance.upcast(?*AllBinaryGameLayer, Inheritance.cast(?*AllBinaryGameLayer, layerInterface));
         _ = Inheritance.call(gameInputInterface.?, "processInput", .{ allBinaryLayerManager });
     }
     
 
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.receiver(layerInterface.?, "implmentsGameInputInterface").implmentsGameInputInterface()) {
             return true;
         } else {

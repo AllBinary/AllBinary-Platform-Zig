@@ -44,10 +44,16 @@ pub const AbeClientInformation = struct {
     pub fn create4(name: ?*String, version: ?*String, specialName: ?*String, shortName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ClientInformation, "create4", .{ name, version, specialName, shortName }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(name, version, specialName, shortName);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, version: ?*String, specialName: ?*String, shortName: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ name, version, specialName, shortName });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

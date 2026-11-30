@@ -28,11 +28,18 @@ pub const TrackingEventCircularStaticPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.tracking.TrackingEventCircularStaticPool";
     EVENT_POOL: ?*AllBinaryEventCircularPool = null,
-    var instance: ?*TrackingEventCircularStaticPool = undefined;
+    var instance: ?*TrackingEventCircularStaticPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TrackingEventCircularStaticPool.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const TrackingEventCircularStaticPool = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*TrackingEventCircularStaticPool {
-        return Inheritance.upcast(?*TrackingEventCircularStaticPool, TrackingEventCircularStaticPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TrackingEventCircularStaticPool, Inheritance.upcast(?*TrackingEventCircularStaticPool, TrackingEventCircularStaticPool.instance));
     }
     
 
@@ -62,9 +77,9 @@ pub const TrackingEventCircularStaticPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const trackingEvent: ?*TrackingEvent = Inheritance.cast(?*TrackingEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance());
+        const trackingEvent: ?*TrackingEvent = Inheritance.upcast(?*TrackingEvent, Inheritance.cast(?*TrackingEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(trackingEvent.?, "setLayerInterfaceForCircularStaticPool", .{ layerInterface });
-        return trackingEvent;
+        return Inheritance.upcast(?*TrackingEvent, trackingEvent);
     }
 };
 

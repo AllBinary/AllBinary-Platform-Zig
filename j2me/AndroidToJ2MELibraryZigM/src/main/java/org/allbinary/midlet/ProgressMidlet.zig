@@ -30,6 +30,7 @@ const AllBinaryMidlet = @import("org/allbinary/midlet/AllBinaryMidlet.zig").AllB
 const ExitRunnable = @import("org/allbinary/midlet/ExitRunnable.zig").ExitRunnable;
 const MidletExitProcessorFactory = @import("org/allbinary/midlet/MidletExitProcessorFactory.zig").MidletExitProcessorFactory;
 const Runnable = @import("java/lang/Runnable.zig").Runnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //AndroidToJ2ME
 pub const ProgressMidlet = struct {
@@ -47,18 +48,24 @@ pub const ProgressMidlet = struct {
     pub fn create1(clientInformationFactory: ?*ClientInformationFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryMidlet.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(clientInformationFactory);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, clientInformationFactory: ?*ClientInformationFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        _ = Inheritance.call(Globals.getInstance().?, "init", .{ Inheritance.call(TsUtil.getInstance().?, "getClassClassLoader", .{ this }), StringUtil.getInstance().?.EMPTY_STRING });
+        _ = Inheritance.call(Globals.getInstance().?, "init", .{ Inheritance.call(TsUtil.getInstance().?, "getClassClassLoader", .{ this }), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         _ = this.preInit();
         this.abeClientInformation = Inheritance.upcast(@TypeOf(this.abeClientInformation), clientInformationFactory.?.getInstance());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn preInit(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -70,12 +77,12 @@ pub const ProgressMidlet = struct {
             _ = Inheritance.call(primaryThreadPool.?, "runTask", .{ runnable });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("exit"), e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("exit"), e });
 //             { // try
 //                 _ = processor.?.process();
 //             }
 //             // catch (Exception e2):
-// //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("exit"), e });
+// //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("exit"), e });
     }
 };
 

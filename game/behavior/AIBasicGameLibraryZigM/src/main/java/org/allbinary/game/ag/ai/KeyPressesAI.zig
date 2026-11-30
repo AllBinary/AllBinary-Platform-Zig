@@ -43,7 +43,14 @@ pub const KeyPressesAI = struct {
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.keys = Inheritance.upcast(@TypeOf(this.keys), array_N65874: { const array_N65874_array = allocator.alloc(?*Integer, @intCast(Inheritance.receiver(hashtable.?, "size").size())) catch unreachable; @memset(array_N65874_array, null); break :array_N65874 array_N65874_array; });
         const objectArray: []?Object = Inheritance.call(HashtableUtil.getInstance().?, "getKeysAsArray", .{ hashtable });
@@ -51,11 +58,10 @@ pub const KeyPressesAI = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            this.keys[@intCast(index)] = Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, objectArray[@intCast(index)]) }));
+            this.keys[@intCast(index)] = Inheritance.upcast(@TypeOf(this.keys[@intCast(index)]), Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, objectArray[@intCast(index)]) })));
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -66,7 +72,7 @@ pub const KeyPressesAI = struct {
             {
                 var index: i32 = 0;
                 while (index < @as(i32, @intCast(self.keys.len))) : (index += 1) {
-                _ = Inheritance.call(&self.base, "processKeyAI", .{ self.keys[@intCast(index)].?.intValue() });
+                _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ self.keys[@intCast(index)].?.intValue() });
                 }
             }
         }

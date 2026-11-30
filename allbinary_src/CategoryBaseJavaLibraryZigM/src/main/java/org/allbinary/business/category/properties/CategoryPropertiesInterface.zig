@@ -22,6 +22,7 @@ const CategoryHierarchyInterface = @import("org/allbinary/business/category/hier
 const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInterface.zig").TableMappingInterface;
 const ValidationInterface = @import("org/allbinary/logic/control/validate/ValidationInterface.zig").ValidationInterface;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const CategoryPropertiesInterface = struct {
@@ -30,14 +31,15 @@ pub const CategoryPropertiesInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: TableMappingInterface,
+    base2: ValidationInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setValueFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    getValueFn: *const fn (pointer: *anyopaque) ?*String,
-    getWebAppPathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    getPathFn: *const fn (pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) ?*AbPath,
-    getFileNameFn: *const fn (pointer: *anyopaque) ?*String,
-    isRootFn: *const fn (pointer: *anyopaque) bool,
-    isRealRootFn: *const fn (pointer: *anyopaque) bool,
+    setValueFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    getValueFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getWebAppPathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    getPathFn: *const fn (interface_pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) ?*AbPath,
+    getFileNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    isRootFn: *const fn (interface_pointer: *anyopaque) bool,
+    isRealRootFn: *const fn (interface_pointer: *anyopaque) bool,
 
     pub fn setValue(self: *Self, value: ?*String) void {
         return self.setValueFn(self.pointer, value);
@@ -73,43 +75,44 @@ pub const CategoryPropertiesInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setValue(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setValue").setValue(value);
+            fn setValue(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setValue", .{ value });
             }
-            fn getValue(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getValue(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getValue").getValue());
             }
-            fn getWebAppPath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWebAppPath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getWebAppPath").getWebAppPath());
             }
-            fn getPath(pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getPath").getPath(categoryHierarchyInterface));
+            fn getPath(interface_pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*AbPath, Inheritance.call(implementation, "getPath", .{ categoryHierarchyInterface }));
             }
-            fn getFileName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFileName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFileName").getFileName());
             }
-            fn isRoot(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isRoot(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isRoot").isRoot();
             }
-            fn isRealRoot(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isRealRoot(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isRealRoot").isRealRoot();
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = TableMappingInterface.of(object).?.*, .toStringFn = Methods.toString, .setValueFn = Methods.setValue, .getValueFn = Methods.getValue, .getWebAppPathFn = Methods.getWebAppPath, .getPathFn = Methods.getPath, .getFileNameFn = Methods.getFileName, .isRootFn = Methods.isRoot, .isRealRootFn = Methods.isRealRoot };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = TableMappingInterface.of(object).?.*, .base2 = ValidationInterface.of(object).?.*, .toStringFn = Methods.toString, .setValueFn = Methods.setValue, .getValueFn = Methods.getValue, .getWebAppPathFn = Methods.getWebAppPath, .getPathFn = Methods.getPath, .getFileNameFn = Methods.getFileName, .isRootFn = Methods.isRoot, .isRealRootFn = Methods.isRealRoot };
         return this;
     }
 };

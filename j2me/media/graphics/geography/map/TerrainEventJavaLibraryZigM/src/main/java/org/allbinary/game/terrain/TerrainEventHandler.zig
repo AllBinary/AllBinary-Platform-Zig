@@ -36,11 +36,19 @@ pub const TerrainEventHandler = struct {
     pub const java_name = "org.allbinary.game.terrain.TerrainEventHandler";
     base: BasicEventHandler = undefined,
     list: ?*BasicArrayList = null,
-    var hashtable: ?*ABHashtable = undefined;
+    var hashtable: ?*ABHashtable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,27 +57,36 @@ pub const TerrainEventHandler = struct {
     
 
     pub fn init() void {
+        Self.jclinit();
         TerrainEventHandler.hashtable = Inheritance.upcast(@TypeOf(TerrainEventHandler.hashtable), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
     }
     
 
     pub fn getInstance(anyType: ?Object) ?*TerrainEventHandler {
+        Self.jclinit();
         var eventHandlerCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(TerrainEventHandler.hashtable.?, "get", .{ anyType }));
         if (Object.isNull(eventHandlerCanBeNull)) {
             eventHandlerCanBeNull = Inheritance.upcast(@TypeOf(eventHandlerCanBeNull), TerrainEventHandler.create());
             _ = Inheritance.call(TerrainEventHandler.hashtable.?, "put", .{ anyType, eventHandlerCanBeNull });
         }
-        return Inheritance.cast(?*TerrainEventHandler, eventHandlerCanBeNull);
+        return Inheritance.upcast(?*TerrainEventHandler, Inheritance.upcast(?*TerrainEventHandler, Inheritance.cast(?*TerrainEventHandler, eventHandlerCanBeNull)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -88,7 +105,7 @@ pub const TerrainEventHandler = struct {
 
     pub fn removeListener(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -98,21 +115,21 @@ pub const TerrainEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66900: { index -= 1; break :value_N66900 index; } >= 0) {
             { // try
-                const terrainEventListener: ?*TerrainEventListener = Inheritance.cast(?*TerrainEventListener, Inheritance.call(self.list.?, "get", .{ index }));
+                const terrainEventListener: ?*TerrainEventListener = Inheritance.upcast(?*TerrainEventListener, Inheritance.cast(?*TerrainEventListener, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.call(terrainEventListener.?, "onTerrainEvent", .{ Inheritance.cast(?*TerrainEvent, eventObject) });
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
-        _ = Inheritance.call(&self.base, "fireEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "fireEvent", .{ eventObject });
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const terrainEventListenerInterface: ?*TerrainEventListenerInterface = Inheritance.cast(?*TerrainEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const terrainEventListenerInterface: ?*TerrainEventListenerInterface = Inheritance.upcast(?*TerrainEventListenerInterface, Inheritance.cast(?*TerrainEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(terrainEventListenerInterface.?, "onTerrainEvent", .{ Inheritance.cast(?*TerrainEvent, eventObject) });
     }
 };

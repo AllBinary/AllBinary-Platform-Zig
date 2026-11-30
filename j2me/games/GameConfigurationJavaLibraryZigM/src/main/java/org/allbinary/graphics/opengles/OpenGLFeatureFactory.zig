@@ -45,11 +45,18 @@ pub const OpenGLFeatureFactory = struct {
     OPENGL_COMPLEX_OBJECT3D_PROCESSOR: ?*OpenGLFeature = null,
     OPENGL_SIMPLE_TEXTURE_PROCESSOR: ?*OpenGLFeature = null,
     OPENGL_COMPLEX_TEXTURE_PROCESSOR: ?*OpenGLFeature = null,
-    var instance: ?*OpenGLFeatureFactory = undefined;
+    var instance: ?*OpenGLFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -79,15 +86,23 @@ pub const OpenGLFeatureFactory = struct {
     
 
     pub fn getInstance() ?*OpenGLFeatureFactory {
-        return Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLFeatureFactory, Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

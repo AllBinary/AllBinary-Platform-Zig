@@ -37,15 +37,21 @@ pub const VehicleProperties = struct {
     pub fn create2(velocityProperties: ?*VelocityProperties, vehicleFrictionProperties: ?*VehicleFrictionProperties) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(velocityProperties, vehicleFrictionProperties);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, velocityProperties: ?*VelocityProperties, vehicleFrictionProperties: ?*VehicleFrictionProperties) void {
+        _ = &this;
         this.initFields();
         this.velocityProperties = velocityProperties;
         this.vehicleFrictionProperties = vehicleFrictionProperties;
-        return this;
     }
     
 
     pub fn getVehicleFrictionProperties(self: *Self) ?*VehicleFrictionProperties {
-        return self.vehicleFrictionProperties;
+        return Inheritance.upcast(?*VehicleFrictionProperties, self.vehicleFrictionProperties);
     }
     
 
@@ -55,7 +61,7 @@ pub const VehicleProperties = struct {
     
 
     pub fn getVelocityProperties(self: *Self) ?*VelocityProperties {
-        return self.velocityProperties;
+        return Inheritance.upcast(?*VelocityProperties, self.velocityProperties);
     }
 };
 

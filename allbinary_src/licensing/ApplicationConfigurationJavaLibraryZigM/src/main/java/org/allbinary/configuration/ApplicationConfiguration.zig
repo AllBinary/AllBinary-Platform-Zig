@@ -33,11 +33,18 @@ pub const ApplicationConfiguration = struct {
     showTitleBar: bool = false,
     progressBarView: bool = false,
     FILE: ?*String = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,16 +57,25 @@ pub const ApplicationConfiguration = struct {
     
 
     pub fn getInstance() ?*ApplicationConfiguration {
+        Self.jclinit();
         if (Object.same(ApplicationConfiguration.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             ApplicationConfiguration.instance = Inheritance.upcast(@TypeOf(ApplicationConfiguration.instance), ApplicationConfiguration.create());
         }
-        return Inheritance.cast(?*ApplicationConfiguration, ApplicationConfiguration.instance);
+        return Inheritance.upcast(?*ApplicationConfiguration, Inheritance.upcast(?*ApplicationConfiguration, Inheritance.cast(?*ApplicationConfiguration, ApplicationConfiguration.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             if (Inheritance.call(FileFactory.getInstance().?, "isFile", .{ this.FILE })) {
@@ -71,7 +87,6 @@ pub const ApplicationConfiguration = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
-        return this;
     }
     
 
@@ -86,7 +101,7 @@ pub const ApplicationConfiguration = struct {
         } else if (fullScreen == 1) {
             _ = Inheritance.call(self, "setFullscreen", .{ true });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Invalid FullScreen ActivityConfiguration"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Invalid FullScreen ActivityConfiguration") }; break :exception error.Exception; }});
         }
         const progressBarView: i32 = Inheritance.receiver(dataInputStream.?, "readInt").readInt();
         if (progressBarView == 0) {
@@ -94,7 +109,7 @@ pub const ApplicationConfiguration = struct {
         } else if (progressBarView == 1) {
             _ = Inheritance.call(self, "setProgressBarView", .{ true });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Invalid ProgressBarView ActivityConfiguration"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Invalid ProgressBarView ActivityConfiguration") }; break :exception error.Exception; }});
         }
         const showTitleBar: i32 = Inheritance.receiver(dataInputStream.?, "readInt").readInt();
         if (showTitleBar == 0) {
@@ -102,7 +117,7 @@ pub const ApplicationConfiguration = struct {
         } else if (showTitleBar == 1) {
             _ = Inheritance.call(self, "setShowTitleBar", .{ true });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Invalid ShowTitleBar ActivityConfiguration"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Invalid ShowTitleBar ActivityConfiguration") }; break :exception error.Exception; }});
         }
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Read Configuration: "), Object.toString(Object.of(self))), self, String.literal("read") });
     }
@@ -110,7 +125,7 @@ pub const ApplicationConfiguration = struct {
 
     // throws Exception
     pub fn write(self: *Self) void {
-        var closeable: ?*Closeable = Inheritance.upcast(?*Closeable, NullCloseable.NULL_CLOSEABLE);
+        var closeable: ?*Closeable = Inheritance.upcast(?*Closeable, (jclinit_N67565: { Inheritance.clinit(NullCloseable); break :jclinit_N67565 Inheritance.Declaring(NullCloseable, "NULL_CLOSEABLE").NULL_CLOSEABLE; }));
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Write Configuration: "), Object.toString(Object.of(self))), self, String.literal("write") });
             const fileInputStreamFactory: ?*FileStreamFactory = Inheritance.upcast(?*FileStreamFactory, FileStreamFactory.getInstance());

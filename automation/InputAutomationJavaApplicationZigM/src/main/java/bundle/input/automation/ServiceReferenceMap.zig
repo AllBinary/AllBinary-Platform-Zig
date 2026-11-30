@@ -18,11 +18,12 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Collection = @import("java/util/Collection.zig").Collection;
-// const Map = @import("java/util/Map.zig").Map;
-// const Set = @import("java/util/Set.zig").Set;
+const Collection = @import("java/util/Collection.zig").Collection;
+const Map = @import("java/util/Map.zig").Map;
+const Set = @import("java/util/Set.zig").Set;
 const ServiceReference = @import("org/osgi/framework/ServiceReference.zig").ServiceReference;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
+const Entry = Map.Entry;
 
 pub const ServiceReferenceMap = struct {
     const Self = @This();
@@ -39,66 +40,72 @@ pub const ServiceReferenceMap = struct {
     pub fn create1(serviceReference: ?*ServiceReference) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(serviceReference);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, serviceReference: ?*ServiceReference) void {
+        _ = &this;
         this.initFields();
         this.serviceReference = serviceReference;
-        return this;
     }
     
 
     pub fn size(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn isEmpty(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn containsKey(self: *Self, key: ?Object) bool {
         _ = key;
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn containsValue(self: *Self, value: ?Object) bool {
         _ = value;
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn get(self: *Self, key: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(self.serviceReference.?, "getProperty", .{ Inheritance.cast(?*String, key) }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(self.serviceReference.?, "getProperty", .{ Inheritance.cast(?*String, key) })));
     }
     
 
     pub fn put(self: *Self, key: ?Object, value: ?Object) ?Object {
         _ = key;
         _ = value;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn remove(self: *Self, key: ?Object) ?Object {
         _ = key;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn putAll(self: *Self, m: ?*Map) void {
         _ = m;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -109,13 +116,13 @@ pub const ServiceReferenceMap = struct {
     
 
     pub fn values(self: *Self) ?*Collection {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn entrySet(self: *Self) ?*Set {
-        _ = self;
+        _ = &self;
         return null;
     }
     

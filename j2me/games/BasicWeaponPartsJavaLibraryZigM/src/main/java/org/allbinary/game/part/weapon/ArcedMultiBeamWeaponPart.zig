@@ -48,27 +48,33 @@ pub const ArcedMultiBeamWeaponPart = struct {
     pub fn create7(animationInterface: ?*Animation, sourceLayerInterface: ?*AllBinaryLayer, weaponLayerCircularStaticPool: ?*WeaponLayerCircularPool, total: i32, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface, relativeRelationship: ?*RelativeRelationship) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicWeaponPart, "create5", .{ animationInterface, sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(animationInterface, sourceLayerInterface, weaponLayerCircularStaticPool, total, weaponProperties, scoreableInterface, relativeRelationship);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, animationInterface: ?*Animation, sourceLayerInterface: ?*AllBinaryLayer, weaponLayerCircularStaticPool: ?*WeaponLayerCircularPool, total: i32, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface, relativeRelationship: ?*RelativeRelationship) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ animationInterface, sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship });
         this.initFields();
         this.total = total;
         this.weaponLayerCircularStaticPool = weaponLayerCircularStaticPool;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processScore(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, angle: i16, otherAngle: i16, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface) void {
-        const increment: i16 = @as(i16, @intCast((@divTrunc((self.total - 1), self.TOTAL_ANGLE))));
-        const minAngle: i16 = @as(i16, @intCast((@as(i32, @intCast(angle)) - ((@as(i32, @intCast(increment)) * self.total) >> @intCast(1)))));
+        const increment: i16 = Inheritance.number(i16, (@divTrunc((self.total - 1), self.TOTAL_ANGLE)));
+        const minAngle: i16 = Inheritance.number(i16, (Inheritance.number(i32, angle) - ((Inheritance.number(i32, increment) * self.total) >> @intCast(1))));
         var next: i32 = 0;
         var weaponLayer: ?*WeaponLayer = null;
         {
             var index: i32 = 0;
             while (index < self.total) : (index += 1) {
-            weaponLayer = Inheritance.upcast(@TypeOf(weaponLayer), Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY(), 0, (minAngle + increment), @as(i32, @intCast(otherAngle)), weaponProperties, scoreableInterface }));
+            weaponLayer = Inheritance.upcast(@TypeOf(weaponLayer), Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY(), 0, (minAngle + increment), Inheritance.number(i32, otherAngle), weaponProperties, scoreableInterface }));
             _ = Inheritance.call(allbinaryLayerManager.?, "append", .{ weaponLayer });
-            next += @as(i32, @intCast(increment));
+            next += Inheritance.number(i32, increment);
             }
         }
     }

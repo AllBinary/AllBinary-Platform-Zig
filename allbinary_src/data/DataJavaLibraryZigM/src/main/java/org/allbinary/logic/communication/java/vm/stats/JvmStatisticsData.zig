@@ -23,17 +23,17 @@ pub const JvmStatisticsData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.java.vm.stats.JvmStatisticsData";
     pub const JVM_STATISTICS: ?*String = String.literal("JVM_STATISTICS_");
-    pub var NAME: ?*String = undefined;
-    pub var TOTAL_MEMORY_BYTES: ?*String = undefined;
-    pub var TOTAL_MEMORY_KILOBYTES: ?*String = undefined;
-    pub var TOTAL_MEMORY_MEGABYTES: ?*String = undefined;
-    pub var FREE_MEMORY_BYTES: ?*String = undefined;
-    pub var FREE_MEMORY_KILOBYTES: ?*String = undefined;
-    pub var FREE_MEMORY_MEGABYTES: ?*String = undefined;
-    pub var MAX_MEMORY_BYTES: ?*String = undefined;
-    pub var MAX_MEMORY_KILOBYTES: ?*String = undefined;
-    pub var MAX_MEMORY_MEGABYTES: ?*String = undefined;
-    pub var NUMBER_OF_THREADS: ?*String = undefined;
+    pub var NAME: ?*String = null;
+    pub var TOTAL_MEMORY_BYTES: ?*String = null;
+    pub var TOTAL_MEMORY_KILOBYTES: ?*String = null;
+    pub var TOTAL_MEMORY_MEGABYTES: ?*String = null;
+    pub var FREE_MEMORY_BYTES: ?*String = null;
+    pub var FREE_MEMORY_KILOBYTES: ?*String = null;
+    pub var FREE_MEMORY_MEGABYTES: ?*String = null;
+    pub var MAX_MEMORY_BYTES: ?*String = null;
+    pub var MAX_MEMORY_KILOBYTES: ?*String = null;
+    pub var MAX_MEMORY_MEGABYTES: ?*String = null;
+    pub var NUMBER_OF_THREADS: ?*String = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -49,13 +49,27 @@ pub const JvmStatisticsData = struct {
         MAX_MEMORY_MEGABYTES = Inheritance.upcast(?*String, String.plus(JvmStatisticsData.JVM_STATISTICS, String.literal("MAX_MEMORY_MEGABYTES")));
         NUMBER_OF_THREADS = Inheritance.upcast(?*String, String.plus(JvmStatisticsData.JVM_STATISTICS, String.literal("NUMBER_OF_THREADS")));
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        
     }
 };
 

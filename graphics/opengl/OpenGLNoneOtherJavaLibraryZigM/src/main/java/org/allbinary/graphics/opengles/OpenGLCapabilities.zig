@@ -35,11 +35,18 @@ pub const OpenGLCapabilities = struct {
     shaderVersion: i32 = 0,
     glInstanceVersion: ?*String = null,
     maxTextureSize: i32 = 0,
-    var instance: ?*OpenGLCapabilities = undefined;
+    var instance: ?*OpenGLCapabilities = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLCapabilities.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -59,50 +66,58 @@ pub const OpenGLCapabilities = struct {
     
 
     pub fn getInstance() ?*OpenGLCapabilities {
-        return Inheritance.upcast(?*OpenGLCapabilities, OpenGLCapabilities.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLCapabilities, Inheritance.upcast(?*OpenGLCapabilities, OpenGLCapabilities.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn isInitialized(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn initCapabilities(self: *Self, gl: ?Object) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isGlExtensionDrawTexture(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getGlVersion(self: *Self) ?*String {
-        return self.glVersion;
+        return Inheritance.upcast(?*String, self.glVersion);
     }
     
 
     pub fn isVertexBufferObjectSupport(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn isTextureSizeValid(self: *Self, widthAndHeight: i32) bool {
         _ = widthAndHeight;
-        _ = self;
+        _ = &self;
         return true;
     }
 };

@@ -24,6 +24,7 @@ const SaveImageComparisonWorker = @import("org/allbinary/media/image/comparison/
 const MotionRectanglesWorker = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesWorker.zig").MotionRectanglesWorker;
 const SaveMotionRectanglesResultsWorker = @import("org/allbinary/media/image/comparison/motion/SaveMotionRectanglesResultsWorker.zig").SaveMotionRectanglesResultsWorker;
 const TestInputForMotionRectanglesResultsWorker = @import("org/allbinary/media/image/comparison/motion/TestInputForMotionRectanglesResultsWorker.zig").TestInputForMotionRectanglesResultsWorker;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TestInputAutomationWorker = struct {
     const Self = @This();
@@ -48,6 +49,13 @@ pub const TestInputAutomationWorker = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.captureWorker = ScreenCaptureImagesWorker.create();
         this.changedPixelsImageComparisonResultsWorker = SaveImageComparisonWorker.create();
@@ -58,7 +66,6 @@ pub const TestInputAutomationWorker = struct {
         _ = Inheritance.call(this.imageComparisonWorker.?, "addListenerInterface", .{ this.changedPixelsImageComparisonResultsWorker });
         _ = Inheritance.call(this.imageComparisonWorker.?, "addListenerInterface", .{ this.motionRectanglesWorker });
         _ = Inheritance.call(this.captureWorker.?, "addListenerInterface", .{ this.imageComparisonWorker });
-        return this;
     }
 };
 

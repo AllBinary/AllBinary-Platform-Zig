@@ -40,22 +40,28 @@ pub const TextItemUserIdentifierVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
-        const value: ?*String = Inheritance.cast(?*String, anyType);
+        const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, anyType));
         if (value.?.length() < 2) {
             const charValue: u16 = Inheritance.call(value.?, "charAt", .{ 0 });
             const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
             if (Inheritance.call(stringValidationUtil.?, "isNumber", .{ value })) {
-                return Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*);
+                return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*));
             } else if (Inheritance.call(self, "isLetter", .{ charValue })) {
-                return Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*);
+                return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*));
             } else {
                 { // try
                     _ = Inheritance.call(TextNotificationUtil.getInstance().?, "fireError", .{ String.literal("Only Letters & Numbers Allowed") });
@@ -63,17 +69,17 @@ pub const TextItemUserIdentifierVisitor = struct {
                 // catch (Exception e):
 //                     const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //                     _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "VISIT").*, e });
-                return Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*);
+                return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*));
             }
         } else {
-            return Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*);
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*));
         }
     }
     
 
     pub fn isLetter(self: *Self, charValue: u16) bool {
-        _ = self;
-        const value: i32 = @as(i32, @intCast(charValue));
+        _ = &self;
+        const value: i32 = Inheritance.number(i32, charValue);
         return (value > 64 and value < 91) or (value > 96 and value < 123);
     }
 };

@@ -18,10 +18,11 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 // const URIResolver = @import("javax/xml/transform/URIResolver.zig").URIResolver;
 // const StreamSource = @import("javax/xml/transform/stream/StreamSource.zig").StreamSource;
 const CompositeTransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/CompositeTransformInfoInterface.zig").CompositeTransformInfoInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const BasicTransformerInterface = struct {
@@ -31,12 +32,12 @@ pub const BasicTransformerInterface = struct {
     object: Object,
     base: CompositeTransformInfoInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setInputStreamFn: *const fn (pointer: *anyopaque, inputStream: ?*InputStream) void,
-    setURIResolverFn: *const fn (pointer: *anyopaque, uriResolver: ?*URIResolver) void,
-    getStreamSourceFn: *const fn (pointer: *anyopaque) ?*StreamSource,
-    getInputStreamFn: *const fn (pointer: *anyopaque) ?*InputStream,
-    getURIResolverFn: *const fn (pointer: *anyopaque) ?*URIResolver,
-    translateFn: *const fn (pointer: *anyopaque, xmlDocumentStr: ?*String) ?*String,
+    setInputStreamFn: *const fn (interface_pointer: *anyopaque, inputStream: ?*InputStream) void,
+    setURIResolverFn: *const fn (interface_pointer: *anyopaque, uriResolver: ?*URIResolver) void,
+    getStreamSourceFn: *const fn (interface_pointer: *anyopaque) ?*StreamSource,
+    getInputStreamFn: *const fn (interface_pointer: *anyopaque) ?*InputStream,
+    getURIResolverFn: *const fn (interface_pointer: *anyopaque) ?*URIResolver,
+    translateFn: *const fn (interface_pointer: *anyopaque, xmlDocumentStr: ?*String) ?*String,
 
     pub fn setInputStream(self: *Self, inputStream: ?*InputStream) void {
         return self.setInputStreamFn(self.pointer, inputStream);
@@ -68,35 +69,36 @@ pub const BasicTransformerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setInputStream(pointer: *anyopaque, inputStream: ?*InputStream) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setInputStream").setInputStream(inputStream);
+            fn setInputStream(interface_pointer: *anyopaque, inputStream: ?*InputStream) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setInputStream", .{ inputStream });
             }
-            fn setURIResolver(pointer: *anyopaque, uriResolver: ?*URIResolver) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setURIResolver").setURIResolver(uriResolver);
+            fn setURIResolver(interface_pointer: *anyopaque, uriResolver: ?*URIResolver) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setURIResolver", .{ uriResolver });
             }
-            fn getStreamSource(pointer: *anyopaque) ?*StreamSource {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStreamSource(interface_pointer: *anyopaque) ?*StreamSource {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StreamSource, Inheritance.receiver(implementation, "getStreamSource").getStreamSource());
             }
-            fn getInputStream(pointer: *anyopaque) ?*InputStream {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInputStream(interface_pointer: *anyopaque) ?*InputStream {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*InputStream, Inheritance.receiver(implementation, "getInputStream").getInputStream());
             }
-            fn getURIResolver(pointer: *anyopaque) ?*URIResolver {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getURIResolver(interface_pointer: *anyopaque) ?*URIResolver {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*URIResolver, Inheritance.receiver(implementation, "getURIResolver").getURIResolver());
             }
-            fn translate(pointer: *anyopaque, xmlDocumentStr: ?*String) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "translate").translate(xmlDocumentStr));
+            fn translate(interface_pointer: *anyopaque, xmlDocumentStr: ?*String) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "translate", .{ xmlDocumentStr }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

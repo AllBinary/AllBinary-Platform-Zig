@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomMapGeneratorBase = struct {
     const Self = @This();
@@ -27,19 +28,25 @@ pub const CustomMapGeneratorBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn copyMapIntoCustomMap(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getCustomMapArray(self: *Self) [][]i32 {
-        _ = self;
-        return NullUtil.getInstance().?.NULL_INT_ARRAY_ARRAY;
+        _ = &self;
+        return Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY_ARRAY").*;
     }
     
 
@@ -48,7 +55,7 @@ pub const CustomMapGeneratorBase = struct {
         _ = column;
         _ = row;
         _ = currentType;
-        _ = self;
+        _ = &self;
         return -1;
     }
 };

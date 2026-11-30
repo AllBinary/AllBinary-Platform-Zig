@@ -52,16 +52,22 @@ pub const SpriteIndexedAnimation = struct {
     pub fn create4(sprite: ?*Sprite, image: ?*Image, basicColorArray: []?*BasicColor, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(sprite, image, basicColorArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, sprite: ?*Sprite, image: ?*Image, basicColorArray: []?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.sprite = sprite;
         this.image = image;
         this.basicColorArray = basicColorArray;
         if (@as(i32, @intCast(this.basicColorArray.len)) != 0 and this.getSize() != @as(i32, @intCast(this.basicColorArray.len))) {
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").* }).?, "appendint", .{ this.getSize() }).?, "append", .{ String.literal("!=") }).?, "appendint", .{ @as(i32, @intCast(this.basicColorArray.len)) }))); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").* }).?, "appendint", .{ this.getSize() }).?, "append", .{ String.literal("!=") }).?, "appendint", .{ @as(i32, @intCast(this.basicColorArray.len)) }))) }; break :exception error.Exception; }});
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -88,7 +94,7 @@ pub const SpriteIndexedAnimation = struct {
         if (@as(i32, @intCast(self.basicColorArray.len)) < self.getFrame()) {
             return Inheritance.upcast(?*BasicColor, self.basicColorArray[@intCast(self.getFrame())]);
         } else {
-            return Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*);
+            return Inheritance.upcast(?*BasicColor, Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*));
         }
     }
     
@@ -152,25 +158,25 @@ pub const SpriteIndexedAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
 
     // throws Exception
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Throwable
     pub fn finalize(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

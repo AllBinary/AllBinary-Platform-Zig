@@ -43,6 +43,7 @@ const PathGenerator = @import("org/allbinary/media/graphics/geography/pathfindin
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").BasicArrayListUtil;
 const WaypointBase = @import("org/allbinary/game/layer/waypoint/WaypointBase.zig").WaypointBase;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MultipassNoCacheWaypoint = struct {
     const Self = @This();
@@ -61,22 +62,28 @@ pub const MultipassNoCacheWaypoint = struct {
     pub fn create2(ownerLayer: ?*PathFindingLayerInterface, sound: ?*Sound) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(WaypointBase, "create1", .{ sound }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(ownerLayer, sound);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownerLayer: ?*PathFindingLayerInterface, sound: ?*Sound) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ sound });
         this.initFields();
         this.ownerLayer = ownerLayer;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
-        _ = Inheritance.call(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
+        _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
     }
     
 
     pub fn releaseCachedPaths(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -84,27 +91,27 @@ pub const MultipassNoCacheWaypoint = struct {
     pub fn getPathFindingInfo(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingInfo {
         const startGeographicMapCellPosition: ?*GeographicMapCellPosition = geographicMapCellPosition;
         const endGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self, "getEndGeographicMapCellPosition", .{ startGeographicMapCellPosition }));
-        if (endGeographicMapCellPosition == null) {
-            return Inheritance.upcast(?*PathFindingInfo, PathFindingInfo.NULL_PATH_FINDING_INFO);
+        if (Object.isNull(endGeographicMapCellPosition)) {
+            return Inheritance.upcast(?*PathFindingInfo, Inheritance.upcast(?*PathFindingInfo, (jclinit_N66945: { Inheritance.clinit(PathFindingInfo); break :jclinit_N66945 Inheritance.Declaring(PathFindingInfo, "NULL_PATH_FINDING_INFO").NULL_PATH_FINDING_INFO; })));
         }
         if (Object.same(startGeographicMapCellPosition, endGeographicMapCellPosition)) {
             if (Inheritance.receiver(self.ownerLayer.?, "shouldHandleStartSameAsEnd").shouldHandleStartSameAsEnd()) {
-                return Inheritance.upcast(?*PathFindingInfo, PathFindingInfo.NULL_PATH_FINDING_INFO);
+                return Inheritance.upcast(?*PathFindingInfo, Inheritance.upcast(?*PathFindingInfo, (jclinit_N67075: { Inheritance.clinit(PathFindingInfo); break :jclinit_N67075 Inheritance.Declaring(PathFindingInfo, "NULL_PATH_FINDING_INFO").NULL_PATH_FINDING_INFO; })));
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Start should not be End: "), endGeographicMapCellPosition); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Start should not be End: "), endGeographicMapCellPosition) }; break :exception error.Exception; }});
             }
         }
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*);
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const raceTrackGeographicMap: ?*RaceTrackGeographicMap = Inheritance.cast(?*RaceTrackGeographicMap, geographicMapInterface);
+        const raceTrackGeographicMap: ?*RaceTrackGeographicMap = Inheritance.upcast(?*RaceTrackGeographicMap, Inheritance.cast(?*RaceTrackGeographicMap, geographicMapInterface));
         const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(raceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
-        const customMapGenerator: ?*CustomMapGenerator = Inheritance.cast(?*CustomMapGenerator, Inheritance.receiver(raceTrackGeographicMap.?, "getCustomMapGenerator").getCustomMapGenerator());
+        const customMapGenerator: ?*CustomMapGenerator = Inheritance.upcast(?*CustomMapGenerator, Inheritance.cast(?*CustomMapGenerator, Inheritance.receiver(raceTrackGeographicMap.?, "getCustomMapGenerator").getCustomMapGenerator()));
         _ = Inheritance.receiver(customMapGenerator.?, "copyMapIntoCustomMap").copyMapIntoCustomMap();
         const customMapArray: [][]i32 = Inheritance.receiver(customMapGenerator.?, "getCustomMapArray").getCustomMapArray();
         customMapArray[@intCast(Inheritance.receiver(startGeographicMapCellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(startGeographicMapCellPosition.?, "getColumn").getColumn())] = Inheritance.upcast(@TypeOf(customMapArray[@intCast(Inheritance.receiver(startGeographicMapCellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(startGeographicMapCellPosition.?, "getColumn").getColumn())]), raceTrackGeographicMapCellTypeFactory.?.getStartType());
         customMapArray[@intCast(Inheritance.receiver(endGeographicMapCellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(endGeographicMapCellPosition.?, "getColumn").getColumn())] = Inheritance.upcast(@TypeOf(customMapArray[@intCast(Inheritance.receiver(endGeographicMapCellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(endGeographicMapCellPosition.?, "getColumn").getColumn())]), raceTrackGeographicMapCellTypeFactory.?.getEndType());
         const pathFindingInfo: ?*PathFindingInfo = Inheritance.upcast(?*PathFindingInfo, Inheritance.call(PathFindingInfoFactory.getInstance().?, "getInstancePathFindingInfo", .{ raceTrackGeographicMap, customMapArray }));
-        return pathFindingInfo;
+        return Inheritance.upcast(?*PathFindingInfo, pathFindingInfo);
     }
     
 
@@ -112,24 +119,24 @@ pub const MultipassNoCacheWaypoint = struct {
     pub fn getPathsList(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition, pathFindingInfo: ?*PathFindingInfo, multipassState: ?*MultipassState) ?*BasicArrayList {
         _ = geographicMapCellPosition;
         { // try
-            if (pathFindingInfo == null) {
+            if (Object.isNull(pathFindingInfo)) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("pathFindingInfo: "), pathFindingInfo), self, String.literal("getPathsList") });
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
             }
-            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*);
+            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*));
             const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(PathGenerator.getInstance().?, "createN", .{ geographicMapInterface, pathFindingInfo, 2, multipassState }));
-            if (list != null and !Object.same(list, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance())) {
+            if (!Object.isNull(list) and !Object.same(list, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance())) {
                 if (list.?.size() < 1) {
-                    std.debug.panic("{any}", .{exception: { _ = String.literal("Path may have been cleared by clearing caching"); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Path may have been cleared by clearing caching") }; break :exception error.Exception; }});
                 }
-                return list;
+                return Inheritance.upcast(?*BasicArrayList, list);
             }
             return Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("getPathsList"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("getPathsList"), e });
 //             return Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
     }
     
@@ -137,32 +144,32 @@ pub const MultipassNoCacheWaypoint = struct {
     // throws Exception
     pub fn getEndGeographicMapCellPosition(self: *Self, startGeographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellPosition {
         const endList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self.ownerLayer.?, "getEndGeographicMapCellPositionList").getEndGeographicMapCellPositionList());
-        var endGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(BasicArrayListUtil.getInstance().?, "getRandom", .{ endList }));
+        var endGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(BasicArrayListUtil.getInstance().?, "getRandom", .{ endList })));
         if (Object.same(startGeographicMapCellPosition, endGeographicMapCellPosition)) {
             {
                 var index: i32 = endList.?.size() - 1;
                 while (index >= 0) : (index -= 1) {
-                endGeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(endList.?, "get", .{ index }));
+                endGeographicMapCellPosition = Inheritance.upcast(@TypeOf(endGeographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(endList.?, "get", .{ index })));
                 if (!Object.same(startGeographicMapCellPosition, endGeographicMapCellPosition)) {
                     break;
                 }
                 }
             }
         }
-        return endGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, endGeographicMapCellPosition);
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
     // throws Exception
     pub fn onBuildingEvent(self: *Self, event: ?*RTSLayerEvent) void {
         _ = event;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -178,9 +185,9 @@ pub const MultipassNoCacheWaypoint = struct {
         }
         const size: i32 = Inheritance.receiverOf(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "size").size();
         if (size > 0) {
-            const unitWaypointBehavior: ?*UnitWaypointBehavior = Inheritance.cast(?*UnitWaypointBehavior, Inheritance.receiver(unitLayer.?, "getWaypointBehavior").getWaypointBehavior());
+            const unitWaypointBehavior: ?*UnitWaypointBehavior = Inheritance.upcast(?*UnitWaypointBehavior, Inheritance.cast(?*UnitWaypointBehavior, Inheritance.receiver(unitLayer.?, "getWaypointBehavior").getWaypointBehavior()));
             while (Inheritance.receiverOf(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "size").size() > 0) {
-                const rtsLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.call(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "get", .{ 0 }));
+                const rtsLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.call(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "get", .{ 0 })));
                 if (Inheritance.receiver(rtsLayer.?, "isDestroyed").isDestroyed()) {
                     _ = Inheritance.call(Inheritance.receiver(self, "getConnectedWaypointList").getConnectedWaypointList().?, "remove", .{ rtsLayer });
                 } else {

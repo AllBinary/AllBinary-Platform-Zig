@@ -41,18 +41,24 @@ pub const RectangleFilledAnimation = struct {
     pub fn create3(width: i32, height: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(width, height, basicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, width: i32, height: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.widthP = width;
         this.heightP = height;
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -78,7 +84,7 @@ pub const RectangleFilledAnimation = struct {
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
     }
 };
 

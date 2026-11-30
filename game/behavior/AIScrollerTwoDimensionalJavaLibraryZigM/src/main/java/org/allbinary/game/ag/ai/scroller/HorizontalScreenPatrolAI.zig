@@ -47,15 +47,23 @@ pub const HorizontalScreenPatrolAI = struct {
     timeDelayHelper: ?*TimeDelayHelper = null,
     secondaryPlayerQueue: ?*PlayerQueue = null,
     sound: ?*Sound = null,
-    pub var SOUND: ?*Integer = undefined;
+    pub var SOUND: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SOUND = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 433 }));
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicAI);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.keyDirection = Canvas.LEFT;
+        this.keyDirection = (jclinit_N66018: { Inheritance.clinit(Canvas); break :jclinit_N66018 Inheritance.Declaring(Canvas, "LEFT").LEFT; });
         this.displayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         this.firingX = this.displayInfoSingleton.?.getLastHalfWidth();
         this.firedIndex = 0;
@@ -67,22 +75,29 @@ pub const HorizontalScreenPatrolAI = struct {
     
 
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        this.sound = Inheritance.cast(?*Sound, Inheritance.call(hashtable.?, "get", .{ HorizontalScreenPatrolAI.SOUND }));
+        this.sound = Inheritance.upcast(@TypeOf(this.sound), Inheritance.cast(?*Sound, Inheritance.call(hashtable.?, "get", .{ HorizontalScreenPatrolAI.SOUND })));
         if (Object.isNull(this.sound)) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Sound Provided!!"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Sound Provided!!") }; break :exception error.Exception; }});
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        _ = Inheritance.call(&self.base, "processKeyAI", .{ self.keyDirection });
+        _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ self.keyDirection });
         if (self.timeDelayHelper.?.isTimeTNT()) {
             const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
             const currentOwnerLayerX: i32 = Inheritance.receiver(layerInterface.?, "getXP").getXP();
@@ -94,8 +109,8 @@ pub const HorizontalScreenPatrolAI = struct {
                 _ = Inheritance.call(self.secondaryPlayerQueue.?, "add", .{ self.sound });
             }
             if (currentOwnerLayerX < self.firingX and Inheritance.arithmetic(.greater, currentOwnerLayerX, -Inheritance.receiver(layerInterface.?, "getWidth").getWidth())) {
-                _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
-                const gameLayerManager: ?*AllBinaryGameLayerManager = Inheritance.cast(?*AllBinaryGameLayerManager, allBinaryLayerManager);
+                _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N67274: { Inheritance.clinit(Canvas); break :jclinit_N67274 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
+                const gameLayerManager: ?*AllBinaryGameLayerManager = Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.cast(?*AllBinaryGameLayerManager, allBinaryLayerManager));
                 var FIRE: i32 = (Inheritance.receiverOf(Inheritance.receiver(gameLayerManager.?, "getGameInfo").getGameInfo().?, "getCurrentLevel").getCurrentLevel() + 12) >> @intCast(2);
                 if (FIRE > self.MAX_FIRE) {
                     FIRE = self.MAX_FIRE;
@@ -111,7 +126,7 @@ pub const HorizontalScreenPatrolAI = struct {
     
 
     pub fn nextDirection(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

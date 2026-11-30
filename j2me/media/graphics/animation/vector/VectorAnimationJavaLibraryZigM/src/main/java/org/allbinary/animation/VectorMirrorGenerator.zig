@@ -33,11 +33,18 @@ pub const VectorMirrorGenerator = struct {
     pub const java_name = "org.allbinary.animation.VectorMirrorGenerator";
     logUtil: ?*LogUtil = null,
     vectorAnimationUtil: ?*VectorAnimationUtil = null,
-    var instance: ?*VectorMirrorGenerator = undefined;
+    var instance: ?*VectorMirrorGenerator = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = VectorMirrorGenerator.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,15 +54,23 @@ pub const VectorMirrorGenerator = struct {
     
 
     pub fn getInstance() ?*VectorMirrorGenerator {
-        return Inheritance.upcast(?*VectorMirrorGenerator, VectorMirrorGenerator.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*VectorMirrorGenerator, Inheritance.upcast(?*VectorMirrorGenerator, VectorMirrorGenerator.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -101,7 +116,7 @@ pub const VectorMirrorGenerator = struct {
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
     pub fn getInstance2__BasicArrayList_int(self: *Self, pointBasicArrayList: ?*BasicArrayList, width: i32) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const graphicsPipe: ?*BasicGraphicsPipeline = Inheritance.callStatic(BasicGraphicsPipeline, "create1", .{ pointBasicArrayList });
         _ = graphicsPipe.?.createMatrix();
         _ = Inheritance.call(graphicsPipe.?, "mirror", .{ width });

@@ -28,13 +28,19 @@ pub const PlatformBitmapBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getImage(self: *Self) ?*Image {
-        _ = self;
-        return Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        _ = &self;
+        return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, (jclinit_N65648: { Inheritance.clinit(NullImage); break :jclinit_N65648 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
     }
 };
 

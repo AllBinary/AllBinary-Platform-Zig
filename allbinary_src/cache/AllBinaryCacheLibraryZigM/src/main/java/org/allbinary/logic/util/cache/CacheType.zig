@@ -36,20 +36,26 @@ pub const CacheType = struct {
     pub fn create2(vendor: ?*String, @"type": ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(vendor, @"type");
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, vendor: ?*String, @"type": ?*String) void {
+        _ = &this;
         this.initFields();
         this.vendor = vendor;
         this.@"type" = @"type";
-        return this;
     }
     
 
     pub fn getVendor(self: *Self) ?*String {
-        return self.vendor;
+        return Inheritance.upcast(?*String, self.vendor);
     }
     
 
     pub fn getType(self: *Self) ?*String {
-        return self.@"type";
+        return Inheritance.upcast(?*String, self.@"type");
     }
     
 

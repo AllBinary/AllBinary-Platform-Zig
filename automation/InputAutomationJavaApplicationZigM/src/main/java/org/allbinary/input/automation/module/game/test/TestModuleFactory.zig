@@ -22,17 +22,27 @@ const AbstractInputAutomationFactory = @import("org/allbinary/input/automation/m
 const InputAutomationModuleData = @import("org/allbinary/input/automation/module/InputAutomationModuleData.zig").InputAutomationModuleData;
 const BlankModuleConfigurationJPanel = @import("org/allbinary/input/automation/module/configuration/BlankModuleConfigurationJPanel.zig").BlankModuleConfigurationJPanel;
 const RunnableInterface = @import("org/allbinary/thread/RunnableInterface.zig").RunnableInterface;
+const JPanel = AbstractInputAutomationFactory.JPanel;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TestModuleFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.automation.module.game.test.TestModuleFactory";
     base: AbstractInputAutomationFactory = undefined,
     blankModuleConfigurationJPanel: ?*BlankModuleConfigurationJPanel = null,
-    var NAME: ?*String = undefined;
+    var NAME: ?*String = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NAME = Inheritance.upcast(?*String, String.plus(String.literal("Test New Game"), InputAutomationModuleData.MODULE_NAME_END));
+        NAME = Inheritance.upcast(?*String, String.plus(String.literal("Test New Game"), (jclinit_N65790: { Inheritance.clinit(InputAutomationModuleData); break :jclinit_N65790 Inheritance.Declaring(InputAutomationModuleData, "MODULE_NAME_END").MODULE_NAME_END; })));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AbstractInputAutomationFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,23 +51,30 @@ pub const TestModuleFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbstractInputAutomationFactory, "create2", .{ TestModuleFactory.NAME, BlankModuleConfigurationJPanel.create() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ TestModuleFactory.NAME, BlankModuleConfigurationJPanel.create() });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, TestModuleFactory.NAME);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, TestModuleFactory.NAME));
     }
     
 
     pub fn getConfigurationJPanel(self: *Self) ?*JPanel {
-        return Inheritance.upcast(?*JPanel, self.blankModuleConfigurationJPanel);
+        return Inheritance.upcast(?*JPanel, Inheritance.upcast(?*JPanel, self.blankModuleConfigurationJPanel));
     }
     
 

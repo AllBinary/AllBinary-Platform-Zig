@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Serializable = @import("java/io/Serializable.zig").Serializable;
+const Serializable = @import("java/io/Serializable.zig").Serializable;
 const BasicUserRoles = @import("org/allbinary/business/user/role/BasicUserRoles.zig").BasicUserRoles;
 
 pub const BasicUserRole = struct {
@@ -44,14 +44,27 @@ pub const BasicUserRole = struct {
     pub fn create4(aRole: ?*String, a_int_RoleId: i32, aSessionTimeout: i64, aSessionInactivityTimeout: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.* = Inheritance.callStatic(BasicUserRole, "create5", .{ aRole, aRole, a_int_RoleId, aSessionTimeout, aSessionInactivityTimeout }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(aRole, a_int_RoleId, aSessionTimeout, aSessionInactivityTimeout);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, aRole: ?*String, a_int_RoleId: i32, aSessionTimeout: i64, aSessionInactivityTimeout: i64) void {
+        _ = &this;
+        Inheritance.construct(this, "create5", .{ aRole, aRole, a_int_RoleId, aSessionTimeout, aSessionInactivityTimeout });
     }
     
 
     pub fn create5(aRole: ?*String, aDisplayValue: ?*String, a_int_RoleId: i32, aSessionTimeout: i64, aSessionInactivityTimeout: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(aRole, aDisplayValue, a_int_RoleId, aSessionTimeout, aSessionInactivityTimeout);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, aRole: ?*String, aDisplayValue: ?*String, a_int_RoleId: i32, aSessionTimeout: i64, aSessionInactivityTimeout: i64) void {
+        _ = &this;
         this.initFields();
         this.m_int_RoleId = a_int_RoleId;
         this.role = aRole;
@@ -59,7 +72,6 @@ pub const BasicUserRole = struct {
         this.sessionTimeout = aSessionTimeout;
         this.sessionInactivityTimeout = aSessionInactivityTimeout;
         _ = Inheritance.call(Inheritance.fieldPointer(BasicUserRoles.getInstance().?, "roleVector").*.?, "add", .{ this });
-        return this;
     }
     
 
@@ -69,7 +81,7 @@ pub const BasicUserRole = struct {
     
 
     pub fn getRole(self: *Self) ?*String {
-        return self.role;
+        return Inheritance.upcast(?*String, self.role);
     }
     
 

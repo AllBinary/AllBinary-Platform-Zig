@@ -18,25 +18,33 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Command = @import("javax/microedition/lcdui/Command.zig").Command;
-const Intent = @import("android/content/Intent.zig").Intent;
-const Uri = @import("android/net/Uri.zig").Uri;
+const Command = @import("javax/microedition/lcdui/Command.zig").Command;
+// const Intent = @import("android/content/Intent.zig").Intent;
+// const Uri = @import("android/net/Uri.zig").Uri;
 const ResourceUtil = @import("org/allbinary/data/resource/ResourceUtil.zig").ResourceUtil;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CommandUriAction = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.content.CommandUriAction";
     logUtil: ?*LogUtil = null,
     hashtable: ?*ABHashtable = null,
-    var instance: ?*CommandUriAction = undefined;
+    var instance: ?*CommandUriAction = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CommandUriAction.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +53,23 @@ pub const CommandUriAction = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CommandUriAction {
-        return Inheritance.upcast(?*CommandUriAction, CommandUriAction.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommandUriAction, Inheritance.upcast(?*CommandUriAction, CommandUriAction.instance));
     }
     
 
@@ -69,15 +85,15 @@ pub const CommandUriAction = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.PROCESS, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "PROCESS").*, e });
     }
     
 
     pub fn getIntent(self: *Self, command: ?*Command) ?*Intent {
-        const url: ?*String = Inheritance.cast(?*String, Inheritance.call(self.hashtable.?, "get", .{ command }));
+        const url: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.hashtable.?, "get", .{ command })));
         const uri: ?*Uri = Inheritance.upcast(?*Uri, Inheritance.callStatic(Uri, "parse", .{ url }));
-        const intent: ?*Intent = Inheritance.callStatic(Intent, "create2", .{ Intent.ACTION_VIEW, uri });
-        return intent;
+        const intent: ?*Intent = Inheritance.callStatic(Intent, "create2", .{ (jclinit_N66575: { Inheritance.clinit(Intent); break :jclinit_N66575 Inheritance.Declaring(Intent, "ACTION_VIEW").ACTION_VIEW; }), uri });
+        return Inheritance.upcast(?*Intent, intent);
     }
 };
 

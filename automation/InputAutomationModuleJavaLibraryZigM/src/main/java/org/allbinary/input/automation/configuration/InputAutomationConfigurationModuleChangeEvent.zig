@@ -33,14 +33,20 @@ pub const InputAutomationConfigurationModuleChangeEvent = struct {
     pub fn create1(inputAutomationModuleConfiguration: ?*InputAutomationModuleConfiguration) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(inputAutomationModuleConfiguration);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, inputAutomationModuleConfiguration: ?*InputAutomationModuleConfiguration) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setInputAutomationModuleConfiguration", .{ inputAutomationModuleConfiguration });
-        return this;
     }
     
 
     pub fn getInputAutomationModuleConfiguration(self: *Self) ?*InputAutomationModuleConfiguration {
-        return self.inputAutomationModuleConfiguration;
+        return Inheritance.upcast(?*InputAutomationModuleConfiguration, self.inputAutomationModuleConfiguration);
     }
     
 

@@ -40,17 +40,23 @@ pub const PropsTileMapPlacementVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TileMapPlacementVisitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, lastMap: ?*TiledMap, mapData: [][]i32) void {
         const layerIndex: i32 = 0;
         const tileLayer: ?*TileLayer = Inheritance.upcast(?*TileLayer, (Inheritance.cast(?*TileLayer, Inheritance.call(lastMap.?, "getLayer", .{ layerIndex }))));
-        const mapArray: [][]i32 = tileLayer.?.getMapArray();
+        const mapArray: [][]i32 = Inheritance.receiver(tileLayer.?, "getMapArray").getMapArray();
         const size: i32 = @as(i32, @intCast(mapData.len));
         const size2: i32 = @as(i32, @intCast(mapData[@intCast(0)].len));
         {
@@ -106,7 +112,7 @@ pub const PropsTileMapPlacementVisitor = struct {
     
 
     pub fn visit2(self: *Self, mapArray: [][]i32, mapData: [][]i32, index: i32, index2: i32) void {
-        _ = self;
+        _ = &self;
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
         var countX: i32 = 0;
         var countY: i32 = 0;

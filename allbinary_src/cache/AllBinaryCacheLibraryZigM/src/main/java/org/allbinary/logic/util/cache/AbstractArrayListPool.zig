@@ -45,22 +45,28 @@ pub const AbstractArrayListPool = struct {
     pub fn create1(cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(cacheableInterfaceFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) void {
+        _ = &this;
         this.initFields();
         this.cacheableInterfaceFactoryInterface = cacheableInterfaceFactoryInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn clear(self: *Self) void {
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn remove(self: *Self, key: ?Object) ?*CacheableInterface {
         _ = key;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 

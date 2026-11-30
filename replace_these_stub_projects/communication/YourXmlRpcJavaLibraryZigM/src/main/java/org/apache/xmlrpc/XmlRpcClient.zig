@@ -32,21 +32,27 @@ pub const XmlRpcClient = struct {
     pub fn create1(url: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(url);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, url: ?*String) void {
+        _ = &this;
         this.initFields();
         this.url = Inheritance.callStatic(URL, "create1", .{ url });
-        return this;
     }
     
 
     pub fn getURL(self: *Self) ?*URL {
-        return self.url;
+        return Inheritance.upcast(?*URL, self.url);
     }
     
 
     pub fn setBasicAuthentication(self: *Self, user: ?*String, password: ?*String) void {
         _ = user;
         _ = password;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -54,8 +60,8 @@ pub const XmlRpcClient = struct {
     pub fn execute(self: *Self, method: ?*String, params: ?*BasicArrayList) ?Object {
         _ = method;
         _ = params;
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
     
 
@@ -64,8 +70,8 @@ pub const XmlRpcClient = struct {
         _ = method;
         _ = params;
         _ = cryptInterface;
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
 };
 

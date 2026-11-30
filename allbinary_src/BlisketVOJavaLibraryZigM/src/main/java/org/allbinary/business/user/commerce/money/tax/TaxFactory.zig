@@ -40,6 +40,9 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TaxFactory = struct {
     const Self = @This();
@@ -47,11 +50,18 @@ pub const TaxFactory = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     TAXATIONFILENAME: ?*String = null,
-    var instance: ?*TaxFactory = undefined;
+    var instance: ?*TaxFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TaxFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -62,15 +72,23 @@ pub const TaxFactory = struct {
     
 
     pub fn getInstance() ?*TaxFactory {
-        return Inheritance.upcast(?*TaxFactory, TaxFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TaxFactory, Inheritance.upcast(?*TaxFactory, TaxFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -78,41 +96,41 @@ pub const TaxFactory = struct {
     pub fn getInstance2(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, storeFrontInterface: ?*StoreFrontInterface) ?*TaxModuleInterface {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getMainPath() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(storeFrontInterface.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("generic") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("taxes") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         const abPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), self.TAXATIONFILENAME });
         const transformInfoObjectConfigData: ?*TransformInfoObjectConfigData = Inheritance.upcast(?*TransformInfoObjectConfigData, TransformInfoObjectConfigData.getInstance());
-        const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ transformInfoObjectConfigData.?.UNCRYPTED_EXTENSION, transformInfoObjectConfigData.?.ENCRYPTED_EXTENSION }), "get", .{ abPath }));
-        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ data }));
-        const taxNameNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ TaxData.NAME }));
+        const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(transformInfoObjectConfigData.?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(transformInfoObjectConfigData.?, "ENCRYPTED_EXTENSION").* }), "get", .{ abPath }));
+        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ data }));
+        const taxNameNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ (jclinit_N67411: { Inheritance.clinit(TaxData); break :jclinit_N67411 Inheritance.Declaring(TaxData, "NAME").NAME; }) }));
         {
             var index: i32 = 0;
-            while (index < taxNameNodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, taxNameNodeList.?.getLength())) : (index += 1) {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(taxNameNodeList.?, "item", .{ index }));
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
-            if (nodeList != null) {
-                const classNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ DynamicObjectData.NAME, nodeList }));
-                if (classNameNode != null) {
+            if (!Object.isNull(nodeList)) {
+                const classNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N67748: { Inheritance.clinit(DynamicObjectData); break :jclinit_N67748 Inheritance.Declaring(DynamicObjectData, "NAME").NAME; }), nodeList }));
+                if (!Object.isNull(classNameNode)) {
                     const className: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ classNameNode }));
-                    return Inheritance.cast(?*TaxModuleInterface, Inheritance.call(AbeFactory.getInstance().?, "getInstance", .{ abeClientInformation, className }));
+                    return Inheritance.upcast(?*TaxModuleInterface, Inheritance.upcast(?*TaxModuleInterface, Inheritance.cast(?*TaxModuleInterface, Inheritance.call(AbeFactory.getInstance().?, "getInstance", .{ abeClientInformation, className }))));
                 } else {
-                    if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAX })) {
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Class Node Null"), self, self.commonStrings.?.GET_INSTANCE });
+                    if (Inheritance.call((jclinit_N67824: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67824 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAX").* })) {
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Class Node Null"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
                     }
                 }
             } else {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAX })) {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Tax Name Node Node Children"), self, self.commonStrings.?.GET_INSTANCE });
+                if (Inheritance.call((jclinit_N67602: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67602 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAX").* })) {
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Tax Name Node Node Children"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
                 }
             }
             }
         }
-        return Inheritance.cast(?*TaxModuleInterface, SimpleStateTaxModule.create());
+        return Inheritance.upcast(?*TaxModuleInterface, Inheritance.upcast(?*TaxModuleInterface, Inheritance.cast(?*TaxModuleInterface, SimpleStateTaxModule.create())));
     }
 };
 

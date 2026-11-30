@@ -22,6 +22,7 @@ const Bundle = @import("org/osgi/framework/Bundle.zig").Bundle;
 const BundleContext = @import("org/osgi/framework/BundleContext.zig").BundleContext;
 const InputAutomationBundleActivator = @import("bundle/input/automation/InputAutomationBundleActivator.zig").InputAutomationBundleActivator;
 const BasicTextJDialog = @import("org/allbinary/gui/dialog/BasicTextJDialog.zig").BasicTextJDialog;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DesktopBundle = struct {
     const Self = @This();
@@ -37,9 +38,16 @@ pub const DesktopBundle = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const bundleContext: ?*BundleContext = Inheritance.upcast(?*BundleContext, InputAutomationBundleActivator.getBundleContext());
-        if (bundleContext != null) {
+        if (!Object.isNull(bundleContext)) {
             const bundleArray: []?*Bundle = bundleContext.?.getBundles();
             {
                 var index: i32 = 0;
@@ -55,7 +63,6 @@ pub const DesktopBundle = struct {
             const textJDialog: ?*JDialog = Inheritance.upcast(?*JDialog, Inheritance.callStatic(BasicTextJDialog, "create1", .{ String.literal("BundlContext is Null") }));
             _ = Inheritance.call(textJDialog.?, "setVisible", .{ true });
         }
-        return this;
     }
     
 

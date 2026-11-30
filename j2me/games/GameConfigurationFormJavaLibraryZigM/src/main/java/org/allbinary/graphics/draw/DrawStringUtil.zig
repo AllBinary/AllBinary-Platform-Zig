@@ -35,28 +35,43 @@ pub const DrawStringUtil = struct {
     pub const java_name = "org.allbinary.graphics.draw.DrawStringUtil";
     EMPTY_STRING: ?*String = null,
     anchor: i32 = 0,
-    var instance: ?*DrawStringUtil = undefined;
+    var instance: ?*DrawStringUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DrawStringUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.EMPTY_STRING = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66033: { Inheritance.clinit(Anchor); break :jclinit_N66033 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*DrawStringUtil {
-        return Inheritance.upcast(?*DrawStringUtil, DrawStringUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DrawStringUtil, Inheritance.upcast(?*DrawStringUtil, DrawStringUtil.instance));
     }
     
 

@@ -28,7 +28,11 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const HttpContextView = @import("views/business/context/HttpContextView.zig").HttpContextView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const ValidationOnlyTempUtil = @import("views/ValidationOnlyTempUtil.zig").ValidationOnlyTempUtil;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UpdateValidationUserView = struct {
     const Self = @This();
@@ -47,51 +51,57 @@ pub const UpdateValidationUserView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpContextView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         this.user = Inheritance.upcast(@TypeOf(this.user), Inheritance.callStatic(NewUserFactory, "getInstance", .{ transformInfoInterface }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            if (Inheritance.call(UserEntityFactory.getInstance().?, "getUser", .{ Inheritance.receiver(self.user.?, "getUserName").getUserName() }) == null) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("User does not exist"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            if (Object.isNull(Inheritance.call(UserEntityFactory.getInstance().?, "getUser", .{ Inheritance.receiver(self.user.?, "getUserName").getUserName() }))) {
+                if (Inheritance.call((jclinit_N66299: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66299 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("User does not exist"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
                 }
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66406: { Inheritance.clinit(Boolean); break :jclinit_N66406 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
-            if (Object.same(Inheritance.receiver(self.user.?, "isValid").isValid(), Boolean.FALSE)) {
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            if (Object.same(Inheritance.receiver(self.user.?, "isValid").isValid(), (jclinit_N66452: { Inheritance.clinit(Boolean); break :jclinit_N66452 Inheritance.Declaring(Boolean, "FALSE").FALSE; }))) {
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66477: { Inheritance.clinit(Boolean); break :jclinit_N66477 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66500: { Inheritance.clinit(Boolean); break :jclinit_N66500 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N66539: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66539 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66654: { Inheritance.clinit(Boolean); break :jclinit_N66654 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
-            if (Inheritance.call(UserEntityFactory.getInstance().?, "getUser", .{ Inheritance.receiver(self.user.?, "getUserName").getUserName() }) == null) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Object.isNull(Inheritance.call(UserEntityFactory.getInstance().?, "getUser", .{ Inheritance.receiver(self.user.?, "getUserName").getUserName() }))) {
+                if (Inheritance.call((jclinit_N66842: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66842 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("User does not exist"), self, String.literal("validationInfo()") });
                 }
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Unable to update user that does not exist.<br />") });
             }
-            if (Object.same(Inheritance.receiver(self.user.?, "isValid").isValid(), Boolean.FALSE)) {
+            if (Object.same(Inheritance.receiver(self.user.?, "isValid").isValid(), (jclinit_N66987: { Inheritance.clinit(Boolean); break :jclinit_N66987 Inheritance.Declaring(Boolean, "FALSE").FALSE; }))) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self.user.?, "validationInfo").validationInfo() });
             }
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N67096: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67096 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Getting Validation Info");
@@ -99,21 +109,27 @@ pub const UpdateValidationUserView = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn view(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "views").*.?.ValidationOnlyTempUtil.?, "getInstance").getInstance().?, "view", .{ self }));
+        return Inheritance.upcast(?*String, Inheritance.call(ValidationOnlyTempUtil.getInstance().?, "view", .{ self }));
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

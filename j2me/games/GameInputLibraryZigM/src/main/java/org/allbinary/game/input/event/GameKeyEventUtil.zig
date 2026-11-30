@@ -28,12 +28,18 @@ pub const GameKeyEventUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getKey(anyType: ?Object) i32 {
-        const gameKeyEvent: ?*GameKeyEvent = Inheritance.cast(?*GameKeyEvent, anyType);
+        const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.cast(?*GameKeyEvent, anyType));
         return Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
     }
 };

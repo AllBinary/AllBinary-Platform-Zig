@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const HelpSet = @import("javax/help/HelpSet.zig").HelpSet;
 const RunnableInterface = @import("org/allbinary/thread/RunnableInterface.zig").RunnableInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationModuleFactoryInterface = struct {
     const Self = @This();
@@ -28,31 +29,37 @@ pub const InputAutomationModuleFactoryInterface = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getConfigurationJPanel(self: *Self) ?*JPanel {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getHelpSet(self: *Self) ?*HelpSet {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*RunnableInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

@@ -36,10 +36,16 @@ pub const Input = struct {
     pub fn create2(id: i32, name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(id, name);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, id: i32, name: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setId", .{ id });
         _ = Inheritance.call(this, "setName", .{ name });
-        return this;
     }
     
 
@@ -54,7 +60,7 @@ pub const Input = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 

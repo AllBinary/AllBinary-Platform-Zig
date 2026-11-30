@@ -46,24 +46,30 @@ pub const AdvancedRTSProperties = struct {
     
 
     pub fn createPropertiesSimulated() ?*AdvancedRTSProperties {
-        return Inheritance.callStatic(AdvancedRTSProperties, "create4", .{ NoShakeAnimationListener.NO_SHAKE_ANIMATION_LISTENER, AllBinaryNoVibration.NO_VIBRATION, 0, WaypointBehaviorBase.create() });
+        return Inheritance.callStatic(AdvancedRTSProperties, "create4", .{ (jclinit_N65851: { Inheritance.clinit(NoShakeAnimationListener); break :jclinit_N65851 Inheritance.Declaring(NoShakeAnimationListener, "NO_SHAKE_ANIMATION_LISTENER").NO_SHAKE_ANIMATION_LISTENER; }), (jclinit_N65867: { Inheritance.clinit(AllBinaryNoVibration); break :jclinit_N65867 Inheritance.Declaring(AllBinaryNoVibration, "NO_VIBRATION").NO_VIBRATION; }), 0, WaypointBehaviorBase.create() });
     }
     
 
     pub fn createProperties() ?*AdvancedRTSProperties {
-        return Inheritance.callStatic(AdvancedRTSProperties, "create4", .{ ShakeAnimationListenerFactory.getInstance(), AllBinaryVibration.getInstance(), Inheritance.receiverOf(Inheritance.receiverOf(GameConfigurationCentral.getInstance().?.VIBRATION.?, "getValue").getValue().?, "intValue").intValue() * 100, WaypointBehaviorBase.create() });
+        return Inheritance.callStatic(AdvancedRTSProperties, "create4", .{ ShakeAnimationListenerFactory.getInstance(), AllBinaryVibration.getInstance(), Inheritance.arithmetic(.multiply, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "VIBRATION").*.?, "getValue").getValue().?, "intValue").intValue(), 100), WaypointBehaviorBase.create() });
     }
     
 
     pub fn create4(shakeListener: ?*ShakeAnimationListener, vibration: ?*AllBinaryVibrationME, duration: i32, waypointBehaviorBase: ?*TickableInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(shakeListener, vibration, duration, waypointBehaviorBase);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, shakeListener: ?*ShakeAnimationListener, vibration: ?*AllBinaryVibrationME, duration: i32, waypointBehaviorBase: ?*TickableInterface) void {
+        _ = &this;
         this.initFields();
         this.shakeListener = shakeListener;
         this.vibration = vibration;
         this.duration = duration;
         this.waypointBehaviorBase = waypointBehaviorBase;
-        return this;
     }
 };
 

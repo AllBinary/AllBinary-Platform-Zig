@@ -26,11 +26,18 @@ pub const Feature = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.Feature";
     name: ?*String = null,
-    var hashtable: ?*ABHashtable = undefined;
+    var hashtable: ?*ABHashtable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,22 +47,31 @@ pub const Feature = struct {
     
 
     pub fn create1(name: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         _ = Inheritance.callStatic(Feature, "add", .{ name, this });
         _ = Inheritance.call(ChangedGameFeatureListener.getInstance().?, "add", .{ this });
-        return this;
     }
     
 
     pub fn getInstance(name: ?*String) ?*Feature {
-        return Inheritance.cast(?*Feature, Inheritance.call(Feature.hashtable.?, "get", .{ name }));
+        Self.jclinit();
+        return Inheritance.upcast(?*Feature, Inheritance.upcast(?*Feature, Inheritance.cast(?*Feature, Inheritance.call(Feature.hashtable.?, "get", .{ name }))));
     }
     
 
     pub fn add(name: ?*String, gameFeature: ?*Feature) void {
+        Self.jclinit();
         _ = Inheritance.call(Feature.hashtable.?, "put", .{ name, gameFeature });
     }
     
@@ -66,7 +82,7 @@ pub const Feature = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

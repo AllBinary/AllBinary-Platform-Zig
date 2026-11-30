@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const BasicColorFactory = @import("org/allbinary/graphics/color/BasicColorFactory.zig").BasicColorFactory;
 const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/DisplayInfoSingleton.zig").DisplayInfoSingleton;
 const CanvasDrawLineString = @import("org/allbinary/graphics/draw/CanvasDrawLineString.zig").CanvasDrawLineString;
@@ -44,14 +44,20 @@ pub const PreGameSelectorPaintable = struct {
     pub fn create2(title: ?*String, preGameScrollSelectionForm: ?*PreGameScrollSelectionForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InitUpdatePaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(title, preGameScrollSelectionForm);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, title: ?*String, preGameScrollSelectionForm: ?*PreGameScrollSelectionForm) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.title = title;
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         this.canvasDrawLineString = Inheritance.callStatic(CanvasDrawLineString, "create2", .{ displayInfo.?.getLastHalfWidth(), 0 });
         this.preGameScrollSelectionForm = preGameScrollSelectionForm;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,14 +68,14 @@ pub const PreGameSelectorPaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(BasicColorFactory.getInstance().?.WHITE.?, "intValue").intValue() });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*.?, "intValue").intValue() });
         _ = Inheritance.call(self.canvasDrawLineString.?, "paint", .{ graphics, self.title, 0 });
         _ = Inheritance.call(self.getPreGameSelectionForm().?, "paint", .{ graphics });
     }
     
 
     pub fn getPreGameSelectionForm(self: *Self) ?*PreGameScrollSelectionForm {
-        return self.preGameScrollSelectionForm;
+        return Inheritance.upcast(?*PreGameScrollSelectionForm, self.preGameScrollSelectionForm);
     }
 };
 

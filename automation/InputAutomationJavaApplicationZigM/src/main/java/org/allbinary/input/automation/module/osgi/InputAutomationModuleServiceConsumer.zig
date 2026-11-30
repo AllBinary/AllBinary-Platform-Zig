@@ -32,9 +32,15 @@ pub const InputAutomationModuleServiceConsumer = struct {
     pub fn create1(bundleContext: ?*BundleContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(InputAutomationServiceConsumer, "create3", .{ Inheritance.receiverOf(InputAutomationModuleServiceInterface.?, "getName").getName(), bundleContext, InputAutomationModuleOSGIServiceVisitor.create() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(bundleContext);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, bundleContext: ?*BundleContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationModuleServiceInterface))))), bundleContext, InputAutomationModuleOSGIServiceVisitor.create() });
+        Inheritance.bindOverrides(this);
     }
 };
 

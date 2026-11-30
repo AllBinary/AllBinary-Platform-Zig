@@ -57,6 +57,7 @@ pub fn build(b: *std.Build) void {
         \\}
         \\
         \\fn refAllDeclsRecursive(comptime T: type) void {
+        \\    @setEvalBranchQuota(100000000);
         \\    inline for (comptime std.meta.declarations(T)) |decl_name| {
         \\        if (@TypeOf(@field(T, decl_name)) == type) {
         \\            switch (@typeInfo(@field(T, decl_name))) {
@@ -151,8 +152,11 @@ fn addSources(b: *std.Build, sources: *std.ArrayList(SourceFile), names: *std.St
     }
 }
 
-// The number of pub fn declarations in the file
+// The number of pub fn declarations in the file. A class with a superclass (a base field) also has the methods it inherits,
+// so it counts as more than a placeholder variant that declares them all (MicroEmulatorCustomUIPre's ABCustomItem extends
+// CustomItem, NullCustomUIPre's declares every method).
 fn methodCount(b: *std.Build, path: []const u8) usize {
     const text = std.Io.Dir.cwd().readFileAlloc(b.graph.io, path, b.allocator, .unlimited) catch return 0;
-    return std.mem.count(u8, text, "pub fn ");
+    const inherited: usize = if (std.mem.indexOf(u8, text, "\n    base: ") != null) 1000 else 0;
+    return std.mem.count(u8, text, "pub fn ") + inherited;
 }

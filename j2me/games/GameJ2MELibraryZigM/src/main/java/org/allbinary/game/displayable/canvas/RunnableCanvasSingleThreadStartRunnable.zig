@@ -40,11 +40,17 @@ pub const RunnableCanvasSingleThreadStartRunnable = struct {
     pub fn create1(demoCanvas: ?*RunnableCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameRunnable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(demoCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, demoCanvas: ?*RunnableCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.runnableCanvas = demoCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

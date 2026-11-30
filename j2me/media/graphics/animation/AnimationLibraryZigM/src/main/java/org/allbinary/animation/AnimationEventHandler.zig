@@ -24,28 +24,44 @@ pub const AnimationEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.AnimationEventHandler";
     base: BasicEventHandler = undefined,
-    var eventHandler: ?*AnimationEventHandler = undefined;
+    var eventHandler: ?*AnimationEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         eventHandler = AnimationEventHandler.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*AnimationEventHandler {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        return Inheritance.upcast(?*AnimationEventHandler, AnimationEventHandler.eventHandler);
+        return Inheritance.upcast(?*AnimationEventHandler, Inheritance.upcast(?*AnimationEventHandler, AnimationEventHandler.eventHandler));
     }
 };
 

@@ -31,14 +31,20 @@ pub const CacheInterfaceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(cacheType: ?*CacheType, cachePolicy: ?*CachePolicy) ?*CacheInterface {
         _ = cachePolicy;
-        std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No such "), Object.toString(Object.of(cacheType))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No such "), Object.toString(Object.of(cacheType))) }; break :exception error.Exception; }});
     }
 };
 

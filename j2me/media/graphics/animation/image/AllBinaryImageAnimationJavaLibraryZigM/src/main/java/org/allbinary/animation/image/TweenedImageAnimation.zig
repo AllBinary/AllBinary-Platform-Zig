@@ -46,14 +46,21 @@ pub const TweenedImageAnimation = struct {
         
         
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66788: { Inheritance.clinit(Anchor); break :jclinit_N66788 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create5(image: ?*Image, dx: i32, dy: i32, totalFrames: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(image, dx, dy, totalFrames, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, image: ?*Image, dx: i32, dy: i32, totalFrames: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.image = image;
         this.dx = dx;
@@ -61,7 +68,6 @@ pub const TweenedImageAnimation = struct {
         this.totalFrames = totalFrames;
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ this.totalFrames }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -98,12 +104,12 @@ pub const TweenedImageAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

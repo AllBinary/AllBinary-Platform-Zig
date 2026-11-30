@@ -43,10 +43,16 @@ pub const SingleKeyPressGameKeyFromMotionGestureEventListener = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CompleteMotionGestureInputEventListener.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -57,9 +63,9 @@ pub const SingleKeyPressGameKeyFromMotionGestureEventListener = struct {
     
 
     pub fn onCompleteMotionGestureInputEvent(self: *Self, completeMotionGestureInputEvent: ?*CompleteMotionGestureInputEvent) void {
-        _ = self;
+        _ = &self;
         { // try
-            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent);
+            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent));
             const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "getGameKeyEvent").getGameKeyEvent());
             _ = Inheritance.call(PressGameKeyEventHandler.getInstance().?, "fireEvent", .{ gameKeyEvent });
         }

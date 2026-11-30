@@ -25,7 +25,10 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TransformDocumentInterface = @import("org/allbinary/logic/visual/transform/data/TransformDocumentInterface.zig").TransformDocumentInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformDocument = struct {
     const Self = @This();
@@ -48,39 +51,45 @@ pub const TransformDocument = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
-            this.document = Inheritance.upcast(@TypeOf(this.document), DomDocumentHelper.create());
+            this.document = Inheritance.upcast(@TypeOf(this.document), DomDocumentHelper.create_Method());
             const allbinaryNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ String.literal("allbinary") }));
             this.baseNode = allbinaryNode;
             _ = Inheritance.call(this.document.?, "appendChild", .{ this.baseNode });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-                _ = Inheritance.call(this.logUtil.?, "putF", .{ this.log(), this, this.commonStrings.?.CONSTRUCTOR });
+            if (Inheritance.call((jclinit_N66254: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66254 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+                _ = Inheritance.call(this.logUtil.?, "putF", .{ this.log(), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(this.logUtil.?, "put", .{ this.commonStrings.?.EXCEPTION, this, this.commonStrings.?.CONSTRUCTOR, e });
+//             if (Inheritance.call((jclinit_N66387: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66387 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(this.commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, e });
 //             }
 //             std.debug.panic("{any}", .{e});
-        return this;
     }
     
 
     pub fn getBaseNode(self: *Self) ?*Node {
-        return self.baseNode;
+        return Inheritance.upcast(?*Node, self.baseNode);
     }
     
 
     pub fn getDoc(self: *Self) ?*Document {
-        return self.document;
+        return Inheritance.upcast(?*Document, self.document);
     }
     
 
     // throws Exception
     pub fn log(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        if (self.baseNode != null) {
+        if (!Object.isNull(self.baseNode)) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("BaseNode: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.baseNode.?.getNodeName() });
         } else {

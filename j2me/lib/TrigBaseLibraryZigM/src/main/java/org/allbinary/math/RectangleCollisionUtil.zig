@@ -25,28 +25,43 @@ const JsConstructor = @import("jsinterop/annotations/JsConstructor.zig").JsConst
 pub const RectangleCollisionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.RectangleCollisionUtil";
-    var instance: ?*RectangleCollisionUtil = undefined;
+    var instance: ?*RectangleCollisionUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RectangleCollisionUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*RectangleCollisionUtil {
-        return Inheritance.upcast(?*RectangleCollisionUtil, RectangleCollisionUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RectangleCollisionUtil, Inheritance.upcast(?*RectangleCollisionUtil, RectangleCollisionUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn isCollision(self: *Self, rectX1: i32, rectY1: i32, rectX2: i32, rectY2: i32, rect2X1: i32, rect2Y1: i32, rect2X2: i32, rect2Y2: i32) bool {
-        _ = self;
+        _ = &self;
         if (rect2X1 >= rectX2 or rect2Y1 >= rectY2 or rect2X2 <= rectX1 or rect2Y2 <= rectY1) {
             return false;
         } else {
@@ -56,7 +71,7 @@ pub const RectangleCollisionUtil = struct {
     
 
     pub fn isInside(self: *Self, rectX1: i32, rectY1: i32, rectX2: i32, rectY2: i32, x: i32, y: i32) bool {
-        _ = self;
+        _ = &self;
         if (x >= rectX2 or y >= rectY2 or x <= rectX1 or y <= rectY1) {
             return false;
         } else {

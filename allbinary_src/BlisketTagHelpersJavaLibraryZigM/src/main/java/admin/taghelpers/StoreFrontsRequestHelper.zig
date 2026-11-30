@@ -40,7 +40,10 @@ const StoreEmailInfo = @import("org/allbinary/logic/communication/smtp/info/Stor
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const ServiceClientInformationInterfaceFactory = @import("org/allbinary/logic/system/security/licensing/ServiceClientInformationInterfaceFactory.zig").ServiceClientInformationInterfaceFactory;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const ModifyTable = @import("admin/taghelpers/ModifyTable.zig").ModifyTable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreFrontsRequestHelper = struct {
     const Self = @This();
@@ -70,22 +73,28 @@ pub const StoreFrontsRequestHelper = struct {
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ModifyTable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.pageContext = pageContext;
-        this.request = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
         this.weblisketSession = Inheritance.callStatic(WeblisketSession, "create2", .{ hashMap, pageContext });
         this.portion = Inheritance.callStatic(Portion, "create1", .{ hashMap });
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getFormData(self: *Self) void {
         self.storeName = Inheritance.upcast(@TypeOf(self.storeName), self.weblisketSession.?.getStoreName());
-        self.modifyingStoreFrontInterface = Inheritance.cast(?*StoreFrontInterface, Inheritance.callStatic(StoreFront, "create1", .{ self.request }));
+        self.modifyingStoreFrontInterface = Inheritance.upcast(@TypeOf(self.modifyingStoreFrontInterface), Inheritance.cast(?*StoreFrontInterface, Inheritance.callStatic(StoreFront, "create1", .{ self.request })));
     }
     
 
@@ -94,17 +103,17 @@ pub const StoreFrontsRequestHelper = struct {
             const success: ?*String = String.literal("Updated Successfully");
             const hashMapData: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.modifyingStoreFrontInterface.?, "toHashMap").toHashMap());
             _ = Inheritance.call(Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance().?, "update", .{ hashMapData });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N67326: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67326 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("update()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to update storefronts table"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("update()"), e });
+//             if (Inheritance.call((jclinit_N67484: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67484 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("update()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -127,14 +136,14 @@ pub const StoreFrontsRequestHelper = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("UserName: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.weblisketSession.?.getUserName() });
         const adminEmailTextBody: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-        const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody }));
-        const storeAdminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ self.modifyingStoreFrontInterface, storeManagerEmailSubject, adminEmailTextBody }));
+        const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody })));
+        const storeAdminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ self.modifyingStoreFrontInterface, storeManagerEmailSubject, adminEmailTextBody })));
         const storeAdminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ storeAdminBasicEmailInfo });
         const adminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ adminBasicEmailInfo });
-        const adminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(AdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, UserEmailEventNameData.STORECREATED }));
-        const storeAdminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(StoreAdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ UserEmailEventNameData.STORECREATED, self.abeClientInformation, self.modifyingStoreFrontInterface }));
-        _ = Inheritance.call(storeAdminUserEmailEventHandler.?, "receiveEmailInfo", .{ UserEmailEventNameData.STORECREATED, storeAdminEmailInfo });
-        _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ UserEmailEventNameData.STORECREATED, adminEmailInfo });
+        const adminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(AdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, (jclinit_N68576: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N68576 Inheritance.Declaring(UserEmailEventNameData, "STORECREATED").STORECREATED; }) }));
+        const storeAdminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(StoreAdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ (jclinit_N68650: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N68650 Inheritance.Declaring(UserEmailEventNameData, "STORECREATED").STORECREATED; }), self.abeClientInformation, self.modifyingStoreFrontInterface }));
+        _ = Inheritance.call(storeAdminUserEmailEventHandler.?, "receiveEmailInfo", .{ (jclinit_N68726: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N68726 Inheritance.Declaring(UserEmailEventNameData, "STORECREATED").STORECREATED; }), storeAdminEmailInfo });
+        _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ (jclinit_N68773: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N68773 Inheritance.Declaring(UserEmailEventNameData, "STORECREATED").STORECREATED; }), adminEmailInfo });
     }
     
 
@@ -145,22 +154,22 @@ pub const StoreFrontsRequestHelper = struct {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Intall StoreFront Successfully: ") });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(Inheritance.receiverOf(self.portion.?.getCurrent().?, "intValue").intValue())) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(self.portion.?.getCurrent().?, "intValue").intValue()) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" of ") });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(Inheritance.receiverOf(self.portion.?.getTotal().?, "intValue").intValue())) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(self.portion.?.getTotal().?, "intValue").intValue()) });
             const success: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(self.modifyingStoreFrontInterface.?, "install", .{ Inheritance.receiverOf(self.portion.?.getCurrent().?, "intValue").intValue(), Inheritance.receiverOf(self.portion.?.getTotal().?, "intValue").intValue() });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N69170: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69170 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("install()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to Install storefront"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("install()"), e });
+//             if (Inheritance.call((jclinit_N69328: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69328 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("install()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -172,17 +181,17 @@ pub const StoreFrontsRequestHelper = struct {
             const success: ?*String = String.literal("Added Successfully");
             const values: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self.modifyingStoreFrontInterface.?, "toVector").toVector());
             _ = Inheritance.call(Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance().?, "insert", .{ values });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N69650: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69650 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("insert()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to add storefront"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("insert()"), e });
+//             if (Inheritance.call((jclinit_N69808: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69808 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("insert()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -190,17 +199,17 @@ pub const StoreFrontsRequestHelper = struct {
         { // try
             const success: ?*String = String.literal("Delete Successfully");
             _ = Inheritance.call(Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance().?, "delete", .{ self.storeName });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N70087: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70087 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("delete()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to delete storefronts table"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("delete()"), e });
+//             if (Inheritance.call((jclinit_N70245: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70245 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("delete()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

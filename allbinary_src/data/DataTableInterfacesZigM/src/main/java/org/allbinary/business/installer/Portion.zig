@@ -37,20 +37,26 @@ pub const Portion = struct {
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.current = Inheritance.cast(?*Integer, Inheritance.call(hashMap.?, "get", .{ String.literal("current") }));
-        this.total = Inheritance.cast(?*Integer, Inheritance.call(hashMap.?, "get", .{ String.literal("total") }));
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        this.initFields();
+        this.current = Inheritance.upcast(@TypeOf(this.current), Inheritance.cast(?*Integer, Inheritance.call(hashMap.?, "get", .{ String.literal("current") })));
+        this.total = Inheritance.upcast(@TypeOf(this.total), Inheritance.cast(?*Integer, Inheritance.call(hashMap.?, "get", .{ String.literal("total") })));
     }
     
 
     pub fn getCurrent(self: *Self) ?*Integer {
-        return self.current;
+        return Inheritance.upcast(?*Integer, self.current);
     }
     
 
     pub fn getTotal(self: *Self) ?*Integer {
-        return self.total;
+        return Inheritance.upcast(?*Integer, self.total);
     }
 };
 

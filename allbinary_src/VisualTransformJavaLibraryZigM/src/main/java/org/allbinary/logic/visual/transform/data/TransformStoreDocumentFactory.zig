@@ -23,6 +23,7 @@ const WeblisketSession = @import("org/allbinary/logic/communication/http/request
 const SearchRequest = @import("org/allbinary/logic/control/search/SearchRequest.zig").SearchRequest;
 const TransformDocumentInterface = @import("org/allbinary/logic/visual/transform/data/TransformDocumentInterface.zig").TransformDocumentInterface;
 const TransformStoreDocument = @import("org/allbinary/logic/visual/transform/data/TransformStoreDocument.zig").TransformStoreDocument;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformStoreDocumentFactory = struct {
     const Self = @This();
@@ -32,19 +33,25 @@ pub const TransformStoreDocumentFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance2(pageContext: ?*PageContext, weblisketSession: ?*WeblisketSession) ?*TransformDocumentInterface {
-        return Inheritance.cast(?*TransformDocumentInterface, Inheritance.callStatic(TransformStoreDocument, "create2", .{ pageContext, weblisketSession }));
+        return Inheritance.upcast(?*TransformDocumentInterface, Inheritance.upcast(?*TransformDocumentInterface, Inheritance.cast(?*TransformDocumentInterface, Inheritance.callStatic(TransformStoreDocument, "create2", .{ pageContext, weblisketSession }))));
     }
     
 
     // throws Exception
     pub fn getInstance(searchRequest: ?*SearchRequest) ?*TransformDocumentInterface {
-        return Inheritance.cast(?*TransformDocumentInterface, Inheritance.callStatic(TransformStoreDocument, "create1", .{ searchRequest }));
+        return Inheritance.upcast(?*TransformDocumentInterface, Inheritance.upcast(?*TransformDocumentInterface, Inheritance.cast(?*TransformDocumentInterface, Inheritance.callStatic(TransformStoreDocument, "create1", .{ searchRequest }))));
     }
 };
 

@@ -26,9 +26,12 @@ const WeblisketSession = @import("org/allbinary/logic/communication/http/request
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TransformInfoHttpContext = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpContext.zig").TransformInfoHttpContext;
 const TransformInfoHttpStore = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpStore.zig").TransformInfoHttpStore;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoHttpFactory = struct {
     const Self = @This();
@@ -38,7 +41,13 @@ pub const TransformInfoHttpFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -49,19 +58,19 @@ pub const TransformInfoHttpFactory = struct {
             const weblisketSession: ?*WeblisketSession = Inheritance.callStatic(WeblisketSession, "create2", .{ propertiesHashMap, pageContext });
             if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ weblisketSession.?.getStoreName() })) {
                 const storeFrontInterface: ?*StoreFrontInterface = Inheritance.upcast(?*StoreFrontInterface, Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ weblisketSession.?.getStoreName() }));
-                if (storeFrontInterface != null) {
-                    return Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttpStore, "create3", .{ storeFrontInterface, propertiesHashMap, pageContext }));
+                if (!Object.isNull(storeFrontInterface)) {
+                    return Inheritance.upcast(?*TransformInfoInterface, Inheritance.upcast(?*TransformInfoInterface, Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttpStore, "create3", .{ storeFrontInterface, propertiesHashMap, pageContext }))));
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No StoreFront with: "), weblisketSession.?.getStoreName()); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No StoreFront with: "), weblisketSession.?.getStoreName()) }; break :exception error.Exception; }});
                 }
             } else {
-                return Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttpContext, "create2", .{ propertiesHashMap, pageContext }));
+                return Inheritance.upcast(?*TransformInfoInterface, Inheritance.upcast(?*TransformInfoInterface, Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttpContext, "create2", .{ propertiesHashMap, pageContext }))));
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERFACTORYERROR })) {
+//             if (Inheritance.call((jclinit_N66419: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66419 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERFACTORYERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, String.literal("TransformInfoFactory"), commonStrings.?.GET_INSTANCE, e });
+//                 _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, String.literal("TransformInfoFactory"), Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

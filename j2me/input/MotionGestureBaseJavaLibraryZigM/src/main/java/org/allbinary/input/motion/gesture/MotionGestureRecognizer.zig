@@ -67,6 +67,13 @@ pub const MotionGestureRecognizer = struct {
     pub fn create1(id: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(id);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, id: i32) void {
+        _ = &this;
         this.initFields();
         this.motionEventCircularPool = Inheritance.upcast(@TypeOf(this.motionEventCircularPool), Inheritance.callStatic(MotionEventCircularPool, "createPool", .{ id }));
         var motionGesturesHandler: ?*BasicEventHandler = BasicEventHandler.create();
@@ -80,10 +87,9 @@ pub const MotionGestureRecognizer = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
-        this.motionGesturesHandler = Inheritance.cast(?*BasicMotionGesturesHandler, motionGesturesHandler);
+        this.motionGesturesHandler = Inheritance.upcast(@TypeOf(this.motionGesturesHandler), Inheritance.cast(?*BasicMotionGesturesHandler, motionGesturesHandler));
         this.movedMotionGesturesHandler = movedMotionGesturesHandler;
         this.scrolledMotionGesturesHandler = scrolledMotionGesturesHandler;
-        return this;
     }
     
 
@@ -210,7 +216,7 @@ pub const MotionGestureRecognizer = struct {
     
 
     pub fn getMotionGesturesHandler(self: *Self) ?*BasicMotionGesturesHandler {
-        return self.motionGesturesHandler;
+        return Inheritance.upcast(?*BasicMotionGesturesHandler, self.motionGesturesHandler);
     }
 };
 

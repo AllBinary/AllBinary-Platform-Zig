@@ -29,22 +29,28 @@ pub const FakeLayerManager = struct {
     pub const java_name = "org.allbinary.game.layer.FakeLayerManager";
     base: AllBinaryGameLayerManager = undefined,
     geographicMapInterfaceArray: []?*BasicGeographicMap = &.{},
-    geographicMapCellTypeArray: []?*GeographicMapCellType = &.{},
+    cachedGeographicMapCellTypes: []?*GeographicMapCellType = &.{},
     // Implements GeographicMapCompositeInterface
 
     fn initFields(this: *Self) void {
-        this.geographicMapInterfaceArray = BasicGeographicMap.NULL_BASIC_GEOGRAPHIC_MAP_ARRAY;
-        this.geographicMapCellTypeArray = GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY;
+        this.geographicMapInterfaceArray = (jclinit_N65795: { Inheritance.clinit(BasicGeographicMap); break :jclinit_N65795 Inheritance.Declaring(BasicGeographicMap, "NULL_BASIC_GEOGRAPHIC_MAP_ARRAY").NULL_BASIC_GEOGRAPHIC_MAP_ARRAY; });
+        this.cachedGeographicMapCellTypes = (jclinit_N65846: { Inheritance.clinit(GeographicMapCellType); break :jclinit_N65846 Inheritance.Declaring(GeographicMapCellType, "NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY").NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY; });
     }
     
 
     pub fn create1(gameInfo: ?*GameInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryGameLayerManager, "create3", .{ BasicColorFactory.getInstance().?.BLACK, BasicColorFactory.getInstance().?.WHITE, gameInfo }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(gameInfo);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, gameInfo: ?*GameInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*, gameInfo });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -55,12 +61,12 @@ pub const FakeLayerManager = struct {
 
     pub fn setGeographicMapInterface(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap) void {
         self.geographicMapInterfaceArray = geographicMapInterfaceArray;
-        self.geographicMapCellTypeArray = Inheritance.upcast(@TypeOf(self.geographicMapCellTypeArray), array_N66103: { const array_N66103_array = allocator.alloc(?*GeographicMapCellType, @intCast(@as(i32, @intCast(self.geographicMapInterfaceArray.len)))) catch unreachable; @memset(array_N66103_array, null); break :array_N66103 array_N66103_array; });
+        self.cachedGeographicMapCellTypes = Inheritance.upcast(@TypeOf(self.cachedGeographicMapCellTypes), array_N66103: { const array_N66103_array = allocator.alloc(?*GeographicMapCellType, @intCast(@as(i32, @intCast(self.geographicMapInterfaceArray.len)))) catch unreachable; @memset(array_N66103_array, null); break :array_N66103 array_N66103_array; });
     }
     
 
     pub fn geographicMapCellTypeArray(self: *Self) []?*GeographicMapCellType {
-        return self.geographicMapCellTypeArray;
+        return self.cachedGeographicMapCellTypes;
     }
 };
 

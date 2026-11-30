@@ -30,11 +30,17 @@ pub const LogTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TableTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         _ = Inheritance.call(this, "setTagHelperFactory", .{ LogHelperFactory.create() });
         _ = Inheritance.call(this, "setTagRequestHelperFactory", .{ LogHelperFactory.create() });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

@@ -42,6 +42,7 @@ const ErrorSound = @import("org/allbinary/media/audio/ErrorSound.zig").ErrorSoun
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCompositeInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCompositeInterface.zig").GeographicMapCompositeInterface;
 const RTSFormInput = @import("org/allbinary/game/input/form/RTSFormInput.zig").RTSFormInput;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TechRTSFormInput = struct {
     const Self = @This();
@@ -59,19 +60,25 @@ pub const TechRTSFormInput = struct {
     pub fn create1(groupInterface: []?*Group) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RTSFormInput, "create1", .{ groupInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(groupInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, groupInterface: []?*Group) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ groupInterface });
         this.initFields();
         const basicColorFactory: ?*BasicColorFactory = Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.getInstance());
-        this.noMoneyGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.NO_MONEY, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
+        this.noMoneyGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "NO_MONEY").*, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
-        _ = Inheritance.call(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager);
+        _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
         _ = Inheritance.call(self.noMoneyGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
     }
@@ -81,18 +88,18 @@ pub const TechRTSFormInput = struct {
     pub fn processGameSpecific(self: *Self, associatedRtsLayer: ?*CollidableDestroyableDamageableLayer, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerManager: ?*AllBinaryLayerManager, item: ?*ABCustomItem, itemIndex: i32) void {
         _ = associatedRtsLayer;
         _ = itemIndex;
-        _ = Inheritance.call(&self.base, "process", .{ layerManager });
+        _ = Inheritance.callSuper(&self.base, "process", .{ layerManager });
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const stringMaker: ?*StringMaker = StringMaker.create();
-        const technologyRTSInterfaceImageItem: ?*TechnologyRTSInterfaceImageItem = Inheritance.cast(?*TechnologyRTSInterfaceImageItem, item);
+        const technologyRTSInterfaceImageItem: ?*TechnologyRTSInterfaceImageItem = Inheritance.upcast(?*TechnologyRTSInterfaceImageItem, Inheritance.cast(?*TechnologyRTSInterfaceImageItem, item));
         const rtsInterface: ?*RTSInterface = Inheritance.upcast(?*RTSInterface, Inheritance.receiver(technologyRTSInterfaceImageItem.?, "getRtsInterface").getRtsInterface());
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("isUpgradeable: ") }).?, "appendboolean", .{ rtsInterface.?.isUpgradeable() }))), self, commonStrings.?.PROCESS });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("isUpgradeable: ") }).?, "appendboolean", .{ rtsInterface.?.isUpgradeable() }))), self, Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
         if (rtsInterface.?.isUpgradeable()) {
             const cost: i32 = rtsInterface.?.getUpgradeCost();
             const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.receiver(rtsPlayerLayerInterface.?, "getCapital").getCapital());
             _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "appendint", .{ cost }).?, "append", .{ String.literal("<=") }).?, "appendint", .{ @as(i32, @intCast(capital.?.getTotalMoney())) }))), self, commonStrings.?.PROCESS });
-            if (cost <= capital.?.getTotalMoney()) {
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "appendint", .{ cost }).?, "append", .{ String.literal("<=") }).?, "appendint", .{ Inheritance.number(i32, capital.?.getTotalMoney()) }))), self, Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
+            if (Inheritance.arithmetic(.less_equal, cost, capital.?.getTotalMoney())) {
                 _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ BuildingSound.getInstance() });
                 _ = Inheritance.call(capital.?, "removeMoney", .{ cost });
                 _ = rtsInterface.?.upgrade();

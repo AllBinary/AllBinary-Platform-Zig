@@ -36,11 +36,17 @@ pub const SelectedRTSLayersPlayerGameInputProcessor = struct {
     pub fn create1(selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameInputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(selectedRTSLayersPlayerGameInput);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.selectedRTSLayersPlayerGameInput = selectedRTSLayersPlayerGameInput;
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

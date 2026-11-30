@@ -28,11 +28,18 @@ pub const LicenseInitInfoUtil = struct {
     ABOUT: ?*String = null,
     PRIVACY_POLICY: ?*String = null,
     OFFICIAL_ALLBINARY_SERVICES_SERVER: ?*String = null,
-    var instance: ?*LicenseInitInfoUtil = undefined;
+    var instance: ?*LicenseInitInfoUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LicenseInitInfoUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,7 +51,8 @@ pub const LicenseInitInfoUtil = struct {
     
 
     pub fn getInstance() ?*LicenseInitInfoUtil {
-        return Inheritance.upcast(?*LicenseInitInfoUtil, LicenseInitInfoUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LicenseInitInfoUtil, Inheritance.upcast(?*LicenseInitInfoUtil, LicenseInitInfoUtil.instance));
     }
     
 
@@ -57,10 +65,17 @@ pub const LicenseInitInfoUtil = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -91,7 +106,7 @@ pub const LicenseInitInfoUtil = struct {
         const licenseInitInfo: ?*LicenseInitInfo = LicenseInitInfo.create();
         _ = licenseInitInfo.?.clearServers();
         _ = Inheritance.call(licenseInitInfo.?, "addServer", .{ self.OFFICIAL_ALLBINARY_SERVICES_SERVER });
-        return licenseInitInfo;
+        return Inheritance.upcast(?*LicenseInitInfo, licenseInitInfo);
     }
 };
 

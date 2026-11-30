@@ -37,24 +37,30 @@ pub const RunAtEndAnimationListener = struct {
     pub fn create1(runnable: ?*Runnable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(runnable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, runnable: ?*Runnable) void {
+        _ = &this;
         this.initFields();
         this.runnable = runnable;
-        return this;
     }
     
 
     pub fn onPlatformAnimationStart(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onPlatformAnimationEnd(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onPlatformAnimationRepeat(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

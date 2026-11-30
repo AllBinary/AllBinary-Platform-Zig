@@ -50,11 +50,17 @@ pub const OnDemandLoader = struct {
     pub fn create3(onDemandResourcesFactory: ?*OnDemandResourcesFactory, gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory: ?*GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory, resourceAnimationInterfaceFactoryInterfaceFactory: ?*BaseResourceAnimationInterfaceFactoryInterfaceFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(onDemandResourcesFactory, gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory, resourceAnimationInterfaceFactoryInterfaceFactory);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, onDemandResourcesFactory: ?*OnDemandResourcesFactory, gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory: ?*GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory, resourceAnimationInterfaceFactoryInterfaceFactory: ?*BaseResourceAnimationInterfaceFactoryInterfaceFactory) void {
+        _ = &this;
         this.initFields();
         this.onDemandResourcesFactory = onDemandResourcesFactory;
         this.gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory = gameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory;
         this.resourceAnimationInterfaceFactoryInterfaceFactory = resourceAnimationInterfaceFactoryInterfaceFactory;
-        return this;
     }
     
 
@@ -82,7 +88,7 @@ pub const OnDemandLoader = struct {
             var onDemandIndex: i32 = self.onDemandResourcesFactory.?.size();
             while (value_N66883: { onDemandIndex -= 1; break :value_N66883 onDemandIndex; } >= 0) {
             onDemandResources = Inheritance.upcast(@TypeOf(onDemandResources), Inheritance.call(self.onDemandResourcesFactory.?, "remove", .{ onDemandIndex }));
-            if (!Object.same(onDemandResources, OnDemandResources.NULL_ON_DEMAND_RESOURCES)) {
+            if (!Object.same(onDemandResources, (jclinit_N66773: { Inheritance.clinit(OnDemandResources); break :jclinit_N66773 Inheritance.Declaring(OnDemandResources, "NULL_ON_DEMAND_RESOURCES").NULL_ON_DEMAND_RESOURCES; }))) {
                 index = Inheritance.call(onDemandResources.?, "initAt", .{ imageCache, self.resourceAnimationInterfaceFactoryInterfaceFactory, portion, loadingString, index });
             }
             }
@@ -103,7 +109,7 @@ pub const OnDemandLoader = struct {
             var onDemandIndex: i32 = @as(i32, @intCast(onDemandArray.len));
             while (value_N67523: { onDemandIndex -= 1; break :value_N67523 onDemandIndex; } >= 0) {
             onDemandResources = Inheritance.upcast(@TypeOf(onDemandResources), Inheritance.call(self.onDemandResourcesFactory.?, "remove", .{ onDemandArray[@intCast(onDemandIndex)] }));
-            if (!Object.same(onDemandResources, OnDemandResources.NULL_ON_DEMAND_RESOURCES)) {
+            if (!Object.same(onDemandResources, (jclinit_N67409: { Inheritance.clinit(OnDemandResources); break :jclinit_N67409 Inheritance.Declaring(OnDemandResources, "NULL_ON_DEMAND_RESOURCES").NULL_ON_DEMAND_RESOURCES; }))) {
                 index = Inheritance.call(onDemandResources.?, "initAt", .{ imageCache, self.resourceAnimationInterfaceFactoryInterfaceFactory, portion, loadingString, index });
             }
             }

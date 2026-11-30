@@ -47,12 +47,18 @@ pub const BasicInputMappingHelpPaintable = struct {
     pub fn create2(gameInputMappingArray: []?*GameInputMapping, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HelpPaintable, "create3", .{ String.literal("Help Screen"), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(gameInputMappingArray, basicColor);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, gameInputMappingArray: []?*GameInputMapping, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Help Screen"), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, basicColor });
         this.initFields();
         this.gameInputMappingArray = gameInputMappingArray;
         _ = Inheritance.call(this, "update", .{ this.NONE, this.NONE });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -77,12 +83,12 @@ pub const BasicInputMappingHelpPaintable = struct {
             keyInfo[@intCast(index)] = Inheritance.upcast(@TypeOf(keyInfo[@intCast(index)]), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ gameInputMapping.?.getName() }).?, "append", .{ EQUAL }).?, "append", .{ Inheritance.call(self, "get", .{ list }) }))));
             }
         }
-        _ = Inheritance.call(&self.base, "setInputInfoP", .{ keyInfo });
+        _ = Inheritance.callSuper(&self.base, "setInputInfoP", .{ keyInfo });
     }
     
 
     pub fn get(self: *Self, keyList: ?*BasicArrayList) ?*String {
-        _ = self;
+        _ = &self;
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const AND: ?*String = String.literal("and ");
@@ -91,7 +97,7 @@ pub const BasicInputMappingHelpPaintable = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            key = Inheritance.cast(?*Input, Inheritance.fieldPointer(keyList.?, "objectArray").*[@intCast(index)]);
+            key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*Input, Inheritance.fieldPointer(keyList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringBuffer.?, "append", .{ key.?.getName() });
             if (index + 1 < keyList.?.size()) {
                 if (keyList.?.size() == 2) {

@@ -37,11 +37,17 @@ pub const FormPaintable = struct {
     pub fn create1(form: ?*PaintableForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(form);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, form: ?*PaintableForm) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.form = form;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -51,7 +57,7 @@ pub const FormPaintable = struct {
     
 
     pub fn getForm(self: *Self) ?*PaintableForm {
-        return self.form;
+        return Inheritance.upcast(?*PaintableForm, self.form);
     }
 };
 

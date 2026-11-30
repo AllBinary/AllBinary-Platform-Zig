@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const AllBinaryLayer = @import("org/allbinary/layer/AllBinaryLayer.zig").AllBinaryLayer;
 const AllBinaryLayerFactoryInterface = @import("org/allbinary/layer/AllBinaryLayerFactoryInterface.zig").AllBinaryLayerFactoryInterface;
 const RaceTrackPickupLayer = @import("org/allbinary/game/layer/pickup/RaceTrackPickupLayer.zig").RaceTrackPickupLayer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RaceTrackPickupLayerFactory = struct {
     const Self = @This();
@@ -30,13 +31,19 @@ pub const RaceTrackPickupLayerFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*AllBinaryLayer {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*AllBinaryLayer, RaceTrackPickupLayer.create());
     }
 };

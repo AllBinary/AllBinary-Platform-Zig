@@ -25,6 +25,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const BillingAddressesView = @import("views/generic/address/billing/BillingAddressesView.zig").BillingAddressesView;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ValidationView = struct {
     const Self = @This();
@@ -36,41 +37,53 @@ pub const ValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BillingAddressesView, "create1", .{ transformInfoInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         const billingAddressesEntity: ?*BillingAddressesEntity = Inheritance.callStatic(BillingAddressesEntity, "create1", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getUserName").getUserName() });
         Inheritance.fieldPointer(self, "streetAddresses").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "streetAddresses").*), Inheritance.receiver(billingAddressesEntity.?, "get").get());
-        if (Inheritance.fieldPointer(self, "streetAddresses").* == null) {
-            return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        if (Object.isNull(Inheritance.fieldPointer(self, "streetAddresses").*)) {
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65979: { Inheritance.clinit(Boolean); break :jclinit_N65979 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
         }
         if (Inheritance.receiverOf(Inheritance.fieldPointer(self, "streetAddresses").*.?, "size").size() < 1) {
-            return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66038: { Inheritance.clinit(Boolean); break :jclinit_N66038 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
         }
-        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66061: { Inheritance.clinit(Boolean); break :jclinit_N66061 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return String.literal("No Billing Addresses to display.<br />");
     }
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

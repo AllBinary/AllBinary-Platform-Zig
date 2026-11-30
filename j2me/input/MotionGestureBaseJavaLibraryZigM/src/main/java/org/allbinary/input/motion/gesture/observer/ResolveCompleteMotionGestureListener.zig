@@ -45,26 +45,32 @@ pub const ResolveCompleteMotionGestureListener = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("MotionGesture to CompleteMotionGesture Reciever"), this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         _ = Inheritance.call(CompleteMotionGestureInputEventHandler.getInstance().?, "addListener", .{ GameKeyFromMotionGestureEventListener.create() });
-        return this;
     }
     
 
     // throws Exception
     pub fn onMotionGestureCompleted(self: *Self, list: ?*BasicArrayList) void {
-        _ = self;
+        _ = &self;
         const configuration: ?*MotionGestureConfiguration = Inheritance.upcast(?*MotionGestureConfiguration, MotionGestureConfigurationFactory.getInstance());
         const commandActionsList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, configuration.?.getAssociateCommandActionsList());
         const size: i32 = commandActionsList.?.size();
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            const association: ?*MotionGestureToMotionGestureActionAssociation = Inheritance.cast(?*MotionGestureToMotionGestureActionAssociation, Inheritance.fieldPointer(commandActionsList.?, "objectArray").*[@intCast(index)]);
+            const association: ?*MotionGestureToMotionGestureActionAssociation = Inheritance.upcast(?*MotionGestureToMotionGestureActionAssociation, Inheritance.cast(?*MotionGestureToMotionGestureActionAssociation, Inheritance.fieldPointer(commandActionsList.?, "objectArray").*[@intCast(index)]));
             if (Inheritance.call(association.?, "isMotionGestureArrayEquals", .{ list }) == true) {
-                const completeMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, association.?.getCommandAction());
+                const completeMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, association.?.getCommandAction()));
                 _ = Inheritance.call(CompleteMotionGestureInputEventHandler.getInstance().?, "fireEvent", .{ completeMotionGestureInputEvent });
                 break;
             }

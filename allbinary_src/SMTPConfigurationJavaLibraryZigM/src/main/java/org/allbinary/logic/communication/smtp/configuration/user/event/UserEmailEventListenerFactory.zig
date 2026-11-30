@@ -23,6 +23,8 @@ const UserEmailEventListenerInterface = @import("org/allbinary/logic/communicati
 const AbeFactory = @import("org/allbinary/logic/system/loader/AbeFactory.zig").AbeFactory;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const UserEmailEventConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationInterface.zig").UserEmailEventConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const UserEmailEventListenerFactory = struct {
     const Self = @This();
@@ -32,7 +34,13 @@ pub const UserEmailEventListenerFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -40,9 +48,9 @@ pub const UserEmailEventListenerFactory = struct {
     pub fn getInstance(abeClientInformation: ?*AbeClientInformationInterface, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface, userInterface: ?*UserInterface) ?*UserEmailEventListenerInterface {
         const params: []?Object = array_N65785: { const array_N65785_array = allocator.alloc(?Object, @intCast(1)) catch unreachable; @memset(array_N65785_array, null); break :array_N65785 array_N65785_array; };
         const classes: []?*anyopaque = array_N65840: { const array_N65840_array = allocator.alloc(?*anyopaque, @intCast(1)) catch unreachable; @memset(array_N65840_array, null); break :array_N65840 array_N65840_array; };
-        classes[@intCast(0)] = Inheritance.upcast(@TypeOf(classes[@intCast(0)]), UserInterface);
-        params[@intCast(0)] = Inheritance.cast(?Object, userInterface);
-        return Inheritance.cast(?*UserEmailEventListenerInterface, Inheritance.call(AbeFactory.getInstance().?, "getInstance", .{ abeClientInformation, userEmailEventConfigurationInterface.?.getEventListenerClassPath(), classes, params }));
+        classes[@intCast(0)] = Inheritance.upcast(@TypeOf(classes[@intCast(0)]), @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(UserInterface)))));
+        params[@intCast(0)] = Inheritance.upcast(@TypeOf(params[@intCast(0)]), Inheritance.cast(?Object, userInterface));
+        return Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.cast(?*UserEmailEventListenerInterface, Inheritance.call(AbeFactory.getInstance().?, "getInstance", .{ abeClientInformation, userEmailEventConfigurationInterface.?.getEventListenerClassPath(), classes, params }))));
     }
 };
 

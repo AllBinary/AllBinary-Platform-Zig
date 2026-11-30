@@ -49,12 +49,18 @@ pub const AutoCompoundRotationAnimation = struct {
     pub fn create2(animationInterfaceArray: []?*RotationAnimation, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.fieldPointer(AngleFactory.getInstance().?, "QUARTER_TOTAL_ANGLE").* }), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 4 }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(animationInterfaceArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, animationInterfaceArray: []?*RotationAnimation, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.fieldPointer(AngleFactory.getInstance().?, "QUARTER_TOTAL_ANGLE").* }), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 4 }), animationBehavior });
         this.initFields();
         this.animationInterfaceArray = animationInterfaceArray;
         Inheritance.fieldPointer(this, "circularIndexUtil").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "circularIndexUtil").*), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @as(i32, @intCast(this.animationInterfaceArray.len)) }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -104,12 +110,12 @@ pub const AutoCompoundRotationAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

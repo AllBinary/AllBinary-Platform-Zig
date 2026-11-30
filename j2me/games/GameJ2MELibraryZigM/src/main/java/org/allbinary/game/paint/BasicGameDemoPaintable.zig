@@ -43,14 +43,20 @@ pub const BasicGameDemoPaintable = struct {
     pub fn create3(mainDemoStatePaintable: ?*Paintable, ownershipPaintable: ?*Paintable, helpPaintableInterface: ?*Paintable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = StatePaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(mainDemoStatePaintable, ownershipPaintable, helpPaintableInterface);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, mainDemoStatePaintable: ?*Paintable, ownershipPaintable: ?*Paintable, helpPaintableInterface: ?*Paintable) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.mainDemoStatePaintable = mainDemoStatePaintable;
         _ = Inheritance.call(this, "setCurrentStatePaintable", .{ NullPaintable.getInstance() });
         this.ownershipPaintable = ownershipPaintable;
         this.helpPaintableInterface = helpPaintableInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,7 +77,7 @@ pub const BasicGameDemoPaintable = struct {
     
 
     pub fn getHelpPaintableInterface(self: *Self) ?*Paintable {
-        return self.helpPaintableInterface;
+        return Inheritance.upcast(?*Paintable, self.helpPaintableInterface);
     }
     
 
@@ -81,12 +87,12 @@ pub const BasicGameDemoPaintable = struct {
     
 
     pub fn getCurrentStatePaintable(self: *Self) ?*Paintable {
-        return self.currentStatePaintable;
+        return Inheritance.upcast(?*Paintable, self.currentStatePaintable);
     }
     
 
     pub fn getMainDemoStatePaintable(self: *Self) ?*Paintable {
-        return self.mainDemoStatePaintable;
+        return Inheritance.upcast(?*Paintable, self.mainDemoStatePaintable);
     }
 };
 

@@ -49,27 +49,33 @@ pub const NumberTextFieldItemValidator = struct {
     pub fn create4(textFieldItem: ?*ABTextFieldItem, maxChars: i32, min: i32, max: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ValidatorBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(textFieldItem, maxChars, min, max);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, textFieldItem: ?*ABTextFieldItem, maxChars: i32, min: i32, max: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.textFieldItem = textFieldItem;
         this.min = min;
         this.max = max;
         this.maxChars = maxChars;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isNumberValid(self: *Self, value: ?*Integer) ?*Boolean {
         _ = value;
-        _ = self;
-        return Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*);
+        _ = &self;
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*));
     }
     
 
     pub fn toNumberVector(self: *Self, value: ?*Integer) ?*BasicArrayList {
         _ = value;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
     }
     
@@ -91,7 +97,7 @@ pub const NumberTextFieldItemValidator = struct {
                 result = Inheritance.upcast(@TypeOf(result), Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*);
             }
         }
-        return result;
+        return Inheritance.upcast(?*Boolean, result);
     }
     
 
@@ -126,7 +132,7 @@ pub const NumberTextFieldItemValidator = struct {
                 _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ String.literal(" is to long") }))) });
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
 };
 

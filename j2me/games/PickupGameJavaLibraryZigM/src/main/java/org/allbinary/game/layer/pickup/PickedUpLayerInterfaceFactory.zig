@@ -43,28 +43,34 @@ pub const PickedUpLayerInterfaceFactory = struct {
     pub fn create3(pickeUpLayerType: ?*PickedUpLayerType, iconLayer: ?*IconLayer, animationInterface: ?*Animation) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PickedUpLayerInterfaceFactoryBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(pickeUpLayerType, iconLayer, animationInterface);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, pickeUpLayerType: ?*PickedUpLayerType, iconLayer: ?*IconLayer, animationInterface: ?*Animation) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.pickedUpLayerType = pickeUpLayerType;
         this.animationInterface = animationInterface;
         this.iconLayer = iconLayer;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getIconLayer(self: *Self) ?*AllBinaryLayer {
-        return Inheritance.upcast(?*AllBinaryLayer, self.iconLayer);
+        return Inheritance.upcast(?*AllBinaryLayer, Inheritance.upcast(?*AllBinaryLayer, self.iconLayer));
     }
     
 
     pub fn getAnimationInterface(self: *Self) ?*Animation {
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
     
 
     pub fn getPickedUpLayerType(self: *Self) ?*PickedUpLayerType {
-        return self.pickedUpLayerType;
+        return Inheritance.upcast(?*PickedUpLayerType, self.pickedUpLayerType);
     }
 };
 

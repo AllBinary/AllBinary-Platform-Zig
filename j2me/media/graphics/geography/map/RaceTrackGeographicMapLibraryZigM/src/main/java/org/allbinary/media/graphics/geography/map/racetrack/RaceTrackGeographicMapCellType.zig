@@ -38,12 +38,18 @@ pub const RaceTrackGeographicMapCellType = struct {
     pub fn create4(name: ?*String, @"type": i32, travelCost: i32, reset: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GeographicMapCellType, "create2", .{ @"type", reset }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(name, @"type", travelCost, reset);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, @"type": i32, travelCost: i32, reset: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ @"type", reset });
         this.initFields();
         this.name = name;
         this.travelCost = travelCost;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

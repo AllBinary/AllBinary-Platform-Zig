@@ -25,6 +25,7 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const CategoryInterface = @import("org/allbinary/business/category/CategoryInterface.zig").CategoryInterface;
 const CategoryView = @import("org/allbinary/business/category/CategoryView.zig").CategoryView;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CategoryComponent = struct {
     const Self = @This();
@@ -41,10 +42,16 @@ pub const CategoryComponent = struct {
     pub fn create1(categoryInterface: ?*CategoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CategoryView, "create1", .{ categoryInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(categoryInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, categoryInterface: ?*CategoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ categoryInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -54,35 +61,35 @@ pub const CategoryComponent = struct {
     
 
     pub fn getTransformDocumentInterface(self: *Self) ?*TransformDocumentInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn setTransformDocumentInterface(self: *Self, viewDocumentInterface: ?*TransformDocumentInterface) void {
         _ = viewDocumentInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn toXmlDoc(self: *Self) ?*Document {
-        const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create());
+        const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create_Method());
         _ = Inheritance.call(document.?, "appendChild", .{ Inheritance.call(Inheritance.callStatic(CategoryView, "create1", .{ Inheritance.receiver(self, "getCategoryInterface").getCategoryInterface() }), "toXmlNode", .{ document }) });
-        return document;
+        return Inheritance.upcast(?*Document, document);
     }
     
 
     // throws Exception
     pub fn view(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

@@ -18,6 +18,7 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const AbSqlBean = @import("org/allbinary/logic/communication/sql/AbSqlBean.zig").AbSqlBean;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbDatabaseManagement = struct {
     const Self = @This();
@@ -68,29 +69,41 @@ pub const AbDatabaseManagement = struct {
     }
     
 
-    pub fn create1(databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) *Self {
+    pub fn create1__DatabaseConnectionInfoInterface(databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbSqlBean, "create1", .{ Inheritance.cast(?*DbConnectionInfo, databaseConnectionInfoInterface) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1__DatabaseConnectionInfoInterface(databaseConnectionInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1__DatabaseConnectionInfoInterface(this: *Self, databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.cast(?*DbConnectionInfo, databaseConnectionInfoInterface) });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(connectionInfo: ?*DbConnectionInfo) *Self {
+    pub fn create1__DbConnectionInfo(connectionInfo: ?*DbConnectionInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbSqlBean, "create1", .{ connectionInfo }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1__DbConnectionInfo(connectionInfo);
+        return this;
+    }
+
+    pub fn jinit1__DbConnectionInfo(this: *Self, connectionInfo: ?*DbConnectionInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ connectionInfo });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getHostName(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const addr: ?*InetAddress = Inheritance.upcast(?*InetAddress, InetAddress.getLocalHost());
             return Inheritance.upcast(?*String, addr.?.getHostName());
@@ -115,8 +128,8 @@ pub const AbDatabaseManagement = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.WITH_GRANT_OPTION });
         const sqlStatement: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(self.sqlCommandLog.?, "append", .{ sqlStatement });
-        _ = Inheritance.call(self.sqlCommandLog.?, "append", .{ Inheritance.fieldPointer(self, "commonSeps").*.?.NEW_LINE });
-        _ = Inheritance.call(&self.base, "executeSQLStatement", .{ sqlStatement });
+        _ = Inheritance.call(self.sqlCommandLog.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonSeps").*.?, "NEW_LINE").* });
+        _ = Inheritance.callSuper(&self.base, "executeSQLStatement", .{ sqlStatement });
         return true;
     }
     
@@ -125,7 +138,7 @@ pub const AbDatabaseManagement = struct {
         { // try
             _ = Inheritance.call(self, "addDbUser", .{ self.AT_LOCALHOST, db, userName, password });
             const hostName: ?*String = Inheritance.upcast(?*String, self.getHostName());
-            if (hostName != null) {
+            if (!Object.isNull(hostName)) {
                 _ = Inheritance.call(self, "addDbUser", .{ hostName, db, userName, password });
             }
             return true;
@@ -138,15 +151,15 @@ pub const AbDatabaseManagement = struct {
 
     pub fn addDb(self: *Self, db: ?*String) ?*Boolean {
         { // try
-            const sqlStatement: ?*String = Inheritance.upcast(?*String, String.plus(Inheritance.fieldPointer(self, "sqlStrings").*.?.CREATE_DATABASE, db));
+            const sqlStatement: ?*String = Inheritance.upcast(?*String, String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlStrings").*.?, "CREATE_DATABASE").*, db));
             _ = Inheritance.call(self.sqlCommandLog.?, "append", .{ sqlStatement });
-            _ = Inheritance.call(self.sqlCommandLog.?, "append", .{ Inheritance.fieldPointer(self, "commonSeps").*.?.NEW_LINE });
-            _ = Inheritance.call(&self.base, "executeSQLStatement", .{ sqlStatement });
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            _ = Inheritance.call(self.sqlCommandLog.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonSeps").*.?, "NEW_LINE").* });
+            _ = Inheritance.callSuper(&self.base, "executeSQLStatement", .{ sqlStatement });
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68062: { Inheritance.clinit(Boolean); break :jclinit_N68062 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(self.UNABLE_TO_CREATE_DATABASE, db), self, self.METHOD_ADD_DB, e });
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68166: { Inheritance.clinit(Boolean); break :jclinit_N68166 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
 };
 

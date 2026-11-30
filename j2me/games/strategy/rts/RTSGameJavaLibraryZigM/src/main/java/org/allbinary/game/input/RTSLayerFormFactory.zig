@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const RTSLayer = @import("org/allbinary/game/layer/RTSLayer.zig").RTSLayer;
 const ScrollSelectionForm = @import("org/allbinary/graphics/form/ScrollSelectionForm.zig").ScrollSelectionForm;
 const RTSLayerFormFactoryInterface = @import("org/allbinary/game/input/RTSLayerFormFactoryInterface.zig").RTSLayerFormFactoryInterface;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const RTSLayerFormFactory = struct {
     const Self = @This();
@@ -31,13 +32,19 @@ pub const RTSLayerFormFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, rtsLayer: ?*RTSLayer) ?*ScrollSelectionForm {
         _ = rtsLayer;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

@@ -15,12 +15,18 @@ pub const XmlRpcException = struct {
     
 
     pub fn create2(code: i32, message: ?*String) *Self {
-        _ = code;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Exception, "create1", .{ message }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(code, message);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, code: i32, message: ?*String) void {
+        _ = &this;
+        _ = code;
+        Inheritance.construct(&this.base, "create1", .{ message });
+        Inheritance.bindOverrides(this);
     }
 };
 

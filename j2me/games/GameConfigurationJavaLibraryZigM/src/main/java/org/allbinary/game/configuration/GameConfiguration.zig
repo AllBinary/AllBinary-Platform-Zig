@@ -38,11 +38,18 @@ pub const GameConfiguration = struct {
     minValue: ?*Integer = null,
     maxValue: ?*Integer = null,
     modifiable: ?*Boolean = null,
-    var MIN_VALUE: ?*Integer = undefined;
+    var MIN_VALUE: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         MIN_VALUE = Inheritance.callStatic(Integer, "create1", .{ @as(i32, std.math.minInt(i32)) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -56,8 +63,16 @@ pub const GameConfiguration = struct {
     
 
     pub fn create4(name: ?*String, defaultValue: ?*Integer, minValue: ?*Integer, maxValue: ?*Integer) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(name, defaultValue, minValue, maxValue);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, defaultValue: ?*Integer, minValue: ?*Integer, maxValue: ?*Integer) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
         _ = Inheritance.call(this, "setDefaultValue", .{ defaultValue });
@@ -65,7 +80,6 @@ pub const GameConfiguration = struct {
         _ = Inheritance.call(this, "setMinValue", .{ minValue });
         _ = Inheritance.call(this, "setMaxValue", .{ maxValue });
         _ = Inheritance.call(Inheritance.receiverOf(GameConfigurationSingleton.getInstance().?, "getHashtable").getHashtable().?, "put", .{ this.getName(), this });
-        return this;
     }
     
 
@@ -80,7 +94,7 @@ pub const GameConfiguration = struct {
     
 
     pub fn getValue(self: *Self) ?*Integer {
-        return self.value;
+        return Inheritance.upcast(?*Integer, self.value);
     }
     
 
@@ -90,7 +104,7 @@ pub const GameConfiguration = struct {
     
 
     pub fn getMaxValue(self: *Self) ?*Integer {
-        return self.maxValue;
+        return Inheritance.upcast(?*Integer, self.maxValue);
     }
     
 
@@ -100,7 +114,7 @@ pub const GameConfiguration = struct {
     
 
     pub fn getMinValue(self: *Self) ?*Integer {
-        return self.minValue;
+        return Inheritance.upcast(?*Integer, self.minValue);
     }
     
 
@@ -110,7 +124,7 @@ pub const GameConfiguration = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -120,7 +134,7 @@ pub const GameConfiguration = struct {
     
 
     pub fn getDefaultValue(self: *Self) ?*Integer {
-        return self.defaultValue;
+        return Inheritance.upcast(?*Integer, self.defaultValue);
     }
     
 
@@ -154,7 +168,7 @@ pub const GameConfiguration = struct {
     
 
     pub fn isModifiable(self: *Self) ?*Boolean {
-        return self.modifiable;
+        return Inheritance.upcast(?*Boolean, self.modifiable);
     }
 };
 

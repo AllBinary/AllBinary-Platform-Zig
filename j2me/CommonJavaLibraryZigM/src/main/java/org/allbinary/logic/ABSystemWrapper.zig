@@ -24,33 +24,48 @@ const System = @import("java/lang/System.zig").System;
 pub const ABSystemWrapper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.ABSystemWrapper";
-    var instance: ?*ABSystemWrapper = undefined;
+    var instance: ?*ABSystemWrapper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ABSystemWrapper.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ABSystemWrapper {
-        return Inheritance.upcast(?*ABSystemWrapper, ABSystemWrapper.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ABSystemWrapper, Inheritance.upcast(?*ABSystemWrapper, ABSystemWrapper.instance));
     }
     
 
     pub fn arraycopy(self: *Self, src: anytype, srcPos: i32, dest: anytype, destPos: i32, length: i32) void {
-        _ = self;
+        _ = &self;
         _ = @memmove(dest[@intCast(destPos)..@intCast(destPos + length)], src[@intCast(srcPos)..@intCast(srcPos + length)]);
     }
     
 
     pub fn currentTimeMillis(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds();
     }
 };

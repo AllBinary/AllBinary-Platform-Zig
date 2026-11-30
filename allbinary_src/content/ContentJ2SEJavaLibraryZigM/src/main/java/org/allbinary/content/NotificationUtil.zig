@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Command = @import("javax/microedition/lcdui/Command.zig").Command;
+const Command = @import("javax/microedition/lcdui/Command.zig").Command;
 const ResourceUtil = @import("org/allbinary/data/resource/ResourceUtil.zig").ResourceUtil;
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
 const CommandUriAction = @import("org/allbinary/content/CommandUriAction.zig").CommandUriAction;
@@ -29,27 +29,42 @@ pub const NotificationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.content.NotificationUtil";
     notificationManager: ?*NotificationManager = null,
-    var SINGLETON: ?*NotificationUtil = undefined;
+    var SINGLETON: ?*NotificationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NotificationUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.notificationManager = Inheritance.cast(?*NotificationManager, Inheritance.call(Inheritance.receiverOf(ResourceUtil.getInstance().?, "getContext").getContext().?, "getSystemService", .{ Context.NOTIFICATION_SERVICE }));
+        this.notificationManager = Inheritance.upcast(?*NotificationManager, Inheritance.cast(?*NotificationManager, Inheritance.call(Inheritance.receiverOf(ResourceUtil.getInstance().?, "getContext").getContext().?, "getSystemService", .{ (jclinit_N65754: { Inheritance.clinit(Context); break :jclinit_N65754 Inheritance.Declaring(Context, "NOTIFICATION_SERVICE").NOTIFICATION_SERVICE; }) })));
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*NotificationUtil {
-        return Inheritance.upcast(?*NotificationUtil, NotificationUtil.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NotificationUtil, Inheritance.upcast(?*NotificationUtil, NotificationUtil.SINGLETON));
     }
     
 

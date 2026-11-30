@@ -18,6 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 
 pub const NativeLibraryClassLoader = struct {
     const Self = @This();
@@ -33,10 +34,16 @@ pub const NativeLibraryClassLoader = struct {
     pub fn create1(parent: ?*ClassLoader) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ClassLoader, "create1", .{ parent }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(parent);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, parent: ?*ClassLoader) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ parent });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

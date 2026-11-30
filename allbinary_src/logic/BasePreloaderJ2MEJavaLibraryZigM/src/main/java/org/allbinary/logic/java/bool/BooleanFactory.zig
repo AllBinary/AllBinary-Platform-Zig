@@ -29,11 +29,18 @@ pub const BooleanFactory = struct {
     FALSE_STRING: ?*String = null,
     YES: ?*String = null,
     NO: ?*String = null,
-    var instance: ?*BooleanFactory = undefined;
+    var instance: ?*BooleanFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BooleanFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,23 +53,31 @@ pub const BooleanFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BooleanFactory {
-        return Inheritance.upcast(?*BooleanFactory, BooleanFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BooleanFactory, Inheritance.upcast(?*BooleanFactory, BooleanFactory.instance));
     }
     
 
     pub fn toStringb(self: *Self, @"bool": bool) ?*String {
         if (@"bool") {
-            return self.TRUE_STRING;
+            return Inheritance.upcast(?*String, self.TRUE_STRING);
         } else {
-            return self.FALSE_STRING;
+            return Inheritance.upcast(?*String, self.FALSE_STRING);
         }
     }
 };

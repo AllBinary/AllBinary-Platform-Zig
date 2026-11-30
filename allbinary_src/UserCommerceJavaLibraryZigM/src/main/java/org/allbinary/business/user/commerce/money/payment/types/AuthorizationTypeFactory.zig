@@ -30,11 +30,18 @@ pub const AuthorizationTypeFactory = struct {
     DNA: ?*AuthorizationType = null,
     PRINT: ?*AuthorizationType = null,
     CHIP: ?*AuthorizationType = null,
-    var instance: ?*AuthorizationTypeFactory = undefined;
+    var instance: ?*AuthorizationTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AuthorizationTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,15 +55,23 @@ pub const AuthorizationTypeFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AuthorizationTypeFactory {
-        return Inheritance.upcast(?*AuthorizationTypeFactory, AuthorizationTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AuthorizationTypeFactory, Inheritance.upcast(?*AuthorizationTypeFactory, AuthorizationTypeFactory.instance));
     }
 };
 

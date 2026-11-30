@@ -53,14 +53,20 @@ pub const CollidableBaseBehavior = struct {
     pub fn create1(collidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(collidable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, collidable: bool) void {
+        _ = &this;
         this.initFields();
         this.collidable = collidable;
-        return this;
     }
     
 
     pub fn update(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -84,7 +90,7 @@ pub const CollidableBaseBehavior = struct {
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, allbinaryCollidableLayer: ?*CollidableCompositeLayer) void {
         _ = ownerLayer;
         _ = allbinaryCollidableLayer;
-        std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }).?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* }).?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name) }))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }).?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* }).?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name) }))) }; break :exception error.Exception; }});
     }
     
 
@@ -102,21 +108,21 @@ pub const CollidableBaseBehavior = struct {
     pub fn collideInterface(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface) void {
         _ = ownerLayer;
         _ = collidableInterfaceCompositeInterface;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn paint(self: *Self, ownerLayer: ?*CollidableCompositeLayer, graphics: ?*Graphics) void {
         _ = ownerLayer;
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getCollisionTypeWith(self: *Self, layerInterface: ?*AllBinaryLayer) ?*CollisionType {
         _ = layerInterface;
-        _ = self;
-        return Inheritance.upcast(?*CollisionType, Inheritance.fieldPointer(CollisionTypeFactory.getInstance().?, "NONE").*);
+        _ = &self;
+        return Inheritance.upcast(?*CollisionType, Inheritance.upcast(?*CollisionType, Inheritance.fieldPointer(CollisionTypeFactory.getInstance().?, "NONE").*));
     }
 };
 

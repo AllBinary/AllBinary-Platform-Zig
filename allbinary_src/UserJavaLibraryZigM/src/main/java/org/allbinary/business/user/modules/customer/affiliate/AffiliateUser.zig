@@ -23,6 +23,7 @@ const AffiliateSales = @import("org/allbinary/business/advertisement/affiliate/s
 const User = @import("org/allbinary/business/user/modules/User.zig").User;
 const WeblisketSessionInterface = @import("org/allbinary/logic/communication/http/request/session/WeblisketSessionInterface.zig").WeblisketSessionInterface;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AffiliateUser = struct {
     const Self = @This();
@@ -39,27 +40,39 @@ pub const AffiliateUser = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(User, "create", .{  }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{  });
         this.initFields();
         this.affiliateSales = AffiliateSales.create();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create1(userHashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(User, "create1", .{ userHashMap }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(userHashMap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, userHashMap: ?*HashMap) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ userHashMap });
         this.initFields();
         this.affiliateSales = AffiliateSales.create();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn validateSession(self: *Self, weblisketSession: ?*WeblisketSessionInterface) void {
-        _ = Inheritance.call(&self.base, "validateSession", .{ weblisketSession });
+        _ = Inheritance.callSuper(&self.base, "validateSession", .{ weblisketSession });
         _ = Inheritance.call(self, "updateSession", .{ weblisketSession });
     }
     

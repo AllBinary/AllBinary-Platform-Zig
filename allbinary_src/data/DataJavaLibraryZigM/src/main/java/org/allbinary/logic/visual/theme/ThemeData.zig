@@ -26,11 +26,18 @@ pub const ThemeData = struct {
     PATH: ?*String = null,
     PREVIEW_IMAGE_NAME: ?*String = null,
     PREVIEW_IMAGE_PATH: ?*String = null,
-    var instance: ?*ThemeData = undefined;
+    var instance: ?*ThemeData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ThemeData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const ThemeData = struct {
     
 
     pub fn getInstance() ?*ThemeData {
-        return Inheritance.upcast(?*ThemeData, ThemeData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThemeData, Inheritance.upcast(?*ThemeData, ThemeData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

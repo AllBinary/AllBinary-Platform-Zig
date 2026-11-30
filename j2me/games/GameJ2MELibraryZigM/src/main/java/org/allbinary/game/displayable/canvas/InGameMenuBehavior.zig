@@ -28,63 +28,79 @@ pub const InGameMenuBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.InGameMenuBehavior";
     base: BaseMenuBehavior = undefined,
-    var instanceC: ?*InGameMenuBehavior = undefined;
+    var instanceC: ?*InGameMenuBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = InGameMenuBehavior.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BaseMenuBehavior);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseMenuBehavior.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*InGameMenuBehavior {
-        return Inheritance.upcast(?*InGameMenuBehavior, InGameMenuBehavior.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*InGameMenuBehavior, Inheritance.upcast(?*InGameMenuBehavior, InGameMenuBehavior.instanceC));
     }
     
 
     // throws Exception
     pub fn onDisplayChangeEvent(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas, displayChangeEvent: ?*DisplayChangeEvent) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(allBinaryGameCanvas.?, "updateMenuFromEvent", .{ displayChangeEvent });
     }
     
 
     pub fn initSpecialPaint(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(allBinaryGameCanvas.?, "setNonBotPaintableP", .{ Inheritance.callStatic(GameCanvasNonBotPaintable, "create1", .{ allBinaryGameCanvas }) });
     }
     
 
     // throws Exception
     pub fn initMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "initMenu2").initMenu2();
     }
     
 
     // throws Exception
     pub fn updateMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "initMenu2").initMenu2();
     }
     
 
     // throws Exception
     pub fn popupMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "popupMenu2").popupMenu2();
     }
     
 
     pub fn closeMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "closeMenu2").closeMenu2();
     }
 };

@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const OrderInterface = @import("org/allbinary/business/user/commerce/inventory/order/OrderInterface.zig").OrderInterface;
 const UserRole = @import("org/allbinary/business/user/role/UserRole.zig").UserRole;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const WeblisketSessionInterface = struct {
@@ -29,30 +30,30 @@ pub const WeblisketSessionInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    clearFn: *const fn (pointer: *anyopaque) void,
-    getAttemptsFn: *const fn (pointer: *anyopaque) ?*Integer,
-    getAuthenticationFn: *const fn (pointer: *anyopaque) ?*String,
-    getCreationTimeFn: *const fn (pointer: *anyopaque) i64,
-    getIdFn: *const fn (pointer: *anyopaque) ?*String,
-    getLastAccessedTimeFn: *const fn (pointer: *anyopaque) i64,
-    getOrderFn: *const fn (pointer: *anyopaque) ?*OrderInterface,
-    getPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    getPaymentMethodFn: *const fn (pointer: *anyopaque) ?*String,
-    getRoleFn: *const fn (pointer: *anyopaque) ?*UserRole,
-    getStoreNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getTimeoutFn: *const fn (pointer: *anyopaque) ?*String,
-    getUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getWebAppPathFn: *const fn (pointer: *anyopaque) ?*String,
-    removeBasketFn: *const fn (pointer: *anyopaque) void,
-    setAttemptsFn: *const fn (pointer: *anyopaque, value: ?*Integer) void,
-    setAuthenticatedFn: *const fn (pointer: *anyopaque) void,
-    setAuthenticatedFn: *const fn (pointer: *anyopaque, value: bool) void,
-    setPasswordFn: *const fn (pointer: *anyopaque, password: ?*String) void,
-    setPaymentMethodFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setRoleFn: *const fn (pointer: *anyopaque, aRole: ?*UserRole) void,
-    setStoreNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTimeoutFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setUserNameFn: *const fn (pointer: *anyopaque, userName: ?*String) void,
+    clearFn: *const fn (interface_pointer: *anyopaque) void,
+    getAttemptsFn: *const fn (interface_pointer: *anyopaque) ?*Integer,
+    getAuthenticationFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCreationTimeFn: *const fn (interface_pointer: *anyopaque) i64,
+    getIdFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLastAccessedTimeFn: *const fn (interface_pointer: *anyopaque) i64,
+    getOrderFn: *const fn (interface_pointer: *anyopaque) ?*OrderInterface,
+    getPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPaymentMethodFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getRoleFn: *const fn (interface_pointer: *anyopaque) ?*UserRole,
+    getStoreNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTimeoutFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getWebAppPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    removeBasketFn: *const fn (interface_pointer: *anyopaque) void,
+    setAttemptsFn: *const fn (interface_pointer: *anyopaque, value: ?*Integer) void,
+    setAuthenticatedFn: *const fn (interface_pointer: *anyopaque) void,
+    setAuthenticated1Fn: *const fn (interface_pointer: *anyopaque, value: bool) void,
+    setPasswordFn: *const fn (interface_pointer: *anyopaque, password: ?*String) void,
+    setPaymentMethodFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setRoleFn: *const fn (interface_pointer: *anyopaque, aRole: ?*UserRole) void,
+    setStoreNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTimeoutFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setUserNameFn: *const fn (interface_pointer: *anyopaque, userName: ?*String) void,
 
     pub fn clear(self: *Self) void {
         return self.clearFn(self.pointer);
@@ -122,8 +123,8 @@ pub const WeblisketSessionInterface = struct {
         return self.setAuthenticatedFn(self.pointer);
     }
 
-    pub fn setAuthenticated(self: *Self, value: bool) void {
-        return self.setAuthenticatedFn(self.pointer, value);
+    pub fn setAuthenticated1(self: *Self, value: bool) void {
+        return self.setAuthenticated1Fn(self.pointer, value);
     }
 
     pub fn setPassword(self: *Self, password: ?*String) void {
@@ -156,111 +157,112 @@ pub const WeblisketSessionInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn clear(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn clear(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "clear").clear();
             }
-            fn getAttempts(pointer: *anyopaque) ?*Integer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAttempts(interface_pointer: *anyopaque) ?*Integer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Integer, Inheritance.receiver(implementation, "getAttempts").getAttempts());
             }
-            fn getAuthentication(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAuthentication(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getAuthentication").getAuthentication());
             }
-            fn getCreationTime(pointer: *anyopaque) i64 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCreationTime(interface_pointer: *anyopaque) i64 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getCreationTime").getCreationTime();
             }
-            fn getId(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getId(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getId").getId());
             }
-            fn getLastAccessedTime(pointer: *anyopaque) i64 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLastAccessedTime(interface_pointer: *anyopaque) i64 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getLastAccessedTime").getLastAccessedTime();
             }
-            fn getOrder(pointer: *anyopaque) ?*OrderInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getOrder(interface_pointer: *anyopaque) ?*OrderInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*OrderInterface, Inheritance.receiver(implementation, "getOrder").getOrder());
             }
-            fn getPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPassword").getPassword());
             }
-            fn getPaymentMethod(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPaymentMethod(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPaymentMethod").getPaymentMethod());
             }
-            fn getRole(pointer: *anyopaque) ?*UserRole {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRole(interface_pointer: *anyopaque) ?*UserRole {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*UserRole, Inheritance.receiver(implementation, "getRole").getRole());
             }
-            fn getStoreName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStoreName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStoreName").getStoreName());
             }
-            fn getTimeout(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTimeout(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTimeout").getTimeout());
             }
-            fn getUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
             }
-            fn getWebAppPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWebAppPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getWebAppPath").getWebAppPath());
             }
-            fn removeBasket(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn removeBasket(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "removeBasket").removeBasket();
             }
-            fn setAttempts(pointer: *anyopaque, value: ?*Integer) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setAttempts").setAttempts(value);
+            fn setAttempts(interface_pointer: *anyopaque, value: ?*Integer) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setAttempts", .{ value });
             }
-            fn setAuthenticated(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn setAuthenticated(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "setAuthenticated").setAuthenticated();
             }
-            fn setAuthenticated(pointer: *anyopaque, value: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setAuthenticated").setAuthenticated(value);
+            fn setAuthenticated1(interface_pointer: *anyopaque, value: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setAuthenticated", .{ value });
             }
-            fn setPassword(pointer: *anyopaque, password: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPassword").setPassword(password);
+            fn setPassword(interface_pointer: *anyopaque, password: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPassword", .{ password });
             }
-            fn setPaymentMethod(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPaymentMethod").setPaymentMethod(value);
+            fn setPaymentMethod(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPaymentMethod", .{ value });
             }
-            fn setRole(pointer: *anyopaque, aRole: ?*UserRole) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRole").setRole(aRole);
+            fn setRole(interface_pointer: *anyopaque, aRole: ?*UserRole) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRole", .{ aRole });
             }
-            fn setStoreName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStoreName").setStoreName(value);
+            fn setStoreName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStoreName", .{ value });
             }
-            fn setTimeout(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTimeout").setTimeout(value);
+            fn setTimeout(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTimeout", .{ value });
             }
-            fn setUserName(pointer: *anyopaque, userName: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserName").setUserName(userName);
+            fn setUserName(interface_pointer: *anyopaque, userName: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserName", .{ userName });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .clearFn = Methods.clear, .getAttemptsFn = Methods.getAttempts, .getAuthenticationFn = Methods.getAuthentication, .getCreationTimeFn = Methods.getCreationTime, .getIdFn = Methods.getId, .getLastAccessedTimeFn = Methods.getLastAccessedTime, .getOrderFn = Methods.getOrder, .getPasswordFn = Methods.getPassword, .getPaymentMethodFn = Methods.getPaymentMethod, .getRoleFn = Methods.getRole, .getStoreNameFn = Methods.getStoreName, .getTimeoutFn = Methods.getTimeout, .getUserNameFn = Methods.getUserName, .getWebAppPathFn = Methods.getWebAppPath, .removeBasketFn = Methods.removeBasket, .setAttemptsFn = Methods.setAttempts, .setAuthenticatedFn = Methods.setAuthenticated, .setAuthenticatedFn = Methods.setAuthenticated, .setPasswordFn = Methods.setPassword, .setPaymentMethodFn = Methods.setPaymentMethod, .setRoleFn = Methods.setRole, .setStoreNameFn = Methods.setStoreName, .setTimeoutFn = Methods.setTimeout, .setUserNameFn = Methods.setUserName };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .clearFn = Methods.clear, .getAttemptsFn = Methods.getAttempts, .getAuthenticationFn = Methods.getAuthentication, .getCreationTimeFn = Methods.getCreationTime, .getIdFn = Methods.getId, .getLastAccessedTimeFn = Methods.getLastAccessedTime, .getOrderFn = Methods.getOrder, .getPasswordFn = Methods.getPassword, .getPaymentMethodFn = Methods.getPaymentMethod, .getRoleFn = Methods.getRole, .getStoreNameFn = Methods.getStoreName, .getTimeoutFn = Methods.getTimeout, .getUserNameFn = Methods.getUserName, .getWebAppPathFn = Methods.getWebAppPath, .removeBasketFn = Methods.removeBasket, .setAttemptsFn = Methods.setAttempts, .setAuthenticatedFn = Methods.setAuthenticated, .setAuthenticated1Fn = Methods.setAuthenticated1, .setPasswordFn = Methods.setPassword, .setPaymentMethodFn = Methods.setPaymentMethod, .setRoleFn = Methods.setRole, .setStoreNameFn = Methods.setStoreName, .setTimeoutFn = Methods.setTimeout, .setUserNameFn = Methods.setUserName };
         return this;
     }
 };

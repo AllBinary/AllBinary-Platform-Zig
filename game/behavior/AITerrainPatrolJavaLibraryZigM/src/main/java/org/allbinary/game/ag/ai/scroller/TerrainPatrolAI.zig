@@ -50,12 +50,18 @@ pub const TerrainPatrolAI = struct {
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PacePatrolAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ hashtable, ownerLayerInterface, gameInput });
         this.initFields();
         _ = Inheritance.call(Inheritance.callStatic(TerrainEventHandler, "getInstance", .{ ownerLayerInterface }).?, "addListener", .{ this.terrainEventListener });
         _ = Inheritance.call(this.terrainEventListener.?, "onTerrainEvent", .{ Inheritance.call(TerrainEventCircularStaticPool.getInstance().?, "getNext", .{ this.CLIFF }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,7 +77,7 @@ pub const TerrainPatrolAI = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const terrainEvent: ?*TerrainEvent = Inheritance.cast(?*TerrainEvent, Inheritance.call(list.?, "removeAt", .{ index }));
+            const terrainEvent: ?*TerrainEvent = Inheritance.upcast(?*TerrainEvent, Inheritance.cast(?*TerrainEvent, Inheritance.call(list.?, "removeAt", .{ index })));
             const basicTerrainInfo: ?*BasicTerrainInfo = Inheritance.upcast(?*BasicTerrainInfo, Inheritance.receiver(terrainEvent.?, "getBasicTerrainInfo").getBasicTerrainInfo());
             const angle: ?*Angle = Inheritance.upcast(?*Angle, basicTerrainInfo.?.getAngle());
             if (Object.same(angle, self.DOWN)) {

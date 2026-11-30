@@ -30,12 +30,12 @@ pub const StreetAddressesEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    removeFn: *const fn (pointer: *anyopaque, index: ?*Integer) void,
-    addFn: *const fn (pointer: *anyopaque, address: ?*StreetAddress) void,
-    updateFn: *const fn (pointer: *anyopaque, address: ?*StreetAddress) void,
-    getLastIdFn: *const fn (pointer: *anyopaque) ?*String,
-    getDefaultFn: *const fn (pointer: *anyopaque) ?*StreetAddress,
-    setDefaultFn: *const fn (pointer: *anyopaque, value: ?*String) void,
+    removeFn: *const fn (interface_pointer: *anyopaque, index: ?*Integer) void,
+    addFn: *const fn (interface_pointer: *anyopaque, address: ?*StreetAddress) void,
+    updateFn: *const fn (interface_pointer: *anyopaque, address: ?*StreetAddress) void,
+    getLastIdFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDefaultFn: *const fn (interface_pointer: *anyopaque) ?*StreetAddress,
+    setDefaultFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
 
     pub fn remove(self: *Self, index: ?*Integer) void {
         return self.removeFn(self.pointer, index);
@@ -67,35 +67,36 @@ pub const StreetAddressesEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn remove(pointer: *anyopaque, index: ?*Integer) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "remove").remove(index);
+            fn remove(interface_pointer: *anyopaque, index: ?*Integer) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "remove", .{ index });
             }
-            fn add(pointer: *anyopaque, address: ?*StreetAddress) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "add").add(address);
+            fn add(interface_pointer: *anyopaque, address: ?*StreetAddress) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "add", .{ address });
             }
-            fn update(pointer: *anyopaque, address: ?*StreetAddress) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(address);
+            fn update(interface_pointer: *anyopaque, address: ?*StreetAddress) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ address });
             }
-            fn getLastId(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLastId(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLastId").getLastId());
             }
-            fn getDefault(pointer: *anyopaque) ?*StreetAddress {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDefault(interface_pointer: *anyopaque) ?*StreetAddress {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StreetAddress, Inheritance.receiver(implementation, "getDefault").getDefault());
             }
-            fn setDefault(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDefault").setDefault(value);
+            fn setDefault(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDefault", .{ value });
             }
         };
         const this = allocator.create(Self) catch unreachable;

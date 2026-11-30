@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const TransformDocument = @import("org/allbinary/logic/visual/transform/data/TransformDocument.zig").TransformDocument;
 const TransformDocumentInterface = @import("org/allbinary/logic/visual/transform/data/TransformDocumentInterface.zig").TransformDocumentInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformDocumentFactory = struct {
     const Self = @This();
@@ -29,13 +30,19 @@ pub const TransformDocumentFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance() ?*TransformDocumentInterface {
-        return Inheritance.cast(?*TransformDocumentInterface, TransformDocument.create());
+        return Inheritance.upcast(?*TransformDocumentInterface, Inheritance.upcast(?*TransformDocumentInterface, Inheritance.cast(?*TransformDocumentInterface, TransformDocument.create())));
     }
 };
 

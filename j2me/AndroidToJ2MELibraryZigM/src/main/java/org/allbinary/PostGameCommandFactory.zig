@@ -27,31 +27,46 @@ const OperatingSystemFactory = @import("org/allbinary/logic/system/os/OperatingS
 pub const PostGameCommandFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.PostGameCommandFactory";
-    var instance: ?*PostGameCommandFactory = undefined;
+    var instance: ?*PostGameCommandFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PostGameCommandFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PostGameCommandFactory {
-        return Inheritance.upcast(?*PostGameCommandFactory, PostGameCommandFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PostGameCommandFactory, Inheritance.upcast(?*PostGameCommandFactory, PostGameCommandFactory.instance));
     }
     
 
     pub fn addCommands(self: *Self, canvas: ?*MyCanvas) void {
-        _ = self;
+        _ = &self;
         const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
         const gameCommandsFactory: ?*GameCommandsFactory = Inheritance.upcast(?*GameCommandsFactory, GameCommandsFactory.getInstance());
         if (!operatingSystemInterface.?.isOverScan()) {
-            _ = Inheritance.call(canvas.?, "addCommand", .{ gameCommandsFactory.?.TOGGLE_KEYBOARD });
+            _ = Inheritance.call(canvas.?, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "TOGGLE_KEYBOARD").* });
         }
         _ = Inheritance.call(MultiPlayerGameFeatureFactory.getInstance().?, "addCommands", .{ canvas });
     }

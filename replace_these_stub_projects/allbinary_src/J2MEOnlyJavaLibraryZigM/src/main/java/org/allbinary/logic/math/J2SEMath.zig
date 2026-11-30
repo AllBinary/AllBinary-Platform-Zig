@@ -22,39 +22,54 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const J2SEMath = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.J2SEMath";
-    var instance: ?*J2SEMath = undefined;
+    var instance: ?*J2SEMath = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = J2SEMath.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*J2SEMath {
-        return Inheritance.upcast(?*J2SEMath, J2SEMath.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*J2SEMath, Inheritance.upcast(?*J2SEMath, J2SEMath.instance));
     }
     
 
     pub fn round(self: *Self, value: f32) i32 {
-        _ = self;
+        _ = &self;
         return @as(i32, @intFromFloat(value));
     }
     
 
     pub fn abs(self: *Self, value: f32) f32 {
-        _ = self;
+        _ = &self;
         return (if ((value < 0.0)) -value else value);
     }
     
 
     pub fn absdouble(self: *Self, value: f64) f64 {
-        _ = self;
+        _ = &self;
         return (if ((value < 0.0)) -value else value);
     }
 };

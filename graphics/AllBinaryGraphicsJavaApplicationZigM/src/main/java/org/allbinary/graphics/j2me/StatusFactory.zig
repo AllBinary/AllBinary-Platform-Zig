@@ -27,11 +27,18 @@ pub const StatusFactory = struct {
     logUtil: ?*LogUtil = null,
     SETSTATUS: ?*String = null,
     STATUS_LABEL: ?*String = null,
-    var instance: ?*StatusFactory = undefined;
+    var instance: ?*StatusFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StatusFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,21 +48,29 @@ pub const StatusFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*StatusFactory {
-        return Inheritance.upcast(?*StatusFactory, StatusFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StatusFactory, Inheritance.upcast(?*StatusFactory, StatusFactory.instance));
     }
     
 
     pub fn setStatusNoLog(self: *Self, status: ?*String) void {
-        _ = self;
-        _ = Inheritance.call(MyFrame.statusJLabel.?, "setText", .{ status });
+        _ = &self;
+        _ = Inheritance.call((jclinit_N65874: { Inheritance.clinit(MyFrame); break :jclinit_N65874 MyFrame.statusJLabel; }).?, "setText", .{ status });
     }
     
 

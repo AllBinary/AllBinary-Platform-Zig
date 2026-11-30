@@ -44,13 +44,21 @@ pub const BasicAI = struct {
     gameInput: ?*GameInput = null,
     lastKey: i32 = 0,
     // Implements GameKeyEventSourceInterface
-    pub var AI_VISITOR: ?*Integer = undefined;
-    pub var ID: ?*Integer = undefined;
+    pub var AI_VISITOR: ?*Integer = null;
+    pub var ID: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         AI_VISITOR = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 2 }));
         ID = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 1 }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ArtificialIntelligence);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -64,21 +72,28 @@ pub const BasicAI = struct {
     
 
     pub fn create2(ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ArtificialIntelligence.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.ownerLayerInterface = ownerLayerInterface;
         this.gameInput = gameInput;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
@@ -101,12 +116,12 @@ pub const BasicAI = struct {
     
 
     pub fn getOwnerLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.ownerLayerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.ownerLayerInterface);
     }
     
 
     pub fn getGameInput(self: *Self) ?*GameInput {
-        return self.gameInput;
+        return Inheritance.upcast(?*GameInput, self.gameInput);
     }
     
 
@@ -126,7 +141,7 @@ pub const BasicAI = struct {
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 1;
     }
 };

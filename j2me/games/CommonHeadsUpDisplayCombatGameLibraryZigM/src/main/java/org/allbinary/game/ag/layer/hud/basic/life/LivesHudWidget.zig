@@ -47,7 +47,14 @@ pub const LivesHudWidget = struct {
     pub fn create4(animationInterface: ?*Animation, lifeInterface: ?*Life, location: i32, direction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(animationInterface, lifeInterface, location, direction);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, animationInterface: ?*Animation, lifeInterface: ?*Life, location: i32, direction: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* });
         this.initFields();
         this.lifeInterface = lifeInterface;
         const size: i32 = Inheritance.number(i32, Inheritance.receiverOf(this.getLifeInterface().?, "getMaxlives").getMaxlives());
@@ -56,12 +63,11 @@ pub const LivesHudWidget = struct {
         Inheritance.fieldPointer(this, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, this.lifeInterface.?.getMaxlives(), 16));
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 16;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
         const maxLives: i32 = Inheritance.number(i32, Inheritance.receiverOf(self.getLifeInterface().?, "getMaxlives").getMaxlives());
         {
             var index: i32 = 0;
@@ -73,13 +79,13 @@ pub const LivesHudWidget = struct {
     
 
     pub fn onDisplayChangeEvent(self: *Self, displayChangeEvent: ?*DisplayChangeEvent) void {
-        _ = Inheritance.call(&self.base, "onDisplayChangeEvent", .{ displayChangeEvent });
+        _ = Inheritance.callSuper(&self.base, "onDisplayChangeEvent", .{ displayChangeEvent });
         Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), Inheritance.fieldPointer(self, "updateMyFontProcessor").*);
     }
     
 
     pub fn setX(self: *Self, x: i32) void {
-        _ = Inheritance.call(&self.base, "setX", .{ x });
+        _ = Inheritance.callSuper(&self.base, "setX", .{ x });
         Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), Inheritance.fieldPointer(self, "updateMyFontProcessor").*);
     }
     
@@ -97,12 +103,12 @@ pub const LivesHudWidget = struct {
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getLifeInterface(self: *Self) ?*Life {
-        return self.lifeInterface;
+        return Inheritance.upcast(?*Life, self.lifeInterface);
     }
 };
 

@@ -30,14 +30,20 @@ pub const ImageFileFilter = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = FileFilter.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn accept(self: *Self, f: ?*File) bool {
-        _ = self;
+        _ = &self;
         if (f.?.isDirectory()) {
             return true;
         }
@@ -54,7 +60,7 @@ pub const ImageFileFilter = struct {
     
 
     pub fn getDescription(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return String.literal("Accepts .jpg and .jpeg files");
     }
 };

@@ -44,10 +44,16 @@ pub const SequenceAI = struct {
     pub fn create3(artificialIntelligenceInterfaceArray: []?*ArtificialIntelligenceInterface, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ArrayAI, "create3", .{ artificialIntelligenceInterfaceArray, ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(artificialIntelligenceInterfaceArray, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, artificialIntelligenceInterfaceArray: []?*ArtificialIntelligenceInterface, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ artificialIntelligenceInterfaceArray, ownerLayerInterface, gameInput });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -60,8 +66,8 @@ pub const SequenceAI = struct {
     pub fn next(self: *Self) void {
         self.index += 1;
         const artificialIntelligenceInterface: ?*ArtificialIntelligenceInterface = Inheritance.upcast(?*ArtificialIntelligenceInterface, self.getSelectedArtificialIntelligenceInterface());
-        if (Object.same(Inheritance.receiver(artificialIntelligenceInterface.?, "getId").getId(), ArtificialIntelligence.AI_ID)) {
-            const artificialIntelligenceTransitionInterface: ?*ArtificialIntelligenceTransitionInterface = Inheritance.cast(?*ArtificialIntelligenceTransitionInterface, artificialIntelligenceInterface);
+        if (Object.same(Inheritance.receiver(artificialIntelligenceInterface.?, "getId").getId(), (jclinit_N66275: { Inheritance.clinit(ArtificialIntelligence); break :jclinit_N66275 Inheritance.Declaring(ArtificialIntelligence, "AI_ID").AI_ID; }))) {
+            const artificialIntelligenceTransitionInterface: ?*ArtificialIntelligenceTransitionInterface = Inheritance.upcast(?*ArtificialIntelligenceTransitionInterface, Inheritance.cast(?*ArtificialIntelligenceTransitionInterface, artificialIntelligenceInterface));
             _ = artificialIntelligenceTransitionInterface.?.transition();
         }
     }
@@ -83,8 +89,8 @@ pub const SequenceAI = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, SequenceAI.SEQUENCE_AI);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, SequenceAI.SEQUENCE_AI));
     }
     
 

@@ -26,7 +26,10 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const FileUploadData = @import("org/allbinary/logic/communication/http/file/upload/FileUploadData.zig").FileUploadData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HttpFilePermissions = struct {
     const Self = @This();
@@ -47,18 +50,24 @@ pub const HttpFilePermissions = struct {
     pub fn create1(fullPath: ?*AbPath) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(fullPath);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, fullPath: ?*AbPath) void {
+        _ = &this;
         this.initFields();
-        this.file = Inheritance.upcast(@TypeOf(this.file), Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ Inheritance.callStatic(AbPath, "create2", .{ fullPath.?.toFileSystemString(), FileUploadData.getInstance().?.FILE }) }));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Loading Privileges: "), fullPath.?.toFileSystemString()), this, this.commonStrings.?.CONSTRUCTOR });
+        this.file = Inheritance.upcast(@TypeOf(this.file), Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ Inheritance.callStatic(AbPath, "create2", .{ fullPath.?.toFileSystemString(), Inheritance.fieldPointer(FileUploadData.getInstance().?, "FILE").* }) }));
+        if (Inheritance.call((jclinit_N66220: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66220 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Loading Privileges: "), fullPath.?.toFileSystemString()), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
         if (this.isFile()) {
-            _ = Inheritance.call(this.userRoles.?, "add", .{ BasicUserRoleFactory.getInstance().?.ADMINISTRATOR });
+            _ = Inheritance.call(this.userRoles.?, "add", .{ Inheritance.fieldPointer(BasicUserRoleFactory.getInstance().?, "ADMINISTRATOR").* });
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("User Roles: "), this.userRoles), this, this.commonStrings.?.CONSTRUCTOR });
+        if (Inheritance.call((jclinit_N66431: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66431 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("User Roles: "), this.userRoles), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
-        return this;
     }
     
 
@@ -68,7 +77,7 @@ pub const HttpFilePermissions = struct {
     
 
     pub fn getUserRoles(self: *Self) ?*BasicArrayList {
-        return self.userRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.userRoles);
     }
 };
 

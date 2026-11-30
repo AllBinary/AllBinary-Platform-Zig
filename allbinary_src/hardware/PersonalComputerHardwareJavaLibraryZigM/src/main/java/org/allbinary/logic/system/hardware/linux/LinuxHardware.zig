@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const FileReader = @import("java/io/FileReader.zig").FileReader;
+const FileReader = @import("java/io/FileReader.zig").FileReader;
 // const LineNumberReader = @import("java/io/LineNumberReader.zig").LineNumberReader;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
@@ -48,6 +48,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const PCComponentFactory = @import("org/allbinary/logic/system/hardware/linux/PCComponentFactory.zig").PCComponentFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LinuxHardware = struct {
     const Self = @This();
@@ -94,29 +95,41 @@ pub const LinuxHardware = struct {
     pub fn create1(path: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(path);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, path: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "init", .{ path });
-        return this;
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "init", .{ LinuxHardware.PCIFILE });
         if (this.componentInterfaceVector.?.size() < this.MINHARDWARE) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Enough Data For A Valid License On Linux"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Enough Data For A Valid License On Linux") }; break :exception error.Exception; }});
         }
         const cpu: ?*Cpu = Cpu.create();
-        if (cpu != null) {
+        if (!Object.isNull(cpu)) {
             _ = Inheritance.call(this.cpuInterfaceVector.?, "add", .{ cpu });
             _ = Inheritance.call(this.componentInterfaceVector.?, "add", .{ cpu });
         }
-        if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.OS })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Hardware Data: "), Object.toString(Object.of(this))), this, this.commonStrings.?.CONSTRUCTOR });
+        if (Inheritance.call((jclinit_N67583: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67583 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "OS").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Hardware Data: "), Object.toString(Object.of(this))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
-        return this;
     }
     
 
@@ -127,8 +140,8 @@ pub const LinuxHardware = struct {
             _ = Inheritance.call(self, "init", .{ lineNumberReader, filePath });
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.OS })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Hardware Data: "), Object.toString(Object.of(self))), self, self.commonStrings.?.CONSTRUCTOR, e });
+//             if (Inheritance.call((jclinit_N67830: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67830 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "OS").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Hardware Data: "), Object.toString(Object.of(self))), self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
@@ -152,22 +165,22 @@ pub const LinuxHardware = struct {
             self.monitorInterfaceVector = Inheritance.upcast(@TypeOf(self.monitorInterfaceVector), BasicArrayListD.create());
             const pciFile: ?*FileReader = Inheritance.callStatic(FileReader, "create1", .{ filePath });
             lineNumberReader = Inheritance.callStatic(LineNumberReader, "create1", .{ pciFile });
-            if (lineNumberReader == null) {
-                const fileVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(SubDirectory.getInstance().?, "search", .{ filePath, Inheritance.callStatic(AbFile, "createAbFile", .{ FilePathData.getInstance().?.PATH_START }) }));
+            if (Object.isNull(lineNumberReader)) {
+                const fileVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(SubDirectory.getInstance().?, "search", .{ filePath, Inheritance.callStatic(AbFile, "createAbFile", .{ Inheritance.fieldPointer(FilePathData.getInstance().?, "PATH_START").* }) }));
                 if (!fileVector.?.isEmpty()) {
-                    const file: ?*AbFile = Inheritance.cast(?*AbFile, Inheritance.call(fileVector.?, "get", .{ 0 }));
+                    const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.cast(?*AbFile, Inheritance.call(fileVector.?, "get", .{ 0 })));
                     lineNumberReader = Inheritance.callStatic(LineNumberReader, "create1", .{ Inheritance.callStatic(FileReader, "create1", .{ file.?.getPath() }) });
                 }
-                if (lineNumberReader == null) {
-                    std.debug.panic("{any}", .{exception: { _ = String.literal("No Linux File Data"); break :exception error.Exception; }});
+                if (Object.isNull(lineNumberReader)) {
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Linux File Data") }; break :exception error.Exception; }});
                 }
             }
-            if (lineNumberReader != null) {
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.OS })) {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("PCI File Found"), self, self.commonStrings.?.CONSTRUCTOR });
+            if (!Object.isNull(lineNumberReader)) {
+                if (Inheritance.call((jclinit_N69093: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69093 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "OS").* })) {
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("PCI File Found"), self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").* });
                 }
                 var nextLine: ?*String = Inheritance.upcast(?*String, lineNumberReader.?.readLine());
-                while (lineNumberReader != null and nextLine != null) {
+                while (!Object.isNull(nextLine)) {
                     if (Inheritance.call(self, "isNextHardware", .{ nextLine })) {
                         break;
                     }
@@ -175,35 +188,35 @@ pub const LinuxHardware = struct {
                 }
                 while (Inheritance.call(self, "isNextHardware", .{ nextLine })) {
                     const componentData: ?*StringMaker = StringMaker.create();
-                    if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.OS })) {
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Found Hardware Device: "), self.componentInterfaceVector.?.size()), self, self.commonStrings.?.CONSTRUCTOR });
+                    if (Inheritance.call((jclinit_N69401: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69401 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "OS").* })) {
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Found Hardware Device: "), self.componentInterfaceVector.?.size()), self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").* });
                     }
                     _ = Inheritance.call(componentData.?, "append", .{ nextLine });
-                    _ = Inheritance.call(componentData.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+                    _ = Inheritance.call(componentData.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
                     nextLine = Inheritance.upcast(@TypeOf(nextLine), lineNumberReader.?.readLine());
                     const componentType: ?*String = Inheritance.upcast(?*String, Inheritance.call(PCComponentFactory.getInstance().?, "getComponentType", .{ nextLine }));
-                    while (lineNumberReader != null) {
+                    while (true) {
                         _ = Inheritance.call(componentData.?, "append", .{ nextLine });
-                        _ = Inheritance.call(componentData.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+                        _ = Inheritance.call(componentData.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
                         nextLine = Inheritance.upcast(@TypeOf(nextLine), lineNumberReader.?.readLine());
-                        if (nextLine == null or Inheritance.call(self, "isNextHardware", .{ nextLine })) {
+                        if (Object.isNull(nextLine) or Inheritance.call(self, "isNextHardware", .{ nextLine })) {
                             break;
                         }
                     }
                     const componentInterface: ?*HardwareComponentInterface = Inheritance.upcast(?*HardwareComponentInterface, Inheritance.call(PCComponentFactory.getInstance().?, "getInstance", .{ componentType, Object.toString(Object.of(componentData)) }));
-                    if (componentInterface != null) {
+                    if (!Object.isNull(componentInterface)) {
                         _ = Inheritance.call(self.componentInterfaceVector.?, "add", .{ componentInterface });
                     }
                 }
             } else {
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.OS })) {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Could not load PCI File"), self, self.commonStrings.?.CONSTRUCTOR });
+                if (Inheritance.call((jclinit_N68972: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68972 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "OS").* })) {
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Could not load PCI File"), self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").* });
                 }
             }
             _ = lineNumberReader.?.close();
         }
         { // finally
-            if (lineNumberReader != null) {
+            if (!Object.isNull(lineNumberReader)) {
                 _ = lineNumberReader.?.close();
             }
         }
@@ -211,62 +224,62 @@ pub const LinuxHardware = struct {
     
 
     pub fn getMultimedia(self: *Self, index: i32) ?*MediaInterface {
-        return Inheritance.cast(?*MediaInterface, Inheritance.call(self.multimediaInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*MediaInterface, Inheritance.upcast(?*MediaInterface, Inheritance.cast(?*MediaInterface, Inheritance.call(self.multimediaInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getBridge(self: *Self, index: i32) ?*BridgeInterface {
-        return Inheritance.cast(?*BridgeInterface, Inheritance.call(self.bridgeInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*BridgeInterface, Inheritance.upcast(?*BridgeInterface, Inheritance.cast(?*BridgeInterface, Inheritance.call(self.bridgeInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getCpu(self: *Self, index: i32) ?*CpuInterface {
-        return Inheritance.cast(?*CpuInterface, Inheritance.call(self.cpuInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*CpuInterface, Inheritance.upcast(?*CpuInterface, Inheritance.cast(?*CpuInterface, Inheritance.call(self.cpuInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getEthernet(self: *Self, index: i32) ?*EthernetInterface {
-        return Inheritance.cast(?*EthernetInterface, Inheritance.call(self.ethernetInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*EthernetInterface, Inheritance.upcast(?*EthernetInterface, Inheritance.cast(?*EthernetInterface, Inheritance.call(self.ethernetInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getFireWire(self: *Self, index: i32) ?*FireWireInterface {
-        return Inheritance.cast(?*FireWireInterface, Inheritance.call(self.fireWireInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*FireWireInterface, Inheritance.upcast(?*FireWireInterface, Inheritance.cast(?*FireWireInterface, Inheritance.call(self.fireWireInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getHardDriveController(self: *Self, index: i32) ?*HardDriveControllerInterface {
-        return Inheritance.cast(?*HardDriveControllerInterface, Inheritance.call(self.hardDriveControllerInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardDriveControllerInterface, Inheritance.upcast(?*HardDriveControllerInterface, Inheritance.cast(?*HardDriveControllerInterface, Inheritance.call(self.hardDriveControllerInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getHardDrive(self: *Self, index: i32) ?*HardDriveInterface {
-        return Inheritance.cast(?*HardDriveInterface, Inheritance.call(self.hardDriveInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardDriveInterface, Inheritance.upcast(?*HardDriveInterface, Inheritance.cast(?*HardDriveInterface, Inheritance.call(self.hardDriveInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getMachineAccessControlAddress(self: *Self, index: i32) ?*MachineAccessControlAddressInterface {
-        return Inheritance.cast(?*MachineAccessControlAddressInterface, Inheritance.call(self.macInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*MachineAccessControlAddressInterface, Inheritance.upcast(?*MachineAccessControlAddressInterface, Inheritance.cast(?*MachineAccessControlAddressInterface, Inheritance.call(self.macInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getMonitor(self: *Self, index: i32) ?*MonitorInterface {
-        return Inheritance.cast(?*MonitorInterface, Inheritance.call(self.monitorInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*MonitorInterface, Inheritance.upcast(?*MonitorInterface, Inheritance.cast(?*MonitorInterface, Inheritance.call(self.monitorInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getUsb(self: *Self, index: i32) ?*UsbInterface {
-        return Inheritance.cast(?*UsbInterface, Inheritance.call(self.usbInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*UsbInterface, Inheritance.upcast(?*UsbInterface, Inheritance.cast(?*UsbInterface, Inheritance.call(self.usbInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getVideo(self: *Self, index: i32) ?*VideoInterface {
-        return Inheritance.cast(?*VideoInterface, Inheritance.call(self.videoInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*VideoInterface, Inheritance.upcast(?*VideoInterface, Inheritance.cast(?*VideoInterface, Inheritance.call(self.videoInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getComponent(self: *Self, index: i32) ?*HardwareComponentInterface {
-        return Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardwareComponentInterface, Inheritance.upcast(?*HardwareComponentInterface, Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }))));
     }
     
 
@@ -276,12 +289,12 @@ pub const LinuxHardware = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const componentInterface: ?*HardwareComponentInterface = Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }));
+            const componentInterface: ?*HardwareComponentInterface = Inheritance.upcast(?*HardwareComponentInterface, Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index })));
             _ = Inheritance.call(hardwareBuffer.?, "append", .{ String.literal("Component ") });
             _ = Inheritance.call(hardwareBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(hardwareBuffer.?, "append", .{ String.literal(": \n") });
             _ = Inheritance.call(hardwareBuffer.?, "append", .{ Object.toString(Object.of(componentInterface)) });
-            _ = Inheritance.call(hardwareBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+            _ = Inheritance.call(hardwareBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(hardwareBuffer)));
@@ -290,21 +303,21 @@ pub const LinuxHardware = struct {
 
     pub fn compareTo(self: *Self, hardwareInterface: ?*HardwareInterface) bool {
         _ = hardwareInterface;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn difference(self: *Self, hardwareInterface: ?*HardwareInterface) ?*ABHashtable {
         _ = hardwareInterface;
-        _ = self;
-        return Inheritance.upcast(?*ABHashtable, StdUtil.getInstance().?.NULL_TABLE);
+        _ = &self;
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
     
 
     pub fn isNextHardware(self: *Self, nextLine: ?*String) bool {
-        _ = self;
-        if (nextLine != null) {
+        _ = &self;
+        if (!Object.isNull(nextLine)) {
             const index: i32 = Inheritance.call(nextLine.?, "indexOf", .{ String.literal("Bus") });
             if (index >= 0 and index < 4) {
                 return true;

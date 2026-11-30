@@ -46,7 +46,10 @@ const AbeClientInformationInterface = @import("org/allbinary/logic/system/securi
 const ServiceClientInformationInterfaceFactory = @import("org/allbinary/logic/system/security/licensing/ServiceClientInformationInterfaceFactory.zig").ServiceClientInformationInterfaceFactory;
 const TransformInfoData = @import("org/allbinary/logic/visual/transform/info/TransformInfoData.zig").TransformInfoData;
 const ProductListingFactory = @import("views/admin/inventory/listings/ProductListingFactory.zig").ProductListingFactory;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TagHelperInterface = @import("admin/taghelpers/TagHelperInterface.zig").TagHelperInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StaticPagesRequestHelper = struct {
     const Self = @This();
@@ -74,18 +77,24 @@ pub const StaticPagesRequestHelper = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbContext, "create2", .{ propertiesHashMap, pageContext }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ propertiesHashMap, pageContext });
         this.initFields();
-        this.request = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
-        this.xslFile = Inheritance.cast(?*String, Inheritance.call(propertiesHashMap.?, "get", .{ TransformInfoData.getInstance().?.TEMPLATEFILENAME }));
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
+        this.xslFile = Inheritance.upcast(@TypeOf(this.xslFile), Inheritance.cast(?*String, Inheritance.call(propertiesHashMap.?, "get", .{ Inheritance.fieldPointer(TransformInfoData.getInstance().?, "TEMPLATEFILENAME").* })));
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getFormData(self: *Self) void {
-        self.storeName = Inheritance.upcast(@TypeOf(self.storeName), Inheritance.call(self.request.?, "getParameter", .{ StoreFrontData.getInstance().?.NAME }));
+        self.storeName = Inheritance.upcast(@TypeOf(self.storeName), Inheritance.call(self.request.?, "getParameter", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* }));
         self.searchParams = Inheritance.callStatic(SearchParams, "create1", .{ self.request });
     }
     
@@ -93,24 +102,24 @@ pub const StaticPagesRequestHelper = struct {
     // throws Exception
     pub fn email(self: *Self) void {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+            if (Inheritance.call((jclinit_N67308: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67308 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Generated Static Pages Notification Email"), self, String.literal("email") });
             }
             const storeFrontInterface: ?*StoreFrontInterface = Inheritance.upcast(?*StoreFrontInterface, Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ self.storeName }));
             const adminEmailSubject: ?*String = String.literal("Generated Static Pages Email Notification");
             const adminEmailTextBody: ?*String = Inheritance.upcast(?*String, String.plus(String.literal("Generated static pages for store: "), self.storeName));
-            const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody }));
-            const storeAdminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ storeFrontInterface, adminEmailSubject, adminEmailTextBody }));
+            const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody })));
+            const storeAdminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ storeFrontInterface, adminEmailSubject, adminEmailTextBody })));
             const storeAdminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ storeAdminBasicEmailInfo });
             const adminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ adminBasicEmailInfo });
-            const adminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(AdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, UserEmailEventNameData.STOREGENERATINGSTATICPAGES }));
-            const storeAdminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(StoreAdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ UserEmailEventNameData.STOREGENERATINGSTATICPAGES, self.abeClientInformation, storeFrontInterface }));
-            _ = Inheritance.call(storeAdminUserEmailEventHandler.?, "receiveEmailInfo", .{ UserEmailEventNameData.STOREGENERATINGSTATICPAGES, storeAdminEmailInfo });
-            _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ UserEmailEventNameData.STOREGENERATINGSTATICPAGES, adminEmailInfo });
+            const adminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(AdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, (jclinit_N67827: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N67827 Inheritance.Declaring(UserEmailEventNameData, "STOREGENERATINGSTATICPAGES").STOREGENERATINGSTATICPAGES; }) }));
+            const storeAdminUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(StoreAdminUserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ (jclinit_N67901: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N67901 Inheritance.Declaring(UserEmailEventNameData, "STOREGENERATINGSTATICPAGES").STOREGENERATINGSTATICPAGES; }), self.abeClientInformation, storeFrontInterface }));
+            _ = Inheritance.call(storeAdminUserEmailEventHandler.?, "receiveEmailInfo", .{ (jclinit_N67974: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N67974 Inheritance.Declaring(UserEmailEventNameData, "STOREGENERATINGSTATICPAGES").STOREGENERATINGSTATICPAGES; }), storeAdminEmailInfo });
+            _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ (jclinit_N68021: { Inheritance.clinit(UserEmailEventNameData); break :jclinit_N68021 Inheritance.Declaring(UserEmailEventNameData, "STOREGENERATINGSTATICPAGES").STOREGENERATINGSTATICPAGES; }), adminEmailInfo });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("email"), e });
+//             if (Inheritance.call((jclinit_N68070: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68070 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("email"), e });
 //             }
     }
     
@@ -121,38 +130,38 @@ pub const StaticPagesRequestHelper = struct {
             const searchRequest: ?*SearchRequest = Inheritance.callStatic(SearchRequest, "create6", .{ null, self.searchParams, self.xslFile, contentType, Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.receiver(self, "getPageContext").getPageContext() });
             const success: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(ProductListingFactory, "getInstance", .{ searchRequest }).?, "generateAll", .{ self.storeName }));
             _ = self.email();
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N68515: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68515 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("generateStaticPages()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to generate staticpages table"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("generateStaticPages()"), e });
+//             if (Inheritance.call((jclinit_N68673: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68673 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("generateStaticPages()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
     pub fn makePublic(self: *Self) ?*String {
         { // try
             const storeFrontInterface: ?*StoreFrontInterface = Inheritance.upcast(?*StoreFrontInterface, Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ self.storeName }));
-            const fromAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.receiver(storeFrontInterface.?, "getTestHtmlPath").getTestHtmlPath() + Inheritance.receiver(storeFrontInterface.?, "getStaticPath").getStaticPath(), StringUtil.getInstance().?.EMPTY_STRING });
-            const toAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ String.plus(String.plus(String.plus(URLGLOBALS.getWebappPath(), Inheritance.receiver(storeFrontInterface.?, "getName").getName()), AbPathData.getInstance().?.SEPARATOR), Inheritance.receiver(storeFrontInterface.?, "getStaticPath").getStaticPath()), StringUtil.getInstance().?.EMPTY_STRING });
+            const fromAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.plus(Inheritance.receiver(storeFrontInterface.?, "getTestHtmlPath").getTestHtmlPath(), Inheritance.receiver(storeFrontInterface.?, "getStaticPath").getStaticPath()), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+            const toAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ String.plus(String.plus(String.plus(URLGLOBALS.getWebappPath(), Inheritance.receiver(storeFrontInterface.?, "getName").getName()), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*), Inheritance.receiver(storeFrontInterface.?, "getStaticPath").getStaticPath()), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
             _ = Inheritance.call(FileUtil.getInstance().?, "copy", .{ fromAbPath, toAbPath });
             const success: ?*String = String.literal("Made Public");
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N69258: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69258 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ success, self, String.literal("makePublic()") });
             }
-            return success;
+            return Inheritance.upcast(?*String, success);
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to makePublic"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("makePublic()"), e });
+//             if (Inheritance.call((jclinit_N69416: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69416 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("makePublic()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

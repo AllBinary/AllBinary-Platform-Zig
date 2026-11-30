@@ -25,6 +25,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const StoreFrontUsersStatisticsData = @import("org/allbinary/business/context/modules/storefront/statistics/users/StoreFrontUsersStatisticsData.zig").StoreFrontUsersStatisticsData;
 const StoreFrontUsersStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/users/StoreFrontUsersStatisticsInterface.zig").StoreFrontUsersStatisticsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreFrontUsersStatisticsView = struct {
     const Self = @This();
@@ -41,17 +42,23 @@ pub const StoreFrontUsersStatisticsView = struct {
     pub fn create1(storeFrontUsersStatisticsInterface: ?*StoreFrontUsersStatisticsInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(storeFrontUsersStatisticsInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, storeFrontUsersStatisticsInterface: ?*StoreFrontUsersStatisticsInterface) void {
+        _ = &this;
         this.initFields();
         this.storeFrontUsersStatisticsInterface = storeFrontUsersStatisticsInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.storeFrontUsersStatisticsInterface.?, "toHashMap").toHashMap());
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, StoreFrontUsersStatisticsData.getInstance().?.NAME, hashMap }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(StoreFrontUsersStatisticsData.getInstance().?, "NAME").*, hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

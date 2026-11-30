@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const ValidationInterface = @import("org/allbinary/logic/control/validate/ValidationInterface.zig").ValidationInterface;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CssElementValidation = @import("org/allbinary/logic/visual/dhtml/style/css/CssElementValidation.zig").CssElementValidation;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssElementValidationFactory = struct {
     const Self = @This();
@@ -30,13 +31,19 @@ pub const CssElementValidationFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(node: ?*Node) ?*ValidationInterface {
-        return Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(CssElementValidation, "create1", .{ node }));
+        return Inheritance.upcast(?*ValidationInterface, Inheritance.upcast(?*ValidationInterface, Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(CssElementValidation, "create1", .{ node }))));
     }
 };
 

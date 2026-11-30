@@ -32,11 +32,18 @@ pub const NumberStringHudFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory";
     NULL_NUMBER_STRING_HUD: ?*NumberStringHud = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, NullUtil.getInstance());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,23 +51,31 @@ pub const NumberStringHudFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*NumberStringHudFactory {
+        Self.jclinit();
         if (Object.same(NumberStringHudFactory.instance, NullUtil.getInstance())) {
             NumberStringHudFactory.instance = Inheritance.upcast(@TypeOf(NumberStringHudFactory.instance), NumberStringHudFactory.create());
         }
-        return Inheritance.cast(?*NumberStringHudFactory, NumberStringHudFactory.instance);
+        return Inheritance.upcast(?*NumberStringHudFactory, Inheritance.upcast(?*NumberStringHudFactory, Inheritance.cast(?*NumberStringHudFactory, NumberStringHudFactory.instance)));
     }
     
 
     pub fn createHud(self: *Self) ?*NumberStringHud {
-        _ = self;
+        _ = &self;
         { // try
             return Inheritance.callStatic(NumberStringHud, "create6", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, 9, Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "ABSOLUTE").*, 1, 0, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "NULL_COLOR").* });
         }

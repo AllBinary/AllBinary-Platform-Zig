@@ -30,6 +30,7 @@ const ComparisonImageInputOutput = @import("org/allbinary/media/image/comparison
 const ImageComparisonResult = @import("org/allbinary/media/image/comparison/ImageComparisonResult.zig").ImageComparisonResult;
 const ImageComparisonResultsEvent = @import("org/allbinary/media/image/comparison/ImageComparisonResultsEvent.zig").ImageComparisonResultsEvent;
 const ImageComparisonResultsListener = @import("org/allbinary/media/image/comparison/ImageComparisonResultsListener.zig").ImageComparisonResultsListener;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SaveImageComparisonWorker = struct {
     const Self = @This();
@@ -52,8 +53,14 @@ pub const SaveImageComparisonWorker = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -86,20 +93,20 @@ pub const SaveImageComparisonWorker = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ true });
             const timeHelper: ?*TimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1000 });
             _ = timeHelper.?.setStartTimeTNT();
-            const imageComparisonResultsEvent: ?*ImageComparisonResultsEvent = Inheritance.cast(?*ImageComparisonResultsEvent, Inheritance.call(self.imageComparisonInfoVector.?, "get", .{ 0 }));
+            const imageComparisonResultsEvent: ?*ImageComparisonResultsEvent = Inheritance.upcast(?*ImageComparisonResultsEvent, Inheritance.cast(?*ImageComparisonResultsEvent, Inheritance.call(self.imageComparisonInfoVector.?, "get", .{ 0 })));
             const imageComparisonInfo: ?*ImageComparisonResult = Inheritance.upcast(?*ImageComparisonResult, Inheritance.receiver(imageComparisonResultsEvent.?, "getImageComparisonResult").getImageComparisonResult());
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(imageComparisonInfo)), self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(imageComparisonInfo)), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(ComparisonImageInputOutput.create(), "save", .{ imageComparisonInfo, imageComparisonInfo.?.getFrameTwo() });
             _ = Inheritance.call(self.imageComparisonInfoVector.?, "remove", .{ imageComparisonInfo });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ CommonLabels.getInstance().?.ELAPSED + timeHelper.?.getElapsedTNT(), self, self.commonStrings.?.RUN });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "ELAPSED").*, timeHelper.?.getElapsedTNT()), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
     }
 };
 

@@ -30,6 +30,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const GenericProfileActionData = @import("org/allbinary/input/automation/module/generic/configuration/profile/actions/GenericProfileActionData.zig").GenericProfileActionData;
 const GenericProfileActionJPanel = @import("org/allbinary/input/automation/module/generic/configuration/profile/actions/GenericProfileActionJPanel.zig").GenericProfileActionJPanel;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GenericProfileAction = struct {
     const Self = @This();
@@ -49,33 +50,45 @@ pub const GenericProfileAction = struct {
     
 
     pub fn create2(genericProfileActionJPanel: ?*GenericProfileActionJPanel, node: ?*Node) *Self {
-        _ = genericProfileActionJPanel;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(genericProfileActionJPanel, node);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, genericProfileActionJPanel: ?*GenericProfileActionJPanel, node: ?*Node) void {
+        _ = &this;
+        _ = genericProfileActionJPanel;
         this.initFields();
-        const actionNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ GenericProfileActionData.NAME, node.?.getChildNodes() }));
-        if (actionNameNode != null) {
+        const actionNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66125: { Inheritance.clinit(GenericProfileActionData); break :jclinit_N66125 Inheritance.Declaring(GenericProfileActionData, "NAME").NAME; }), node.?.getChildNodes() }));
+        if (!Object.isNull(actionNameNode)) {
             this.name = Inheritance.upcast(@TypeOf(this.name), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ actionNameNode }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Profile Action Name Node Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Profile Action Name Node Null") }; break :exception error.Exception; }});
         }
         _ = Inheritance.call(this, "setGenericProfileActionScript", .{ Inheritance.callStatic(GenericProfileActionScript, "create2", .{ this.genericProfileActionJPanel, node }) });
-        return this;
     }
     
 
     pub fn create1(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         _ = Inheritance.call(this, "setGenericProfileActionScript", .{ Inheritance.callStatic(GenericProfileActionScript, "create1", .{ this.genericProfileActionJPanel }) });
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -86,22 +99,22 @@ pub const GenericProfileAction = struct {
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ GenericProfileActionData.NAME, self.name });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66715: { Inheritance.clinit(GenericProfileActionData); break :jclinit_N66715 Inheritance.Declaring(GenericProfileActionData, "NAME").NAME; }), self.name });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, GenericProfileActionData.NAME, self.toHashMap() }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, (jclinit_N66881: { Inheritance.clinit(GenericProfileActionData); break :jclinit_N66881 Inheritance.Declaring(GenericProfileActionData, "NAME").NAME; }), self.toHashMap() }));
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(self.getGenericProfileActionScript().?, "toXmlNode", .{ document }) });
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn getGenericProfileActionScript(self: *Self) ?*GenericProfileActionScript {
-        return self.genericProfileActionScript;
+        return Inheritance.upcast(?*GenericProfileActionScript, self.genericProfileActionScript);
     }
     
 

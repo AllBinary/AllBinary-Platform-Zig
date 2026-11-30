@@ -22,6 +22,8 @@ const ARunnable = @import("org/allbinary/thread/ARunnable.zig").ARunnable;
 const ImageToolJFrame = @import("org/allbinary/image/gui/ImageToolJFrame.zig").ImageToolJFrame;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+// const EventQueue = @import("java/awt/EventQueue.zig").EventQueue;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageTool = struct {
     const Self = @This();
@@ -36,27 +38,48 @@ pub const ImageTool = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn main(args: []?*String) void {
         _ = args;
-        _ = Inheritance.call(java.awt.?.EventQueue.?, "invokeLater", .{ ARunnable.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             pub fn run(self: *Self) void {
-//                 const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-//                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-//                 { // try
-//                     _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, self, commonStrings.?.RUN });
-//                     _ = Inheritance.call(ImageToolJFrame.create(), "setVisible", .{ true });
-//                 }
-//                 // catch (Exception e):
-// //                     _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.RUN, e });
-//             }
- });
+        _ = Inheritance.callStatic(EventQueue, "invokeLater", .{ Inheritance.upcast(?*ARunnable, Anonymous1.create()) });
     }
+
+    // Java anonymous class body: new ARunnable() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.image.ImageTool$1";
+        base: ARunnable = undefined,
+
+        pub fn create() *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            pub fn run(self: *Self1) void {
+                const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
+                const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
+                { // try
+                    _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").* });
+                    _ = Inheritance.call(ImageToolJFrame.create(), "setVisible", .{ true });
+                }
+                // catch (Exception e):
+//                     _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
+            }
+    };
 };
 

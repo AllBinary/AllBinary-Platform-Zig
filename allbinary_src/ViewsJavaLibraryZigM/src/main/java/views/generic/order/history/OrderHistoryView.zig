@@ -33,6 +33,9 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OrderHistoryView = struct {
     const Self = @This();
@@ -61,49 +64,55 @@ pub const OrderHistoryView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
-        this.initFields();
-        this.request = Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest());
-        this.preprocessing = Inheritance.upcast(@TypeOf(this.preprocessing), Inheritance.call(this.request.?, "getParameter", .{ OrderHistoryData.PREPROCESSINGNAME }));
-        this.shipped = Inheritance.upcast(@TypeOf(this.shipped), Inheritance.call(this.request.?, "getParameter", .{ OrderHistoryData.SHIPPEDNAME }));
-        this.partiallyShipped = Inheritance.upcast(@TypeOf(this.partiallyShipped), Inheritance.call(this.request.?, "getParameter", .{ OrderHistoryData.PARTIALLYSHIPPEDNAME }));
-        this.processing = Inheritance.upcast(@TypeOf(this.processing), Inheritance.call(this.request.?, "getParameter", .{ OrderHistoryData.PROCESSINGNAME }));
-        this.cancelled = Inheritance.upcast(@TypeOf(this.cancelled), Inheritance.call(this.request.?, "getParameter", .{ OrderHistoryData.CANCELLEDNAME }));
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        this.initFields();
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest()));
+        this.preprocessing = Inheritance.upcast(@TypeOf(this.preprocessing), Inheritance.call(this.request.?, "getParameter", .{ (jclinit_N66553: { Inheritance.clinit(OrderHistoryData); break :jclinit_N66553 Inheritance.Declaring(OrderHistoryData, "PREPROCESSINGNAME").PREPROCESSINGNAME; }) }));
+        this.shipped = Inheritance.upcast(@TypeOf(this.shipped), Inheritance.call(this.request.?, "getParameter", .{ (jclinit_N66611: { Inheritance.clinit(OrderHistoryData); break :jclinit_N66611 Inheritance.Declaring(OrderHistoryData, "SHIPPEDNAME").SHIPPEDNAME; }) }));
+        this.partiallyShipped = Inheritance.upcast(@TypeOf(this.partiallyShipped), Inheritance.call(this.request.?, "getParameter", .{ (jclinit_N66669: { Inheritance.clinit(OrderHistoryData); break :jclinit_N66669 Inheritance.Declaring(OrderHistoryData, "PARTIALLYSHIPPEDNAME").PARTIALLYSHIPPEDNAME; }) }));
+        this.processing = Inheritance.upcast(@TypeOf(this.processing), Inheritance.call(this.request.?, "getParameter", .{ (jclinit_N66727: { Inheritance.clinit(OrderHistoryData); break :jclinit_N66727 Inheritance.Declaring(OrderHistoryData, "PROCESSINGNAME").PROCESSINGNAME; }) }));
+        this.cancelled = Inheritance.upcast(@TypeOf(this.cancelled), Inheritance.call(this.request.?, "getParameter", .{ (jclinit_N66785: { Inheritance.clinit(OrderHistoryData); break :jclinit_N66785 Inheritance.Declaring(OrderHistoryData, "CANCELLEDNAME").CANCELLEDNAME; }) }));
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         { // try
-            const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ OrderData.ORDERS }));
+            const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66901: { Inheritance.clinit(OrderData); break :jclinit_N66901 Inheritance.Declaring(OrderData, "ORDERS").ORDERS; }) }));
             const orderHistoryEntity: ?*OrderHistoryEntity = OrderHistoryEntity.create();
             const orderReviewVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(orderHistoryEntity.?, "getOrders", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getUserName").getUserName() }));
             const size: i32 = orderReviewVector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const orderHistory: ?*OrderHistory = Inheritance.cast(?*OrderHistory, Inheritance.call(orderReviewVector.?, "get", .{ index }));
+                const orderHistory: ?*OrderHistory = Inheritance.upcast(?*OrderHistory, Inheritance.cast(?*OrderHistory, Inheritance.call(orderReviewVector.?, "get", .{ index })));
                 const orderHistoryNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(orderHistory.?, "toXmlNode", .{ document })); _ = orderHistoryNode;
                 const orderNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.receiver(orderHistory.?, "getPaymentMethod").getPaymentMethod() })); _ = orderNode;
                 _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(orderHistory.?, "toXmlNode", .{ document }) });
                 }
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N67419: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67419 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Attempt to View a users order history"), self, String.literal("view") });
             }
-            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, OrderHistoryData.PREPROCESSINGNAME, OrderHistoryData.PREPROCESSING }) });
-            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, OrderHistoryData.PROCESSINGNAME, OrderHistoryData.PROCESSING }) });
-            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, OrderHistoryData.CANCELLEDNAME, OrderHistoryData.CANCELLED }) });
-            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, OrderHistoryData.PARTIALLYSHIPPEDNAME, OrderHistoryData.PARTIALLYSHIPPED }) });
-            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, OrderHistoryData.SHIPPEDNAME, OrderHistoryData.SHIPPED }) });
-            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, GLOBALS2.VIEWNAME, GLOBALS2.VIEW }) });
-            return node;
+            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67553: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67553 Inheritance.Declaring(OrderHistoryData, "PREPROCESSINGNAME").PREPROCESSINGNAME; }), (jclinit_N67569: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67569 Inheritance.Declaring(OrderHistoryData, "PREPROCESSING").PREPROCESSING; }) }) });
+            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67635: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67635 Inheritance.Declaring(OrderHistoryData, "PROCESSINGNAME").PROCESSINGNAME; }), (jclinit_N67651: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67651 Inheritance.Declaring(OrderHistoryData, "PROCESSING").PROCESSING; }) }) });
+            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67717: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67717 Inheritance.Declaring(OrderHistoryData, "CANCELLEDNAME").CANCELLEDNAME; }), (jclinit_N67733: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67733 Inheritance.Declaring(OrderHistoryData, "CANCELLED").CANCELLED; }) }) });
+            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67799: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67799 Inheritance.Declaring(OrderHistoryData, "PARTIALLYSHIPPEDNAME").PARTIALLYSHIPPEDNAME; }), (jclinit_N67815: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67815 Inheritance.Declaring(OrderHistoryData, "PARTIALLYSHIPPED").PARTIALLYSHIPPED; }) }) });
+            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67881: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67881 Inheritance.Declaring(OrderHistoryData, "SHIPPEDNAME").SHIPPEDNAME; }), (jclinit_N67897: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67897 Inheritance.Declaring(OrderHistoryData, "SHIPPED").SHIPPED; }) }) });
+            _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67963: { Inheritance.clinit(GLOBALS2); break :jclinit_N67963 Inheritance.Declaring(GLOBALS2, "VIEWNAME").VIEWNAME; }), (jclinit_N67979: { Inheritance.clinit(GLOBALS2); break :jclinit_N67979 Inheritance.Declaring(GLOBALS2, "VIEW").VIEW; }) }) });
+            return Inheritance.upcast(?*Node, node);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XSLLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("toXmlNode"), e });
+//             if (Inheritance.call((jclinit_N68034: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68034 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XSLLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("toXmlNode"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
@@ -118,11 +127,11 @@ pub const OrderHistoryView = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N68366: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68366 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

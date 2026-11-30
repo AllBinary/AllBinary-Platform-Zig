@@ -25,25 +25,41 @@ pub const GamePersistanceSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.persistance.GamePersistanceSingleton";
     base: KeyValuePersistance = undefined,
-    var GAME_PERSISTANCE: ?*GamePersistanceSingleton = undefined;
+    var GAME_PERSISTANCE: ?*GamePersistanceSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         GAME_PERSISTANCE = GamePersistanceSingleton.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(KeyValuePersistance);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*GamePersistanceSingleton {
-        return Inheritance.upcast(?*GamePersistanceSingleton, GamePersistanceSingleton.GAME_PERSISTANCE);
+        Self.jclinit();
+        return Inheritance.upcast(?*GamePersistanceSingleton, Inheritance.upcast(?*GamePersistanceSingleton, GamePersistanceSingleton.GAME_PERSISTANCE));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(KeyValuePersistance, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "SAVED_GAME_RECORD_ID").* }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "SAVED_GAME_RECORD_ID").* });
+        Inheritance.bindOverrides(this);
     }
 };
 

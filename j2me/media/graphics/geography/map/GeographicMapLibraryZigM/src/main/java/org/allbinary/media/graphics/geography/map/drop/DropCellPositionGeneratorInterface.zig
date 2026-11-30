@@ -22,6 +22,7 @@ const AllBinaryGameLayerManager = @import("org/allbinary/game/layer/AllBinaryGam
 const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager.zig").AllBinaryLayerManager;
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const DropCellPositionGeneratorInterface = struct {
@@ -30,10 +31,10 @@ pub const DropCellPositionGeneratorInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    updateFn: *const fn (pointer: *anyopaque, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void,
-    processTickFn: *const fn (pointer: *anyopaque, allBinaryLayerManager: ?*AllBinaryLayerManager) void,
-    isDropAllowedAtFn: *const fn (pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) bool,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    updateFn: *const fn (interface_pointer: *anyopaque, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void,
+    processTickFn: *const fn (interface_pointer: *anyopaque, allBinaryLayerManager: ?*AllBinaryLayerManager) void,
+    isDropAllowedAtFn: *const fn (interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) bool,
 
     pub fn getName(self: *Self) ?*String {
         return self.getNameFn(self.pointer);
@@ -57,27 +58,28 @@ pub const DropCellPositionGeneratorInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn update(pointer: *anyopaque, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(allBinaryGameLayerManager, geographicMapInterface);
+            fn update(interface_pointer: *anyopaque, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ allBinaryGameLayerManager, geographicMapInterface });
             }
-            fn processTick(pointer: *anyopaque, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "processTick").processTick(allBinaryLayerManager);
+            fn processTick(interface_pointer: *anyopaque, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "processTick", .{ allBinaryLayerManager });
             }
-            fn isDropAllowedAt(pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isDropAllowedAt").isDropAllowedAt(geographicMapCellPosition);
+            fn isDropAllowedAt(interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isDropAllowedAt", .{ geographicMapCellPosition });
             }
         };
         const this = allocator.create(Self) catch unreachable;

@@ -18,14 +18,18 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Method = @import("java/lang/reflect/Method.zig").Method;
+const Method = @import("java/lang/reflect/Method.zig").Method;
 // const JspTagException = @import("javax/servlet/jsp/JspTagException.zig").JspTagException;
 const ShippingAddressHelperFactory = @import("admin/taghelpers/ShippingAddressHelperFactory.zig").ShippingAddressHelperFactory;
 const ShippingAddressData = @import("org/allbinary/business/user/address/ShippingAddressData.zig").ShippingAddressData;
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TableTag = @import("admin/tags/TableTag.zig").TableTag;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const ShippingAddressTag = struct {
     const Self = @This();
@@ -43,12 +47,18 @@ pub const ShippingAddressTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TableTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setTagHelperFactory", .{ ShippingAddressHelperFactory.create() });
         _ = Inheritance.call(this, "setTagRequestHelperFactory", .{ ShippingAddressHelperFactory.create() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,18 +72,18 @@ pub const ShippingAddressTag = struct {
         { // try
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(ShippingAddressHelperFactory.create(), "getInstance", .{ Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.fieldPointer(self, "pageContext").* }));
             const addressHelperClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(addressHelperClass.?, "getMethod", .{ String.literal("set"), null }));
-            const result: ?*String = Inheritance.cast(?*String, Inheritance.call(method.?, "invoke", .{ anyType, null }));
-            return result;
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(addressHelperClass, .{ String.literal("set"), null }));
+            const result: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(method.?, "invoke", .{ anyType, null })));
+            return Inheritance.upcast(?*String, result);
         }
         // catch (LicensingException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to set Shipping Address"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("set()"), e });
+//             if (Inheritance.call((jclinit_N66487: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66487 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("set()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -82,18 +92,18 @@ pub const ShippingAddressTag = struct {
         { // try
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(ShippingAddressHelperFactory.create(), "getInstance", .{ Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.fieldPointer(self, "pageContext").* }));
             const addressHelperClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(addressHelperClass.?, "getMethod", .{ String.literal("setToBillingAddress"), null }));
-            const result: ?*String = Inheritance.cast(?*String, Inheritance.call(method.?, "invoke", .{ anyType, null }));
-            return result;
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(addressHelperClass, .{ String.literal("setToBillingAddress"), null }));
+            const result: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(method.?, "invoke", .{ anyType, null })));
+            return Inheritance.upcast(?*String, result);
         }
         // catch (LicensingException e):
 //             std.debug.panic("{any}", .{e});
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed Setting Shipping address to Billing Address"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("setShippingAddressToBillingAddress()"), e });
+//             if (Inheritance.call((jclinit_N67024: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67024 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("setShippingAddressToBillingAddress()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -101,25 +111,25 @@ pub const ShippingAddressTag = struct {
     pub fn doStartTag(self: *Self) i32 {
         { // try
             if (Inheritance.receiver(self, "isEnabled").isEnabled()) {
-                if (Inheritance.receiver(self, "getCommand").getCommand() != null) {
-                    if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ ShippingAddressData.SELECT }) == 0) {
+                if (!Object.isNull(Inheritance.receiver(self, "getCommand").getCommand())) {
+                    if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N67292: { Inheritance.clinit(ShippingAddressData); break :jclinit_N67292 Inheritance.Declaring(ShippingAddressData, "SELECT").SELECT; }) }) == 0) {
                         _ = self.set();
                         return Inheritance.fieldPointer(self, "EVAL_BODY_INCLUDE").*;
-                    } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ ShippingAddressData.SETTOBILLINGADDRESS }) == 0) {
+                    } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N67342: { Inheritance.clinit(ShippingAddressData); break :jclinit_N67342 Inheritance.Declaring(ShippingAddressData, "SETTOBILLINGADDRESS").SETTOBILLINGADDRESS; }) }) == 0) {
                         _ = self.setToBillingAddress();
                     } else {
-                        return self.base.doStartTag();
+                        return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
                     }
                 }
             }
-            return SKIP_BODY;
+            return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         }
         // catch (LicensingException e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagLicensingRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

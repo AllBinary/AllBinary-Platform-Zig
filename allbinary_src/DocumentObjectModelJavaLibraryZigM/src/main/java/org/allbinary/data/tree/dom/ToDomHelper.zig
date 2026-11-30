@@ -28,16 +28,22 @@ pub const ToDomHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn convertNull(valueParameter: ?*String) ?*String {
         var value = valueParameter;
-        if (value == null) {
-            value = Inheritance.upcast(@TypeOf(value), StringUtil.getInstance().?.NULL_STRING);
+        if (Object.isNull(value)) {
+            value = Inheritance.upcast(@TypeOf(value), Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*);
         }
-        return value;
+        return Inheritance.upcast(?*String, value);
     }
 };
 

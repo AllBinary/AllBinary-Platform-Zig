@@ -54,9 +54,15 @@ pub const BasicEventHandler = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.eventListenerInterfaceList = Inheritance.upcast(@TypeOf(this.eventListenerInterfaceList), BasicArrayListD.create());
-        return this;
     }
     
 
@@ -71,7 +77,7 @@ pub const BasicEventHandler = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(vector.?, "get", .{ index }));
+            eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(vector.?, "get", .{ index })));
             _ = Inheritance.call(self, "addListenerInterface", .{ eventListenerInterface });
             }
         }
@@ -84,7 +90,7 @@ pub const BasicEventHandler = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(vector.?, "get", .{ index }));
+            eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(vector.?, "get", .{ index })));
             _ = Inheritance.call(self, "removeListener", .{ eventListenerInterface });
             }
         }
@@ -121,7 +127,7 @@ pub const BasicEventHandler = struct {
         var index: i32 = 0;
         while (index < self.eventListenerInterfaceList.?.size()) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index })));
                 _ = Inheritance.call(self, "process", .{ eventObject, eventListenerInterface });
             }
             // catch (Exception e):
@@ -133,13 +139,13 @@ pub const BasicEventHandler = struct {
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(eventListenerInterface.?, "onEvent", .{ eventObject });
     }
     
 
     pub fn getEventListenerInterfaceListP(self: *Self) ?*BasicArrayList {
-        return self.eventListenerInterfaceList;
+        return Inheritance.upcast(?*BasicArrayList, self.eventListenerInterfaceList);
     }
     
 
@@ -151,7 +157,7 @@ pub const BasicEventHandler = struct {
         var index: i32 = 0;
         while (index < self.eventListenerInterfaceList.?.size()) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.eventStrings.?, "LISTENER_LABEL").* });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(eventListenerInterface)) });
             }

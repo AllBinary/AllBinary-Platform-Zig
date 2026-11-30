@@ -22,40 +22,56 @@ const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/B
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const GeographicMapCellPositionAreaInterface = @import("org/allbinary/game/layer/GeographicMapCellPositionAreaInterface.zig").GeographicMapCellPositionAreaInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const GeographicMapCellPositionAreaBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.GeographicMapCellPositionAreaBase";
     pub const java_interfaces = .{ GeographicMapCellPositionAreaInterface };
     // Implements GeographicMapCellPositionAreaInterface
-    pub var NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: ?*GeographicMapCellPositionAreaBase = undefined;
+    pub var NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: ?*GeographicMapCellPositionAreaBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE = GeographicMapCellPositionAreaBase.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getNextSurroundingGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getOccupyingGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getSurroundingGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -63,7 +79,7 @@ pub const GeographicMapCellPositionAreaBase = struct {
     // throws Exception
     pub fn update(self: *Self, geographicMapInterface: ?*BasicGeographicMap) void {
         _ = geographicMapInterface;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

@@ -42,13 +42,19 @@ pub const SimplePathFinderGraphVisitorFactory = struct {
     pub fn create3(edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PathFinderGraphVisitorFactoryBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(edgeMinimum, minPathWeight, maxPathWeight);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.edgeMinimum = edgeMinimum;
         this.minPathWeight = minPathWeight;
         this.maxPathWeight = maxPathWeight;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

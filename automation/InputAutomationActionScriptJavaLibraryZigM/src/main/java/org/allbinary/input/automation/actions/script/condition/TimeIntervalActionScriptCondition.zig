@@ -34,6 +34,7 @@ const TimeIntervalActionScriptConditionInterface = @import("org/allbinary/input/
 const TimeIntervalActionScriptConditionJPanel = @import("org/allbinary/input/automation/actions/script/condition/TimeIntervalActionScriptConditionJPanel.zig").TimeIntervalActionScriptConditionJPanel;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TimeIntervalActionScriptCondition = struct {
     const Self = @This();
@@ -56,41 +57,53 @@ pub const TimeIntervalActionScriptCondition = struct {
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptCondition, "create2", .{ TimeIntervalActionScriptCondition.NAME, node }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ TimeIntervalActionScriptCondition.NAME, node });
         this.initFields();
-        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ TimeIntervalActionScriptConditionData.NAME, node.?.getChildNodes() }));
-        if (actionNode != null) {
+        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66125: { Inheritance.clinit(TimeIntervalActionScriptConditionData); break :jclinit_N66125 Inheritance.Declaring(TimeIntervalActionScriptConditionData, "NAME").NAME; }), node.?.getChildNodes() }));
+        if (!Object.isNull(actionNode)) {
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, actionNode.?.getChildNodes());
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 const childNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ TimeIntervalActionScriptConditionData.TIME }) == 0) {
+                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66366: { Inheritance.clinit(TimeIntervalActionScriptConditionData); break :jclinit_N66366 Inheritance.Declaring(TimeIntervalActionScriptConditionData, "TIME").TIME; }) }) == 0) {
                     const interval: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this, "setTimeDelayHelper", .{ Inheritance.callStatic(TimeDelayHelper, "create1", .{ Inheritance.callStatic(Integer, "valueOf", .{ interval }) }) });
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.literal("Time Interval Action Script Condition Unknown Node"); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Time Interval Action Script Condition Unknown Node") }; break :exception error.Exception; }});
                 }
                 }
             }
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Time Interval Action Script Condition Node Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Time Interval Action Script Condition Node Null") }; break :exception error.Exception; }});
         }
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptCondition, "create1", .{ TimeIntervalActionScriptCondition.NAME }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ TimeIntervalActionScriptCondition.NAME });
         this.initFields();
         _ = Inheritance.call(this, "setTimeDelayHelper", .{ Inheritance.callStatic(TimeDelayHelper, "create1", .{ 0 }) });
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -106,27 +119,27 @@ pub const TimeIntervalActionScriptCondition = struct {
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ TimeIntervalActionScriptConditionData.TIME, String.valueOf(self.timeHelper.?.delay) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66981: { Inheritance.clinit(TimeIntervalActionScriptConditionData); break :jclinit_N66981 Inheritance.Declaring(TimeIntervalActionScriptConditionData, "TIME").TIME; }), String.valueOf(Inheritance.fieldPointer(self.timeHelper.?, "delay").*) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(&self.base, "toXmlNode", .{ document }));
-        _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, TimeIntervalActionScriptConditionData.NAME, self.toHashMap() }) });
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callSuper(&self.base, "toXmlNode", .{ document }));
+        _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, (jclinit_N67232: { Inheritance.clinit(TimeIntervalActionScriptConditionData); break :jclinit_N67232 Inheritance.Declaring(TimeIntervalActionScriptConditionData, "NAME").NAME; }), self.toHashMap() }) });
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn log(self: *Self) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Time Interval: "), self.timeHelper.?.delay), self, String.literal("log") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Time Interval: "), Inheritance.fieldPointer(self.timeHelper.?, "delay").*), self, String.literal("log") });
     }
     
 
     pub fn getTimeDelayHelper(self: *Self) ?*TimeDelayHelper {
-        return self.timeHelper;
+        return Inheritance.upcast(?*TimeDelayHelper, self.timeHelper);
     }
     
 
@@ -140,7 +153,7 @@ pub const TimeIntervalActionScriptCondition = struct {
         const timeHelper: ?*TimeDelayHelper = Inheritance.upcast(?*TimeDelayHelper, self.getTimeDelayHelper());
         if (timeHelper.?.isTimeTNT()) {
             _ = timeHelper.?.setStartTimeTNT();
-            return Inheritance.call(&self.base, "shouldProcess", .{ frame });
+            return Inheritance.callSuper(&self.base, "shouldProcess", .{ frame });
         }
         return false;
     }

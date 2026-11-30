@@ -41,19 +41,25 @@ pub const CustomGravityConstantVelocityMovement = struct {
     pub fn create2(speedBasicDecimal: ?*BasicDecimal, customGravity: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicConstantVelocityMovement, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(speedBasicDecimal, customGravity);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, speedBasicDecimal: ?*BasicDecimal, customGravity: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) });
         this.initFields();
         this.customGravity = customGravity;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
-        _ = Inheritance.call(&self.base, "process", .{ layer });
+        _ = Inheritance.callSuper(&self.base, "process", .{ layer });
         _ = Inheritance.call(self.gravityUtil.?, "process", .{ Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties(), self.customGravity });
-        const velocityProperties: ?*VelocityProperties = Inheritance.cast(?*VelocityProperties, Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties());
+        const velocityProperties: ?*VelocityProperties = Inheritance.upcast(?*VelocityProperties, Inheritance.cast(?*VelocityProperties, Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties()));
         _ = Inheritance.receiver(velocityProperties.?, "limitMaxYForwardVelocity").limitMaxYForwardVelocity();
     }
 };

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const PaintableInterface = @import("org/allbinary/graphics/paint/PaintableInterface.zig").PaintableInterface;
@@ -56,12 +56,19 @@ pub const AllBinaryTiledLayer = struct {
     pub fn create5(dataId: ?*Integer, width: i32, height: i32, cellWidth: i32, cellHeight: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Layer, "create2", .{ 0, 0 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(dataId, width, height, cellWidth, cellHeight);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, dataId: ?*Integer, width: i32, height: i32, cellWidth: i32, cellHeight: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ 0, 0 });
         this.initFields();
         this.dataId = dataId;
         _ = Inheritance.call(this, "setLayerWidth", .{ width });
         _ = Inheritance.call(this, "setLayerHeight", .{ height });
-        _ = Inheritance.call(&this.base, "setPosition", .{ 0, 0, 0 });
+        _ = Inheritance.callSuper(&this.base, "setPosition", .{ 0, 0, 0 });
         this.cellWidth = cellWidth;
         this.cellHeight = cellHeight;
         this.halfWidth = (Inheritance.receiver(this, "getWidth").getWidth() >> @intCast(1));
@@ -69,7 +76,6 @@ pub const AllBinaryTiledLayer = struct {
         this.halfCellWidth = (cellWidth >> @intCast(1));
         this.halfCellHeight = (cellHeight >> @intCast(1));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -127,28 +133,28 @@ pub const AllBinaryTiledLayer = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getX2(self: *Self) i32 {
-        return Inheritance.fieldPointer(self, "x").* + Inheritance.receiver(self, "getWidth").getWidth();
+        return Inheritance.plus(Inheritance.fieldPointer(self, "x").*, Inheritance.receiver(self, "getWidth").getWidth());
     }
     
 
     pub fn getY2(self: *Self) i32 {
-        return Inheritance.fieldPointer(self, "y").* + Inheritance.receiver(self, "getHeight").getHeight();
+        return Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.receiver(self, "getHeight").getHeight());
     }
     
 
     pub fn getZ2(self: *Self) i32 {
-        return @as(i32, @intCast((Inheritance.fieldPointer(self, "z").* + Inheritance.receiver(self, "getDepth").getDepth())));
+        return Inheritance.number(i32, (Inheritance.plus(Inheritance.fieldPointer(self, "z").*, Inheritance.receiver(self, "getDepth").getDepth())));
     }
     
 
@@ -165,19 +171,19 @@ pub const AllBinaryTiledLayer = struct {
     pub fn getCell(self: *Self, col: i32, row: i32) i32 {
         _ = col;
         _ = row;
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn getColumns(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn getRows(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     
@@ -186,7 +192,7 @@ pub const AllBinaryTiledLayer = struct {
         _ = col;
         _ = row;
         _ = tileIndex;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -201,7 +207,7 @@ pub const AllBinaryTiledLayer = struct {
     
 
     pub fn getDataId(self: *Self) ?*Integer {
-        return self.dataId;
+        return Inheritance.upcast(?*Integer, self.dataId);
     }
     
 
@@ -225,7 +231,7 @@ pub const AllBinaryTiledLayer = struct {
     
 
     pub fn getAnimatedTile(self: *Self, animationTileIndex: i32) i32 {
-        _ = self;
+        _ = &self;
         return animationTileIndex;
     }
 };

@@ -24,7 +24,10 @@ const AdminConfigurationInterface = @import("org/allbinary/business/user/modules
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const EmailServerConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/server/EmailServerConfigurationInterface.zig").EmailServerConfigurationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicEmailInfo = @import("org/allbinary/logic/communication/smtp/info/BasicEmailInfo.zig").BasicEmailInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AdminEmailInfo = struct {
     const Self = @This();
@@ -40,21 +43,27 @@ pub const AdminEmailInfo = struct {
     pub fn create2(subject: ?*String, textBody: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicEmailInfo, "create2", .{ subject, textBody }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(subject, textBody);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, subject: ?*String, textBody: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ subject, textBody });
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N66016: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66016 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         }
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
-        const adminConfigurationInterface: ?*AdminConfigurationInterface = Inheritance.cast(?*AdminConfigurationInterface, AdminConfiguration.create());
+        const adminConfigurationInterface: ?*AdminConfigurationInterface = Inheritance.upcast(?*AdminConfigurationInterface, Inheritance.cast(?*AdminConfigurationInterface, AdminConfiguration.create()));
         const contextConfigurationInterface: ?*ContextConfigurationInterface = Inheritance.upcast(?*ContextConfigurationInterface, adminConfigurationInterface.?.getContextConfigurationInterface());
         const emailServerConfigurationInterface: ?*EmailServerConfigurationInterface = Inheritance.upcast(?*EmailServerConfigurationInterface, contextConfigurationInterface.?.getEmailServerConfigurationInterface());
         _ = Inheritance.call(self, "setEmailServerConfigurationInterface", .{ emailServerConfigurationInterface });

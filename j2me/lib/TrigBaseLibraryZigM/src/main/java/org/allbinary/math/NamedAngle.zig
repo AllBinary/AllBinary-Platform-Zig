@@ -38,11 +38,17 @@ pub const NamedAngle = struct {
     pub fn create2(angle: i16, name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Angle, "create1", .{ angle }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(angle, name);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, angle: i16, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ angle });
         this.initFields();
         this.name = name;
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

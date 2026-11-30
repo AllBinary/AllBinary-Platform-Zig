@@ -57,13 +57,19 @@ pub const TimeHudWidget = struct {
     pub fn create5(location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor, timer: ?*HudTimer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, bufferZone, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(location, direction, bufferZone, basicColor, timer);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor, timer: ?*HudTimer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, bufferZone, basicColor });
         this.initFields();
         this.timer = timer;
         _ = this.set();
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,7 +77,7 @@ pub const TimeHudWidget = struct {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), 5));
         self.offset = Inheritance.plus(Inheritance.call(font.?, "stringWidth", .{ self.TIME_STRING }), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 3 }));
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
@@ -88,12 +94,12 @@ pub const TimeHudWidget = struct {
     
 
     pub fn getTimer(self: *Self) ?*HudTimer {
-        return self.timer;
+        return Inheritance.upcast(?*HudTimer, self.timer);
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paintDX", .{ graphics, self.TIME_CHAR_ARRAY, 0, @as(i32, @intCast(self.TIME_CHAR_ARRAY.len)), self.string, 0, self.totalDigits, self.offset });
+        _ = Inheritance.callSuper(&self.base, "paintDX", .{ graphics, self.TIME_CHAR_ARRAY, 0, @as(i32, @intCast(self.TIME_CHAR_ARRAY.len)), self.string, 0, self.totalDigits, self.offset });
     }
 };
 

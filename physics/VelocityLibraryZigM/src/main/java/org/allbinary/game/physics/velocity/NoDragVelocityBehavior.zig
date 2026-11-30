@@ -24,19 +24,34 @@ pub const NoDragVelocityBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.velocity.NoDragVelocityBehavior";
     base: VelocityBehaviorBase = undefined,
-    pub var instance: ?*NoDragVelocityBehavior = undefined;
+    pub var instance: ?*NoDragVelocityBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoDragVelocityBehavior.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(VelocityBehaviorBase);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = VelocityBehaviorBase.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
 };
 

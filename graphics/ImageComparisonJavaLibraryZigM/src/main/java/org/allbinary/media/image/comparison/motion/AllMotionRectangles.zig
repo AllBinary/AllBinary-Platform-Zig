@@ -22,8 +22,10 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const ImageComparisonResult = @import("org/allbinary/media/image/comparison/ImageComparisonResult.zig").ImageComparisonResult;
 const PixelDelta = @import("org/allbinary/media/image/comparison/pixel/PixelDelta.zig").PixelDelta;
+const Rectangle = MotionRectangles.Rectangle;
 const MotionRectangle = @import("org/allbinary/media/image/comparison/motion/MotionRectangle.zig").MotionRectangle;
 const MotionRectangles = @import("org/allbinary/media/image/comparison/motion/MotionRectangles.zig").MotionRectangles;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllMotionRectangles = struct {
     const Self = @This();
@@ -35,10 +37,16 @@ pub const AllMotionRectangles = struct {
     pub fn create1(imageComparisonResult: ?*ImageComparisonResult) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MotionRectangles, "create2", .{ AllMotionRectangles.NAME, imageComparisonResult }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(imageComparisonResult);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, imageComparisonResult: ?*ImageComparisonResult) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ AllMotionRectangles.NAME, imageComparisonResult });
         _ = Inheritance.call(this, "createMotionRectangles", .{ imageComparisonResult });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -49,7 +57,7 @@ pub const AllMotionRectangles = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const pixelDelta: ?*PixelDelta = Inheritance.cast(?*PixelDelta, Inheritance.call(vector.?, "get", .{ index }));
+            const pixelDelta: ?*PixelDelta = Inheritance.upcast(?*PixelDelta, Inheritance.cast(?*PixelDelta, Inheritance.call(vector.?, "get", .{ index })));
             _ = Inheritance.call(self, "addPixelDeltaToAMotionRectangle", .{ pixelDelta });
             }
         }
@@ -63,15 +71,15 @@ pub const AllMotionRectangles = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const motionRectangle: ?*MotionRectangle = Inheritance.cast(?*MotionRectangle, Inheritance.call(vector.?, "get", .{ index }));
+            const motionRectangle: ?*MotionRectangle = Inheritance.upcast(?*MotionRectangle, Inheritance.cast(?*MotionRectangle, Inheritance.call(vector.?, "get", .{ index })));
             if (Inheritance.call(self, "shouldPixelDeltaPartOfMotionRectangle", .{ motionRectangle, pixelDelta })) {
-                var newWidth: i32 = Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getX").getX() - motionRectangle.?.getRectangle().?.x;
-                var newHeight: i32 = Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getY").getY() - motionRectangle.?.getRectangle().?.y;
-                if (newWidth < motionRectangle.?.getRectangle().?.width) {
-                    newWidth = motionRectangle.?.getRectangle().?.width;
+                var newWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getX").getX(), Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "x").*);
+                var newHeight: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getY").getY(), Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "y").*);
+                if (Inheritance.arithmetic(.less, newWidth, Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "width").*)) {
+                    newWidth = Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "width").*;
                 }
-                if (newHeight < motionRectangle.?.getRectangle().?.height) {
-                    newHeight = motionRectangle.?.getRectangle().?.height;
+                if (Inheritance.arithmetic(.less, newHeight, Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "height").*)) {
+                    newHeight = Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "height").*;
                 }
                 _ = Inheritance.call(motionRectangle.?.getRectangle().?, "setSize", .{ newWidth, newHeight });
                 return true;
@@ -96,10 +104,10 @@ pub const AllMotionRectangles = struct {
     // throws Exception
     pub fn shouldPixelDeltaPartOfMotionRectangle(self: *Self, motionRectangle: ?*MotionRectangle, pixelDelta: ?*PixelDelta) bool {
         var isPixelLeftOfTheRectangle: bool = false;
-        if (motionRectangle.?.getRectangle().?.y > Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getY").getY()) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("PixelAboveTheRectangle"); break :exception error.Exception; }});
+        if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "y").*, Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getY").getY())) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PixelAboveTheRectangle") }; break :exception error.Exception; }});
         }
-        if (motionRectangle.?.getRectangle().?.x > Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getX").getX()) {
+        if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "x").*, Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getX").getX())) {
             isPixelLeftOfTheRectangle = true;
         }
         if (!isPixelLeftOfTheRectangle) {
@@ -111,11 +119,11 @@ pub const AllMotionRectangles = struct {
 
     // throws Exception
     pub fn isPixelDeltaLikelyPartOfMotionRectangle(self: *Self, motionRectangle: ?*MotionRectangle, pixelDelta: ?*PixelDelta) bool {
-        const maxX: i32 = motionRectangle.?.getRectangle().?.x + motionRectangle.?.getRectangle().?.width;
-        const maxY: i32 = motionRectangle.?.getRectangle().?.y + motionRectangle.?.getRectangle().?.height;
-        const horizontalDistance: i32 = Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getX").getX() - maxX;
-        const verticalDistance: i32 = Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getY").getY() - maxY;
-        if (horizontalDistance < Inheritance.fieldPointer(self, "MAX_PIXEL_DISTANCE_THRESHOLD").* and verticalDistance < Inheritance.fieldPointer(self, "MAX_PIXEL_DISTANCE_THRESHOLD").*) {
+        const maxX: i32 = Inheritance.plus(Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "x").*, Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "width").*);
+        const maxY: i32 = Inheritance.plus(Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "y").*, Inheritance.fieldPointer(motionRectangle.?.getRectangle().?, "height").*);
+        const horizontalDistance: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getX").getX(), maxX);
+        const verticalDistance: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(pixelDelta.?.getPoint().?, "getY").getY(), maxY);
+        if (Inheritance.arithmetic(.less, horizontalDistance, Inheritance.fieldPointer(self, "MAX_PIXEL_DISTANCE_THRESHOLD").*) and Inheritance.arithmetic(.less, verticalDistance, Inheritance.fieldPointer(self, "MAX_PIXEL_DISTANCE_THRESHOLD").*)) {
             return true;
         }
         return false;

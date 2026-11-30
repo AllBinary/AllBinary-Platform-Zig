@@ -31,10 +31,10 @@ pub const AdvancedRTSPlayerLayerInterface = struct {
     object: Object,
     base: RTSPlayerLayerInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getAdvancedPlayerOwnedRTSLayersFn: *const fn (pointer: *anyopaque) ?*AdvancedPlayerOwnedRTSLayers,
-    isLocalPlayerFn: *const fn (pointer: *anyopaque) bool,
-    getGameTypeFn: *const fn (pointer: *anyopaque) ?*GameType,
-    getDecalBasicColorFn: *const fn (pointer: *anyopaque) ?*BasicColor,
+    getAdvancedPlayerOwnedRTSLayersFn: *const fn (interface_pointer: *anyopaque) ?*AdvancedPlayerOwnedRTSLayers,
+    isLocalPlayerFn: *const fn (interface_pointer: *anyopaque) bool,
+    getGameTypeFn: *const fn (interface_pointer: *anyopaque) ?*GameType,
+    getDecalBasicColorFn: *const fn (interface_pointer: *anyopaque) ?*BasicColor,
 
     pub fn getAdvancedPlayerOwnedRTSLayers(self: *Self) ?*AdvancedPlayerOwnedRTSLayers {
         return self.getAdvancedPlayerOwnedRTSLayersFn(self.pointer);
@@ -58,26 +58,27 @@ pub const AdvancedRTSPlayerLayerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getAdvancedPlayerOwnedRTSLayers(pointer: *anyopaque) ?*AdvancedPlayerOwnedRTSLayers {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAdvancedPlayerOwnedRTSLayers(interface_pointer: *anyopaque) ?*AdvancedPlayerOwnedRTSLayers {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AdvancedPlayerOwnedRTSLayers, Inheritance.receiver(implementation, "getAdvancedPlayerOwnedRTSLayers").getAdvancedPlayerOwnedRTSLayers());
             }
-            fn isLocalPlayer(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isLocalPlayer(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isLocalPlayer").isLocalPlayer();
             }
-            fn getGameType(pointer: *anyopaque) ?*GameType {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGameType(interface_pointer: *anyopaque) ?*GameType {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GameType, Inheritance.receiver(implementation, "getGameType").getGameType());
             }
-            fn getDecalBasicColor(pointer: *anyopaque) ?*BasicColor {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDecalBasicColor(interface_pointer: *anyopaque) ?*BasicColor {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicColor, Inheritance.receiver(implementation, "getDecalBasicColor").getDecalBasicColor());
             }
         };

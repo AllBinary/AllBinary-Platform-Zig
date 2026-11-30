@@ -23,11 +23,18 @@ pub const CssPropertyValueData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.visual.dhtml.style.css.property.CssPropertyValueData";
     NAME: ?*String = null,
-    var instance: ?*CssPropertyValueData = undefined;
+    var instance: ?*CssPropertyValueData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CssPropertyValueData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const CssPropertyValueData = struct {
     
 
     pub fn getInstance() ?*CssPropertyValueData {
-        return Inheritance.upcast(?*CssPropertyValueData, CssPropertyValueData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CssPropertyValueData, Inheritance.upcast(?*CssPropertyValueData, CssPropertyValueData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

@@ -25,23 +25,37 @@ pub const NullCloseable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.NullCloseable";
     // Implements Closeable
-    pub var NULL_CLOSEABLE: ?*NullCloseable = undefined;
+    pub var NULL_CLOSEABLE: ?*NullCloseable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_CLOSEABLE = NullCloseable.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws IOException
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

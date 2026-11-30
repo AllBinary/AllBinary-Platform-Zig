@@ -24,11 +24,11 @@ const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").
 const Item = @import("javax/microedition/lcdui/Item.zig").Item;
 const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
 const StringItem = @import("javax/microedition/lcdui/StringItem.zig").StringItem;
+const MIDPUtil = @import("org/allbinary/MIDPUtil.zig").MIDPUtil;
 const GameCommandsFactory = @import("org/allbinary/game/commands/GameCommandsFactory.zig").GameCommandsFactory;
 const GamePersistanceSingleton = @import("org/allbinary/game/configuration/persistance/GamePersistanceSingleton.zig").GamePersistanceSingleton;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const CommandForm = @import("org/allbinary/graphics/displayable/screen/CommandForm.zig").CommandForm;
-const MEUtil = @import("org/allbinary/logic/MEUtil.zig").MEUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
@@ -39,11 +39,11 @@ pub const LoadGameForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.LoadGameForm";
     base: CommandForm = undefined,
-    meUtil: ?*MEUtil = null,
+    meUtil: ?*MIDPUtil = null,
     areChoices: bool = false,
 
     fn initFields(this: *Self) void {
-        this.meUtil = Inheritance.upcast(?*MEUtil, MEUtil.getInstance());
+        this.meUtil = Inheritance.upcast(?*MIDPUtil, MIDPUtil.getInstance());
         this.areChoices = false;
     }
     
@@ -51,13 +51,19 @@ pub const LoadGameForm = struct {
     pub fn create4(commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CommandForm, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(commandListener, title, backgrounBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, commandListener: ?*CommandListener, title: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         _ = this.update();
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -76,10 +82,10 @@ pub const LoadGameForm = struct {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(GamePersistanceSingleton.getInstance().?, "getIds").getIds());
         _ = Inheritance.receiver(self, "deleteAll").deleteAll();
         if (list.?.size() > 0) {
-            _ = Inheritance.call(self, "add", .{ list, String.literal("Select A Saved Game"), Choice.EXCLUSIVE });
+            _ = Inheritance.call(self, "add", .{ list, String.literal("Select A Saved Game"), (jclinit_N66851: { Inheritance.clinit(Choice); break :jclinit_N66851 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
             self.areChoices = true;
         } else {
-            _ = Inheritance.call(self.meUtil.?, "appendItem", .{ self, Inheritance.callStatic(StringItem, "create3", .{ String.literal("No Saved Games"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Item.PLAIN }) });
+            _ = Inheritance.call(self.meUtil.?, "appendItem", .{ self, Inheritance.callStatic(StringItem, "create3", .{ String.literal("No Saved Games"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66772: { Inheritance.clinit(Item); break :jclinit_N66772 Inheritance.Declaring(Item, "PLAIN").PLAIN; }) }) });
             self.areChoices = false;
         }
         _ = Inheritance.receiver(&self.base, "update").update();
@@ -98,23 +104,23 @@ pub const LoadGameForm = struct {
     pub fn getChoiceGroup(self: *Self, list: ?*BasicArrayList, name: ?*String, option: i32) ?*ChoiceGroup {
         const METHOD_NAME: ?*String = String.literal("getChoiceGroup");
         const ADDING_CHOICE: ?*String = String.literal("Adding Choice: ");
-        const choiceGroup: ?*ChoiceGroup = Inheritance.callStatic(ChoiceGroup, "create4", .{ name, option, Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), NullImage.NULL_IMAGE_ARRAY });
+        const choiceGroup: ?*ChoiceGroup = Inheritance.callStatic(ChoiceGroup, "create4", .{ name, option, Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), (jclinit_N67371: { Inheritance.clinit(NullImage); break :jclinit_N67371 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; }) });
         const size: i32 = list.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ ADDING_CHOICE }).?, "append", .{ Object.toString(Object.of(anyType)) }))), self, METHOD_NAME });
-            _ = Inheritance.call(choiceGroup.?, "append", .{ Object.toString(Object.of(anyType)), NullImage.NULL_IMAGE });
+            _ = Inheritance.call(choiceGroup.?, "append", .{ Object.toString(Object.of(anyType)), (jclinit_N67653: { Inheritance.clinit(NullImage); break :jclinit_N67653 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }) });
             }
         }
-        return choiceGroup;
+        return Inheritance.upcast(?*ChoiceGroup, choiceGroup);
     }
     
 
     pub fn getSelectedId(self: *Self) i32 {
         if (self.areChoices) {
-            const choiceGroup: ?*ChoiceGroup = Inheritance.cast(?*ChoiceGroup, Inheritance.call(self, "get", .{ 0 }));
+            const choiceGroup: ?*ChoiceGroup = Inheritance.upcast(?*ChoiceGroup, Inheritance.cast(?*ChoiceGroup, Inheritance.call(self, "get", .{ 0 })));
             return Inheritance.receiver(choiceGroup.?, "getSelectedIndex").getSelectedIndex();
         } else {
             return -1;
@@ -124,7 +130,7 @@ pub const LoadGameForm = struct {
 
     pub fn getSelectedText(self: *Self) i32 {
         if (self.areChoices) {
-            const choiceGroup: ?*ChoiceGroup = Inheritance.cast(?*ChoiceGroup, Inheritance.call(self, "get", .{ 0 }));
+            const choiceGroup: ?*ChoiceGroup = Inheritance.upcast(?*ChoiceGroup, Inheritance.cast(?*ChoiceGroup, Inheritance.call(self, "get", .{ 0 })));
             const value: i32 = Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.call(choiceGroup.?, "getString", .{ Inheritance.receiver(choiceGroup.?, "getSelectedIndex").getSelectedIndex() }) }).?, "intValue").intValue();
             return value;
         } else {

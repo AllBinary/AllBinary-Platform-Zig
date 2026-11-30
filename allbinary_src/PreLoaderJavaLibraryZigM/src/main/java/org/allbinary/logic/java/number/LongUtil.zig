@@ -30,19 +30,25 @@ pub const LongUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn fillIn(end: ?*String) ?*String {
         const frameStringBuffer: ?*StringMaker = StringMaker.create();
-        if (frameStringBuffer.?.length() < LongData.MAX_LONG_LENGTH) {
+        if (Inheritance.arithmetic(.less, frameStringBuffer.?.length(), (jclinit_N65738: { Inheritance.clinit(LongData); break :jclinit_N65738 Inheritance.Declaring(LongData, "MAX_LONG_LENGTH").MAX_LONG_LENGTH; }))) {
             const commonPhoneStrings: ?*CommonPhoneStrings = Inheritance.upcast(?*CommonPhoneStrings, CommonPhoneStrings.getInstance());
-            const size: i32 = LongData.MAX_LONG_LENGTH - frameStringBuffer.?.length();
+            const size: i32 = Inheritance.arithmetic(.subtract, (jclinit_N65832: { Inheritance.clinit(LongData); break :jclinit_N65832 Inheritance.Declaring(LongData, "MAX_LONG_LENGTH").MAX_LONG_LENGTH; }), frameStringBuffer.?.length());
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                _ = Inheritance.call(frameStringBuffer.?, "append", .{ commonPhoneStrings.?.ZERO });
+                _ = Inheritance.call(frameStringBuffer.?, "append", .{ Inheritance.fieldPointer(commonPhoneStrings.?, "ZERO").* });
                 }
             }
         }

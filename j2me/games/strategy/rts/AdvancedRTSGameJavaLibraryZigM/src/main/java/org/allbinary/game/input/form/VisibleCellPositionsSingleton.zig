@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const SimpleTiledLayer = @import("javax/microedition/lcdui/game/SimpleTiledLayer.zig").SimpleTiledLayer;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const SimpleTiledLayer = @import("javax/microedition/lcdui/game/SimpleTiledLayer.zig").SimpleTiledLayer;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const RTSLayerEvent = @import("org/allbinary/game/layer/RTSLayerEvent.zig").RTSLayerEvent;
 const BuildingEventListenerInterface = @import("org/allbinary/game/layer/building/event/BuildingEventListenerInterface.zig").BuildingEventListenerInterface;
 const LocalPlayerBuildingEventHandler = @import("org/allbinary/game/layer/building/event/LocalPlayerBuildingEventHandler.zig").LocalPlayerBuildingEventHandler;
@@ -32,6 +32,7 @@ const ScrollMapEventListenerInterface = @import("org/allbinary/layer/event/Scrol
 const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const AllBinaryEventObject = @import("org/allbinary/logic/util/event/AllBinaryEventObject.zig").AllBinaryEventObject;
 const EventStrings = @import("org/allbinary/logic/util/event/EventStrings.zig").EventStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const VisibleCellPositionsSingleton = struct {
     const Self = @This();
@@ -45,17 +46,24 @@ pub const VisibleCellPositionsSingleton = struct {
     currentIndex: i32 = 0,
     // Implements BuildingEventListenerInterface
     // Implements ScrollMapEventListenerInterface
-    var instance: ?*VisibleCellPositionsSingleton = undefined;
+    var instance: ?*VisibleCellPositionsSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = VisibleCellPositionsSingleton.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.stationaryVisibleCellPositions = NullUtil.getInstance().?.NULL_SHORT_ARRAY_ARRAY;
-        this.visibleCellPositions = NullUtil.getInstance().?.NULL_SHORT_ARRAY_ARRAY;
-        this.currentlyVisibleCellPositions = NullUtil.getInstance().?.NULL_SHORT_ARRAY_ARRAY;
+        this.stationaryVisibleCellPositions = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_SHORT_ARRAY_ARRAY").*;
+        this.visibleCellPositions = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_SHORT_ARRAY_ARRAY").*;
+        this.currentlyVisibleCellPositions = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_SHORT_ARRAY_ARRAY").*;
         this.ALL_VISIBLE_TILEDLAYER = Inheritance.callStatic(SimpleTiledLayer, "create4", .{ 0, 0, 0, 0 });
         this.simpleTiledLayer = this.ALL_VISIBLE_TILEDLAYER;
         this.paintSimpleTiledLayer = this.ALL_VISIBLE_TILEDLAYER;
@@ -64,17 +72,25 @@ pub const VisibleCellPositionsSingleton = struct {
     
 
     pub fn getInstance() ?*VisibleCellPositionsSingleton {
-        return Inheritance.upcast(?*VisibleCellPositionsSingleton, VisibleCellPositionsSingleton.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*VisibleCellPositionsSingleton, Inheritance.upcast(?*VisibleCellPositionsSingleton, VisibleCellPositionsSingleton.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(LocalPlayerBuildingEventHandler.getInstance().?, "addListenerInterface", .{ this });
         _ = Inheritance.call(ScrollMapEventHandler.getInstance().?, "addListenerInterface", .{ this });
-        return this;
     }
     
 
@@ -92,7 +108,7 @@ pub const VisibleCellPositionsSingleton = struct {
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
@@ -113,7 +129,7 @@ pub const VisibleCellPositionsSingleton = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const cellPosition: ?*CellPosition = Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index }));
+            const cellPosition: ?*CellPosition = Inheritance.upcast(?*CellPosition, Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })));
             self.stationaryVisibleCellPositions[@intCast(Inheritance.receiver(cellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(cellPosition.?, "getColumn").getColumn())] += 1;
             }
         }
@@ -124,7 +140,7 @@ pub const VisibleCellPositionsSingleton = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const cellPosition: ?*CellPosition = Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index }));
+            const cellPosition: ?*CellPosition = Inheritance.upcast(?*CellPosition, Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })));
             self.stationaryVisibleCellPositions[@intCast(Inheritance.receiver(cellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(cellPosition.?, "getColumn").getColumn())] -= 1;
             }
         }
@@ -168,7 +184,7 @@ pub const VisibleCellPositionsSingleton = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const cellPosition: ?*CellPosition = Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index }));
+            const cellPosition: ?*CellPosition = Inheritance.upcast(?*CellPosition, Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })));
             self.visibleCellPositions[@intCast(Inheritance.receiver(cellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(cellPosition.?, "getColumn").getColumn())] += 1;
             }
         }
@@ -176,7 +192,7 @@ pub const VisibleCellPositionsSingleton = struct {
     
 
     pub fn isVisible(self: *Self, cellPosition: ?*CellPosition) bool {
-        if (self.visibleCellPositions[@intCast(Inheritance.receiver(cellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(cellPosition.?, "getColumn").getColumn())] > 0) {
+        if (Inheritance.arithmetic(.greater, self.visibleCellPositions[@intCast(Inheritance.receiver(cellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(cellPosition.?, "getColumn").getColumn())], 0)) {
             return true;
         } else {
             return false;
@@ -200,7 +216,7 @@ pub const VisibleCellPositionsSingleton = struct {
     
 
     pub fn getSimpleTiledLayer(self: *Self) ?*SimpleTiledLayer {
-        return self.simpleTiledLayer;
+        return Inheritance.upcast(?*SimpleTiledLayer, self.simpleTiledLayer);
     }
 };
 

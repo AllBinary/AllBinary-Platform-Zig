@@ -38,21 +38,27 @@ pub const ImageArrayAnimation = struct {
     anchor: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.imageArray = NullImage.NULL_IMAGE_ARRAY;
+        this.imageArray = (jclinit_N65818: { Inheritance.clinit(NullImage); break :jclinit_N65818 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; });
         this.totalFrames = 0;
-        this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, CircularIndexUtil.NULL_CIRCULAR_INDEX_UTIL);
-        this.anchor = Anchor.TOP_LEFT;
+        this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, (jclinit_N65899: { Inheritance.clinit(CircularIndexUtil); break :jclinit_N65899 Inheritance.Declaring(CircularIndexUtil, "NULL_CIRCULAR_INDEX_UTIL").NULL_CIRCULAR_INDEX_UTIL; }));
+        this.anchor = (jclinit_N66861: { Inheritance.clinit(Anchor); break :jclinit_N66861 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create2(imageArray: []?*Image, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(imageArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, imageArray: []?*Image, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "setImageArray", .{ imageArray });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -89,12 +95,12 @@ pub const ImageArrayAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

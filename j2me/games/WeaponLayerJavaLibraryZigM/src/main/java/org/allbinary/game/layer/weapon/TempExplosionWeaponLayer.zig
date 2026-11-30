@@ -26,7 +26,7 @@ pub const TempExplosionWeaponLayer = struct {
     timeDelayHelper: ?*TimeDelayHelper = null,
 
     fn initFields(this: *Self) void {
-        this.weaponProperties = Inheritance.callStatic(WeaponProperties, "create5", .{ -1, -1, 0, 1000, @as(i16, @intCast(0)) });
+        this.weaponProperties = Inheritance.callStatic(WeaponProperties, "create5", .{ -1, -1, 0, 1000, Inheritance.number(i16, 0) });
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 0 });
     }
     
@@ -34,11 +34,17 @@ pub const TempExplosionWeaponLayer = struct {
     pub fn create6(name: ?*String, movement: ?*Movement, animationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase, timeDelay: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SimpleWeaponLayer, "create8", .{ name, RemoteInfo.REMOTE_INFO, -1, movement, animationInterface, SimpleWeaponLayer.createDestroyed(), rectangle, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(name, movement, animationInterface, rectangle, viewPosition, timeDelay);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, name: ?*String, movement: ?*Movement, animationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase, timeDelay: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ name, (jclinit_N66011: { Inheritance.clinit(RemoteInfo); break :jclinit_N66011 Inheritance.Declaring(RemoteInfo, "REMOTE_INFO").REMOTE_INFO; }), -1, movement, animationInterface, SimpleWeaponLayer.createDestroyed(), rectangle, viewPosition });
         this.initFields();
         Inheritance.fieldPointer(this.timeDelayHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.timeDelayHelper.?, "delay").*), timeDelay);
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -48,7 +54,7 @@ pub const TempExplosionWeaponLayer = struct {
             _ = Inheritance.call(Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface().?, "collide", .{ self, self });
             Inheritance.fieldPointer(self, "totalDamage").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "totalDamage").*), Inheritance.receiver(self, "getInitDamage").getInitDamage() + 1);
         }
-        _ = Inheritance.call(&self.base, "processTick", .{ allBinaryLayerManager });
+        _ = Inheritance.callSuper(&self.base, "processTick", .{ allBinaryLayerManager });
     }
 };
 

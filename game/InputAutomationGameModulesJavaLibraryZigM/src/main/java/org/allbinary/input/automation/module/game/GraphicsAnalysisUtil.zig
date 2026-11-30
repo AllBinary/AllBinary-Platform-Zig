@@ -23,6 +23,7 @@ const ColorCacheFactory = @import("org/allbinary/graphics/color/ColorCacheFactor
 const ColorCacheable = @import("org/allbinary/graphics/color/ColorCacheable.zig").ColorCacheable;
 const AutomaticCacheInterface = @import("org/allbinary/logic/util/cache/AutomaticCacheInterface.zig").AutomaticCacheInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GraphicsAnalysisUtil = struct {
     const Self = @This();
@@ -33,7 +34,13 @@ pub const GraphicsAnalysisUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -41,14 +48,14 @@ pub const GraphicsAnalysisUtil = struct {
     pub fn getNominator(bufferedImage: ?*BufferedImage, min_x: ?*Integer, max_x: ?*Integer, y: ?*Integer) f64 {
         {
             var index: i32 = max_x.?.intValue();
-            while (index > min_x.?.intValue()) : (index -= 1) {
+            while (Inheritance.arithmetic(.greater, index, min_x.?.intValue())) : (index -= 1) {
             const colorInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.call(bufferedImage.?, "getRGB", .{ index, y.?.intValue() }) }));
             const automaticCacheInterface: ?*AutomaticCacheInterface = Inheritance.upcast(?*AutomaticCacheInterface, ColorCacheFactory.getInstance());
-            const colorCacheable: ?*ColorCacheable = Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger }));
+            const colorCacheable: ?*ColorCacheable = Inheritance.upcast(?*ColorCacheable, Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger })));
             const color: ?*Color = Inheritance.upcast(?*Color, colorCacheable.?.getColor());
-            if (color.?.getRed() < GraphicsAnalysisUtil.MAX and color.?.getGreen() < GraphicsAnalysisUtil.MAX and color.?.getBlue() < GraphicsAnalysisUtil.MAX) {
+            if (Inheritance.arithmetic(.less, color.?.getRed(), GraphicsAnalysisUtil.MAX) and Inheritance.arithmetic(.less, color.?.getGreen(), GraphicsAnalysisUtil.MAX) and Inheritance.arithmetic(.less, color.?.getBlue(), GraphicsAnalysisUtil.MAX)) {
             } else {
-                return index - min_x.?.intValue();
+                return Inheritance.arithmetic(.subtract, index, min_x.?.intValue());
             }
             }
         }

@@ -31,7 +31,10 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const CustomizerUtil = @import("views/business/context/modules/storefront/customizer/CustomizerUtil.zig").CustomizerUtil;
 const StoreCustomizerComponentUtil = @import("views/business/context/modules/storefront/customizer/StoreCustomizerComponentUtil.zig").StoreCustomizerComponentUtil;
 const CssCustomizerView = @import("views/business/context/modules/storefront/customizer/includes/style/css/CssCustomizerView.zig").CssCustomizerView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InsertCssValidationView = struct {
     const Self = @This();
@@ -48,49 +51,55 @@ pub const InsertCssValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CssCustomizerView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         const requestHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(Inheritance.callStatic(NameSpaceRequestParams, "create1", .{ Inheritance.receiver(this, "getPageContext").getPageContext() }), "toHashMap").toHashMap());
         Inheritance.fieldPointer(this, "styleValidationInterface").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "styleValidationInterface").*), Inheritance.callStatic(CssStyleValidation, "create1", .{ requestHashMap }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            const isValid_: ?*Boolean = Inheritance.upcast(?*Boolean, Boolean.TRUE);
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Started Validation"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            const isValid_: ?*Boolean = Inheritance.upcast(?*Boolean, (jclinit_N66518: { Inheritance.clinit(Boolean); break :jclinit_N66518 Inheritance.Declaring(Boolean, "TRUE").TRUE; }));
+            if (Inheritance.call((jclinit_N66560: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66560 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Started Validation"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
             }
-            if (Object.same(isValid_, Boolean.TRUE)) {
-                _ = Inheritance.call(CustomizerUtil.getInstance().?, "insert", .{ Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface(), Inheritance.cast(?*DomNodeInterface, Inheritance.fieldPointer(self, "styleValidationInterface").*) });
+            if (Object.same(isValid_, (jclinit_N66679: { Inheritance.clinit(Boolean); break :jclinit_N66679 Inheritance.Declaring(Boolean, "TRUE").TRUE; }))) {
+                _ = Inheritance.call(CustomizerUtil.getInstance().?, "insert", .{ self.getTransformInfoInterface(), Inheritance.cast(?*DomNodeInterface, Inheritance.fieldPointer(self, "styleValidationInterface").*) });
             }
-            return isValid_;
+            return Inheritance.upcast(?*Boolean, isValid_);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N66811: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66811 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66926: { Inheritance.clinit(Boolean); break :jclinit_N66926 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N67088: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67088 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Getting Validation Info");
@@ -98,14 +107,14 @@ pub const InsertCssValidationView = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -113,13 +122,19 @@ pub const InsertCssValidationView = struct {
     // throws Exception
     pub fn view(self: *Self) ?*String {
         { // try
-            return Inheritance.upcast(?*String, Inheritance.call(StoreCustomizerComponentUtil.getInstance().?, "generate", .{ Inheritance.fieldPointer(self, "abeClientInformation").*, Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface() }));
+            return Inheritance.upcast(?*String, Inheritance.call(StoreCustomizerComponentUtil.getInstance().?, "generate", .{ Inheritance.fieldPointer(self, "abeClientInformation").*, self.getTransformInfoInterface() }));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N67422: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67422 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

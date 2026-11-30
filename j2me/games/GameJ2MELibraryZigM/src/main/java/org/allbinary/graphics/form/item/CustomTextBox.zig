@@ -50,10 +50,17 @@ pub const CustomTextBox = struct {
     
 
     pub fn create8(cmdListener: ?*CommandListener, label: ?*String, text: ?*String, maxSize: i32, constraints: i32, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
-        _ = constraints;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameCommandCanvas, "create4", .{ cmdListener, label, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(cmdListener, label, text, maxSize, constraints, font, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, cmdListener: ?*CommandListener, label: ?*String, text: ?*String, maxSize: i32, constraints: i32, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = constraints;
+        Inheritance.construct(&this.base, "create4", .{ cmdListener, label, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
         const textFieldItem: ?*ABTextFieldItem = Inheritance.callStatic(ABTextFieldItem, "create10", .{ this, TextItemVisitor.create(), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*, maxSize, 0, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*, font, backgroundBasicColor, foregroundBasicColor });
@@ -61,12 +68,11 @@ pub const CustomTextBox = struct {
         this.textFieldItem = textFieldItem;
         _ = Inheritance.call(this, "setTitle", .{ label });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn submit(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -112,7 +118,7 @@ pub const CustomTextBox = struct {
     pub fn keyReleasedByDevice(self: *Self, keyCode: i32, deviceId: i32) void {
         _ = keyCode;
         _ = deviceId;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -124,7 +130,7 @@ pub const CustomTextBox = struct {
             _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.receiver(self, "getTitle").getTitle(), 8, 1, 0 });
         }
         _ = Inheritance.call(self, "paintXY", .{ graphics, 8, Inheritance.receiverOf(graphics.?.getFont().?, "getHeight").getHeight() + 2 });
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
     
 
@@ -134,7 +140,7 @@ pub const CustomTextBox = struct {
     
 
     pub fn getTextFieldItem(self: *Self) ?*ABTextFieldItem {
-        return self.textFieldItem;
+        return Inheritance.upcast(?*ABTextFieldItem, self.textFieldItem);
     }
 };
 

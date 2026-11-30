@@ -62,7 +62,7 @@ pub const TouchButton = struct {
         
         
         
-        this.rectangleP = Inheritance.upcast(?*Rectangle, RectangleFactory.SINGLETON);
+        this.rectangleP = Inheritance.upcast(?*Rectangle, (jclinit_N66619: { Inheritance.clinit(RectangleFactory); break :jclinit_N66619 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }));
         
         this.animationX = 0;
         this.animationY = 0;
@@ -79,7 +79,14 @@ pub const TouchButton = struct {
     pub fn create7(touchButtonInput: ?*TouchButtonInput, animationInterface: ?*Animation, hintAnimationInterface: ?*Animation, rawRectangle: ?*Rectangle, cellPosition: ?*CellPosition, xBorder: i32, yBorder: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit7(touchButtonInput, animationInterface, hintAnimationInterface, rawRectangle, cellPosition, xBorder, yBorder);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, touchButtonInput: ?*TouchButtonInput, animationInterface: ?*Animation, hintAnimationInterface: ?*Animation, rawRectangle: ?*Rectangle, cellPosition: ?*CellPosition, xBorder: i32, yBorder: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.touchButtonInput = touchButtonInput;
         this.animationInterface = animationInterface;
@@ -91,7 +98,6 @@ pub const TouchButton = struct {
         _ = this.updateRectangle();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Created: ") }).?, "append", .{ Object.toString(Object.of(this)) }))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -122,17 +128,17 @@ pub const TouchButton = struct {
     
 
     pub fn getCellPosition(self: *Self) ?*CellPosition {
-        return self.cellPositionP;
+        return Inheritance.upcast(?*CellPosition, self.cellPositionP);
     }
     
 
     pub fn getRectangle(self: *Self) ?*Rectangle {
-        return self.rectangleP;
+        return Inheritance.upcast(?*Rectangle, self.rectangleP);
     }
     
 
     pub fn getTouchButtonInput(self: *Self) ?*TouchButtonInput {
-        return self.touchButtonInput;
+        return Inheritance.upcast(?*TouchButtonInput, self.touchButtonInput);
     }
     
 

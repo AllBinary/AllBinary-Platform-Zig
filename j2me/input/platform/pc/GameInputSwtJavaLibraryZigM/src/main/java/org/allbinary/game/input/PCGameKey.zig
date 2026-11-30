@@ -31,13 +31,19 @@ pub const PCGameKey = struct {
     pub fn create2(keyCode: i32, name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Input, "create2", .{ keyCode, name }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(keyCode, name);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, keyCode: i32, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ keyCode, name });
         const id: i32 = Inheritance.receiver(this, "getId").getId();
         if (id >= 0) {
             _ = Inheritance.call(InputFactory.getInstance().?, "add", .{ id, this });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -51,7 +57,7 @@ pub const PCGameKey = struct {
         if (!Object.isNull(input)) {
             return Inheritance.upcast(?*String, input.?.getName());
         } else {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
     }
 };

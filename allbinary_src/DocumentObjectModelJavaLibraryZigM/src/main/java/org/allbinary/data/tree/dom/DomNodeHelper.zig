@@ -23,6 +23,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const DomSearchHelper = @import("org/allbinary/data/tree/dom/DomSearchHelper.zig").DomSearchHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DomNodeHelper = struct {
     const Self = @This();
@@ -32,17 +33,23 @@ pub const DomNodeHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getFirstChildElement(parentNode: ?*Node) ?*Node {
         var node: ?*Node = Inheritance.upcast(?*Node, parentNode.?.getFirstChild());
-        if (node != null and !Object.same(node.?.getNodeType(), Node.ELEMENT_NODE)) {
+        if (!Object.isNull(node) and !Object.same(node.?.getNodeType(), (jclinit_N65818: { Inheritance.clinit(Node); break :jclinit_N65818 Inheritance.Declaring(Node, "ELEMENT_NODE").ELEMENT_NODE; }))) {
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, parentNode.?.getChildNodes());
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 node = Inheritance.upcast(@TypeOf(node), Inheritance.call(nodeList.?, "item", .{ index }));
                 if (node.?.getNodeType() == 1) {
                     break;
@@ -50,16 +57,16 @@ pub const DomNodeHelper = struct {
                 }
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn getTextNodeValue(node: ?*Node) ?*String {
         const nodeTextNode: ?*Node = Inheritance.upcast(?*Node, node.?.getFirstChild());
-        if (nodeTextNode != null) {
+        if (!Object.isNull(nodeTextNode)) {
             return Inheritance.upcast(?*String, nodeTextNode.?.getNodeValue());
         } else {
-            return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
     }
     
@@ -76,10 +83,10 @@ pub const DomNodeHelper = struct {
         const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const nodeTextNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (Object.same(nodeTextNode.?.getNodeType(), Node.TEXT_NODE)) {
-                if (nodeTextNode != null) {
+            if (Object.same(nodeTextNode.?.getNodeType(), (jclinit_N66643: { Inheritance.clinit(Node); break :jclinit_N66643 Inheritance.Declaring(Node, "TEXT_NODE").TEXT_NODE; }))) {
+                if (!Object.isNull(nodeTextNode)) {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ nodeTextNode.?.getNodeValue() });
                 }
             }

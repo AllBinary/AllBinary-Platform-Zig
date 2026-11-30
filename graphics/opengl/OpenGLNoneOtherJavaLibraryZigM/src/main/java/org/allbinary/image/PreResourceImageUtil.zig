@@ -25,42 +25,57 @@ const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 pub const PreResourceImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.PreResourceImageUtil";
-    var instance: ?*PreResourceImageUtil = undefined;
+    var instance: ?*PreResourceImageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PreResourceImageUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PreResourceImageUtil {
-        return Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PreResourceImageUtil, Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.instance));
     }
     
 
     pub fn encapsulate(self: *Self, image: ?*Image) ?*Image {
-        _ = self;
-        return image;
+        _ = &self;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     pub fn updateGL(self: *Self, gl: ?*GL, image: ?*Image) void {
         _ = gl;
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn update(self: *Self, graphics: ?*Graphics, image: ?*Image) void {
         _ = graphics;
         _ = image;
-        _ = self;
+        _ = &self;
     }
 };
 

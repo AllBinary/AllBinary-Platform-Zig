@@ -50,6 +50,13 @@ pub const RaceTrackInfo = struct {
     pub fn create8(id: ?*Integer, name: ?*String, raceTrackFrictionProperties: ?*RaceTrackFrictionProperties, foregroundBasicColor: ?*BasicColor, backgroundBasicColor: ?*BasicColor, qualifyTime: i32, worstContinuePosition: i32, totalLaps: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit8(id, name, raceTrackFrictionProperties, foregroundBasicColor, backgroundBasicColor, qualifyTime, worstContinuePosition, totalLaps);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, id: ?*Integer, name: ?*String, raceTrackFrictionProperties: ?*RaceTrackFrictionProperties, foregroundBasicColor: ?*BasicColor, backgroundBasicColor: ?*BasicColor, qualifyTime: i32, worstContinuePosition: i32, totalLaps: i32) void {
+        _ = &this;
         this.initFields();
         this.id = id;
         this.name = name;
@@ -59,12 +66,11 @@ pub const RaceTrackInfo = struct {
         this.qualifyTime = qualifyTime;
         this.worstContinuePosition = worstContinuePosition;
         this.totalLaps = totalLaps;
-        return this;
     }
     
 
     pub fn getId(self: *Self) ?*Integer {
-        return self.id;
+        return Inheritance.upcast(?*Integer, self.id);
     }
     
 
@@ -74,7 +80,7 @@ pub const RaceTrackInfo = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -114,7 +120,7 @@ pub const RaceTrackInfo = struct {
     
 
     pub fn getForegroundBasicColor(self: *Self) ?*BasicColor {
-        return self.foregroundBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.foregroundBasicColor);
     }
     
 
@@ -124,7 +130,7 @@ pub const RaceTrackInfo = struct {
     
 
     pub fn getBackgroundBasicColor(self: *Self) ?*BasicColor {
-        return self.backgroundBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.backgroundBasicColor);
     }
     
 
@@ -134,7 +140,7 @@ pub const RaceTrackInfo = struct {
     
 
     pub fn getRaceTrackFrictionProperties(self: *Self) ?*RaceTrackFrictionProperties {
-        return self.raceTrackFrictionProperties;
+        return Inheritance.upcast(?*RaceTrackFrictionProperties, self.raceTrackFrictionProperties);
     }
     
 

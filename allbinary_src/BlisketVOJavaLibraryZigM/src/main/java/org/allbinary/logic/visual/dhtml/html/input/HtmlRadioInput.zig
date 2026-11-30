@@ -36,15 +36,21 @@ pub const HtmlRadioInput = struct {
     pub fn create4(before: ?*String, name: ?*String, value: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HtmlValueInput, "create5", .{ before, HtmlInputData.getInstance().?.RADIO, name, value, after }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(before, name, value, after);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, before: ?*String, name: ?*String, value: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ before, Inheritance.fieldPointer(HtmlInputData.getInstance().?, "RADIO").*, name, value, after });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setSelected(self: *Self) void {
-        _ = Inheritance.call(&self.base, "addAttribute", .{ self.CHECKED, BooleanFactory.getInstance().?.TRUE_STRING });
+        _ = Inheritance.callSuper(&self.base, "addAttribute", .{ self.CHECKED, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE_STRING").* });
     }
 };
 

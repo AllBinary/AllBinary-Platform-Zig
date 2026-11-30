@@ -28,11 +28,18 @@ pub const Scoreable = struct {
     pub const java_interfaces = .{ ScoreableInterface };
     points: i32 = 0,
     // Implements ScoreableInterface
-    pub var ID: ?*Integer = undefined;
+    pub var ID: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         ID = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 3 }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,11 +49,18 @@ pub const Scoreable = struct {
     
 
     pub fn create1(points: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(points);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, points: i32) void {
+        _ = &this;
         this.initFields();
         this.points = points;
-        return this;
     }
     
 

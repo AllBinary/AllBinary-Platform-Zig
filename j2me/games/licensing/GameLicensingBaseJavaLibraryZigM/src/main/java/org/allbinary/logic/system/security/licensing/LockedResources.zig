@@ -23,11 +23,18 @@ pub const LockedResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockedResources";
     LOCKED_DEMO_GAME_FEATURE_RESOURCE: ?*String = null,
-    var instance: ?*LockedResources = undefined;
+    var instance: ?*LockedResources = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LockedResources.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -35,15 +42,23 @@ pub const LockedResources = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LockedResources {
-        return Inheritance.upcast(?*LockedResources, LockedResources.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LockedResources, Inheritance.upcast(?*LockedResources, LockedResources.instance));
     }
 };
 

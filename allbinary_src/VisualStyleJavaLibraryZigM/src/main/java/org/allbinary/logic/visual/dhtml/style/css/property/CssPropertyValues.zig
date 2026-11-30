@@ -32,9 +32,12 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const CssPropertyData = @import("org/allbinary/logic/visual/dhtml/style/css/property/CssPropertyData.zig").CssPropertyData;
 const CssPropertyValueData = @import("org/allbinary/logic/visual/dhtml/style/css/property/CssPropertyValueData.zig").CssPropertyValueData;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssPropertyValues = struct {
     const Self = @This();
@@ -52,33 +55,46 @@ pub const CssPropertyValues = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.propertyValueVector = Inheritance.upcast(@TypeOf(this.propertyValueVector), BasicArrayListD.create());
-        return this;
     }
     
 
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         const indexPropertyValueHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         this.propertyValueVector = Inheritance.upcast(@TypeOf(this.propertyValueVector), BasicArrayListD.create());
-        const cssPropertyNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ CssPropertyValueData.getInstance().?.NAME, node.?.getChildNodes() }));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.STYLE })) {
+        const cssPropertyNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ Inheritance.fieldPointer(CssPropertyValueData.getInstance().?, "NAME").*, node.?.getChildNodes() }));
+        if (Inheritance.call((jclinit_N66439: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66439 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "STYLE").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Number Of Properties: "), cssPropertyNodeVector.?.size()), this, String.literal("CssProperties()") });
         }
         const size: i32 = cssPropertyNodeVector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const cssPropertyValueNode: ?*Node = Inheritance.cast(?*Node, Inheritance.call(cssPropertyNodeVector.?, "get", .{ index }));
-            const valueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ DomData.VALUE, cssPropertyValueNode.?.getChildNodes() }));
+            const cssPropertyValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.cast(?*Node, Inheritance.call(cssPropertyNodeVector.?, "get", .{ index })));
+            const valueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66697: { Inheritance.clinit(DomData); break :jclinit_N66697 Inheritance.Declaring(DomData, "VALUE").VALUE; }), cssPropertyValueNode.?.getChildNodes() }));
             const propertyValue: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ valueNode }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.STYLE })) {
+            if (Inheritance.call((jclinit_N66811: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66811 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "STYLE").* })) {
                 _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Property Value: "), propertyValue), this, String.literal("CssProperties()") });
             }
-            const indexNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ DomData.INDEX, cssPropertyValueNode.?.getChildNodes() }));
+            const indexNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66941: { Inheritance.clinit(DomData); break :jclinit_N66941 Inheritance.Declaring(DomData, "INDEX").INDEX; }), cssPropertyValueNode.?.getChildNodes() }));
             const indexValue: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ indexNode }));
             _ = Inheritance.call(indexPropertyValueHashMap.?, "put", .{ indexValue, propertyValue });
             }
@@ -88,11 +104,10 @@ pub const CssPropertyValues = struct {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
             const indexInt: ?*Integer = Inheritance.callStatic(Integer, "create1", .{ index });
-            const propertyValue: ?*String = Inheritance.cast(?*String, Inheritance.call(indexPropertyValueHashMap.?, "get", .{ String.valueOf(indexInt.?) }));
+            const propertyValue: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(indexPropertyValueHashMap.?, "get", .{ String.valueOf(indexInt.?) })));
             _ = Inheritance.call(this.propertyValueVector.?, "add", .{ propertyValue });
             }
         }
-        return this;
     }
     
 
@@ -105,27 +120,27 @@ pub const CssPropertyValues = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const value: ?*String = Inheritance.cast(?*String, Inheritance.call(self.propertyValueVector.?, "get", .{ index }));
+            const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.propertyValueVector.?, "get", .{ index })));
             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ cssPropertyValueData.?.NAME });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.BRACKET_OPEN });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(cssPropertyValueData.?, "NAME").* });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_OPEN").* });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.BRACKET_CLOSE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_CLOSE").* });
             _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of(stringBuffer)), value });
             index += 1;
             }
         }
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N68196: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68196 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.toHashMap());
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("CssPropertyValues HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toXmlNode()") });
         }
-        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueIndexNodes", .{ document, CssPropertyData.getInstance().?.VALUES, CssPropertyValueData.getInstance().?.NAME, self.propertyValueVector }));
+        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueIndexNodes", .{ document, Inheritance.fieldPointer(CssPropertyData.getInstance().?, "VALUES").*, Inheritance.fieldPointer(CssPropertyValueData.getInstance().?, "NAME").*, self.propertyValueVector }));
     }
 };
 

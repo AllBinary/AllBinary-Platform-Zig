@@ -41,11 +41,17 @@ pub const ColorFillBasePaintable = struct {
     pub fn create1(basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(basicColor);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -56,7 +62,7 @@ pub const ColorFillBasePaintable = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 
@@ -72,7 +78,7 @@ pub const ColorFillBasePaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

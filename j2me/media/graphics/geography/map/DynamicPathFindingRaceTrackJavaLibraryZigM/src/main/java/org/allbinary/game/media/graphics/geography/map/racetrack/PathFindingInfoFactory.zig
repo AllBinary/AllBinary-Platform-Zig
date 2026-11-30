@@ -39,6 +39,7 @@ const PathFindingNodeCostInfoFactory = @import("org/allbinary/media/graphics/geo
 const BasicArrayListS = @import("org/allbinary/util/BasicArrayListS.zig").BasicArrayListS;
 const SimplePathFinderGraphVisitorFactory = @import("org/allbinary/game/media/graphics/geography/map/racetrack/SimplePathFinderGraphVisitorFactory.zig").SimplePathFinderGraphVisitorFactory;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PathFindingInfoFactory = struct {
     const Self = @This();
@@ -61,7 +62,7 @@ pub const PathFindingInfoFactory = struct {
     
 
     pub fn getInstance() ?*PathFindingInfoFactory {
-        return Inheritance.upcast(?*PathFindingInfoFactory, PathFindingInfoFactory.instance);
+        return Inheritance.upcast(?*PathFindingInfoFactory, Inheritance.upcast(?*PathFindingInfoFactory, PathFindingInfoFactory.instance));
     }
     
 
@@ -73,16 +74,22 @@ pub const PathFindingInfoFactory = struct {
     pub fn create2(pathFinderGraphVisitorFactoryInterface: ?*PathFinderGraphVisitorFactoryBase, max: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasePathFindingInfoFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(pathFinderGraphVisitorFactoryInterface, max);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, pathFinderGraphVisitorFactoryInterface: ?*PathFinderGraphVisitorFactoryBase, max: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Using Dynamic Path Finding"), this, commonStrings.?.GET_INSTANCE });
+        _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Using Dynamic Path Finding"), this, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
         this.basicGeographicMapPathFinder = Inheritance.callStatic(BasicGeographicMapPathFinder, "create1", .{ max });
         this.pathFindingInfo = Inheritance.callStatic(PathFindingInfo, "create3", .{ Inheritance.callStatic(PathFindingNodeCostInfoFactory, "create1", .{ max }), Inheritance.callStatic(BasicArrayListS, "create1", .{ 1 }), Inheritance.callStatic(BasicArrayListS, "create1", .{ 1 }) });
         this.basicGeographicMapGraph = Inheritance.callStatic(BasicGeographicMapGraph, "create1", .{ Inheritance.cast(?*PathFindingNodeCostInfoFactory, this.pathFindingInfo.?.getPathFindingNodeCostInfoFactoryInterface()) });
         this.pathFinderGraphVisitorFactoryInterface = pathFinderGraphVisitorFactoryInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -93,13 +100,13 @@ pub const PathFindingInfoFactory = struct {
         _ = Inheritance.call(self, "init", .{ geographicMapInterface, pathFindingInfo, mapArray });
         _ = Inheritance.call(self.basicGeographicMapPathFinder.?, "init", .{ geographicMapInterface, self.basicGeographicMapGraph, Inheritance.call(self.pathFinderGraphVisitorFactoryInterface.?, "getInstance", .{ geographicMapInterface }) });
         _ = Inheritance.call(pathFindingInfo.?, "setPathFinder", .{ self.basicGeographicMapPathFinder });
-        return pathFindingInfo;
+        return Inheritance.upcast(?*PathFindingInfo, pathFindingInfo);
     }
     
 
     // throws Exception
     pub fn init(self: *Self, geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, mapArray: [][]i32) void {
-        _ = Inheritance.call(&self.base, "init", .{ geographicMapInterface, pathFindingInfo, mapArray });
+        _ = Inheritance.callSuper(&self.base, "init", .{ geographicMapInterface, pathFindingInfo, mapArray });
         _ = Inheritance.call(self, "buildPathFindingNodes", .{ geographicMapInterface, pathFindingInfo, mapArray });
     }
     
@@ -109,7 +116,7 @@ pub const PathFindingInfoFactory = struct {
         const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
         const cellTypeId: i32 = mapArray[@intCast(Inheritance.receiver(cellPosition.?, "getRow").getRow())][@intCast(Inheritance.receiver(cellPosition.?, "getColumn").getColumn())];
         const geographicMapCellType: ?*GeographicMapCellType = Inheritance.upcast(?*GeographicMapCellType, Inheritance.call(GeographicMapCellTypeFactory.getInstance().?, "get", .{ Inheritance.call(geographicMapInterface.?, "getCellTypeFromMapCellTypeInt", .{ cellTypeId }) }));
-        const raceTrackGeographicMapCellType: ?*RaceTrackGeographicMapCellType = Inheritance.cast(?*RaceTrackGeographicMapCellType, geographicMapCellType);
+        const raceTrackGeographicMapCellType: ?*RaceTrackGeographicMapCellType = Inheritance.upcast(?*RaceTrackGeographicMapCellType, Inheritance.cast(?*RaceTrackGeographicMapCellType, geographicMapCellType));
         const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
         const pathFindingNodeCostInfoFactoryInterface: ?*PathFindingNodeCostInfoFactoryBase = Inheritance.upcast(?*PathFindingNodeCostInfoFactoryBase, pathFindingInfo.?.getPathFindingNodeCostInfoFactoryInterface());
         const basicGeographicMapUtil: ?*BasicGeographicMapUtil = Inheritance.upcast(?*BasicGeographicMapUtil, BasicGeographicMapUtil.getInstance());
@@ -123,11 +130,11 @@ pub const PathFindingInfoFactory = struct {
             while (index < self.MAX_DIRECTIONS) : (index += 1) {
             row = Inheritance.call(basicGeographicMapUtil.?, "getBorderingRow", .{ index, cellPosition });
             column = Inheritance.call(basicGeographicMapUtil.?, "getBorderingColumn", .{ index, cellPosition });
-            if (row < Inheritance.receiver(allBinaryTiledLayer.?, "getRows").getRows() and column < Inheritance.receiver(allBinaryTiledLayer.?, "getColumns").getColumns() and row >= 0 and column >= 0) {
+            if (Inheritance.arithmetic(.less, row, Inheritance.receiver(allBinaryTiledLayer.?, "getRows").getRows()) and Inheritance.arithmetic(.less, column, Inheritance.receiver(allBinaryTiledLayer.?, "getColumns").getColumns()) and row >= 0 and column >= 0) {
                 goingToGeographicMapCellPosition = Inheritance.upcast(@TypeOf(goingToGeographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column, row }));
                 costFromStart = Inheritance.receiver(raceTrackGeographicMapCellType.?, "getTravelCost").getTravelCost();
                 costToEnd = costFromStart;
-                _ = Inheritance.call(pathFindingNodeCostInfoFactoryInterface.?, "create", .{ geographicMapInterface, goingToGeographicMapCellPosition, cellPosition, costFromStart, costToEnd });
+                _ = Inheritance.call(pathFindingNodeCostInfoFactoryInterface.?, "create_Method", .{ geographicMapInterface, goingToGeographicMapCellPosition, cellPosition, costFromStart, costToEnd });
             }
             }
         }

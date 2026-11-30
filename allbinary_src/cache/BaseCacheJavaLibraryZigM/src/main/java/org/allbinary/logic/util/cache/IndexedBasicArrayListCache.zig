@@ -49,17 +49,23 @@ pub const IndexedBasicArrayListCache = struct {
     pub fn createCache(size: i32) ?*IndexedBasicArrayListCache {
         const indexedBasicArrayListCache: ?*IndexedBasicArrayListCache = IndexedBasicArrayListCache.create();
         _ = Inheritance.call(indexedBasicArrayListCache.?, "init", .{ size });
-        return indexedBasicArrayListCache;
+        return Inheritance.upcast(?*IndexedBasicArrayListCache, indexedBasicArrayListCache);
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseBasicArrayListCache.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -79,13 +85,13 @@ pub const IndexedBasicArrayListCache = struct {
     
 
     pub fn getAt(self: *Self, index: i32) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "list").*.?, "objectArray").*[@intCast(index)]);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "list").*.?, "objectArray").*[@intCast(index)]));
     }
     
 
     // throws Exception
     pub fn addDefault(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -104,8 +110,8 @@ pub const IndexedBasicArrayListCache = struct {
     // throws Exception
     pub fn addArray(self: *Self, cacheableInterfaces: []?*CacheableInterface) void {
         _ = cacheableInterfaces;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = String.literal("No Imple"); break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Imple") }; break :exception error.Exception; }});
     }
     
 

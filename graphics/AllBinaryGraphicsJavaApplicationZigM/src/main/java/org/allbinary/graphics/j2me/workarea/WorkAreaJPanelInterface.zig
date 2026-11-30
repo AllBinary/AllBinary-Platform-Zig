@@ -19,6 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const Document = @import("org/w3c/dom/Document.zig").Document;
+// const KeyListener = @import("java/awt/event/KeyListener.zig").KeyListener;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const WorkAreaJPanelInterface = struct {
@@ -28,18 +30,18 @@ pub const WorkAreaJPanelInterface = struct {
     object: Object,
     base: KeyListener,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    deselectFn: *const fn (pointer: *anyopaque) void,
-    selectFn: *const fn (pointer: *anyopaque) void,
-    changeZoomFn: *const fn (pointer: *anyopaque, factor: i32) void,
-    explodeAllFn: *const fn (pointer: *anyopaque) void,
-    autoRotateFn: *const fn (pointer: *anyopaque, increments: i32, totalAngle: i32) void,
-    autoExplodeFn: *const fn (pointer: *anyopaque, numberOfFrames: i32, explodeType: i32) void,
-    autoMirrorFn: *const fn (pointer: *anyopaque) void,
-    playFn: *const fn (pointer: *anyopaque) void,
-    stopFn: *const fn (pointer: *anyopaque) void,
-    isPlayingFn: *const fn (pointer: *anyopaque) bool,
-    toDocumentFn: *const fn (pointer: *anyopaque) ?*Document,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    deselectFn: *const fn (interface_pointer: *anyopaque) void,
+    selectFn: *const fn (interface_pointer: *anyopaque) void,
+    changeZoomFn: *const fn (interface_pointer: *anyopaque, factor: i32) void,
+    explodeAllFn: *const fn (interface_pointer: *anyopaque) void,
+    autoRotateFn: *const fn (interface_pointer: *anyopaque, increments: i32, totalAngle: i32) void,
+    autoExplodeFn: *const fn (interface_pointer: *anyopaque, numberOfFrames: i32, explodeType: i32) void,
+    autoMirrorFn: *const fn (interface_pointer: *anyopaque) void,
+    playFn: *const fn (interface_pointer: *anyopaque) void,
+    stopFn: *const fn (interface_pointer: *anyopaque) void,
+    isPlayingFn: *const fn (interface_pointer: *anyopaque) bool,
+    toDocumentFn: *const fn (interface_pointer: *anyopaque) ?*Document,
 
     pub fn getName(self: *Self) ?*String {
         return self.getNameFn(self.pointer);
@@ -95,58 +97,59 @@ pub const WorkAreaJPanelInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn deselect(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn deselect(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "deselect").deselect();
             }
-            fn select(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn select(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "select").select();
             }
-            fn changeZoom(pointer: *anyopaque, factor: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "changeZoom").changeZoom(factor);
+            fn changeZoom(interface_pointer: *anyopaque, factor: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "changeZoom", .{ factor });
             }
-            fn explodeAll(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn explodeAll(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "explodeAll").explodeAll();
             }
-            fn autoRotate(pointer: *anyopaque, increments: i32, totalAngle: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "autoRotate").autoRotate(increments, totalAngle);
+            fn autoRotate(interface_pointer: *anyopaque, increments: i32, totalAngle: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "autoRotate", .{ increments, totalAngle });
             }
-            fn autoExplode(pointer: *anyopaque, numberOfFrames: i32, explodeType: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "autoExplode").autoExplode(numberOfFrames, explodeType);
+            fn autoExplode(interface_pointer: *anyopaque, numberOfFrames: i32, explodeType: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "autoExplode", .{ numberOfFrames, explodeType });
             }
-            fn autoMirror(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn autoMirror(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "autoMirror").autoMirror();
             }
-            fn play(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn play(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "play").play();
             }
-            fn stop(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn stop(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "stop").stop();
             }
-            fn isPlaying(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isPlaying(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isPlaying").isPlaying();
             }
-            fn toDocument(pointer: *anyopaque) ?*Document {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn toDocument(interface_pointer: *anyopaque) ?*Document {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Document, Inheritance.receiver(implementation, "toDocument").toDocument());
             }
         };

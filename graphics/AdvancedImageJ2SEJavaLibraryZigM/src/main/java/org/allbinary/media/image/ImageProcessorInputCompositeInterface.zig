@@ -27,8 +27,8 @@ pub const ImageProcessorInputCompositeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getImageProcessorInputFn: *const fn (pointer: *anyopaque) ?*ImageProcessorInput,
-    setImageProcessorInputFn: *const fn (pointer: *anyopaque, imageProcessorInput: ?*ImageProcessorInput) void,
+    getImageProcessorInputFn: *const fn (interface_pointer: *anyopaque) ?*ImageProcessorInput,
+    setImageProcessorInputFn: *const fn (interface_pointer: *anyopaque, imageProcessorInput: ?*ImageProcessorInput) void,
 
     pub fn getImageProcessorInput(self: *Self) ?*ImageProcessorInput {
         return self.getImageProcessorInputFn(self.pointer);
@@ -44,19 +44,20 @@ pub const ImageProcessorInputCompositeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getImageProcessorInput(pointer: *anyopaque) ?*ImageProcessorInput {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getImageProcessorInput(interface_pointer: *anyopaque) ?*ImageProcessorInput {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*ImageProcessorInput, Inheritance.receiver(implementation, "getImageProcessorInput").getImageProcessorInput());
             }
-            fn setImageProcessorInput(pointer: *anyopaque, imageProcessorInput: ?*ImageProcessorInput) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setImageProcessorInput").setImageProcessorInput(imageProcessorInput);
+            fn setImageProcessorInput(interface_pointer: *anyopaque, imageProcessorInput: ?*ImageProcessorInput) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setImageProcessorInput", .{ imageProcessorInput });
             }
         };
         const this = allocator.create(Self) catch unreachable;

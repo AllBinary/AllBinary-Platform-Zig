@@ -31,11 +31,18 @@ pub const LevelLayersFinder = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.LevelLayersFinder";
     enumerationUtil: ?*EnumerationUtil = null,
-    var instance: ?*LevelLayersFinder = undefined;
+    var instance: ?*LevelLayersFinder = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LevelLayersFinder.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const LevelLayersFinder = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LevelLayersFinder {
-        return Inheritance.upcast(?*LevelLayersFinder, LevelLayersFinder.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LevelLayersFinder, Inheritance.upcast(?*LevelLayersFinder, LevelLayersFinder.instance));
     }
     
 
@@ -63,14 +78,14 @@ pub const LevelLayersFinder = struct {
         var integerCanBeNull: ?*Integer = null;
         var cachedIntegerCanBeNull: ?*Integer = null;
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
-            layerHashtableCanBeNull = Inheritance.cast(?*ABHashtable, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })) }));
-            integerCanBeNull = Inheritance.cast(?*Integer, Inheritance.call(layerHashtableCanBeNull.?, "get", .{ Inheritance.cast(?Object, Layer.ID) }));
+            layerHashtableCanBeNull = Inheritance.upcast(@TypeOf(layerHashtableCanBeNull), Inheritance.cast(?*ABHashtable, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })) })));
+            integerCanBeNull = Inheritance.upcast(@TypeOf(integerCanBeNull), Inheritance.cast(?*Integer, Inheritance.call(layerHashtableCanBeNull.?, "get", .{ Inheritance.cast(?Object, (jclinit_N66325: { Inheritance.clinit(Layer); break :jclinit_N66325 Inheritance.Declaring(Layer, "ID").ID; })) })));
             cachedIntegerCanBeNull = Inheritance.upcast(@TypeOf(cachedIntegerCanBeNull), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ integerCanBeNull.?.intValue() }));
             if (!Inheritance.call(list.?, "contains", .{ cachedIntegerCanBeNull })) {
                 _ = Inheritance.call(list.?, "add", .{ cachedIntegerCanBeNull });
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
 };
 

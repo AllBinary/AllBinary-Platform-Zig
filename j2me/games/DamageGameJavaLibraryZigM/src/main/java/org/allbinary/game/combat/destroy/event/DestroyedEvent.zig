@@ -35,28 +35,34 @@ pub const DestroyedEvent = struct {
 
     fn initFields(this: *Self) void {
         this.allBinaryGameCanvas = Inheritance.upcast(?*AllBinaryGameCanvas, NullGameCanvas.getInstance());
-        this.allBinaryLayerInterface = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.allBinaryLayerInterface = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65855: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65855 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
     }
     
 
     pub fn create1(combatGameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ DestroyedEventHandler.getInstance() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(combatGameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, combatGameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ DestroyedEventHandler.getInstance() });
         this.initFields();
         _ = Inheritance.call(this, "setAllBinaryGameCanvas", .{ combatGameCanvas });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getAllBinaryGameCanvas(self: *Self) ?*AllBinaryGameCanvas {
-        return self.allBinaryGameCanvas;
+        return Inheritance.upcast(?*AllBinaryGameCanvas, self.allBinaryGameCanvas);
     }
     
 
     pub fn getLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.allBinaryLayerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.allBinaryLayerInterface);
     }
     
 

@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const LogFormatUtil = @import("org/allbinary/logic/communication/log/LogFormatUtil.zig").LogFormatUtil;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const Log = struct {
     const Self = @This();
@@ -42,32 +43,38 @@ pub const Log = struct {
     pub fn create4(specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(specialMessage, anyType, functionName, exception);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
+        _ = &this;
         this.initFields();
         this.specialMessage = specialMessage;
         this.anyType = anyType;
         this.functionName = functionName;
         this.exception = exception;
-        return this;
     }
     
 
     pub fn getSpecialMessage(self: *Self) ?*String {
-        return self.specialMessage;
+        return Inheritance.upcast(?*String, self.specialMessage);
     }
     
 
     pub fn getObject(self: *Self) ?Object {
-        return self.anyType;
+        return Inheritance.upcast(?Object, self.anyType);
     }
     
 
     pub fn getFunctionName(self: *Self) ?*String {
-        return self.functionName;
+        return Inheritance.upcast(?*String, self.functionName);
     }
     
 
     pub fn getThrowable(self: *Self) ?Object {
-        return self.exception;
+        return Inheritance.upcast(?Object, self.exception);
     }
     
 

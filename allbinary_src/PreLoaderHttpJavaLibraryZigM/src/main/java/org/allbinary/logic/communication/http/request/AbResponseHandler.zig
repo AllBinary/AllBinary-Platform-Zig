@@ -28,6 +28,7 @@ const FREEBLISKET_PATH_GLOBALS = @import("org/allbinary/globals/FREEBLISKET_PATH
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
 const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbResponseHandler = struct {
     const Self = @This();
@@ -42,8 +43,14 @@ pub const AbResponseHandler = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -51,13 +58,13 @@ pub const AbResponseHandler = struct {
     pub fn sendJspTagRedirect(pageContext: ?*PageContext, e: ?anyerror) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         { // try
-            if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.JSPTAGERROR })) {
+            if (Inheritance.call((jclinit_N66027: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66027 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAGERROR").* })) {
                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Jsp Tag Exception"), String.literal("AbResponseHandler"), String.literal("sendJspRedirect()"), e });
             }
-            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, FREEBLISKET_PATH_GLOBALS.getInstance().?.ERRORPAGE });
+            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "ERRORPAGE").* });
         }
         // catch (Exception e2):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.LICENSINGERROR })) {
+//             if (Inheritance.call((jclinit_N66199: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66199 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "LICENSINGERROR").* })) {
 //                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Exception in Redirect Handling"), String.literal("AbResponseHandler"), String.literal("sendJspRedirect"), e });
 //             }
 //             std.debug.panic("{any}", .{error.JspTagException});
@@ -68,13 +75,13 @@ pub const AbResponseHandler = struct {
     pub fn sendServletRedirect(pageContext: ?*PageContext, e: ?anyerror) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         { // try
-            if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.JSPTAGERROR })) {
+            if (Inheritance.call((jclinit_N66491: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66491 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAGERROR").* })) {
                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Jsp Tag Exception"), String.literal("AbResponseHandler"), String.literal("sendJspRedirect()"), e });
             }
-            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, FREEBLISKET_PATH_GLOBALS.getInstance().?.ERRORPAGE });
+            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "ERRORPAGE").* });
         }
         // catch (Exception e2):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.LICENSINGERROR })) {
+//             if (Inheritance.call((jclinit_N66663: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66663 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "LICENSINGERROR").* })) {
 //                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Exception in Redirect Handling"), String.literal("AbResponseHandler"), String.literal("sendJspRedirect"), e });
 //             }
 //             std.debug.panic("{any}", .{error.ServletException});
@@ -85,13 +92,13 @@ pub const AbResponseHandler = struct {
     pub fn sendJspTagLicensingRedirect(pageContext: ?*PageContext, e: ?anyerror) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         { // try
-            if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.JSPTAGERROR })) {
+            if (Inheritance.call((jclinit_N66955: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66955 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAGERROR").* })) {
                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Licensing Exception"), String.literal("AbResponseHandler"), String.literal("sendJspTagLicensingRedirect()"), e });
             }
-            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, FREEBLISKET_PATH_GLOBALS.getInstance().?.LICENSEERRORPAGE });
+            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "LICENSEERRORPAGE").* });
         }
         // catch (Exception e2):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.LICENSINGERROR })) {
+//             if (Inheritance.call((jclinit_N67127: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67127 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "LICENSINGERROR").* })) {
 //                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Exception in Redirect Handling"), String.literal("AbResponseHandler"), String.literal("sendJspTagLicensingRedirect"), e });
 //             }
 //             std.debug.panic("{any}", .{error.JspTagException});
@@ -102,13 +109,13 @@ pub const AbResponseHandler = struct {
     pub fn sendServletLicensingRedirect(pageContext: ?*PageContext, e: ?anyerror) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         { // try
-            if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.JSPTAGERROR })) {
+            if (Inheritance.call((jclinit_N67419: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67419 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAGERROR").* })) {
                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Licensing Exception"), String.literal("AbResponseHandler"), String.literal("sendServletLicensingRedirect()"), e });
             }
-            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, FREEBLISKET_PATH_GLOBALS.getInstance().?.LICENSEERRORPAGE });
+            _ = Inheritance.callStatic(AbResponseHandler, "sendRedirect", .{ pageContext, Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "LICENSEERRORPAGE").* });
         }
         // catch (Exception e2):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.LICENSINGERROR })) {
+//             if (Inheritance.call((jclinit_N67591: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67591 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "LICENSINGERROR").* })) {
 //                 _ = Inheritance.call(logUtil.?, "put", .{ String.literal("Exception in Redirect Handling"), String.literal("AbResponseHandler"), String.literal("sendServletLicensingRedirect"), e });
 //             }
 //             std.debug.panic("{any}", .{error.ServletException});
@@ -117,8 +124,8 @@ pub const AbResponseHandler = struct {
 
     // throws Exception
     pub fn sendRedirect(pageContext: ?*PageContext, page: ?*String) void {
-        const request: ?*HttpServletRequest = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
-        const response: ?*HttpServletResponse = Inheritance.cast(?*HttpServletResponse, pageContext.?.getResponse());
+        const request: ?*HttpServletRequest = Inheritance.upcast(?*HttpServletRequest, Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
+        const response: ?*HttpServletResponse = Inheritance.upcast(?*HttpServletResponse, Inheritance.cast(?*HttpServletResponse, pageContext.?.getResponse()));
         const requestDispatcher: ?*RequestDispatcher = Inheritance.upcast(?*RequestDispatcher, Inheritance.call(request.?, "getRequestDispatcher", .{ page }));
         if (response.?.isCommitted()) {
             _ = Inheritance.call(response.?, "sendRedirect", .{ page });

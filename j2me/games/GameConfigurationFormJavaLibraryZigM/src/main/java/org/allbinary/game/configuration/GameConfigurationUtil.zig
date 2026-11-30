@@ -40,11 +40,18 @@ pub const GameConfigurationUtil = struct {
     FROM: ?*String = null,
     TO: ?*String = null,
     COMPETITION_VALUE: i32 = 0,
-    var instance: ?*GameConfigurationUtil = undefined;
+    var instance: ?*GameConfigurationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameConfigurationUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -57,15 +64,23 @@ pub const GameConfigurationUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameConfigurationUtil {
-        return Inheritance.upcast(?*GameConfigurationUtil, GameConfigurationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameConfigurationUtil, Inheritance.upcast(?*GameConfigurationUtil, GameConfigurationUtil.instance));
     }
     
 
@@ -127,7 +142,7 @@ pub const GameConfigurationUtil = struct {
                 while (index < size) : (index += 1) {
                 const item: ?*Item = Inheritance.upcast(?*Item, Inheritance.call(gameOptionsForm.?, "get", .{ index }));
                 if (Object.instanceOf(Object.of(item), GameConfigurationGauge)) {
-                    const gauge: ?*GameConfigurationGauge = Inheritance.cast(?*GameConfigurationGauge, item);
+                    const gauge: ?*GameConfigurationGauge = Inheritance.upcast(?*GameConfigurationGauge, Inheritance.cast(?*GameConfigurationGauge, item));
                     const name: ?*String = Inheritance.upcast(?*String, item.?.getLabel());
                     const nextGameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ name }));
                     if (Object.same(nextGameConfiguration, Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*)) {

@@ -31,11 +31,18 @@ pub const CircularIndexUtil = struct {
     index: i32 = 0,
     lastIndex: i32 = 0,
     size: i32 = 0,
-    pub var NULL_CIRCULAR_INDEX_UTIL: ?*CircularIndexUtil = undefined;
+    pub var NULL_CIRCULAR_INDEX_UTIL: ?*CircularIndexUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_CIRCULAR_INDEX_UTIL = Inheritance.callStatic(CircularIndexUtil, "create2", .{ 0, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,12 +53,19 @@ pub const CircularIndexUtil = struct {
     
 
     pub fn create2(index: i32, size: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(index, size);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, index: i32, size: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setSize", .{ size });
         _ = Inheritance.call(this, "setIndex", .{ index });
-        return this;
     }
     
 
@@ -89,11 +103,13 @@ pub const CircularIndexUtil = struct {
     
 
     pub fn createInstance(max: i32) ?*CircularIndexUtil {
+        Self.jclinit();
         return Inheritance.callStatic(CircularIndexUtil, "create2", .{ 0, max });
     }
     
 
     pub fn createInstanceAt(index: i32, max: i32) ?*CircularIndexUtil {
+        Self.jclinit();
         return Inheritance.callStatic(CircularIndexUtil, "create2", .{ index, max });
     }
     

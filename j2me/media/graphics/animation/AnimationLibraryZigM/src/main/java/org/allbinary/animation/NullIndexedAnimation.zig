@@ -19,15 +19,21 @@ pub const NullIndexedAnimation = struct {
     pub fn create1(animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(animationBehavior);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

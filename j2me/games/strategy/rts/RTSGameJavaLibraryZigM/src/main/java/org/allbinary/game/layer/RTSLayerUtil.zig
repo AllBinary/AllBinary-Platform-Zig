@@ -36,6 +36,7 @@ const AllBinaryGameLayerManager = @import("org/allbinary/game/layer/AllBinaryGam
 const FakeLayerManager = @import("org/allbinary/game/layer/FakeLayerManager.zig").FakeLayerManager;
 const RTSLayer = @import("org/allbinary/game/layer/RTSLayer.zig").RTSLayer;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RTSLayerUtil = struct {
     const Self = @This();
@@ -43,54 +44,69 @@ pub const RTSLayerUtil = struct {
     logUtil: ?*LogUtil = null,
     groupCommonFactory: ?*GroupCommonFactory = null,
     MAX_RELOAD_TIME: i64 = 0,
-    var instance: ?*RTSLayerUtil = undefined;
+    var instance: ?*RTSLayerUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RTSLayerUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.groupCommonFactory = Inheritance.upcast(?*GroupCommonFactory, GroupCommonFactory.getInstance());
-        this.MAX_RELOAD_TIME = @divTrunc(@as(i64, @intCast(@as(i32, std.math.maxInt(i32)))), 100000);
+        this.MAX_RELOAD_TIME = @divTrunc(Inheritance.number(i64, @as(i32, std.math.maxInt(i32))), 100000);
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*RTSLayerUtil {
-        return Inheritance.upcast(?*RTSLayerUtil, RTSLayerUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSLayerUtil, Inheritance.upcast(?*RTSLayerUtil, RTSLayerUtil.instance));
     }
     
 
     pub fn createWeaponProperties(self: *Self, weaponProperties: ?*WeaponProperties, currentLevel: i32, lastLevel: i32) ?*WeaponProperties {
-        _ = self;
+        _ = &self;
         var reloadTime: i64 = Inheritance.receiver(weaponProperties.?, "getReloadTime").getReloadTime();
         if (lastLevel > currentLevel) {
             reloadTime = reloadTime + 50;
         } else if (lastLevel < currentLevel) {
             reloadTime = reloadTime - 50;
         }
-        const newWeaponProperties: ?*WeaponProperties = Inheritance.callStatic(WeaponProperties, "create5", .{ reloadTime, Inheritance.receiver(weaponProperties.?, "getTargetingTime").getTargetingTime(), Inheritance.receiverOf(Inheritance.receiver(weaponProperties.?, "getSpeed").getSpeed().?, "getUnscaled").getUnscaled(), (divide_N66488: { const left_N66488 = Inheritance.receiver(weaponProperties.?, "getDamage").getDamage(); const right_N66488 = lastLevel; break :divide_N66488 if (comptime @typeInfo(@TypeOf(left_N66488)) == .int or @TypeOf(left_N66488) == comptime_int) @divTrunc(left_N66488, right_N66488) else left_N66488 / right_N66488; }) * currentLevel, Inheritance.receiver(weaponProperties.?, "getDissipation").getDissipation() });
-        return newWeaponProperties;
+        const newWeaponProperties: ?*WeaponProperties = Inheritance.callStatic(WeaponProperties, "create5", .{ reloadTime, Inheritance.receiver(weaponProperties.?, "getTargetingTime").getTargetingTime(), Inheritance.receiverOf(Inheritance.receiver(weaponProperties.?, "getSpeed").getSpeed().?, "getUnscaled").getUnscaled(), Inheritance.arithmetic(.multiply, Inheritance.divide(Inheritance.receiver(weaponProperties.?, "getDamage").getDamage(), lastLevel), currentLevel), Inheritance.receiver(weaponProperties.?, "getDissipation").getDissipation() });
+        return Inheritance.upcast(?*WeaponProperties, newWeaponProperties);
     }
     
 
     pub fn downgrade(self: *Self, rtsLayer: ?*RTSLayer) void {
-        _ = Inheritance.call(rtsLayer.?, "setLevel", .{ Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() - 1 });
+        _ = Inheritance.call(rtsLayer.?, "setLevel", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel(), 1) });
         const partInterfaceArray: []?*PartInterface = Inheritance.receiver(rtsLayer.?, "getPartInterfaceArray").getPartInterfaceArray();
         const size: i32 = @as(i32, @intCast(partInterfaceArray.len));
         var partInterface: ?*BasicWeaponPart = null;
         {
             var index: i32 = size;
             while (value_N67006: { index -= 1; break :value_N67006 index; } >= 0) {
-            partInterface = Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]);
+            partInterface = Inheritance.upcast(@TypeOf(partInterface), Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]));
             _ = Inheritance.call(partInterface.?, "setWeaponProperties", .{ Inheritance.call(self, "createWeaponProperties", .{ partInterface.?.getWeaponProperties(), Inheritance.receiver(rtsLayer.?, "getLevel").getLevel(), Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() + 1 }) });
             }
         }
@@ -106,8 +122,8 @@ pub const RTSLayerUtil = struct {
         {
             var index: i32 = size;
             while (value_N67460: { index -= 1; break :value_N67460 index; } >= 0) {
-            partInterface = Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]);
-            _ = Inheritance.call(partInterface.?, "setWeaponProperties", .{ Inheritance.call(self, "createWeaponProperties", .{ partInterface.?.getWeaponProperties(), Inheritance.receiver(rtsLayer.?, "getLevel").getLevel(), Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() - 1 }) });
+            partInterface = Inheritance.upcast(@TypeOf(partInterface), Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]));
+            _ = Inheritance.call(partInterface.?, "setWeaponProperties", .{ Inheritance.call(self, "createWeaponProperties", .{ partInterface.?.getWeaponProperties(), Inheritance.receiver(rtsLayer.?, "getLevel").getLevel(), Inheritance.arithmetic(.subtract, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel(), 1) }) });
             }
         }
         _ = Inheritance.receiver(rtsLayer.?, "select").select();
@@ -115,15 +131,15 @@ pub const RTSLayerUtil = struct {
     
 
     pub fn getCostExponential(self: *Self, cost: i64) i64 {
-        _ = self;
+        _ = &self;
         return (@divTrunc((cost * cost * cost), (cost * 1000)));
     }
     
 
     pub fn getWeaponPropertiesCost(self: *Self, weaponProperties: ?*WeaponProperties) i32 {
-        var cost: i64 = (Inheritance.receiver(weaponProperties.?, "getDamage").getDamage() + Inheritance.receiver(weaponProperties.?, "getRange").getRange() + ((@divTrunc(self.MAX_RELOAD_TIME, Inheritance.receiver(weaponProperties.?, "getReloadTime").getReloadTime())) >> @intCast(1)));
+        var cost: i64 = (Inheritance.plus(Inheritance.plus(Inheritance.receiver(weaponProperties.?, "getDamage").getDamage(), Inheritance.receiver(weaponProperties.?, "getRange").getRange()), ((@divTrunc(self.MAX_RELOAD_TIME, Inheritance.receiver(weaponProperties.?, "getReloadTime").getReloadTime())) >> @intCast(1))));
         cost = Inheritance.call(self, "getCostExponential", .{ cost });
-        return @as(i32, @intCast(cost));
+        return Inheritance.number(i32, cost);
     }
     
 
@@ -136,7 +152,7 @@ pub const RTSLayerUtil = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            partInterface = Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]);
+            partInterface = Inheritance.upcast(@TypeOf(partInterface), Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]));
             weaponProperties = Inheritance.upcast(@TypeOf(weaponProperties), partInterface.?.getWeaponProperties());
             total += Inheritance.call(self, "getWeaponPropertiesCost", .{ weaponProperties });
             }
@@ -156,9 +172,9 @@ pub const RTSLayerUtil = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            partInterface = Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]);
+            partInterface = Inheritance.upcast(@TypeOf(partInterface), Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]));
             weaponProperties = Inheritance.upcast(@TypeOf(weaponProperties), partInterface.?.getWeaponProperties());
-            downgradeWeaponCost = Inheritance.call(self, "getWeaponPropertiesCost", .{ Inheritance.call(self, "createWeaponProperties", .{ weaponProperties, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() - 1, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() }) });
+            downgradeWeaponCost = Inheritance.call(self, "getWeaponPropertiesCost", .{ Inheritance.call(self, "createWeaponProperties", .{ weaponProperties, Inheritance.arithmetic(.subtract, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel(), 1), Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() }) });
             currentWeaponCost = Inheritance.call(self, "getWeaponPropertiesCost", .{ weaponProperties });
             downgradeCost += (currentWeaponCost - downgradeWeaponCost);
             }
@@ -180,7 +196,7 @@ pub const RTSLayerUtil = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            partInterface = Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]);
+            partInterface = Inheritance.upcast(@TypeOf(partInterface), Inheritance.cast(?*BasicWeaponPart, partInterfaceArray[@intCast(index)]));
             weaponProperties = Inheritance.upcast(@TypeOf(weaponProperties), partInterface.?.getWeaponProperties());
             upgradedWeaponCost = Inheritance.call(self, "getWeaponPropertiesCost", .{ Inheritance.call(self, "createWeaponProperties", .{ weaponProperties, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() + 1, Inheritance.receiver(rtsLayer.?, "getLevel").getLevel() }) });
             currentWeaponCost = Inheritance.call(self, "getWeaponPropertiesCost", .{ weaponProperties });
@@ -194,12 +210,12 @@ pub const RTSLayerUtil = struct {
 
     // throws Exception
     pub fn destroyAndClear(self: *Self, list: ?*BasicArrayList) void {
-        _ = self;
+        _ = &self;
         var rtsLayer: ?*RTSLayer = null;
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            rtsLayer = Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ index }));
+            rtsLayer = Inheritance.upcast(@TypeOf(rtsLayer), Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ index })));
             _ = Inheritance.call(rtsLayer.?, "setDestroyed", .{ true });
             }
         }
@@ -209,12 +225,12 @@ pub const RTSLayerUtil = struct {
 
     pub fn createFakeRTSLayerHashtable(self: *Self, baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap) ?*ABHashtable {
         const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
-        const layerManager: ?*FakeLayerManager = Inheritance.callStatic(FakeLayerManager, "create1", .{ GameInfo.NONE });
-        _ = Inheritance.call(layerManager.?, "setGeographicMapInterface", .{ @constCast(&[_]?*BasicGeographicMap{ baseRaceTrackGeographicMap })[0..] });
-        _ = Inheritance.call(hashtable.?, "put", .{ AllBinaryGameLayerManager.ID, layerManager });
-        _ = Inheritance.call(hashtable.?, "put", .{ DirectionFactory.getInstance().?.NAME, DirectionFactory.getInstance().?.LEFT });
-        _ = Inheritance.call(hashtable.?, "put", .{ self.groupCommonFactory.?.ID, BasicGroupFactory.getInstance().?.NONE_ARRAY });
-        return hashtable;
+        const layerManager: ?*FakeLayerManager = Inheritance.callStatic(FakeLayerManager, "create1", .{ (jclinit_N70327: { Inheritance.clinit(GameInfo); break :jclinit_N70327 Inheritance.Declaring(GameInfo, "NONE").NONE; }) });
+        _ = Inheritance.call(layerManager.?, "setGeographicMapInterface", .{ @constCast(&[_]?*BasicGeographicMap{ Inheritance.upcast(?*BasicGeographicMap, baseRaceTrackGeographicMap) })[0..] });
+        _ = Inheritance.call(hashtable.?, "put", .{ (jclinit_N70437: { Inheritance.clinit(AllBinaryGameLayerManager); break :jclinit_N70437 Inheritance.Declaring(AllBinaryGameLayerManager, "ID").ID; }), layerManager });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(DirectionFactory.getInstance().?, "NAME").*, Inheritance.fieldPointer(DirectionFactory.getInstance().?, "LEFT").* });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.groupCommonFactory.?, "ID").*, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").* });
+        return Inheritance.upcast(?*ABHashtable, hashtable);
     }
 };
 

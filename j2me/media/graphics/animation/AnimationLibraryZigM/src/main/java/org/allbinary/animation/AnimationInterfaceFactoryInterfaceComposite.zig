@@ -40,16 +40,22 @@ pub const AnimationInterfaceFactoryInterfaceComposite = struct {
     pub fn create1(basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(basicAnimationInterfaceFactoryInterfaceArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface) void {
+        _ = &this;
         this.initFields();
         this.animationInterfaceFactoryInterfaceArray = basicAnimationInterfaceFactoryInterfaceArray;
-        return this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
     }
     
@@ -61,7 +67,7 @@ pub const AnimationInterfaceFactoryInterfaceComposite = struct {
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

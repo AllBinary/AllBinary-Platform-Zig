@@ -31,6 +31,7 @@ const CustomTagSupport = @import("tags/CustomTagSupport.zig").CustomTagSupport;
 const HelperTag = @import("tags/HelperTag.zig").HelperTag;
 const AbTagData = @import("admin/tags/AbTagData.zig").AbTagData;
 const ParentInventoryTagHelper = @import("admin/tags/ParentInventoryTagHelper.zig").ParentInventoryTagHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MultipartRequestParamForwardTag = struct {
     const Self = @This();
@@ -49,10 +50,16 @@ pub const MultipartRequestParamForwardTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomTagSupport.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -74,20 +81,20 @@ pub const MultipartRequestParamForwardTag = struct {
     // throws JspTagException
     pub fn doStartTag(self: *Self) i32 {
         { // try
-            const parentTag: ?*HelperTag = Inheritance.cast(?*HelperTag, Inheritance.receiver(self, "getParent").getParent());
+            const parentTag: ?*HelperTag = Inheritance.upcast(?*HelperTag, Inheritance.cast(?*HelperTag, Inheritance.receiver(self, "getParent").getParent()));
             _ = Inheritance.call(ParentInventoryTagHelper.getInstance().?, "isValid", .{ self, parentTag });
             const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-            _ = Inheritance.call(hashMap.?, "put", .{ AbTagData.PARENT, parentTag });
+            _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66364: { Inheritance.clinit(AbTagData); break :jclinit_N66364 Inheritance.Declaring(AbTagData, "PARENT").PARENT; }), parentTag });
             const multipartRequestParamForwardHelper: ?*MultipartRequestParamForwardHelper = Inheritance.callStatic(MultipartRequestParamForwardHelper, "create5", .{ parentTag, self.page, self.command, self.paramVector, Inheritance.fieldPointer(self, "pageContext").* });
             _ = multipartRequestParamForwardHelper.?.forward();
-            return Tag.SKIP_BODY;
+            return (jclinit_N66508: { Inheritance.clinit(Tag); break :jclinit_N66508 Inheritance.Declaring(Tag, "SKIP_BODY").SKIP_BODY; });
         }
         // catch (LicensingException e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagLicensingRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return Tag.SKIP_BODY;
+//             return (jclinit_N66582: { Inheritance.clinit(Tag); break :jclinit_N66582 Inheritance.Declaring(Tag, "SKIP_BODY").SKIP_BODY; });
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return Tag.SKIP_BODY;
+//             return (jclinit_N66672: { Inheritance.clinit(Tag); break :jclinit_N66672 Inheritance.Declaring(Tag, "SKIP_BODY").SKIP_BODY; });
     }
 };
 

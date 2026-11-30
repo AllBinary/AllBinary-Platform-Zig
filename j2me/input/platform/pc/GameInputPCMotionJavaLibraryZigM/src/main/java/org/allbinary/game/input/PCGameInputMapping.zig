@@ -37,9 +37,15 @@ pub const PCGameInputMapping = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PersistentInputMapping, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "SAVED_INPUT_CONFIGURATION_RECORD_ID").* }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "SAVED_INPUT_CONFIGURATION_RECORD_ID").* });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -50,7 +56,7 @@ pub const PCGameInputMapping = struct {
         _ = TouchMotionGestureFactory.getInstance();
         _ = TrackballMotionGestureFactory.getInstance();
         _ = BasicTouchInputFactory.getInstance();
-        _ = Inheritance.call(&self.base, "init", .{ abeClientInformation });
+        _ = Inheritance.callSuper(&self.base, "init", .{ abeClientInformation });
         if (Inheritance.receiver(self, "getTotalMapped").getTotalMapped() == 0 or Inheritance.receiver(self, "isDefaultNew").isDefaultNew()) {
             _ = Inheritance.call(Inheritance.receiver(self, "getInputMapping").getInputMapping().?, "addMapping", .{ Inheritance.receiver(self, "getDefault").getDefault() });
             _ = Inheritance.call(self, "save", .{ abeClientInformation });
@@ -59,7 +65,7 @@ pub const PCGameInputMapping = struct {
     
 
     pub fn isDelete(self: *Self, input: ?*Input) bool {
-        _ = self;
+        _ = &self;
         if (Object.same(input, Inheritance.fieldPointer(PCKeyFactory.getInstance().?, "DEL").*)) {
             return true;
         } else {
@@ -70,7 +76,7 @@ pub const PCGameInputMapping = struct {
 
     pub fn isSystemInput(self: *Self, input: ?*Input) bool {
         _ = input;
-        _ = self;
+        _ = &self;
         return false;
     }
 };

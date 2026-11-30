@@ -56,21 +56,27 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
     pub fn createForm(title: ?*String, items: []?*ABCustomItem, rectangle: ?*Rectangle, formType: ?*FormType, border: i32, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) ?*ScrollSelectionForm {
         const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.callStatic(MultipleScrollSelectionHorizontalForm, "create6", .{ title, items, ItemPaintableFactory.getInstance(), border, backgroundBasicColor, foregroundBasicColor }));
         _ = Inheritance.call(scrollSelectionForm.?, "init", .{ rectangle, formType });
-        return scrollSelectionForm;
+        return Inheritance.upcast(?*ScrollSelectionForm, scrollSelectionForm);
     }
     
 
     pub fn create6(title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ScrollSelectionForm, "create7", .{ title, items, formPaintableFactory, border, 3, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(title, items, formPaintableFactory, border, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ title, items, formPaintableFactory, border, 3, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
         } else {
             this.rectPaintable = Inheritance.upcast(@TypeOf(this.rectPaintable), Inheritance.callStatic(MultipleScrollSelectionFormRectPaintable, "create1", .{ this }));
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -82,7 +88,7 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
 
     // throws Exception
     pub fn init(self: *Self, rectangle: ?*Rectangle, formType: ?*FormType) void {
-        _ = Inheritance.call(&self.base, "init", .{ rectangle, formType });
+        _ = Inheritance.callSuper(&self.base, "init", .{ rectangle, formType });
         const formTypeFactory: ?*FormTypeFactory = Inheritance.upcast(?*FormTypeFactory, FormTypeFactory.getInstance());
         if (Object.same(formType, Inheritance.fieldPointer(formTypeFactory.?, "HORIZONTAL_FORM").*)) {
             self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable = Inheritance.upcast(@TypeOf(self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable), Inheritance.callStatic(MultipleScrollSelectionFormHorizontalPaintable, "create1", .{ self }));
@@ -90,7 +96,7 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
             self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable = Inheritance.upcast(@TypeOf(self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable), Inheritance.callStatic(MultipleScrollSelectionFormVerticalPaintable, "create1", .{ self }));
         } else if (Object.same(formType, Inheritance.fieldPointer(formTypeFactory.?, "NULL_FORM_TYPE").*)) {
         } else {
-            std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(formTypeFactory.?, "UNK").*; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(formTypeFactory.?, "UNK").* }; break :exception error.Exception; }});
         }
     }
     

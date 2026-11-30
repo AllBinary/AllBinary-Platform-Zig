@@ -37,11 +37,19 @@ pub const WaypointSelectedLogHelper = struct {
     logUtil: ?*LogUtil = null,
     commonSeps: ?*CommonSeps = null,
     stringUtil: ?*StringUtil = null,
-    var instanceC: ?*WaypointSelectedLogHelper = undefined;
+    var instanceC: ?*WaypointSelectedLogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = WaypointSelectedLogHelper.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(WaypointLogHelper);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,17 +59,25 @@ pub const WaypointSelectedLogHelper = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = WaypointLogHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*WaypointSelectedLogHelper {
-        return Inheritance.upcast(?*WaypointSelectedLogHelper, WaypointSelectedLogHelper.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*WaypointSelectedLogHelper, Inheritance.upcast(?*WaypointSelectedLogHelper, WaypointSelectedLogHelper.instanceC));
     }
     
 
@@ -70,7 +86,7 @@ pub const WaypointSelectedLogHelper = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" onWaypointEvent: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(advancedRTSGameLayer.?, "getName").getName() });
-        if (Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer() != null) {
+        if (!Object.isNull(Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer())) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" With Parent: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer().?, "getName").getName() });
         }
@@ -83,7 +99,7 @@ pub const WaypointSelectedLogHelper = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Adding Waypoint: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(advancedRTSGameLayer.?, "getName").getName() });
-        if (Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer() != null) {
+        if (!Object.isNull(Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer())) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" With Parent: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer().?, "getName").getName() });
         }
@@ -105,7 +121,7 @@ pub const WaypointSelectedLogHelper = struct {
         _ = index;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ waypointName });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Insert: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() });
@@ -118,7 +134,7 @@ pub const WaypointSelectedLogHelper = struct {
         _ = index;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ waypointName });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Insert: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() });
@@ -132,8 +148,8 @@ pub const WaypointSelectedLogHelper = struct {
         const size: i32 = pathsList.?.size();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonLabels.getInstance().?.START });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ size });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" -> ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ pathsList }) });
@@ -157,7 +173,7 @@ pub const WaypointSelectedLogHelper = struct {
     
 
     pub fn setCurrentPathGeographicMapCellPosition(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, existingCurrentPathGeographicMapCellPosition: ?*GeographicMapCellPosition, currentPathGeographicMapCellPosition: ?*GeographicMapCellPosition) void {
-        if (existingCurrentPathGeographicMapCellPosition == null) {
+        if (Object.isNull(existingCurrentPathGeographicMapCellPosition)) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(associatedAdvancedRTSGameLayer.?, "getName").getName() }).?, "append", .{ String.literal(" currentPathGeographicMapCellPosition: ") }).?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ currentPathGeographicMapCellPosition }) }))), self, String.literal("setCurrentPathGeographicMapCellPosition") });
         }
     }

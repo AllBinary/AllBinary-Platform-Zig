@@ -29,13 +29,19 @@ pub const LicenseCheckRunnableFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, specialDemoGameMidlet: ?*SpecialDemoGameMidlet) ?*ABRunnable {
         _ = specialDemoGameMidlet;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*ABRunnable, NullABRunnable.getInstance());
     }
 };

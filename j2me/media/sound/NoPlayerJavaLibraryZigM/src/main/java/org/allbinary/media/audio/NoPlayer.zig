@@ -27,43 +27,58 @@ pub const NoPlayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.NoPlayer";
     base: BasicPlayer = undefined,
-    pub var NO_PLAYER: ?*NoPlayer = undefined;
+    pub var NO_PLAYER: ?*NoPlayer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NO_PLAYER = NoPlayer.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicPlayer);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicPlayer.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getContentType(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*));
     }
     
 
     pub fn getControl(self: *Self, controlType: ?*String) ?*Control {
         _ = controlType;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Control, NullControl.create());
     }
     
 
     pub fn getControls(self: *Self) []?*Control {
-        _ = self;
+        _ = &self;
         return array_N65906: { const array_N65906_array = allocator.alloc(?*Control, @intCast(0)) catch unreachable; @memset(array_N65906_array, null); break :array_N65906 array_N65906_array; };
     }
 };

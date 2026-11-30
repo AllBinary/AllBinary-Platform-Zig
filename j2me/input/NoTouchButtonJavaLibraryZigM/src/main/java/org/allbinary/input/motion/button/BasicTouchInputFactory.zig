@@ -45,11 +45,18 @@ pub const BasicTouchInputFactory = struct {
     NONE: ?*TouchButtonInput = null,
     initialized: bool = false,
     list: ?*BasicArrayList = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -70,18 +77,26 @@ pub const BasicTouchInputFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicTouchInputFactory {
+        Self.jclinit();
         if (Object.same(BasicTouchInputFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             BasicTouchInputFactory.instance = Inheritance.upcast(@TypeOf(BasicTouchInputFactory.instance), BasicTouchInputFactory.create());
         }
-        return Inheritance.cast(?*BasicTouchInputFactory, BasicTouchInputFactory.instance);
+        return Inheritance.upcast(?*BasicTouchInputFactory, Inheritance.upcast(?*BasicTouchInputFactory, Inheritance.cast(?*BasicTouchInputFactory, BasicTouchInputFactory.instance)));
     }
     
 
@@ -116,7 +131,7 @@ pub const BasicTouchInputFactory = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const touchButtonInput: ?*TouchButtonInput = Inheritance.cast(?*TouchButtonInput, Inheritance.call(list.?, "get", .{ index }));
+            const touchButtonInput: ?*TouchButtonInput = Inheritance.upcast(?*TouchButtonInput, Inheritance.cast(?*TouchButtonInput, Inheritance.call(list.?, "get", .{ index })));
             _ = Inheritance.call(touchButtonInput.?, "update", .{ inputToGameKeyMapping });
             }
         }
@@ -124,7 +139,7 @@ pub const BasicTouchInputFactory = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

@@ -36,10 +36,16 @@ pub const AllBinarySpriteRotationAnimation = struct {
     pub fn create3(sprite: ?*Sprite, image: ?*Image, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HackRotationSpriteIndexedAnimation, "create4", .{ sprite, image, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, ((divide_N65832: { const left_N65832 = Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*; const right_N65832 = Inheritance.receiver(sprite.?, "getRawFrameCount").getRawFrameCount(); break :divide_N65832 if (comptime @typeInfo(@TypeOf(left_N65832)) == .int or @TypeOf(left_N65832) == comptime_int) @divTrunc(left_N65832, right_N65832) else left_N65832 / right_N65832; }))) }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(sprite, image, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, sprite: ?*Sprite, image: ?*Image, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ sprite, image, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, (Inheritance.divide(Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, Inheritance.receiver(sprite.?, "getRawFrameCount").getRawFrameCount()))) }), animationBehavior });
         _ = Inheritance.call(Inheritance.fieldPointer(this, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(Inheritance.fieldPointer(this, "sprite").*.?, "getFrame").getFrame() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -44,9 +44,15 @@ pub const ScoreComparator = struct {
     pub fn create1(isHighestBest: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(isHighestBest);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, isHighestBest: bool) void {
+        _ = &this;
         this.initFields();
         this.isHighestBest = isHighestBest;
-        return this;
     }
     
 
@@ -86,25 +92,25 @@ pub const ScoreComparator = struct {
     
 
     pub fn getHighTooLow(self: *Self, scoreOne: i64, scoreTwo: i64) i32 {
-        _ = self;
+        _ = &self;
         if (scoreOne > scoreTwo) {
-            return RecordComparator.PRECEDES;
+            return (jclinit_N67110: { Inheritance.clinit(RecordComparator); break :jclinit_N67110 Inheritance.Declaring(RecordComparator, "PRECEDES").PRECEDES; });
         } else if (scoreOne < scoreTwo) {
-            return RecordComparator.FOLLOWS;
+            return (jclinit_N67078: { Inheritance.clinit(RecordComparator); break :jclinit_N67078 Inheritance.Declaring(RecordComparator, "FOLLOWS").FOLLOWS; });
         } else {
-            return RecordComparator.EQUIVALENT;
+            return (jclinit_N67047: { Inheritance.clinit(RecordComparator); break :jclinit_N67047 Inheritance.Declaring(RecordComparator, "EQUIVALENT").EQUIVALENT; });
         }
     }
     
 
     pub fn getLowTooHigh(self: *Self, scoreOne: i64, scoreTwo: i64) i32 {
-        _ = self;
+        _ = &self;
         if (scoreOne < scoreTwo) {
-            return RecordComparator.PRECEDES;
+            return (jclinit_N67326: { Inheritance.clinit(RecordComparator); break :jclinit_N67326 Inheritance.Declaring(RecordComparator, "PRECEDES").PRECEDES; });
         } else if (scoreOne > scoreTwo) {
-            return RecordComparator.FOLLOWS;
+            return (jclinit_N67294: { Inheritance.clinit(RecordComparator); break :jclinit_N67294 Inheritance.Declaring(RecordComparator, "FOLLOWS").FOLLOWS; });
         } else {
-            return RecordComparator.EQUIVALENT;
+            return (jclinit_N67263: { Inheritance.clinit(RecordComparator); break :jclinit_N67263 Inheritance.Declaring(RecordComparator, "EQUIVALENT").EQUIVALENT; });
         }
     }
 };

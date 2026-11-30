@@ -23,22 +23,37 @@ const ThreadPool = @import("org/allbinary/thread/ThreadPool.zig").ThreadPool;
 pub const SoundThreadPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.SoundThreadPool";
-    var instance: ?*ThreadPool = undefined;
+    var instance: ?*ThreadPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Inheritance.callStatic(ThreadPool, "create3", .{ String.literal("Sound"), 1, ThreadPool.NORMAL_PRIORITY });
+        instance = Inheritance.callStatic(ThreadPool, "create3", .{ String.literal("Sound"), 1, (jclinit_N65619: { Inheritance.clinit(ThreadPool); break :jclinit_N65619 Inheritance.Declaring(ThreadPool, "NORMAL_PRIORITY").NORMAL_PRIORITY; }) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ThreadPool {
-        return Inheritance.upcast(?*ThreadPool, SoundThreadPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadPool, Inheritance.upcast(?*ThreadPool, SoundThreadPool.instance));
     }
 };
 

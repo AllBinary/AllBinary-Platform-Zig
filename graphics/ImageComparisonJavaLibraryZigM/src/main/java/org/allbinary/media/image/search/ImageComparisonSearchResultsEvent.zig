@@ -35,16 +35,22 @@ pub const ImageComparisonSearchResultsEvent = struct {
     pub fn create2(anyType: ?Object, imageComparisonSearch: ?*ImageComparisonSearch) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(anyType, imageComparisonSearch);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, anyType: ?Object, imageComparisonSearch: ?*ImageComparisonSearch) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         _ = Inheritance.call(this, "setImageComparisonSearch", .{ imageComparisonSearch });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getImageComparisonSearch(self: *Self) ?*ImageComparisonSearch {
-        return self.imageComparisonSearch;
+        return Inheritance.upcast(?*ImageComparisonSearch, self.imageComparisonSearch);
     }
     
 

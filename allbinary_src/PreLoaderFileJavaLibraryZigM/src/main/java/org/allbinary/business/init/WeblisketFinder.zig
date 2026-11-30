@@ -28,6 +28,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WeblisketFinder = struct {
     const Self = @This();
@@ -35,12 +36,19 @@ pub const WeblisketFinder = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     subDirectory: ?*SubDirectory = null,
-    var instance: ?*WeblisketFinder = undefined;
+    var instance: ?*WeblisketFinder = null;
     const KEY: ?*String = String.literal("installerdata.dat");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WeblisketFinder.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,34 +59,42 @@ pub const WeblisketFinder = struct {
     
 
     pub fn getInstance() ?*WeblisketFinder {
-        return Inheritance.upcast(?*WeblisketFinder, WeblisketFinder.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WeblisketFinder, Inheritance.upcast(?*WeblisketFinder, WeblisketFinder.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn findAll(self: *Self, path: ?*String) ?*BasicArrayList {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("findAll") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("findAll") });
             return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ WeblisketFinder.KEY, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("findAll"), e });
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("findAll"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("findAll"), e });
+//             if (Inheritance.call((jclinit_N66425: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66425 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("findAll"), e });
 //             }
 //             return null;
     }
     
 
     pub fn getInstallationPath(self: *Self, file: ?*AbFile) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const filePath: ?*String = Inheritance.upcast(?*String, file.?.getPath());
             const end: i32 = Inheritance.call(filePath.?, "indexOf", .{ WeblisketFinder.KEY });
@@ -88,8 +104,8 @@ pub const WeblisketFinder = struct {
             return Inheritance.upcast(?*String, filePath.?.substring2(0, end));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("getInstallationPath"), e });
+//             if (Inheritance.call((jclinit_N66817: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66817 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("getInstallationPath"), e });
 //             }
 //             return null;
     }
@@ -98,8 +114,9 @@ pub const WeblisketFinder = struct {
     // throws Exception
     pub fn main(args: []?*String) void {
         _ = args;
+        Self.jclinit();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(WeblisketFinder.getInstance().?, "findAll", .{ stringUtil.?.EMPTY_STRING }));
+        const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(WeblisketFinder.getInstance().?, "findAll", .{ Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* }));
         _ = std.debug.print("{s}\n", .{String.text(vector.?.size())});
     }
 };

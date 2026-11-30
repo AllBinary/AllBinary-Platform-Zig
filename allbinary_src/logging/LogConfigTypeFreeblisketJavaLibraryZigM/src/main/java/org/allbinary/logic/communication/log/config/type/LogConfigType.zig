@@ -28,11 +28,18 @@ pub const LogConfigType = struct {
     logUtil: ?*LogUtil = null,
     name: ?*String = null,
     description: ?*String = null,
-    pub var availableLogConfigTypes: ?*BasicArrayList = undefined;
+    pub var availableLogConfigTypes: ?*BasicArrayList = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         availableLogConfigTypes = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,23 +50,30 @@ pub const LogConfigType = struct {
     
 
     pub fn create2(name: ?*String, description: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, description);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, description: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.description = description;
         _ = Inheritance.call(LogConfigType.availableLogConfigTypes.?, "add", .{ this });
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getDescription(self: *Self) ?*String {
-        return self.description;
+        return Inheritance.upcast(?*String, self.description);
     }
     
 

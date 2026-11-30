@@ -18,9 +18,11 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const OpenGLESStrings = struct {
     const Self = @This();
@@ -29,14 +31,20 @@ pub const OpenGLESStrings = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn set(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -45,7 +53,7 @@ pub const OpenGLESStrings = struct {
         _ = gl;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -55,7 +63,7 @@ pub const OpenGLESStrings = struct {
         _ = gl;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -67,7 +75,7 @@ pub const OpenGLESStrings = struct {
         _ = x;
         _ = y;
         _ = anchor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -81,7 +89,7 @@ pub const OpenGLESStrings = struct {
         _ = x;
         _ = y;
         _ = anchor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -93,7 +101,7 @@ pub const OpenGLESStrings = struct {
         _ = x;
         _ = y;
         _ = anchor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -107,14 +115,14 @@ pub const OpenGLESStrings = struct {
         _ = x;
         _ = y;
         _ = anchor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn charWidth(self: *Self, ch: u16) i32 {
         _ = ch;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -123,14 +131,14 @@ pub const OpenGLESStrings = struct {
         _ = ch;
         _ = offset;
         _ = length;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn stringWidth(self: *Self, string: ?*String) i32 {
         _ = string;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -139,7 +147,7 @@ pub const OpenGLESStrings = struct {
         _ = string;
         _ = offset;
         _ = len;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

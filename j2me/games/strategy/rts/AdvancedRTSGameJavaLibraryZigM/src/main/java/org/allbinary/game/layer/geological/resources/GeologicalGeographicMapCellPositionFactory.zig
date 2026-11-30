@@ -25,6 +25,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const GeographicMapCellPositionFactoryInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInterface.zig").GeographicMapCellPositionFactoryInterface;
 const GeologicalGeographicMapCellPosition = @import("org/allbinary/game/layer/geological/resources/GeologicalGeographicMapCellPosition.zig").GeologicalGeographicMapCellPosition;
 const GeologicalResource = @import("org/allbinary/game/layer/geological/resources/GeologicalResource.zig").GeologicalResource;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeologicalGeographicMapCellPositionFactory = struct {
     const Self = @This();
@@ -41,9 +42,15 @@ pub const GeologicalGeographicMapCellPositionFactory = struct {
     pub fn create1(resourcePerMapCellType: []i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(resourcePerMapCellType);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, resourcePerMapCellType: []i32) void {
+        _ = &this;
         this.initFields();
         this.resourcePerMapCellType = resourcePerMapCellType;
-        return this;
     }
     
 

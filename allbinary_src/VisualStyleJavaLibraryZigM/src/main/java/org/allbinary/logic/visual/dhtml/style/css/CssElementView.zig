@@ -35,8 +35,11 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const CssElementData = @import("org/allbinary/logic/visual/dhtml/style/css/CssElementData.zig").CssElementData;
 const CssElementsValidationFactory = @import("org/allbinary/logic/visual/dhtml/style/css/CssElementsValidationFactory.zig").CssElementsValidationFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssElementView = struct {
     const Self = @This();
@@ -68,41 +71,54 @@ pub const CssElementView = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.cssPropertyVector = Inheritance.upcast(@TypeOf(this.cssPropertyVector), BasicArrayListD.create());
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        this.title = Inheritance.upcast(@TypeOf(this.title), stringUtil.?.EMPTY_STRING);
-        this.description = Inheritance.upcast(@TypeOf(this.description), stringUtil.?.EMPTY_STRING);
-        this.value = Inheritance.upcast(@TypeOf(this.value), stringUtil.?.EMPTY_STRING);
-        return this;
+        this.title = Inheritance.upcast(@TypeOf(this.title), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
+        this.description = Inheritance.upcast(@TypeOf(this.description), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
+        this.value = Inheritance.upcast(@TypeOf(this.value), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
     }
     
 
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         { // try
-            const valueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ DomData.VALUE, node.?.getChildNodes() }));
+            const valueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66803: { Inheritance.clinit(DomData); break :jclinit_N66803 Inheritance.Declaring(DomData, "VALUE").VALUE; }), node.?.getChildNodes() }));
             this.value = Inheritance.upcast(@TypeOf(this.value), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ valueNode }));
             const titleValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ this.TITLE, node.?.getChildNodes() }));
-            if (titleValueNode != null) {
+            if (!Object.isNull(titleValueNode)) {
                 this.title = Inheritance.upcast(@TypeOf(this.title), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ titleValueNode }));
             } else {
                 const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-                this.title = Inheritance.upcast(@TypeOf(this.title), stringUtil.?.EMPTY_STRING);
+                this.title = Inheritance.upcast(@TypeOf(this.title), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
             }
             const descriptionValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ this.DESCRIPTION, node.?.getChildNodes() }));
-            if (descriptionValueNode != null) {
+            if (!Object.isNull(descriptionValueNode)) {
                 this.description = Inheritance.upcast(@TypeOf(this.description), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ descriptionValueNode }));
             } else {
-                this.description = Inheritance.upcast(@TypeOf(this.description), StringUtil.getInstance().?.EMPTY_STRING);
+                this.description = Inheritance.upcast(@TypeOf(this.description), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Value: ") }).?, "append", .{ this.value }).?, "append", .{ String.literal("\nTitle: ") }).?, "append", .{ this.title }).?, "append", .{ String.literal("\nDescription: ") }).?, "append", .{ this.description }))), this, this.commonStrings.?.CONSTRUCTOR });
+            if (Inheritance.call((jclinit_N67362: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67362 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Value: ") }).?, "append", .{ this.value }).?, "append", .{ String.literal("\nTitle: ") }).?, "append", .{ this.title }).?, "append", .{ String.literal("\nDescription: ") }).?, "append", .{ this.description }))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
             }
-            const cssElementStyleNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ CssElementData.getInstance().?.NAME, node.?.getChildNodes() }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            const cssElementStyleNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ Inheritance.fieldPointer(CssElementData.getInstance().?, "NAME").*, node.?.getChildNodes() }));
+            if (Inheritance.call((jclinit_N67693: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67693 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Child Css Elements: "), cssElementStyleNodeVector.?.size()), this, String.literal("CssElementView()") });
             }
             this.cssElementVector = Inheritance.upcast(@TypeOf(this.cssElementVector), Inheritance.callStatic(CssElementsValidationFactory, "getInstance", .{ cssElementStyleNodeVector }));
@@ -110,40 +126,39 @@ pub const CssElementView = struct {
             this.cssPropertyVector = Inheritance.upcast(@TypeOf(this.cssPropertyVector), Inheritance.callStatic(CssPropertiesValidationFactory, "getInstance", .{ nodeList }));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(this.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Value: ") }).?, "append", .{ this.value }).?, "append", .{ String.literal("\nTitle: ") }).?, "append", .{ this.title }).?, "append", .{ String.literal("\nDescription: ") }).?, "append", .{ this.description }))), this, this.commonStrings.?.CONSTRUCTOR, e });
+//             if (Inheritance.call((jclinit_N67969: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67969 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(this.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Value: ") }).?, "append", .{ this.value }).?, "append", .{ String.literal("\nTitle: ") }).?, "append", .{ this.title }).?, "append", .{ String.literal("\nDescription: ") }).?, "append", .{ this.description }))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, e });
 //             }
-//             std.debug.panic("{any}", .{exception: { _ = String.literal("CssElementView"); break :exception error.Exception; }});
-        return this;
+//             std.debug.panic("{any}", .{exception: { _ = .{ String.literal("CssElementView") }; break :exception error.Exception; }});
     }
     
 
     pub fn getValue(self: *Self) ?*String {
-        return self.value;
+        return Inheritance.upcast(?*String, self.value);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ DomData.VALUE, self.value });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N68422: { Inheritance.clinit(DomData); break :jclinit_N68422 Inheritance.Declaring(DomData, "VALUE").VALUE; }), self.value });
         _ = Inheritance.call(hashMap.?, "put", .{ self.TITLE, self.title });
         _ = Inheritance.call(hashMap.?, "put", .{ self.DESCRIPTION, self.description });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.toHashMap());
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N68636: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68636 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("CssView HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toXmlNode") });
         }
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, CssElementData.getInstance().?.NAME, hashMap }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, Inheritance.fieldPointer(CssElementData.getInstance().?, "NAME").*, hashMap }));
         const size: i32 = self.cssPropertyVector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const cssPropertyDomNodeInterface: ?*DomNodeInterface = Inheritance.cast(?*DomNodeInterface, Inheritance.call(self.cssPropertyVector.?, "get", .{ index }));
+            const cssPropertyDomNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.cast(?*DomNodeInterface, Inheritance.call(self.cssPropertyVector.?, "get", .{ index })));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(cssPropertyDomNodeInterface.?, "toXmlNode", .{ document }) });
             }
         }
@@ -151,11 +166,11 @@ pub const CssElementView = struct {
         {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
-            const cssElementDomNodeInterface: ?*DomNodeInterface = Inheritance.cast(?*DomNodeInterface, Inheritance.call(self.cssElementVector.?, "get", .{ index }));
+            const cssElementDomNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.cast(?*DomNodeInterface, Inheritance.call(self.cssElementVector.?, "get", .{ index })));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(cssElementDomNodeInterface.?, "toXmlNode", .{ document }) });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

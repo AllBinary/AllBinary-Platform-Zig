@@ -34,11 +34,19 @@ pub const DestroyedEventHandler = struct {
     pub const java_name = "org.allbinary.game.combat.destroy.event.DestroyedEventHandler";
     base: BasicEventHandler = undefined,
     list: ?*BasicArrayList = null,
-    var instance: ?*DestroyedEventHandler = undefined;
+    var instance: ?*DestroyedEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DestroyedEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,20 +55,28 @@ pub const DestroyedEventHandler = struct {
     
 
     pub fn getInstance() ?*DestroyedEventHandler {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        return Inheritance.upcast(?*DestroyedEventHandler, DestroyedEventHandler.instance);
+        return Inheritance.upcast(?*DestroyedEventHandler, Inheritance.upcast(?*DestroyedEventHandler, DestroyedEventHandler.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -85,7 +101,7 @@ pub const DestroyedEventHandler = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -95,21 +111,21 @@ pub const DestroyedEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66586: { index -= 1; break :value_N66586 index; } >= 0) {
             { // try
-                const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(collidableDestroyableDamageableLayer.?, "onDestroyed", .{ Inheritance.cast(?*DestroyedEvent, eventObject) });
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
-        _ = Inheritance.call(&self.base, "fireEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "fireEvent", .{ eventObject });
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const destroyedEventListenerInterface: ?*DestroyedEventListenerInterface = Inheritance.cast(?*DestroyedEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const destroyedEventListenerInterface: ?*DestroyedEventListenerInterface = Inheritance.upcast(?*DestroyedEventListenerInterface, Inheritance.cast(?*DestroyedEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(destroyedEventListenerInterface.?, "onDestroyed", .{ Inheritance.cast(?*DestroyedEvent, eventObject) });
     }
 };

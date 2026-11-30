@@ -27,6 +27,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const SearchData = @import("org/allbinary/logic/control/search/SearchData.zig").SearchData;
 const SearchParams = @import("org/allbinary/logic/control/search/SearchParams.zig").SearchParams;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SearchRequest = struct {
     const Self = @This();
@@ -51,7 +52,14 @@ pub const SearchRequest = struct {
     pub fn create6(storeFront: ?*StoreFrontInterface, searchParams: ?*SearchParams, xslFile: ?*String, contentType: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbContext, "create2", .{ propertiesHashMap, pageContext }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(storeFront, searchParams, xslFile, contentType, propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, storeFront: ?*StoreFrontInterface, searchParams: ?*SearchParams, xslFile: ?*String, contentType: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ propertiesHashMap, pageContext });
         this.initFields();
         this.storeFront = storeFront;
         this.searchParams = searchParams;
@@ -59,7 +67,6 @@ pub const SearchRequest = struct {
         this.pageName = this.pageName;
         this.contentType = contentType;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -89,33 +96,33 @@ pub const SearchRequest = struct {
     
 
     pub fn getStoreFront(self: *Self) ?*StoreFrontInterface {
-        return self.storeFront;
+        return Inheritance.upcast(?*StoreFrontInterface, self.storeFront);
     }
     
 
     pub fn getParams(self: *Self) ?*SearchParams {
-        return self.searchParams;
+        return Inheritance.upcast(?*SearchParams, self.searchParams);
     }
     
 
     pub fn getXslFile(self: *Self) ?*String {
-        return self.xslFile;
+        return Inheritance.upcast(?*String, self.xslFile);
     }
     
 
     pub fn getFileBaseName(self: *Self) ?*String {
-        return self.pageName;
+        return Inheritance.upcast(?*String, self.pageName);
     }
     
 
     pub fn getContentType(self: *Self) ?*String {
-        return self.contentType;
+        return Inheritance.upcast(?*String, self.contentType);
     }
     
 
     // throws Exception
     pub fn getFileBaseNameNode(self: *Self, document: ?*Document) ?*Node {
-        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, SearchData.FILENAME, self.getFileBaseName() }));
+        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N66889: { Inheritance.clinit(SearchData); break :jclinit_N66889 Inheritance.Declaring(SearchData, "FILENAME").FILENAME; }), self.getFileBaseName() }));
     }
 };
 

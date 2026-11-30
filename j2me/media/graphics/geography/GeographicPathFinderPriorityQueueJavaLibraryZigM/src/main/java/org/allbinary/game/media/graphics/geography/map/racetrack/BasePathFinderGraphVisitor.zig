@@ -23,6 +23,7 @@ const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/B
 const PathFinderGraphVisitorBase = @import("org/allbinary/media/graphics/geography/pathfinding/PathFinderGraphVisitorBase.zig").PathFinderGraphVisitorBase;
 const PathFindingNode = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNode.zig").PathFindingNode;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //1.4.2
 pub const BasePathFinderGraphVisitor = struct {
@@ -46,14 +47,20 @@ pub const BasePathFinderGraphVisitor = struct {
     pub fn create4(geographicMapInterface: ?*BasicGeographicMap, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PathFinderGraphVisitorBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(geographicMapInterface, edgeMinimum, minPathWeight, maxPathWeight);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, geographicMapInterface: ?*BasicGeographicMap, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.geographicMapInterface = geographicMapInterface;
         this.edgeMinimum = edgeMinimum;
         this.minPathWeight = minPathWeight;
         this.maxPathWeight = maxPathWeight;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,21 +69,21 @@ pub const BasePathFinderGraphVisitor = struct {
         _ = graph;
         _ = startPathFindingNodeList;
         _ = endPathFindingNodeList;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn fixPath(self: *Self, startPathFindingNodeList: ?*BasicArrayList, endPathFindingNodeList: ?*BasicArrayList, pathList: ?*BasicArrayList) void {
         _ = endPathFindingNodeList;
-        _ = self;
+        _ = &self;
         var startPathFindingNode: ?*PathFindingNode = null;
         {
             var index: i32 = startPathFindingNodeList.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            startPathFindingNode = Inheritance.cast(?*PathFindingNode, Inheritance.call(startPathFindingNodeList.?, "get", .{ index }));
-            _ = Inheritance.call(pathList.?, "remove", .{ startPathFindingNode.?.geographicMapCellPosition });
-            _ = Inheritance.call(pathList.?, "addAt", .{ 0, startPathFindingNode.?.geographicMapCellPosition });
+            startPathFindingNode = Inheritance.upcast(@TypeOf(startPathFindingNode), Inheritance.cast(?*PathFindingNode, Inheritance.call(startPathFindingNodeList.?, "get", .{ index })));
+            _ = Inheritance.call(pathList.?, "remove", .{ Inheritance.fieldPointer(startPathFindingNode.?, "geographicMapCellPosition").* });
+            _ = Inheritance.call(pathList.?, "addAt", .{ 0, Inheritance.fieldPointer(startPathFindingNode.?, "geographicMapCellPosition").* });
             }
         }
     }
@@ -84,15 +91,15 @@ pub const BasePathFinderGraphVisitor = struct {
 
     pub fn isValid(self: *Self, graphPath: ?Object) bool {
         _ = graphPath;
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getInvalidReason(self: *Self, graphPath: ?Object) ?*String {
         _ = graphPath;
-        _ = self;
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
 };
 

@@ -26,8 +26,11 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const StoreFrontData = @import("org/allbinary/business/context/modules/storefront/StoreFrontData.zig").StoreFrontData;
 const StoreFrontInterface = @import("org/allbinary/business/context/modules/storefront/StoreFrontInterface.zig").StoreFrontInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreFrontView = struct {
     const Self = @This();
@@ -45,13 +48,19 @@ pub const StoreFrontView = struct {
     pub fn create1(storeFrontInterface: ?*StoreFrontInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(storeFrontInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, storeFrontInterface: ?*StoreFrontInterface) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N66037: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66037 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Constructing: StoreFrontView for: "), Inheritance.receiver(storeFrontInterface.?, "getName").getName()), this, commonStrings.?.GET_INSTANCE });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Constructing: StoreFrontView for: "), Inheritance.receiver(storeFrontInterface.?, "getName").getName()), this, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
         }
         this.storeFrontInterface = storeFrontInterface;
-        return this;
     }
     
 
@@ -59,13 +68,13 @@ pub const StoreFrontView = struct {
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.storeFrontInterface.?, "toHashMap").toHashMap());
         const storeFrontData: ?*StoreFrontData = Inheritance.upcast(?*StoreFrontData, StoreFrontData.getInstance());
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontData.?.CURRENTHOMEHOSTNAME, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHomeHostName").getCurrentHomeHostName() });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontData.?.CURRENTHOMEHOSTNAMEPATH, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHomeHostNamePath").getCurrentHomeHostNamePath() });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontData.?.CURRENTHOSTNAME, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHostName").getCurrentHostName() });
-        _ = Inheritance.call(hashMap.?, "put", .{ storeFrontData.?.CURRENTHOSTNAMEPATH, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHostNamePath").getCurrentHostNamePath() });
-        _ = Inheritance.call(hashMap.?, "put", .{ BasketData.NAME, Inheritance.receiver(self.storeFrontInterface.?, "getBasketName").getBasketName() });
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, storeFrontData.?.NAME, hashMap }));
-        return node;
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontData.?, "CURRENTHOMEHOSTNAME").*, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHomeHostName").getCurrentHomeHostName() });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontData.?, "CURRENTHOMEHOSTNAMEPATH").*, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHomeHostNamePath").getCurrentHomeHostNamePath() });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontData.?, "CURRENTHOSTNAME").*, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHostName").getCurrentHostName() });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(storeFrontData.?, "CURRENTHOSTNAMEPATH").*, Inheritance.receiver(self.storeFrontInterface.?, "getCurrentHostNamePath").getCurrentHostNamePath() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66620: { Inheritance.clinit(BasketData); break :jclinit_N66620 Inheritance.Declaring(BasketData, "NAME").NAME; }), Inheritance.receiver(self.storeFrontInterface.?, "getBasketName").getBasketName() });
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(storeFrontData.?, "NAME").*, hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

@@ -30,9 +30,15 @@ pub const AbSqlTablePresentation = struct {
     pub fn create1(databaseConnectionInfoInterface: ?*DbConnectionInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbSqlBasic, "create1", .{ databaseConnectionInfoInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(databaseConnectionInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, databaseConnectionInfoInterface: ?*DbConnectionInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ databaseConnectionInfoInterface });
+        Inheritance.bindOverrides(this);
     }
 };
 

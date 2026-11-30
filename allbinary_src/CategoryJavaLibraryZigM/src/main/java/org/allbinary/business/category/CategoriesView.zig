@@ -23,6 +23,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CategoryInterface = @import("org/allbinary/business/category/CategoryInterface.zig").CategoryInterface;
 const CategoryView = @import("org/allbinary/business/category/CategoryView.zig").CategoryView;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CategoriesView = struct {
     const Self = @This();
@@ -39,9 +40,15 @@ pub const CategoriesView = struct {
     pub fn create1(categoryInterface: ?*CategoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(categoryInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, categoryInterface: ?*CategoryInterface) void {
+        _ = &this;
         this.initFields();
         this.categoryInterface = categoryInterface;
-        return this;
     }
     
 
@@ -53,12 +60,12 @@ pub const CategoriesView = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const childCategoryInterface: ?*CategoryInterface = Inheritance.cast(?*CategoryInterface, childArray[@intCast(i)]);
+            const childCategoryInterface: ?*CategoryInterface = Inheritance.upcast(?*CategoryInterface, Inheritance.cast(?*CategoryInterface, childArray[@intCast(i)]));
             const childCategoryNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.callStatic(CategoriesView, "create1", .{ childCategoryInterface }), "toXmlNode", .{ document }));
             _ = Inheritance.call(node.?, "appendChild", .{ childCategoryNode });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

@@ -33,14 +33,20 @@ pub const PaymentTransactionKeys = struct {
     pub fn create1(value: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(value);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, value: ?*String) void {
+        _ = &this;
         this.initFields();
         this.key = value;
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.key;
+        return Inheritance.upcast(?*String, self.key);
     }
 };
 

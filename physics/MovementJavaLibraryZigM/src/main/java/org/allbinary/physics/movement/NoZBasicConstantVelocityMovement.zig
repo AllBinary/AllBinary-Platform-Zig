@@ -39,7 +39,7 @@ pub const NoZBasicConstantVelocityMovement = struct {
 
     fn initFields(this: *Self) void {
         
-        this.speedBasicDecimal = Inheritance.upcast(?*BasicDecimal, BasicDecimal.ZERO_BIGDECIMAL);
+        this.speedBasicDecimal = Inheritance.upcast(?*BasicDecimal, (jclinit_N65869: { Inheritance.clinit(BasicDecimal); break :jclinit_N65869 Inheritance.Declaring(BasicDecimal, "ZERO_BIGDECIMAL").ZERO_BIGDECIMAL; }));
         this.axisMathVectorUtil = Inheritance.upcast(?*AxisMathVectorUtil, AxisMathVectorUtil.getInstance());
     }
     
@@ -47,12 +47,18 @@ pub const NoZBasicConstantVelocityMovement = struct {
     pub fn create2(basicDecimal: ?*BasicDecimal, velocityProperties: ?*BasicVelocityProperties) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Movement.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(basicDecimal, velocityProperties);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, basicDecimal: ?*BasicDecimal, velocityProperties: ?*BasicVelocityProperties) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setSpeedBasicDecimal", .{ basicDecimal });
         this.velocityProperties = velocityProperties;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -66,8 +72,8 @@ pub const NoZBasicConstantVelocityMovement = struct {
     pub fn moveOutsideRadius(self: *Self, layer: ?*AllBinaryLayer, radius: i64, angle: i32, otherAngle: i32) void {
         _ = otherAngle;
         const scaleFactorValue: i32 = self.speedBasicDecimal.?.getScaledFactorValue();
-        const xVector: i32 = Inheritance.number(i32, ((divide_N66371: { const left_N66371 = Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ radius, angle }); const right_N66371 = scaleFactorValue; break :divide_N66371 if (comptime @typeInfo(@TypeOf(left_N66371)) == .int or @TypeOf(left_N66371) == comptime_int) @divTrunc(left_N66371, right_N66371) else left_N66371 / right_N66371; })));
-        const yVector: i32 = Inheritance.number(i32, ((divide_N66457: { const left_N66457 = Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ radius, angle }); const right_N66457 = scaleFactorValue; break :divide_N66457 if (comptime @typeInfo(@TypeOf(left_N66457)) == .int or @TypeOf(left_N66457) == comptime_int) @divTrunc(left_N66457, right_N66457) else left_N66457 / right_N66457; })));
+        const xVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ radius, angle }), scaleFactorValue)));
+        const yVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ radius, angle }), scaleFactorValue)));
         _ = Inheritance.call(layer.?, "moveDXYZ", .{ xVector, yVector, 0 });
     }
     
@@ -89,7 +95,7 @@ pub const NoZBasicConstantVelocityMovement = struct {
     
 
     pub fn getVelocityProperties(self: *Self) ?*BasicVelocityProperties {
-        return self.velocityProperties;
+        return Inheritance.upcast(?*BasicVelocityProperties, self.velocityProperties);
     }
     
 
@@ -104,7 +110,7 @@ pub const NoZBasicConstantVelocityMovement = struct {
     
 
     pub fn getSpeedBasicDecimal(self: *Self) ?*BasicDecimal {
-        return self.speedBasicDecimal;
+        return Inheritance.upcast(?*BasicDecimal, self.speedBasicDecimal);
     }
 };
 

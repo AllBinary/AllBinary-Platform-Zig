@@ -25,42 +25,61 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const URLGLOBALS = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.globals.URLGLOBALS";
-    var urlGlobalsInterface: ?*UrlGlobalsInterface = undefined;
+    var urlGlobalsInterface: ?*UrlGlobalsInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        urlGlobalsInterface = Inheritance.upcast(?*UrlGlobalsInterface, AppUrlGlobals.NULL_APP_URL_GLOBALS);
+        urlGlobalsInterface = Inheritance.upcast(?*UrlGlobalsInterface, (jclinit_N65594: { Inheritance.clinit(AppUrlGlobals); break :jclinit_N65594 Inheritance.Declaring(AppUrlGlobals, "NULL_APP_URL_GLOBALS").NULL_APP_URL_GLOBALS; }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn init(urlGlobalsInterface_: ?*UrlGlobalsInterface) void {
+        Self.jclinit();
         URLGLOBALS.urlGlobalsInterface = Inheritance.upcast(@TypeOf(URLGLOBALS.urlGlobalsInterface), urlGlobalsInterface_);
     }
     
 
     pub fn isTestingMode() bool {
+        Self.jclinit();
         return Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "isTestingMode").isTestingMode();
     }
     
 
     pub fn getWebappPath() ?*String {
+        Self.jclinit();
         return Inheritance.upcast(?*String, Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "getWebappPath").getWebappPath());
     }
     
 
     pub fn getTestHtmlPath() ?*String {
+        Self.jclinit();
         return Inheritance.upcast(?*String, Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "getTestHtmlPath").getTestHtmlPath());
     }
     
 
     // throws Exception
     pub fn getMainPath() ?*String {
+        Self.jclinit();
         return Inheritance.upcast(?*String, Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "getMainPath").getMainPath());
     }
 };

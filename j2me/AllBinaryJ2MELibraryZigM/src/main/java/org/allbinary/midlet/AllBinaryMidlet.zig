@@ -52,11 +52,19 @@ pub const AllBinaryMidlet = struct {
     hashtable: ?*ABHashtable = null,
     midletDestroyed: bool = false,
     // Implements CommandListener
-    var NULL_ALLBINARY_MIDLET: ?Object = undefined;
+    var NULL_ALLBINARY_MIDLET: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_ALLBINARY_MIDLET = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(MIDlet);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -72,27 +80,35 @@ pub const AllBinaryMidlet = struct {
     
 
     pub fn getNullInstance() ?*AllBinaryMidlet {
+        Self.jclinit();
         if (Object.same(AllBinaryMidlet.NULL_ALLBINARY_MIDLET, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             AllBinaryMidlet.NULL_ALLBINARY_MIDLET = Inheritance.upcast(@TypeOf(AllBinaryMidlet.NULL_ALLBINARY_MIDLET), AllBinaryMidlet.create());
         }
-        return Inheritance.cast(?*AllBinaryMidlet, AllBinaryMidlet.NULL_ALLBINARY_MIDLET);
+        return Inheritance.upcast(?*AllBinaryMidlet, Inheritance.upcast(?*AllBinaryMidlet, Inheritance.cast(?*AllBinaryMidlet, AllBinaryMidlet.NULL_ALLBINARY_MIDLET)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = MIDlet.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, this, String.literal("AllBinaryMidlet::AllBinaryMidlet") });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setDisplay(self: *Self, newDisplay: ?*Displayable) void {
         var title: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
-        if (!Object.same(newDisplay, NullCanvas.NULL_CANVAS)) {
+        if (!Object.same(newDisplay, (jclinit_N66845: { Inheritance.clinit(NullCanvas); break :jclinit_N66845 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }))) {
             title = Inheritance.upcast(@TypeOf(title), newDisplay.?.getTitle());
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.SETTING_ }).?, "append", .{ title }).?, "append", .{ self._DISPLAY_ }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ newDisplay }) }))), self, self.SET_DISPLAY });
         }
@@ -135,7 +151,7 @@ pub const AllBinaryMidlet = struct {
     pub fn destroyAppInRunnable(self: *Self, unconditional: bool, isProgress: bool) void {
         _ = unconditional;
         _ = isProgress;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -162,21 +178,21 @@ pub const AllBinaryMidlet = struct {
     // throws Exception
     pub fn getStartStateHashtable(self: *Self) ?*ABHashtable {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.hashtable }) }))), self, String.literal("getStartStateHashtable") });
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
     
 
     // throws Exception
     pub fn getCurrentStateHashtable(self: *Self) ?*ABHashtable {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("getStateHashtable") });
-        return Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*);
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
     
 
     pub fn commandAction(self: *Self, command: ?*Command, displayable: ?*Displayable) void {
         _ = command;
         _ = displayable;
-        _ = self;
+        _ = &self;
     }
 };
 

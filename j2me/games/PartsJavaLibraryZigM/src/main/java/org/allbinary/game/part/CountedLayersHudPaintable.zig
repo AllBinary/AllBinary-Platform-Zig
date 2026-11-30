@@ -60,13 +60,19 @@ pub const CountedLayersHudPaintable = struct {
     pub fn create5(partInterfaceArray: []?*PartInterface, dropSize: i32, startIndex: i32, countedTotalStringColor: i32, countedPartsBorder: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(partInterfaceArray, dropSize, startIndex, countedTotalStringColor, countedPartsBorder);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, partInterfaceArray: []?*PartInterface, dropSize: i32, startIndex: i32, countedTotalStringColor: i32, countedPartsBorder: i32) void {
+        _ = &this;
         this.initFields();
         this.partInterfaceArray = partInterfaceArray;
         this.startIndex = startIndex;
         this.countedTotalStringColor = countedTotalStringColor;
         this.countedPartsBorder = countedPartsBorder;
         this.dropSize = dropSize;
-        return this;
     }
     
 
@@ -98,7 +104,7 @@ pub const CountedLayersHudPaintable = struct {
         {
             var index: i32 = self.startIndex;
             while (index < size) : (index += 1) {
-            countedLayerInterfaceFactory = Inheritance.cast(?*CountedLayerInterfaceFactoryPart, self.partInterfaceArray[@intCast(index)]);
+            countedLayerInterfaceFactory = Inheritance.upcast(@TypeOf(countedLayerInterfaceFactory), Inheritance.cast(?*CountedLayerInterfaceFactoryPart, self.partInterfaceArray[@intCast(index)]));
             if (Inheritance.arithmetic(.greater, countedLayerInterfaceFactory.?.getTotal(), 0)) {
                 pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(pickedUpLayerInterfaceFactoryInterface), countedLayerInterfaceFactory.?.getCountedPickedUpLayerInterfaceFactory());
                 layerInterface = Inheritance.upcast(@TypeOf(layerInterface), pickedUpLayerInterfaceFactoryInterface.?.getIconLayer());
@@ -115,14 +121,14 @@ pub const CountedLayersHudPaintable = struct {
         }
         if (count > 0) {
             _ = Inheritance.call(graphics.?, "setColor", .{ self.countedPartsBorder });
-            _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.arithmetic(.subtract, lastWidth, (CountedLayersHudPaintable.XXStringWidth + self.dropSize)), 40, CountedLayersHudPaintable.XXStringWidth + self.dropSize, (count * self.height) + 3 });
+            _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.arithmetic(.subtract, lastWidth, (Inheritance.plus(CountedLayersHudPaintable.XXStringWidth, self.dropSize))), 40, Inheritance.plus(CountedLayersHudPaintable.XXStringWidth, self.dropSize), (count * self.height) + 3 });
         }
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

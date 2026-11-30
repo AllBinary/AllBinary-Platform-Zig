@@ -26,6 +26,7 @@ const TimeDelayHelper = @import("org/allbinary/time/TimeDelayHelper.zig").TimeDe
 const KeyboardActionScriptInputInterface = @import("org/allbinary/input/automation/actions/script/condition/processors/input/KeyboardActionScriptInputInterface.zig").KeyboardActionScriptInputInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const KeyboardInputAutomationProcessor = struct {
     const Self = @This();
@@ -35,7 +36,13 @@ pub const KeyboardInputAutomationProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -43,7 +50,7 @@ pub const KeyboardInputAutomationProcessor = struct {
     pub fn process(keyActionScriptInputInterface: ?*KeyboardActionScriptInputInterface) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(CommonLabels.getInstance().?.START, Object.toString(Object.of(keyActionScriptInputInterface))), String.literal("KeyInputAutomationProcessor"), commonStrings.?.PROCESS });
+        _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "START").*, Object.toString(Object.of(keyActionScriptInputInterface))), String.literal("KeyInputAutomationProcessor"), Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
         const inputRobotInterface: ?*InputRobotInterface = Inheritance.upcast(?*InputRobotInterface, Inheritance.receiver(keyActionScriptInputInterface.?, "getInputRobotInterface").getInputRobotInterface());
         const integer: []?*Integer = Inheritance.receiver(keyActionScriptInputInterface.?, "getKeyArray").getKeyArray();
         if (Inheritance.receiver(keyActionScriptInputInterface.?, "getDelayBetweenKeys").getDelayBetweenKeys() == 0) {

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
 const TouchScreenTypeFactory = @import("org/allbinary/input/motion/button/TouchScreenTypeFactory.zig").TouchScreenTypeFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const PreLogUtil = @import("org/allbinary/logic/communication/log/PreLogUtil.zig").PreLogUtil;
@@ -32,11 +32,19 @@ pub const ActivityFractureUtilAPI5 = struct {
     FEATURE_TOUCHSCREEN_MULTITOUCH: ?*String = null,
     FEATURE_TOUCHSCREEN: ?*String = null,
     FEATURE_TOUCHSCREEN_MULTITOUCH_DISTINCT: ?*String = null,
-    var instance5: ?*ActivityFractureUtilAPI5 = undefined;
+    var instance5: ?*ActivityFractureUtilAPI5 = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance5 = ActivityFractureUtilAPI5.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ActivityFractureUtilAPI1);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,17 +54,25 @@ pub const ActivityFractureUtilAPI5 = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ActivityFractureUtilAPI1.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*ActivityFractureUtilAPI5 {
-        return Inheritance.upcast(?*ActivityFractureUtilAPI5, ActivityFractureUtilAPI5.instance5);
+        Self.jclinit();
+        return Inheritance.upcast(?*ActivityFractureUtilAPI5, Inheritance.upcast(?*ActivityFractureUtilAPI5, ActivityFractureUtilAPI5.instance5));
     }
     
 
@@ -68,7 +84,7 @@ pub const ActivityFractureUtilAPI5 = struct {
         _ = Inheritance.call(touchScreenFactory.?, "setMultiTouchDistinct", .{ Inheritance.call(self, "isMultiTouchDistinct", .{ activity }) });
         _ = Inheritance.call(touchScreenTypeFactory.?, "update", .{ activity });
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(touchScreenFactory)), self, commonStrings.?.PROCESS });
+        _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(touchScreenFactory)), self, Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
     }
     
 
@@ -88,7 +104,7 @@ pub const ActivityFractureUtilAPI5 = struct {
     
 
     pub fn isFeature(self: *Self, activity: ?*Activity, property: ?*String) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(activity.?.getPackageManager().?, "hasSystemFeature", .{ property });
     }
 };

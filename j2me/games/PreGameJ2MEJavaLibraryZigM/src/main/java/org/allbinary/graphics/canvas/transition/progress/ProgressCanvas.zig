@@ -89,17 +89,9 @@ pub const ProgressCanvas = struct {
         this.background = true;
         this.paintable = Inheritance.upcast(?*PaintableInterface, this.GAUGE_PAINTABLE);
         this.inProgress = false;
-        this.IN_GAME_PROCESSOR = Processor.create() // Java anonymous class body: implement it as a named type
-//         this.pathFindingThreadPool = Inheritance.upcast(?*ThreadPool, PathFindingThreadPool.getInstance());
-//         
-// 
-//         // throws Exception
-//         pub fn process(self: *Self) void {
-//             _ = Inheritance.fieldPointer(self, "pathFindingThreadPool").*.?.runAPriorityTask();
-//         }
-;
+        this.IN_GAME_PROCESSOR = Inheritance.upcast(?*Processor, Anonymous1.create(this));
         this.inGameProcessor = Inheritance.upcast(?*Processor, Processor.getInstance());
-        this.progressEndListener = Inheritance.upcast(?*ProgressEndListener, ProgressEndListener.instance);
+        this.progressEndListener = Inheritance.upcast(?*ProgressEndListener, (jclinit_N67066: { Inheritance.clinit(ProgressEndListener); break :jclinit_N67066 ProgressEndListener.instance; }));
         this.backgroundLabel = String.literal("Background AI Game Loading...");
         this.START_BACKGROUND = String.literal("startBackground");
         this.ADD_PORTION = String.literal("addPortion");
@@ -108,15 +100,21 @@ pub const ProgressCanvas = struct {
     
 
     pub fn create3(title: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
-        _ = title;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RunnableCanvas, "create3", .{ NullCommandListener.NULL_COMMAND_LISTENER, Inheritance.fieldPointer(CanvasStrings.getInstance().?, "EMPTY_CHILD_NAME_LIST").*, false }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(title, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, title: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = title;
+        Inheritance.construct(&this.base, "create3", .{ (jclinit_N67111: { Inheritance.clinit(NullCommandListener); break :jclinit_N67111 Inheritance.Declaring(NullCommandListener, "NULL_COMMAND_LISTENER").NULL_COMMAND_LISTENER; }), Inheritance.fieldPointer(CanvasStrings.getInstance().?, "EMPTY_CHILD_NAME_LIST").*, false });
         this.initFields();
         this.backgroundBasicColor = backgroundBasicColor;
         this.gauge = Inheritance.callStatic(ABCustomGaugeItem, "create5", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, @as(i32, @intFromFloat(this.maxValue)), 0, backgroundBasicColor, foregroundBasicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -135,13 +133,13 @@ pub const ProgressCanvas = struct {
     // throws Exception
     pub fn update(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         _ = cmdListener;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -176,7 +174,7 @@ pub const ProgressCanvas = struct {
     
 
     pub fn endActual(self: *Self) void {
-        _ = Inheritance.call(self.allbinaryMidlet.?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "SHOW_GAME_CANVAS").*, NullCanvas.NULL_CANVAS });
+        _ = Inheritance.call(self.allbinaryMidlet.?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "SHOW_GAME_CANVAS").*, (jclinit_N68577: { Inheritance.clinit(NullCanvas); break :jclinit_N68577 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
         self.inProgress = false;
         _ = self.inGame();
     }
@@ -212,20 +210,20 @@ pub const ProgressCanvas = struct {
     
 
     pub fn endIfPaintedSinceStart(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addEarlyPortion(self: *Self, value: i32, text: ?*String, index: i32) void {
         _ = Inheritance.call(self, "setText", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ text }).?, "append", .{ Object.toString(Object.of(Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ index }))) }))) });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / @as(f32, @floatFromInt(value)) });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
     }
     
 
     pub fn addPortion(self: *Self, value: i32, text: ?*String, index: i32) void {
         _ = Inheritance.call(self, "setText", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ text }).?, "append", .{ Object.toString(Object.of(Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ index }))) }))) });
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ self.text, self, self.ADD_PORTION });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / @as(f32, @floatFromInt(value)) });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
     }
     
 
@@ -234,7 +232,7 @@ pub const ProgressCanvas = struct {
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ text, self, self.ADD_PORTION });
         }
         _ = Inheritance.call(self, "setText", .{ text });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / @as(f32, @floatFromInt(value)) });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
     }
     
 
@@ -260,7 +258,7 @@ pub const ProgressCanvas = struct {
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -275,7 +273,7 @@ pub const ProgressCanvas = struct {
     
 
     pub fn getText(self: *Self) ?*String {
-        return self.text;
+        return Inheritance.upcast(?*String, self.text);
     }
     
 
@@ -287,5 +285,36 @@ pub const ProgressCanvas = struct {
     pub fn isBackground(self: *Self) bool {
         return self.background;
     }
+
+    // Java anonymous class body: new Processor() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvas$1";
+        base: Processor = undefined,
+        jouter: ?*Self = null,
+        pathFindingThreadPool: ?*ThreadPool = null,
+
+        pub fn create(jouter: ?*Self) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            const self = jouter.?;
+            _ = &self;
+            this.pathFindingThreadPool = Inheritance.upcast(?*ThreadPool, PathFindingThreadPool.getInstance());
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+        
+
+        // throws Exception
+        pub fn process(jself: *Self1) void {
+            const self = jself.jouter.?;
+            _ = &self;
+            _ = &jself;
+            _ = jself.pathFindingThreadPool.?.runAPriorityTask();
+        }
+    };
 };
 

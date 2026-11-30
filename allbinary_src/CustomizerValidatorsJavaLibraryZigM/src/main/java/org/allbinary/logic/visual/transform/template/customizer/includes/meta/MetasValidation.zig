@@ -33,8 +33,11 @@ const HtmlMetasData = @import("org/allbinary/logic/visual/dhtml/html/head/meta/H
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const MetaValidation = @import("org/allbinary/logic/visual/transform/template/customizer/includes/meta/MetaValidation.zig").MetaValidation;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MetasValidation = struct {
     const Self = @This();
@@ -52,60 +55,72 @@ pub const MetasValidation = struct {
     }
     
 
-    pub fn create1(storeName: ?*String) *Self {
+    pub fn create1__String(storeName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1__String(storeName);
+        return this;
+    }
+
+    pub fn jinit1__String(this: *Self, storeName: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ storeName }));
         this.metaValidationVector = Inheritance.upcast(@TypeOf(this.metaValidationVector), BasicArrayListD.create());
         const contentValue: ?*String = Inheritance.upcast(?*String, String.plus(Inheritance.receiver(this.storeFrontInterface.?, "getName").getName(), String.literal(" E-Commerce Site")));
-        const keywordsMetaValidation: ?*MetaValidation = Inheritance.callStatic(MetaValidation, "create4", .{ HtmlMetaAttributeDataFactory.getInstance().?.NAME, String.literal("Keywords"), HtmlMetaAttributeValuesData.getInstance().?.KEYWORDS, contentValue });
-        const abstractMetaValidation: ?*MetaValidation = Inheritance.callStatic(MetaValidation, "create4", .{ HtmlMetaAttributeDataFactory.getInstance().?.NAME, String.literal("Abstract"), HtmlMetaAttributeValuesData.getInstance().?.ABSTRACT, contentValue });
-        const descriptionMetaValidation: ?*MetaValidation = Inheritance.callStatic(MetaValidation, "create4", .{ HtmlMetaAttributeDataFactory.getInstance().?.NAME, String.literal("Description"), HtmlMetaAttributeValuesData.getInstance().?.DESCRIPTION, contentValue });
+        const keywordsMetaValidation: ?*MetaValidation = Inheritance.callStatic(MetaValidation, "create4", .{ Inheritance.fieldPointer(HtmlMetaAttributeDataFactory.getInstance().?, "NAME").*, String.literal("Keywords"), Inheritance.fieldPointer(HtmlMetaAttributeValuesData.getInstance().?, "KEYWORDS").*, contentValue });
+        const abstractMetaValidation: ?*MetaValidation = Inheritance.callStatic(MetaValidation, "create4", .{ Inheritance.fieldPointer(HtmlMetaAttributeDataFactory.getInstance().?, "NAME").*, String.literal("Abstract"), Inheritance.fieldPointer(HtmlMetaAttributeValuesData.getInstance().?, "ABSTRACT").*, contentValue });
+        const descriptionMetaValidation: ?*MetaValidation = Inheritance.callStatic(MetaValidation, "create4", .{ Inheritance.fieldPointer(HtmlMetaAttributeDataFactory.getInstance().?, "NAME").*, String.literal("Description"), Inheritance.fieldPointer(HtmlMetaAttributeValuesData.getInstance().?, "DESCRIPTION").*, contentValue });
         _ = Inheritance.call(this.metaValidationVector.?, "add", .{ keywordsMetaValidation });
         _ = Inheritance.call(this.metaValidationVector.?, "add", .{ abstractMetaValidation });
         _ = Inheritance.call(this.metaValidationVector.?, "add", .{ descriptionMetaValidation });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(document: ?*Document) *Self {
-        _ = document;
+    pub fn create1__Document(document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Validation.create().*;
-        this.initFields();
-        std.debug.panic("{any}", .{exception: { _ = CommonStrings.getInstance().?.NOT_IMPLEMENTED; break :exception error.Exception; }});
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1__Document(document);
         return this;
+    }
+
+    pub fn jinit1__Document(this: *Self, document: ?*Document) void {
+        _ = &this;
+        _ = document;
+        Inheritance.construct(&this.base, "create", .{});
+        this.initFields();
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
-        _ = self;
+        _ = &self;
         { // try
-            const valid: ?*Boolean = Inheritance.upcast(?*Boolean, Boolean.TRUE);
-            return valid;
+            const valid: ?*Boolean = Inheritance.upcast(?*Boolean, (jclinit_N67060: { Inheritance.clinit(Boolean); break :jclinit_N67060 Inheritance.Declaring(Boolean, "TRUE").TRUE; }));
+            return Inheritance.upcast(?*Boolean, valid);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N67130: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67130 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate form"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67245: { Inheritance.clinit(Boolean); break :jclinit_N67245 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn validationInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
+//             if (Inheritance.call((jclinit_N67411: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67411 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Validating Form");
@@ -113,22 +128,22 @@ pub const MetasValidation = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ HtmlMetasData.getInstance().?.NAME }));
-        const metaArray: []?*MetaValidation = Inheritance.cast([]?*MetaValidation, Inheritance.call(self.metaValidationVector.?, "toArrayType", .{ array_N67900: { const array_N67900_array = allocator.alloc(?*MetaValidation, @intCast(self.metaValidationVector.?.size())) catch unreachable; @memset(array_N67900_array, null); break :array_N67900 array_N67900_array; } }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(HtmlMetasData.getInstance().?, "NAME").* }));
+        const metaArray: []?*MetaValidation = Inheritance.cast([]?*MetaValidation, Inheritance.call(self.metaValidationVector.?, "toArrayType", .{ array_N67766: { const array_N67766_array = allocator.alloc(?*MetaValidation, @intCast(self.metaValidationVector.?.size())) catch unreachable; @memset(array_N67766_array, null); break :array_N67766 array_N67766_array; } }));
         const size: i32 = @as(i32, @intCast(metaArray.len));
         {
             var i: i32 = 0;
@@ -137,7 +152,7 @@ pub const MetasValidation = struct {
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(metaValidation.?, "toXmlNode", .{ document }) });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

@@ -22,54 +22,75 @@ const BasicGameResources = @import("org/allbinary/game/layer/resources/BasicGame
 const GameGraphicsResourceUtil = @import("org/allbinary/game/layer/resources/GameGraphicsResourceUtil.zig").GameGraphicsResourceUtil;
 const AndroidUtil = @import("org/allbinary/AndroidUtil.zig").AndroidUtil;
 const GraphicsFeatureFactory = @import("org/allbinary/game/configuration/feature/GraphicsFeatureFactory.zig").GraphicsFeatureFactory;
+const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const Unit1DecalGameResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.unit.Unit1DecalGameResources";
     base: BasicGameResources = undefined,
-    var instance: ?*Unit1DecalGameResources = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Unit1DecalGameResources.create();
+        instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicGameResources);
+        staticInit();
+    }
+    
+
+    pub fn getInstance() ?*BasicGameResources {
+        Self.jclinit();
+        if (Object.same(Unit1DecalGameResources.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
+            Unit1DecalGameResources.instance = Inheritance.upcast(@TypeOf(Unit1DecalGameResources.instance), Unit1DecalGameResources.create());
+        }
+        return Inheritance.upcast(?*BasicGameResources, Inheritance.upcast(?*BasicGameResources, Inheritance.cast(?*Unit1DecalGameResources, Unit1DecalGameResources.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicGameResources.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         const ROOT: ?*String = String.literal("/unit_decal");
         const SMALL: ?*String = String.literal("_20_by_20.png");
         const MEDIUM: ?*String = SMALL;
         const SIZE_FOUR: ?*String = SMALL;
         const SIZE_FIVE: ?*String = SMALL;
         const SIZE_SIX: ?*String = SMALL;
-        const SIZE: []?*String = @constCast(&[_]?*String{ SMALL, MEDIUM, SIZE_FOUR, SIZE_FIVE, SIZE_SIX })[0..];
-        _ = Inheritance.call(&this.base, "init", .{ ROOT, SIZE });
+        const SIZE: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, SMALL), Inheritance.upcast(?*String, MEDIUM), Inheritance.upcast(?*String, SIZE_FOUR), Inheritance.upcast(?*String, SIZE_FIVE), Inheritance.upcast(?*String, SIZE_SIX) })[0..];
+        _ = Inheritance.callSuper(&this.base, "init", .{ ROOT, SIZE });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn append(self: *Self, ROOT: ?*String, sizeString: ?*String) void {
-        _ = Inheritance.call(&self.base, "append", .{ ROOT, sizeString });
+        _ = Inheritance.callSuper(&self.base, "append", .{ ROOT, sizeString });
     }
     
 
     // throws Exception
     pub fn getString(self: *Self) ?*String {
         if (AndroidUtil.isAndroid()) {
-            return Inheritance.upcast(?*String, Inheritance.call(GameGraphicsResourceUtil.getInstance().?, "getStringForFeature", .{ GraphicsFeatureFactory.getInstance().?.SPRITE_QUARTER_ROTATION_GRAPHICS }));
+            return Inheritance.upcast(?*String, Inheritance.call(GameGraphicsResourceUtil.getInstance().?, "getStringForFeature", .{ Inheritance.fieldPointer(GraphicsFeatureFactory.getInstance().?, "SPRITE_QUARTER_ROTATION_GRAPHICS").* }));
         } else {
-            return Inheritance.upcast(?*String, self.base.getString());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getString").getString());
         }
-    }
-    
-
-    pub fn getInstance() ?*BasicGameResources {
-        return Inheritance.upcast(?*BasicGameResources, Unit1DecalGameResources.instance);
     }
 };
 

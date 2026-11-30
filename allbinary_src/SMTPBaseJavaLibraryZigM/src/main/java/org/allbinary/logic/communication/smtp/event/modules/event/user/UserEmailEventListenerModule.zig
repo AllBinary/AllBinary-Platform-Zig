@@ -25,6 +25,9 @@ const EmailInterface = @import("org/allbinary/logic/communication/smtp/EmailInte
 const EmailEvent = @import("org/allbinary/logic/communication/smtp/event/EmailEvent.zig").EmailEvent;
 const UserEmailEventListenerInterface = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventListenerInterface.zig").UserEmailEventListenerInterface;
 const EmailQueueFactory = @import("org/allbinary/logic/communication/smtp/queue/EmailQueueFactory.zig").EmailQueueFactory;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailEventListenerModule = struct {
     const Self = @This();
@@ -42,9 +45,15 @@ pub const UserEmailEventListenerModule = struct {
     pub fn create1(userInterface: ?*UserInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(userInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, userInterface: ?*UserInterface) void {
+        _ = &this;
         this.initFields();
         this.userInterface = userInterface;
-        return this;
     }
     
 
@@ -58,7 +67,7 @@ pub const UserEmailEventListenerModule = struct {
 
     // throws Exception
     pub fn onEmailSendRequest(self: *Self, emailEvent: ?*EmailEvent) void {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N66371: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66371 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Add Email To Que For Sending: "), Object.toString(Object.of(emailEvent))), self, String.literal("onEmailSendRequest") });
         }
         const to: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.userInterface.?, "getMainEmail").getMainEmail());

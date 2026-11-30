@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const CostLayerInterfaceFactoryInterface = @import("org/allbinary/game/layer/CostLayerInterfaceFactoryInterface.zig").CostLayerInterfaceFactoryInterface;
 const TechEventListenerInterface = @import("org/allbinary/game/rts/technology/event/TechEventListenerInterface.zig").TechEventListenerInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
@@ -34,6 +34,7 @@ const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const AllBinaryEventObject = @import("org/allbinary/logic/util/event/AllBinaryEventObject.zig").AllBinaryEventObject;
 const PrimitiveLongUtil = @import("org/allbinary/logic/math/PrimitiveLongUtil.zig").PrimitiveLongUtil;
 const EventStrings = @import("org/allbinary/logic/util/event/EventStrings.zig").EventStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RTSLayerCostAnimation = struct {
     const Self = @This();
@@ -59,7 +60,7 @@ pub const RTSLayerCostAnimation = struct {
         
         
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
-        this.costString = NullUtil.getInstance().?.NULL_CHAR_ARRAY;
+        this.costString = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_CHAR_ARRAY").*;
         this.len = 0;
         this.adjustedCostX = 0;
         this.fontHeight = 0;
@@ -69,13 +70,19 @@ pub const RTSLayerCostAnimation = struct {
     pub fn create2(image: ?*Image, layerInterfaceFactoryInterface: ?*CostLayerInterfaceFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(image, layerInterfaceFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, image: ?*Image, layerInterfaceFactoryInterface: ?*CostLayerInterfaceFactoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.image = image;
         this.layerInterfaceFactoryInterface = layerInterfaceFactoryInterface;
         _ = this.update();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -89,7 +96,7 @@ pub const RTSLayerCostAnimation = struct {
 
     pub fn onEvent(self: *Self, event: ?*AllBinaryEventObject) void {
         _ = event;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
@@ -100,7 +107,7 @@ pub const RTSLayerCostAnimation = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("onTechEvent"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("onTechEvent"), e });
     }
     
 
@@ -114,8 +121,8 @@ pub const RTSLayerCostAnimation = struct {
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x, y });
-        const adjustedCostY: i32 = self.image.?.getHeight() - self.fontHeight;
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
+        const adjustedCostY: i32 = Inheritance.arithmetic(.subtract, self.image.?.getHeight(), self.fontHeight);
         const xa: i32 = x + 2;
         _ = Inheritance.call(graphics.?, "drawString", .{ self.DOLLAR, xa, y + adjustedCostY, 0 });
         _ = Inheritance.call(graphics.?, "drawChars", .{ self.costString, 0, self.len, x + self.adjustedCostX, y + adjustedCostY, 0 });

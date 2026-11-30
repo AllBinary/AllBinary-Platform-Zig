@@ -22,45 +22,61 @@ const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbDataOutputStream = @import("org/allbinary/logic/io/AbDataOutputStream.zig").AbDataOutputStream;
 const AbFileOutputStream = @import("org/allbinary/logic/io/AbFileOutputStream.zig").AbFileOutputStream;
 const FileStreamFactory = @import("org/allbinary/logic/io/FileStreamFactory.zig").FileStreamFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DataOutputStreamFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.DataOutputStreamFactory";
-    var instance: ?*DataOutputStreamFactory = undefined;
+    var instance: ?*DataOutputStreamFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DataOutputStreamFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*DataOutputStreamFactory {
-        return Inheritance.upcast(?*DataOutputStreamFactory, DataOutputStreamFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DataOutputStreamFactory, Inheritance.upcast(?*DataOutputStreamFactory, DataOutputStreamFactory.instance));
     }
     
 
     // throws Exception
     pub fn getInstanceForAbFile(self: *Self, file: ?*AbFile) ?*AbDataOutputStream {
-        _ = self;
+        _ = &self;
         const idFileOutputStream: ?*AbFileOutputStream = Inheritance.upcast(?*AbFileOutputStream, Inheritance.callStatic(AbFileOutputStream, "createFromAbFile", .{ file }));
         const idOutData: ?*AbDataOutputStream = Inheritance.callStatic(AbDataOutputStream, "create1", .{ idFileOutputStream });
-        return idOutData;
+        return Inheritance.upcast(?*AbDataOutputStream, idOutData);
     }
     
 
     // throws Exception
     pub fn getInstance2(self: *Self, filePath: ?*String, fileName: ?*String) ?*AbDataOutputStream {
-        _ = self;
+        _ = &self;
         const fileStreamFactory: ?*FileStreamFactory = Inheritance.upcast(?*FileStreamFactory, FileStreamFactory.getInstance());
         const fileOutputStream: ?*AbFileOutputStream = Inheritance.upcast(?*AbFileOutputStream, Inheritance.call(fileStreamFactory.?, "getFileOutputStreamInstance", .{ filePath, fileName }));
         const idOutData: ?*AbDataOutputStream = Inheritance.callStatic(AbDataOutputStream, "create1", .{ fileOutputStream });
-        return idOutData;
+        return Inheritance.upcast(?*AbDataOutputStream, idOutData);
     }
 };
 

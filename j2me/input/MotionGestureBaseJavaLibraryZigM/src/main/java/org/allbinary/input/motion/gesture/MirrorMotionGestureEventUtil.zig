@@ -29,11 +29,18 @@ pub const MirrorMotionGestureEventUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.MirrorMotionGestureEventUtil";
     motionEventCircularPool: ?*MotionEventCircularPool = null,
-    var instance: ?*MirrorMotionGestureEventUtil = undefined;
+    var instance: ?*MirrorMotionGestureEventUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MirrorMotionGestureEventUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,11 +50,18 @@ pub const MirrorMotionGestureEventUtil = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.motionEventCircularPool = Inheritance.upcast(@TypeOf(this.motionEventCircularPool), Inheritance.callStatic(MotionEventCircularPool, "createPool", .{ @as(i32, std.math.maxInt(i32)) }));
-        return this;
     }
     
 
@@ -61,12 +75,12 @@ pub const MirrorMotionGestureEventUtil = struct {
         const mirroredCurrentPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ currentNewX, Inheritance.receiverOf(Inheritance.receiver(motionGestureEvent.?, "getCurrentPoint").getCurrentPoint().?, "getY").getY() }));
         _ = Inheritance.call(event.?, "setPreviousPoint", .{ mirroredPreviousPoint });
         _ = Inheritance.call(event.?, "setCurrentPoint", .{ mirroredCurrentPoint });
-        return event;
+        return Inheritance.upcast(?*MotionGestureEvent, event);
     }
     
 
     pub fn getNewX(self: *Self, x: i32, halfWidth: i32) i32 {
-        _ = self;
+        _ = &self;
         var newX: i32 = 0;
         if (x > halfWidth) {
             newX = halfWidth - (x - halfWidth);
@@ -78,7 +92,8 @@ pub const MirrorMotionGestureEventUtil = struct {
     
 
     pub fn getInstance() ?*MirrorMotionGestureEventUtil {
-        return Inheritance.upcast(?*MirrorMotionGestureEventUtil, MirrorMotionGestureEventUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MirrorMotionGestureEventUtil, Inheritance.upcast(?*MirrorMotionGestureEventUtil, MirrorMotionGestureEventUtil.instance));
     }
 };
 

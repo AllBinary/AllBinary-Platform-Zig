@@ -45,12 +45,18 @@ pub const HackRotationSpriteIndexedAnimation = struct {
     pub fn create4(sprite: ?*Sprite, image: ?*Image, angleInfo: ?*AngleInfo, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(sprite, image, angleInfo, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, sprite: ?*Sprite, image: ?*Image, angleInfo: ?*AngleInfo, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
         this.initFields();
         this.sprite = sprite;
         this.image = image;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -104,12 +110,12 @@ pub const HackRotationSpriteIndexedAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
 };

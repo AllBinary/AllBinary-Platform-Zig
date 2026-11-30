@@ -29,7 +29,13 @@ pub const Memory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -40,13 +46,13 @@ pub const Memory = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("APK Memory: Available: ") });
         _ = Inheritance.call(stringBuffer.?, "appendlong", .{ maxUtilizedMemoryAvailable });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("/") });
-        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ @as(i64, @intCast(Inheritance.receiverOf(Runtime.getRuntime().?, "maxMemory").maxMemory())) });
+        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, Inheritance.receiverOf(Runtime.getRuntime().?, "maxMemory").maxMemory()) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Used: ") });
         _ = Inheritance.call(stringBuffer.?, "appendlong", .{ memoryUsed });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Free: ") });
         _ = Inheritance.call(stringBuffer.?, "appendlong", .{ maxUtilizedMemoryAvailable - memoryUsed });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("/") });
-        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ @as(i64, @intCast(Inheritance.receiverOf(Runtime.getRuntime().?, "maxMemory").maxMemory() - memoryUsed)) });
+        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Runtime.getRuntime().?, "maxMemory").maxMemory(), memoryUsed)) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

@@ -58,20 +58,27 @@ pub const BasicTopViewGeographicMapCellTypeFactory = struct {
     pub fn create2(tileTypeToTileIdsMap: ?*ABHashtable, maxTileId: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GeographicMapCellTypeFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(tileTypeToTileIdsMap, maxTileId);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, tileTypeToTileIdsMap: ?*ABHashtable, maxTileId: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.CONSTRUCTOR });
+        _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         this.maxTileId = maxTileId;
         const basicTopViewGeographicMapStrings: ?*BasicTopViewGeographicMapStrings = Inheritance.upcast(?*BasicTopViewGeographicMapStrings, BasicTopViewGeographicMapStrings.getInstance());
         const geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
         const geographicMapCellTypeArray: []?*GeographicMapCellType = geographicMapCellTypeFactory.?.getGeographicMapCellTypeArray();
         var @"type": i32 = 0;
-        if (geographicMapCellTypeArray[@intCast(@"type")] == null) {
-            Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ CommonStrings.getInstance().?.UNKNOWN, @"type", 999, 0 });
+        if (Object.isNull(geographicMapCellTypeArray[@intCast(@"type")])) {
+            _ = Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "UNKNOWN").*, @"type", 999, 0 });
         } else {
         }
-        var BLOCK_CELL_TYPE: ?*BasicTopViewGeographicMapCellType = Inheritance.upcast(?*BasicTopViewGeographicMapCellType, Inheritance.callStatic(BasicTopViewGeographicMapCellType, "createType", .{ basicTopViewGeographicMapStrings.?.DEFAULT, 1, 1 }));
+        var BLOCK_CELL_TYPE: ?*BasicTopViewGeographicMapCellType = Inheritance.upcast(?*BasicTopViewGeographicMapCellType, Inheritance.callStatic(BasicTopViewGeographicMapCellType, "createType", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "DEFAULT").*, 1, 1 }));
         var OFF_MAP_CELL_TYPE: ?*BasicTopViewGeographicMapCellType = BLOCK_CELL_TYPE;
         var FLOOR_CELL_TYPE: ?*BasicTopViewGeographicMapCellType = BLOCK_CELL_TYPE;
         var DOOR_CELL_TYPE: ?*BasicTopViewGeographicMapCellType = BLOCK_CELL_TYPE;
@@ -86,28 +93,28 @@ pub const BasicTopViewGeographicMapCellTypeFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            key = Inheritance.cast(?*String, keyArray[@intCast(index)]);
-            idsWithTypeList = Inheritance.cast(?*BasicArrayList, Inheritance.call(tileTypeToTileIdsMap.?, "get", .{ key }));
-            if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.WALL })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.WALL, idsWithTypeList, 1000 });
+            key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*String, keyArray[@intCast(index)]));
+            idsWithTypeList = Inheritance.upcast(@TypeOf(idsWithTypeList), Inheritance.cast(?*BasicArrayList, Inheritance.call(tileTypeToTileIdsMap.?, "get", .{ key })));
+            if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "WALL").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "WALL").*, idsWithTypeList, 1000 });
                 BLOCK_CELL_TYPE = basicPlatormGeographicMapCellType;
-            } else if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.OFF_MAP })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.OFF_MAP, idsWithTypeList, 1001 });
+            } else if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "OFF_MAP").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "OFF_MAP").*, idsWithTypeList, 1001 });
                 OFF_MAP_CELL_TYPE = basicPlatormGeographicMapCellType;
-            } else if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.FLOOR })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.FLOOR, idsWithTypeList, 1 });
+            } else if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "FLOOR").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "FLOOR").*, idsWithTypeList, 1 });
                 FLOOR_CELL_TYPE = basicPlatormGeographicMapCellType;
-            } else if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.DOOR })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.DOOR, idsWithTypeList, 1 });
+            } else if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "DOOR").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "DOOR").*, idsWithTypeList, 1 });
                 DOOR_CELL_TYPE = basicPlatormGeographicMapCellType;
-            } else if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.STAIRS_UP })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.STAIRS_UP, idsWithTypeList, 1 });
+            } else if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "STAIRS_UP").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "STAIRS_UP").*, idsWithTypeList, 1 });
                 STAIRS_UP_CELL_TYPE = basicPlatormGeographicMapCellType;
-            } else if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.STAIRS_DOWN })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.STAIRS_DOWN, idsWithTypeList, 1 });
+            } else if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "STAIRS_DOWN").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "STAIRS_DOWN").*, idsWithTypeList, 1 });
                 STAIRS_DOWN_CELL_TYPE = basicPlatormGeographicMapCellType;
-            } else if (Inheritance.call(key.?, "equals", .{ basicTopViewGeographicMapStrings.?.OTHER })) {
-                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ basicTopViewGeographicMapStrings.?.OTHER, idsWithTypeList, 1 });
+            } else if (Inheritance.call(key.?, "equals", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "OTHER").* })) {
+                basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicTopViewGeographicMapCellType, "create3", .{ Inheritance.fieldPointer(basicTopViewGeographicMapStrings.?, "OTHER").*, idsWithTypeList, 1 });
                 OTHER_CELL_TYPE = basicPlatormGeographicMapCellType;
             }
             }
@@ -120,17 +127,16 @@ pub const BasicTopViewGeographicMapCellTypeFactory = struct {
         this.STAIRS_DOWN_CELL_TYPE = STAIRS_DOWN_CELL_TYPE;
         this.OTHER_CELL_TYPE = OTHER_CELL_TYPE;
         @"type" = this.maxTileId - 1;
-        if (geographicMapCellTypeArray[@intCast(@"type")] == null) {
-            Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ commonStrings.?.START, @"type", 1, 0 });
+        if (Object.isNull(geographicMapCellTypeArray[@intCast(@"type")])) {
+            _ = Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, @"type", 1, 0 });
         } else {
         }
         @"type" = this.maxTileId - 2;
-        if (geographicMapCellTypeArray[@intCast(@"type")] == null) {
-            Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ commonStrings.?.START, @"type", 1, 0 });
+        if (Object.isNull(geographicMapCellTypeArray[@intCast(@"type")])) {
+            _ = Inheritance.callStatic(RaceTrackGeographicMapCellType, "create4", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, @"type", 1, 0 });
         } else {
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

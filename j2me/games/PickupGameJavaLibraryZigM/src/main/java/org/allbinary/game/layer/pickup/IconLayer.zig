@@ -32,11 +32,19 @@ pub const IconLayer = struct {
     pub const java_name = "org.allbinary.game.layer.pickup.IconLayer";
     base: AllBinaryLayer = undefined,
     animationInterface: ?*Animation = null,
-    pub var NULL_ICON_LAYER: ?*IconLayer = undefined;
+    pub var NULL_ICON_LAYER: ?*IconLayer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_ICON_LAYER = Inheritance.callStatic(IconLayer, "create3", .{ Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }), 0, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryLayer);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,13 +54,20 @@ pub const IconLayer = struct {
     
 
     pub fn create3(animationInterface: ?*Animation, width: i32, height: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryLayer, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, width, height }), ViewPosition.getInstanceD() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(animationInterface, width, height);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, animationInterface: ?*Animation, width: i32, height: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, width, height }), ViewPosition.getInstanceD() });
         this.initFields();
         this.animationInterface = animationInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -67,7 +82,7 @@ pub const IconLayer = struct {
     
 
     pub fn getAnimationInterface(self: *Self) ?*Animation {
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
 };
 

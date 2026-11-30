@@ -20,9 +20,9 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const GraphicsDevice = @import("java/awt/GraphicsDevice.zig").GraphicsDevice;
 // const GraphicsEnvironment = @import("java/awt/GraphicsEnvironment.zig").GraphicsEnvironment;
-// const Collection = @import("java/util/Collection.zig").Collection;
-// const Iterator = @import("java/util/Iterator.zig").Iterator;
-// const Set = @import("java/util/Set.zig").Set;
+const Collection = @import("java/util/Collection.zig").Collection;
+const Iterator = @import("java/util/Iterator.zig").Iterator;
+const Set = @import("java/util/Set.zig").Set;
 // const HelpSet = @import("javax/help/HelpSet.zig").HelpSet;
 // const HelpSetEvent = @import("javax/help/event/HelpSetEvent.zig").HelpSetEvent;
 // const HelpSetListener = @import("javax/help/event/HelpSetListener.zig").HelpSetListener;
@@ -35,6 +35,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 const InputRobot = @import("org/allbinary/input/automation/robot/InputRobot.zig").InputRobot;
 const InputRobotInterface = @import("org/allbinary/input/automation/robot/InputRobotInterface.zig").InputRobotInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputRobotFactory = struct {
     const Self = @This();
@@ -43,11 +44,18 @@ pub const InputRobotFactory = struct {
     commonStrings: ?*CommonStrings = null,
     hashtable: ?*ABHashtable = null,
     helpSetListenerInterface: ?*HelpSetListener = null,
-    var inputRobotFactory: ?*InputRobotFactory = undefined;
+    var inputRobotFactory: ?*InputRobotFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         inputRobotFactory = InputRobotFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -60,13 +68,22 @@ pub const InputRobotFactory = struct {
 
     // throws Exception
     pub fn getInstance() ?*InputRobotFactory {
-        return Inheritance.upcast(?*InputRobotFactory, InputRobotFactory.inputRobotFactory);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputRobotFactory, Inheritance.upcast(?*InputRobotFactory, InputRobotFactory.inputRobotFactory));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             const graphenv: ?*GraphicsEnvironment = Inheritance.upcast(?*GraphicsEnvironment, GraphicsEnvironment.getLocalGraphicsEnvironment());
@@ -75,7 +92,7 @@ pub const InputRobotFactory = struct {
             {
                 var i: i32 = 0;
                 while (i < @as(i32, @intCast(screens.len))) : (i += 1) {
-                inputRobotInterface = Inheritance.cast(?*InputRobotInterface, Inheritance.callStatic(InputRobot, "create1", .{ screens[@intCast(i)] }));
+                inputRobotInterface = Inheritance.upcast(@TypeOf(inputRobotInterface), Inheritance.cast(?*InputRobotInterface, Inheritance.callStatic(InputRobot, "create1", .{ screens[@intCast(i)] })));
                 _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Adding Robot: "), inputRobotInterface.?.getName()), this, String.literal("getRobots") });
                 _ = Inheritance.call(this.get().?, "put", .{ inputRobotInterface.?.getName(), inputRobotInterface });
                 }
@@ -83,8 +100,7 @@ pub const InputRobotFactory = struct {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Number Of Robots: "), Inheritance.receiver(this.hashtable.?, "size").size()), this, String.literal("getRobots") });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(this.logUtil.?, "putF", .{ this.commonStrings.?.EXCEPTION, this, this.commonStrings.?.CONSTRUCTOR });
-        return this;
+//             _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
     }
     
 
@@ -98,10 +114,10 @@ pub const InputRobotFactory = struct {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Adding InputRobotInterface: "), inputRobotInterface.?.getName()), self, String.literal("add") });
         _ = Inheritance.call(self.get().?, "put", .{ inputRobotInterface.?.getName(), inputRobotInterface });
         const helpSet: ?*HelpSet = Inheritance.upcast(?*HelpSet, inputRobotInterface.?.getHelpSet());
-        if (self.helpSetListenerInterface != null) {
-            if (helpSet != null) {
+        if (!Object.isNull(self.helpSetListenerInterface)) {
+            if (!Object.isNull(helpSet)) {
                 if (!Inheritance.callStatic(JavaHelpSetNotifier, "isNotified", .{ helpSet })) {
-                    const helpSetEvent: ?*HelpSetEvent = Inheritance.callStatic(HelpSetEvent, "create3", .{ self, helpSet, HelpSetEvent.HELPSET_ADDED });
+                    const helpSetEvent: ?*HelpSetEvent = Inheritance.callStatic(HelpSetEvent, "create3", .{ self, helpSet, (jclinit_N67361: { Inheritance.clinit(HelpSetEvent); break :jclinit_N67361 Inheritance.Declaring(HelpSetEvent, "HELPSET_ADDED").HELPSET_ADDED; }) });
                     _ = Inheritance.call(self.helpSetListenerInterface.?, "helpSetAdded", .{ helpSetEvent });
                 }
             } else {
@@ -131,6 +147,7 @@ pub const InputRobotFactory = struct {
 
     // throws Exception
     pub fn loadLibraries1(collection: ?*Collection) void {
+        Self.jclinit();
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("Loading Libraries"), String.literal("InputRobotFactory"), String.literal("loadLibraries") });
         const iterator: ?*Iterator = Inheritance.upcast(?*Iterator, collection.?.iterator());
@@ -142,10 +159,11 @@ pub const InputRobotFactory = struct {
 
     // throws Exception
     pub fn loadLibrary(inputRobotInterface: ?*InputRobotInterface) void {
+        Self.jclinit();
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        if (Inheritance.callStatic(InterfaceUtil, "isImplemented", .{ SecuredNativeLibraryInterface, inputRobotInterface })) {
+        if (Inheritance.callStatic(InterfaceUtil, "isImplemented", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(SecuredNativeLibraryInterface)))), inputRobotInterface })) {
             _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(String.literal("Loading Library: "), inputRobotInterface.?.getName()), String.literal("InputRobotFactory"), String.literal("loadLibraries") });
-            const securedNativeLibraryInterface: ?*SecuredNativeLibraryInterface = Inheritance.cast(?*SecuredNativeLibraryInterface, inputRobotInterface);
+            const securedNativeLibraryInterface: ?*SecuredNativeLibraryInterface = Inheritance.upcast(?*SecuredNativeLibraryInterface, Inheritance.cast(?*SecuredNativeLibraryInterface, inputRobotInterface));
             _ = securedNativeLibraryInterface.?.load();
         }
     }
@@ -162,9 +180,9 @@ pub const InputRobotFactory = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             inputRobotInterface = Inheritance.upcast(@TypeOf(inputRobotInterface), Inheritance.call(self, "get", .{ Inheritance.cast(?*String, inputRobotArray[@intCast(index)]) }));
-            if (Inheritance.callStatic(InterfaceUtil, "isImplemented", .{ SecuredNativeLibraryInterface, inputRobotInterface })) {
+            if (Inheritance.callStatic(InterfaceUtil, "isImplemented", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(SecuredNativeLibraryInterface)))), inputRobotInterface })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Unloading Library: "), inputRobotInterface.?.getName()), self, String.literal("unloadLibraries") });
-                const securedNativeLibraryInterface: ?*SecuredNativeLibraryInterface = Inheritance.cast(?*SecuredNativeLibraryInterface, inputRobotInterface);
+                const securedNativeLibraryInterface: ?*SecuredNativeLibraryInterface = Inheritance.upcast(?*SecuredNativeLibraryInterface, Inheritance.cast(?*SecuredNativeLibraryInterface, inputRobotInterface));
                 _ = securedNativeLibraryInterface.?.unload();
             }
             }
@@ -174,13 +192,13 @@ pub const InputRobotFactory = struct {
 
     // throws Exception
     pub fn get(self: *Self) ?*ABHashtable {
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
     
 
     pub fn get1(self: *Self, name: ?*String) ?*InputRobotInterface {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Getting Robot: "), name), self, String.literal("getRobots") });
-        return Inheritance.cast(?*InputRobotInterface, Inheritance.call(self.hashtable.?, "get", .{ name }));
+        return Inheritance.upcast(?*InputRobotInterface, Inheritance.upcast(?*InputRobotInterface, Inheritance.cast(?*InputRobotInterface, Inheritance.call(self.hashtable.?, "get", .{ name }))));
     }
 };
 

@@ -25,11 +25,18 @@ pub const DemoLimitedCommandTextItemArrayFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.DemoLimitedCommandTextItemArrayFactory";
     commandTextItemArrayFactory: ?*CommandTextItemArrayFactory = null,
-    var instance: ?*DemoLimitedCommandTextItemArrayFactory = undefined;
+    var instance: ?*DemoLimitedCommandTextItemArrayFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DemoLimitedCommandTextItemArrayFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -37,20 +44,28 @@ pub const DemoLimitedCommandTextItemArrayFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*DemoLimitedCommandTextItemArrayFactory {
-        return Inheritance.upcast(?*DemoLimitedCommandTextItemArrayFactory, DemoLimitedCommandTextItemArrayFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DemoLimitedCommandTextItemArrayFactory, Inheritance.upcast(?*DemoLimitedCommandTextItemArrayFactory, DemoLimitedCommandTextItemArrayFactory.instance));
     }
     
 
     pub fn getCommandTextItemArrayFactory(self: *Self) ?*CommandTextItemArrayFactory {
-        return self.commandTextItemArrayFactory;
+        return Inheritance.upcast(?*CommandTextItemArrayFactory, self.commandTextItemArrayFactory);
     }
 };
 

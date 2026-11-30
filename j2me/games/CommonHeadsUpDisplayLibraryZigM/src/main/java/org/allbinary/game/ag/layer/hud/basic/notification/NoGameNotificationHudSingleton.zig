@@ -23,6 +23,7 @@ const BasicColorFactory = @import("org/allbinary/graphics/color/BasicColorFactor
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const GameNotificationHud = @import("org/allbinary/game/ag/layer/hud/basic/notification/GameNotificationHud.zig").GameNotificationHud;
+const NoGameGameNotificationHud = @import("org/allbinary/game/ag/layer/hud/basic/notification/NoGameGameNotificationHud.zig").NoGameGameNotificationHud;
 const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const NoGameNotificationHudSingleton = struct {
@@ -30,27 +31,43 @@ pub const NoGameNotificationHudSingleton = struct {
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.notification.NoGameNotificationHudSingleton";
     logUtil: ?*LogUtil = null,
     gameNotificationHud: ?*GameNotificationHud = null,
-    var instance: ?*NoGameNotificationHudSingleton = undefined;
+    var instance: ?*NoGameNotificationHudSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoGameNotificationHudSingleton.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.gameNotificationHud = Inheritance.upcast(?*GameNotificationHud, GameNotificationHud.NULL_GAME_NOTIFICATION);
+        this.gameNotificationHud = Inheritance.upcast(?*GameNotificationHud, (jclinit_N65897: { Inheritance.clinit(GameNotificationHud); break :jclinit_N65897 Inheritance.Declaring(GameNotificationHud, "NULL_GAME_NOTIFICATION").NULL_GAME_NOTIFICATION; }));
     }
     
 
     pub fn getInstance() ?*NoGameNotificationHudSingleton {
-        return Inheritance.upcast(?*NoGameNotificationHudSingleton, NoGameNotificationHudSingleton.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoGameNotificationHudSingleton, Inheritance.upcast(?*NoGameNotificationHudSingleton, NoGameNotificationHudSingleton.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             const basicHudFactory: ?*BasicHudFactory = Inheritance.upcast(?*BasicHudFactory, BasicHudFactory.getInstance()); _ = basicHudFactory;
@@ -59,28 +76,11 @@ pub const NoGameNotificationHudSingleton = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
-        return this;
     }
     
 
     pub fn getGameNotificationHud(self: *Self) ?*GameNotificationHud {
-        return self.gameNotificationHud;
+        return Inheritance.upcast(?*GameNotificationHud, self.gameNotificationHud);
     }
-    pub const NoGameGameNotificationHud = struct {
-        const Self1 = @This();
-        pub const java_name = "org.allbinary.game.ag.layer.hud.basic.notification.NoGameGameNotificationHud";
-        base: GameNotificationHud = undefined,
-        
-
-        pub fn create() *Self1 {
-            const this = allocator.create(Self1) catch unreachable;
-            this.* = .{};
-            this.base = Inheritance.callStatic(GameNotificationHud, "create4", .{ Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "TOPCENTER").*, Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "HORIZONTAL").*, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").* }).*;
-            Inheritance.fieldPointer(this, "updateMaxWidth").* = 40;
-            Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
-            Inheritance.bindOverrides(this);
-            return this;
-        }
-    };
 };
 

@@ -33,10 +33,16 @@ pub const CustomTextBox2 = struct {
     pub fn create8(cmdListener: ?*CommandListener, label: ?*String, text: ?*String, maxSize: i32, constraints: i32, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CustomTextBox, "create8", .{ cmdListener, label, text, maxSize, constraints, font, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(cmdListener, label, text, maxSize, constraints, font, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, cmdListener: ?*CommandListener, label: ?*String, text: ?*String, maxSize: i32, constraints: i32, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ cmdListener, label, text, maxSize, constraints, font, backgroundBasicColor, foregroundBasicColor });
         _ = Inheritance.call(Inheritance.receiver(this, "getTextFieldItem").getTextFieldItem().?, "setFocus", .{ true });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

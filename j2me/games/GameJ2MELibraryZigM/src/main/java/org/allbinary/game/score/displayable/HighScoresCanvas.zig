@@ -84,7 +84,14 @@ pub const HighScoresCanvas = struct {
     pub fn create6(commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, gameInfo: ?*GameInfo, paintable: ?*HighScoresPaintable, highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresCanvasInputProcessorFactoryInterface: ?*HighScoresCanvasInputProcessorFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameCommandCanvas, "create4", .{ commandListener, HighScoresCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(commandListener, allBinaryGameLayerManager, gameInfo, paintable, highScoresFactoryInterface, highScoresCanvasInputProcessorFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, gameInfo: ?*GameInfo, paintable: ?*HighScoresPaintable, highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresCanvasInputProcessorFactoryInterface: ?*HighScoresCanvasInputProcessorFactoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, HighScoresCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         this.highScoresPaintable = paintable;
@@ -103,7 +110,6 @@ pub const HighScoresCanvas = struct {
         }
         _ = Inheritance.call(SecondaryThreadPool.getInstance().?, "runTask", .{ Inheritance.callStatic(HighScoreRunnable, "create1", .{ this }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -133,7 +139,7 @@ pub const HighScoresCanvas = struct {
         if (!Object.same(self.waitPaintable, self.paintable)) {
             _ = Inheritance.call(self.highScoresCanvasInputProcessor.?, "paint", .{ graphics });
         }
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
         self.hasPainted = true;
     }
     
@@ -148,7 +154,7 @@ pub const HighScoresCanvas = struct {
     
 
     pub fn getHighScoresPaintable(self: *Self) ?*HighScoresPaintable {
-        return self.highScoresPaintable;
+        return Inheritance.upcast(?*HighScoresPaintable, self.highScoresPaintable);
     }
     
 
@@ -199,7 +205,7 @@ pub const HighScoresCanvas = struct {
     
 
     pub fn getGameInfo(self: *Self) ?*GameInfo {
-        return self.gameInfo;
+        return Inheritance.upcast(?*GameInfo, self.gameInfo);
     }
     
 

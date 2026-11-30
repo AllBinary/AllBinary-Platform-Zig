@@ -27,16 +27,16 @@ pub const AdvertisementAreaInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getStoreNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getDescriptionFn: *const fn (pointer: *anyopaque) ?*String,
-    getConstraintsFn: *const fn (pointer: *anyopaque) ?*AdvertisementAreaConstraintsInterface,
-    getCampaignFn: *const fn (pointer: *anyopaque) ?*String,
-    setNameFn: *const fn (pointer: *anyopaque, name: ?*String) void,
-    setStoreNameFn: *const fn (pointer: *anyopaque, storeName: ?*String) void,
-    setDescriptionFn: *const fn (pointer: *anyopaque, description: ?*String) void,
-    setConstraintsFn: *const fn (pointer: *anyopaque, advertisementConstraintsInterface: ?*AdvertisementAreaConstraintsInterface) void,
-    setCampaignFn: *const fn (pointer: *anyopaque, campaign: ?*String) void,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getStoreNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDescriptionFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getConstraintsFn: *const fn (interface_pointer: *anyopaque) ?*AdvertisementAreaConstraintsInterface,
+    getCampaignFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setNameFn: *const fn (interface_pointer: *anyopaque, name: ?*String) void,
+    setStoreNameFn: *const fn (interface_pointer: *anyopaque, storeName: ?*String) void,
+    setDescriptionFn: *const fn (interface_pointer: *anyopaque, description: ?*String) void,
+    setConstraintsFn: *const fn (interface_pointer: *anyopaque, advertisementConstraintsInterface: ?*AdvertisementAreaConstraintsInterface) void,
+    setCampaignFn: *const fn (interface_pointer: *anyopaque, campaign: ?*String) void,
 
     pub fn getName(self: *Self) ?*String {
         return self.getNameFn(self.pointer);
@@ -84,51 +84,52 @@ pub const AdvertisementAreaInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn getStoreName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStoreName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStoreName").getStoreName());
             }
-            fn getDescription(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDescription(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDescription").getDescription());
             }
-            fn getConstraints(pointer: *anyopaque) ?*AdvertisementAreaConstraintsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getConstraints(interface_pointer: *anyopaque) ?*AdvertisementAreaConstraintsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AdvertisementAreaConstraintsInterface, Inheritance.receiver(implementation, "getConstraints").getConstraints());
             }
-            fn getCampaign(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCampaign(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCampaign").getCampaign());
             }
-            fn setName(pointer: *anyopaque, name: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setName").setName(name);
+            fn setName(interface_pointer: *anyopaque, name: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setName", .{ name });
             }
-            fn setStoreName(pointer: *anyopaque, storeName: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStoreName").setStoreName(storeName);
+            fn setStoreName(interface_pointer: *anyopaque, storeName: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStoreName", .{ storeName });
             }
-            fn setDescription(pointer: *anyopaque, description: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDescription").setDescription(description);
+            fn setDescription(interface_pointer: *anyopaque, description: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDescription", .{ description });
             }
-            fn setConstraints(pointer: *anyopaque, advertisementConstraintsInterface: ?*AdvertisementAreaConstraintsInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setConstraints").setConstraints(advertisementConstraintsInterface);
+            fn setConstraints(interface_pointer: *anyopaque, advertisementConstraintsInterface: ?*AdvertisementAreaConstraintsInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setConstraints", .{ advertisementConstraintsInterface });
             }
-            fn setCampaign(pointer: *anyopaque, campaign: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCampaign").setCampaign(campaign);
+            fn setCampaign(interface_pointer: *anyopaque, campaign: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCampaign", .{ campaign });
             }
         };
         const this = allocator.create(Self) catch unreachable;

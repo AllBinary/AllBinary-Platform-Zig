@@ -28,6 +28,8 @@ const GeographicMapCellHistory = @import("org/allbinary/media/graphics/geography
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const BasicArrayListS = @import("org/allbinary/util/BasicArrayListS.zig").BasicArrayListS;
 const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingLayerInterface.zig").PathFindingLayerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const WaypointBehaviorBase = struct {
     const Self = @This();
@@ -41,7 +43,7 @@ pub const WaypointBehaviorBase = struct {
     fn initFields(this: *Self) void {
         
         this.waypointOverridesAttacking = true;
-        this.waypoint = Inheritance.upcast(?*WaypointBase, WaypointBase.NULL_WAYPOINT_BASE);
+        this.waypoint = Inheritance.upcast(?*WaypointBase, (jclinit_N65953: { Inheritance.clinit(WaypointBase); break :jclinit_N65953 Inheritance.Declaring(WaypointBase, "NULL_WAYPOINT_BASE").NULL_WAYPOINT_BASE; }));
         this.steeringVisitorList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
     }
     
@@ -49,9 +51,15 @@ pub const WaypointBehaviorBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.ownedWaypointList = Inheritance.upcast(@TypeOf(this.ownedWaypointList), Inheritance.callStatic(BasicArrayListS, "create1", .{ 1 }));
-        return this;
     }
     
 
@@ -61,7 +69,7 @@ pub const WaypointBehaviorBase = struct {
     
 
     pub fn isRunning(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -69,17 +77,17 @@ pub const WaypointBehaviorBase = struct {
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getOwnedWaypointList(self: *Self) ?*BasicArrayList {
-        return self.ownedWaypointList;
+        return Inheritance.upcast(?*BasicArrayList, self.ownedWaypointList);
     }
     
 
     pub fn getWaypoint(self: *Self) ?*WaypointBase {
-        return self.waypoint;
+        return Inheritance.upcast(?*WaypointBase, self.waypoint);
     }
     
 
@@ -89,18 +97,18 @@ pub const WaypointBehaviorBase = struct {
     
 
     pub fn getSteeringVisitorList(self: *Self) ?*BasicArrayList {
-        return self.steeringVisitorList;
+        return Inheritance.upcast(?*BasicArrayList, self.steeringVisitorList);
     }
     
 
     pub fn getMovementLogicAsString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn isWaypointListEmptyOrOnlyTargets(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -108,37 +116,37 @@ pub const WaypointBehaviorBase = struct {
     pub fn isInSensorRange(self: *Self, layerInterface: ?*CollidableDestroyableDamageableLayer, targetDistance: i32) bool {
         _ = layerInterface;
         _ = targetDistance;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCurrentTargetLayerInterface(self: *Self) ?*CollidableDestroyableDamageableLayer {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCurrentTargetingStateString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn isTrackingWaypoint(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCurrentPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCurrentGeographicMapCellHistory(self: *Self) ?*GeographicMapCellHistory {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -149,26 +157,26 @@ pub const WaypointBehaviorBase = struct {
     
 
     pub fn getNextUnvisitedPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn needToMove(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn setWaypointPathsList(self: *Self, waypointPathsList: ?*BasicArrayList) void {
         _ = waypointPathsList;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getWaypointPathsList(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -176,7 +184,7 @@ pub const WaypointBehaviorBase = struct {
     // throws Exception
     pub fn setTarget(self: *Self, layerInterface: ?*PathFindingLayerInterface) void {
         _ = layerInterface;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -185,14 +193,14 @@ pub const WaypointBehaviorBase = struct {
     pub fn setTargetWithDistance(self: *Self, layerInterface: ?*PathFindingLayerInterface, anotherTargetDistance: i32) void {
         _ = layerInterface;
         _ = anotherTargetDistance;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn clearTarget(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -200,7 +208,7 @@ pub const WaypointBehaviorBase = struct {
     // throws Exception
     pub fn updatePathOnTargetMove(self: *Self, reason: ?*String) void {
         _ = reason;
-        _ = self;
+        _ = &self;
     }
 };
 

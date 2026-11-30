@@ -30,9 +30,14 @@ const SqlConnectionPool = @import("org/allbinary/logic/communication/sql/connect
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const SqlStrings = @import("org/allbinary/logic/communication/sql/SqlStrings.zig").SqlStrings;
 const SqlTypeStrings = @import("org/allbinary/logic/communication/sql/SqlTypeStrings.zig").SqlTypeStrings;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const AbSqlBasic = struct {
     const Self = @This();
@@ -95,11 +100,17 @@ pub const AbSqlBasic = struct {
     pub fn create1(databaseConnectionInfoInterface: ?*DbConnectionInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(databaseConnectionInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, databaseConnectionInfoInterface: ?*DbConnectionInfo) void {
+        _ = &this;
         this.initFields();
         this.databaseConnectionInfoInterface = databaseConnectionInfoInterface;
         this.connectAttemptCounter = 0;
         this.conn = null;
-        return this;
     }
     
 
@@ -114,10 +125,10 @@ pub const AbSqlBasic = struct {
             const tempConnection: ?*Connection = self.conn;
             self.conn = null;
             _ = Inheritance.call(self.sqlConnectionPool.?, "add", .{ Inheritance.receiverOf(self.getDatabaseConnectionInfoInterface().?, "getUrl").getUrl(), tempConnection });
-            return rset;
+            return Inheritance.upcast(?*ResultSet, rset);
         }
         // catch (SQLException e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N67494: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67494 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(self.FAILED_SQL_STATEMENT, statement), self, self.METHOD_EXECUTED_SQL_STATEMENT, e });
 //             }
 //             _ = self.conn.?.close();
@@ -126,16 +137,16 @@ pub const AbSqlBasic = struct {
     }
     
 
-    pub fn create(self: *Self, databaseName: ?*String) ?*String {
+    pub fn create_Method(self: *Self, databaseName: ?*String) ?*String {
         { // try
-            _ = Inheritance.call(self, "executeSQLStatement", .{ String.plus(self.sqlStrings.?.CREATE_DATABASE, databaseName) });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
+            _ = Inheritance.call(self, "executeSQLStatement", .{ String.plus(Inheritance.fieldPointer(self.sqlStrings.?, "CREATE_DATABASE").*, databaseName) });
+            if (Inheritance.call((jclinit_N67835: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67835 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.DATABASE_CREATED_LABEL, databaseName), self, self.METHOD_CREATE });
             }
-            return Inheritance.upcast(?*String, String.plus(databaseName, self.sqlStrings.?.CREATE_RETURN));
+            return Inheritance.upcast(?*String, String.plus(databaseName, Inheritance.fieldPointer(self.sqlStrings.?, "CREATE_RETURN").*));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N68009: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68009 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(self.DATABASE_CREATION_FAILED_LABEL, databaseName), self, self.METHOD_CREATE, e });
 //             }
 //             return Inheritance.upcast(?*String, String.plus(self.DATABASE_CREATION_FAILED_LABEL, databaseName));
@@ -147,7 +158,7 @@ pub const AbSqlBasic = struct {
             self.conn = Inheritance.upcast(@TypeOf(self.conn), Inheritance.call(self.sqlConnectionPool.?, "get", .{ Inheritance.receiverOf(self.getDatabaseConnectionInfoInterface().?, "getUrl").getUrl() }));
         }
         // catch (SQLException se):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N68335: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68335 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.SQL_CONNECTION_RETRYING, self, self.METHOD_CREATE_CONNECTION, se });
 //             }
 //             { // try
@@ -158,7 +169,7 @@ pub const AbSqlBasic = struct {
 //                 }
 //             }
 //             // catch (Exception e):
-// //                 if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+// //                 if (Inheritance.call((jclinit_N68582: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68582 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 // //                     _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(self.SQL_CONNECTION_RETRY, String.fromBytes(@errorName(se.?))), self, self.METHOD_CREATE_CONNECTION, e });
 // //                 }
     }
@@ -170,24 +181,24 @@ pub const AbSqlBasic = struct {
                 { // try
                     const loader: ?*ClassLoader = Inheritance.upcast(?*ClassLoader, Inheritance.receiverOf(Thread.currentThread().?, "getContextClassLoader").getContextClassLoader());
                     const jdbcDriverClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, Inheritance.call(loader.?, "loadClass", .{ Inheritance.receiverOf(self.getDatabaseConnectionInfoInterface().?, "getJdbcDriver").getJdbcDriver() }));
-                    _ = jdbcDriverClass.?.newInstance();
+                    _ = @import("java/lang/Class.zig").Class.newInstance(jdbcDriverClass);
                 }
                 // catch (Exception e):
-//                     if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//                     if (Inheritance.call((jclinit_N68970: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68970 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                         _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(self.LOAD_JDBC_DRIVER_FAILED_LABEL, Inheritance.receiverOf(self.getDatabaseConnectionInfoInterface().?, "getJdbcDriver").getJdbcDriver()), self, self.METHOD_INITIALIZE, e });
 //                     }
             }
             _ = self.createConnection();
         }
         // catch (Exception se):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGERROR })) {
+//             if (Inheritance.call((jclinit_N69167: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69167 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.SQL_CONNECTION_FAILED, self, self.METHOD_INITIALIZE, se });
 //             }
     }
     
 
     pub fn getDatabaseConnectionInfoInterface(self: *Self) ?*DatabaseConnectionInfoInterface {
-        return Inheritance.upcast(?*DatabaseConnectionInfoInterface, self.databaseConnectionInfoInterface);
+        return Inheritance.upcast(?*DatabaseConnectionInfoInterface, Inheritance.upcast(?*DatabaseConnectionInfoInterface, self.databaseConnectionInfoInterface));
     }
     
 

@@ -32,7 +32,13 @@ pub const AccelerometerSensorFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -41,19 +47,19 @@ pub const AccelerometerSensorFactory = struct {
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const sensorFeatureFactory: ?*SensorFeatureFactory = Inheritance.upcast(?*SensorFeatureFactory, SensorFeatureFactory.getInstance());
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "ORIENTATION_SENSORS").* })) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Orientation Sensors"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Orientation Sensors") }; break :exception error.Exception; }});
         } else if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "SIMULATED_ORIENTATION_SENSORS").* })) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Simulation Sensors"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Simulation Sensors") }; break :exception error.Exception; }});
         } else if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "NO_ORIENTATION").* })) {
             AccelerometerSensorFactory.allBinaryAccelerometerSensor = Inheritance.upcast(@TypeOf(AccelerometerSensorFactory.allBinaryAccelerometerSensor), NoAccelerometerSensor.create());
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Such SensorFeature"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Such SensorFeature") }; break :exception error.Exception; }});
         }
     }
     
 
     pub fn getInstance() ?*AllBinaryOrientationSensor {
-        return Inheritance.upcast(?*AllBinaryOrientationSensor, AccelerometerSensorFactory.allBinaryAccelerometerSensor);
+        return Inheritance.upcast(?*AllBinaryOrientationSensor, Inheritance.upcast(?*AllBinaryOrientationSensor, AccelerometerSensorFactory.allBinaryAccelerometerSensor));
     }
 };
 

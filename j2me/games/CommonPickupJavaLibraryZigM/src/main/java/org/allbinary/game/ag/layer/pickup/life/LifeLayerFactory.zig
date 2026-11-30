@@ -31,13 +31,19 @@ pub const LifeLayerFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*AllBinaryLayer {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*AllBinaryLayer, LifeLayer.create());
     }
 };

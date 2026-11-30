@@ -37,11 +37,17 @@ pub const StoreAppClientInformation = struct {
     pub fn create5(name: ?*String, version: ?*String, specialName: ?*String, shortName: ?*String, longArrayIdentifier: []i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbeClientInformation, "create4", .{ name, version, specialName, shortName }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(name, version, specialName, shortName, longArrayIdentifier);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, name: ?*String, version: ?*String, specialName: ?*String, shortName: ?*String, longArrayIdentifier: []i64) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ name, version, specialName, shortName });
         this.initFields();
         this.longArrayIdentifier = longArrayIdentifier;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

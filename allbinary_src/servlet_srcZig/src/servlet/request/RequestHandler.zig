@@ -22,6 +22,10 @@ const LicensingException = @import("org/allbinary/logic/system/security/licensin
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const WorkFlowInterface = @import("org/allbinary/logic/control/workflow/WorkFlowInterface.zig").WorkFlowInterface;
 const RequestWorkFlowFactory = @import("org/allbinary/logic/control/workflow/RequestWorkFlowFactory.zig").RequestWorkFlowFactory;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const IOException = @import("java/io/IOException.zig").IOException;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RequestHandler = struct {
     const Self = @This();
@@ -36,21 +40,27 @@ pub const RequestHandler = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HttpServlet.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws ServletException
     pub fn init(self: *Self, config: ?*ServletConfig) void {
-        _ = Inheritance.call(&self.base, "init", .{ config });
+        _ = Inheritance.callSuper(&self.base, "init", .{ config });
     }
     
 
     pub fn destroy(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -60,22 +70,22 @@ pub const RequestHandler = struct {
             _ = Inheritance.call(response.?, "setContentType", .{ String.literal("text/html") });
             const out: ?*PrintWriter = Inheritance.upcast(?*PrintWriter, response.?.getWriter());
             const workflowInterface: ?*WorkFlowInterface = Inheritance.upcast(?*WorkFlowInterface, Inheritance.callStatic(RequestWorkFlowFactory, "getInstance", .{ Inheritance.cast(?*ServletRequest, request), Inheritance.cast(?*ServletResponse, response), Inheritance.receiver(self, "getServletConfig").getServletConfig(), Inheritance.receiver(self, "getServletContext").getServletContext() }));
-            if (workflowInterface != null) {
+            if (!Object.isNull(workflowInterface)) {
                 _ = Inheritance.call(out.?, "print", .{ workflowInterface.?.process() });
             }
             _ = out.?.flush();
             _ = out.?.close();
         }
         // catch (LicensingException e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SERVLETERROR })) {
+//             if (Inheritance.call((jclinit_N66359: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66359 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SERVLETERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Servlet LicensingException"), self, String.literal("processRequest()"), e });
 //             }
-//             _ = Inheritance.call(response.?, "sendRedirect", .{ Inheritance.fieldPointer(self, "abcs").*.?.globals.?.URLGLOBALS.?.LICENSEERRORPAGE });
+//             _ = Inheritance.call(response.?, "sendRedirect", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "abcs").*.?, "globals").*.?, "URLGLOBALS").*.?, "LICENSEERRORPAGE").* });
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SERVLETERROR })) {
+//             if (Inheritance.call((jclinit_N66549: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66549 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SERVLETERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Servlet Exception"), self, String.literal("processRequest()"), e });
 //             }
-//             _ = Inheritance.call(response.?, "sendRedirect", .{ Inheritance.fieldPointer(self, "abcs").*.?.globals.?.URLGLOBALS.?.ERRORPAGE });
+//             _ = Inheritance.call(response.?, "sendRedirect", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "abcs").*.?, "globals").*.?, "URLGLOBALS").*.?, "ERRORPAGE").* });
     }
     
 
@@ -92,7 +102,7 @@ pub const RequestHandler = struct {
     
 
     pub fn getServletInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return String.literal("WorkFlow Request Handler");
     }
 };

@@ -22,9 +22,12 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const CategoryProperties = @import("org/allbinary/business/category/properties/CategoryProperties.zig").CategoryProperties;
 const CategoryPropertiesFactoryInterface = @import("org/allbinary/business/category/properties/CategoryPropertiesFactoryInterface.zig").CategoryPropertiesFactoryInterface;
 const CategoryPropertiesInterface = @import("org/allbinary/business/category/properties/CategoryPropertiesInterface.zig").CategoryPropertiesInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CategoryPropertiesFactory = struct {
     const Self = @This();
@@ -40,43 +43,61 @@ pub const CategoryPropertiesFactory = struct {
     }
     
 
-    pub fn create1(name: ?*String) *Self {
+    pub fn create1__String(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.categoryPropertiesInterface = Inheritance.cast(?*CategoryPropertiesInterface, Inheritance.callStatic(CategoryProperties, "create1", .{ name }));
+        Inheritance.setDynamic(this);
+        this.jinit1__String(name);
         return this;
+    }
+
+    pub fn jinit1__String(this: *Self, name: ?*String) void {
+        _ = &this;
+        this.initFields();
+        this.categoryPropertiesInterface = Inheritance.upcast(@TypeOf(this.categoryPropertiesInterface), Inheritance.cast(?*CategoryPropertiesInterface, Inheritance.callStatic(CategoryProperties, "create1", .{ name })));
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.categoryPropertiesInterface = Inheritance.cast(?*CategoryPropertiesInterface, Inheritance.callStatic(CategoryProperties, "create1", .{ node }));
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
         return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
+        this.initFields();
+        this.categoryPropertiesInterface = Inheritance.upcast(@TypeOf(this.categoryPropertiesInterface), Inheritance.cast(?*CategoryPropertiesInterface, Inheritance.callStatic(CategoryProperties, "create1", .{ node })));
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(categoryPropertiesHashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(categoryPropertiesHashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.categoryPropertiesInterface = Inheritance.cast(?*CategoryPropertiesInterface, Inheritance.callStatic(CategoryProperties, "create1", .{ categoryPropertiesHashMap }));
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(categoryPropertiesHashMap);
         return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, categoryPropertiesHashMap: ?*HashMap) void {
+        _ = &this;
+        this.initFields();
+        this.categoryPropertiesInterface = Inheritance.upcast(@TypeOf(this.categoryPropertiesInterface), Inheritance.cast(?*CategoryPropertiesInterface, Inheritance.callStatic(CategoryProperties, "create1", .{ categoryPropertiesHashMap })));
     }
     
 
     pub fn getInstance(self: *Self) ?*CategoryPropertiesInterface {
         { // try
-            return Inheritance.cast(?*CategoryPropertiesInterface, self.categoryPropertiesInterface);
+            return Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.cast(?*CategoryPropertiesInterface, self.categoryPropertiesInterface)));
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.ENTITYFACTORYERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.GET_INSTANCE, e });
+//             if (Inheritance.call((jclinit_N66280: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66280 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "ENTITYFACTORYERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
 //             return null;
     }

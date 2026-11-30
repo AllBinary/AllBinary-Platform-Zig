@@ -29,25 +29,41 @@ pub const SpecialAnimation = struct {
     pub const java_interfaces = .{ SpecialAnimationInterface };
     base: IndexedAnimation = undefined,
     // Implements SpecialAnimationInterface
-    var NULL_SPECIAL_ANIMATION: ?*SpecialAnimation = undefined;
+    var NULL_SPECIAL_ANIMATION: ?*SpecialAnimation = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_SPECIAL_ANIMATION = Inheritance.callStatic(SpecialAnimation, "create1", .{ Inheritance.callStatic(IndexedAnimationBehavior, "create2", .{ 1, 250 }) });
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(IndexedAnimation);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*SpecialAnimation {
-        return Inheritance.upcast(?*SpecialAnimation, SpecialAnimation.NULL_SPECIAL_ANIMATION);
+        Self.jclinit();
+        return Inheritance.upcast(?*SpecialAnimation, Inheritance.upcast(?*SpecialAnimation, SpecialAnimation.NULL_SPECIAL_ANIMATION));
     }
     
 
     pub fn create1(animationBehavior: ?*AnimationBehavior) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(animationBehavior);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -58,28 +74,28 @@ pub const SpecialAnimation = struct {
     
 
     pub fn setLastFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isComplete(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn open(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

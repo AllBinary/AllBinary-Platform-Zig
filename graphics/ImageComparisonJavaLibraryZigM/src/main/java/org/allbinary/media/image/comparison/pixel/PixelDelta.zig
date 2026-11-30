@@ -43,26 +43,32 @@ pub const PixelDelta = struct {
     pub fn create2(point: ?*GPoint, colorDelta: ?*ColorDelta) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(point, colorDelta);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, point: ?*GPoint, colorDelta: ?*ColorDelta) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setPoint", .{ point });
         _ = Inheritance.call(this, "setColorDelta", .{ colorDelta });
         this.key = Inheritance.upcast(@TypeOf(this.key), Inheritance.callStatic(PixelDelta, "getKey", .{ this.getPoint(), this.getColorDelta() }));
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return self.key;
+        return Inheritance.upcast(?Object, self.key);
     }
     
 
     pub fn getKey2(point: ?*GPoint, colorDelta: ?*ColorDelta) ?Object {
-        return Inheritance.upcast(?Object, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "appendint", .{ @as(i32, @intCast(Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ point }))) }).?, "append", .{ CommonSeps.getInstance().?.UNDERSCORE }).?, "append", .{ Object.toString(Object.of(colorDelta.?.getKey())) }))));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "appendint", .{ Inheritance.number(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ point })) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "UNDERSCORE").* }).?, "append", .{ Object.toString(Object.of(colorDelta.?.getKey())) })))));
     }
     
 
     pub fn getPoint(self: *Self) ?*GPoint {
-        return self.point;
+        return Inheritance.upcast(?*GPoint, self.point);
     }
     
 
@@ -72,7 +78,7 @@ pub const PixelDelta = struct {
     
 
     pub fn getColorDelta(self: *Self) ?*ColorDelta {
-        return self.colorDelta;
+        return Inheritance.upcast(?*ColorDelta, self.colorDelta);
     }
     
 
@@ -82,7 +88,7 @@ pub const PixelDelta = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("PixelDelta: Point: ") }).?, "append", .{ Object.toString(Object.of(self.point)) }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ Object.toString(Object.of(self.colorDelta)) }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("PixelDelta: Point: ") }).?, "append", .{ Object.toString(Object.of(self.point)) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ Object.toString(Object.of(self.colorDelta)) }))));
     }
 };
 

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
@@ -33,28 +33,34 @@ pub const UpgradableWideRTSLayerPaintable = struct {
     cost: ?*String = null,
 
     fn initFields(this: *Self) void {
-        this.cost = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.cost = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
     }
     
 
     pub fn create1(upgradableRTSLayerHudPaintable: ?*UpgradableRTSLayerHudPaintable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RTSLayerCompositePaintable, "create1", .{ upgradableRTSLayerHudPaintable }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(upgradableRTSLayerHudPaintable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, upgradableRTSLayerHudPaintable: ?*UpgradableRTSLayerHudPaintable) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ upgradableRTSLayerHudPaintable });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn update(self: *Self, rtsLayer: ?*RTSLayer) void {
-        _ = Inheritance.call(&self.base, "update", .{ rtsLayer });
-        _ = Inheritance.call(self, "setCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(self, "getUpgradeCost").getUpgradeCost() }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ Inheritance.receiver(self, "getDownGradeCost").getDownGradeCost() }))) });
+        _ = Inheritance.callSuper(&self.base, "update", .{ rtsLayer });
+        _ = Inheritance.call(self, "setCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(self, "getUpgradeCost").getUpgradeCost() }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ Inheritance.receiver(self, "getDownGradeCost").getDownGradeCost() }))) });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(graphics.?, "drawString", .{ self.getCost(), Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?.textX, Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?.costY, 0 });
+        _ = Inheritance.call(graphics.?, "drawString", .{ self.getCost(), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?, "textX").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?, "costY").*, 0 });
     }
     
 
@@ -64,7 +70,7 @@ pub const UpgradableWideRTSLayerPaintable = struct {
     
 
     pub fn getCost(self: *Self) ?*String {
-        return self.cost;
+        return Inheritance.upcast(?*String, self.cost);
     }
 };
 

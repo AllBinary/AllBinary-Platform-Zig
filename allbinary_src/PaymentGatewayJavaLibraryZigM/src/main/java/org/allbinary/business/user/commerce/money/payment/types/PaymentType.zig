@@ -27,6 +27,7 @@ const PaymentTransactionInterfaceFactoryInterface = @import("org/allbinary/busin
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const BasicPaymentType = @import("org/allbinary/business/user/commerce/money/payment/types/BasicPaymentType.zig").BasicPaymentType;
 const PaymentTypeUtil = @import("org/allbinary/business/user/commerce/money/payment/types/PaymentTypeUtil.zig").PaymentTypeUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentType = struct {
     const Self = @This();
@@ -46,73 +47,85 @@ pub const PaymentType = struct {
     pub fn create1(basicPaymentType: ?*BasicPaymentType) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(basicPaymentType);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicPaymentType: ?*BasicPaymentType) void {
+        _ = &this;
         this.initFields();
         this.basicPaymentType = basicPaymentType;
         this.paymentTransactionInterfaceFactoryInterface = null;
         this.paymentProcessorInterfaceFactoryInterface = null;
         _ = Inheritance.call(PaymentTypeUtil.getInstance().?, "add", .{ this });
-        return this;
     }
     
 
     pub fn create3(basicPaymentType: ?*BasicPaymentType, paymentTransactionInterfaceFactoryInterface: ?*PaymentTransactionInterfaceFactoryInterface, paymentProcessorInterfaceFactoryInterface: ?*PaymentProcessorInterfaceFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(basicPaymentType, paymentTransactionInterfaceFactoryInterface, paymentProcessorInterfaceFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, basicPaymentType: ?*BasicPaymentType, paymentTransactionInterfaceFactoryInterface: ?*PaymentTransactionInterfaceFactoryInterface, paymentProcessorInterfaceFactoryInterface: ?*PaymentProcessorInterfaceFactoryInterface) void {
+        _ = &this;
         this.initFields();
         this.basicPaymentType = basicPaymentType;
         this.paymentTransactionInterfaceFactoryInterface = paymentTransactionInterfaceFactoryInterface;
         this.paymentProcessorInterfaceFactoryInterface = paymentProcessorInterfaceFactoryInterface;
         _ = Inheritance.call(PaymentTypeUtil.getInstance().?, "add", .{ this });
-        return this;
     }
     
 
     // throws Exception
     pub fn getPaymentTransactionInterfaceFactoryInterface(self: *Self) ?*PaymentTransactionInterfaceFactoryInterface {
-        if (self.paymentTransactionInterfaceFactoryInterface == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("PaymentTransactionInterfaceFactoryInterface is Null"); break :exception error.Exception; }});
+        if (Object.isNull(self.paymentTransactionInterfaceFactoryInterface)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PaymentTransactionInterfaceFactoryInterface is Null") }; break :exception error.Exception; }});
         }
-        return self.paymentTransactionInterfaceFactoryInterface;
+        return Inheritance.upcast(?*PaymentTransactionInterfaceFactoryInterface, self.paymentTransactionInterfaceFactoryInterface);
     }
     
 
     // throws Exception
     pub fn getPaymentProcessorInterfaceFactoryInterface(self: *Self) ?*PaymentProcessorInterfaceFactoryInterface {
-        if (self.paymentProcessorInterfaceFactoryInterface == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("PaymentProcessorInterfaceFactoryInterface is Null"); break :exception error.Exception; }});
+        if (Object.isNull(self.paymentProcessorInterfaceFactoryInterface)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PaymentProcessorInterfaceFactoryInterface is Null") }; break :exception error.Exception; }});
         }
-        return self.paymentProcessorInterfaceFactoryInterface;
+        return Inheritance.upcast(?*PaymentProcessorInterfaceFactoryInterface, self.paymentProcessorInterfaceFactoryInterface);
     }
     
 
     pub fn toVector(self: *Self) ?*BasicArrayList {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(vector.?, "addAllList", .{ Inheritance.receiverOf(self.getBasicPaymentType().?, "toVector").toVector() });
-        if (self.paymentTransactionInterfaceFactoryInterface != null) {
+        if (!Object.isNull(self.paymentTransactionInterfaceFactoryInterface)) {
             _ = Inheritance.call(vector.?, "add", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.paymentTransactionInterfaceFactoryInterface).?.class))).?))).name) });
         }
-        if (self.paymentProcessorInterfaceFactoryInterface != null) {
+        if (!Object.isNull(self.paymentProcessorInterfaceFactoryInterface)) {
             _ = Inheritance.call(vector.?, "add", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.paymentProcessorInterfaceFactoryInterface).?.class))).?))).name) });
         }
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         _ = Inheritance.call(hashMap.?, "putAll", .{ Inheritance.receiverOf(self.getBasicPaymentType().?, "toHashMap").toHashMap() });
-        if (self.paymentTransactionInterfaceFactoryInterface != null) {
-            _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of(PaymentGatewayData.PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE)), String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.paymentTransactionInterfaceFactoryInterface).?.class))).?))).name) });
+        if (!Object.isNull(self.paymentTransactionInterfaceFactoryInterface)) {
+            _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of((jclinit_N66965: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N66965 Inheritance.Declaring(PaymentGatewayData, "PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE").PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE; }))), String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.paymentTransactionInterfaceFactoryInterface).?.class))).?))).name) });
         }
-        if (self.paymentProcessorInterfaceFactoryInterface != null) {
-            _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of(PaymentGatewayData.PAYMENTPROCESSORINTERFACEFACTORYINTERFACE)), String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.paymentProcessorInterfaceFactoryInterface).?.class))).?))).name) });
+        if (!Object.isNull(self.paymentProcessorInterfaceFactoryInterface)) {
+            _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of((jclinit_N67069: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N67069 Inheritance.Declaring(PaymentGatewayData, "PAYMENTPROCESSORINTERFACEFACTORYINTERFACE").PAYMENTPROCESSORINTERFACEFACTORYINTERFACE; }))), String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.paymentProcessorInterfaceFactoryInterface).?.class))).?))).name) });
         }
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     pub fn getBasicPaymentType(self: *Self) ?*BasicPaymentType {
-        return self.basicPaymentType;
+        return Inheritance.upcast(?*BasicPaymentType, self.basicPaymentType);
     }
 };
 

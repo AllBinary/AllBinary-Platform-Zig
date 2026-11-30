@@ -24,8 +24,8 @@ const Rectangle = @import("org/allbinary/graphics/Rectangle.zig").Rectangle;
 pub const RectangleFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.RectangleFactory";
-    pub var SINGLETON: ?*Rectangle = undefined;
-    pub var ARRAY_OF_ARRAYS: [][]?*Rectangle = undefined;
+    pub var SINGLETON: ?*Rectangle = null;
+    pub var ARRAY_OF_ARRAYS: [][]?*Rectangle = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -33,10 +33,24 @@ pub const RectangleFactory = struct {
         ARRAY_OF_ARRAYS = array_N65683: { const array_N65683_array = allocator.alloc([]?*Rectangle, @intCast(0)) catch unreachable; for (array_N65683_array) |*array_N65683_row| { array_N65683_row.* = allocator.alloc(?*Rectangle, @intCast(0)) catch unreachable; @memset(array_N65683_row.*, null); } break :array_N65683 array_N65683_array; };
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

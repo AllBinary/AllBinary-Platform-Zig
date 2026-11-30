@@ -49,6 +49,7 @@ const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const FileFactory = @import("org/allbinary/logic/io/file/FileFactory.zig").FileFactory;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //Warning you must have sql root access
 pub const InitDbCrypted = struct {
@@ -77,16 +78,22 @@ pub const InitDbCrypted = struct {
     pub fn create1(databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbDatabaseManagement, "create1", .{ Inheritance.cast(?*DbConnectionInfo, databaseConnectionInfoInterface) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(databaseConnectionInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, databaseConnectionInfoInterface: ?*DatabaseConnectionInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.cast(?*DbConnectionInfo, databaseConnectionInfoInterface) });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn addUsers(self: *Self) ?*Boolean {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
             self.userDbInitInfo = UserDbInitInfo.create();
             self.inventoryDbInitInfo = InventoryDbInitInfo.create();
             self.historyDbInitInfo = HistoryDbInitInfo.create();
@@ -97,48 +104,48 @@ pub const InitDbCrypted = struct {
             const CUSTOMERDBPASSWORD: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.userDbInitInfo.?, "getPassword").getPassword());
             if (!Inheritance.call(self, "addDbUser", .{ CUSTOMERDB, CUSTOMERDBUSER, CUSTOMERDBPASSWORD })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_USER").*, CUSTOMERDBUSER), self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67595: { Inheritance.clinit(Boolean); break :jclinit_N67595 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const INVENTORYDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.inventoryDbInitInfo.?, "getName").getName());
             const INVENTORYDBUSER: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.inventoryDbInitInfo.?, "getUserName").getUserName());
             const INVENTORYDBPASSWORD: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.inventoryDbInitInfo.?, "getPassword").getPassword());
             if (!Inheritance.call(self, "addDbUser", .{ INVENTORYDB, INVENTORYDBUSER, INVENTORYDBPASSWORD })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_USER").*, INVENTORYDBUSER), self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67871: { Inheritance.clinit(Boolean); break :jclinit_N67871 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const HISTORYDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.historyDbInitInfo.?, "getName").getName());
             const HISTORYDBUSER: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.historyDbInitInfo.?, "getUserName").getUserName());
             const HISTORYDBPASSWORD: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.historyDbInitInfo.?, "getPassword").getPassword());
             if (!Inheritance.call(self, "addDbUser", .{ HISTORYDB, HISTORYDBUSER, HISTORYDBPASSWORD })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_USER").*, HISTORYDBUSER), self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68147: { Inheritance.clinit(Boolean); break :jclinit_N68147 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const STATICPAGESDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.staticpagesDbInitInfo.?, "getName").getName());
             const STATICPAGESDBUSER: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.staticpagesDbInitInfo.?, "getUserName").getUserName());
             const STATICPAGESDBPASSWORD: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.staticpagesDbInitInfo.?, "getPassword").getPassword());
             if (!Inheritance.call(self, "addDbUser", .{ STATICPAGESDB, STATICPAGESDBUSER, STATICPAGESDBPASSWORD })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_USER").*, STATICPAGESDBUSER), self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68423: { Inheritance.clinit(Boolean); break :jclinit_N68423 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const LOGDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.logDbInitInfo.?, "getName").getName());
             const LOGDBUSER: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.logDbInitInfo.?, "getUserName").getUserName());
             const LOGDBPASSWORD: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.logDbInitInfo.?, "getPassword").getPassword());
             if (!Inheritance.call(self, "addDbUser", .{ LOGDB, LOGDBUSER, LOGDBPASSWORD })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_USER").*, LOGDBUSER), self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68699: { Inheritance.clinit(Boolean); break :jclinit_N68699 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.END, self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").* });
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68781: { Inheritance.clinit(Boolean); break :jclinit_N68781 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").*, e });
-//             return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_USERS").*, e });
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68880: { Inheritance.clinit(Boolean); break :jclinit_N68880 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
     
 
     pub fn addDatabases(self: *Self) ?*Boolean {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
             self.userDbInitInfo = UserDbInitInfo.create();
             self.inventoryDbInitInfo = InventoryDbInitInfo.create();
             self.historyDbInitInfo = HistoryDbInitInfo.create();
@@ -147,48 +154,48 @@ pub const InitDbCrypted = struct {
             const CUSTOMERDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.userDbInitInfo.?, "getName").getName());
             if (!Inheritance.call(self, "addDb", .{ CUSTOMERDB })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_DATABASE").*, CUSTOMERDB), self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N69328: { Inheritance.clinit(Boolean); break :jclinit_N69328 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const INVENTORYDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.inventoryDbInitInfo.?, "getName").getName());
             if (!Inheritance.call(self, "addDb", .{ INVENTORYDB })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_DATABASE").*, INVENTORYDB), self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N69496: { Inheritance.clinit(Boolean); break :jclinit_N69496 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const HISTORYDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.historyDbInitInfo.?, "getName").getName());
             if (!Inheritance.call(self, "addDb", .{ HISTORYDB })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_DATABASE").*, HISTORYDB), self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N69664: { Inheritance.clinit(Boolean); break :jclinit_N69664 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const STATICPAGESDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.staticpagesDbInitInfo.?, "getName").getName());
             if (!Inheritance.call(self, "addDb", .{ STATICPAGESDB })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_DATABASE").*, STATICPAGESDB), self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N69832: { Inheritance.clinit(Boolean); break :jclinit_N69832 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const LOGDB: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.logDbInitInfo.?, "getName").getName());
             if (!Inheritance.call(self, "addDb", .{ LOGDB })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(self, "UNABLE_TO_CREATE_DATABASE").*, LOGDB), self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").* });
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N70000: { Inheritance.clinit(Boolean); break :jclinit_N70000 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.call(FileFactory.getInstance().?, "getInstance", .{ self.SQL_FILE }));
             _ = file.?.createNewFile();
             const idOutData: ?*AbDataOutputStream = Inheritance.upcast(?*AbDataOutputStream, Inheritance.call(DataOutputStreamFactory.getInstance().?, "getInstanceForAbFile", .{ file }));
             _ = Inheritance.call(idOutData.?, "writeBytes", .{ Object.toString(Object.of(Inheritance.fieldPointer(self, "sqlCommandLog").*)) });
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N70212: { Inheritance.clinit(Boolean); break :jclinit_N70212 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").*, e });
-//             return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_DATABASES").*, e });
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N70311: { Inheritance.clinit(Boolean); break :jclinit_N70311 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
     
 
     pub fn addTables(self: *Self) ?*Boolean {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "METHOD_ADD_TABLES").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_TABLES").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(UserEntityFactory.getInstance().?, "createTable").createTable() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiverOf(StoreFrontsEntityFactory.getInstance().?, "getStoreFrontsEntityInstance").getStoreFrontsEntityInstance().?, "createTable").createTable() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.call(BillingAddressesEntityFactory.getInstance().?, "getInstance", .{ Inheritance.fieldPointer(self, "stringUtil").*.?.EMPTY_STRING }).?, "createTable").createTable() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.call(ShippingAddressesEntityFactory.getInstance().?, "getInstance", .{ Inheritance.fieldPointer(self, "stringUtil").*.?.EMPTY_STRING }).?, "createTable").createTable() });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.call(BillingAddressesEntityFactory.getInstance().?, "getInstance", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stringUtil").*.?, "EMPTY_STRING").* }).?, "createTable").createTable() });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.call(ShippingAddressesEntityFactory.getInstance().?, "getInstance", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stringUtil").*.?, "EMPTY_STRING").* }).?, "createTable").createTable() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiverOf(PaymentEntityFactory.getInstance().?, "getPaymentEntityInstance").getPaymentEntityInstance().?, "createTable").createTable() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiverOf(QuoteRequestEntityFactory.getInstance().?, "getQuoteRequestEntityInstance").getQuoteRequestEntityInstance().?, "createTable").createTable() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(OrderHistoryEntityFactory.getInstance().?, "createTable").createTable() });
@@ -201,12 +208,12 @@ pub const InitDbCrypted = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiverOf(LogTableEntityFactory.getInstance().?, "getLogTableEntityInstance").getLogTableEntityInstance().?, "createTable").createTable() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiverOf(StaticPagesEntityFactory.getInstance().?, "getStaticPagesEntityInstance").getStaticPagesEntityInstance().?, "createTable").createTable() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(TransformInfoEntityBuilder.getInstance().?, "createTable").createTable() });
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(ADD_TABLES_RESULTS_LABEL, Object.toString(Object.of(stringBuffer))), self, Inheritance.fieldPointer(self, "METHOD_ADD_TABLES").* });
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(Inheritance.Declaring(Self, "ADD_TABLES_RESULTS_LABEL").ADD_TABLES_RESULTS_LABEL, Object.toString(Object.of(stringBuffer))), self, Inheritance.fieldPointer(self, "METHOD_ADD_TABLES").* });
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N71446: { Inheritance.clinit(Boolean); break :jclinit_N71446 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "METHOD_ADD_TABLES").*, e });
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self, "METHOD_ADD_TABLES").*, e });
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N71545: { Inheritance.clinit(Boolean); break :jclinit_N71545 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
 };
 

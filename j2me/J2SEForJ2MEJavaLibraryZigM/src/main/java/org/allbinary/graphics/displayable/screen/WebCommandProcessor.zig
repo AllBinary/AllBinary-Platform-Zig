@@ -36,11 +36,18 @@ pub const WebCommandProcessor = struct {
     logUtil: ?*LogUtil = null,
     aboutCommandProcessor: ?*AboutCommandProcessor = null,
     list: ?*BasicArrayList = null,
-    var instance: ?*WebCommandProcessor = undefined;
+    var instance: ?*WebCommandProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WebCommandProcessor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,15 +57,23 @@ pub const WebCommandProcessor = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*WebCommandProcessor {
-        return Inheritance.upcast(?*WebCommandProcessor, WebCommandProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WebCommandProcessor, Inheritance.upcast(?*WebCommandProcessor, WebCommandProcessor.instance));
     }
     
 
@@ -67,7 +82,7 @@ pub const WebCommandProcessor = struct {
         _ = command;
         _ = canvas;
         { // try
-            if (Desktop.isDesktopSupported() and Inheritance.call(Desktop.getDesktop().?, "isSupported", .{ Desktop.Action.BROWSE })) {
+            if (Desktop.isDesktopSupported() and Inheritance.call(Desktop.getDesktop().?, "isSupported", .{ (jclinit_N66146: { Inheritance.clinit(Desktop); break :jclinit_N66146 Desktop.Action; }).BROWSE })) {
                 _ = Inheritance.call(Desktop.getDesktop().?, "browse", .{ Inheritance.callStatic(URI, "create1", .{ Inheritance.cast(?*String, Inheritance.call(self.list.?, "removeAt", .{ 0 })) }) });
             }
         }

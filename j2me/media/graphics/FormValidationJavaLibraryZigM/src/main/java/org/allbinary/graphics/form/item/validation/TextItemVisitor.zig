@@ -30,19 +30,25 @@ pub const TextItemVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
-        _ = self;
-        const value: ?*String = Inheritance.cast(?*String, anyType);
+        _ = &self;
+        const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, anyType));
         if (value.?.length() < 2) {
-            return Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*);
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*));
         } else {
-            return Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*);
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*));
         }
     }
 };

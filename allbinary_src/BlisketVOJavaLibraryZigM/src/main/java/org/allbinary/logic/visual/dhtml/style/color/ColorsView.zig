@@ -27,6 +27,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const ColorData = @import("org/allbinary/logic/visual/dhtml/style/color/ColorData.zig").ColorData;
 const ColorsData = @import("org/allbinary/logic/visual/dhtml/style/color/ColorsData.zig").ColorsData;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ColorsView = struct {
     const Self = @This();
@@ -48,8 +49,14 @@ pub const ColorsView = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -57,48 +64,48 @@ pub const ColorsView = struct {
     pub fn getColorNode(self: *Self, document: ?*Document, redIndex: i32, greenIndex: i32, blueIndex: i32) ?*Node {
         const hexColorStringBuffer: ?*StringMaker = StringMaker.create();
         if (redIndex < self.HEXRADIX) {
-            _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ self.commonPhoneStrings.?.ZERO });
+            _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonPhoneStrings.?, "ZERO").* });
         }
         _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.callStatic(Integer, "toString", .{ redIndex, self.HEXRADIX }) });
         if (greenIndex < self.HEXRADIX) {
-            _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ self.commonPhoneStrings.?.ZERO });
+            _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonPhoneStrings.?, "ZERO").* });
         }
         _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.callStatic(Integer, "toString", .{ greenIndex, self.HEXRADIX }) });
         if (blueIndex < self.HEXRADIX) {
-            _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ self.commonPhoneStrings.?.ZERO });
+            _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonPhoneStrings.?, "ZERO").* });
         }
         _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.callStatic(Integer, "toString", .{ blueIndex, self.HEXRADIX }) });
-        const colorNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ColorData.getInstance().?.NAME, Object.toString(Object.of(hexColorStringBuffer)) }));
-        return colorNode;
+        const colorNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(ColorData.getInstance().?, "NAME").*, Object.toString(Object.of(hexColorStringBuffer)) }));
+        return Inheritance.upcast(?*Node, colorNode);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ColorsData.getInstance().?.NAME, String.literal("RGB Colors In Hex") }));
-        const blackNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ColorData.getInstance().?.NAME, String.literal("000000") }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(ColorsData.getInstance().?, "NAME").*, String.literal("RGB Colors In Hex") }));
+        const blackNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(ColorData.getInstance().?, "NAME").*, String.literal("000000") }));
         _ = Inheritance.call(node.?, "appendChild", .{ blackNode });
         {
             var index: i32 = 0;
             while (index < self.MAX) : (index += self.delta) {
             const hexColorStringBuffer: ?*StringMaker = StringMaker.create();
             if (index < self.HEXRADIX) {
-                _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ self.commonPhoneStrings.?.ZERO });
+                _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonPhoneStrings.?, "ZERO").* });
             }
             _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.callStatic(Integer, "toString", .{ index, self.HEXRADIX }) });
             if (index < self.HEXRADIX) {
-                _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ self.commonPhoneStrings.?.ZERO });
+                _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonPhoneStrings.?, "ZERO").* });
             }
             _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.callStatic(Integer, "toString", .{ index, self.HEXRADIX }) });
             if (index < self.HEXRADIX) {
-                _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ self.commonPhoneStrings.?.ZERO });
+                _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonPhoneStrings.?, "ZERO").* });
             }
             _ = Inheritance.call(hexColorStringBuffer.?, "append", .{ Inheritance.callStatic(Integer, "toString", .{ index, self.HEXRADIX }) });
-            const colorNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ColorData.getInstance().?.NAME, Object.toString(Object.of(hexColorStringBuffer)) }));
+            const colorNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(ColorData.getInstance().?, "NAME").*, Object.toString(Object.of(hexColorStringBuffer)) }));
             _ = Inheritance.call(node.?, "appendChild", .{ colorNode });
             }
         }
-        const whiteNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ColorData.getInstance().?.NAME, String.literal("FFFFFF") }));
+        const whiteNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(ColorData.getInstance().?, "NAME").*, String.literal("FFFFFF") }));
         _ = Inheritance.call(node.?, "appendChild", .{ whiteNode });
         {
             var blueIndex: i32 = @divTrunc(self.MAX, 2);
@@ -164,7 +171,7 @@ pub const ColorsView = struct {
             }
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

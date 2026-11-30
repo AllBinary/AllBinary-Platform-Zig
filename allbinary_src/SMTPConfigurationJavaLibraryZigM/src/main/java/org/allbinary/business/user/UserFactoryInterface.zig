@@ -18,9 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Serializable = @import("java/io/Serializable.zig").Serializable;
+const Serializable = @import("java/io/Serializable.zig").Serializable;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 const UserInterface = @import("org/allbinary/business/user/UserInterface.zig").UserInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const UserFactoryInterface = struct {
@@ -30,7 +31,7 @@ pub const UserFactoryInterface = struct {
     object: Object,
     base: Serializable,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInstanceFn: *const fn (pointer: *anyopaque, hashMap: ?*HashMap) ?*UserInterface,
+    getInstanceFn: *const fn (interface_pointer: *anyopaque, hashMap: ?*HashMap) ?*UserInterface,
 
     pub fn getInstance(self: *Self, hashMap: ?*HashMap) ?*UserInterface {
         return self.getInstanceFn(self.pointer, hashMap);
@@ -42,15 +43,16 @@ pub const UserFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInstance(pointer: *anyopaque, hashMap: ?*HashMap) ?*UserInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*UserInterface, Inheritance.receiver(implementation, "getInstance").getInstance(hashMap));
+            fn getInstance(interface_pointer: *anyopaque, hashMap: ?*HashMap) ?*UserInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*UserInterface, Inheritance.call(implementation, "getInstance", .{ hashMap }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

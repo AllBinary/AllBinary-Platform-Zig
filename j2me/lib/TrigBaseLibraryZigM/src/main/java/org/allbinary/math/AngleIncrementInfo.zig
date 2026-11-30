@@ -52,20 +52,26 @@ pub const AngleIncrementInfo = struct {
     pub fn create1(angleIncrement: i16) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(angleIncrement);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, angleIncrement: i16) void {
+        _ = &this;
         this.initFields();
         this.angleIncrement = angleIncrement;
         const angleFactory: ?*AngleFactory = Inheritance.upcast(?*AngleFactory, AngleFactory.getInstance());
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
-        this.DOWN_FRAME = Inheritance.upcast(@TypeOf(this.DOWN_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ (divide_N66103: { const left_N66103 = Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "DOWN").*.?, "getValue").getValue(); const right_N66103 = this.angleIncrement; break :divide_N66103 if (comptime @typeInfo(@TypeOf(left_N66103)) == .int or @TypeOf(left_N66103) == comptime_int) @divTrunc(left_N66103, right_N66103) else left_N66103 / right_N66103; }) }));
+        this.DOWN_FRAME = Inheritance.upcast(@TypeOf(this.DOWN_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "DOWN").*.?, "getValue").getValue(), this.angleIncrement) }));
         this.UP_FRAME = Inheritance.upcast(@TypeOf(this.UP_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.number(i32, Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "UP").*.?, "getValue").getValue()) }));
-        this.LEFT_FRAME = Inheritance.upcast(@TypeOf(this.LEFT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ (divide_N66253: { const left_N66253 = Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "LEFT").*.?, "getValue").getValue(); const right_N66253 = this.angleIncrement; break :divide_N66253 if (comptime @typeInfo(@TypeOf(left_N66253)) == .int or @TypeOf(left_N66253) == comptime_int) @divTrunc(left_N66253, right_N66253) else left_N66253 / right_N66253; }) }));
-        this.RIGHT_FRAME = Inheritance.upcast(@TypeOf(this.RIGHT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ (divide_N66332: { const left_N66332 = Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "RIGHT").*.?, "getValue").getValue(); const right_N66332 = this.angleIncrement; break :divide_N66332 if (comptime @typeInfo(@TypeOf(left_N66332)) == .int or @TypeOf(left_N66332) == comptime_int) @divTrunc(left_N66332, right_N66332) else left_N66332 / right_N66332; }) }));
-        return this;
+        this.LEFT_FRAME = Inheritance.upcast(@TypeOf(this.LEFT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "LEFT").*.?, "getValue").getValue(), this.angleIncrement) }));
+        this.RIGHT_FRAME = Inheritance.upcast(@TypeOf(this.RIGHT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "RIGHT").*.?, "getValue").getValue(), this.angleIncrement) }));
     }
     
 
     pub fn getFrameAngle(self: *Self, frame: i32) i32 {
-        return Inheritance.call(self.frameUtil.?, "getFrameAngle", .{ frame, @as(i32, @intCast(self.angleIncrement)) });
+        return Inheritance.call(self.frameUtil.?, "getFrameAngle", .{ frame, Inheritance.number(i32, self.angleIncrement) });
     }
     
 

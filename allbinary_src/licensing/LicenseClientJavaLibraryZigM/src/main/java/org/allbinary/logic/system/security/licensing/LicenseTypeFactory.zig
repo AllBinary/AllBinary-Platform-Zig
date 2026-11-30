@@ -27,11 +27,18 @@ pub const LicenseTypeFactory = struct {
     UNKNOWN: ?*LicenseType = null,
     DEMO: ?*LicenseType = null,
     NORMAL: ?*LicenseType = null,
-    var instance: ?*LicenseTypeFactory = undefined;
+    var instance: ?*LicenseTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LicenseTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,25 +48,33 @@ pub const LicenseTypeFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LicenseTypeFactory {
-        return Inheritance.upcast(?*LicenseTypeFactory, LicenseTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LicenseTypeFactory, Inheritance.upcast(?*LicenseTypeFactory, LicenseTypeFactory.instance));
     }
     
 
     pub fn getInstance1(self: *Self, name: ?*String) ?*LicenseType {
         if (Inheritance.call(self.DEMO.?.getName().?, "compareTo", .{ name }) == 0) {
-            return self.DEMO;
+            return Inheritance.upcast(?*LicenseType, self.DEMO);
         } else if (Inheritance.call(self.NORMAL.?.getName().?, "compareTo", .{ name }) == 0) {
-            return self.NORMAL;
+            return Inheritance.upcast(?*LicenseType, self.NORMAL);
         }
-        return self.UNKNOWN;
+        return Inheritance.upcast(?*LicenseType, self.UNKNOWN);
     }
 };
 

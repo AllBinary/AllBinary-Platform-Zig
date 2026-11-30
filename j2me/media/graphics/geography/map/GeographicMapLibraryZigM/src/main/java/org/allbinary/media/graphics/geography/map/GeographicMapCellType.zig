@@ -22,19 +22,27 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const SmallIntegerSingletonFactory = @import("org/allbinary/logic/math/SmallIntegerSingletonFactory.zig").SmallIntegerSingletonFactory;
 const GeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellTypeFactory.zig").GeographicMapCellTypeFactory;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const GeographicMapCellType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.GeographicMapCellType";
     logUtil: ?*LogUtil = null,
     @"type": i32 = 0,
-    pub var NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY: []?*GeographicMapCellType = undefined;
-    pub var NULL_GEOGRAPHIC_MAP_CELL_TYPE: ?*GeographicMapCellType = undefined;
+    pub var NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY: []?*GeographicMapCellType = &.{};
+    pub var NULL_GEOGRAPHIC_MAP_CELL_TYPE: ?*GeographicMapCellType = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY = array_N65681: { const array_N65681_array = allocator.alloc(?*GeographicMapCellType, @intCast(0)) catch unreachable; @memset(array_N65681_array, null); break :array_N65681 array_N65681_array; };
         NULL_GEOGRAPHIC_MAP_CELL_TYPE = Inheritance.callStatic(GeographicMapCellType, "create2", .{ @as(i32, std.math.minInt(i32)), 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,14 +52,22 @@ pub const GeographicMapCellType = struct {
     
 
     pub fn create2(@"type": i32, reset: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(@"type", reset);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, @"type": i32, reset: i32) void {
+        _ = &this;
         this.initFields();
         this.@"type" = @"type";
         if (@"type" != @as(i32, std.math.minInt(i32))) {
             const geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
             const geographicMapCellTypeArray: []?*GeographicMapCellType = geographicMapCellTypeFactory.?.getGeographicMapCellTypeArray();
-            if (geographicMapCellTypeArray[@intCast(@"type")] == null or reset == 1) {
+            if (Object.isNull(geographicMapCellTypeArray[@intCast(@"type")]) or reset == 1) {
                 geographicMapCellTypeArray[@intCast(@"type")] = Inheritance.upcast(@TypeOf(geographicMapCellTypeArray[@intCast(@"type")]), this);
             } else {
                 if (reset != -1) {
@@ -59,7 +75,6 @@ pub const GeographicMapCellType = struct {
                 }
             }
         }
-        return this;
     }
     
 

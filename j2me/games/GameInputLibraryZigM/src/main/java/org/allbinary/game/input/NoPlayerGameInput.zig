@@ -26,25 +26,41 @@ pub const NoPlayerGameInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.NoPlayerGameInput";
     base: PlayerGameInput = undefined,
-    var SINGLETON: ?*NoPlayerGameInput = undefined;
+    var SINGLETON: ?*NoPlayerGameInput = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NoPlayerGameInput.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PlayerGameInput);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NoPlayerGameInput {
-        return Inheritance.upcast(?*NoPlayerGameInput, NoPlayerGameInput.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoPlayerGameInput, Inheritance.upcast(?*NoPlayerGameInput, NoPlayerGameInput.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PlayerGameInput, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 });
+        Inheritance.bindOverrides(this);
     }
     
 

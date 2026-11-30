@@ -46,17 +46,23 @@ pub const AllBinaryVisualDebugVibration = struct {
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ @as(i32, std.math.maxInt(i32)) });
         this.VIBRATING = String.literal("Vibrating");
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66036: { Inheritance.clinit(Anchor); break :jclinit_N66036 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.width = 0;
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryVibrationME.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

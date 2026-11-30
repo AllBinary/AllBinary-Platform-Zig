@@ -28,9 +28,10 @@ pub const ProfileActionScriptNodeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: DomNodeInterface,
+    base2: MutableTreeNode,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    addConditionFn: *const fn (pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void,
-    removeConditionFn: *const fn (pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void,
+    addConditionFn: *const fn (interface_pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void,
+    removeConditionFn: *const fn (interface_pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void,
 
     pub fn addCondition(self: *Self, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void {
         return self.addConditionFn(self.pointer, profileActionConditionInterface);
@@ -46,23 +47,24 @@ pub const ProfileActionScriptNodeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn addCondition(pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addCondition").addCondition(profileActionConditionInterface);
+            fn addCondition(interface_pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addCondition", .{ profileActionConditionInterface });
             }
-            fn removeCondition(pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "removeCondition").removeCondition(profileActionConditionInterface);
+            fn removeCondition(interface_pointer: *anyopaque, profileActionConditionInterface: ?*ProfileActionScriptNodeInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "removeCondition", .{ profileActionConditionInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DomNodeInterface.of(object).?.*, .toStringFn = Methods.toString, .addConditionFn = Methods.addCondition, .removeConditionFn = Methods.removeCondition };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DomNodeInterface.of(object).?.*, .base2 = MutableTreeNode.of(object).?.*, .toStringFn = Methods.toString, .addConditionFn = Methods.addCondition, .removeConditionFn = Methods.removeCondition };
         return this;
     }
 };

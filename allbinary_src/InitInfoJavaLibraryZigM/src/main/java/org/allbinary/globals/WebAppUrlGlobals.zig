@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const InitInfo = @import("org/allbinary/business/init/InitInfo.zig").InitInfo;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const UrlGlobalsInterface = @import("org/allbinary/globals/UrlGlobalsInterface.zig").UrlGlobalsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WebAppUrlGlobals = struct {
     const Self = @This();
@@ -37,21 +38,27 @@ pub const WebAppUrlGlobals = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = UrlGlobalsInterface.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isTestingMode(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.receiverOf(InitInfo.getInstance().?, "isTesting").isTesting();
     }
     
 
     pub fn getWebappPath(self: *Self) ?*String {
-        return self.path;
+        return Inheritance.upcast(?*String, self.path);
     }
     
 
@@ -66,7 +73,7 @@ pub const WebAppUrlGlobals = struct {
     
 
     pub fn getTestHtmlPath(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*String, Inheritance.receiverOf(InitInfo.getInstance().?, "getTestHtmlPath").getTestHtmlPath());
     }
     
@@ -75,11 +82,11 @@ pub const WebAppUrlGlobals = struct {
     pub fn getMainPath(self: *Self) ?*String {
         const mainPath: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(InitInfo.getInstance().?, "getMainPath").getMainPath());
         if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ mainPath })) {
-            return mainPath;
+            return Inheritance.upcast(?*String, mainPath);
         } else if (self.isWebappPathSet) {
             return Inheritance.upcast(?*String, self.getWebappPath());
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Webapp Path is not set"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Webapp Path is not set") }; break :exception error.Exception; }});
         }
     }
 };

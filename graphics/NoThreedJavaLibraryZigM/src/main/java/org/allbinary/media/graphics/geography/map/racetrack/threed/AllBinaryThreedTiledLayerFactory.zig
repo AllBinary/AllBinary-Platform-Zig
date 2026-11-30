@@ -21,26 +21,42 @@ const Inheritance = @import("zig/Inheritance.zig");
 const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLayer.zig").AllBinaryTiledLayer;
 const RaceTrackData = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackData.zig").RaceTrackData;
 const RaceTrackInfo = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackInfo.zig").RaceTrackInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryThreedTiledLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.threed.AllBinaryThreedTiledLayerFactory";
-    var instance: ?*AllBinaryThreedTiledLayerFactory = undefined;
+    var instance: ?*AllBinaryThreedTiledLayerFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AllBinaryThreedTiledLayerFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AllBinaryThreedTiledLayerFactory {
-        return Inheritance.upcast(?*AllBinaryThreedTiledLayerFactory, AllBinaryThreedTiledLayerFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AllBinaryThreedTiledLayerFactory, Inheritance.upcast(?*AllBinaryThreedTiledLayerFactory, AllBinaryThreedTiledLayerFactory.instance));
     }
     
 
@@ -48,8 +64,8 @@ pub const AllBinaryThreedTiledLayerFactory = struct {
     pub fn getInstance2(self: *Self, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer {
         _ = raceTrackInfo;
         _ = raceTrackData;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = String.literal("No Threed"); break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Threed") }; break :exception error.Exception; }});
     }
 };
 

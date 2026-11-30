@@ -39,25 +39,31 @@ pub const GeographicMapCellPosition = struct {
     pub fn create6(column: i32, row: i32, columns: i32, rows: i32, width: i32, height: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CellPosition, "create4", .{ column, row, columns, rows }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(column, row, columns, rows, width, height);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, column: i32, row: i32, columns: i32, rows: i32, width: i32, height: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ column, row, columns, rows });
         this.initFields();
-        const x: i32 = Inheritance.receiver(this, "getColumn").getColumn() * width;
-        const y: i32 = Inheritance.receiver(this, "getRow").getRow() * height;
+        const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(this, "getColumn").getColumn(), width);
+        const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(this, "getRow").getRow(), height);
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
         this.point = Inheritance.upcast(@TypeOf(this.point), Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         this.midPoint = Inheritance.upcast(@TypeOf(this.midPoint), Inheritance.call(pointFactory.?, "createXY", .{ x + (width >> @intCast(1)), y + (height >> @intCast(1)) }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getPoint(self: *Self) ?*GPoint {
-        return self.point;
+        return Inheritance.upcast(?*GPoint, self.point);
     }
     
 
     pub fn getMidPoint(self: *Self) ?*GPoint {
-        return self.midPoint;
+        return Inheritance.upcast(?*GPoint, self.midPoint);
     }
     
 

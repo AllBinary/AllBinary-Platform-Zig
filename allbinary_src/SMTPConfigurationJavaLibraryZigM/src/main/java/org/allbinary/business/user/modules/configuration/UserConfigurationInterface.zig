@@ -29,12 +29,12 @@ pub const UserConfigurationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getUserEmailConfigurationInterfaceFn: *const fn (pointer: *anyopaque) ?*UserEmailConfigurationInterface,
-    setUserEmailConfigurationInterfaceFn: *const fn (pointer: *anyopaque, userEmailConfigurationInterface: ?*UserEmailConfigurationInterface) void,
-    getTimeCreatedFn: *const fn (pointer: *anyopaque) ?*TimeCreated,
-    getTimeLastModifiedFn: *const fn (pointer: *anyopaque) ?*TimeLastModified,
-    setTimeCreatedFn: *const fn (pointer: *anyopaque, timeCreated: ?*TimeCreated) void,
-    setTimeLastModifiedFn: *const fn (pointer: *anyopaque, timeLastModified: ?*TimeLastModified) void,
+    getUserEmailConfigurationInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*UserEmailConfigurationInterface,
+    setUserEmailConfigurationInterfaceFn: *const fn (interface_pointer: *anyopaque, userEmailConfigurationInterface: ?*UserEmailConfigurationInterface) void,
+    getTimeCreatedFn: *const fn (interface_pointer: *anyopaque) ?*TimeCreated,
+    getTimeLastModifiedFn: *const fn (interface_pointer: *anyopaque) ?*TimeLastModified,
+    setTimeCreatedFn: *const fn (interface_pointer: *anyopaque, timeCreated: ?*TimeCreated) void,
+    setTimeLastModifiedFn: *const fn (interface_pointer: *anyopaque, timeLastModified: ?*TimeLastModified) void,
 
     pub fn getUserEmailConfigurationInterface(self: *Self) ?*UserEmailConfigurationInterface {
         return self.getUserEmailConfigurationInterfaceFn(self.pointer);
@@ -66,35 +66,36 @@ pub const UserConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getUserEmailConfigurationInterface(pointer: *anyopaque) ?*UserEmailConfigurationInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserEmailConfigurationInterface(interface_pointer: *anyopaque) ?*UserEmailConfigurationInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*UserEmailConfigurationInterface, Inheritance.receiver(implementation, "getUserEmailConfigurationInterface").getUserEmailConfigurationInterface());
             }
-            fn setUserEmailConfigurationInterface(pointer: *anyopaque, userEmailConfigurationInterface: ?*UserEmailConfigurationInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserEmailConfigurationInterface").setUserEmailConfigurationInterface(userEmailConfigurationInterface);
+            fn setUserEmailConfigurationInterface(interface_pointer: *anyopaque, userEmailConfigurationInterface: ?*UserEmailConfigurationInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserEmailConfigurationInterface", .{ userEmailConfigurationInterface });
             }
-            fn getTimeCreated(pointer: *anyopaque) ?*TimeCreated {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTimeCreated(interface_pointer: *anyopaque) ?*TimeCreated {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TimeCreated, Inheritance.receiver(implementation, "getTimeCreated").getTimeCreated());
             }
-            fn getTimeLastModified(pointer: *anyopaque) ?*TimeLastModified {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTimeLastModified(interface_pointer: *anyopaque) ?*TimeLastModified {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TimeLastModified, Inheritance.receiver(implementation, "getTimeLastModified").getTimeLastModified());
             }
-            fn setTimeCreated(pointer: *anyopaque, timeCreated: ?*TimeCreated) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTimeCreated").setTimeCreated(timeCreated);
+            fn setTimeCreated(interface_pointer: *anyopaque, timeCreated: ?*TimeCreated) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTimeCreated", .{ timeCreated });
             }
-            fn setTimeLastModified(pointer: *anyopaque, timeLastModified: ?*TimeLastModified) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTimeLastModified").setTimeLastModified(timeLastModified);
+            fn setTimeLastModified(interface_pointer: *anyopaque, timeLastModified: ?*TimeLastModified) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTimeLastModified", .{ timeLastModified });
             }
         };
         const this = allocator.create(Self) catch unreachable;

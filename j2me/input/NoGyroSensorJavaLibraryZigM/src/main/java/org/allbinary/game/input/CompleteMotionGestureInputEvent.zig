@@ -47,7 +47,14 @@ pub const CompleteMotionGestureInputEvent = struct {
     pub fn create2(name: ?*String, motionGestureInput: ?*MotionGestureInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ motionGestureInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(name, motionGestureInput);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, motionGestureInput: ?*MotionGestureInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ motionGestureInput });
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
         { // try
@@ -57,7 +64,6 @@ pub const CompleteMotionGestureInputEvent = struct {
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, String.literal("InputToGameKeyEventAction"), e });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -67,7 +73,7 @@ pub const CompleteMotionGestureInputEvent = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -77,7 +83,7 @@ pub const CompleteMotionGestureInputEvent = struct {
     
 
     pub fn getMotionGestureInput(self: *Self) ?*MotionGestureInput {
-        return self.motionGestureInput;
+        return Inheritance.upcast(?*MotionGestureInput, self.motionGestureInput);
     }
 };
 

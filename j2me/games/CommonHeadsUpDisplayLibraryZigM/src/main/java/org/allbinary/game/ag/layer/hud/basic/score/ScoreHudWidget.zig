@@ -40,17 +40,23 @@ pub const ScoreHudWidget = struct {
     pub fn create5(maxscore: i32, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(NumberStringHud, "create6", .{ String.literal("Pts "), maxscore, location, direction, bufferZone, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(maxscore, location, direction, bufferZone, basicColor);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, maxscore: i32, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create6", .{ String.literal("Pts "), maxscore, location, direction, bufferZone, basicColor });
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), 5));
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
 };
 

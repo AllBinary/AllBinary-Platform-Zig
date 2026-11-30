@@ -28,6 +28,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const GeographicMapDirectionUtil = @import("org/allbinary/media/graphics/geography/map/GeographicMapDirectionUtil.zig").GeographicMapDirectionUtil;
 const GeographicMapCellPathHistoryInfo = @import("org/allbinary/media/graphics/geography/pathfinding/GeographicMapCellPathHistoryInfo.zig").GeographicMapCellPathHistoryInfo;
 const BasicDirectionAIHelper = @import("org/allbinary/game/ai/path/BasicDirectionAIHelper.zig").BasicDirectionAIHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicAIProcessor = struct {
     const Self = @This();
@@ -50,9 +51,16 @@ pub const BasicAIProcessor = struct {
     
 
     pub fn create6(name: ?*String, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPathHistoryInfo: ?*GeographicMapCellPathHistoryInfo, chosenPathList: ?*BasicArrayList, angleInfo: ?*AngleInfo, seed: i32) *Self {
-        _ = seed;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit6(name, geographicMapCellHistory, geographicMapCellPathHistoryInfo, chosenPathList, angleInfo, seed);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, name: ?*String, geographicMapCellHistory: ?*GeographicMapCellHistory, geographicMapCellPathHistoryInfo: ?*GeographicMapCellPathHistoryInfo, chosenPathList: ?*BasicArrayList, angleInfo: ?*AngleInfo, seed: i32) void {
+        _ = &this;
+        _ = seed;
         this.initFields();
         this.name = name;
         this.geographicMapCellHistory = geographicMapCellHistory;
@@ -61,7 +69,6 @@ pub const BasicAIProcessor = struct {
         _ = Inheritance.call(this, "setName", .{ name });
         _ = Inheritance.call(this, "setNewPath", .{ geographicMapCellHistory, chosenPathList });
         this.basicAI = Inheritance.callStatic(BasicDirectionAIHelper, "create2", .{ this.getName(), angleInfo });
-        return this;
     }
     
 
@@ -85,7 +92,7 @@ pub const BasicAIProcessor = struct {
         var keyDirection: i32 = -1;
         const goToGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, self.geographicMapCellPathHistoryInfo.?.getNextChosenOnPathGeographicMapCellPosition());
         var geographicMapDirectionData: ?*Direction = Inheritance.upcast(?*Direction, Inheritance.call(self.geographicMapDirectionUtil.?, "getDirectionFromCellPositionToAdjacentCellPosition", .{ currentGeographicMapCellPosition, goToGeographicMapCellPosition }));
-        if (Object.same(geographicMapDirectionData, DirectionFactory.getInstance().?.NOT_BORDERED_WITH)) {
+        if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(DirectionFactory.getInstance().?, "NOT_BORDERED_WITH").*)) {
             geographicMapDirectionData = Inheritance.upcast(@TypeOf(geographicMapDirectionData), Inheritance.call(self.geographicMapDirectionUtil.?, "getDirectionFromCellPositionToCellPosition", .{ currentGeographicMapCellPosition, goToGeographicMapCellPosition }));
         }
         keyDirection = Inheritance.call(self.basicAI.?, "getAIKeyPressedFromDirection", .{ geographicMapDirectionData });
@@ -115,7 +122,7 @@ pub const BasicAIProcessor = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -125,7 +132,7 @@ pub const BasicAIProcessor = struct {
     
 
     pub fn getGeographicMapCellPathHistoryInfo(self: *Self) ?*GeographicMapCellPathHistoryInfo {
-        return self.geographicMapCellPathHistoryInfo;
+        return Inheritance.upcast(?*GeographicMapCellPathHistoryInfo, self.geographicMapCellPathHistoryInfo);
     }
     
 
@@ -135,7 +142,7 @@ pub const BasicAIProcessor = struct {
     
 
     pub fn getGeographicMapCellHistory(self: *Self) ?*GeographicMapCellHistory {
-        return self.geographicMapCellHistory;
+        return Inheritance.upcast(?*GeographicMapCellHistory, self.geographicMapCellHistory);
     }
     
 

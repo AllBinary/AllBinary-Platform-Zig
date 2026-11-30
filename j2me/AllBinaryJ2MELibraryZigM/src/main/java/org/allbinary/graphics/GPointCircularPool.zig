@@ -31,7 +31,14 @@ pub const GPointCircularPool = struct {
     pub fn create1(size: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseCircularPool.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(size);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, size: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         Inheritance.fieldPointer(this, "circularIndexUtil").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "circularIndexUtil").*), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ size }));
         Inheritance.fieldPointer(this, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "OBJECT_ARRAY").*), array_N65722: { const array_N65722_array = allocator.alloc(?Object, @intCast(size)) catch unreachable; @memset(array_N65722_array, null); break :array_N65722 array_N65722_array; });
         {
@@ -41,7 +48,6 @@ pub const GPointCircularPool = struct {
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

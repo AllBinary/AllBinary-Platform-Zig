@@ -29,31 +29,47 @@ pub const ScrollMapEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.event.ScrollMapEventHandler";
     base: BasicEventHandler = undefined,
-    var SINGLETON: ?*ScrollMapEventHandler = undefined;
+    var SINGLETON: ?*ScrollMapEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = ScrollMapEventHandler.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*ScrollMapEventHandler {
-        return Inheritance.upcast(?*ScrollMapEventHandler, ScrollMapEventHandler.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*ScrollMapEventHandler, Inheritance.upcast(?*ScrollMapEventHandler, ScrollMapEventHandler.SINGLETON));
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const scrollMapEventListenerInterface: ?*ScrollMapEventListenerInterface = Inheritance.upcast(?*ScrollMapEventListenerInterface, (Inheritance.cast(?*ScrollMapEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(scrollMapEventListenerInterface.?, "onMoveEvent", .{ Inheritance.cast(?*ScrollMapEvent, eventObject) });
     }

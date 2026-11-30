@@ -19,9 +19,10 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Map = @import("java/util/Map.zig").Map;
-// const Set = @import("java/util/Set.zig").Set;
+const Map = @import("java/util/Map.zig").Map;
+const Set = @import("java/util/Set.zig").Set;
 const JsType = @import("jsinterop/annotations/JsType.zig").JsType;
+const Entry = Map.Entry;
 
 pub const ABHashMap = struct {
     const Self = @This();
@@ -31,79 +32,85 @@ pub const ABHashMap = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HashMap.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn size(self: *Self) i32 {
-        return self.base.size();
+        return Inheritance.receiver(&self.base, "size").size();
     }
     
 
     pub fn isEmpty(self: *Self) bool {
-        return self.base.isEmpty();
+        return Inheritance.receiver(&self.base, "isEmpty").isEmpty();
     }
     
 
     pub fn get(self: *Self, key: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(&self.base, "get", .{ key }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callSuper(&self.base, "get", .{ key })));
     }
     
 
     pub fn containsKey(self: *Self, key: ?Object) bool {
-        return Inheritance.call(&self.base, "containsKey", .{ key });
+        return Inheritance.callSuper(&self.base, "containsKey", .{ key });
     }
     
 
     pub fn put(self: *Self, key: ?Object, value: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(&self.base, "put", .{ key, value }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callSuper(&self.base, "put", .{ key, value })));
     }
     
 
     pub fn putAll(self: *Self, map: ?*Map) void {
-        _ = Inheritance.call(&self.base, "putAll", .{ map });
+        _ = Inheritance.callSuper(&self.base, "putAll", .{ map });
     }
     
 
     pub fn remove(self: *Self, key: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(&self.base, "remove", .{ key }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callSuper(&self.base, "remove", .{ key })));
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self.base.clear();
+        _ = Inheritance.receiver(&self.base, "clear").clear();
     }
     
 
     pub fn containsValue(self: *Self, value: ?Object) bool {
-        return Inheritance.call(&self.base, "containsValue", .{ value });
+        return Inheritance.callSuper(&self.base, "containsValue", .{ value });
     }
     
 
     pub fn keySet(self: *Self) ?*Set {
-        return Inheritance.upcast(?*Set, self.base.keySet());
+        return Inheritance.upcast(?*Set, Inheritance.receiver(&self.base, "keySet").keySet());
     }
     
 
     pub fn entrySet(self: *Self) ?*Set {
-        return Inheritance.upcast(?*Set, self.base.entrySet());
+        return Inheritance.upcast(?*Set, Inheritance.receiver(&self.base, "entrySet").entrySet());
     }
     
 
     pub fn getOrDefault(self: *Self, key: ?Object, defaultValue: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(&self.base, "getOrDefault", .{ key, defaultValue }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callSuper(&self.base, "getOrDefault", .{ key, defaultValue })));
     }
     
 
     pub fn putIfAbsent(self: *Self, key: ?Object, value: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(&self.base, "putIfAbsent", .{ key, value }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callSuper(&self.base, "putIfAbsent", .{ key, value })));
     }
     
 
     pub fn clone(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.base.clone());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.receiver(&self.base, "clone").clone()));
     }
 };
 

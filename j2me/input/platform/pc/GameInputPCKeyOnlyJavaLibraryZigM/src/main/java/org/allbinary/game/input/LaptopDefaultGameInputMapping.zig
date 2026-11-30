@@ -33,7 +33,14 @@ pub const LaptopDefaultGameInputMapping = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PersistentInputMapping, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "DEFAULT_INPUT_MAPPING_RECORD_ID").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.fieldPointer(GamePersistanceStrings.getInstance().?, "DEFAULT_INPUT_MAPPING_RECORD_ID").* });
         const inputToGameKeyMapping: ?*InputToGameKeyMapping = Inheritance.upcast(?*InputToGameKeyMapping, Inheritance.receiver(this, "getInputMapping").getInputMapping());
         const pcKeyFactory: ?*PCKeyFactory = Inheritance.upcast(?*PCKeyFactory, PCKeyFactory.getInstance());
         const gameKeyFactory: ?*GameKeyFactory = Inheritance.upcast(?*GameKeyFactory, GameKeyFactory.getInstance());
@@ -85,7 +92,6 @@ pub const LaptopDefaultGameInputMapping = struct {
         _ = Inheritance.call(inputToGameKeyMapping.?, "add", .{ Inheritance.fieldPointer(gameKeyFactory.?, "LEVEL_DOWN").*, Inheritance.fieldPointer(pcKeyFactory.?, "COMMA").* });
         _ = Inheritance.call(inputToGameKeyMapping.?, "add", .{ Inheritance.fieldPointer(gameKeyFactory.?, "LEVEL_UP").*, Inheritance.fieldPointer(pcKeyFactory.?, "PERIOD").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

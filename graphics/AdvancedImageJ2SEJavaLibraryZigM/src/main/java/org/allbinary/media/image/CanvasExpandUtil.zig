@@ -24,17 +24,25 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const ImageProcessedVisitor = @import("org/allbinary/media/image/ImageProcessedVisitor.zig").ImageProcessedVisitor;
 const ImageProcessorInput = @import("org/allbinary/media/image/ImageProcessorInput.zig").ImageProcessorInput;
 const ImageUtil = @import("org/allbinary/media/image/ImageUtil.zig").ImageUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CanvasExpandUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.CanvasExpandUtil";
     logUtil: ?*LogUtil = null,
     stringUtil: ?*StringUtil = null,
-    var instance: ?*CanvasExpandUtil = undefined;
+    var instance: ?*CanvasExpandUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CanvasExpandUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +51,23 @@ pub const CanvasExpandUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CanvasExpandUtil {
-        return Inheritance.upcast(?*CanvasExpandUtil, CanvasExpandUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CanvasExpandUtil, Inheritance.upcast(?*CanvasExpandUtil, CanvasExpandUtil.instance));
     }
     
 
@@ -67,7 +83,7 @@ pub const CanvasExpandUtil = struct {
             while (index < size) : (index += 1) {
             bufferedImage = Inheritance.upcast(@TypeOf(bufferedImage), bufferedImageArray[@intCast(index)]);
             subBufferedImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(subBufferedImageArray[@intCast(index)]), Inheritance.call(imageUtil.?, "createBufferedImage", .{ bufferedImage, bufferedImage.?.getWidth() + increaseX, bufferedImage.?.getHeight() + increaseY, false }));
-            _ = Inheritance.call(visitor.?, "visit", .{ subBufferedImageArray[@intCast(index)], self.stringUtil.?.EMPTY_STRING, index });
+            _ = Inheritance.call(visitor.?, "visit", .{ subBufferedImageArray[@intCast(index)], Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*, index });
             }
         }
     }

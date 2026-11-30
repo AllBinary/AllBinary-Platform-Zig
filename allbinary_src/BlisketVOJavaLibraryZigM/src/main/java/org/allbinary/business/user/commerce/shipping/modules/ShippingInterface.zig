@@ -28,9 +28,9 @@ pub const ShippingInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getCostFn: *const fn (pointer: *anyopaque, order: ?*OrderInterface) ?*Money,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getDescriptionFn: *const fn (pointer: *anyopaque) ?*String,
+    getCostFn: *const fn (interface_pointer: *anyopaque, order: ?*OrderInterface) ?*Money,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDescriptionFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn getCost(self: *Self, order: ?*OrderInterface) ?*Money {
         return self.getCostFn(self.pointer, order);
@@ -50,22 +50,23 @@ pub const ShippingInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getCost(pointer: *anyopaque, order: ?*OrderInterface) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getCost").getCost(order));
+            fn getCost(interface_pointer: *anyopaque, order: ?*OrderInterface) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Money, Inheritance.call(implementation, "getCost", .{ order }));
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn getDescription(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDescription(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDescription").getDescription());
             }
         };

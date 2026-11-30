@@ -18,6 +18,11 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+// const Font = @import("java/awt/Font.zig").Font;
+// const GridLayout = @import("java/awt/GridLayout.zig").GridLayout;
+// const JButton = @import("javax/swing/JButton.zig").JButton;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
+// const JTextField = @import("javax/swing/JTextField.zig").JTextField;
 
 pub const PropertiesJPanel = struct {
     const Self = @This();
@@ -57,11 +62,17 @@ pub const PropertiesJPanel = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = this.initComponents();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

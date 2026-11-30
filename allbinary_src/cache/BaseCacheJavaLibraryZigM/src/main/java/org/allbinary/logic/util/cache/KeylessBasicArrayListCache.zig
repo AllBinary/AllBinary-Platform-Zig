@@ -41,10 +41,16 @@ pub const KeylessBasicArrayListCache = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = IndexedBasicArrayListCache.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,8 +59,8 @@ pub const KeylessBasicArrayListCache = struct {
             if (Inheritance.arithmetic(.greater_equal, Inheritance.fieldPointer(self, "index").*, Inheritance.fieldPointer(self, "list").*.?.size())) {
                 _ = Inheritance.receiver(self, "addDefault").addDefault();
             }
-            const list: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(self, "getAt", .{ value_N65950: { const value_N65950_value = Inheritance.fieldPointer(self, "index").*; Inheritance.fieldPointer(self, "index").* += 1; break :value_N65950 value_N65950_value; } }));
-            return list;
+            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(self, "getAt", .{ value_N65950: { const value_N65950_value = Inheritance.fieldPointer(self, "index").*; Inheritance.fieldPointer(self, "index").* += 1; break :value_N65950 value_N65950_value; } })));
+            return Inheritance.upcast(?*BasicArrayList, list);
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "GET").*, e });

@@ -19,16 +19,22 @@ pub const BouncyCastleProvider = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Provider, "create3", .{ BouncyCastleProvider.PROVIDER_NAME, 1.41, BouncyCastleProvider.info }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ BouncyCastleProvider.PROVIDER_NAME, 1.41, BouncyCastleProvider.info });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn setParameter(self: *Self, parameterName: ?*String, parameter: ?Object) void {
         _ = parameterName;
         _ = parameter;
-        _ = self;
+        _ = &self;
     }
 };
 

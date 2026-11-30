@@ -23,35 +23,51 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 const TransformInfoFactoryInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoFactoryInterface.zig").TransformInfoFactoryInterface;
 const TransformInfoHttpStore = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpStore.zig").TransformInfoHttpStore;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoHttpStoreFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.visual.transform.info.TransformInfoHttpStoreFactory";
     pub const java_interfaces = .{ TransformInfoFactoryInterface };
     // Implements TransformInfoFactoryInterface
-    var instance: ?*TransformInfoHttpStoreFactory = undefined;
+    var instance: ?*TransformInfoHttpStoreFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TransformInfoHttpStoreFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*TransformInfoHttpStoreFactory {
-        return Inheritance.upcast(?*TransformInfoHttpStoreFactory, TransformInfoHttpStoreFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TransformInfoHttpStoreFactory, Inheritance.upcast(?*TransformInfoHttpStoreFactory, TransformInfoHttpStoreFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance3(self: *Self, databaseHashMap: ?*HashMap, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) ?*TransformInfoInterface {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttpStore, "create3", .{ databaseHashMap, propertiesHashMap, pageContext }));
     }
 };

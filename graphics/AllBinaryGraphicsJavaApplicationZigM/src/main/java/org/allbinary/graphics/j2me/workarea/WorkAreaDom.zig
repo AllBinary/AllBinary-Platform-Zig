@@ -23,6 +23,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WorkAreaDom = struct {
     const Self = @This();
@@ -42,33 +43,39 @@ pub const WorkAreaDom = struct {
     pub fn create1(document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(document);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, document: ?*Document) void {
+        _ = &this;
         this.initFields();
-        const workAreaNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ this.WORKAREA }));
-        if (workAreaNodeList != null) {
+        const workAreaNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ WorkAreaDom.WORKAREA }));
+        if (!Object.isNull(workAreaNodeList)) {
             const numberOfworkAreas: i32 = workAreaNodeList.?.getLength();
             if (numberOfworkAreas == 1) {
                 const numberOfNodes: i32 = workAreaNodeList.?.getLength(); _ = numberOfNodes;
-                const nameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(DomHelper.getInstance().?, "searchNodeList", .{ this.NAME, Inheritance.receiverOf(Inheritance.call(workAreaNodeList.?, "item", .{ 0 }).?, "getChildNodes").getChildNodes() }));
+                const nameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(DomHelper.getInstance().?, "searchNodeList", .{ WorkAreaDom.NAME, Inheritance.receiverOf(Inheritance.call(workAreaNodeList.?, "item", .{ 0 }).?, "getChildNodes").getChildNodes() }));
                 const nameTextNode: ?*Node = Inheritance.upcast(?*Node, nameNode.?.getFirstChild());
                 this.name = Inheritance.upcast(@TypeOf(this.name), nameTextNode.?.getNodeValue());
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Wrong Number of WorkAreas: "), numberOfworkAreas); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Wrong Number of WorkAreas: "), numberOfworkAreas) }; break :exception error.Exception; }});
             }
             this.canvasNodeList = Inheritance.upcast(@TypeOf(this.canvasNodeList), Inheritance.call(DomHelper.getInstance().?, "getChildrenWithoutTextNodes", .{ WorkAreaDom.FRAMES, Inheritance.receiverOf(Inheritance.call(workAreaNodeList.?, "item", .{ 0 }).?, "getChildNodes").getChildNodes() }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("workArea Node Not Found"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("workArea Node Not Found") }; break :exception error.Exception; }});
         }
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getCanvasNodes(self: *Self) ?*BasicArrayList {
-        return self.canvasNodeList;
+        return Inheritance.upcast(?*BasicArrayList, self.canvasNodeList);
     }
 };
 

@@ -33,7 +33,7 @@ pub const EndGameInfo = struct {
     fn initFields(this: *Self) void {
         this.NORMAL_GAME_OVER = String.literal("Game Over");
         this.NORMAL_GAME_OVER_WIN = String.literal("You Won");
-        this.gameOverStr = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.gameOverStr = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.winStr = this.gameOverStr;
     }
     
@@ -41,8 +41,14 @@ pub const EndGameInfo = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -55,7 +61,7 @@ pub const EndGameInfo = struct {
     
 
     pub fn getGameOverStr(self: *Self) ?*String {
-        return self.gameOverStr;
+        return Inheritance.upcast(?*String, self.gameOverStr);
     }
     
 
@@ -65,7 +71,7 @@ pub const EndGameInfo = struct {
     
 
     pub fn getWinStr(self: *Self) ?*String {
-        return self.winStr;
+        return Inheritance.upcast(?*String, self.winStr);
     }
     
 

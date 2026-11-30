@@ -35,10 +35,16 @@ pub const GameInputMotionInfo = struct {
     pub fn create2(maxApi: i32, maxPointers: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(maxApi, maxPointers);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, maxApi: i32, maxPointers: i32) void {
+        _ = &this;
         this.initFields();
         this.MAX_API = maxApi;
         this.MAX_POINTERS = maxPointers;
-        return this;
     }
 };
 

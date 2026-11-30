@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const ByteArrayInputStream = @import("java/io/ByteArrayInputStream.zig").ByteArrayInputStream;
+const ByteArrayInputStream = @import("java/io/ByteArrayInputStream.zig").ByteArrayInputStream;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
@@ -43,6 +43,9 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const FileItem = @import("org/apache/commons/fileupload/FileItem.zig").FileItem;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DownloadableInventoryItemView = struct {
     const Self = @This();
@@ -72,29 +75,41 @@ pub const DownloadableInventoryItemView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
-        this.request = Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest());
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest()));
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create2(transformInfoInterface: ?*TransformInfoInterface, empty: ?*String) *Self {
-        _ = empty;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
-        this.initFields();
-        this.request = Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest());
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(transformInfoInterface, empty);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, transformInfoInterface: ?*TransformInfoInterface, empty: ?*String) void {
+        _ = &this;
+        _ = empty;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        this.initFields();
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest()));
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getTypeId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return DownloadableInventoryItemView.TYPE_ID;
     }
     
@@ -102,13 +117,13 @@ pub const DownloadableInventoryItemView = struct {
     // throws Exception
     pub fn getFormData(self: *Self) void {
         _ = Inheritance.call(self, "setRequestHashMap", .{ Inheritance.receiver(Inheritance.callStatic(MultipartRequestParams, "create1", .{ self.request }), "toHashMap").toHashMap() });
-        self.id = Inheritance.cast(?*String, Inheritance.call(self.getRequestHashMap().?, "get", .{ self.basicItemData.?.ID }));
+        self.id = Inheritance.upcast(@TypeOf(self.id), Inheritance.cast(?*String, Inheritance.call(self.getRequestHashMap().?, "get", .{ Inheritance.fieldPointer(self.basicItemData.?, "ID").* })));
     }
     
 
     pub fn addDomNodeInterfaces(self: *Self) void {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        if (self.downloadableItem != null) {
+        if (!Object.isNull(self.downloadableItem)) {
             _ = Inheritance.call(vector.?, "add", .{ Inheritance.callStatic(DownloadableItemView, "create1", .{ self.downloadableItem }) });
         }
         _ = Inheritance.call(self, "addDomNodeInterface", .{ Inheritance.callStatic(BasicItemView, "create2", .{ self.itemInterface, vector }) });
@@ -119,11 +134,11 @@ pub const DownloadableInventoryItemView = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N67601: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67601 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
@@ -168,11 +183,11 @@ pub const DownloadableInventoryItemView = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(storeFrontInterface.?, "getCurrentHostNamePath").getCurrentHostNamePath() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self.itemInterface.?, "getCategory").getCategory() });
-        _ = Inheritance.call(stringBuffer.?, "appendchar", .{ filePathData.?.SEPARATORCHAR });
+        _ = Inheritance.call(stringBuffer.?, "appendchar", .{ Inheritance.fieldPointer(filePathData.?, "SEPARATORCHAR").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(self.itemInterface.?, "getId").getId() });
-        _ = Inheritance.call(stringBuffer.?, "appendchar", .{ filePathData.?.SEPARATORCHAR });
+        _ = Inheritance.call(stringBuffer.?, "appendchar", .{ Inheritance.fieldPointer(filePathData.?, "SEPARATORCHAR").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.downloadableItem.?.getId() });
-        _ = Inheritance.call(stringBuffer.?, "appendchar", .{ filePathData.?.SEPARATORCHAR });
+        _ = Inheritance.call(stringBuffer.?, "appendchar", .{ Inheritance.fieldPointer(filePathData.?, "SEPARATORCHAR").* });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     
@@ -183,12 +198,12 @@ pub const DownloadableInventoryItemView = struct {
     
 
     pub fn getRequestHashMap(self: *Self) ?*HashMap {
-        return self.requestHashMap;
+        return Inheritance.upcast(?*HashMap, self.requestHashMap);
     }
     
 
     pub fn getDownloadableItem(self: *Self) ?*DownloadableItem {
-        return self.downloadableItem;
+        return Inheritance.upcast(?*DownloadableItem, self.downloadableItem);
     }
 };
 

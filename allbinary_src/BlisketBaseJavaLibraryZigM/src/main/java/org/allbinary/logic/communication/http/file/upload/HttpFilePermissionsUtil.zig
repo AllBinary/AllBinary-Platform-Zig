@@ -20,32 +20,48 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HttpFilePermissionsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.http.file.upload.HttpFilePermissionsUtil";
-    var instance: ?*HttpFilePermissionsUtil = undefined;
+    var instance: ?*HttpFilePermissionsUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HttpFilePermissionsUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*HttpFilePermissionsUtil {
-        return Inheritance.upcast(?*HttpFilePermissionsUtil, HttpFilePermissionsUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HttpFilePermissionsUtil, Inheritance.upcast(?*HttpFilePermissionsUtil, HttpFilePermissionsUtil.instance));
     }
     
 
     // throws Exception
-    pub fn create(self: *Self, path: ?*AbPath) void {
-        _ = self;
+    pub fn create_Method(self: *Self, path: ?*AbPath) void {
+        _ = &self;
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ path }));
         if (!file.?.isFile()) {
             _ = file.?.createNewFile();

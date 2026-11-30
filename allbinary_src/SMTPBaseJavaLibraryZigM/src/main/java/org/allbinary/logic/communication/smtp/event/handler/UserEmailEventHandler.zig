@@ -25,6 +25,7 @@ const EmailEvent = @import("org/allbinary/logic/communication/smtp/event/EmailEv
 const UserEmailEventListenerInterface = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventListenerInterface.zig").UserEmailEventListenerInterface;
 const UserEmailEventNameData = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventNameData.zig").UserEmailEventNameData;
 const EmailInfo = @import("org/allbinary/logic/communication/smtp/info/EmailInfo.zig").EmailInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailEventHandler = struct {
     const Self = @This();
@@ -43,9 +44,15 @@ pub const UserEmailEventHandler = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.emailVector = Inheritance.upcast(@TypeOf(this.emailVector), BasicArrayListD.create());
-        return this;
     }
     
 
@@ -60,7 +67,7 @@ pub const UserEmailEventHandler = struct {
     }
     
 
-    pub fn addListener(self: *Self, vector: ?*BasicArrayList) void {
+    pub fn addListener__BasicArrayList(self: *Self, vector: ?*BasicArrayList) void {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
@@ -68,7 +75,7 @@ pub const UserEmailEventHandler = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const userEmailEventListenerInterface: ?*UserEmailEventListenerInterface = Inheritance.cast(?*UserEmailEventListenerInterface, Inheritance.call(vector.?, "get", .{ index }));
+            const userEmailEventListenerInterface: ?*UserEmailEventListenerInterface = Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.cast(?*UserEmailEventListenerInterface, Inheritance.call(vector.?, "get", .{ index })));
             _ = Inheritance.call(self, "addListener", .{ userEmailEventListenerInterface });
             }
         }
@@ -76,7 +83,7 @@ pub const UserEmailEventHandler = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn addListener(self: *Self, emailEventListenerInterface: ?*UserEmailEventListenerInterface) void {
+    pub fn addListener__UserEmailEventListenerInterface(self: *Self, emailEventListenerInterface: ?*UserEmailEventListenerInterface) void {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
@@ -102,7 +109,7 @@ pub const UserEmailEventHandler = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const emailEventListenerInterface: ?*UserEmailEventListenerInterface = Inheritance.cast(?*UserEmailEventListenerInterface, Inheritance.call(self.emailVector.?, "get", .{ index }));
+            const emailEventListenerInterface: ?*UserEmailEventListenerInterface = Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.cast(?*UserEmailEventListenerInterface, Inheritance.call(self.emailVector.?, "get", .{ index })));
             _ = Inheritance.call(emailEventListenerInterface.?, "onEmailSendRequest", .{ emailEvent });
             }
         }

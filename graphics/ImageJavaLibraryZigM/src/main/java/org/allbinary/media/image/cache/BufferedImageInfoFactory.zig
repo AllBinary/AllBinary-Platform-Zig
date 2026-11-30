@@ -26,33 +26,48 @@ const BufferedImageInfo = @import("org/allbinary/media/image/cache/BufferedImage
 pub const BufferedImageInfoFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.cache.BufferedImageInfoFactory";
-    var hashMap: ?*HashMap = undefined;
+    var hashMap: ?*HashMap = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(width: i32, height: i32, @"type": i32) ?*BufferedImageInfo {
+        Self.jclinit();
         const stringbuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringbuffer.?, "appendint", .{ width });
         _ = Inheritance.call(stringbuffer.?, "appendint", .{ height });
         _ = Inheritance.call(stringbuffer.?, "appendint", .{ @"type" });
         const key: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringbuffer)));
-        var bufferedImageInfo: ?*BufferedImageInfo = Inheritance.cast(?*BufferedImageInfo, Inheritance.call(BufferedImageInfoFactory.hashMap.?, "get", .{ key }));
-        if (bufferedImageInfo == null) {
+        var bufferedImageInfo: ?*BufferedImageInfo = Inheritance.upcast(?*BufferedImageInfo, Inheritance.cast(?*BufferedImageInfo, Inheritance.call(BufferedImageInfoFactory.hashMap.?, "get", .{ key })));
+        if (Object.isNull(bufferedImageInfo)) {
             bufferedImageInfo = Inheritance.callStatic(BufferedImageInfo, "create3", .{ width, height, @"type" });
             _ = Inheritance.call(BufferedImageInfoFactory.hashMap.?, "put", .{ key, bufferedImageInfo });
         }
-        return bufferedImageInfo;
+        return Inheritance.upcast(?*BufferedImageInfo, bufferedImageInfo);
     }
 };
 

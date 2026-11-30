@@ -28,9 +28,9 @@ pub const HitPointGameObjectInterface = struct {
     object: Object,
     base: MeteredGameObjectInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    isMoreThanFn: *const fn (pointer: *anyopaque, aFloat: f32) bool,
-    isCloseDeathFn: *const fn (pointer: *anyopaque) bool,
-    isDamagedFn: *const fn (pointer: *anyopaque) bool,
+    isMoreThanFn: *const fn (interface_pointer: *anyopaque, aFloat: f32) bool,
+    isCloseDeathFn: *const fn (interface_pointer: *anyopaque) bool,
+    isDamagedFn: *const fn (interface_pointer: *anyopaque) bool,
 
     pub fn isMoreThan(self: *Self, aFloat: f32) bool {
         return self.isMoreThanFn(self.pointer, aFloat);
@@ -50,22 +50,23 @@ pub const HitPointGameObjectInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn isMoreThan(pointer: *anyopaque, aFloat: f32) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isMoreThan").isMoreThan(aFloat);
+            fn isMoreThan(interface_pointer: *anyopaque, aFloat: f32) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isMoreThan", .{ aFloat });
             }
-            fn isCloseDeath(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isCloseDeath(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isCloseDeath").isCloseDeath();
             }
-            fn isDamaged(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isDamaged(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isDamaged").isDamaged();
             }
         };

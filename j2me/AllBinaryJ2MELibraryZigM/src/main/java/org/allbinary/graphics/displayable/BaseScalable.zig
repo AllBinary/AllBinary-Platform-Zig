@@ -29,34 +29,40 @@ pub const BaseScalable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getRatio(self: *Self, ratio: f32) f32 {
         _ = ratio;
-        _ = self;
+        _ = &self;
         return 1.0;
     }
     
 
     pub fn getLeft(self: *Self, xOffset: i32) i32 {
         _ = xOffset;
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn getTop(self: *Self, yOffset: i32) i32 {
         _ = yOffset;
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn scale(self: *Self, ratio: f32) void {
         _ = ratio;
-        _ = self;
+        _ = &self;
     }
 };
 

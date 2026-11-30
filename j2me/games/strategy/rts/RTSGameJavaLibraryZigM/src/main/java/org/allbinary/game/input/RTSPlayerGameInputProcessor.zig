@@ -36,11 +36,17 @@ pub const RTSPlayerGameInputProcessor = struct {
     pub fn create1(rtsPlayerGameInput: ?*RTSPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameInputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(rtsPlayerGameInput);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, rtsPlayerGameInput: ?*RTSPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.rtsPlayerGameInput = rtsPlayerGameInput;
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

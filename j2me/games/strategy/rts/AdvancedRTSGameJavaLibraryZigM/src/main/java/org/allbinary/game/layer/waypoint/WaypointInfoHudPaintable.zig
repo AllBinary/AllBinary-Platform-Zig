@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const NullPathFindingLayer = @import("org/allbinary/game/layer/NullPathFindingLayer.zig").NullPathFindingLayer;
 const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingLayerInterface.zig").PathFindingLayerInterface;
 const RTSLayer = @import("org/allbinary/game/layer/RTSLayer.zig").RTSLayer;
@@ -36,7 +36,7 @@ pub const WaypointInfoHudPaintable = struct {
 
     fn initFields(this: *Self) void {
         
-        this.rtsLayerP = Inheritance.upcast(?*PathFindingLayerInterface, NullPathFindingLayer.NULL_PATH_FINDING_LAYER);
+        this.rtsLayerP = Inheritance.upcast(?*PathFindingLayerInterface, (jclinit_N65852: { Inheritance.clinit(NullPathFindingLayer); break :jclinit_N65852 Inheritance.Declaring(NullPathFindingLayer, "NULL_PATH_FINDING_LAYER").NULL_PATH_FINDING_LAYER; }));
         this.textLine2Y = 0;
     }
     
@@ -44,23 +44,29 @@ pub const WaypointInfoHudPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = SelectionHudPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.keyvalueDrawString = Inheritance.callStatic(KeyValueDrawString, "create2", .{ String.literal("Owner: "), Inheritance.fieldPointer(this, "textX").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.textLine2Y = (Inheritance.fieldPointer(self, "y").* + font.?.getHeight());
+        self.textLine2Y = (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, font.?.getHeight()));
     }
     
 
     pub fn updateSelectionInfo(self: *Self) void {
-        const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, self.rtsLayerP);
+        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, self.rtsLayerP));
         _ = Inheritance.call(self, "setName", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() });
         _ = Inheritance.call(self, "setAnimationInterface", .{ Inheritance.receiver(rtsLayer.?, "getVerticleBuildAnimationInterface").getVerticleBuildAnimationInterface() });
         _ = Inheritance.call(self.keyvalueDrawString.?, "update", .{ Inheritance.receiverOf(Inheritance.receiver(rtsLayer.?, "getParentLayer").getParentLayer().?, "getName").getName() });
@@ -73,12 +79,12 @@ pub const WaypointInfoHudPaintable = struct {
     
 
     pub fn getRtsLayer(self: *Self) ?*PathFindingLayerInterface {
-        return self.rtsLayerP;
+        return Inheritance.upcast(?*PathFindingLayerInterface, self.rtsLayerP);
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
         _ = Inheritance.call(self.keyvalueDrawString.?, "paint", .{ graphics, self.textLine2Y });
         _ = Inheritance.call(Inheritance.receiver(self, "getAnimationInterface").getAnimationInterface().?, "paintXY", .{ graphics, Inheritance.fieldPointer(self, "imageX").*, Inheritance.fieldPointer(self, "y").* });
     }

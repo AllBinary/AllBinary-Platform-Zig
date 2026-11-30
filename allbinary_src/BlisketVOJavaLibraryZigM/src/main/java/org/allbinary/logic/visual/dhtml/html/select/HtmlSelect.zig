@@ -24,6 +24,7 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LineReader = @import("org/allbinary/logic/io/LineReader.zig").LineReader;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const HtmlTag = @import("org/allbinary/logic/visual/dhtml/html/HtmlTag.zig").HtmlTag;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HtmlSelect = struct {
     const Self = @This();
@@ -69,7 +70,14 @@ pub const HtmlSelect = struct {
     pub fn create4(before: ?*String, size: ?*String, name: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HtmlTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(before, size, name, after);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, before: ?*String, size: ?*String, name: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.before = before;
         this.size = size;
@@ -77,7 +85,6 @@ pub const HtmlSelect = struct {
         this.after = after;
         this.options = Inheritance.upcast(@TypeOf(this.options), BasicArrayListD.create());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -116,14 +123,14 @@ pub const HtmlSelect = struct {
 
     pub fn getOptions(self: *Self) ?*String {
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        var result: ?*String = Inheritance.upcast(?*String, stringUtil.?.EMPTY_STRING);
+        var result: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         const optionsArray: []?Object = self.options.?.toArray();
         const optionsSize: i32 = @as(i32, @intCast(optionsArray.len));
         {
             var i: i32 = 0;
             while (i < optionsSize) : (i += 1) {
-            const value: ?*String = Inheritance.cast(?*String, optionsArray[@intCast(i)]);
-            if (value != null and Inheritance.call(value.?, "compareTo", .{ stringUtil.?.EMPTY_STRING }) != 0) {
+            const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, optionsArray[@intCast(i)]));
+            if (!Object.isNull(value) and Inheritance.call(value.?, "compareTo", .{ Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* }) != 0) {
                 result = String.plus(result, self.STARTOPTION);
                 result = String.plus(result, self.END);
                 result = String.plus(result, value);
@@ -131,13 +138,13 @@ pub const HtmlSelect = struct {
             }
             }
         }
-        return result;
+        return Inheritance.upcast(?*String, result);
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        var result: ?*String = Inheritance.upcast(?*String, stringUtil.?.EMPTY_STRING);
+        var result: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         const attributeKeys: []?Object = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "otherAttributes").*.?, "keySet").keySet().?, "toArray").toArray();
         const attributeSize: i32 = @as(i32, @intCast(attributeKeys.len));
         result = self.before;
@@ -151,9 +158,9 @@ pub const HtmlSelect = struct {
         {
             var i: i32 = 0;
             while (i < attributeSize) : (i += 1) {
-            const key: ?*String = Inheritance.cast(?*String, attributeKeys[@intCast(i)]);
-            const value: ?*String = Inheritance.cast(?*String, Inheritance.call(Inheritance.fieldPointer(self, "otherAttributes").*.?, "get", .{ key }));
-            if (value != null and Inheritance.call(value.?, "compareTo", .{ stringUtil.?.EMPTY_STRING }) != 0) {
+            const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, attributeKeys[@intCast(i)]));
+            const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(Inheritance.fieldPointer(self, "otherAttributes").*.?, "get", .{ key })));
+            if (!Object.isNull(value) and Inheritance.call(value.?, "compareTo", .{ Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* }) != 0) {
                 result = String.plus(result, key);
                 result = String.plus(result, String.literal("=\""));
                 result = String.plus(result, value);
@@ -168,7 +175,7 @@ pub const HtmlSelect = struct {
         result = String.plus(result, self.getOptions());
         result = String.plus(result, self.ENDSELECT);
         result = String.plus(result, self.after);
-        return result;
+        return Inheritance.upcast(?*String, result);
     }
 };
 

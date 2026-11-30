@@ -30,11 +30,18 @@ pub const Life = struct {
     startLives: i16 = 0,
     maxlives: i16 = 0,
     // Implements LifeInterface
-    pub var NO_LIFE: ?*Life = undefined;
+    pub var NO_LIFE: ?*Life = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NO_LIFE = Inheritance.upcast(?*Life, Life.createLife());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,8 +53,9 @@ pub const Life = struct {
     
 
     pub fn createLife() ?*Life {
+        Self.jclinit();
         { // try
-            return Inheritance.callStatic(Life, "create2", .{ @as(i16, @intCast(0)), @as(i16, @intCast(0)) });
+            return Inheritance.callStatic(Life, "create2", .{ Inheritance.number(i16, 0), Inheritance.number(i16, 0) });
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{error.RuntimeException});
@@ -55,16 +63,23 @@ pub const Life = struct {
     
 
     pub fn create2(lives: i16, maxlives: i16) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(lives, maxlives);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, lives: i16, maxlives: i16) void {
+        _ = &this;
         this.initFields();
         this.maxlives = maxlives;
         if (lives > this.maxlives) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("To Many Lives"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("To Many Lives") }; break :exception error.Exception; }});
         }
         this.lives = lives;
         this.startLives = lives;
-        return this;
     }
     
 
@@ -85,8 +100,8 @@ pub const Life = struct {
 
     pub fn add(self: *Self, lives: i16) void {
         if (!self.reachedLimit()) {
-            if (self.lives + lives <= @as(i32, @intCast(self.getMaxlives()))) {
-                self.lives = @as(i16, @intCast((self.lives + lives)));
+            if (self.lives + lives <= Inheritance.number(i32, self.getMaxlives())) {
+                self.lives = Inheritance.number(i16, (self.lives + lives));
             } else {
                 self.lives = self.getMaxlives();
             }
@@ -95,7 +110,7 @@ pub const Life = struct {
     
 
     pub fn isAlive(self: *Self) bool {
-        if (@as(i32, @intCast(self.lives)) <= 0) {
+        if (Inheritance.number(i32, self.lives) <= 0) {
             return false;
         } else {
             return true;
@@ -109,7 +124,7 @@ pub const Life = struct {
     
 
     pub fn reachedLimit(self: *Self) bool {
-        if (self.lives > self.maxlives or @as(i32, @intCast(self.lives)) < 0) {
+        if (self.lives > self.maxlives or Inheritance.number(i32, self.lives) < 0) {
             return true;
         } else {
             return false;
@@ -120,7 +135,7 @@ pub const Life = struct {
     pub fn deaths(self: *Self, lives: i16) void {
         if (!self.reachedLimit()) {
             if (self.lives - lives >= 0) {
-                self.lives = @as(i16, @intCast((self.lives - lives)));
+                self.lives = Inheritance.number(i16, (self.lives - lives));
             } else {
                 self.lives = 0;
             }

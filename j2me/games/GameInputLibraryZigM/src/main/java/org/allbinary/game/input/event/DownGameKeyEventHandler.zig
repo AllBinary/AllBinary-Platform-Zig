@@ -27,13 +27,21 @@ pub const DownGameKeyEventHandler = struct {
     pub const java_name = "org.allbinary.game.input.event.DownGameKeyEventHandler";
     base: DownGameKeyEventHandlerBase = undefined,
     playerInputIdFactory: ?*LocalPlayerInputIdFactory = null,
-    var instance: ?*DownGameKeyEventHandler = undefined;
-    var instanceArray: []?*DownGameKeyEventHandlerBase = undefined;
+    var instance: ?*DownGameKeyEventHandler = null;
+    var instanceArray: []?*DownGameKeyEventHandlerBase = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DownGameKeyEventHandler.create();
         instanceArray = @constCast(&[_]?*DownGameKeyEventHandlerBase{ Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()) })[0..];
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(DownGameKeyEventHandlerBase);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,7 +50,8 @@ pub const DownGameKeyEventHandler = struct {
     
 
     pub fn getInstance() ?*DownGameKeyEventHandler {
-        return Inheritance.upcast(?*DownGameKeyEventHandler, DownGameKeyEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DownGameKeyEventHandler, Inheritance.upcast(?*DownGameKeyEventHandler, DownGameKeyEventHandler.instance));
     }
     
 
@@ -53,18 +62,25 @@ pub const DownGameKeyEventHandler = struct {
     
 
     pub fn getInstanceForPlayer(self: *Self, playerInputId: i32) ?*DownGameKeyEventHandlerBase {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandler.instanceArray[@intCast(playerInputId)]);
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = DownGameKeyEventHandlerBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -80,7 +96,7 @@ pub const DownGameKeyEventHandler = struct {
     
 
     pub fn removeListenerSingleThreaded(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = Inheritance.call(&self.base, "removeListenerSingleThreaded", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListenerSingleThreaded", .{ eventListenerInterface });
         {
             var index: i32 = @as(i32, @intCast(DownGameKeyEventHandler.instanceArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
@@ -94,7 +110,7 @@ pub const DownGameKeyEventHandler = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
         {
             var index: i32 = @as(i32, @intCast(DownGameKeyEventHandler.instanceArray.len)) - 1;
             while (index >= 0) : (index -= 1) {

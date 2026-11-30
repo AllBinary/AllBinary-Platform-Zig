@@ -27,11 +27,18 @@ pub const UnitTechnologySingletonFactory = struct {
     reload: i32 = 0,
     repair: i32 = 0,
     speed: i32 = 0,
-    var instance: ?*UnitTechnologySingletonFactory = undefined;
+    var instance: ?*UnitTechnologySingletonFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = UnitTechnologySingletonFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +51,23 @@ pub const UnitTechnologySingletonFactory = struct {
     
 
     pub fn getInstance() ?*UnitTechnologySingletonFactory {
-        return Inheritance.upcast(?*UnitTechnologySingletonFactory, UnitTechnologySingletonFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*UnitTechnologySingletonFactory, Inheritance.upcast(?*UnitTechnologySingletonFactory, UnitTechnologySingletonFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 

@@ -24,11 +24,18 @@ pub const OpenGLVersionValidator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLVersionValidator";
     EGL_CONTEXT_CLIENT_VERSION_VALUE: i32 = 0,
-    var instance: ?*OpenGLVersionValidator = undefined;
+    var instance: ?*OpenGLVersionValidator = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLVersionValidator.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,27 +43,35 @@ pub const OpenGLVersionValidator = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*OpenGLVersionValidator {
-        return Inheritance.upcast(?*OpenGLVersionValidator, OpenGLVersionValidator.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLVersionValidator, Inheritance.upcast(?*OpenGLVersionValidator, OpenGLVersionValidator.instance));
     }
     
 
     pub fn isGL31OrHigher(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn isAvailable(self: *Self, glVersionRequired: ?*String) bool {
         _ = glVersionRequired;
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -64,7 +79,7 @@ pub const OpenGLVersionValidator = struct {
     pub fn setShaderComposite(self: *Self, shaderComposite: ?*ShaderComposite, anyType: ?Object) void {
         _ = shaderComposite;
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
 };
 

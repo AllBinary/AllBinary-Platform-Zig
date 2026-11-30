@@ -29,11 +29,18 @@ pub const PlatformInputMappingFactory = struct {
     pub const java_name = "org.allbinary.game.input.PlatformInputMappingFactory";
     logUtil: ?*LogUtil = null,
     inputToGameKeyMapping: ?*PersistentInputMapping = null,
-    var instance: ?*PlatformInputMappingFactory = undefined;
+    var instance: ?*PlatformInputMappingFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PlatformInputMappingFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const PlatformInputMappingFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PlatformInputMappingFactory {
-        return Inheritance.upcast(?*PlatformInputMappingFactory, PlatformInputMappingFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PlatformInputMappingFactory, Inheritance.upcast(?*PlatformInputMappingFactory, PlatformInputMappingFactory.instance));
     }
     
 
@@ -63,7 +78,7 @@ pub const PlatformInputMappingFactory = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
-        return self.inputToGameKeyMapping;
+        return Inheritance.upcast(?*PersistentInputMapping, self.inputToGameKeyMapping);
     }
 };
 

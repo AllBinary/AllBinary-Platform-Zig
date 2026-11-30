@@ -37,10 +37,16 @@ pub const CommandTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomTagSupport.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -50,7 +56,7 @@ pub const CommandTag = struct {
     
 
     pub fn getCommand(self: *Self) ?*String {
-        return self.command;
+        return Inheritance.upcast(?*String, self.command);
     }
 };
 

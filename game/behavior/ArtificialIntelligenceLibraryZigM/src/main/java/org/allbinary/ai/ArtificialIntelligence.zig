@@ -28,35 +28,50 @@ pub const ArtificialIntelligence = struct {
     pub const java_interfaces = .{ ArtificialIntelligenceInterface };
     // Implements ArtificialIntelligenceInterface
     pub const AI_ID: i32 = 2;
-    var instance: ?*ArtificialIntelligence = undefined;
+    var instance: ?*ArtificialIntelligence = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ArtificialIntelligence.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ArtificialIntelligence {
-        return Inheritance.upcast(?*ArtificialIntelligence, ArtificialIntelligence.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ArtificialIntelligence, Inheritance.upcast(?*ArtificialIntelligence, ArtificialIntelligence.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         _ = layerManager;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 1;
     }
 };

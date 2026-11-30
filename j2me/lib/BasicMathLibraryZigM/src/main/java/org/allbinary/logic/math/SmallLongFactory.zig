@@ -30,11 +30,18 @@ pub const SmallLongFactory = struct {
     MIN: i32 = 0,
     lastMin: i32 = 0,
     lastNegativeMin: i32 = 0,
-    var instance: ?*SmallLongFactory = undefined;
+    var instance: ?*SmallLongFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SmallLongFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,7 +56,8 @@ pub const SmallLongFactory = struct {
     
 
     pub fn getInstance() ?*SmallLongFactory {
-        return Inheritance.upcast(?*SmallLongFactory, SmallLongFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SmallLongFactory, Inheritance.upcast(?*SmallLongFactory, SmallLongFactory.instance));
     }
     
 
@@ -99,18 +107,25 @@ pub const SmallLongFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstanceNoThrow(self: *Self, index: i64) ?*Long {
-        if (index + @as(i64, @intCast(self.NEGATIVE_MAX)) > @as(i64, @intCast(@as(i32, @intCast(self.INTEGER_ARRAY.len)) - 1))) {
+        if (index + Inheritance.number(i64, self.NEGATIVE_MAX) > Inheritance.number(i64, @as(i32, @intCast(self.INTEGER_ARRAY.len)) - 1)) {
             return Inheritance.upcast(?*Long, self.INTEGER_ARRAY[@intCast(-1 + self.NEGATIVE_MAX)]);
         }
-        return Inheritance.upcast(?*Long, self.INTEGER_ARRAY[@intCast((@as(i32, @intCast(index))) + self.NEGATIVE_MAX)]);
+        return Inheritance.upcast(?*Long, self.INTEGER_ARRAY[@intCast((Inheritance.number(i32, index)) + self.NEGATIVE_MAX)]);
     }
     
 

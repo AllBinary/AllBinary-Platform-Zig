@@ -22,6 +22,7 @@ const ConstructorUtil = @import("org/allbinary/logic/java/anyType/ConstructorUti
 const InterfaceUtil = @import("org/allbinary/logic/java/anyType/InterfaceUtil.zig").InterfaceUtil;
 const MethodUtil = @import("org/allbinary/logic/java/anyType/MethodUtil.zig").MethodUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const ClassUtil = struct {
     const Self = @This();
@@ -31,12 +32,18 @@ pub const ClassUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
-    pub fn viewAll(anyType: ?Object, lineBreak: ?*String) ?*String {
-        if (anyType != null) {
+    pub fn viewAll__Any_String(anyType: ?Object, lineBreak: ?*String) ?*String {
+        if (!Object.isNull(anyType)) {
             return Inheritance.upcast(?*String, Inheritance.callStatic(ClassUtil, "viewAll", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))), lineBreak }));
         } else {
             return String.literal("Object Null");
@@ -45,8 +52,8 @@ pub const ClassUtil = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn viewAll(myClass: ?*anyopaque, lineBreak: ?*String) ?*String {
-        if (myClass != null) {
+    pub fn viewAll__Class_String(myClass: ?*anyopaque, lineBreak: ?*String) ?*String {
+        if (!Object.isNull(myClass)) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             const classes: []?*anyopaque = myClass.?.getClasses();
             _ = Inheritance.call(stringBuffer.?, "append", .{ lineBreak });

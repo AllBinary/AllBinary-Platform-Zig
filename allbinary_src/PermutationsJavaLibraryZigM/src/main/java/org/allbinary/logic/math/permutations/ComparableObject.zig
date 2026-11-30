@@ -19,16 +19,24 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
+const Comparable = @import("java/lang/Comparable.zig").Comparable;
 
 pub const ComparableObject = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.permutations.ComparableObject";
+    pub const java_interfaces = .{ Comparable };
     // Implements Comparable
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 

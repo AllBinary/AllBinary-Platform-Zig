@@ -25,6 +25,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const GeographicMapCellType = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellType.zig").GeographicMapCellType;
 const GeographicMapCompositeInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCompositeInterface.zig").GeographicMapCompositeInterface;
 const SimpleGeographicMapCellPositionFactory = @import("org/allbinary/media/graphics/geography/map/SimpleGeographicMapCellPositionFactory.zig").SimpleGeographicMapCellPositionFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapCellPositionTracking = struct {
     const Self = @This();
@@ -35,18 +36,24 @@ pub const GeographicMapCellPositionTracking = struct {
     currentCellType: ?*GeographicMapCellType = null,
 
     fn initFields(this: *Self) void {
-        this.currentGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.previousGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.newGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.currentCellType = Inheritance.upcast(?*GeographicMapCellType, GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE);
+        this.currentGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65672: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65672 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.previousGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65718: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65718 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.newGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65764: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65764 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.currentCellType = Inheritance.upcast(?*GeographicMapCellType, (jclinit_N65810: { Inheritance.clinit(GeographicMapCellType); break :jclinit_N65810 Inheritance.Declaring(GeographicMapCellType, "NULL_GEOGRAPHIC_MAP_CELL_TYPE").NULL_GEOGRAPHIC_MAP_CELL_TYPE; }));
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -56,16 +63,16 @@ pub const GeographicMapCellPositionTracking = struct {
         if (!Object.same(geographicMapCellPosition, self.previousGeographicMapCellPosition)) {
             self.currentCellType = Inheritance.upcast(@TypeOf(self.currentCellType), Inheritance.call(geographicMap.?, "getCellTypeAt", .{ geographicMapCellPosition }));
         }
-        return self.currentCellType;
+        return Inheritance.upcast(?*GeographicMapCellType, self.currentCellType);
     }
     
 
     // throws Exception
     pub fn updateStart(self: *Self, gameCanvasInterface: ?*AllBinaryGameCanvasInterface, layer: ?*AllBinaryLayer) bool {
-        if (!Object.same(gameCanvasInterface, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION)) {
-            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(gameCanvasInterface.?, "getLayerManager").getLayerManager());
+        if (!Object.same(gameCanvasInterface, (jclinit_N66100: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66100 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
+            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(gameCanvasInterface.?, "getLayerManager").getLayerManager()));
             const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-            self.newGeographicMapCellPosition = Inheritance.upcast(@TypeOf(self.newGeographicMapCellPosition), Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.receiver(layer.?, "getXP").getXP() + Inheritance.receiver(layer.?, "getHalfWidth").getHalfWidth(), Inheritance.receiver(layer.?, "getYP").getYP() + Inheritance.receiver(layer.?, "getHalfHeight").getHalfHeight() }));
+            self.newGeographicMapCellPosition = Inheritance.upcast(@TypeOf(self.newGeographicMapCellPosition), Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.plus(Inheritance.receiver(layer.?, "getXP").getXP(), Inheritance.receiver(layer.?, "getHalfWidth").getHalfWidth()), Inheritance.plus(Inheritance.receiver(layer.?, "getYP").getYP(), Inheritance.receiver(layer.?, "getHalfHeight").getHalfHeight()) }));
             if (!Object.same(self.newGeographicMapCellPosition, self.currentGeographicMapCellPosition)) {
                 self.currentGeographicMapCellPosition = self.newGeographicMapCellPosition;
                 return true;
@@ -85,12 +92,12 @@ pub const GeographicMapCellPositionTracking = struct {
     
 
     pub fn getPreviousGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.previousGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.previousGeographicMapCellPosition);
     }
     
 
     pub fn getCurrentGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.currentGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.currentGeographicMapCellPosition);
     }
 };
 

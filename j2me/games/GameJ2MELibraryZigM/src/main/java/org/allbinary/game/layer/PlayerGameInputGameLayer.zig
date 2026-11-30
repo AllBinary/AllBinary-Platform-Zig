@@ -47,36 +47,42 @@ pub const PlayerGameInputGameLayer = struct {
     pub fn create1(playerInputId: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryGameLayer, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 0, 0 }), Inheritance.callStatic(StaticViewPosition, "create3", .{ 0, 0, 0 }) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(playerInputId);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, playerInputId: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 0, 0 }), Inheritance.callStatic(StaticViewPosition, "create3", .{ 0, 0, 0 }) });
         this.initFields();
         this.playerGameInput = Inheritance.callStatic(PlayerGameInput, "create3", .{ Inheritance.receiver(this, "getGameKeyEventList").getGameKeyEventList(), BasicArrayListD.create(), playerInputId });
         const canvasStrings: ?*CanvasStrings = Inheritance.upcast(?*CanvasStrings, CanvasStrings.getInstance());
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ String.literal("Danger Danger Danger: Should Not Be Called Except For Testing Input"), this, Inheritance.fieldPointer(canvasStrings.?, "PAINT").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getPlayerGameInput(self: *Self) ?*PlayerGameInput {
-        return self.playerGameInput;
+        return Inheritance.upcast(?*PlayerGameInput, self.playerGameInput);
     }
     
 
     pub fn initInputProcessors(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn processInput(self: *Self, myManager: ?*AllBinaryLayerManager) void {
         _ = myManager;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

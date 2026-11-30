@@ -38,11 +38,17 @@ pub const ColorAverage = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setAvgRed", .{ 0 });
         _ = Inheritance.call(this, "setAvgGreen", .{ 0 });
         _ = Inheritance.call(this, "setAvgBlue", .{ 0 });
-        return this;
     }
     
 
@@ -50,13 +56,13 @@ pub const ColorAverage = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("getAvgRed(): ") });
         _ = Inheritance.call(stringBuffer.?, "appendfloat", .{ self.getAvgRed() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("getAvgRed(): ") });
         _ = Inheritance.call(stringBuffer.?, "appendfloat", .{ self.getAvgRed() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("getAvgGreen(): ") });
         _ = Inheritance.call(stringBuffer.?, "appendfloat", .{ self.getAvgGreen() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

@@ -77,11 +77,18 @@ pub const CommonStrings = struct {
     ADD_LISTENER: ?*String = null,
     REMOVE_LISTENER: ?*String = null,
     SIZE: ?*String = null,
-    var instance: ?*CommonStrings = undefined;
+    var instance: ?*CommonStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CommonStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -140,15 +147,23 @@ pub const CommonStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CommonStrings {
-        return Inheritance.upcast(?*CommonStrings, CommonStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommonStrings, Inheritance.upcast(?*CommonStrings, CommonStrings.instance));
     }
 };
 

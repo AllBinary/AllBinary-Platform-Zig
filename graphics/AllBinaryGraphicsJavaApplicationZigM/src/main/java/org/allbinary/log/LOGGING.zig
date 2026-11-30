@@ -26,26 +26,26 @@ pub const LOGGING = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.log.LOGGING";
     name: ?*String = null,
-    var logging: ?*BasicArrayList = undefined;
-    pub var GRAPHICSPAINT: ?*LOGGING = undefined;
-    pub var GRAPHICSCREATION: ?*LOGGING = undefined;
-    pub var GRAPHICSDELETION: ?*LOGGING = undefined;
-    pub var LOADINGERROR: ?*LOGGING = undefined;
-    pub var MENUEVENT: ?*LOGGING = undefined;
-    pub var MOUSEEVENT: ?*LOGGING = undefined;
-    pub var KEYEVENT: ?*LOGGING = undefined;
-    pub var ACTIONEVENT: ?*LOGGING = undefined;
-    pub var ADJUSTMENTEVENT: ?*LOGGING = undefined;
-    pub var COMPONENTEVENT: ?*LOGGING = undefined;
-    pub var CONTAINEREVENT: ?*LOGGING = undefined;
-    pub var FOCUSEVENT: ?*LOGGING = undefined;
-    pub var HIERARCHYEVENT: ?*LOGGING = undefined;
-    pub var INPUTEVENT: ?*LOGGING = undefined;
-    pub var INVOCATIONEVENT: ?*LOGGING = undefined;
-    pub var ITEMEVENT: ?*LOGGING = undefined;
-    pub var PAINTEVENT: ?*LOGGING = undefined;
-    pub var TEXTEVENT: ?*LOGGING = undefined;
-    pub var WINDOWEVENT: ?*LOGGING = undefined;
+    var logging: ?*BasicArrayList = null;
+    pub var GRAPHICSPAINT: ?*LOGGING = null;
+    pub var GRAPHICSCREATION: ?*LOGGING = null;
+    pub var GRAPHICSDELETION: ?*LOGGING = null;
+    pub var LOADINGERROR: ?*LOGGING = null;
+    pub var MENUEVENT: ?*LOGGING = null;
+    pub var MOUSEEVENT: ?*LOGGING = null;
+    pub var KEYEVENT: ?*LOGGING = null;
+    pub var ACTIONEVENT: ?*LOGGING = null;
+    pub var ADJUSTMENTEVENT: ?*LOGGING = null;
+    pub var COMPONENTEVENT: ?*LOGGING = null;
+    pub var CONTAINEREVENT: ?*LOGGING = null;
+    pub var FOCUSEVENT: ?*LOGGING = null;
+    pub var HIERARCHYEVENT: ?*LOGGING = null;
+    pub var INPUTEVENT: ?*LOGGING = null;
+    pub var INVOCATIONEVENT: ?*LOGGING = null;
+    pub var ITEMEVENT: ?*LOGGING = null;
+    pub var PAINTEVENT: ?*LOGGING = null;
+    pub var TEXTEVENT: ?*LOGGING = null;
+    pub var WINDOWEVENT: ?*LOGGING = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -71,6 +71,13 @@ pub const LOGGING = struct {
         WINDOWEVENT = Inheritance.callStatic(LOGGING, "create1", .{ String.literal("Window Action Event") });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         _ = this;
         
@@ -78,22 +85,30 @@ pub const LOGGING = struct {
     
 
     pub fn create1(value: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(value);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, value: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = value;
         _ = Inheritance.call(LOGGING.logging.?, "add", .{ value });
-        return this;
     }
     
 
     pub fn contains(logType: ?*LOGGING) bool {
+        Self.jclinit();
         return Inheritance.call(LOGGING.logging.?, "contains", .{ Object.toString(Object.of(logType)) });
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

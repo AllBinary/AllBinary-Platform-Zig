@@ -30,35 +30,35 @@ pub const CategoryFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getRootInstanceFn: *const fn (pointer: *anyopaque) ?*CategoryInterface,
-    getRootInstanceFn: *const fn (pointer: *anyopaque, categoryPath: ?*AbPath) ?*CategoryInterface,
-    getRootInstanceFromNodeFn: *const fn (pointer: *anyopaque, node: ?*Node) ?*CategoryInterface,
-    getInstanceFn: *const fn (pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, name: ?*String) ?*CategoryInterface,
-    getInstanceFn: *const fn (pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, node: ?*Node) ?*CategoryInterface,
-    getInstanceFn: *const fn (pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) ?*CategoryInterface,
+    getRootInstanceFn: *const fn (interface_pointer: *anyopaque) ?*CategoryInterface,
+    getRootInstance1Fn: *const fn (interface_pointer: *anyopaque, categoryPath: ?*AbPath) ?*CategoryInterface,
+    getRootInstanceFromNodeFn: *const fn (interface_pointer: *anyopaque, node: ?*Node) ?*CategoryInterface,
+    getInstance__CategoryInterface_CategoryInterface_StringFn: *const fn (interface_pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, name: ?*String) ?*CategoryInterface,
+    getInstance__CategoryInterface_CategoryInterface_NodeFn: *const fn (interface_pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, node: ?*Node) ?*CategoryInterface,
+    getInstance__CategoryInterface_CategoryInterface_HashMapFn: *const fn (interface_pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) ?*CategoryInterface,
 
     pub fn getRootInstance(self: *Self) ?*CategoryInterface {
         return self.getRootInstanceFn(self.pointer);
     }
 
-    pub fn getRootInstance(self: *Self, categoryPath: ?*AbPath) ?*CategoryInterface {
-        return self.getRootInstanceFn(self.pointer, categoryPath);
+    pub fn getRootInstance1(self: *Self, categoryPath: ?*AbPath) ?*CategoryInterface {
+        return self.getRootInstance1Fn(self.pointer, categoryPath);
     }
 
     pub fn getRootInstanceFromNode(self: *Self, node: ?*Node) ?*CategoryInterface {
         return self.getRootInstanceFromNodeFn(self.pointer, node);
     }
 
-    pub fn getInstance(self: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, name: ?*String) ?*CategoryInterface {
-        return self.getInstanceFn(self.pointer, rootCategoryInterface, parentCategoryInterface, name);
+    pub fn getInstance__CategoryInterface_CategoryInterface_String(self: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, name: ?*String) ?*CategoryInterface {
+        return self.getInstance__CategoryInterface_CategoryInterface_StringFn(self.pointer, rootCategoryInterface, parentCategoryInterface, name);
     }
 
-    pub fn getInstance(self: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, node: ?*Node) ?*CategoryInterface {
-        return self.getInstanceFn(self.pointer, rootCategoryInterface, parentCategoryInterface, node);
+    pub fn getInstance__CategoryInterface_CategoryInterface_Node(self: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, node: ?*Node) ?*CategoryInterface {
+        return self.getInstance__CategoryInterface_CategoryInterface_NodeFn(self.pointer, rootCategoryInterface, parentCategoryInterface, node);
     }
 
-    pub fn getInstance(self: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) ?*CategoryInterface {
-        return self.getInstanceFn(self.pointer, rootCategoryInterface, parentCategoryInterface, categoryPropertiesHashMap);
+    pub fn getInstance__CategoryInterface_CategoryInterface_HashMap(self: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) ?*CategoryInterface {
+        return self.getInstance__CategoryInterface_CategoryInterface_HashMapFn(self.pointer, rootCategoryInterface, parentCategoryInterface, categoryPropertiesHashMap);
     }
 
     pub fn toString(self: *Self) ?*String {
@@ -67,39 +67,40 @@ pub const CategoryFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getRootInstance(pointer: *anyopaque) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRootInstance(interface_pointer: *anyopaque) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getRootInstance").getRootInstance());
             }
-            fn getRootInstance(pointer: *anyopaque, categoryPath: ?*AbPath) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getRootInstance").getRootInstance(categoryPath));
+            fn getRootInstance1(interface_pointer: *anyopaque, categoryPath: ?*AbPath) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "getRootInstance", .{ categoryPath }));
             }
-            fn getRootInstanceFromNode(pointer: *anyopaque, node: ?*Node) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getRootInstanceFromNode").getRootInstanceFromNode(node));
+            fn getRootInstanceFromNode(interface_pointer: *anyopaque, node: ?*Node) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "getRootInstanceFromNode", .{ node }));
             }
-            fn getInstance(pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, name: ?*String) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getInstance").getInstance(rootCategoryInterface, parentCategoryInterface, name));
+            fn getInstance__CategoryInterface_CategoryInterface_String(interface_pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, name: ?*String) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "getInstance", .{ rootCategoryInterface, parentCategoryInterface, name }));
             }
-            fn getInstance(pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, node: ?*Node) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getInstance").getInstance(rootCategoryInterface, parentCategoryInterface, node));
+            fn getInstance__CategoryInterface_CategoryInterface_Node(interface_pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, node: ?*Node) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "getInstance", .{ rootCategoryInterface, parentCategoryInterface, node }));
             }
-            fn getInstance(pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getInstance").getInstance(rootCategoryInterface, parentCategoryInterface, categoryPropertiesHashMap));
+            fn getInstance__CategoryInterface_CategoryInterface_HashMap(interface_pointer: *anyopaque, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "getInstance", .{ rootCategoryInterface, parentCategoryInterface, categoryPropertiesHashMap }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getRootInstanceFn = Methods.getRootInstance, .getRootInstanceFn = Methods.getRootInstance, .getRootInstanceFromNodeFn = Methods.getRootInstanceFromNode, .getInstanceFn = Methods.getInstance, .getInstanceFn = Methods.getInstance, .getInstanceFn = Methods.getInstance };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getRootInstanceFn = Methods.getRootInstance, .getRootInstance1Fn = Methods.getRootInstance1, .getRootInstanceFromNodeFn = Methods.getRootInstanceFromNode, .getInstance__CategoryInterface_CategoryInterface_StringFn = Methods.getInstance__CategoryInterface_CategoryInterface_String, .getInstance__CategoryInterface_CategoryInterface_NodeFn = Methods.getInstance__CategoryInterface_CategoryInterface_Node, .getInstance__CategoryInterface_CategoryInterface_HashMapFn = Methods.getInstance__CategoryInterface_CategoryInterface_HashMap };
         return this;
     }
 };

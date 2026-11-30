@@ -31,6 +31,8 @@ const MultipassState = @import("org/allbinary/media/graphics/geography/pathfindi
 const PathFindingInfo = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingInfo.zig").PathFindingInfo;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const WaypointBase = struct {
     const Self = @This();
@@ -39,11 +41,18 @@ pub const WaypointBase = struct {
     sound: ?*Sound = null,
     allBinaryGameLayerManagerP: ?*AllBinaryGameLayerManager = null,
     // Implements EventListenerInterface
-    pub var NULL_WAYPOINT_BASE: ?*WaypointBase = undefined;
+    pub var NULL_WAYPOINT_BASE: ?*WaypointBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_WAYPOINT_BASE = Inheritance.callStatic(WaypointBase, "create1", .{ NoSound.getInstance() });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,16 +63,23 @@ pub const WaypointBase = struct {
     
 
     pub fn create1(sound: ?*Sound) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(sound);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, sound: ?*Sound) void {
+        _ = &this;
         this.initFields();
         this.sound = sound;
-        return this;
     }
     
 
     pub fn getSound(self: *Self) ?*Sound {
-        return self.sound;
+        return Inheritance.upcast(?*Sound, self.sound);
     }
     
 
@@ -74,20 +90,20 @@ pub const WaypointBase = struct {
     
 
     pub fn getConnectedWaypointList(self: *Self) ?*BasicArrayList {
-        return self.connectedWaypointList;
+        return Inheritance.upcast(?*BasicArrayList, self.connectedWaypointList);
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
     // throws Exception
     pub fn getPathFindingInfo(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*PathFindingInfo {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -97,7 +113,7 @@ pub const WaypointBase = struct {
         _ = geographicMapCellPosition;
         _ = pathFindingInfo;
         _ = multipassState;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -105,7 +121,7 @@ pub const WaypointBase = struct {
     // throws Exception
     pub fn getPathsListRunnable(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -113,7 +129,7 @@ pub const WaypointBase = struct {
     // throws Exception
     pub fn getPathsListFromCacheOnly(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*BasicArrayList {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -121,17 +137,17 @@ pub const WaypointBase = struct {
     // throws Exception
     pub fn visit(self: *Self, unitLayer: ?*PathFindingLayerInterface) void {
         _ = unitLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

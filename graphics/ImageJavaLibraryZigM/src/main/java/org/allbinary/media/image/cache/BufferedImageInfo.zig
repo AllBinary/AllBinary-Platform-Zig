@@ -39,11 +39,17 @@ pub const BufferedImageInfo = struct {
     pub fn create3(width: i32, height: i32, @"type": i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(width, height, @"type");
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, width: i32, height: i32, @"type": i32) void {
+        _ = &this;
         this.initFields();
         this.width = width;
         this.height = height;
         this.@"type" = @"type";
-        return this;
     }
     
 
@@ -81,9 +87,9 @@ pub const BufferedImageInfo = struct {
         const commonLabels: ?*CommonLabels = Inheritance.upcast(?*CommonLabels, CommonLabels.getInstance());
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("BufferedImageInfo -") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonLabels.?.WIDTH_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "WIDTH_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getWidth() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonLabels.?.HEIGHT_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "HEIGHT_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getHeight() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Type: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getType() });

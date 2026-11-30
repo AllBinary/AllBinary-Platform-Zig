@@ -19,6 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 //1.4.2
 pub const PathFinderGraphVisitorBase = struct {
@@ -28,7 +30,13 @@ pub const PathFinderGraphVisitorBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -37,7 +45,7 @@ pub const PathFinderGraphVisitorBase = struct {
         _ = graph;
         _ = startPathFindingNodeList;
         _ = endPathFindingNodeList;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -47,21 +55,21 @@ pub const PathFinderGraphVisitorBase = struct {
         _ = startPathFindingNodeList;
         _ = endPathFindingNodeList;
         _ = pathList;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn isValid(self: *Self, graphPath: ?Object) bool {
         _ = graphPath;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getInvalidReason(self: *Self, graphPath: ?Object) ?*String {
         _ = graphPath;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

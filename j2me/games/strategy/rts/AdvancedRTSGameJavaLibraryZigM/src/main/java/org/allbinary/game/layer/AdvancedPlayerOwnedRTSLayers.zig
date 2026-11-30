@@ -52,10 +52,16 @@ pub const AdvancedPlayerOwnedRTSLayers = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PlayerOwnedRTSLayers.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -119,37 +125,37 @@ pub const AdvancedPlayerOwnedRTSLayers = struct {
     
 
     pub fn getUnitsList(self: *Self) ?*BasicArrayList {
-        return self.unitsList;
+        return Inheritance.upcast(?*BasicArrayList, self.unitsList);
     }
     
 
     pub fn getWaypointsList(self: *Self) ?*BasicArrayList {
-        return self.waypointsList;
+        return Inheritance.upcast(?*BasicArrayList, self.waypointsList);
     }
     
 
     pub fn getBaseList(self: *Self) ?*BasicArrayList {
-        return self.baseList;
+        return Inheritance.upcast(?*BasicArrayList, self.baseList);
     }
     
 
     pub fn getGarrisonList(self: *Self) ?*BasicArrayList {
-        return self.garrisonList;
+        return Inheritance.upcast(?*BasicArrayList, self.garrisonList);
     }
     
 
     pub fn getHouseList(self: *Self) ?*BasicArrayList {
-        return self.houseList;
+        return Inheritance.upcast(?*BasicArrayList, self.houseList);
     }
     
 
     pub fn getLabList(self: *Self) ?*BasicArrayList {
-        return self.labList;
+        return Inheritance.upcast(?*BasicArrayList, self.labList);
     }
     
 
     pub fn getFactoryList(self: *Self) ?*BasicArrayList {
-        return self.factoryList;
+        return Inheritance.upcast(?*BasicArrayList, self.factoryList);
     }
     
 
@@ -176,7 +182,7 @@ pub const AdvancedPlayerOwnedRTSLayers = struct {
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.base.toString() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Bases: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.receiverOf(self.getBaseList().?, "size").size() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Factory: ") });
@@ -196,7 +202,7 @@ pub const AdvancedPlayerOwnedRTSLayers = struct {
     
 
     pub fn getBuildingList(self: *Self) ?*BasicArrayList {
-        return self.buildingList;
+        return Inheritance.upcast(?*BasicArrayList, self.buildingList);
     }
 };
 

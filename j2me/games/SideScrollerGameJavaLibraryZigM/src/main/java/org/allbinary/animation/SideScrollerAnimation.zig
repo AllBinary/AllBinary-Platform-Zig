@@ -27,27 +27,33 @@ pub const SideScrollerAnimation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn jump(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn walk(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn run(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn crouch(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

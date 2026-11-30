@@ -27,11 +27,18 @@ pub const TouchFeatureFactory = struct {
     SHOW_SCREEN_BUTTONS: ?*TouchFeature = null,
     AUTO_HIDE_SHOW_SCREEN_BUTTONS: ?*TouchFeature = null,
     HIDE_SCREEN_BUTTONS: ?*TouchFeature = null,
-    var instance: ?*TouchFeatureFactory = undefined;
+    var instance: ?*TouchFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TouchFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const TouchFeatureFactory = struct {
     
 
     pub fn getInstance() ?*TouchFeatureFactory {
-        return Inheritance.upcast(?*TouchFeatureFactory, TouchFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TouchFeatureFactory, Inheritance.upcast(?*TouchFeatureFactory, TouchFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

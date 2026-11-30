@@ -24,11 +24,18 @@ pub const NullServiceReferenceFactory = struct {
     const Self = @This();
     pub const java_name = "org.osgi.framework.NullServiceReferenceFactory";
     NULL_SERVICE_REFERENCE: ?*NullServiceReference = null,
-    var instance: ?*NullServiceReferenceFactory = undefined;
+    var instance: ?*NullServiceReferenceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NullServiceReferenceFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const NullServiceReferenceFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*NullServiceReferenceFactory {
-        return Inheritance.upcast(?*NullServiceReferenceFactory, NullServiceReferenceFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullServiceReferenceFactory, Inheritance.upcast(?*NullServiceReferenceFactory, NullServiceReferenceFactory.instance));
     }
 };
 

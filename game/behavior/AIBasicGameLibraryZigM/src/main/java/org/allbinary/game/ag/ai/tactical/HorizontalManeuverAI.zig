@@ -42,11 +42,17 @@ pub const HorizontalManeuverAI = struct {
     pub fn create2(ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.currentSpeed = 5;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,9 +77,9 @@ pub const HorizontalManeuverAI = struct {
         }
         _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP(), Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
         if (self.currentRelativeAngle == 0) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM0 });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66517: { Inheritance.clinit(Canvas); break :jclinit_N66517 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; }) });
         } else if (self.currentRelativeAngle == 180) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_POUND });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66475: { Inheritance.clinit(Canvas); break :jclinit_N66475 Inheritance.Declaring(Canvas, "KEY_POUND").KEY_POUND; }) });
         }
     }
     

@@ -29,65 +29,65 @@ pub const ItemInterface = struct {
     object: Object,
     base: TableMappingInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setIdFn: *const fn (pointer: *anyopaque, itemId: ?*String) void,
-    setNumberFn: *const fn (pointer: *anyopaque, number: ?*String) void,
-    setInBasketsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setWeightFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setEnabledFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setNewOrUsedFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSummaryFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setDistributorFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setIdUsedByDistributorFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setProducedByFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setProductionDateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setStartProductionDateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setDescriptionFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setKeywordsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setCategoryFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTypeFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSmallImageFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setMediumImageFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setLargeImageFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTimeEnteredFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setLastModifiedFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPriceFn: *const fn (pointer: *anyopaque, value: ?*Money) void,
-    setCommentFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setCustomsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setDownloadsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setGroupsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setOptionsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPermissionsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSpecialsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    getIdFn: *const fn (pointer: *anyopaque) ?*String,
-    getNumberFn: *const fn (pointer: *anyopaque) ?*String,
-    getInBasketsFn: *const fn (pointer: *anyopaque) ?*String,
-    getWeightFn: *const fn (pointer: *anyopaque) ?*String,
-    getEnabledFn: *const fn (pointer: *anyopaque) ?*String,
-    getNewOrUsedFn: *const fn (pointer: *anyopaque) ?*String,
-    getSummaryFn: *const fn (pointer: *anyopaque) ?*String,
-    getDistributorFn: *const fn (pointer: *anyopaque) ?*String,
-    getIdUsedByDistributorFn: *const fn (pointer: *anyopaque) ?*String,
-    getProducedByFn: *const fn (pointer: *anyopaque) ?*String,
-    getProductionDateFn: *const fn (pointer: *anyopaque) ?*String,
-    getStartProductionDateFn: *const fn (pointer: *anyopaque) ?*String,
-    getDescriptionFn: *const fn (pointer: *anyopaque) ?*String,
-    getKeywordsFn: *const fn (pointer: *anyopaque) ?*String,
-    getCategoryFn: *const fn (pointer: *anyopaque) ?*String,
-    getTypeFn: *const fn (pointer: *anyopaque) ?*String,
-    getSmallImageFn: *const fn (pointer: *anyopaque) ?*String,
-    getMediumImageFn: *const fn (pointer: *anyopaque) ?*String,
-    getLargeImageFn: *const fn (pointer: *anyopaque) ?*String,
-    getTimeEnteredFn: *const fn (pointer: *anyopaque) ?*String,
-    getLastModifiedFn: *const fn (pointer: *anyopaque) ?*String,
-    getPriceFn: *const fn (pointer: *anyopaque) ?*Money,
-    getCommentFn: *const fn (pointer: *anyopaque) ?*String,
-    getCustomsFn: *const fn (pointer: *anyopaque) ?*String,
-    getDownloadsFn: *const fn (pointer: *anyopaque) ?*String,
-    getGroupsFn: *const fn (pointer: *anyopaque) ?*String,
-    getOptionsFn: *const fn (pointer: *anyopaque) ?*String,
-    getPermissionsFn: *const fn (pointer: *anyopaque) ?*String,
-    getSpecialsFn: *const fn (pointer: *anyopaque) ?*String,
-    getTotalFn: *const fn (pointer: *anyopaque) ?*Money,
+    setIdFn: *const fn (interface_pointer: *anyopaque, itemId: ?*String) void,
+    setNumberFn: *const fn (interface_pointer: *anyopaque, number: ?*String) void,
+    setInBasketsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setWeightFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setEnabledFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setNewOrUsedFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSummaryFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setDistributorFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setIdUsedByDistributorFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setProducedByFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setProductionDateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setStartProductionDateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setDescriptionFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setKeywordsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setCategoryFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTypeFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSmallImageFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setMediumImageFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setLargeImageFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTimeEnteredFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setLastModifiedFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPriceFn: *const fn (interface_pointer: *anyopaque, value: ?*Money) void,
+    setCommentFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setCustomsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setDownloadsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setGroupsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setOptionsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPermissionsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSpecialsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    getIdFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNumberFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getInBasketsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getWeightFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getEnabledFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNewOrUsedFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSummaryFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDistributorFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getIdUsedByDistributorFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getProducedByFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getProductionDateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getStartProductionDateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDescriptionFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getKeywordsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCategoryFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTypeFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSmallImageFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getMediumImageFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLargeImageFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTimeEnteredFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLastModifiedFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPriceFn: *const fn (interface_pointer: *anyopaque) ?*Money,
+    getCommentFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCustomsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDownloadsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getGroupsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getOptionsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPermissionsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSpecialsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTotalFn: *const fn (interface_pointer: *anyopaque) ?*Money,
 
     pub fn setId(self: *Self, itemId: ?*String) void {
         return self.setIdFn(self.pointer, itemId);
@@ -331,246 +331,247 @@ pub const ItemInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setId(pointer: *anyopaque, itemId: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setId").setId(itemId);
+            fn setId(interface_pointer: *anyopaque, itemId: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setId", .{ itemId });
             }
-            fn setNumber(pointer: *anyopaque, number: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setNumber").setNumber(number);
+            fn setNumber(interface_pointer: *anyopaque, number: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setNumber", .{ number });
             }
-            fn setInBaskets(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setInBaskets").setInBaskets(value);
+            fn setInBaskets(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setInBaskets", .{ value });
             }
-            fn setWeight(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setWeight").setWeight(value);
+            fn setWeight(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setWeight", .{ value });
             }
-            fn setEnabled(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setEnabled").setEnabled(value);
+            fn setEnabled(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setEnabled", .{ value });
             }
-            fn setNewOrUsed(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setNewOrUsed").setNewOrUsed(value);
+            fn setNewOrUsed(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setNewOrUsed", .{ value });
             }
-            fn setSummary(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSummary").setSummary(value);
+            fn setSummary(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSummary", .{ value });
             }
-            fn setDistributor(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDistributor").setDistributor(value);
+            fn setDistributor(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDistributor", .{ value });
             }
-            fn setIdUsedByDistributor(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setIdUsedByDistributor").setIdUsedByDistributor(value);
+            fn setIdUsedByDistributor(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setIdUsedByDistributor", .{ value });
             }
-            fn setProducedBy(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setProducedBy").setProducedBy(value);
+            fn setProducedBy(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setProducedBy", .{ value });
             }
-            fn setProductionDate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setProductionDate").setProductionDate(value);
+            fn setProductionDate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setProductionDate", .{ value });
             }
-            fn setStartProductionDate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStartProductionDate").setStartProductionDate(value);
+            fn setStartProductionDate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStartProductionDate", .{ value });
             }
-            fn setDescription(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDescription").setDescription(value);
+            fn setDescription(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDescription", .{ value });
             }
-            fn setKeywords(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setKeywords").setKeywords(value);
+            fn setKeywords(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setKeywords", .{ value });
             }
-            fn setCategory(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCategory").setCategory(value);
+            fn setCategory(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCategory", .{ value });
             }
-            fn setType(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setType").setType(value);
+            fn setType(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setType", .{ value });
             }
-            fn setSmallImage(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSmallImage").setSmallImage(value);
+            fn setSmallImage(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSmallImage", .{ value });
             }
-            fn setMediumImage(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMediumImage").setMediumImage(value);
+            fn setMediumImage(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMediumImage", .{ value });
             }
-            fn setLargeImage(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setLargeImage").setLargeImage(value);
+            fn setLargeImage(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setLargeImage", .{ value });
             }
-            fn setTimeEntered(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTimeEntered").setTimeEntered(value);
+            fn setTimeEntered(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTimeEntered", .{ value });
             }
-            fn setLastModified(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setLastModified").setLastModified(value);
+            fn setLastModified(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setLastModified", .{ value });
             }
-            fn setPrice(pointer: *anyopaque, value: ?*Money) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPrice").setPrice(value);
+            fn setPrice(interface_pointer: *anyopaque, value: ?*Money) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPrice", .{ value });
             }
-            fn setComment(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setComment").setComment(value);
+            fn setComment(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setComment", .{ value });
             }
-            fn setCustoms(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCustoms").setCustoms(value);
+            fn setCustoms(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCustoms", .{ value });
             }
-            fn setDownloads(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDownloads").setDownloads(value);
+            fn setDownloads(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDownloads", .{ value });
             }
-            fn setGroups(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setGroups").setGroups(value);
+            fn setGroups(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setGroups", .{ value });
             }
-            fn setOptions(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setOptions").setOptions(value);
+            fn setOptions(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setOptions", .{ value });
             }
-            fn setPermissions(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPermissions").setPermissions(value);
+            fn setPermissions(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPermissions", .{ value });
             }
-            fn setSpecials(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSpecials").setSpecials(value);
+            fn setSpecials(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSpecials", .{ value });
             }
-            fn getId(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getId(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getId").getId());
             }
-            fn getNumber(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getNumber(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getNumber").getNumber());
             }
-            fn getInBaskets(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInBaskets(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getInBaskets").getInBaskets());
             }
-            fn getWeight(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWeight(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getWeight").getWeight());
             }
-            fn getEnabled(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getEnabled(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getEnabled").getEnabled());
             }
-            fn getNewOrUsed(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getNewOrUsed(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getNewOrUsed").getNewOrUsed());
             }
-            fn getSummary(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSummary(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSummary").getSummary());
             }
-            fn getDistributor(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDistributor(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDistributor").getDistributor());
             }
-            fn getIdUsedByDistributor(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getIdUsedByDistributor(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getIdUsedByDistributor").getIdUsedByDistributor());
             }
-            fn getProducedBy(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getProducedBy(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getProducedBy").getProducedBy());
             }
-            fn getProductionDate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getProductionDate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getProductionDate").getProductionDate());
             }
-            fn getStartProductionDate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStartProductionDate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStartProductionDate").getStartProductionDate());
             }
-            fn getDescription(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDescription(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDescription").getDescription());
             }
-            fn getKeywords(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getKeywords(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getKeywords").getKeywords());
             }
-            fn getCategory(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCategory(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCategory").getCategory());
             }
-            fn getType(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getType(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getType").getType());
             }
-            fn getSmallImage(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSmallImage(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSmallImage").getSmallImage());
             }
-            fn getMediumImage(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMediumImage(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getMediumImage").getMediumImage());
             }
-            fn getLargeImage(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLargeImage(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLargeImage").getLargeImage());
             }
-            fn getTimeEntered(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTimeEntered(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTimeEntered").getTimeEntered());
             }
-            fn getLastModified(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLastModified(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLastModified").getLastModified());
             }
-            fn getPrice(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPrice(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getPrice").getPrice());
             }
-            fn getComment(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getComment(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getComment").getComment());
             }
-            fn getCustoms(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCustoms(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCustoms").getCustoms());
             }
-            fn getDownloads(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDownloads(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDownloads").getDownloads());
             }
-            fn getGroups(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGroups(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getGroups").getGroups());
             }
-            fn getOptions(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getOptions(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getOptions").getOptions());
             }
-            fn getPermissions(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPermissions(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPermissions").getPermissions());
             }
-            fn getSpecials(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSpecials(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSpecials").getSpecials());
             }
-            fn getTotal(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTotal(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getTotal").getTotal());
             }
         };

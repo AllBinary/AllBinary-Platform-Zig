@@ -37,7 +37,7 @@ pub const HudTimer = struct {
     gameTickTimeDelayHelper: ?*GameTickTimeDelayHelper = null,
 
     fn initFields(this: *Self) void {
-        this.startTime = @as(i64, @intCast(-1));
+        this.startTime = Inheritance.number(i64, -1);
         this.hundredthTime = 0;
         
         this.modifier = 0;
@@ -52,16 +52,22 @@ pub const HudTimer = struct {
     pub fn create1(maxTime: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(maxTime);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, maxTime: i32) void {
+        _ = &this;
         this.initFields();
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ maxTime }));
-        this.maxTime = @as(i64, @intCast(maxTime));
-        return this;
+        this.maxTime = Inheritance.number(i64, maxTime);
     }
     
 
     pub fn start(self: *Self) void {
         self.hundredthTime = 0;
-        self.startTime = self.gameTickTimeDelayHelper.?.startTime;
+        self.startTime = Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").*;
     }
     
 
@@ -72,7 +78,7 @@ pub const HudTimer = struct {
 
     pub fn update(self: *Self) void {
         const lastLowerTime: i64 = self.hundredthTime;
-        var currentTime: i64 = (Inheritance.arithmetic(.subtract, (self.modifier + self.gameTickTimeDelayHelper.?.startTime), self.startTime));
+        var currentTime: i64 = (Inheritance.arithmetic(.subtract, (Inheritance.plus(self.modifier, Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").*)), self.startTime));
         if (currentTime < 0) {
             currentTime = 0;
         }
@@ -82,19 +88,19 @@ pub const HudTimer = struct {
                 self.hundrethsString = self.MAX;
             }
         } else if (lastLowerTime != self.hundredthTime) {
-            self.hundrethsString = Inheritance.upcast(@TypeOf(self.hundrethsString), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ @as(i32, @intCast(self.hundredthTime)) }));
+            self.hundrethsString = Inheritance.upcast(@TypeOf(self.hundrethsString), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ Inheritance.number(i32, self.hundredthTime) }));
             self.totalDigits = self.primitiveLongUtil.?.getCurrentTotalDigits();
         }
     }
     
 
     pub fn reduce(self: *Self, value: i32) void {
-        self.modifier -= @as(i64, @intCast(value));
+        self.modifier -= Inheritance.number(i64, value);
     }
     
 
     pub fn add(self: *Self, value: i32) void {
-        self.modifier += @as(i64, @intCast(value));
+        self.modifier += Inheritance.number(i64, value);
     }
     
 

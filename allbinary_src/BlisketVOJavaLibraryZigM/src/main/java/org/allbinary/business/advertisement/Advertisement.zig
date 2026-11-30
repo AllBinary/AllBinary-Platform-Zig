@@ -64,14 +64,20 @@ pub const Advertisement = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.displayInBrowserContraintsInterface = null;
-        return this;
     }
     
 
     pub fn getArtist(self: *Self) ?*String {
-        return self.artist;
+        return Inheritance.upcast(?*String, self.artist);
     }
     
 
@@ -81,7 +87,7 @@ pub const Advertisement = struct {
     
 
     pub fn getArtistLink(self: *Self) ?*String {
-        return self.artistLink;
+        return Inheritance.upcast(?*String, self.artistLink);
     }
     
 
@@ -91,7 +97,7 @@ pub const Advertisement = struct {
     
 
     pub fn getTitle(self: *Self) ?*String {
-        return self.title;
+        return Inheritance.upcast(?*String, self.title);
     }
     
 
@@ -101,7 +107,7 @@ pub const Advertisement = struct {
     
 
     pub fn getDateAdded(self: *Self) ?*String {
-        return self.dateAdded;
+        return Inheritance.upcast(?*String, self.dateAdded);
     }
     
 
@@ -111,7 +117,7 @@ pub const Advertisement = struct {
     
 
     pub fn getDirectory(self: *Self) ?*String {
-        return self.directory;
+        return Inheritance.upcast(?*String, self.directory);
     }
     
 
@@ -121,7 +127,7 @@ pub const Advertisement = struct {
     
 
     pub fn getFramedLink(self: *Self) ?*String {
-        return self.framedLink;
+        return Inheritance.upcast(?*String, self.framedLink);
     }
     
 
@@ -131,7 +137,7 @@ pub const Advertisement = struct {
     
 
     pub fn getListPrice(self: *Self) ?*Money {
-        return self.listPrice;
+        return Inheritance.upcast(?*Money, self.listPrice);
     }
     
 
@@ -141,7 +147,7 @@ pub const Advertisement = struct {
     
 
     pub fn getOurPrice(self: *Self) ?*Money {
-        return self.ourPrice;
+        return Inheritance.upcast(?*Money, self.ourPrice);
     }
     
 
@@ -161,7 +167,7 @@ pub const Advertisement = struct {
     
 
     pub fn getImage(self: *Self) ?*AdvertisementImageInterface {
-        return self.image;
+        return Inheritance.upcast(?*AdvertisementImageInterface, self.image);
     }
     
 
@@ -171,7 +177,7 @@ pub const Advertisement = struct {
     
 
     pub fn getProduct(self: *Self) ?*AdvertisementProductInterface {
-        return self.product;
+        return Inheritance.upcast(?*AdvertisementProductInterface, self.product);
     }
     
 
@@ -181,7 +187,7 @@ pub const Advertisement = struct {
     
 
     pub fn getThumbnail(self: *Self) ?*AdvertisementThumbnailInterface {
-        return self.thumbnail;
+        return Inheritance.upcast(?*AdvertisementThumbnailInterface, self.thumbnail);
     }
     
 
@@ -191,7 +197,7 @@ pub const Advertisement = struct {
     
 
     pub fn getDisplayInBrowserContraintsInterface(self: *Self) ?*DisplayInBrowserContraintsInterface {
-        return self.displayInBrowserContraintsInterface;
+        return Inheritance.upcast(?*DisplayInBrowserContraintsInterface, self.displayInBrowserContraintsInterface);
     }
 };
 

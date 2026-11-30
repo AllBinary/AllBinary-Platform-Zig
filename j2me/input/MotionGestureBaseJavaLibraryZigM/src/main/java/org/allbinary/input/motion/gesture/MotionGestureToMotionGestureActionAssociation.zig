@@ -37,15 +37,21 @@ pub const MotionGestureToMotionGestureActionAssociation = struct {
     pub fn create2(list: ?*BasicArrayList, commandAction: ?*CompleteMotionGestureInputEvent) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(list, commandAction);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, list: ?*BasicArrayList, commandAction: ?*CompleteMotionGestureInputEvent) void {
+        _ = &this;
         this.initFields();
         this.list = list;
         this.motionGestureAction = commandAction;
-        return this;
     }
     
 
     pub fn getMotionGesture(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
     
 
@@ -55,7 +61,7 @@ pub const MotionGestureToMotionGestureActionAssociation = struct {
     
 
     pub fn getCommandAction(self: *Self) ?*CompleteMotionGestureInputEvent {
-        return self.motionGestureAction;
+        return Inheritance.upcast(?*CompleteMotionGestureInputEvent, self.motionGestureAction);
     }
     
 

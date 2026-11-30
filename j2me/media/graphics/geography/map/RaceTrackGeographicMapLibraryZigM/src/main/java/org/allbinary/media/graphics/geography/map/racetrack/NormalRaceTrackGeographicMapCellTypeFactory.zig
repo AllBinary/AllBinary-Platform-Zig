@@ -25,28 +25,44 @@ pub const NormalRaceTrackGeographicMapCellTypeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.NormalRaceTrackGeographicMapCellTypeFactory";
     base: RaceTrackGeographicMapCellTypeFactory = undefined,
-    var instanceC: ?*NormalRaceTrackGeographicMapCellTypeFactory = undefined;
+    var instanceC: ?*NormalRaceTrackGeographicMapCellTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = NormalRaceTrackGeographicMapCellTypeFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(RaceTrackGeographicMapCellTypeFactory);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NormalRaceTrackGeographicMapCellTypeFactory {
-        return Inheritance.upcast(?*NormalRaceTrackGeographicMapCellTypeFactory, NormalRaceTrackGeographicMapCellTypeFactory.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*NormalRaceTrackGeographicMapCellTypeFactory, Inheritance.upcast(?*NormalRaceTrackGeographicMapCellTypeFactory, NormalRaceTrackGeographicMapCellTypeFactory.instanceC));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RaceTrackGeographicMapCellTypeFactory.create().*;
-        Inheritance.fieldPointer(this, "EMPTY_CELL_TYPE").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "EMPTY_CELL_TYPE").*), EmptyRaceRaceTrackGeographicMapCellTypeFactory.getInstance().?.EMPTY_CELL_TYPE);
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.fieldPointer(this, "EMPTY_CELL_TYPE").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "EMPTY_CELL_TYPE").*), Inheritance.fieldPointer(EmptyRaceRaceTrackGeographicMapCellTypeFactory.getInstance().?, "EMPTY_CELL_TYPE").*);
         Inheritance.fieldPointer(this, "EASY_CELL_TYPE").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "EASY_CELL_TYPE").*), Inheritance.fieldPointer(this, "EMPTY_CELL_TYPE").*);
         Inheritance.fieldPointer(this, "FINISH_LINE_ROAD_CELL_TYPE").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "FINISH_LINE_ROAD_CELL_TYPE").*), Inheritance.fieldPointer(this, "DEFAULT_FINISH_LINE_ROAD_CELL_TYPE").*);
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

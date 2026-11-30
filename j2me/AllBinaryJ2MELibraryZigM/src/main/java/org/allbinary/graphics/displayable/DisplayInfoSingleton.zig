@@ -81,11 +81,18 @@ pub const DisplayInfoSingleton = struct {
     FULL: ?*String = null,
     LAST: ?*String = null,
     LAST_HALF: ?*String = null,
-    var SINGLETON: ?*DisplayInfoSingleton = undefined;
+    var SINGLETON: ?*DisplayInfoSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = DisplayInfoSingleton.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -131,13 +138,22 @@ pub const DisplayInfoSingleton = struct {
     
 
     pub fn getInstance() ?*DisplayInfoSingleton {
-        return Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*DisplayInfoSingleton, Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const size: i32 = @as(i32, @intCast(this.last.len));
         {
@@ -153,7 +169,6 @@ pub const DisplayInfoSingleton = struct {
         } else {
             this.scaleLargestTo = 1080.0;
         }
-        return this;
     }
     
 
@@ -200,31 +215,31 @@ pub const DisplayInfoSingleton = struct {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.FULL_WIDTH }).?, "appendint", .{ aFullWidth }).?, "append", .{ self.FULL_HEIGHT }).?, "appendint", .{ aFullHeight }).?, "append", .{ Object.toString(Object.of(self)) }))), self, self.SET_LAST_SIZE_METHOD_NAME });
         const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
         if (operatingSystemInterface.?.isOverScan()) {
-            aLastWidth = (divide_N68731: { const left_N68731 = Inheritance.arithmetic(.multiply, aLastWidth, operatingSystemInterface.?.getOverScanXPercent()); const right_N68731 = 100; break :divide_N68731 if (comptime @typeInfo(@TypeOf(left_N68731)) == .int or @TypeOf(left_N68731) == comptime_int) @divTrunc(left_N68731, right_N68731) else left_N68731 / right_N68731; });
-            aLastHeight = (divide_N68786: { const left_N68786 = Inheritance.arithmetic(.multiply, aLastHeight, operatingSystemInterface.?.getOverScanYPercent()); const right_N68786 = 100; break :divide_N68786 if (comptime @typeInfo(@TypeOf(left_N68786)) == .int or @TypeOf(left_N68786) == comptime_int) @divTrunc(left_N68786, right_N68786) else left_N68786 / right_N68786; });
+            aLastWidth = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastWidth, operatingSystemInterface.?.getOverScanXPercent()), 100);
+            aLastHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastHeight, operatingSystemInterface.?.getOverScanYPercent()), 100);
         }
         if (operatingSystemInterface.?.isScalable()) {
             if (Inheritance.call(self, "isPortraitWH", .{ aLastWidth, aLastHeight })) {
-                if (@as(f32, @floatFromInt(aLastHeight)) > self.scaleLargestTo) {
-                    self.displayRatio = self.scaleLargestTo / @as(f32, @floatFromInt(aLastHeight));
-                    self.ratio = @divTrunc(@as(f32, @floatFromInt(aLastHeight)), self.scaleLargestTo);
+                if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) > self.scaleLargestTo) {
+                    self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight)));
+                    self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))), self.scaleLargestTo);
                     _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_PORTRAIT }).?, "appendfloat", .{ self.displayRatio }))), self, self.SET_LAST_SIZE_METHOD_NAME });
-                    aLastWidth = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastWidth)) * self.displayRatio)));
-                    aLastHeight = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastHeight)) * self.displayRatio)));
+                    aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
+                    aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
                     _ = Inheritance.call(self.scalableListener.?, "scale", .{ self.ratio });
                 } else {
                     self.ratio = 1.0;
                     _ = Inheritance.call(self.scalableListener.?, "scale", .{ self.ratio });
                 }
             } else {
-                if (@as(f32, @floatFromInt(aLastWidth)) > self.scaleLargestTo) {
-                    self.displayRatio = self.scaleLargestTo / @as(f32, @floatFromInt(aLastWidth));
-                    self.ratio = @divTrunc(@as(f32, @floatFromInt(aLastWidth)), self.scaleLargestTo);
+                if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) > self.scaleLargestTo) {
+                    self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth)));
+                    self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))), self.scaleLargestTo);
                     _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE }).?, "appendfloat", .{ self.displayRatio }))), self, self.SET_LAST_SIZE_METHOD_NAME });
-                    aLastWidth = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastWidth)) * self.displayRatio)));
-                    aLastHeight = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastHeight)) * self.displayRatio)));
+                    aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
+                    aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
                     _ = Inheritance.call(self.scalableListener.?, "scale", .{ self.ratio });
                 } else {
                     self.ratio = 1.0;
@@ -241,16 +256,16 @@ pub const DisplayInfoSingleton = struct {
         self.full[@intCast(self.WIDTH)] = aFullWidth;
         self.full[@intCast(self.HEIGHT)] = aFullHeight;
         self.last[@intCast(self.WIDTH)] = aLastWidth;
-        self.lastHalf[@intCast(self.WIDTH)] = (self.last[@intCast(self.WIDTH)] >> @intCast(1));
+        self.lastHalf[@intCast(self.WIDTH)] = (Inheritance.promote(self.last[@intCast(self.WIDTH)]) >> @intCast(1));
         self.last[@intCast(self.HEIGHT)] = aLastHeight;
-        self.lastHalf[@intCast(self.HEIGHT)] = (self.last[@intCast(self.HEIGHT)] >> @intCast(1));
+        self.lastHalf[@intCast(self.HEIGHT)] = (Inheritance.promote(self.last[@intCast(self.HEIGHT)]) >> @intCast(1));
         _ = Inheritance.call(SWTJOGLProcessor.getInstance().?, "setCustom", .{ aLastWidth, aLastHeight, self.ratio });
         _ = Inheritance.call(self, "add", .{ self.SET_LAST_SIZE_METHOD_NAME });
     }
     
 
     pub fn isPortraitWH(self: *Self, lastWidth: i32, lastHeight: i32) bool {
-        _ = self;
+        _ = &self;
         if (lastHeight > lastWidth) {
             return true;
         } else {
@@ -313,31 +328,31 @@ pub const DisplayInfoSingleton = struct {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(stringMaker.?, "append", .{ self.UPDATE_FROM_ORIENTATION_CHANGE }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
                 const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
                 if (operatingSystemInterface.?.isOverScan()) {
-                    aLastWidth = (divide_N73004: { const left_N73004 = Inheritance.arithmetic(.multiply, aLastWidth, operatingSystemInterface.?.getOverScanXPercent()); const right_N73004 = 100; break :divide_N73004 if (comptime @typeInfo(@TypeOf(left_N73004)) == .int or @TypeOf(left_N73004) == comptime_int) @divTrunc(left_N73004, right_N73004) else left_N73004 / right_N73004; });
-                    aLastHeight = (divide_N73059: { const left_N73059 = Inheritance.arithmetic(.multiply, aLastHeight, operatingSystemInterface.?.getOverScanYPercent()); const right_N73059 = 100; break :divide_N73059 if (comptime @typeInfo(@TypeOf(left_N73059)) == .int or @TypeOf(left_N73059) == comptime_int) @divTrunc(left_N73059, right_N73059) else left_N73059 / right_N73059; });
+                    aLastWidth = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastWidth, operatingSystemInterface.?.getOverScanXPercent()), 100);
+                    aLastHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, aLastHeight, operatingSystemInterface.?.getOverScanYPercent()), 100);
                 }
                 if (operatingSystemInterface.?.isScalable()) {
                     if (Inheritance.call(self, "isPortraitWH", .{ aLastWidth, aLastHeight })) {
-                        if (@as(f32, @floatFromInt(aLastHeight)) > self.scaleLargestTo) {
-                            self.displayRatio = self.scaleLargestTo / @as(f32, @floatFromInt(aLastHeight));
-                            self.ratio = @divTrunc(@as(f32, @floatFromInt(aLastHeight)), self.scaleLargestTo);
+                        if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) > self.scaleLargestTo) {
+                            self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight)));
+                            self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))), self.scaleLargestTo);
                             _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
                             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_PORTRAIT }).?, "appendfloat", .{ self.displayRatio }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
-                            aLastWidth = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastWidth)) * self.displayRatio)));
-                            aLastHeight = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastHeight)) * self.displayRatio)));
+                            aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
+                            aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
                             _ = Inheritance.call(self.scalableListener.?, "scale", .{ self.ratio });
                         } else {
                             self.ratio = 1.0;
                             _ = Inheritance.call(self.scalableListener.?, "scale", .{ self.ratio });
                         }
                     } else {
-                        if (@as(f32, @floatFromInt(aLastWidth)) > self.scaleLargestTo) {
-                            self.displayRatio = self.scaleLargestTo / @as(f32, @floatFromInt(aLastWidth));
-                            self.ratio = @divTrunc(@as(f32, @floatFromInt(aLastWidth)), self.scaleLargestTo);
+                        if (Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) > self.scaleLargestTo) {
+                            self.displayRatio = self.scaleLargestTo / Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth)));
+                            self.ratio = @divTrunc(Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))), self.scaleLargestTo);
                             _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
                             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE }).?, "appendfloat", .{ self.displayRatio }))), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
-                            aLastWidth = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastWidth)) * self.displayRatio)));
-                            aLastHeight = @as(i32, @intFromFloat((@as(f32, @floatFromInt(aLastHeight)) * self.displayRatio)));
+                            aLastWidth = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastWidth))) * self.displayRatio)));
+                            aLastHeight = @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(aLastHeight))) * self.displayRatio)));
                             _ = Inheritance.call(self.scalableListener.?, "scale", .{ self.ratio });
                         } else {
                             self.ratio = 1.0;
@@ -354,9 +369,9 @@ pub const DisplayInfoSingleton = struct {
                 self.full[@intCast(self.WIDTH)] = aFullWidth;
                 self.full[@intCast(self.HEIGHT)] = aFullHeight;
                 self.last[@intCast(self.WIDTH)] = aLastWidth;
-                self.lastHalf[@intCast(self.WIDTH)] = (self.last[@intCast(self.WIDTH)] >> @intCast(1));
+                self.lastHalf[@intCast(self.WIDTH)] = (Inheritance.promote(self.last[@intCast(self.WIDTH)]) >> @intCast(1));
                 self.last[@intCast(self.HEIGHT)] = aLastHeight;
-                self.lastHalf[@intCast(self.HEIGHT)] = (self.last[@intCast(self.HEIGHT)] >> @intCast(1));
+                self.lastHalf[@intCast(self.HEIGHT)] = (Inheritance.promote(self.last[@intCast(self.HEIGHT)]) >> @intCast(1));
                 _ = Inheritance.call(SWTJOGLProcessor.getInstance().?, "setCustom", .{ aLastWidth, aLastHeight, self.ratio });
                 _ = Inheritance.call(self, "add", .{ Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
             }
@@ -453,9 +468,9 @@ pub const DisplayInfoSingleton = struct {
 
     pub fn setCustom(self: *Self, width: i32, height: i32) void {
         self.last[@intCast(self.CUSTOM_WIDTH)] = width;
-        self.lastHalf[@intCast(self.CUSTOM_WIDTH)] = (self.last[@intCast(self.CUSTOM_WIDTH)] >> @intCast(1));
+        self.lastHalf[@intCast(self.CUSTOM_WIDTH)] = (Inheritance.promote(self.last[@intCast(self.CUSTOM_WIDTH)]) >> @intCast(1));
         self.last[@intCast(self.CUSTOM_HEIGHT)] = height;
-        self.lastHalf[@intCast(self.CUSTOM_HEIGHT)] = (self.last[@intCast(self.CUSTOM_HEIGHT)] >> @intCast(1));
+        self.lastHalf[@intCast(self.CUSTOM_HEIGHT)] = (Inheritance.promote(self.last[@intCast(self.CUSTOM_HEIGHT)]) >> @intCast(1));
     }
     
 
@@ -465,7 +480,7 @@ pub const DisplayInfoSingleton = struct {
     
 
     pub fn getScalableListener(self: *Self) ?*ScalableListener {
-        return Inheritance.upcast(?*ScalableListener, self.scalableListener);
+        return Inheritance.upcast(?*ScalableListener, Inheritance.upcast(?*ScalableListener, self.scalableListener));
     }
     
 

@@ -37,7 +37,13 @@ pub const CategoryUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -45,7 +51,7 @@ pub const CategoryUtil = struct {
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        const count: i32 = Inheritance.callStatic(StringUtils, "countMatches", .{ Object.toString(Object.of(categoryPath)), AbPathData.getInstance().?.SEPARATOR });
+        const count: i32 = Inheritance.callStatic(StringUtils, "countMatches", .{ Object.toString(Object.of(categoryPath)), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         return count;
     }
     
@@ -55,16 +61,16 @@ pub const CategoryUtil = struct {
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
         const attributes: ?*NamedNodeMap = Inheritance.upcast(?*NamedNodeMap, node.?.getAttributes());
-        const attrNode: ?*Attr = Inheritance.cast(?*Attr, Inheritance.call(attributes.?, "getNamedItem", .{ CategoryData.getInstance().?.LABEL }));
-        if (attrNode != null) {
+        const attrNode: ?*Attr = Inheritance.upcast(?*Attr, Inheritance.cast(?*Attr, Inheritance.call(attributes.?, "getNamedItem", .{ Inheritance.fieldPointer(CategoryData.getInstance().?, "LABEL").* })));
+        if (!Object.isNull(attrNode)) {
             return Inheritance.upcast(?*String, attrNode.?.getValue());
         } else {
-            const labelNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ CategoryData.getInstance().?.LABEL, node.?.getChildNodes() }));
-            if (labelNode != null) {
+            const labelNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ Inheritance.fieldPointer(CategoryData.getInstance().?, "LABEL").*, node.?.getChildNodes() }));
+            if (!Object.isNull(labelNode)) {
                 return Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ labelNode }));
             }
         }
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
 };
 

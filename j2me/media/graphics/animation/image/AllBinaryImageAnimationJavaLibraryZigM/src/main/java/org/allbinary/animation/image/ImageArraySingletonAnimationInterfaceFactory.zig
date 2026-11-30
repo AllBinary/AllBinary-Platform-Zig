@@ -36,9 +36,15 @@ pub const ImageArraySingletonAnimationInterfaceFactory = struct {
     pub fn create1(imageArray: []?*Image) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SingletonAnimationInterfaceFactory, "create1", .{ Inheritance.callStatic(ImageArrayAnimation, "create2", .{ imageArray, AnimationBehavior.getInstance() }) }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(imageArray);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, imageArray: []?*Image) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.callStatic(ImageArrayAnimation, "create2", .{ imageArray, AnimationBehavior.getInstance() }) });
+        Inheritance.bindOverrides(this);
     }
 };
 

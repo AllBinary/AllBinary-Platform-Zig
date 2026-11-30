@@ -33,11 +33,19 @@ pub const VirtualKeyboardEventHandler = struct {
     base: BasicEventHandler = undefined,
     SHOW_EVENT: ?*VirtualKeyboardEvent = null,
     HIDE_EVENT: ?*VirtualKeyboardEvent = null,
-    var gameKeyEventHandler: ?*VirtualKeyboardEventHandler = undefined;
+    var gameKeyEventHandler: ?*VirtualKeyboardEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         gameKeyEventHandler = VirtualKeyboardEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,24 +55,32 @@ pub const VirtualKeyboardEventHandler = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*VirtualKeyboardEventHandler {
-        return Inheritance.upcast(?*VirtualKeyboardEventHandler, VirtualKeyboardEventHandler.gameKeyEventHandler);
+        Self.jclinit();
+        return Inheritance.upcast(?*VirtualKeyboardEventHandler, Inheritance.upcast(?*VirtualKeyboardEventHandler, VirtualKeyboardEventHandler.gameKeyEventHandler));
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const virtualKeyboardEventListenerInterface: ?*VirtualKeyboardEventListenerInterface = Inheritance.cast(?*VirtualKeyboardEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const virtualKeyboardEventListenerInterface: ?*VirtualKeyboardEventListenerInterface = Inheritance.upcast(?*VirtualKeyboardEventListenerInterface, Inheritance.cast(?*VirtualKeyboardEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(virtualKeyboardEventListenerInterface.?, "onVirtualKeyboardEvent", .{ Inheritance.cast(?*VirtualKeyboardEvent, eventObject) });
     }
     

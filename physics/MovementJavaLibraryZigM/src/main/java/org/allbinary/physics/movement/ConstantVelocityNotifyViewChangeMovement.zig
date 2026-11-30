@@ -45,12 +45,18 @@ pub const ConstantVelocityNotifyViewChangeMovement = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Movement.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        this.speedBasicDecimal = Inheritance.upcast(@TypeOf(this.speedBasicDecimal), BasicDecimal.ZERO_BIGDECIMAL);
+        this.speedBasicDecimal = Inheritance.upcast(@TypeOf(this.speedBasicDecimal), (jclinit_N65914: { Inheritance.clinit(BasicDecimal); break :jclinit_N65914 Inheritance.Declaring(BasicDecimal, "ZERO_BIGDECIMAL").ZERO_BIGDECIMAL; }));
         this.basicVelocityProperties = BasicVelocityProperties.create();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -63,9 +69,9 @@ pub const ConstantVelocityNotifyViewChangeMovement = struct {
 
     pub fn moveOutsideRadius(self: *Self, layer: ?*AllBinaryLayer, radius: i64, angle: i32, otherAngle: i32) void {
         const scaleFactorValue: i32 = self.speedBasicDecimal.?.getScaledFactorValue();
-        const xVector: i32 = Inheritance.number(i32, ((divide_N66307: { const left_N66307 = Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ radius, angle }); const right_N66307 = scaleFactorValue; break :divide_N66307 if (comptime @typeInfo(@TypeOf(left_N66307)) == .int or @TypeOf(left_N66307) == comptime_int) @divTrunc(left_N66307, right_N66307) else left_N66307 / right_N66307; })));
-        const yVector: i32 = Inheritance.number(i32, ((divide_N66393: { const left_N66393 = Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ radius, angle }); const right_N66393 = scaleFactorValue; break :divide_N66393 if (comptime @typeInfo(@TypeOf(left_N66393)) == .int or @TypeOf(left_N66393) == comptime_int) @divTrunc(left_N66393, right_N66393) else left_N66393 / right_N66393; })));
-        const zVector: i32 = Inheritance.number(i32, ((divide_N66479: { const left_N66479 = Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ radius, otherAngle }); const right_N66479 = scaleFactorValue; break :divide_N66479 if (comptime @typeInfo(@TypeOf(left_N66479)) == .int or @TypeOf(left_N66479) == comptime_int) @divTrunc(left_N66479, right_N66479) else left_N66479 / right_N66479; })));
+        const xVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ radius, angle }), scaleFactorValue)));
+        const yVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ radius, angle }), scaleFactorValue)));
+        const zVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ radius, otherAngle }), scaleFactorValue)));
         _ = Inheritance.call(layer.?, "moveDXYZ", .{ xVector, yVector, zVector });
     }
     

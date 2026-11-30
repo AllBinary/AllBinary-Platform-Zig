@@ -26,13 +26,20 @@ pub const InGameFeatureChoiceGroups = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.InGameFeatureChoiceGroups";
     hashtable: ?*ABHashtable = null,
-    var gameFeatureChoiceGroupsExclusive: ?*InGameFeatureChoiceGroups = undefined;
-    var gameFeatureChoiceGroupsMultiple: ?*InGameFeatureChoiceGroups = undefined;
+    var gameFeatureChoiceGroupsExclusive: ?*InGameFeatureChoiceGroups = null;
+    var gameFeatureChoiceGroupsMultiple: ?*InGameFeatureChoiceGroups = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         gameFeatureChoiceGroupsExclusive = InGameFeatureChoiceGroups.create();
         gameFeatureChoiceGroupsMultiple = InGameFeatureChoiceGroups.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,25 +48,34 @@ pub const InGameFeatureChoiceGroups = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getExclusiveInstance() ?*InGameFeatureChoiceGroups {
-        return Inheritance.upcast(?*InGameFeatureChoiceGroups, InGameFeatureChoiceGroups.gameFeatureChoiceGroupsExclusive);
+        Self.jclinit();
+        return Inheritance.upcast(?*InGameFeatureChoiceGroups, Inheritance.upcast(?*InGameFeatureChoiceGroups, InGameFeatureChoiceGroups.gameFeatureChoiceGroupsExclusive));
     }
     
 
     pub fn getMultipleInstance() ?*InGameFeatureChoiceGroups {
-        return Inheritance.upcast(?*InGameFeatureChoiceGroups, InGameFeatureChoiceGroups.gameFeatureChoiceGroupsMultiple);
+        Self.jclinit();
+        return Inheritance.upcast(?*InGameFeatureChoiceGroups, Inheritance.upcast(?*InGameFeatureChoiceGroups, InGameFeatureChoiceGroups.gameFeatureChoiceGroupsMultiple));
     }
     
 
     pub fn get(self: *Self) ?*ABHashtable {
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
     
 

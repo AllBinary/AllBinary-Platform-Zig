@@ -30,9 +30,9 @@ pub const CategoryLoaderInterface = struct {
     object: Object,
     base: CategoryModifierTreeInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getDocFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*Document,
-    getFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface,
-    getAllFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface,
+    getDocFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*Document,
+    getFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface,
+    getAllFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface,
 
     pub fn getDoc(self: *Self, categoryInterface: ?*CategoryInterface) ?*Document {
         return self.getDocFn(self.pointer, categoryInterface);
@@ -52,23 +52,24 @@ pub const CategoryLoaderInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getDoc(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*Document {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Document, Inheritance.receiver(implementation, "getDoc").getDoc(categoryInterface));
+            fn getDoc(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*Document {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Document, Inheritance.call(implementation, "getDoc", .{ categoryInterface }));
             }
-            fn get(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "get").get(categoryInterface));
+            fn get(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "get", .{ categoryInterface }));
             }
-            fn getAll(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*CategoryInterface, Inheritance.receiver(implementation, "getAll").getAll(categoryInterface));
+            fn getAll(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) ?*CategoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*CategoryInterface, Inheritance.call(implementation, "getAll", .{ categoryInterface }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

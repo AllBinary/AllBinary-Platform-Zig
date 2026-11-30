@@ -12,27 +12,42 @@ const PathParser = @import("org/allbinary/animation/PathParser.zig").PathParser;
 pub const PolygonRasterizer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.PolygonRasterizer";
-    var instance: ?*PolygonRasterizer = undefined;
+    var instance: ?*PolygonRasterizer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PolygonRasterizer.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PolygonRasterizer {
-        return Inheritance.upcast(?*PolygonRasterizer, PolygonRasterizer.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PolygonRasterizer, Inheritance.upcast(?*PolygonRasterizer, PolygonRasterizer.instance));
     }
     
 
     pub fn getPixelBuffer(self: *Self, svgPath: ?*String, pathX: []i32, pathY: []i32, pixelBuffer: []i32, width: i32, height: i32) []i32 {
-        _ = self;
+        _ = &self;
         const pointCount: i32 = Inheritance.callStatic(PathParser, "parsePath", .{ svgPath, pathX, pathY, @as(i32, @intCast(pathX.len)) });
         {
             var i: i32 = 0;
@@ -46,7 +61,7 @@ pub const PolygonRasterizer = struct {
     
 
     pub fn fillPolygon(self: *Self, polyX: []i32, polyY: []i32, numPoints: i32, buffer: []i32, width: i32, height: i32, colorRGB: i32) void {
-        _ = self;
+        _ = &self;
         if (numPoints < 3) {
             return;
         }
@@ -140,7 +155,7 @@ pub const PolygonRasterizer = struct {
 
     pub fn main(self: *Self, args: []?*String) void {
         _ = args;
-        _ = self;
+        _ = &self;
         const width: i32 = 100;
         const height: i32 = 100;
         const pathX: []i32 = array_N68730: { const array_N68730_array = allocator.alloc(i32, @intCast(200)) catch unreachable; @memset(array_N68730_array, 0); break :array_N68730 array_N68730_array; };

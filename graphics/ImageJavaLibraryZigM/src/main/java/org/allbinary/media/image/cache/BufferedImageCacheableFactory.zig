@@ -32,12 +32,18 @@ pub const BufferedImageCacheableFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, key: ?Object) ?*CacheableInterface {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*CacheableInterface, Inheritance.callStatic(BufferedImageCacheable, "create1", .{ Inheritance.cast(?*BufferedImageInfo, key) }));
     }
 };

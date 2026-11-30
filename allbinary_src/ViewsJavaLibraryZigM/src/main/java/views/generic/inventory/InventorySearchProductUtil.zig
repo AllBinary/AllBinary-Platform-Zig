@@ -33,6 +33,9 @@ const TransformStoreDocumentFactory = @import("org/allbinary/logic/visual/transf
 const TransformInfoHttpSearch = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpSearch.zig").TransformInfoHttpSearch;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InventorySearchProductUtil = struct {
     const Self = @This();
@@ -40,11 +43,18 @@ pub const InventorySearchProductUtil = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     ITEM_NOT_FOUND: ?*String = null,
-    var instance: ?*InventorySearchProductUtil = undefined;
+    var instance: ?*InventorySearchProductUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InventorySearchProductUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,15 +64,23 @@ pub const InventorySearchProductUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*InventorySearchProductUtil {
-        return Inheritance.upcast(?*InventorySearchProductUtil, InventorySearchProductUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InventorySearchProductUtil, Inheritance.upcast(?*InventorySearchProductUtil, InventorySearchProductUtil.instance));
     }
     
 
@@ -71,21 +89,21 @@ pub const InventorySearchProductUtil = struct {
         { // try
             const inventoryEntityInterface: ?*InventoryEntity = Inheritance.upcast(?*InventoryEntity, Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance());
             const itemInterface: ?*ItemInterface = Inheritance.upcast(?*ItemInterface, Inheritance.call(inventoryEntityInterface.?, "getItem", .{ product }));
-            if (itemInterface != null) {
+            if (!Object.isNull(itemInterface)) {
                 const viewDocumentInterface: ?*TransformDocumentInterface = Inheritance.upcast(?*TransformDocumentInterface, Inheritance.callStatic(TransformStoreDocumentFactory, "getInstance", .{ searchRequest }));
                 _ = Inheritance.call(viewDocumentInterface.?.getBaseNode().?, "appendChild", .{ Inheritance.call(Inheritance.callStatic(BasicItemView, "create2", .{ itemInterface, BasicArrayListD.create() }), "toXmlNode", .{ viewDocumentInterface.?.getDoc() }) });
                 const success: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(XmlDocumentHelper, "toString", .{ viewDocumentInterface.?.getDoc() }));
                 const outputStr: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(StoreTransformer, "create2", .{ abeClientInformation, Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttpSearch, "create1", .{ searchRequest })) }), "translate", .{ success }));
-                return outputStr;
+                return Inheritance.upcast(?*String, outputStr);
             } else {
-                return self.ITEM_NOT_FOUND;
+                return Inheritance.upcast(?*String, self.ITEM_NOT_FOUND);
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRODUCTSEARCHLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.FAILURE, self, String.literal("getProduct"), e });
+//             if (Inheritance.call((jclinit_N67016: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67016 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRODUCTSEARCHLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "FAILURE").*, self, String.literal("getProduct"), e });
 //             }
-//             std.debug.panic("{any}", .{exception: { _ = String.literal("Failed to getProduct"); break :exception error.Exception; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Failed to getProduct") }; break :exception error.Exception; }});
     }
 };
 

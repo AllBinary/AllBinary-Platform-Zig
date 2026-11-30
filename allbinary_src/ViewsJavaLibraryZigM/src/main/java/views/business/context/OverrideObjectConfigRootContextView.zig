@@ -33,6 +33,9 @@ const TransformTemplateInterface = @import("org/allbinary/logic/visual/transform
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OverrideObjectConfigRootContextView = struct {
     const Self = @This();
@@ -48,52 +51,58 @@ pub const OverrideObjectConfigRootContextView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N66313: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66313 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("View Name: "), Inheritance.receiver(transformInfoInterface.?, "getName").getName()), this, String.literal("OverrideObjectRootContextView()") });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn view(self: *Self) ?*String {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N66494: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66494 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("View Name: "), Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName()), self, String.literal("view()") });
             }
-            const rootTransformInfoInterface: ?*TransformInfoInterface = Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttp, "create1", .{ Inheritance.cast(?*TransformInfoHttp, Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface()) }));
+            const rootTransformInfoInterface: ?*TransformInfoInterface = Inheritance.upcast(?*TransformInfoInterface, Inheritance.cast(?*TransformInfoInterface, Inheritance.callStatic(TransformInfoHttp, "create1", .{ Inheritance.cast(?*TransformInfoHttp, Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface()) })));
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.SPACE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
             const nameStart: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
-            if (Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName().?, "indexOf", .{ GeneratorTransformInfoData.NAME }) > 0) {
-                _ = Inheritance.call(rootTransformInfoInterface.?, "setName", .{ String.plus(nameStart, GeneratorTransformInfoData.NAME) });
-            } else if (Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName().?, "indexOf", .{ RootTransformInfoData.NAME }) > 0) {
-                _ = Inheritance.call(rootTransformInfoInterface.?, "setName", .{ String.plus(nameStart, RootTransformInfoData.NAME) });
+            if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName().?, "indexOf", .{ (jclinit_N66890: { Inheritance.clinit(GeneratorTransformInfoData); break :jclinit_N66890 Inheritance.Declaring(GeneratorTransformInfoData, "NAME").NAME; }) }), 0)) {
+                _ = Inheritance.call(rootTransformInfoInterface.?, "setName", .{ String.plus(nameStart, (jclinit_N67098: { Inheritance.clinit(GeneratorTransformInfoData); break :jclinit_N67098 Inheritance.Declaring(GeneratorTransformInfoData, "NAME").NAME; })) });
+            } else if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName().?, "indexOf", .{ (jclinit_N66948: { Inheritance.clinit(RootTransformInfoData); break :jclinit_N66948 Inheritance.Declaring(RootTransformInfoData, "NAME").NAME; }) }), 0)) {
+                _ = Inheritance.call(rootTransformInfoInterface.?, "setName", .{ String.plus(nameStart, (jclinit_N67038: { Inheritance.clinit(RootTransformInfoData); break :jclinit_N67038 Inheritance.Declaring(RootTransformInfoData, "NAME").NAME; })) });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("Override Currently Not Supported"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Override Currently Not Supported") }; break :exception error.Exception; }});
             }
             const overrideObjectConfigDocument: ?*Document = Inheritance.upcast(?*Document, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getObjectConfigInterface").getObjectConfigInterface().?, "toXmlDoc").toXmlDoc());
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N67189: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67189 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Retrieved OverrideObjectConfig: "), Inheritance.callStatic(XmlDocumentHelper, "toString", .{ overrideObjectConfigDocument })), self, String.literal("view()") });
             }
             const transformFactory: ?*TransformFactory = Inheritance.upcast(?*TransformFactory, TransformFactory.getInstance());
             const rootComponentInterface: ?*TransformInterface = Inheritance.upcast(?*TransformInterface, Inheritance.call(transformFactory.?, "getInstance", .{ Inheritance.fieldPointer(self, "abeClientInformation").*, Inheritance.receiver(rootTransformInfoInterface.?, "getName").getName(), rootTransformInfoInterface }));
-            const transformTemplateInterface: ?*TransformTemplateInterface = Inheritance.cast(?*TransformTemplateInterface, rootComponentInterface);
+            const transformTemplateInterface: ?*TransformTemplateInterface = Inheritance.upcast(?*TransformTemplateInterface, Inheritance.cast(?*TransformTemplateInterface, rootComponentInterface));
             const componentInterface: ?*TransformInterface = Inheritance.upcast(?*TransformInterface, Inheritance.call(transformFactory.?, "getInstance", .{ Inheritance.fieldPointer(self, "abeClientInformation").*, transformTemplateInterface.?.getName(), Inheritance.receiver(rootComponentInterface.?, "getTransformInfoInterface").getTransformInfoInterface() }));
             const transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface = Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.call(TransformInfoObjectConfigAndManipulatorFactory.getInstance().?, "getInstance", .{ Inheritance.fieldPointer(self, "abeClientInformation").*, Inheritance.receiver(componentInterface.?, "getTransformInfoInterface").getTransformInfoInterface(), overrideObjectConfigDocument }));
             _ = Inheritance.call(Inheritance.receiver(componentInterface.?, "getTransformInfoInterface").getTransformInfoInterface().?, "setObjectConfigInterface", .{ transformInfoObjectConfigInterface });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N67719: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67719 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Set OverrideObjectConfig: "), Object.toString(Object.of(Inheritance.receiverOf(Inheritance.receiver(componentInterface.?, "getTransformInfoInterface").getTransformInfoInterface().?, "getObjectConfigInterface").getObjectConfigInterface()))), self, String.literal("view()") });
             }
             return Inheritance.upcast(?*String, Inheritance.receiver(componentInterface.?, "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N67887: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67887 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

@@ -37,11 +37,18 @@ pub const VectorRotationGenerator = struct {
     logUtil: ?*LogUtil = null,
     vectorAnimationUtil: ?*VectorAnimationUtil = null,
     angleFactory: ?*AngleFactory = null,
-    var instance: ?*VectorRotationGenerator = undefined;
+    var instance: ?*VectorRotationGenerator = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = VectorRotationGenerator.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,15 +59,23 @@ pub const VectorRotationGenerator = struct {
     
 
     pub fn getInstance() ?*VectorRotationGenerator {
-        return Inheritance.upcast(?*VectorRotationGenerator, VectorRotationGenerator.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*VectorRotationGenerator, Inheritance.upcast(?*VectorRotationGenerator, VectorRotationGenerator.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -72,8 +87,8 @@ pub const VectorRotationGenerator = struct {
     pub fn getInstanceFrames(self: *Self, width: i32, height: i32, points: [][]i32, frames: i32) [][][]i32 {
         { // try
             const totalAngle: i16 = Inheritance.fieldPointer(self.angleFactory.?, "TOTAL_ANGLE").*;
-            const angleIncrement: i32 = @divTrunc(@as(i32, @intCast(totalAngle)), frames);
-            const pointsBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ @divTrunc(@as(i32, @intCast(totalAngle)), angleIncrement) }));
+            const angleIncrement: i32 = @divTrunc(Inheritance.number(i32, totalAngle), frames);
+            const pointsBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ @divTrunc(Inheritance.number(i32, totalAngle), angleIncrement) }));
             const pointBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ @as(i32, @intCast(points.len)) }));
             const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
             const size: i32 = @as(i32, @intCast(points.len));
@@ -84,7 +99,7 @@ pub const VectorRotationGenerator = struct {
                 }
             }
             var index: i32 = 0;
-            while (index < @as(i32, @intCast(totalAngle))) {
+            while (index < Inheritance.number(i32, totalAngle)) {
                 _ = Inheritance.call(pointsBasicArrayList.?, "add", .{ Inheritance.call(self, "getListAtAngle", .{ width, height, pointBasicArrayList, Inheritance.call(self.angleFactory.?, "getAt", .{ index }) }) });
                 index += angleIncrement;
             }
@@ -100,7 +115,7 @@ pub const VectorRotationGenerator = struct {
 
     // throws Exception
     pub fn getListAtAngle(self: *Self, width: i32, height: i32, pointBasicArrayList: ?*BasicArrayList, angle: ?*Angle) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const graphicsPipe: ?*BasicGraphicsPipeline = Inheritance.callStatic(BasicGraphicsPipeline, "create1", .{ pointBasicArrayList });
         _ = graphicsPipe.?.createMatrix();
         _ = Inheritance.call(graphicsPipe.?, "translate", .{ -(width >> @intCast(1)), -(height >> @intCast(1)) });

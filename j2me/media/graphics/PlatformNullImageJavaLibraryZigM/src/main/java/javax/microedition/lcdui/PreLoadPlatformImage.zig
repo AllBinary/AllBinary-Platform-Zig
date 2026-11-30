@@ -25,24 +25,40 @@ pub const PreLoadPlatformImage = struct {
     const Self = @This();
     pub const java_name = "javax.microedition.lcdui.PreLoadPlatformImage";
     base: PlatformImage = undefined,
-    var instance: ?*PreLoadPlatformImage = undefined;
+    var instance: ?*PreLoadPlatformImage = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PreLoadPlatformImage.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PlatformImage);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PlatformImage.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*PreLoadPlatformImage {
-        return Inheritance.upcast(?*PreLoadPlatformImage, PreLoadPlatformImage.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PreLoadPlatformImage, Inheritance.upcast(?*PreLoadPlatformImage, PreLoadPlatformImage.instance));
     }
 };
 

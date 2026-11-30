@@ -75,7 +75,14 @@ pub const TitleAnimation = struct {
     pub fn create7(animationInterfaceArray: []?*IndexedAnimation, basicColorArray: []?*BasicColor, dxArray: []i32, dyArray: []i32, y: i32, width: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SpecialAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(animationInterfaceArray, basicColorArray, dxArray, dyArray, y, width, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, animationInterfaceArray: []?*IndexedAnimation, basicColorArray: []?*BasicColor, dxArray: []i32, dyArray: []i32, y: i32, width: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.lastFrameStartTime = this.systemWrapper.?.currentTimeMillis();
         this.animationInterfaceArray = animationInterfaceArray;
@@ -87,14 +94,13 @@ pub const TitleAnimation = struct {
         this.widthP = width;
         _ = this.reset();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn nextFrame(self: *Self) void {
         const currentTime: i64 = self.systemWrapper.?.currentTimeMillis();
         const totalTimeElapsed: i64 = currentTime - self.lastFrameStartTime;
-        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior());
+        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior()));
         if (Inheritance.arithmetic(.greater, totalTimeElapsed, Inheritance.fieldPointer(indexedAnimationBehavior.?, "frameDelayTime").*)) {
             _ = self.previousFrame();
             self.lastFrameStartTime = currentTime;
@@ -106,7 +112,7 @@ pub const TitleAnimation = struct {
     
 
     pub fn isComplete(self: *Self) bool {
-        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior());
+        const indexedAnimationBehavior: ?*IndexedAnimationBehavior = Inheritance.upcast(?*IndexedAnimationBehavior, Inheritance.cast(?*IndexedAnimationBehavior, Inheritance.receiver(self, "getAnimationBehavior").getAnimationBehavior()));
         if (Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopTotal").* == -1 or Inheritance.arithmetic(.less, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopIndex").*, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopTotal").*) or self.getFrame() != 0) {
             return false;
         } else {
@@ -117,12 +123,12 @@ pub const TitleAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
@@ -180,7 +186,7 @@ pub const TitleAnimation = struct {
         _ = ay;
         var x: i32 = 0;
         if (self.widthP != @as(i32, std.math.minInt(i32))) {
-            x = ((divide_N68755: { const left_N68755 = (Inheritance.arithmetic(.subtract, self.displayInfoSingleton.?.getLastWidth(), self.widthP)); const right_N68755 = 2; break :divide_N68755 if (comptime @typeInfo(@TypeOf(left_N68755)) == .int or @TypeOf(left_N68755) == comptime_int) @divTrunc(left_N68755, right_N68755) else left_N68755 / right_N68755; }));
+            x = (Inheritance.divide((Inheritance.arithmetic(.subtract, self.displayInfoSingleton.?.getLastWidth(), self.widthP)), 2));
         }
         var deltaX: i32 = 0;
         var deltaY: i32 = 0;

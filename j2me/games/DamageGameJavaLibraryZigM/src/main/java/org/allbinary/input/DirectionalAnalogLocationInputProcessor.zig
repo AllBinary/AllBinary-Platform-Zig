@@ -50,19 +50,26 @@ pub const DirectionalAnalogLocationInputProcessor = struct {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         
         this.gameKeyFactory = Inheritance.upcast(?*GameKeyFactory, GameKeyFactory.getInstance());
-        this.leftGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
-        this.rightGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
-        this.upGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
-        this.downGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
-        this.leftTriggerGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
-        this.rightTriggerGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, GameKeyEvent.NONE);
+        this.leftGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N66094: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66094 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
+        this.rightGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N66140: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66140 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
+        this.upGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N66186: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66186 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
+        this.downGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N66232: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66232 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
+        this.leftTriggerGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N66278: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66278 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
+        this.rightTriggerGameKeyEvent = Inheritance.upcast(?*GameKeyEvent, (jclinit_N66324: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66324 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }));
     }
     
 
     pub fn create1(inputProcessorArray: []?*GameInputProcessor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AnalogLocationInputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(inputProcessorArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, inputProcessorArray: []?*GameInputProcessor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.inputProcessorArray = inputProcessorArray;
         { // try
@@ -77,7 +84,6 @@ pub const DirectionalAnalogLocationInputProcessor = struct {
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -113,7 +119,7 @@ pub const DirectionalAnalogLocationInputProcessor = struct {
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

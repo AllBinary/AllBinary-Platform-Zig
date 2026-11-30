@@ -30,11 +30,18 @@ pub const DamageUtil = struct {
     pub const java_name = "org.allbinary.game.combat.damage.DamageUtil";
     logUtil: ?*LogUtil = null,
     COLLIDE: ?*String = null,
-    var instance: ?*DamageUtil = undefined;
+    var instance: ?*DamageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DamageUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,28 +51,36 @@ pub const DamageUtil = struct {
     
 
     pub fn getInstance() ?*DamageUtil {
-        return Inheritance.upcast(?*DamageUtil, DamageUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DamageUtil, Inheritance.upcast(?*DamageUtil, DamageUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn process(self: *Self, damageableInterface: ?*DamageableInterface, damageableInterface2: ?*DamageableInterface) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(damageableInterface.?, "damage", .{ Inheritance.call(damageableInterface2.?, "getDamage", .{ 0 }), 0 });
     }
     
 
     // throws Exception
     pub fn debugDamage(self: *Self, collidableInterfaceCompositeInterface1: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) void {
-        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, collidableInterfaceCompositeInterface);
+        const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, collidableInterfaceCompositeInterface));
         const damage: i32 = Inheritance.call(collidableDestroyableDamageableLayer.?, "getDamage", .{ 0 });
         if (damage > 20000) {
             const stringBuffer: ?*StringMaker = StringMaker.create();

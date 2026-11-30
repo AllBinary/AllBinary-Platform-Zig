@@ -28,11 +28,18 @@ pub const ImageTypeUtil = struct {
     JPG: ?*String = null,
     GIF: ?*String = null,
     list: ?*BasicArrayList = null,
-    var SINGLETON: ?*ImageTypeUtil = undefined;
+    var SINGLETON: ?*ImageTypeUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = ImageTypeUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,13 +51,20 @@ pub const ImageTypeUtil = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.list.?, "add", .{ this.JPG });
         _ = Inheritance.call(this.list.?, "add", .{ this.GIF });
         _ = Inheritance.call(this.list.?, "add", .{ this.PNG });
-        return this;
     }
     
 
@@ -60,7 +74,7 @@ pub const ImageTypeUtil = struct {
         {
             var index: i32 = self.list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const name: ?*String = Inheritance.cast(?*String, Inheritance.call(self.list.?, "get", .{ index }));
+            const name: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.list.?, "get", .{ index })));
             if (Inheritance.call(mediaFileType.?, "compareTo", .{ name }) == 0) {
                 return true;
             }
@@ -71,7 +85,8 @@ pub const ImageTypeUtil = struct {
     
 
     pub fn getInstance() ?*ImageTypeUtil {
-        return Inheritance.upcast(?*ImageTypeUtil, ImageTypeUtil.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageTypeUtil, Inheritance.upcast(?*ImageTypeUtil, ImageTypeUtil.SINGLETON));
     }
 };
 

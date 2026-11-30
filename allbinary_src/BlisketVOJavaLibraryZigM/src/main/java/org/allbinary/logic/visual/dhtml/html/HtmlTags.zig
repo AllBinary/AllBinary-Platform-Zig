@@ -37,14 +37,20 @@ pub const HtmlTags = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.htmlTagVector = Inheritance.upcast(@TypeOf(this.htmlTagVector), BasicArrayListD.create());
-        return this;
     }
     
 
     pub fn get(self: *Self, index: i32) ?*HtmlTag {
-        return Inheritance.cast(?*HtmlTag, Inheritance.call(self.htmlTagVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HtmlTag, Inheritance.upcast(?*HtmlTag, Inheritance.cast(?*HtmlTag, Inheritance.call(self.htmlTagVector.?, "get", .{ index }))));
     }
     
 

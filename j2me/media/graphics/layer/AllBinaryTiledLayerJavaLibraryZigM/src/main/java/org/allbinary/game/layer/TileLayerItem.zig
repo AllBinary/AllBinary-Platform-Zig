@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Screen = @import("javax/microedition/lcdui/Screen.zig").Screen;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Screen = @import("javax/microedition/lcdui/Screen.zig").Screen;
 const ABCustomItem = @import("org/allbinary/graphics/form/item/ABCustomItem.zig").ABCustomItem;
 const ABCustomItemInterface = @import("org/allbinary/graphics/form/item/ABCustomItemInterface.zig").ABCustomItemInterface;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
@@ -39,21 +39,27 @@ pub const TileLayerItem = struct {
     
 
     pub fn create6(label: ?*String, tiledLayer: ?*AllBinaryTiledLayer, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
-        _ = layout;
-        _ = altText;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ABCustomItem, "create3", .{ label, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(label, tiledLayer, layout, altText, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, label: ?*String, tiledLayer: ?*AllBinaryTiledLayer, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = layout;
+        _ = altText;
+        Inheritance.construct(&this.base, "create3", .{ label, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         this.tiledLayer = tiledLayer;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setOwner(self: *Self, owner: ?*Screen) void {
         _ = owner;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -99,7 +105,12 @@ pub const TileLayerItem = struct {
         _ = graphics;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
+    }
+    
+
+    pub fn getLabel(self: *Self) ?*String {
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getLabel").getLabel());
     }
 };
 

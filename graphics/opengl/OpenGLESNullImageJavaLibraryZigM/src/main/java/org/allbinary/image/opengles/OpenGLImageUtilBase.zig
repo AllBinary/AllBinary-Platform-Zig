@@ -31,7 +31,13 @@ pub const OpenGLImageUtilBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -39,7 +45,7 @@ pub const OpenGLImageUtilBase = struct {
         _ = alphaBitmap;
         _ = originalBitmap;
         _ = index;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -49,7 +55,7 @@ pub const OpenGLImageUtilBase = struct {
         _ = originalBitmap;
         _ = alpha;
         _ = basicColor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -57,7 +63,7 @@ pub const OpenGLImageUtilBase = struct {
     // throws IOException
     pub fn createImage(self: *Self, name: ?*String) ?*OpenGLBitmap {
         _ = name;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -65,7 +71,7 @@ pub const OpenGLImageUtilBase = struct {
     // throws IOException
     pub fn createImageFromInputStream(self: *Self, inputStream: ?*InputStream) ?*OpenGLBitmap {
         _ = inputStream;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

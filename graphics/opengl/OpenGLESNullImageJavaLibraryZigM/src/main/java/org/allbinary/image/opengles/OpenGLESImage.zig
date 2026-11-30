@@ -47,14 +47,22 @@ pub const OpenGLESImage = struct {
     imageProcessor: ?*OpenGLESImageProcessor = null,
     openGLESImageTranslate: ?*OpenGLESImageTranslate = null,
     // Implements OpenGLSurfaceChangedInterface
-    pub var NULL_OPENGL_IMAGE: ?*OpenGLESImage = undefined;
-    pub var texture2dList: ?*BasicArrayList = undefined;
+    pub var NULL_OPENGL_IMAGE: ?*OpenGLESImage = null;
+    pub var texture2dList: ?*BasicArrayList = null;
     pub const TYPE: i32 = 4;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_OPENGL_IMAGE = Inheritance.callStatic(OpenGLESImage, "create3", .{ NullImage.NULL_IMAGE, PlatformBitmapBaseFactory.NULL_PLATFORM_BITMAP_BASE_FACTORY, PlatformTextureBaseFactory.NULL_PLATFORM_TEXTURE_BASE_FACTORY });
+        NULL_OPENGL_IMAGE = Inheritance.callStatic(OpenGLESImage, "create3", .{ (jclinit_N65920: { Inheritance.clinit(NullImage); break :jclinit_N65920 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }), (jclinit_N65936: { Inheritance.clinit(PlatformBitmapBaseFactory); break :jclinit_N65936 Inheritance.Declaring(PlatformBitmapBaseFactory, "NULL_PLATFORM_BITMAP_BASE_FACTORY").NULL_PLATFORM_BITMAP_BASE_FACTORY; }), (jclinit_N65952: { Inheritance.clinit(PlatformTextureBaseFactory); break :jclinit_N65952 Inheritance.Declaring(PlatformTextureBaseFactory, "NULL_PLATFORM_TEXTURE_BASE_FACTORY").NULL_PLATFORM_TEXTURE_BASE_FACTORY; }) });
         texture2dList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Image);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -68,27 +76,34 @@ pub const OpenGLESImage = struct {
     
 
     pub fn create3(image: ?*Image, bitmapFactory: ?*PlatformBitmapBaseFactory, textureFactory: ?*PlatformTextureBaseFactory) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Image.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(image, bitmapFactory, textureFactory);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, image: ?*Image, bitmapFactory: ?*PlatformBitmapBaseFactory, textureFactory: ?*PlatformTextureBaseFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.openGLBitmap = Inheritance.upcast(@TypeOf(this.openGLBitmap), Inheritance.call(bitmapFactory.?, "createBitmap", .{ image }));
         this.textureFactory = textureFactory;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn set(self: *Self, gl: ?*GL) void {
         _ = gl;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn initTexture(self: *Self, gl: ?*GL10) bool {
         _ = gl;
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -103,7 +118,7 @@ pub const OpenGLESImage = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -112,12 +127,12 @@ pub const OpenGLESImage = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return OpenGLESImage.TYPE;
     }
 };

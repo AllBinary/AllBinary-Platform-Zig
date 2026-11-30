@@ -41,11 +41,17 @@ pub const RandomPatrolAI = struct {
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasePatrolAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ hashtable, ownerLayerInterface, gameInput });
         this.initFields();
         _ = this.updateRandomDistance();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -58,9 +64,9 @@ pub const RandomPatrolAI = struct {
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
         _ = Inheritance.receiver(&self.base, "update").update();
-        _ = Inheritance.call(&self.base, "processKeyAI", .{ Inheritance.fieldPointer(self, "keyDirection").* });
+        _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ Inheritance.fieldPointer(self, "keyDirection").* });
         if (self.changedDirection) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66149: { Inheritance.clinit(Canvas); break :jclinit_N66149 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
             _ = self.updateRandomDistance();
             self.changedDirection = false;
         }

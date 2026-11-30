@@ -31,6 +31,7 @@ const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathD
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const WorkFlowData = @import("org/allbinary/logic/control/workflow/WorkFlowData.zig").WorkFlowData;
 const WorkFlowInterface = @import("org/allbinary/logic/control/workflow/WorkFlowInterface.zig").WorkFlowInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RequestWorkFlowFactory = struct {
     const Self = @This();
@@ -40,7 +41,13 @@ pub const RequestWorkFlowFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -49,9 +56,9 @@ pub const RequestWorkFlowFactory = struct {
         _ = response;
         _ = servletConfig;
         _ = servletContext;
-        const httpRequest: ?*HttpServletRequest = Inheritance.cast(?*HttpServletRequest, request);
+        const httpRequest: ?*HttpServletRequest = Inheritance.upcast(?*HttpServletRequest, Inheritance.cast(?*HttpServletRequest, request));
         const requestCommand: ?*String = Inheritance.upcast(?*String, httpRequest.?.getPathInfo());
-        const index: i32 = Inheritance.call(requestCommand.?, "indexOf", .{ AbPathData.getInstance().?.SEPARATOR });
+        const index: i32 = Inheritance.call(requestCommand.?, "indexOf", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         const storeName: ?*String = Inheritance.upcast(?*String, requestCommand.?.substring2(0, index));
         const requestName: ?*String = Inheritance.upcast(?*String, requestCommand.?.substring2(index, requestCommand.?.length()));
         return Inheritance.upcast(?*WorkFlowInterface, Inheritance.call(Inheritance.receiverOf(WorkFlowEntityFactory.getInstance().?, "create2").create2().?, "get", .{ requestName, storeName }));
@@ -60,7 +67,7 @@ pub const RequestWorkFlowFactory = struct {
 
     // throws Exception, LicensingException
     pub fn getInstance(hashMap: ?*HashMap, pageContext: ?*PageContext) ?*WorkFlowInterface {
-        const workFlowName: ?*String = Inheritance.cast(?*String, Inheritance.call(pageContext.?.getRequest().?, "getParameter", .{ WorkFlowData.getInstance().?.NAME }));
+        const workFlowName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(pageContext.?.getRequest().?, "getParameter", .{ Inheritance.fieldPointer(WorkFlowData.getInstance().?, "NAME").* })));
         const weblisketSession: ?*WeblisketSession = Inheritance.callStatic(WeblisketSession, "create2", .{ hashMap, pageContext });
         const storeName: ?*String = Inheritance.upcast(?*String, weblisketSession.?.getStoreName());
         return Inheritance.upcast(?*WorkFlowInterface, Inheritance.call(Inheritance.receiverOf(WorkFlowEntityFactory.getInstance().?, "create2").create2().?, "get", .{ workFlowName, storeName }));

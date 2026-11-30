@@ -39,20 +39,26 @@ pub const ImageComparisonResultFrameCacheable = struct {
     pub fn create2(imageComparisonResult: ?*ImageComparisonResult, frame: ?*Long) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(imageComparisonResult, frame);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, imageComparisonResult: ?*ImageComparisonResult, frame: ?*Long) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setImageComparisonResult", .{ imageComparisonResult });
         this.frame = frame;
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.frame);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.frame));
     }
     
 
     pub fn getFrame(self: *Self) ?*Long {
-        return self.frame;
+        return Inheritance.upcast(?*Long, self.frame);
     }
     
 
@@ -62,7 +68,7 @@ pub const ImageComparisonResultFrameCacheable = struct {
     
 
     pub fn getImageComparisonResult(self: *Self) ?*ImageComparisonResult {
-        return self.imageComparisonResult;
+        return Inheritance.upcast(?*ImageComparisonResult, self.imageComparisonResult);
     }
     
 

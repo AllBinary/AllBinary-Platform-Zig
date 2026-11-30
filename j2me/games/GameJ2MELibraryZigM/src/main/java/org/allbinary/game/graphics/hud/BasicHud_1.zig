@@ -75,7 +75,7 @@ pub const BasicHud_1 = struct {
         this.location = 0;
         this.direction = 0;
         this.bufferZone = 0;
-        this.hudGraphicsPosition = Inheritance.upcast(?*HudGraphicsPosition, HudGraphicsPosition.NULL_HUD_GRAPHICS_POSITION);
+        this.hudGraphicsPosition = Inheritance.upcast(?*HudGraphicsPosition, (jclinit_N66614: { Inheritance.clinit(HudGraphicsPosition); break :jclinit_N66614 Inheritance.Declaring(HudGraphicsPosition, "NULL_HUD_GRAPHICS_POSITION").NULL_HUD_GRAPHICS_POSITION; }));
         this.x = 0;
         this.y = 0;
         this.basicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*);
@@ -89,6 +89,13 @@ pub const BasicHud_1 = struct {
     pub fn create4(location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(location, direction, bufferZone, basicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setLocation", .{ location });
         _ = Inheritance.call(this, "setDirection", .{ direction });
@@ -96,7 +103,6 @@ pub const BasicHud_1 = struct {
         _ = Inheritance.call(this, "onDisplayChangeEvent", .{ Inheritance.fieldPointer(DisplayInfoSingleton.getInstance().?, "displayChangeEvent").* });
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         this.color = basicColor.?.intValue();
-        return this;
     }
     
 
@@ -133,27 +139,27 @@ pub const BasicHud_1 = struct {
         if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMLEFT").* == self.getLocation()) {
             x = self.bufferZone + 2;
             y = height - maxHeight - self.bufferZone;
-            anchor = Graphics.BOTTOM & Graphics.LEFT;
+            anchor = (jclinit_N68964: { Inheritance.clinit(Graphics); break :jclinit_N68964 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; }) & (jclinit_N68980: { Inheritance.clinit(Graphics); break :jclinit_N68980 Inheritance.Declaring(Graphics, "LEFT").LEFT; });
         } else if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMRIGHT").* == self.getLocation()) {
             x = width - maxWidth;
             y = height - maxHeight - self.bufferZone;
-            anchor = Graphics.BOTTOM & Graphics.RIGHT;
+            anchor = (jclinit_N68811: { Inheritance.clinit(Graphics); break :jclinit_N68811 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; }) & (jclinit_N68827: { Inheritance.clinit(Graphics); break :jclinit_N68827 Inheritance.Declaring(Graphics, "RIGHT").RIGHT; });
         } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPLEFT").* == self.getLocation()) {
             x = self.bufferZone + 2;
             y = self.bufferZone + 5;
-            anchor = Anchor.TOP_LEFT;
+            anchor = (jclinit_N68674: { Inheritance.clinit(Anchor); break :jclinit_N68674 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPRIGHT").* == self.getLocation()) {
             x = width - maxWidth;
             y = self.bufferZone + 5;
-            anchor = Graphics.TOP & Graphics.RIGHT;
+            anchor = (jclinit_N68542: { Inheritance.clinit(Graphics); break :jclinit_N68542 Inheritance.Declaring(Graphics, "TOP").TOP; }) & (jclinit_N68558: { Inheritance.clinit(Graphics); break :jclinit_N68558 Inheritance.Declaring(Graphics, "RIGHT").RIGHT; });
         } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPCENTER").* == self.getLocation()) {
             x = (@divTrunc((width - maxWidth), 2));
             y = self.bufferZone + 5;
-            anchor = Graphics.TOP & Graphics.HCENTER;
+            anchor = (jclinit_N68405: { Inheritance.clinit(Graphics); break :jclinit_N68405 Inheritance.Declaring(Graphics, "TOP").TOP; }) & (jclinit_N68421: { Inheritance.clinit(Graphics); break :jclinit_N68421 Inheritance.Declaring(Graphics, "HCENTER").HCENTER; });
         } else if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMCENTER").* == self.getLocation()) {
             x = (@divTrunc((width - maxWidth), 2));
             y = height - maxHeight - self.bufferZone;
-            anchor = Graphics.BOTTOM & Graphics.HCENTER;
+            anchor = (jclinit_N68251: { Inheritance.clinit(Graphics); break :jclinit_N68251 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; }) & (jclinit_N68267: { Inheritance.clinit(Graphics); break :jclinit_N68267 Inheritance.Declaring(Graphics, "HCENTER").HCENTER; });
         } else if (Inheritance.fieldPointer(basicHudFactory.?, "ABSOLUTE").* == self.getLocation()) {
             x = maxHeight;
             y = maxWidth;
@@ -176,7 +182,7 @@ pub const BasicHud_1 = struct {
     
 
     pub fn getPoint(self: *Self, x: i32, y: i32) ?*GPoint {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*GPoint, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ x, y }));
     }
     
@@ -202,7 +208,7 @@ pub const BasicHud_1 = struct {
     
 
     pub fn getHudGraphicsPosition(self: *Self) ?*HudGraphicsPosition {
-        return self.hudGraphicsPosition;
+        return Inheritance.upcast(?*HudGraphicsPosition, self.hudGraphicsPosition);
     }
     
 
@@ -227,7 +233,7 @@ pub const BasicHud_1 = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 

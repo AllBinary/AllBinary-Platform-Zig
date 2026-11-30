@@ -29,11 +29,17 @@ pub const ObjectPermutationVisitor = struct {
     pub fn create1(data: []?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(data);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, data: []?Object) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.data = data;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -41,7 +47,7 @@ pub const ObjectPermutationVisitor = struct {
         _ = anyType;
         _ = Inheritance.call(self.stringBuilder.?, "delete", .{ 0, self.stringBuilder.?.length() });
         _ = Inheritance.call(self, "print", .{ self.data, self.stringBuilder });
-        return Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
     
 
@@ -52,7 +58,7 @@ pub const ObjectPermutationVisitor = struct {
     
 
     pub fn print2(self: *Self, data: []?Object, stringBuilder: ?*StringMaker) void {
-        _ = self;
+        _ = &self;
         const tsUtil: ?*TsUtil = Inheritance.upcast(?*TsUtil, TsUtil.getInstance());
         const size: i32 = @as(i32, @intCast(data.len));
         {

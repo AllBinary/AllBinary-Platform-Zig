@@ -24,17 +24,25 @@ const BasicArrayListS = @import("org/allbinary/util/BasicArrayListS.zig").BasicA
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const BasicGeographicMapCellPositionFactory = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMapCellPositionFactory.zig").BasicGeographicMapCellPositionFactory;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CellPositionsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.CellPositionsUtil";
     reusableSingleThreadedSurroundingList: ?*BasicArrayList = null,
     surroundArray: [][]i32 = &.{},
-    var instance: ?*CellPositionsUtil = undefined;
+    var instance: ?*CellPositionsUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CellPositionsUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,27 +51,35 @@ pub const CellPositionsUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CellPositionsUtil {
-        return Inheritance.upcast(?*CellPositionsUtil, CellPositionsUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CellPositionsUtil, Inheritance.upcast(?*CellPositionsUtil, CellPositionsUtil.instance));
     }
     
 
     // throws Exception
     pub fn getAll(self: *Self, geographicMapInterface: ?*BasicGeographicMap, topRightGeographicMapCellPosition: ?*GeographicMapCellPosition, columns: i32, rows: i32, reusableList: ?*BasicArrayList) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         _ = reusableList.?.clear();
         const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
         const lastColumn: i32 = Inheritance.receiver(topRightGeographicMapCellPosition.?, "getColumn").getColumn() + columns;
         const lastRow: i32 = Inheritance.receiver(topRightGeographicMapCellPosition.?, "getRow").getRow() + rows;
-        if ((columns > 1 and lastColumn > Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getColumns").getColumns()) or (rows > 1 and lastRow > Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getRows").getRows())) {
-            return reusableList;
+        if ((columns > 1 and Inheritance.arithmetic(.greater, lastColumn, Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getColumns").getColumns())) or (rows > 1 and Inheritance.arithmetic(.greater, lastRow, Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getRows").getRows()))) {
+            return Inheritance.upcast(?*BasicArrayList, reusableList);
         }
         {
             var rowIndex: i32 = 0;
@@ -77,7 +93,7 @@ pub const CellPositionsUtil = struct {
             }
             }
         }
-        return reusableList;
+        return Inheritance.upcast(?*BasicArrayList, reusableList);
     }
     
 
@@ -87,12 +103,12 @@ pub const CellPositionsUtil = struct {
         {
             var index: i32 = occupyList.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const layerGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(occupyList.?, "get", .{ index }));
+            const layerGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(occupyList.?, "get", .{ index })));
             const surroundingGeographicMapCellPositionList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getAllSurroundingAt", .{ geographicMapInterface, layerGeographicMapCellPosition, self.reusableSingleThreadedSurroundingList }));
             {
                 var index2: i32 = surroundingGeographicMapCellPositionList.?.size() - 1;
                 while (index2 >= 0) : (index2 -= 1) {
-                const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(surroundingGeographicMapCellPositionList.?, "get", .{ index2 }));
+                const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(surroundingGeographicMapCellPositionList.?, "get", .{ index2 })));
                 if (!Inheritance.call(reusableList.?, "contains", .{ geographicMapCellPosition }) and !Inheritance.call(occupyList.?, "contains", .{ geographicMapCellPosition })) {
                     _ = Inheritance.call(reusableList.?, "add", .{ geographicMapCellPosition });
                 }
@@ -100,7 +116,7 @@ pub const CellPositionsUtil = struct {
             }
             }
         }
-        return reusableList;
+        return Inheritance.upcast(?*BasicArrayList, reusableList);
     }
     
 
@@ -114,15 +130,15 @@ pub const CellPositionsUtil = struct {
         {
             var index: i32 = 0;
             while (index < 8) : (index += 1) {
-            column = Inheritance.receiver(layerGeographicMapCellPosition.?, "getColumn").getColumn() + self.surroundArray[@intCast(index)][@intCast(0)];
-            row = Inheritance.receiver(layerGeographicMapCellPosition.?, "getRow").getRow() + self.surroundArray[@intCast(index)][@intCast(1)];
+            column = Inheritance.plus(Inheritance.receiver(layerGeographicMapCellPosition.?, "getColumn").getColumn(), self.surroundArray[@intCast(index)][@intCast(0)]);
+            row = Inheritance.plus(Inheritance.receiver(layerGeographicMapCellPosition.?, "getRow").getRow(), self.surroundArray[@intCast(index)][@intCast(1)]);
             if (Inheritance.call(tiledLayer.?, "isOnTileLayer", .{ column, row })) {
                 const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ column, row }));
                 _ = Inheritance.call(reusableSurroundingList.?, "add", .{ geographicMapCellPosition });
             }
             }
         }
-        return reusableSurroundingList;
+        return Inheritance.upcast(?*BasicArrayList, reusableSurroundingList);
     }
 };
 

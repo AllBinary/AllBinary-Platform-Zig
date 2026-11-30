@@ -31,7 +31,7 @@ pub const LayerManagerEvent = struct {
     crud: ?*String = null,
 
     fn initFields(this: *Self) void {
-        this.layerInterface = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.layerInterface = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65724: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65724 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
         
     }
     
@@ -39,16 +39,22 @@ pub const LayerManagerEvent = struct {
     pub fn create2(layerManager: ?*LayerManager, crud: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ layerManager }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(layerManager, crud);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, layerManager: ?*LayerManager, crud: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ layerManager });
         this.initFields();
         this.crud = crud;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.layerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.layerInterface);
     }
     
 

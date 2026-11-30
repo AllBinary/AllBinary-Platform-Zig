@@ -39,13 +39,20 @@ pub const BasicPlatormGeographicMapCellType = struct {
         const types: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ 1 }));
         _ = Inheritance.call(types.?, "add", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ @"type" }) });
         const basicPlatormGeographicMapCellType: ?*BasicPlatormGeographicMapCellType = Inheritance.callStatic(BasicPlatormGeographicMapCellType, "create1", .{ types });
-        return basicPlatormGeographicMapCellType;
+        return Inheritance.upcast(?*BasicPlatormGeographicMapCellType, basicPlatormGeographicMapCellType);
     }
     
 
     pub fn create1(types: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(types);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, types: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         const size: i32 = types.?.size();
         const typeArray: []i32 = array_N66079: { const array_N66079_array = allocator.alloc(i32, @intCast(size)) catch unreachable; @memset(array_N66079_array, 0); break :array_N66079 array_N66079_array; };
@@ -56,12 +63,11 @@ pub const BasicPlatormGeographicMapCellType = struct {
             while (index < size) : (index += 1) {
             typeAsInteger = Inheritance.upcast(@TypeOf(typeAsInteger), (Inheritance.cast(?*Integer, Inheritance.call(types.?, "get", .{ index }))));
             @"type" = typeAsInteger.?.intValue();
-            Inheritance.callStatic(GeographicMapCellType, "create2", .{ @"type", 0 });
+            _ = Inheritance.callStatic(GeographicMapCellType, "create2", .{ @"type", 0 });
             typeArray[@intCast(index)] = @"type";
             }
         }
         this.types = typeArray;
-        return this;
     }
     
 

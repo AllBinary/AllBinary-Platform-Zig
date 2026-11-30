@@ -34,11 +34,18 @@ pub const CanvasDrawLineString = struct {
     y: i32 = 0,
     fontHeight: i32 = 0,
     // Implements UpdateMyFontInterface
-    pub var NULL_CANVAS_DRAW_LINE_STRING: ?*CanvasDrawLineString = undefined;
+    pub var NULL_CANVAS_DRAW_LINE_STRING: ?*CanvasDrawLineString = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_CANVAS_DRAW_LINE_STRING = Inheritance.callStatic(CanvasDrawLineString, "create2", .{ 0, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,12 +58,19 @@ pub const CanvasDrawLineString = struct {
     
 
     pub fn create2(x: i32, y: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(x, y);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, x: i32, y: i32) void {
+        _ = &this;
         this.initFields();
         this.x = x;
         this.y = y;
-        return this;
     }
     
 

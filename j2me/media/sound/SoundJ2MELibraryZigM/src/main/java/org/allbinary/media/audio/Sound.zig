@@ -37,26 +37,32 @@ pub const Sound = struct {
 
     fn initFields(this: *Self) void {
         
-        this.player = Inheritance.upcast(?*Player, NoPlayer.NO_PLAYER);
+        this.player = Inheritance.upcast(?*Player, (jclinit_N65736: { Inheritance.clinit(NoPlayer); break :jclinit_N65736 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; }));
     }
     
 
     pub fn create1(resource: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(resource);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, resource: ?*String) void {
+        _ = &this;
         this.initFields();
         this.resource = resource;
-        return this;
     }
     
 
     pub fn getResource(self: *Self) ?*String {
-        return self.resource;
+        return Inheritance.upcast(?*String, self.resource);
     }
     
 
     pub fn getPlayerP(self: *Self) ?*Player {
-        return self.player;
+        return Inheritance.upcast(?*Player, self.player);
     }
     
 
@@ -67,12 +73,12 @@ pub const Sound = struct {
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getDuration(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     

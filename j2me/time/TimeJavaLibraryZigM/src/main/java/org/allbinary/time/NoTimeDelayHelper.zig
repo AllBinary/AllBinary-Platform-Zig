@@ -24,39 +24,54 @@ pub const NoTimeDelayHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.NoTimeDelayHelper";
     base: TimeDelayHelper = undefined,
-    pub var SINGLETON: ?*NoTimeDelayHelper = undefined;
+    pub var SINGLETON: ?*NoTimeDelayHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NoTimeDelayHelper.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(TimeDelayHelper);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 0 }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ 0 });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isTimeTNT(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn isTimeSinceTNT(self: *Self, delay: i32) bool {
         _ = delay;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn isTime(self: *Self, currentTime: i64) bool {
         _ = currentTime;
-        _ = self;
+        _ = &self;
         return true;
     }
     
@@ -64,7 +79,7 @@ pub const NoTimeDelayHelper = struct {
     pub fn isTimeSince(self: *Self, delay: i32, currentTime: i64) bool {
         _ = delay;
         _ = currentTime;
-        _ = self;
+        _ = &self;
         return true;
     }
 };

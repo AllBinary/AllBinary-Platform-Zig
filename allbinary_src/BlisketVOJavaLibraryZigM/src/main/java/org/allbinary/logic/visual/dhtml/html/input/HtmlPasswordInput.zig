@@ -31,11 +31,17 @@ pub const HtmlPasswordInput = struct {
     pub fn create4(before: ?*String, name: ?*String, value: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HtmlLengthInput, "create5", .{ before, HtmlInputData.getInstance().?.PASSWORD, name, value, after }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(before, name, value, after);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, before: ?*String, name: ?*String, value: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ before, Inheritance.fieldPointer(HtmlInputData.getInstance().?, "PASSWORD").*, name, value, after });
         _ = Inheritance.call(this, "setSize", .{ Inheritance.callStatic(Integer, "create1", .{ 32 }) });
         _ = Inheritance.call(this, "setMaxLength", .{ Inheritance.callStatic(Integer, "create1", .{ 128 }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

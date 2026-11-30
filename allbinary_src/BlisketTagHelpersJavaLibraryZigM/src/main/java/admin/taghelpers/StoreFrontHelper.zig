@@ -45,34 +45,40 @@ pub const StoreFrontHelper = struct {
     
 
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
-        _ = pageContext;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TagHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        _ = pageContext;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        const storeName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ StoreFrontData.getInstance().?.NAME }));
-        if (storeName != null) {
+        const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* })));
+        if (!Object.isNull(storeName)) {
             this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ storeName }));
-            this.currentLocation = Inheritance.upcast(@TypeOf(this.currentLocation), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ CommonSeps.getInstance().?.SPACE, String.literal("%20") }), "all", .{ Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHostName").getCurrentHostName() + Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHostNamePath").getCurrentHostNamePath() }));
-            this.currentHomeLocation = Inheritance.upcast(@TypeOf(this.currentHomeLocation), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ CommonSeps.getInstance().?.SPACE, String.literal("%20") }), "all", .{ Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHomeHostName").getCurrentHomeHostName() + Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHomeHostNamePath").getCurrentHomeHostNamePath() }));
+            this.currentLocation = Inheritance.upcast(@TypeOf(this.currentLocation), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*, String.literal("%20") }), "all", .{ Inheritance.plus(Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHostName").getCurrentHostName(), Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHostNamePath").getCurrentHostNamePath()) }));
+            this.currentHomeLocation = Inheritance.upcast(@TypeOf(this.currentHomeLocation), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*, String.literal("%20") }), "all", .{ Inheritance.plus(Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHomeHostName").getCurrentHomeHostName(), Inheritance.receiver(this.storeFrontInterface.?, "getCurrentHomeHostNamePath").getCurrentHomeHostNamePath()) }));
         } else {
             const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
             this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), StoreFront.create());
-            this.currentLocation = Inheritance.upcast(@TypeOf(this.currentLocation), stringUtil.?.EMPTY_STRING);
-            this.currentHomeLocation = Inheritance.upcast(@TypeOf(this.currentHomeLocation), stringUtil.?.EMPTY_STRING);
+            this.currentLocation = Inheritance.upcast(@TypeOf(this.currentLocation), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
+            this.currentHomeLocation = Inheritance.upcast(@TypeOf(this.currentHomeLocation), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getCurrentLocation(self: *Self) ?*String {
-        return self.currentLocation;
+        return Inheritance.upcast(?*String, self.currentLocation);
     }
     
 
     pub fn getCurrentHomeLocation(self: *Self) ?*String {
-        return self.currentHomeLocation;
+        return Inheritance.upcast(?*String, self.currentHomeLocation);
     }
 };
 

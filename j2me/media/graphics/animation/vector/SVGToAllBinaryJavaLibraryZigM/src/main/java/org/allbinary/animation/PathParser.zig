@@ -12,6 +12,7 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const FixedPoint = @import("org/allbinary/animation/FixedPoint.zig").FixedPoint;
 const PGUtil = @import("org/allbinary/animation/PGUtil.zig").PGUtil;
 const Double = @import("java/lang/Double.zig").Double;
+const StringBuffer = @import("java/lang/StringBuffer.zig").StringBuffer;
 
 pub const PathParser = struct {
     const Self = @This();
@@ -20,13 +21,19 @@ pub const PathParser = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn tokenize(d: ?*String) []?*String {
         const tokens: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const sb: std.ArrayList(u8) = std.ArrayList(u8).init(allocator);
+        const sb: ?*StringBuffer = StringBuffer.create();
         {
             var i: i32 = 0;
             while (i < d.?.length()) : (i += 1) {
@@ -159,7 +166,7 @@ pub const PathParser = struct {
 
     pub fn isCommand(tok: ?*String) bool {
         const c: u16 = Inheritance.call(tok.?, "charAt", .{ 0 });
-        return Inheritance.call(String.literal("MmLlVvCcZz").?, "indexOf", .{ c }) >= 0;
+        return Inheritance.arithmetic(.greater_equal, Inheritance.call(String.literal("MmLlVvCcZz").?, "indexOf", .{ c }), 0);
     }
 };
 

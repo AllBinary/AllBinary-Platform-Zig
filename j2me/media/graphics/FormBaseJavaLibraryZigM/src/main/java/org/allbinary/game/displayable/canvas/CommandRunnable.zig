@@ -48,10 +48,16 @@ pub const CommandRunnable = struct {
     pub fn create2(commandFormInputProcessor: ?*CommandFormInputProcessor, command: ?*Command) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(commandFormInputProcessor, command);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, commandFormInputProcessor: ?*CommandFormInputProcessor, command: ?*Command) void {
+        _ = &this;
         this.initFields();
         this.commandFormInputProcessor = commandFormInputProcessor;
         this.command = command;
-        return this;
     }
     
 

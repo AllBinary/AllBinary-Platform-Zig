@@ -27,11 +27,19 @@ pub const GameStatisticsFactory = struct {
     pub const java_name = "org.allbinary.canvas.GameStatisticsFactory";
     base: AndroidGameStatistics = undefined,
     stringBuffer: ?*StringMaker = null,
-    var SINGLETON: ?*AndroidGameStatistics = undefined;
+    var SINGLETON: ?*AndroidGameStatistics = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.upcast(?*AndroidGameStatistics, GameStatisticsFactory.create());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AndroidGameStatistics);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,17 +47,25 @@ pub const GameStatisticsFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AndroidGameStatistics.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*AndroidGameStatistics {
-        return Inheritance.upcast(?*AndroidGameStatistics, GameStatisticsFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*AndroidGameStatistics, Inheritance.upcast(?*AndroidGameStatistics, GameStatisticsFactory.SINGLETON));
     }
     
 
@@ -63,7 +79,7 @@ pub const GameStatisticsFactory = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.base.toString() }).?, "append", .{ Object.toString(Object.of(self.stringBuffer)) }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.valueOf(&self.base) }).?, "append", .{ Object.toString(Object.of(self.stringBuffer)) }))));
     }
 };
 

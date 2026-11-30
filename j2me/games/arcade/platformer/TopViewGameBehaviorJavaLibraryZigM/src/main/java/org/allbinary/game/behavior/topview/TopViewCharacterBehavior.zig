@@ -24,6 +24,7 @@ const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/B
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const GeographicMapCellType = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellType.zig").GeographicMapCellType;
 const BasicTopViewGeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geography/map/topview/BasicTopViewGeographicMapCellTypeFactory.zig").BasicTopViewGeographicMapCellTypeFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TopViewCharacterBehavior = struct {
     const Self = @This();
@@ -32,7 +33,13 @@ pub const TopViewCharacterBehavior = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -44,7 +51,7 @@ pub const TopViewCharacterBehavior = struct {
         _ = y;
         _ = geographicMapInterfaceArray;
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -53,19 +60,19 @@ pub const TopViewCharacterBehavior = struct {
         _ = geographicMapInterfaceArray;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn hasSolidBlock(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType) bool {
-        _ = self;
+        _ = &self;
         const size: i32 = @as(i32, @intCast(geographicMapInterfaceArray.len));
         var basicTopViewGeographicMapCellTypeFactory: ?*BasicTopViewGeographicMapCellTypeFactory = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            basicTopViewGeographicMapCellTypeFactory = Inheritance.cast(?*BasicTopViewGeographicMapCellTypeFactory, geographicMapInterfaceArray[@intCast(index)].?.getGeographicMapCellTypeFactory());
-            if (Inheritance.call(basicTopViewGeographicMapCellTypeFactory.?.BLOCK_CELL_TYPE.?, "isType", .{ geographicMapCellTypeArray[@intCast(index)] })) {
+            basicTopViewGeographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(basicTopViewGeographicMapCellTypeFactory), Inheritance.cast(?*BasicTopViewGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterfaceArray[@intCast(index)].?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
+            if (Inheritance.call(Inheritance.fieldPointer(basicTopViewGeographicMapCellTypeFactory.?, "BLOCK_CELL_TYPE").*.?, "isType", .{ geographicMapCellTypeArray[@intCast(index)] })) {
                 return true;
             }
             }

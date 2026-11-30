@@ -32,9 +32,15 @@ pub const HealthBarTwodAnimation = struct {
     pub fn create2(layerInterface: ?*AllBinaryLayer, location: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HealthBarAnimation, "create2", .{ layerInterface, location }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(layerInterface, location);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, layerInterface: ?*AllBinaryLayer, location: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ layerInterface, location });
+        Inheritance.bindOverrides(this);
     }
     
 

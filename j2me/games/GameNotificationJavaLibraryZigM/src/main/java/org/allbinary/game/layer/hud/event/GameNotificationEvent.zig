@@ -45,34 +45,40 @@ pub const GameNotificationEvent = struct {
     pub fn create5(anyType: ?Object, string: ?*String, seconds: ?*Integer, basicColor: ?*BasicColor, permanent: ?*Boolean) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(anyType, string, seconds, basicColor, permanent);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, anyType: ?Object, string: ?*String, seconds: ?*Integer, basicColor: ?*BasicColor, permanent: ?*Boolean) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         _ = Inheritance.call(this, "setString", .{ string });
         this.seconds = seconds;
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         this.removeable = permanent;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getString(self: *Self) ?*String {
-        return self.string;
+        return Inheritance.upcast(?*String, self.string);
     }
     
 
     pub fn getSeconds(self: *Self) ?*Integer {
-        return self.seconds;
+        return Inheritance.upcast(?*Integer, self.seconds);
     }
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 
     pub fn getPermanent(self: *Self) ?*Boolean {
-        return self.removeable;
+        return Inheritance.upcast(?*Boolean, self.removeable);
     }
     
 

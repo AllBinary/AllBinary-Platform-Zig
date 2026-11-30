@@ -23,16 +23,24 @@ const AllBinaryLayer = @import("org/allbinary/layer/AllBinaryLayer.zig").AllBina
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const CellPositionsUtil = @import("org/allbinary/media/graphics/geography/map/CellPositionsUtil.zig").CellPositionsUtil;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LayerCoveringCellPositionsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.geographic.map.LayerCoveringCellPositionsUtil";
     cellPositionsUtil: ?*CellPositionsUtil = null,
-    var instance: ?*LayerCoveringCellPositionsUtil = undefined;
+    var instance: ?*LayerCoveringCellPositionsUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LayerCoveringCellPositionsUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +48,23 @@ pub const LayerCoveringCellPositionsUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LayerCoveringCellPositionsUtil {
-        return Inheritance.upcast(?*LayerCoveringCellPositionsUtil, LayerCoveringCellPositionsUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LayerCoveringCellPositionsUtil, Inheritance.upcast(?*LayerCoveringCellPositionsUtil, LayerCoveringCellPositionsUtil.instance));
     }
     
 
@@ -62,8 +78,8 @@ pub const LayerCoveringCellPositionsUtil = struct {
     // throws Exception
     pub fn getAll(self: *Self, geographicMapInterface: ?*BasicGeographicMap, topLeftGeographicMapCellPosition: ?*GeographicMapCellPosition, layerInterface: ?*AllBinaryLayer, reusableList: ?*BasicArrayList) ?*BasicArrayList {
         _ = reusableList.?.clear();
-        var columns: i32 = (divide_N66247: { const left_N66247 = Inheritance.receiver(layerInterface.?, "getWidth").getWidth(); const right_N66247 = Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getCellWidth").getCellWidth(); break :divide_N66247 if (comptime @typeInfo(@TypeOf(left_N66247)) == .int or @TypeOf(left_N66247) == comptime_int) @divTrunc(left_N66247, right_N66247) else left_N66247 / right_N66247; });
-        var rows: i32 = (divide_N66315: { const left_N66315 = Inheritance.receiver(layerInterface.?, "getHeight").getHeight(); const right_N66315 = Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getCellHeight").getCellHeight(); break :divide_N66315 if (comptime @typeInfo(@TypeOf(left_N66315)) == .int or @TypeOf(left_N66315) == comptime_int) @divTrunc(left_N66315, right_N66315) else left_N66315 / right_N66315; });
+        var columns: i32 = Inheritance.divide(Inheritance.receiver(layerInterface.?, "getWidth").getWidth(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getCellWidth").getCellWidth());
+        var rows: i32 = Inheritance.divide(Inheritance.receiver(layerInterface.?, "getHeight").getHeight(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getCellHeight").getCellHeight());
         if (columns == 0) {
             columns = 1;
         }

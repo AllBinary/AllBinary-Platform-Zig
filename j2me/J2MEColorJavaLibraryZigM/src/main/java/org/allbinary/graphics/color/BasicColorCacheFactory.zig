@@ -28,11 +28,18 @@ pub const BasicColorCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.BasicColorCacheFactory";
     hashtable: ?*ABHashtable = null,
-    var instance: ?*BasicColorCacheFactory = undefined;
+    var instance: ?*BasicColorCacheFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicColorCacheFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,15 +48,23 @@ pub const BasicColorCacheFactory = struct {
     
 
     pub fn getInstance() ?*BasicColorCacheFactory {
-        return Inheritance.upcast(?*BasicColorCacheFactory, BasicColorCacheFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicColorCacheFactory, Inheritance.upcast(?*BasicColorCacheFactory, BasicColorCacheFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -62,12 +77,12 @@ pub const BasicColorCacheFactory = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        var basicColor: ?*BasicColor = Inheritance.cast(?*BasicColor, Inheritance.call(self.hashtable.?, "get", .{ integer }));
+        var basicColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.cast(?*BasicColor, Inheritance.call(self.hashtable.?, "get", .{ integer })));
         if (Object.isNull(basicColor)) {
             basicColor = Inheritance.upcast(@TypeOf(basicColor), Inheritance.call(BasicColorFactory.getInstance().?, "createInstance", .{ integer.?.intValue() }));
             _ = Inheritance.call(self.hashtable.?, "put", .{ integer, basicColor });
         }
-        return basicColor;
+        return Inheritance.upcast(?*BasicColor, basicColor);
     }
 };
 

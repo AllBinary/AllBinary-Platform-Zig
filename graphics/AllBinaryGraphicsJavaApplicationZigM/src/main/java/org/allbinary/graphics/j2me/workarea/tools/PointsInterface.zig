@@ -27,8 +27,8 @@ pub const PointsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getPointsFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    addPointsFn: *const fn (pointer: *anyopaque, vector: ?*BasicArrayList) void,
+    getPointsFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    addPointsFn: *const fn (interface_pointer: *anyopaque, vector: ?*BasicArrayList) void,
 
     pub fn getPoints(self: *Self) ?*BasicArrayList {
         return self.getPointsFn(self.pointer);
@@ -44,19 +44,20 @@ pub const PointsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getPoints(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPoints(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getPoints").getPoints());
             }
-            fn addPoints(pointer: *anyopaque, vector: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addPoints").addPoints(vector);
+            fn addPoints(interface_pointer: *anyopaque, vector: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addPoints", .{ vector });
             }
         };
         const this = allocator.create(Self) catch unreachable;

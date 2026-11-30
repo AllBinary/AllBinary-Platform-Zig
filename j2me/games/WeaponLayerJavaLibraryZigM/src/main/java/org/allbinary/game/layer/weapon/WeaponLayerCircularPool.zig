@@ -34,18 +34,24 @@ pub const WeaponLayerCircularPool = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryLayerCircularPool.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getInstanceWeaponLayer(self: *Self, sourceLayerInterface: ?*AllBinaryLayer, x: i32, y: i32, z: i32, angle: i32, otherAngle: i32, weaponProperties: ?*WeaponProperties, scoreable: ?*ScoreableInterface) ?*WeaponLayer {
-        const weaponLayer: ?*WeaponLayer = Inheritance.cast(?*WeaponLayer, Inheritance.receiver(&self.base, "getNextInstance").getNextInstance());
+        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.cast(?*WeaponLayer, Inheritance.receiver(&self.base, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(weaponLayer.?, "initXYZ", .{ x, y, z });
         _ = Inheritance.call(weaponLayer.?, "init", .{ sourceLayerInterface, angle, otherAngle, weaponProperties, scoreable });
-        return weaponLayer;
+        return Inheritance.upcast(?*WeaponLayer, weaponLayer);
     }
 };
 

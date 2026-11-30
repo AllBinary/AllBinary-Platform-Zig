@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const ValidationInterface = @import("org/allbinary/logic/control/validate/ValidationInterface.zig").ValidationInterface;
 const FontFamilyValidation = @import("org/allbinary/logic/visual/dhtml/style/css/property/font/FontFamilyValidation.zig").FontFamilyValidation;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssPropertyValidationFactory = struct {
     const Self = @This();
@@ -30,13 +31,19 @@ pub const CssPropertyValidationFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(node: ?*Node) ?*ValidationInterface {
-        return Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(FontFamilyValidation, "create1", .{ node }));
+        return Inheritance.upcast(?*ValidationInterface, Inheritance.upcast(?*ValidationInterface, Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(FontFamilyValidation, "create1", .{ node }))));
     }
 };
 

@@ -19,8 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const ListIterator = @import("java/util/ListIterator.zig").ListIterator;
-// const Set = @import("java/util/Set.zig").Set;
+const ListIterator = @import("java/util/ListIterator.zig").ListIterator;
+const Set = @import("java/util/Set.zig").Set;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const StoreFrontData = @import("org/allbinary/business/context/modules/storefront/StoreFrontData.zig").StoreFrontData;
@@ -46,7 +46,10 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const AbSqlBean = @import("org/allbinary/logic/communication/sql/AbSqlBean.zig").AbSqlBean;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const OrderItemsEntityInterface = @import("org/allbinary/data/tables/user/commerce/inventory/order/OrderItemsEntityInterface.zig").OrderItemsEntityInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OrderItemsEntity = struct {
     const Self = @This();
@@ -68,33 +71,39 @@ pub const OrderItemsEntity = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbSqlBean, "create1", .{ HistoryDbInitInfo.create() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ HistoryDbInitInfo.create() });
         this.initFields();
         _ = Inheritance.call(this, "setTableName", .{ this.tableName });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
-    pub fn insert(self: *Self, userName: ?*String, order: ?*OrderInterface) void {
+    pub fn insert2(self: *Self, userName: ?*String, order: ?*OrderInterface) void {
         var vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         { // try
             const basket: ?*BasketInterface = Inheritance.upcast(?*BasketInterface, order.?.getBasket());
             const items: ?*Set = Inheritance.upcast(?*Set, basket.?.getIds());
-            const ZERO_STRING: ?*String = Inheritance.upcast(?*String, TableDataFactory.getInstance().?.ZERO_STRING);
-            const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+            const ZERO_STRING: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(TableDataFactory.getInstance().?, "ZERO_STRING").*);
+            const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
             const inventoryEntity: ?*InventoryEntity = Inheritance.upcast(?*InventoryEntity, Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance());
             const itemsArray: []?Object = items.?.toArray();
             const itemsSize: i32 = @as(i32, @intCast(itemsArray.len));
             {
                 var i: i32 = 0;
                 while (i < itemsSize) : (i += 1) {
-                const item: ?*String = Inheritance.cast(?*String, itemsArray[@intCast(i)]);
+                const item: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, itemsArray[@intCast(i)]));
                 const itemInterface: ?*ItemInterface = Inheritance.upcast(?*ItemInterface, Inheritance.call(inventoryEntity.?, "getItem", .{ item }));
                 vector = Inheritance.upcast(@TypeOf(vector), BasicArrayListD.create());
                 _ = Inheritance.call(vector.?, "add", .{ Inheritance.receiver(OrderItemIdGenerator.create(), "getNext").getNext() });
                 _ = Inheritance.call(vector.?, "add", .{ order.?.getId() });
-                _ = Inheritance.call(vector.?, "add", .{ TableDataFactory.getInstance().?.INTEGER_MAX_VALUE_STRING });
+                _ = Inheritance.call(vector.?, "add", .{ Inheritance.fieldPointer(TableDataFactory.getInstance().?, "INTEGER_MAX_VALUE_STRING").* });
                 _ = Inheritance.call(vector.?, "add", .{ userName });
                 _ = Inheritance.call(vector.?, "add", .{ order.?.getStoreName() });
                 _ = Inheritance.call(vector.?, "add", .{ Inheritance.receiver(itemInterface.?, "getId").getId() });
@@ -138,13 +147,13 @@ pub const OrderItemsEntity = struct {
                 _ = Inheritance.call(self, "insert", .{ vector });
                 }
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Command Success Added: "), items.?.size()), self, INSERT });
+            if (Inheritance.call((jclinit_N69150: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69150 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Command Success Added: "), items.?.size()), self, Inheritance.Declaring(Self, "INSERT").INSERT });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Command Failed: "), Object.toString(Object.of(vector))), self, INSERT, e });
+//             if (Inheritance.call((jclinit_N69286: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69286 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Command Failed: "), Object.toString(Object.of(vector))), self, Inheritance.Declaring(Self, "INSERT").INSERT, e });
 //             }
     }
     
@@ -153,27 +162,27 @@ pub const OrderItemsEntity = struct {
         { // try
             const whereHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
             const updateHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-            _ = Inheritance.call(whereHashMap.?, "put", .{ OrderData.ID, orderId });
-            _ = Inheritance.call(whereHashMap.?, "put", .{ ShippingMethodData.GROUP, groupId });
-            _ = Inheritance.call(updateHashMap.?, "put", .{ OrderHistoryData.STATUS, status });
-            _ = Inheritance.call(&self.base, "updateWhere", .{ whereHashMap, updateHashMap });
+            _ = Inheritance.call(whereHashMap.?, "put", .{ (jclinit_N69622: { Inheritance.clinit(OrderData); break :jclinit_N69622 Inheritance.Declaring(OrderData, "ID").ID; }), orderId });
+            _ = Inheritance.call(whereHashMap.?, "put", .{ (jclinit_N69669: { Inheritance.clinit(ShippingMethodData); break :jclinit_N69669 Inheritance.Declaring(ShippingMethodData, "GROUP").GROUP; }), groupId });
+            _ = Inheritance.call(updateHashMap.?, "put", .{ (jclinit_N69716: { Inheritance.clinit(OrderHistoryData); break :jclinit_N69716 Inheritance.Declaring(OrderHistoryData, "STATUS").STATUS; }), status });
+            _ = Inheritance.callSuper(&self.base, "updateWhere", .{ whereHashMap, updateHashMap });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("setStatus"), e });
+//             if (Inheritance.call((jclinit_N69799: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69799 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("setStatus"), e });
 //             }
     }
     
 
     pub fn isEverythingShipped(self: *Self, orderId: ?*String) bool {
         { // try
-            const itemStatusVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(&self.base, "getColumnWhere", .{ OrderHistoryData.STATUS, OrderData.ID, orderId }));
+            const itemStatusVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callSuper(&self.base, "getColumnWhere", .{ (jclinit_N70054: { Inheritance.clinit(OrderHistoryData); break :jclinit_N70054 Inheritance.Declaring(OrderHistoryData, "STATUS").STATUS; }), (jclinit_N70070: { Inheritance.clinit(OrderData); break :jclinit_N70070 Inheritance.Declaring(OrderData, "ID").ID; }), orderId }));
             const size: i32 = itemStatusVector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const status: ?*String = Inheritance.cast(?*String, Inheritance.call(itemStatusVector.?, "get", .{ index }));
-                if (Inheritance.call(status.?, "compareTo", .{ OrderHistoryData.SHIPPED }) != 0) {
+                const status: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(itemStatusVector.?, "get", .{ index })));
+                if (Inheritance.call(status.?, "compareTo", .{ (jclinit_N70256: { Inheritance.clinit(OrderHistoryData); break :jclinit_N70256 Inheritance.Declaring(OrderHistoryData, "SHIPPED").SHIPPED; }) }) != 0) {
                     return false;
                 }
                 }
@@ -181,8 +190,8 @@ pub const OrderItemsEntity = struct {
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("isEverythingShipped"), e });
+//             if (Inheritance.call((jclinit_N70391: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70391 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("isEverythingShipped"), e });
 //             }
 //             return false;
     }
@@ -192,37 +201,37 @@ pub const OrderItemsEntity = struct {
         { // try
             const basketReview: ?*BasketReview = BasketReview.create();
             const keyValues: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-            _ = Inheritance.call(keyValues.?, "put", .{ OrderData.ID, orderId });
-            const items: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(&self.base, "getRows", .{ keyValues }));
+            _ = Inheritance.call(keyValues.?, "put", .{ (jclinit_N70697: { Inheritance.clinit(OrderData); break :jclinit_N70697 Inheritance.Declaring(OrderData, "ID").ID; }), orderId });
+            const items: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callSuper(&self.base, "getRows", .{ keyValues }));
             const entryData: ?*EntryData = Inheritance.upcast(?*EntryData, EntryData.getInstance());
-            if (items != null and items.?.size() > 0) {
-                const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+            if (!Object.isNull(items) and items.?.size() > 0) {
+                const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
                 const itemsArray: []?Object = items.?.toArray();
                 const itemsSize: i32 = @as(i32, @intCast(itemsArray.len));
                 {
                     var i: i32 = 0;
                     while (i < itemsSize) : (i += 1) {
-                    const itemHashMap: ?*HashMap = Inheritance.cast(?*HashMap, itemsArray[@intCast(i)]);
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ self.basicItemData.?.INBASKETS, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ entryData.?.ENABLE, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ entryData.?.TIMECREATED, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ entryData.?.LASTMODIFIED, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ self.basicItemData.?.GROUPS, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ self.basicItemData.?.OPTIONS, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ self.basicItemData.?.PERMISSIONS, EMPTY_STRING });
-                    _ = Inheritance.call(itemHashMap.?, "put", .{ self.basicItemData.?.SPECIALS, EMPTY_STRING });
+                    const itemHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.cast(?*HashMap, itemsArray[@intCast(i)]));
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(self.basicItemData.?, "INBASKETS").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(entryData.?, "ENABLE").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(entryData.?, "TIMECREATED").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(entryData.?, "LASTMODIFIED").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(self.basicItemData.?, "GROUPS").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(self.basicItemData.?, "OPTIONS").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(self.basicItemData.?, "PERMISSIONS").*, EMPTY_STRING });
+                    _ = Inheritance.call(itemHashMap.?, "put", .{ Inheritance.fieldPointer(self.basicItemData.?, "SPECIALS").*, EMPTY_STRING });
                     const item: ?*Item = Inheritance.callStatic(Item, "create1", .{ itemHashMap });
                     _ = Inheritance.call(basketReview.?, "addItem", .{ item });
                     }
                 }
-                return basketReview;
+                return Inheritance.upcast(?*BasketReview, basketReview);
             } else {
                 return null;
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("getBasketReview"), e });
+//             if (Inheritance.call((jclinit_N71660: { Inheritance.clinit(LogConfigTypes); break :jclinit_N71660 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("getBasketReview"), e });
 //             }
 //             return null;
     }
@@ -234,106 +243,111 @@ pub const OrderItemsEntity = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("CREATE TABLE ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.tableName });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" (") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ entryData.?.ID });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_BIG_INT_UNSIGNED_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderData.ID });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_BIG_INT_UNSIGNED_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingMethodData.GROUP });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_BIG_INT_UNSIGNED_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ UserData.USERNAME });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ StoreFrontData.getInstance().?.NAME });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.ID });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.NUMBER });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.NEWORUSED });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.SUMMARY });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.DISTRIBUTOR });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.IDUSEDBYDISTRIBUTOR });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.PRODUCEDBY });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.PRODUCTIONDATE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.STARTPRODUCTIONDATE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.DESCRIPTION });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.BLOB_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.KEYWORDS });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.CATEGORY });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.TYPE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.SMALLIMAGE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.MEDIUMIMAGE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.LARGEIMAGE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.WEIGHT });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.PRICE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(entryData.?, "ID").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_BIG_INT_UNSIGNED_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N72122: { Inheritance.clinit(OrderData); break :jclinit_N72122 Inheritance.Declaring(OrderData, "ID").ID; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_BIG_INT_UNSIGNED_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N72203: { Inheritance.clinit(ShippingMethodData); break :jclinit_N72203 Inheritance.Declaring(ShippingMethodData, "GROUP").GROUP; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_BIG_INT_UNSIGNED_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N72284: { Inheritance.clinit(UserData); break :jclinit_N72284 Inheritance.Declaring(UserData, "USERNAME").USERNAME; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "ID").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "NUMBER").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "NEWORUSED").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "SUMMARY").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "DISTRIBUTOR").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "IDUSEDBYDISTRIBUTOR").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "PRODUCEDBY").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "PRODUCTIONDATE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "STARTPRODUCTIONDATE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "DESCRIPTION").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "BLOB_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "KEYWORDS").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "CATEGORY").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "TYPE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "SMALLIMAGE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "MEDIUMIMAGE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "LARGEIMAGE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "WEIGHT").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "PRICE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" VARCHAR(20) NOT NULL,") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.COMMENT });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.BLOB_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.CUSTOMS });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_BIG_INT_UNSIGNED_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.basicItemData.?.DOWNLOADS });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_BIG_INT_UNSIGNED_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingMethodData.COST });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.TAX });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingAddressData.NAME });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingAddressData.STREET });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingAddressData.CITY });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingAddressData.STATE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingAddressData.CODE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingAddressData.COUNTRY });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingMethodData.NAME });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ entryData.?.SPECIAL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "COMMENT").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "BLOB_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "CUSTOMS").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_BIG_INT_UNSIGNED_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.basicItemData.?, "DOWNLOADS").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_BIG_INT_UNSIGNED_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74144: { Inheritance.clinit(ShippingMethodData); break :jclinit_N74144 Inheritance.Declaring(ShippingMethodData, "COST").COST; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74225: { Inheritance.clinit(OrderHistoryData); break :jclinit_N74225 Inheritance.Declaring(OrderHistoryData, "TAX").TAX; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74306: { Inheritance.clinit(ShippingAddressData); break :jclinit_N74306 Inheritance.Declaring(ShippingAddressData, "NAME").NAME; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74387: { Inheritance.clinit(ShippingAddressData); break :jclinit_N74387 Inheritance.Declaring(ShippingAddressData, "STREET").STREET; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74468: { Inheritance.clinit(ShippingAddressData); break :jclinit_N74468 Inheritance.Declaring(ShippingAddressData, "CITY").CITY; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74549: { Inheritance.clinit(ShippingAddressData); break :jclinit_N74549 Inheritance.Declaring(ShippingAddressData, "STATE").STATE; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74630: { Inheritance.clinit(ShippingAddressData); break :jclinit_N74630 Inheritance.Declaring(ShippingAddressData, "CODE").CODE; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74711: { Inheritance.clinit(ShippingAddressData); break :jclinit_N74711 Inheritance.Declaring(ShippingAddressData, "COUNTRY").COUNTRY; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74792: { Inheritance.clinit(ShippingMethodData); break :jclinit_N74792 Inheritance.Declaring(ShippingMethodData, "NAME").NAME; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(entryData.?, "SPECIAL").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" VARCHAR(255) ,") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.STATUS });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.CANCELINFO });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.CANCELTYPE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.SHIPPEDDATE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N74939: { Inheritance.clinit(OrderHistoryData); break :jclinit_N74939 Inheritance.Declaring(OrderHistoryData, "STATUS").STATUS; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N75020: { Inheritance.clinit(OrderHistoryData); break :jclinit_N75020 Inheritance.Declaring(OrderHistoryData, "CANCELINFO").CANCELINFO; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N75101: { Inheritance.clinit(OrderHistoryData); break :jclinit_N75101 Inheritance.Declaring(OrderHistoryData, "CANCELTYPE").CANCELTYPE; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N75182: { Inheritance.clinit(OrderHistoryData); break :jclinit_N75182 Inheritance.Declaring(OrderHistoryData, "SHIPPEDDATE").SHIPPEDDATE; }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" BIGINT(19) UNSIGNED ,") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.ORDERDATE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self, "sqlTypeStrings").*.?.MAX_BIG_INT_UNSIGNED_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.TRANSDATE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N75248: { Inheritance.clinit(OrderHistoryData); break :jclinit_N75248 Inheritance.Declaring(OrderHistoryData, "ORDERDATE").ORDERDATE; }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "sqlTypeStrings").*.?, "MAX_BIG_INT_UNSIGNED_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N75329: { Inheritance.clinit(OrderHistoryData); break :jclinit_N75329 Inheritance.Declaring(OrderHistoryData, "TRANSDATE").TRANSDATE; }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" BIGINT(19) UNSIGNED ,") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ OrderHistoryData.CANCELDATE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ (jclinit_N75395: { Inheritance.clinit(OrderHistoryData); break :jclinit_N75395 Inheritance.Declaring(OrderHistoryData, "CANCELDATE").CANCELDATE; }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" BIGINT(19) UNSIGNED ,") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("PRIMARY KEY(") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ entryData.?.ID });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(entryData.?, "ID").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(") )") });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     
 
     pub fn createTable(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.call(&self.base, "createTable", .{ self.createTableStatement() }));
+        return Inheritance.upcast(?*String, Inheritance.callSuper(&self.base, "createTable", .{ self.createTableStatement() }));
     }
     
 
     pub fn dropTable(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.base.dropTable());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "dropTable").dropTable());
+    }
+    
+
+    pub fn insert(self: *Self, values: ?*BasicArrayList) void {
+        _ = Inheritance.callSuper(&self.base, "insert", .{ values });
     }
 };
 

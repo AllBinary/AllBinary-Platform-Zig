@@ -29,6 +29,9 @@ const TransformDocumentInterface = @import("org/allbinary/logic/visual/transform
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ViewHelper = struct {
     const Self = @This();
@@ -52,9 +55,15 @@ pub const ViewHelper = struct {
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
         this.initFields();
         this.componentInterface = Inheritance.upcast(@TypeOf(this.componentInterface), Inheritance.call(TransformFactory.getInstance().?, "getInstance", .{ this.abeClientInformation, hashMap, pageContext }));
-        return this;
     }
     
 
@@ -70,13 +79,13 @@ pub const ViewHelper = struct {
         }
         // catch (Exception e):
 //             var @"error": ?*String = String.literal("Failed to View: "); _ = @"error";
-//             if (self.componentInterface != null) {
+//             if (!Object.isNull(self.componentInterface)) {
 //                 @"error" = String.plus(@"error", String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.componentInterface).?.class))).?))).name));
 //             } else {
 //                 @"error" = String.plus(@"error", String.literal("Unknown"));
 //             }
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N66604: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66604 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
@@ -85,24 +94,24 @@ pub const ViewHelper = struct {
     // throws Exception
     pub fn toXmlDoc(self: *Self) ?*Document {
         { // try
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Hmm: "), Inheritance.receiverOf(Inheritance.receiver(self.componentInterface.?, "getTransformDocumentInterface").getTransformDocumentInterface().?, "getDoc").getDoc()); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Hmm: "), Inheritance.receiverOf(Inheritance.receiver(self.componentInterface.?, "getTransformDocumentInterface").getTransformDocumentInterface().?, "getDoc").getDoc()) }; break :exception error.Exception; }});
         }
         // catch (Exception e):
 //             var @"error": ?*String = String.literal("Failed to View: "); _ = @"error";
-//             if (self.componentInterface != null) {
+//             if (!Object.isNull(self.componentInterface)) {
 //                 @"error" = String.plus(@"error", String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self.componentInterface).?.class))).?))).name));
 //             } else {
 //                 @"error" = String.plus(@"error", String.literal("Unknown"));
 //             }
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N66995: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66995 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
     
 
     pub fn getViewObject(self: *Self) ?*TransformInterface {
-        return self.componentInterface;
+        return Inheritance.upcast(?*TransformInterface, self.componentInterface);
     }
     
 
@@ -113,14 +122,14 @@ pub const ViewHelper = struct {
     
 
     pub fn getTransformDocumentInterface(self: *Self) ?*TransformDocumentInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn setTransformDocumentInterface(self: *Self, viewDocumentInterface: ?*TransformDocumentInterface) void {
         _ = viewDocumentInterface;
-        _ = self;
+        _ = &self;
         return;
     }
 };

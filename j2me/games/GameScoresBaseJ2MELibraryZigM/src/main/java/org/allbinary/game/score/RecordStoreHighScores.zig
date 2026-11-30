@@ -61,11 +61,19 @@ pub const RecordStoreHighScores = struct {
     gameInfo: ?*GameInfo = null,
     abeClientInformation: ?*AbeClientInformationInterface = null,
     recordComparatorInterface: ?*RecordComparator = null,
-    var hashTable: ?*ABHashtable = undefined;
+    var hashTable: ?*ABHashtable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashTable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(HighScores);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -82,20 +90,28 @@ pub const RecordStoreHighScores = struct {
     
 
     pub fn create6(abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, name: ?*String, heading: ?*String, columnTwoHeading: ?*String, recordComparatorInterface: ?*RecordComparator) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HighScores, "create3", .{ name, heading, columnTwoHeading }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(abeClientInformation, gameInfo, name, heading, columnTwoHeading, recordComparatorInterface);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, name: ?*String, heading: ?*String, columnTwoHeading: ?*String, recordComparatorInterface: ?*RecordComparator) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ name, heading, columnTwoHeading });
         this.initFields();
         this.abeClientInformation = abeClientInformation;
         this.gameInfo = gameInfo;
         this.recordComparatorInterface = recordComparatorInterface;
         _ = this.load();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance(abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, highScoreName: ?*String, heading: ?*String, columnTwoHeading: ?*String, recordComparatorInterface: ?*RecordComparator) ?*HighScores {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -103,9 +119,9 @@ pub const RecordStoreHighScores = struct {
         if (Object.isNull(highScoresCanBeNull)) {
             const highScores: ?*HighScores = Inheritance.upcast(?*HighScores, Inheritance.callStatic(RecordStoreHighScores, "create6", .{ abeClientInformation, gameInfo, highScoreName, heading, columnTwoHeading, recordComparatorInterface }));
             _ = Inheritance.call(RecordStoreHighScores.hashTable.?, "put", .{ highScores.?.getName(), highScores });
-            return highScores;
+            return Inheritance.upcast(?*HighScores, highScores);
         }
-        return Inheritance.cast(?*HighScores, highScoresCanBeNull);
+        return Inheritance.upcast(?*HighScores, Inheritance.upcast(?*HighScores, Inheritance.cast(?*HighScores, highScoresCanBeNull)));
     }
     
 
@@ -118,7 +134,7 @@ pub const RecordStoreHighScores = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N67725: { Inheritance.clinit(NullRecordStore); break :jclinit_N67725 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Adding HighScore: ") }).?, "appendlong", .{ Inheritance.number(i64, newHighScore.?.getScore()) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "ADD").* });
             if (self.isTooManyHighScores()) {
@@ -150,12 +166,12 @@ pub const RecordStoreHighScores = struct {
     
 
     pub fn removeLowestHighScore(self: *Self) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N68807: { Inheritance.clinit(NullRecordStore); break :jclinit_N68807 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ self.abeClientInformation }), true }));
-            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ NullRecordFilter.NULL_RECORD_FILTER, NullRecordComparator.NULL_RECORD_COMPARATOR, true }));
+            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ (jclinit_N69137: { Inheritance.clinit(NullRecordFilter); break :jclinit_N69137 Inheritance.Declaring(NullRecordFilter, "NULL_RECORD_FILTER").NULL_RECORD_FILTER; }), (jclinit_N69153: { Inheritance.clinit(NullRecordComparator); break :jclinit_N69153 Inheritance.Declaring(NullRecordComparator, "NULL_RECORD_COMPARATOR").NULL_RECORD_COMPARATOR; }), true }));
             const scoreComparator: ?*ScoreComparator = Inheritance.upcast(?*ScoreComparator, (Inheritance.cast(?*ScoreComparator, self.recordComparatorInterface)));
-            var bestHighScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ -1, String.literal("none"), GameInfo.NONE, scoreComparator.?.getBestScore() });
+            var bestHighScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ -1, String.literal("none"), (jclinit_N69289: { Inheritance.clinit(GameInfo); break :jclinit_N69289 Inheritance.Declaring(GameInfo, "NONE").NONE; }), scoreComparator.?.getBestScore() });
             var recordAsBytes: []i8 = &.{};
             var byteArrayInputStream: ?*ByteArrayInputStream = null;
             var inputStream: ?*DataInputStream = null;
@@ -167,8 +183,8 @@ pub const RecordStoreHighScores = struct {
                     inputStream = Inheritance.callStatic(DataInputStream, "create1", .{ byteArrayInputStream });
                     const name: ?*String = Inheritance.upcast(?*String, inputStream.?.readUTF());
                     const nextScore: i64 = inputStream.?.readLong();
-                    const nextCurrentHighScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ id, name, GameInfo.NONE, nextScore });
-                    if (Object.same(Inheritance.call(self.recordComparatorInterface.?, "compare", .{ nextCurrentHighScore.?.getAsBytes(), bestHighScore.?.getAsBytes() }), RecordComparator.FOLLOWS)) {
+                    const nextCurrentHighScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ id, name, (jclinit_N69777: { Inheritance.clinit(GameInfo); break :jclinit_N69777 Inheritance.Declaring(GameInfo, "NONE").NONE; }), nextScore });
+                    if (Object.same(Inheritance.call(self.recordComparatorInterface.?, "compare", .{ nextCurrentHighScore.?.getAsBytes(), bestHighScore.?.getAsBytes() }), (jclinit_N69880: { Inheritance.clinit(RecordComparator); break :jclinit_N69880 Inheritance.Declaring(RecordComparator, "FOLLOWS").FOLLOWS; }))) {
                         bestHighScore = nextCurrentHighScore;
                     }
                 }
@@ -196,11 +212,11 @@ pub const RecordStoreHighScores = struct {
     
 
     pub fn load(self: *Self) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N70370: { Inheritance.clinit(NullRecordStore); break :jclinit_N70370 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ self.abeClientInformation }), true }));
             _ = Inheritance.call(self, "setList", .{ BasicArrayListD.create() });
-            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ NullRecordFilter.NULL_RECORD_FILTER, NullRecordComparator.NULL_RECORD_COMPARATOR, true }));
+            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ (jclinit_N70764: { Inheritance.clinit(NullRecordFilter); break :jclinit_N70764 Inheritance.Declaring(NullRecordFilter, "NULL_RECORD_FILTER").NULL_RECORD_FILTER; }), (jclinit_N70780: { Inheritance.clinit(NullRecordComparator); break :jclinit_N70780 Inheritance.Declaring(NullRecordComparator, "NULL_RECORD_COMPARATOR").NULL_RECORD_COMPARATOR; }), true }));
             var recordAsBytes: []i8 = &.{};
             var byteArrayInputStream: ?*ByteArrayInputStream = null;
             var inputStream: ?*DataInputStream = null;
@@ -213,15 +229,15 @@ pub const RecordStoreHighScores = struct {
                     { // try
                         const name: ?*String = Inheritance.upcast(?*String, inputStream.?.readUTF());
                         const score: i64 = inputStream.?.readLong();
-                        const newHighScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ id, name, GameInfo.NONE, score });
+                        const newHighScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ id, name, (jclinit_N71272: { Inheritance.clinit(GameInfo); break :jclinit_N71272 Inheritance.Declaring(GameInfo, "NONE").NONE; }), score });
                         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getList").getList());
                         const size: i32 = list.?.size();
                         var lastIndex: i32 = size;
                         {
                             var index: i32 = 0;
                             while (index < size) : (index += 1) {
-                            const highScore: ?*HighScore = Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
-                            if (Object.same(Inheritance.call(self.recordComparatorInterface.?, "compare", .{ newHighScore.?.getAsBytes(), highScore.?.getAsBytes() }), RecordComparator.PRECEDES)) {
+                            const highScore: ?*HighScore = Inheritance.upcast(?*HighScore, Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
+                            if (Object.same(Inheritance.call(self.recordComparatorInterface.?, "compare", .{ newHighScore.?.getAsBytes(), highScore.?.getAsBytes() }), (jclinit_N71576: { Inheritance.clinit(RecordComparator); break :jclinit_N71576 Inheritance.Declaring(RecordComparator, "PRECEDES").PRECEDES; }))) {
                                 lastIndex = index;
                                 break;
                             }
@@ -281,8 +297,8 @@ pub const RecordStoreHighScores = struct {
                 {
                     var index: i32 = 0;
                     while (index < size) : (index += 1) {
-                    const highScore: ?*HighScore = Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
-                    if (Object.same(Inheritance.call(self.recordComparatorInterface.?, "compare", .{ newHighScore.?.getAsBytes(), highScore.?.getAsBytes() }), RecordComparator.FOLLOWS)) {
+                    const highScore: ?*HighScore = Inheritance.upcast(?*HighScore, Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
+                    if (Object.same(Inheritance.call(self.recordComparatorInterface.?, "compare", .{ newHighScore.?.getAsBytes(), highScore.?.getAsBytes() }), (jclinit_N72799: { Inheritance.clinit(RecordComparator); break :jclinit_N72799 Inheritance.Declaring(RecordComparator, "FOLLOWS").FOLLOWS; }))) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Obtained a High Score"), self, String.literal("isBestScore") });
                         return true;
                     }
@@ -306,7 +322,7 @@ pub const RecordStoreHighScores = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const highScore: ?*HighScore = Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const highScore: ?*HighScore = Inheritance.upcast(?*HighScore, Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringBuffer.?, "append", .{ highScore.?.getScoreString() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* });
             }

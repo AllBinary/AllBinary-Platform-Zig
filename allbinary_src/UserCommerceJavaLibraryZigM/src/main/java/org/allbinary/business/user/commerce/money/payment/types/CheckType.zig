@@ -25,15 +25,21 @@ pub const CheckType = struct {
     types: []?*String = &.{},
 
     fn initFields(this: *Self) void {
-        this.types = @constCast(&[_]?*String{ String.literal("Check"), String.literal("Money Order"), String.literal("Cashiers Check") })[0..];
+        this.types = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal("Check")), Inheritance.upcast(?*String, String.literal("Money Order")), Inheritance.upcast(?*String, String.literal("Cashiers Check")) })[0..];
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

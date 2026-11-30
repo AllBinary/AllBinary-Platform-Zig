@@ -44,12 +44,18 @@ pub const BasicPaintablesCanvas = struct {
     pub fn create4(cmdListener: ?*CommandListener, name: ?*String, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, paintableArray: []?*Paintable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameCommandCanvas, "create4", .{ cmdListener, name, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(cmdListener, name, allBinaryGameLayerManager, paintableArray);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, cmdListener: ?*CommandListener, name: ?*String, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, paintableArray: []?*Paintable) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ cmdListener, name, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
         this.initFields();
         this.paintableArray = paintableArray;
         this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), false }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,7 +68,7 @@ pub const BasicPaintablesCanvas = struct {
             _ = Inheritance.call(self.paintableArray[@intCast(index)].?, "paint", .{ graphics });
             }
         }
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
 };
 

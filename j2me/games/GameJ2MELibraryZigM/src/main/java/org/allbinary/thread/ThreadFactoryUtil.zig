@@ -39,11 +39,18 @@ pub const ThreadFactoryUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ThreadFactoryUtil";
     logUtil: ?*LogUtil = null,
-    var instance: ?*ThreadFactoryUtil = undefined;
+    var instance: ?*ThreadFactoryUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ThreadFactoryUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,15 +58,23 @@ pub const ThreadFactoryUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ThreadFactoryUtil {
-        return Inheritance.upcast(?*ThreadFactoryUtil, ThreadFactoryUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadFactoryUtil, Inheritance.upcast(?*ThreadFactoryUtil, ThreadFactoryUtil.instance));
     }
     
 
@@ -76,7 +91,7 @@ pub const ThreadFactoryUtil = struct {
     pub fn getInstanceType(self: *Self, runnable: ?*Runnable, @"type": i32) ?*Thread {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         if (J2MEUtil.isHTML()) {
-            if (@"type" == DemoCanvas.TYPE or @"type" == AllBinaryGameCanvas.TYPE) {
+            if (@"type" == (jclinit_N66371: { Inheritance.clinit(DemoCanvas); break :jclinit_N66371 Inheritance.Declaring(DemoCanvas, "TYPE").TYPE; }) or @"type" == (jclinit_N66400: { Inheritance.clinit(AllBinaryGameCanvas); break :jclinit_N66400 Inheritance.Declaring(AllBinaryGameCanvas, "TYPE").TYPE; })) {
                 const demoGameSingleThreadStartRunnable: ?*RunnableCanvasSingleThreadStartRunnable = Inheritance.callStatic(RunnableCanvasSingleThreadStartRunnable, "create1", .{ Inheritance.cast(?*RunnableCanvas, runnable) });
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Using Pseudo Thread for DemoCanvas/AllBinaryGameCanvas under PlayN/HTML5: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ runnable }) }))), self, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
                 const primaryThreadPool: ?*ThreadPool = Inheritance.upcast(?*ThreadPool, PrimaryThreadPool.getInstance());
@@ -89,12 +104,12 @@ pub const ThreadFactoryUtil = struct {
         }
         const thread: ?*Thread = Inheritance.callStatic(Thread, "create2", .{ runnable, Object.toString(Object.of(runnable)) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(thread)), self, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
-        return thread;
+        return Inheritance.upcast(?*Thread, thread);
     }
     
 
     pub fn start(self: *Self, thread: ?*Thread) void {
-        _ = self;
+        _ = &self;
         _ = thread.?.start();
     }
 };

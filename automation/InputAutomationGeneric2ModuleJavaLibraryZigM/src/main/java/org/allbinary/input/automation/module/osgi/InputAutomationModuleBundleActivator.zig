@@ -30,6 +30,8 @@ const InputAutomationModuleFactoryInterface = @import("org/allbinary/input/autom
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const OSGIActivatorUtil = @import("org/allbinary/osgi/OSGIActivatorUtil.zig").OSGIActivatorUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const InputAutomationModuleBundleActivator = struct {
     const Self = @This();
@@ -51,30 +53,36 @@ pub const InputAutomationModuleBundleActivator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = this.init();
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     // throws Exception
     pub fn getInputAutomationConfigurationModuleChangeListener(self: *Self, context: ?*BundleContext) ?*InputAutomationConfigurationModuleChangeListener {
-        const serviceReference: ?*ServiceReference = Inheritance.upcast(?*ServiceReference, Inheritance.call(context.?, "getServiceReference", .{ Inheritance.receiverOf(InputAutomationConfigurationModuleChangeListener.?, "getName").getName() }));
-        if (serviceReference != null) {
-            const inputAutomationConfigurationModuleChangeListener: ?*InputAutomationConfigurationModuleChangeListener = Inheritance.cast(?*InputAutomationConfigurationModuleChangeListener, Inheritance.call(context.?, "getService", .{ serviceReference }));
-            if (inputAutomationConfigurationModuleChangeListener == null) {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("No Service For ServiceReference"); break :exception error.Exception; }});
+        const serviceReference: ?*ServiceReference = Inheritance.upcast(?*ServiceReference, Inheritance.call(context.?, "getServiceReference", .{ @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationConfigurationModuleChangeListener))))) }));
+        if (!Object.isNull(serviceReference)) {
+            const inputAutomationConfigurationModuleChangeListener: ?*InputAutomationConfigurationModuleChangeListener = Inheritance.upcast(?*InputAutomationConfigurationModuleChangeListener, Inheritance.cast(?*InputAutomationConfigurationModuleChangeListener, Inheritance.call(context.?, "getService", .{ serviceReference })));
+            if (Object.isNull(inputAutomationConfigurationModuleChangeListener)) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Service For ServiceReference") }; break :exception error.Exception; }});
             }
-            return inputAutomationConfigurationModuleChangeListener;
+            return Inheritance.upcast(?*InputAutomationConfigurationModuleChangeListener, inputAutomationConfigurationModuleChangeListener);
         } else {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("No ServiceReference: "), Inheritance.receiverOf(InputAutomationConfigurationModuleChangeListener.?, "getName").getName()), self, String.literal("addModules") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("No ServiceReference: "), @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationConfigurationModuleChangeListener)))))), self, String.literal("addModules") });
             return null;
         }
     }
@@ -82,9 +90,9 @@ pub const InputAutomationModuleBundleActivator = struct {
 
     pub fn addModules(self: *Self, context: ?*BundleContext) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("addModules") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("addModules") });
             const inputAutomationConfigurationModuleChangeListener: ?*InputAutomationConfigurationModuleChangeListener = Inheritance.upcast(?*InputAutomationConfigurationModuleChangeListener, Inheritance.call(self, "getInputAutomationConfigurationModuleChangeListener", .{ context }));
-            if (inputAutomationConfigurationModuleChangeListener != null) {
+            if (!Object.isNull(inputAutomationConfigurationModuleChangeListener)) {
                 {
                     var index: i32 = 0;
                     while (index < @as(i32, @intCast(self.getInputAutomationModuleInterface().len))) : (index += 1) {
@@ -95,21 +103,21 @@ pub const InputAutomationModuleBundleActivator = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.EXCEPTION, self, String.literal("addModules") });
+//             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("addModules") });
     }
     
 
     // throws Exception
     pub fn registerAsService(self: *Self, bundleContext: ?*BundleContext) void {
-        _ = Inheritance.callStatic(OSGIActivatorUtil, "registerAsService", .{ bundleContext, self.getServiceFactory(), Inheritance.receiverOf(InputAutomationModuleServiceInterface.?, "getName").getName() });
+        _ = Inheritance.callStatic(OSGIActivatorUtil, "registerAsService", .{ bundleContext, self.getServiceFactory(), @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationModuleServiceInterface))))) });
     }
     
 
     pub fn removeModules(self: *Self, context: ?*BundleContext) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("removeModules") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("removeModules") });
             const inputAutomationConfigurationModuleChangeListener: ?*InputAutomationConfigurationModuleChangeListener = Inheritance.upcast(?*InputAutomationConfigurationModuleChangeListener, Inheritance.call(self, "getInputAutomationConfigurationModuleChangeListener", .{ context }));
-            if (inputAutomationConfigurationModuleChangeListener != null) {
+            if (!Object.isNull(inputAutomationConfigurationModuleChangeListener)) {
                 {
                     var index: i32 = 0;
                     while (index < @as(i32, @intCast(self.getInputAutomationModuleInterface().len))) : (index += 1) {
@@ -120,13 +128,13 @@ pub const InputAutomationModuleBundleActivator = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.EXCEPTION, self, String.literal("removeModules") });
+//             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("removeModules") });
     }
     
 
     // throws Exception
     pub fn start(self: *Self, context: ?*BundleContext) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.START });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "START").* });
         _ = Inheritance.call(self, "addModules", .{ context });
         _ = Inheritance.call(self, "registerAsService", .{ context });
     }
@@ -134,7 +142,7 @@ pub const InputAutomationModuleBundleActivator = struct {
 
     // throws Exception
     pub fn stop(self: *Self, context: ?*BundleContext) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("stop") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("stop") });
         _ = Inheritance.call(self, "removeModules", .{ context });
     }
     
@@ -150,7 +158,7 @@ pub const InputAutomationModuleBundleActivator = struct {
     
 
     pub fn getServiceFactory(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.serviceFactory);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.serviceFactory));
     }
     
 

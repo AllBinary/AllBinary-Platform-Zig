@@ -25,14 +25,14 @@ pub const EmailServerConfigurationInterface = struct {
     pub const java_name = "org.allbinary.logic.communication.smtp.configuration.server.EmailServerConfigurationInterface";
     pointer: *anyopaque,
     object: Object,
-    setSmtpServerFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    getSmtpServerFn: *const fn (pointer: *anyopaque) ?*String,
-    getAccountNameFn: *const fn (pointer: *anyopaque) ?*String,
-    setAccountNameFn: *const fn (pointer: *anyopaque, accountName: ?*String) void,
-    getPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    setPasswordFn: *const fn (pointer: *anyopaque, password: ?*String) void,
-    logFn: *const fn (pointer: *anyopaque) void,
-    toStringFn: *const fn (pointer: *anyopaque) ?*String,
+    setSmtpServerFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    getSmtpServerFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getAccountNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setAccountNameFn: *const fn (interface_pointer: *anyopaque, accountName: ?*String) void,
+    getPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setPasswordFn: *const fn (interface_pointer: *anyopaque, password: ?*String) void,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
+    toStringFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn setSmtpServer(self: *Self, value: ?*String) void {
         return self.setSmtpServerFn(self.pointer, value);
@@ -68,38 +68,39 @@ pub const EmailServerConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
-            fn setSmtpServer(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSmtpServer").setSmtpServer(value);
+            fn setSmtpServer(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSmtpServer", .{ value });
             }
-            fn getSmtpServer(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSmtpServer(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSmtpServer").getSmtpServer());
             }
-            fn getAccountName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAccountName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getAccountName").getAccountName());
             }
-            fn setAccountName(pointer: *anyopaque, accountName: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setAccountName").setAccountName(accountName);
+            fn setAccountName(interface_pointer: *anyopaque, accountName: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setAccountName", .{ accountName });
             }
-            fn getPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPassword").getPassword());
             }
-            fn setPassword(pointer: *anyopaque, password: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPassword").setPassword(password);
+            fn setPassword(interface_pointer: *anyopaque, password: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPassword", .{ password });
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
-            fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn toString(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
             }
         };

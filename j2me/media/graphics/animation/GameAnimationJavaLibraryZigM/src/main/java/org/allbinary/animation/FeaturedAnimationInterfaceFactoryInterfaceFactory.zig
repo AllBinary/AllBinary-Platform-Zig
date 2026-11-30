@@ -39,25 +39,41 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory";
     base: FeaturedResourceFactory = undefined,
-    var INSTANCE: ?*FeaturedAnimationInterfaceFactoryInterfaceFactory = undefined;
+    var INSTANCE: ?*FeaturedAnimationInterfaceFactoryInterfaceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         INSTANCE = FeaturedAnimationInterfaceFactoryInterfaceFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(FeaturedResourceFactory);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = FeaturedResourceFactory.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*FeaturedAnimationInterfaceFactoryInterfaceFactory {
-        return Inheritance.upcast(?*FeaturedAnimationInterfaceFactoryInterfaceFactory, FeaturedAnimationInterfaceFactoryInterfaceFactory.INSTANCE);
+        Self.jclinit();
+        return Inheritance.upcast(?*FeaturedAnimationInterfaceFactoryInterfaceFactory, Inheritance.upcast(?*FeaturedAnimationInterfaceFactoryInterfaceFactory, FeaturedAnimationInterfaceFactoryInterfaceFactory.INSTANCE));
     }
     
 
@@ -76,28 +92,28 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const featureInterface: ?*FeatureResourceAnimationInterfaceFactoryInterface = Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const featureInterface: ?*FeatureResourceAnimationInterfaceFactoryInterface = Inheritance.upcast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
                 const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.call(featureInterface.?, "getRectangle", .{ resource }));
-                if (!Object.same(rectangle, RectangleFactory.SINGLETON)) {
+                if (!Object.same(rectangle, (jclinit_N66510: { Inheritance.clinit(RectangleFactory); break :jclinit_N66510 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }))) {
                     return Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x, y }), ((Inheritance.arithmetic(.multiply, Inheritance.receiver(rectangle.?, "getWidth").getWidth(), scale)) >> @intCast(1)), ((Inheritance.arithmetic(.multiply, Inheritance.receiver(rectangle.?, "getHeight").getHeight(), scale)) >> @intCast(1)) });
                 }
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("No rectangle available for current feature selection or Resource: ") }).?, "append", .{ resource }))); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("No rectangle available for current feature selection or Resource: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn getProcedural(self: *Self, resource: ?*String) ?*ProceduralAnimationInterfaceFactoryInterface {
-        return Inheritance.cast(?*ProceduralAnimationInterfaceFactoryInterface, Inheritance.call(self, "getBasicAnimationInterfaceFactoryInstance", .{ resource }));
+        return Inheritance.upcast(?*ProceduralAnimationInterfaceFactoryInterface, Inheritance.upcast(?*ProceduralAnimationInterfaceFactoryInterface, Inheritance.cast(?*ProceduralAnimationInterfaceFactoryInterface, Inheritance.call(self, "getBasicAnimationInterfaceFactoryInstance", .{ resource }))));
     }
     
 
     // throws Exception
     pub fn get(self: *Self, resource: ?*String) ?*AnimationInterfaceFactoryInterface {
-        return Inheritance.cast(?*AnimationInterfaceFactoryInterface, Inheritance.call(self, "getBasicAnimationInterfaceFactoryInstance", .{ resource }));
+        return Inheritance.upcast(?*AnimationInterfaceFactoryInterface, Inheritance.upcast(?*AnimationInterfaceFactoryInterface, Inheritance.cast(?*AnimationInterfaceFactoryInterface, Inheritance.call(self, "getBasicAnimationInterfaceFactoryInstance", .{ resource }))));
     }
     
 
@@ -111,12 +127,12 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            featureInterface = Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            featureInterface = Inheritance.upcast(@TypeOf(featureInterface), Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
                 _ = Inheritance.call(resourceTypeAvailableList.?, "add", .{ featureInterface });
                 animationInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(animationInterfaceFactoryInterface), Inheritance.call(featureInterface.?, "getBasicAnimationInterfaceFactoryInstance", .{ resource }));
-                if (!Object.same(animationInterfaceFactoryInterface, NullAnimationFactory.NULL_NOT_FOR_USE_ANIMATION_FACTORY)) {
-                    return animationInterfaceFactoryInterface;
+                if (!Object.same(animationInterfaceFactoryInterface, (jclinit_N67499: { Inheritance.clinit(NullAnimationFactory); break :jclinit_N67499 Inheritance.Declaring(NullAnimationFactory, "NULL_NOT_FOR_USE_ANIMATION_FACTORY").NULL_NOT_FOR_USE_ANIMATION_FACTORY; }))) {
+                    return Inheritance.upcast(?*BasicAnimationInterfaceFactoryInterface, animationInterfaceFactoryInterface);
                 }
             }
             }
@@ -147,7 +163,7 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
-                featureInterface = Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+                featureInterface = Inheritance.upcast(@TypeOf(featureInterface), Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
                 if (Inheritance.receiver(featureInterface.?, "isFeature").isFeature()) {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ featureInterface }) });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ HAS_KEY });
@@ -156,20 +172,20 @@ pub const FeaturedAnimationInterfaceFactoryInterfaceFactory = struct {
                 }
                 }
             }
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(stringBuffer)); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.Exception; }});
         } else {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                featureInterface = Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+                featureInterface = Inheritance.upcast(@TypeOf(featureInterface), Inheritance.cast(?*FeatureResourceAnimationInterfaceFactoryInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(featureInterface)) });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
                 }
             }
             const result: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-            std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ String.literal("No feature resource type available for Resource: ") }).?, "append", .{ resource }).?, "append", .{ String.literal(" Resource Factories Available: ") }).?, "append", .{ result }))); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ String.literal("No feature resource type available for Resource: ") }).?, "append", .{ resource }).?, "append", .{ String.literal(" Resource Factories Available: ") }).?, "append", .{ result }))) }; break :exception error.Exception; }});
         }
     }
 };

@@ -36,9 +36,15 @@ pub const Angle = struct {
     pub fn create1(angle: i16) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(angle);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, angle: i16) void {
+        _ = &this;
         this.initFields();
         this.value = angle;
-        return this;
     }
     
 

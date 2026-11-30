@@ -22,6 +22,10 @@ const Inheritance = @import("zig/Inheritance.zig");
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StoreValidationTransformTag = @import("tags/StoreValidationTransformTag.zig").StoreValidationTransformTag;
+const GLOBALS2 = @import("org/allbinary/globals/GLOBALS2.zig").GLOBALS2;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DateRangeOrderHistoryTag = struct {
     const Self = @This();
@@ -39,10 +43,16 @@ pub const DateRangeOrderHistoryTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(StoreValidationTransformTag, "create", .{  }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{  });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -54,23 +64,23 @@ pub const DateRangeOrderHistoryTag = struct {
     // throws JspTagException
     pub fn doStartTag(self: *Self) i32 {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.JSPTAG })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Tag Start"), self, Inheritance.fieldPointer(self, "tagStrings").*.?.DO_START_TAG });
+            if (Inheritance.call((jclinit_N66031: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66031 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAG").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Tag Start"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "tagStrings").*.?, "DO_START_TAG").* });
             }
             _ = Inheritance.call(self, "setName", .{ String.literal("Range Order History View") });
             _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.admin.orderhistory.DateRangeOrderHistoryView") });
-            if (Inheritance.receiver(self, "getCommand").getCommand() != null) {
-                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ org.allbinary.?.globals.?.GLOBALS2.?.VIEW }) == 0) {
+            if (!Object.isNull(Inheritance.receiver(self, "getCommand").getCommand())) {
+                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N66230: { Inheritance.clinit(GLOBALS2); break :jclinit_N66230 Inheritance.Declaring(GLOBALS2, "VIEW").VIEW; }) }) == 0) {
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()) }; break :exception error.Exception; }});
                 }
-                return self.base.doStartTag();
+                return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
             }
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Command Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Command Null") }; break :exception error.Exception; }});
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

@@ -45,17 +45,23 @@ pub const ProgressMidlet = struct {
     pub fn create1(clientInformationFactory: ?*ClientInformationFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryMidlet.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(clientInformationFactory);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, clientInformationFactory: ?*ClientInformationFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = this.preInit();
         this.abeClientInformation = Inheritance.upcast(@TypeOf(this.abeClientInformation), clientInformationFactory.?.getInstance());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn preInit(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 

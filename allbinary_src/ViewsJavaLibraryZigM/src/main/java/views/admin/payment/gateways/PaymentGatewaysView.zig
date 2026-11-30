@@ -33,6 +33,9 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentGatewaysView = struct {
     const Self = @This();
@@ -51,11 +54,17 @@ pub const PaymentGatewaysView = struct {
     pub fn create2(transformInfoInterface: ?*TransformInfoInterface, gatewayVector: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(transformInfoInterface, gatewayVector);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, transformInfoInterface: ?*TransformInfoInterface, gatewayVector: ?*BasicArrayList) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         this.paymentGatewayVector = gatewayVector;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -63,23 +72,23 @@ pub const PaymentGatewaysView = struct {
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         { // try
             const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName());
-            const paymentGatewaysNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ PaymentGatewaysData.NAME }));
+            const paymentGatewaysNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66509: { Inheritance.clinit(PaymentGatewaysData); break :jclinit_N66509 Inheritance.Declaring(PaymentGatewaysData, "NAME").NAME; }) }));
             const size: i32 = self.paymentGatewayVector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const paymentType: ?*BasicPaymentType = Inheritance.cast(?*BasicPaymentType, Inheritance.call(self.paymentGatewayVector.?, "get", .{ index }));
+                const paymentType: ?*BasicPaymentType = Inheritance.upcast(?*BasicPaymentType, Inheritance.cast(?*BasicPaymentType, Inheritance.call(self.paymentGatewayVector.?, "get", .{ index })));
                 const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, paymentType.?.toHashMap());
-                _ = Inheritance.call(hashMap.?, "put", .{ EntryData.getInstance().?.DEFAULT, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.call(PaymentTypeUtil.getInstance().?, "getDefault", .{ storeName }).?, "getBasicPaymentType").getBasicPaymentType().?, "getName").getName() });
-                const paymentGatewayNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, Object.toString(Object.of(PaymentGatewayData.NAME)), hashMap }));
+                _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "DEFAULT").*, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.call(PaymentTypeUtil.getInstance().?, "getDefault", .{ storeName }).?, "getBasicPaymentType").getBasicPaymentType().?, "getName").getName() });
+                const paymentGatewayNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, Object.toString(Object.of((jclinit_N66850: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N66850 Inheritance.Declaring(PaymentGatewayData, "NAME").NAME; }))), hashMap }));
                 _ = Inheritance.call(paymentGatewaysNode.?, "appendChild", .{ paymentGatewayNode });
                 }
             }
-            return paymentGatewaysNode;
+            return Inheritance.upcast(?*Node, paymentGatewaysNode);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XSLLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("toXmlNode"), e });
+//             if (Inheritance.call((jclinit_N67024: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67024 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XSLLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("toXmlNode"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
@@ -93,14 +102,14 @@ pub const PaymentGatewaysView = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to view payment gateways"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N67380: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67380 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

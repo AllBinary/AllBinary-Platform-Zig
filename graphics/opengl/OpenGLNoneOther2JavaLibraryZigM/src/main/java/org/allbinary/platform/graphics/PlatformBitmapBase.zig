@@ -28,11 +28,18 @@ pub const PlatformBitmapBase = struct {
     pub const java_name = "org.allbinary.platform.graphics.PlatformBitmapBase";
     alpha: i32 = 0,
     basicColor: ?*BasicColor = null,
-    pub var NULL_PLATFORM_BITMAP_BASE: ?*PlatformBitmapBase = undefined;
+    pub var NULL_PLATFORM_BITMAP_BASE: ?*PlatformBitmapBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PLATFORM_BITMAP_BASE = PlatformBitmapBase.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,28 +48,35 @@ pub const PlatformBitmapBase = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn getImage(self: *Self) ?*Image {
-        _ = self;
-        return Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        _ = &self;
+        return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, (jclinit_N65910: { Inheritance.clinit(NullImage); break :jclinit_N65910 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
     }
 };
 

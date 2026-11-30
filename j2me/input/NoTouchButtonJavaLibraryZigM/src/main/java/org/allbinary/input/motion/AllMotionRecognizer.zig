@@ -35,9 +35,15 @@ pub const AllMotionRecognizer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.id = value_N65674: { const value_N65674_value = AllMotionRecognizer.index; AllMotionRecognizer.index += 1; break :value_N65674 value_N65674_value; };
-        return this;
     }
     
 
@@ -47,7 +53,7 @@ pub const AllMotionRecognizer = struct {
         _ = y;
         _ = deviceId;
         _ = modifiers;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -57,7 +63,7 @@ pub const AllMotionRecognizer = struct {
         _ = y;
         _ = deviceId;
         _ = modifiers;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -67,7 +73,7 @@ pub const AllMotionRecognizer = struct {
         _ = y;
         _ = deviceId;
         _ = modifiers;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -77,7 +83,7 @@ pub const AllMotionRecognizer = struct {
         _ = y;
         _ = deviceId;
         _ = modifiers;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -87,7 +93,7 @@ pub const AllMotionRecognizer = struct {
         _ = y;
         _ = deviceId;
         _ = modifiers;
-        _ = self;
+        _ = &self;
     }
     
 

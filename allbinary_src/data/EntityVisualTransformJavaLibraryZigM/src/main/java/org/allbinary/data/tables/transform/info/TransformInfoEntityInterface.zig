@@ -24,6 +24,7 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 // const PageContext = @import("javax/servlet/jsp/PageContext.zig").PageContext;
 const BasicDataTableInterface = @import("org/allbinary/data/tables/BasicDataTableInterface.zig").BasicDataTableInterface;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const TransformInfoEntityInterface = struct {
@@ -33,12 +34,12 @@ pub const TransformInfoEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getFn: *const fn (pointer: *anyopaque, name: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) ?*TransformInfoInterface,
-    getObjectConfigsFn: *const fn (pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList,
-    getNamesFn: *const fn (pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList,
-    deleteFn: *const fn (pointer: *anyopaque, name: ?*String) void,
-    insertFn: *const fn (pointer: *anyopaque, values: ?*BasicArrayList) void,
-    updateFn: *const fn (pointer: *anyopaque, updatedValues: ?*HashMap) void,
+    getFn: *const fn (interface_pointer: *anyopaque, name: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) ?*TransformInfoInterface,
+    getObjectConfigsFn: *const fn (interface_pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList,
+    getNamesFn: *const fn (interface_pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList,
+    deleteFn: *const fn (interface_pointer: *anyopaque, name: ?*String) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, values: ?*BasicArrayList) void,
+    updateFn: *const fn (interface_pointer: *anyopaque, updatedValues: ?*HashMap) void,
 
     pub fn get(self: *Self, name: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) ?*TransformInfoInterface {
         return self.getFn(self.pointer, name, propertiesHashMap, pageContext);
@@ -70,35 +71,36 @@ pub const TransformInfoEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn get(pointer: *anyopaque, name: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) ?*TransformInfoInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(implementation, "get").get(name, propertiesHashMap, pageContext));
+            fn get(interface_pointer: *anyopaque, name: ?*String, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) ?*TransformInfoInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*TransformInfoInterface, Inheritance.call(implementation, "get", .{ name, propertiesHashMap, pageContext }));
             }
-            fn getObjectConfigs(pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getObjectConfigs").getObjectConfigs(storeName));
+            fn getObjectConfigs(interface_pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getObjectConfigs", .{ storeName }));
             }
-            fn getNames(pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getNames").getNames(storeName));
+            fn getNames(interface_pointer: *anyopaque, storeName: ?*String) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getNames", .{ storeName }));
             }
-            fn delete(pointer: *anyopaque, name: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "delete").delete(name);
+            fn delete(interface_pointer: *anyopaque, name: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "delete", .{ name });
             }
-            fn insert(pointer: *anyopaque, values: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(values);
+            fn insert(interface_pointer: *anyopaque, values: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ values });
             }
-            fn update(pointer: *anyopaque, updatedValues: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(updatedValues);
+            fn update(interface_pointer: *anyopaque, updatedValues: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ updatedValues });
             }
         };
         const this = allocator.create(Self) catch unreachable;

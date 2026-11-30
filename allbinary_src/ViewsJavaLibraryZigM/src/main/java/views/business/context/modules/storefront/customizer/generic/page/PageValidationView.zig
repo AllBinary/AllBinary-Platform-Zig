@@ -37,8 +37,11 @@ const TitleData = @import("org/allbinary/logic/visual/transform/template/customi
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CustomizerUtil = @import("views/business/context/modules/storefront/customizer/CustomizerUtil.zig").CustomizerUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const PageView = @import("views/business/context/modules/storefront/customizer/generic/page/PageView.zig").PageView;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PageValidationView = struct {
     const Self = @This();
@@ -55,85 +58,91 @@ pub const PageValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PageView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N66489: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66489 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("View Name: "), Inheritance.receiver(transformInfoInterface.?, "getName").getName()), this, String.literal("PageViewValidation()") });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            var isValid_: ?*Boolean = Inheritance.upcast(?*Boolean, Boolean.TRUE);
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+            var isValid_: ?*Boolean = Inheritance.upcast(?*Boolean, (jclinit_N66671: { Inheritance.clinit(Boolean); break :jclinit_N66671 Inheritance.Declaring(Boolean, "TRUE").TRUE; }));
+            if (Inheritance.call((jclinit_N66713: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66713 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
             }
             const transformInfoEntityInterface: ?*TransformInfoEntity = Inheritance.upcast(?*TransformInfoEntity, TransformInfoEntityBuilder.getInstance());
-            const pageObjectConfigInterface: ?*TransformInfoObjectConfigInterface = Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getObjectConfigInterface").getObjectConfigInterface());
+            const pageObjectConfigInterface: ?*TransformInfoObjectConfigInterface = Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.receiverOf(self.getTransformInfoInterface().?, "getObjectConfigInterface").getObjectConfigInterface());
             const allViewsToBeModifiedVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(pageObjectConfigInterface.?, "getGroupTransforms").getGroupTransforms());
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N66986: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66986 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Views To Be Modified: "), allViewsToBeModifiedVector.?.size()), self, String.literal("get(transformInfoInterface)") });
             }
             const size: i32 = allViewsToBeModifiedVector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const transformInfoInterface: ?*TransformInfo = Inheritance.cast(?*TransformInfo, Inheritance.call(allViewsToBeModifiedVector.?, "get", .{ index }));
-                const viewNameOfViewToBeModified: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(transformInfoInterface.?, "getName").getName());
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+                const transformInfoInterface: ?*TransformInfo = Inheritance.upcast(?*TransformInfo, Inheritance.cast(?*TransformInfo, Inheritance.call(allViewsToBeModifiedVector.?, "get", .{ index })));
+                const viewNameOfViewToBeModified: ?*String = Inheritance.upcast(?*String, transformInfoInterface.?.getName());
+                if (Inheritance.call((jclinit_N67269: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67269 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                     const stringBuffer: ?*StringMaker = StringMaker.create();
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName() });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(self.getTransformInfoInterface().?, "getName").getName() });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" is modifying view: ") });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ viewNameOfViewToBeModified });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("insert()") });
                 }
-                const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.cast(?*TransformInfoHttpInterface, Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface());
+                const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.upcast(?*TransformInfoHttpInterface, Inheritance.cast(?*TransformInfoHttpInterface, self.getTransformInfoInterface()));
                 const specifiedTransformInfoInterface: ?*TransformInfoInterface = Inheritance.upcast(?*TransformInfoInterface, Inheritance.call(transformInfoEntityInterface.?, "get", .{ viewNameOfViewToBeModified, Inheritance.receiver(httpTransformInfoInterface.?, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext() }));
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+                if (Inheritance.call((jclinit_N67655: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67655 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                     const stringBuffer: ?*StringMaker = StringMaker.create();
-                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName() });
+                    _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(self.getTransformInfoInterface().?, "getName").getName() });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" is adding data to view: ") });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ viewNameOfViewToBeModified });
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("insert()") });
                 }
                 const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-                const title: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.receiver(specifiedTransformInfoInterface.?, "getName").getName().?, "substring", .{ Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName().?, "length").length() }));
+                const title: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.receiver(specifiedTransformInfoInterface.?, "getName").getName().?, "substring", .{ Inheritance.receiverOf(Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName().?, "length").length() }));
                 if (Inheritance.call(title.?, "compareTo", .{ String.literal("index") }) == 0) {
-                    _ = Inheritance.call(hashMap.?, "put", .{ TitleData.getInstance().?.TEXT, String.plus(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" - Home Page")) });
+                    _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "TEXT").*, String.plus(Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" - Home Page")) });
                 } else {
-                    _ = Inheritance.call(hashMap.?, "put", .{ TitleData.getInstance().?.TEXT, String.plus(String.plus(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" -")), title) });
+                    _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "TEXT").*, String.plus(String.plus(Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" -")), title) });
                 }
                 const pageValidation: ?*PageValidation = Inheritance.callStatic(PageValidation, "create1", .{ hashMap });
-                if (Object.same(Inheritance.receiver(pageValidation.?, "isValid").isValid(), Boolean.FALSE)) {
-                    isValid_ = Inheritance.upcast(@TypeOf(isValid_), Boolean.FALSE);
+                if (Object.same(Inheritance.receiver(pageValidation.?, "isValid").isValid(), (jclinit_N68313: { Inheritance.clinit(Boolean); break :jclinit_N68313 Inheritance.Declaring(Boolean, "FALSE").FALSE; }))) {
+                    isValid_ = Inheritance.upcast(@TypeOf(isValid_), (jclinit_N68350: { Inheritance.clinit(Boolean); break :jclinit_N68350 Inheritance.Declaring(Boolean, "FALSE").FALSE; }));
                 }
-                if (Object.same(isValid_, Boolean.TRUE)) {
-                    const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create());
+                if (Object.same(isValid_, (jclinit_N68386: { Inheritance.clinit(Boolean); break :jclinit_N68386 Inheritance.Declaring(Boolean, "TRUE").TRUE; }))) {
+                    const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create_Method());
                     _ = Inheritance.call(document.?, "appendChild", .{ Inheritance.call(pageValidation.?, "toXmlNode", .{ document }) });
                     const documentString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(XmlDocumentHelper, "toString", .{ document }));
-                    if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+                    if (Inheritance.call((jclinit_N68569: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68569 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                         const stringBuffer: ?*StringMaker = StringMaker.create();
                         _ = Inheritance.call(stringBuffer.?, "append", .{ viewNameOfViewToBeModified });
                         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" is changing data in ") });
                         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(Inheritance.receiver(specifiedTransformInfoInterface.?, "getDataFilePath").getDataFilePath())) });
                         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" to the following data:\n") });
                         _ = Inheritance.call(stringBuffer.?, "append", .{ documentString });
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID });
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
                     }
                     _ = Inheritance.call(CustomizerUtil.getInstance().?, "write", .{ specifiedTransformInfoInterface, documentString });
                 }
                 }
             }
-            return isValid_;
+            return Inheritance.upcast(?*Boolean, isValid_);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate"), self, Inheritance.fieldPointer(self, "commonStrings").*.?.IS_VALID, e });
+//             if (Inheritance.call((jclinit_N69041: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69041 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to validate"), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").*, e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N69156: { Inheritance.clinit(Boolean); break :jclinit_N69156 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
@@ -141,25 +150,25 @@ pub const PageValidationView = struct {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             const transformInfoEntityInterface: ?*TransformInfoEntity = Inheritance.upcast(?*TransformInfoEntity, TransformInfoEntityBuilder.getInstance());
-            const objectConfig: ?*TransformInfoObjectConfigInterface = Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getObjectConfigInterface").getObjectConfigInterface());
-            const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.cast(?*TransformInfoHttpInterface, Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface());
+            const objectConfig: ?*TransformInfoObjectConfigInterface = Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.receiverOf(self.getTransformInfoInterface().?, "getObjectConfigInterface").getObjectConfigInterface());
+            const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.upcast(?*TransformInfoHttpInterface, Inheritance.cast(?*TransformInfoHttpInterface, self.getTransformInfoInterface()));
             const allViewsToBeModifiedVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(objectConfig.?, "getGroupTransforms").getGroupTransforms());
             const size: i32 = allViewsToBeModifiedVector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const transformInfoInterface: ?*TransformInfo = Inheritance.cast(?*TransformInfo, Inheritance.call(allViewsToBeModifiedVector.?, "get", .{ index }));
-                const viewNameOfViewToBeModified: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(transformInfoInterface.?, "getName").getName());
+                const transformInfoInterface: ?*TransformInfo = Inheritance.upcast(?*TransformInfo, Inheritance.cast(?*TransformInfo, Inheritance.call(allViewsToBeModifiedVector.?, "get", .{ index })));
+                const viewNameOfViewToBeModified: ?*String = Inheritance.upcast(?*String, transformInfoInterface.?.getName());
                 const specifiedTransformInfoInterface: ?*TransformInfoInterface = Inheritance.upcast(?*TransformInfoInterface, Inheritance.call(transformInfoEntityInterface.?, "get", .{ viewNameOfViewToBeModified, Inheritance.receiver(httpTransformInfoInterface.?, "getPropertiesHashMap").getPropertiesHashMap(), Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext() }));
                 const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-                const title: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.receiver(specifiedTransformInfoInterface.?, "getName").getName().?, "substring", .{ Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName().?, "length").length() }));
+                const title: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.receiver(specifiedTransformInfoInterface.?, "getName").getName().?, "substring", .{ Inheritance.receiverOf(Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName().?, "length").length() }));
                 if (Inheritance.call(title.?, "compareTo", .{ String.literal("index") }) == 0) {
-                    _ = Inheritance.call(hashMap.?, "put", .{ TitleData.getInstance().?.TEXT, String.plus(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" - Home Page")) });
+                    _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "TEXT").*, String.plus(Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" - Home Page")) });
                 } else {
-                    _ = Inheritance.call(hashMap.?, "put", .{ TitleData.getInstance().?.TEXT, String.plus(String.plus(Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" -")), title) });
+                    _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "TEXT").*, String.plus(String.plus(Inheritance.receiverOf(self.getTransformInfoInterface().?, "getStoreName").getStoreName(), String.literal(" -")), title) });
                 }
                 const pageValidation: ?*PageValidation = Inheritance.callStatic(PageValidation, "create1", .{ hashMap });
-                if (Object.same(Inheritance.receiver(pageValidation.?, "isValid").isValid(), Boolean.FALSE)) {
+                if (Object.same(Inheritance.receiver(pageValidation.?, "isValid").isValid(), (jclinit_N70121: { Inheritance.clinit(Boolean); break :jclinit_N70121 Inheritance.Declaring(Boolean, "FALSE").FALSE; }))) {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(String.literal("TransformInfo Name for PageValidation:"), Inheritance.receiver(specifiedTransformInfoInterface.?, "getName").getName()) });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(String.literal("PageValidation:"), hashMap) });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(String.literal("PageValidation Info:"), Inheritance.receiver(pageValidation.?, "validationInfo").validationInfo()) });
@@ -169,7 +178,7 @@ pub const PageValidationView = struct {
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N70390: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70390 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation error info"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("An auto generated page name was invalid.");
@@ -177,15 +186,21 @@ pub const PageValidationView = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

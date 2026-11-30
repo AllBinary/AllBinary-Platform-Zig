@@ -32,14 +32,20 @@ pub const GLHolder = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn runOnSurfaceCreated(self: *Self, renderer: ?Object) void {
         _ = renderer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -47,13 +53,13 @@ pub const GLHolder = struct {
         _ = renderer;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn run(self: *Self, renderer: ?Object) void {
         _ = renderer;
-        _ = self;
+        _ = &self;
     }
 };
 

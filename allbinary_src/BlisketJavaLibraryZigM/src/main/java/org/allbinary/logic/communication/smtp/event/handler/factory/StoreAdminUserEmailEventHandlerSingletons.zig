@@ -30,6 +30,9 @@ const EmailEventHandlerUtil = @import("org/allbinary/logic/communication/smtp/ev
 const UserEmailEventHandler = @import("org/allbinary/logic/communication/smtp/event/handler/UserEmailEventHandler.zig").UserEmailEventHandler;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreAdminUserEmailEventHandlerSingletons = struct {
     const Self = @This();
@@ -37,11 +40,18 @@ pub const StoreAdminUserEmailEventHandlerSingletons = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     userEmailEventHandlerHashMap: ?*HashMap = null,
-    var instance: ?*StoreAdminUserEmailEventHandlerSingletons = undefined;
+    var instance: ?*StoreAdminUserEmailEventHandlerSingletons = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StoreAdminUserEmailEventHandlerSingletons.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,40 +62,48 @@ pub const StoreAdminUserEmailEventHandlerSingletons = struct {
     
 
     pub fn getInstance() ?*StoreAdminUserEmailEventHandlerSingletons {
-        return Inheritance.upcast(?*StoreAdminUserEmailEventHandlerSingletons, StoreAdminUserEmailEventHandlerSingletons.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StoreAdminUserEmailEventHandlerSingletons, Inheritance.upcast(?*StoreAdminUserEmailEventHandlerSingletons, StoreAdminUserEmailEventHandlerSingletons.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ this.commonStrings.?.START, this, this.commonStrings.?.CONSTRUCTOR });
-        }
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        if (Inheritance.call((jclinit_N66373: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66373 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
+        }
     }
     
 
     // throws Exception
     pub fn getInstance3(self: *Self, userEmailEventNameData: ?*UserEmailEventNameData, abeClientInformation: ?*AbeClientInformationInterface, storeFrontInterface: ?*StoreFrontInterface) ?*UserEmailEventHandler {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.GET_INSTANCE });
+        if (Inheritance.call((jclinit_N66524: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66524 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
         }
-        const userEmailEventHandler: ?*UserEmailEventHandler = Inheritance.cast(?*UserEmailEventHandler, Inheritance.call(self.userEmailEventHandlerHashMap.?, "get", .{ userEmailEventNameData }));
-        if (userEmailEventHandler == null) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Creating New Named UserEmailEventHandler"), self, self.commonStrings.?.GET_INSTANCE });
+        const userEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.cast(?*UserEmailEventHandler, Inheritance.call(self.userEmailEventHandlerHashMap.?, "get", .{ userEmailEventNameData })));
+        if (Object.isNull(userEmailEventHandler)) {
+            if (Inheritance.call((jclinit_N66883: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66883 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Creating New Named UserEmailEventHandler"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
             }
             const userVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(UserEntityFactory.getInstance().?, "getStoreManagers", .{ storeFrontInterface }));
             const newUserEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(EmailEventHandlerUtil.getInstance().?, "getEventHandler", .{ abeClientInformation, userEmailEventNameData, userVector }));
             _ = Inheritance.call(self.userEmailEventHandlerHashMap.?, "put", .{ userEmailEventNameData, newUserEmailEventHandler });
-            return newUserEmailEventHandler;
+            return Inheritance.upcast(?*UserEmailEventHandler, newUserEmailEventHandler);
         } else {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Returning existing UserEmailEventHandler"), self, self.commonStrings.?.GET_INSTANCE });
+            if (Inheritance.call((jclinit_N66746: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66746 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Returning existing UserEmailEventHandler"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
             }
-            return userEmailEventHandler;
+            return Inheritance.upcast(?*UserEmailEventHandler, userEmailEventHandler);
         }
     }
 };

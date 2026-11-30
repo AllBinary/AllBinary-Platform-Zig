@@ -36,6 +36,7 @@ const ImageActionScriptOutputProcessor = @import("org/allbinary/input/automation
 const ImageTypes = @import("org/allbinary/input/automation/module/actions/script/condition/processors/output/ImageTypes.zig").ImageTypes;
 const Long = @import("java/lang/Long.zig").Long;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageActionScriptOutput = struct {
     const Self = @This();
@@ -62,73 +63,85 @@ pub const ImageActionScriptOutput = struct {
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptOutput, "create2", .{ ImageActionScriptOutput.NAME, node }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ImageActionScriptOutput.NAME, node });
         this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this, "commonStrings").*.?.START, this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
-        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ ImageActionScriptOutputData.NAME, node.?.getChildNodes() }));
-        if (actionNode != null) {
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
+        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66264: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66264 Inheritance.Declaring(ImageActionScriptOutputData, "NAME").NAME; }), node.?.getChildNodes() }));
+        if (!Object.isNull(actionNode)) {
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, actionNode.?.getChildNodes());
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 const childNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ImageActionScriptOutputData.SAVE }) == 0) {
+                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66505: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66505 Inheritance.Declaring(ImageActionScriptOutputData, "SAVE").SAVE; }) }) == 0) {
                     const booleanString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this, "setSaved", .{ Inheritance.callStatic(Boolean, "create1", .{ booleanString }).booleanValue() });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ImageActionScriptOutputData.DISPLAY }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66560: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66560 Inheritance.Declaring(ImageActionScriptOutputData, "DISPLAY").DISPLAY; }) }) == 0) {
                     const booleanString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this, "setSaved", .{ Inheritance.callStatic(Boolean, "create1", .{ booleanString }).booleanValue() });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ImageActionScriptOutputData.TYPES }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66615: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N66615 Inheritance.Declaring(ImageActionScriptOutputData, "TYPES").TYPES; }) }) == 0) {
                     _ = Inheritance.call(this, "setImageTypes", .{ Inheritance.callStatic(ImageTypes, "create1", .{ childNode }) });
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.literal("Action Script Output Unknown Node"); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Action Script Output Unknown Node") }; break :exception error.Exception; }});
                 }
                 }
             }
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Action Script Output Node Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Action Script Output Node Null") }; break :exception error.Exception; }});
         }
         _ = Inheritance.call(this, "setAllowsChildren", .{ false });
         this.actionScriptOutputJPanel = Inheritance.callStatic(ImageActionScriptOutputJPanel, "create1", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptOutput, "create1", .{ ImageActionScriptOutput.NAME }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ ImageActionScriptOutput.NAME });
         this.initFields();
         _ = Inheritance.call(this, "setImageTypes", .{ ImageTypes.create() });
         _ = Inheritance.call(this, "setAllowsChildren", .{ false });
         this.actionScriptOutputJPanel = Inheritance.callStatic(ImageActionScriptOutputJPanel, "create1", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getActionScriptOutputJPanel(self: *Self) ?*ImageActionScriptOutputJPanel {
-        return self.actionScriptOutputJPanel;
+        return Inheritance.upcast(?*ImageActionScriptOutputJPanel, self.actionScriptOutputJPanel);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ ImageActionScriptOutputData.DISPLAY, String.valueOf(self.isDisplay()) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ImageActionScriptOutputData.SAVE, String.valueOf(self.isSaved()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N67384: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N67384 Inheritance.Declaring(ImageActionScriptOutputData, "DISPLAY").DISPLAY; }), String.valueOf(self.isDisplay()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N67453: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N67453 Inheritance.Declaring(ImageActionScriptOutputData, "SAVE").SAVE; }), String.valueOf(self.isSaved()) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(&self.base, "toXmlNode", .{ document }));
-        const newNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, ImageActionScriptOutputData.NAME, self.toHashMap() }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callSuper(&self.base, "toXmlNode", .{ document }));
+        const newNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, (jclinit_N67687: { Inheritance.clinit(ImageActionScriptOutputData); break :jclinit_N67687 Inheritance.Declaring(ImageActionScriptOutputData, "NAME").NAME; }), self.toHashMap() }));
         _ = Inheritance.call(newNode.?, "appendChild", .{ Inheritance.call(self.getImageTypes().?, "toXmlNode", .{ document }) });
         _ = Inheritance.call(node.?, "appendChild", .{ newNode });
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
     
 
@@ -181,7 +194,7 @@ pub const ImageActionScriptOutput = struct {
     
 
     pub fn getImageTypes(self: *Self) ?*ImageTypes {
-        return self.imageTypes;
+        return Inheritance.upcast(?*ImageTypes, self.imageTypes);
     }
     
 

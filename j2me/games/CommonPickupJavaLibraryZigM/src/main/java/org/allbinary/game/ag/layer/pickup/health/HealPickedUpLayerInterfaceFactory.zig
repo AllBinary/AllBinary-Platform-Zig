@@ -37,11 +37,19 @@ pub const HealPickedUpLayerInterfaceFactory = struct {
     base: PickedUpLayerInterfaceFactory = undefined,
     pool: ?*HealLayerCircularStaticPool = null,
     // Implements PickupProcessorInterface
-    var pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface = undefined;
+    var pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+        pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, (jclinit_N65899: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N65899 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PickedUpLayerInterfaceFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,28 +59,37 @@ pub const HealPickedUpLayerInterfaceFactory = struct {
 
     // throws Exception
     pub fn init() void {
+        Self.jclinit();
         HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface), HealPickedUpLayerInterfaceFactory.create());
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PickedUpLayerInterfaceFactory, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "HEAL").*, Inheritance.callStatic(IconLayerFactory, "getInstance", .{ Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(HealthResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }), 10, 10 }), Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(HealthResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }) }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "HEAL").*, Inheritance.callStatic(IconLayerFactory, "getInstance", .{ Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(HealthResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }), 10, 10 }), Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(HealthResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }) });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getTotal(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 1;
     }
     
 
     pub fn getInstance() ?*PickedUpLayerInterfaceFactoryInterface {
-        return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, HealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface));
     }
     
 

@@ -23,17 +23,25 @@ const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").BasicArrayListUtil;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PathCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.PathCacheFactory";
     basicArrayListUtil: ?*BasicArrayListUtil = null,
     hashtable: ?*ABHashtable = null,
-    var pathFactory: ?*PathCacheFactory = undefined;
+    var pathFactory: ?*PathCacheFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         pathFactory = PathCacheFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +51,23 @@ pub const PathCacheFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PathCacheFactory {
-        return Inheritance.upcast(?*PathCacheFactory, PathCacheFactory.pathFactory);
+        Self.jclinit();
+        return Inheritance.upcast(?*PathCacheFactory, Inheritance.upcast(?*PathCacheFactory, PathCacheFactory.pathFactory));
     }
     
 
@@ -74,7 +90,7 @@ pub const PathCacheFactory = struct {
     pub fn removeAll(self: *Self) void {
         _ = Inheritance.receiver(self.hashtable.?, "clear").clear();
         if (Inheritance.receiver(self.hashtable.?, "size").size() > 0) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Did not clear"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Did not clear") }; break :exception error.Exception; }});
         }
     }
     
@@ -82,10 +98,10 @@ pub const PathCacheFactory = struct {
     // throws Exception
     pub fn getOrCreate(self: *Self, pathIdInteger: ?*Integer) ?*BasicArrayList {
         var listCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.hashtable.?, "get", .{ pathIdInteger }));
-        if (listCanBeNull == null) {
+        if (Object.isNull(listCanBeNull)) {
             listCanBeNull = Inheritance.upcast(@TypeOf(listCanBeNull), self.basicArrayListUtil.?.getImmutableInstance());
         }
-        return Inheritance.cast(?*BasicArrayList, listCanBeNull);
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, listCanBeNull)));
     }
 };
 

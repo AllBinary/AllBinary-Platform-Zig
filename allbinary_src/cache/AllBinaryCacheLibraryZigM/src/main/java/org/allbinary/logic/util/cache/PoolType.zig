@@ -34,14 +34,20 @@ pub const PoolType = struct {
     pub fn create1(cacheType: ?*CacheType) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(cacheType);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, cacheType: ?*CacheType) void {
+        _ = &this;
         this.initFields();
         this.cacheType = cacheType;
-        return this;
     }
     
 
     pub fn getCacheType(self: *Self) ?*CacheType {
-        return self.cacheType;
+        return Inheritance.upcast(?*CacheType, self.cacheType);
     }
     
 

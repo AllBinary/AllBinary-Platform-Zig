@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
 const VirtualKeyboard = @import("org/allbinary/android/input/VirtualKeyboard.zig").VirtualKeyboard;
 const VirtualKeyboardEvent = @import("org/allbinary/input/event/VirtualKeyboardEvent.zig").VirtualKeyboardEvent;
 const VirtualKeyboardEventHandler = @import("org/allbinary/input/event/VirtualKeyboardEventHandler.zig").VirtualKeyboardEventHandler;
@@ -41,12 +41,20 @@ pub const VirtualKeyboardAPI3 = struct {
     showVirtualKeyboardRunnable: ?*Runnable = null,
     hideVirtualKeyboardRunnable: ?*Runnable = null,
     // Implements VirtualKeyboardEventListenerInterface
-    pub var MAX_API: i32 = undefined;
+    pub var MAX_API: i32 = 0;
     pub var MIN_API: i32 = 3;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         MAX_API = @as(i32, std.math.maxInt(i32));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(VirtualKeyboard);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,9 +66,17 @@ pub const VirtualKeyboardAPI3 = struct {
     
 
     pub fn create1(activity: ?*Activity) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(VirtualKeyboard, "create", .{  }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(activity);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, activity: ?*Activity) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{  });
         this.initFields();
         this.activity = activity;
         this.showVirtualKeyboardRunnable = Inheritance.upcast(@TypeOf(this.showVirtualKeyboardRunnable), Inheritance.callStatic(ShowVirtualKeyboardRunnable, "create1", .{ this.activity }));
@@ -69,18 +85,17 @@ pub const VirtualKeyboardAPI3 = struct {
         _ = Inheritance.receiver(virtualKeyboardEventHandler.?, "removeAllListeners").removeAllListeners();
         _ = Inheritance.call(virtualKeyboardEventHandler.?, "addListenerInterface", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
     pub fn onVirtualKeyboardEvent(self: *Self, virtualKeyboardEvent: ?*VirtualKeyboardEvent) void {
-        const isShow: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.receiver(virtualKeyboardEvent.?, "getSource").getSource());
+        const isShow: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.receiver(virtualKeyboardEvent.?, "getSource").getSource()));
         if (isShow.?.booleanValue()) {
             _ = self.showVirtualKeyboard();
         } else {

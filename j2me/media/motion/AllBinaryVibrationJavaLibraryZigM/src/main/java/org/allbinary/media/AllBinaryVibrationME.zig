@@ -26,7 +26,13 @@ pub const AllBinaryVibrationME = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -34,7 +40,7 @@ pub const AllBinaryVibrationME = struct {
         _ = duration;
         _ = @"type";
         _ = volume;
-        _ = self;
+        _ = &self;
     }
 };
 

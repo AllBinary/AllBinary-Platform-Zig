@@ -18,7 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ActivityFractureUtil = struct {
     const Self = @This();
@@ -27,20 +28,26 @@ pub const ActivityFractureUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self, activity: ?*Activity) void {
         _ = activity;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setFullScreen(self: *Self, activity: ?*Activity) void {
         _ = activity;
-        _ = self;
+        _ = &self;
     }
 };
 

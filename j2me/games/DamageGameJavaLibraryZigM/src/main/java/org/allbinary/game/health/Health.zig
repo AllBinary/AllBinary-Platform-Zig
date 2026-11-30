@@ -33,7 +33,7 @@ pub const Health = struct {
     maxHealth: i32 = 0,
     healthListenerInterface: ?*HealthListenerInterface = null,
     // Implements HealthInterface
-    pub var NULL_HEALTH: ?*Health = undefined;
+    pub var NULL_HEALTH: ?*Health = null;
     pub const NAME: ?*String = String.literal("Health Resource");
     const HEALTH_LABEL: ?*String = String.literal("Health: ");
     const MAX_HEALTH_LABEL: ?*String = String.literal(" Max: ");
@@ -43,20 +43,34 @@ pub const Health = struct {
         NULL_HEALTH = Inheritance.callStatic(Health, "create1", .{ 0 });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.health = 0;
         this.maxHealth = 0;
-        this.healthListenerInterface = Inheritance.upcast(?*HealthListenerInterface, NullHealthListener.NULL_HEALTH_LISTENER);
+        this.healthListenerInterface = Inheritance.upcast(?*HealthListenerInterface, (jclinit_N65854: { Inheritance.clinit(NullHealthListener); break :jclinit_N65854 Inheritance.Declaring(NullHealthListener, "NULL_HEALTH_LISTENER").NULL_HEALTH_LISTENER; }));
     }
     
 
     pub fn create1(maxHealth: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(maxHealth);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, maxHealth: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setMaxHealth", .{ maxHealth });
         _ = Inheritance.call(this, "setHealth", .{ maxHealth });
-        return this;
     }
     
 

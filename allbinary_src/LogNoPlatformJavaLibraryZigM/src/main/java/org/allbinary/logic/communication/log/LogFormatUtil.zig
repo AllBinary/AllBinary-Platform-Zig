@@ -31,23 +31,38 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const LogFormatUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogFormatUtil";
-    var instance: ?*LogFormatUtil = undefined;
+    var instance: ?*LogFormatUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogFormatUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*LogFormatUtil {
-        return Inheritance.upcast(?*LogFormatUtil, LogFormatUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogFormatUtil, Inheritance.upcast(?*LogFormatUtil, LogFormatUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -56,7 +71,7 @@ pub const LogFormatUtil = struct {
         _ = functionName;
         _ = specialMessage;
         _ = exception;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -65,14 +80,14 @@ pub const LogFormatUtil = struct {
         _ = className;
         _ = functionName;
         _ = specialMessage;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getO(self: *Self, exception: ?Object) ?*String {
         _ = exception;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

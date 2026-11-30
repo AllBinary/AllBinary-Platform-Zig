@@ -64,13 +64,13 @@ pub const WeaponLayer = struct {
         this.animationInterface = Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
         
         
-        this.sourceLayerInterface = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.sourceLayerInterface = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N66355: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N66355 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
         this.totalDamage = 0;
         this.initDamage = 0;
         this.destroyed = true;
         this.scoreableInterface = Inheritance.upcast(?*ScoreableInterface, NoScoreable.getInstance());
         
-        this.weaponProperties = Inheritance.upcast(?*WeaponProperties, WeaponProperties.NULL_WEAPON_PROPERTIES);
+        this.weaponProperties = Inheritance.upcast(?*WeaponProperties, (jclinit_N66563: { Inheritance.clinit(WeaponProperties); break :jclinit_N66563 Inheritance.Declaring(WeaponProperties, "NULL_WEAPON_PROPERTIES").NULL_WEAPON_PROPERTIES; }));
         
         this.collidableWeaponBehavior = Inheritance.upcast(?*CollidableWeaponBehavior, CollidableWeaponBehavior.getNullInstance());
     }
@@ -79,7 +79,14 @@ pub const WeaponLayer = struct {
     pub fn create8(name: ?*String, remoteInfo: ?*RemoteInfo, multiPlayerType: i32, movement: ?*Movement, animationInterface: ?*Animation, destroyedAnimationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MultiPlayerGameLayer, "create5", .{ remoteInfo, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, name, rectangle, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(name, remoteInfo, multiPlayerType, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, name: ?*String, remoteInfo: ?*RemoteInfo, multiPlayerType: i32, movement: ?*Movement, animationInterface: ?*Animation, destroyedAnimationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ remoteInfo, Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, name, rectangle, viewPosition });
         this.initFields();
         this.initAnimationInterface = animationInterface;
         _ = Inheritance.call(this, "setAnimationInterface", .{ animationInterface });
@@ -87,13 +94,12 @@ pub const WeaponLayer = struct {
         this.movement = movement;
         this.multiPlayerType = multiPlayerType;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setCollidableInferface(self: *Self, collidableInferface: ?*CollidableBaseBehavior) void {
-        _ = Inheritance.call(&self.base, "setCollidableInferface", .{ collidableInferface });
-        self.collidableWeaponBehavior = Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface());
+        _ = Inheritance.callSuper(&self.base, "setCollidableInferface", .{ collidableInferface });
+        self.collidableWeaponBehavior = Inheritance.upcast(@TypeOf(self.collidableWeaponBehavior), Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface()));
     }
     
 
@@ -138,7 +144,7 @@ pub const WeaponLayer = struct {
         _ = allBinaryLayerManager;
         if (self.isExhausted() and !self.isDestroyed()) {
             if (Inheritance.receiver(self, "isReadyForExplosion").isReadyForExplosion()) {
-                const indexedAnimationInterface: ?*IndexedAnimation = Inheritance.cast(?*IndexedAnimation, self.getAnimationInterface());
+                const indexedAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.getAnimationInterface()));
                 const currentFrame: i32 = Inheritance.receiver(indexedAnimationInterface.?, "getFrame").getFrame();
                 if (Inheritance.arithmetic(.less, currentFrame, Inheritance.arithmetic(.subtract, Inheritance.receiver(indexedAnimationInterface.?, "getAnimationSize").getAnimationSize(), 1))) {
                     _ = Inheritance.receiver(indexedAnimationInterface.?, "nextFrame").nextFrame();
@@ -146,7 +152,7 @@ pub const WeaponLayer = struct {
                     _ = Inheritance.call(self, "setDestroyed", .{ true });
                 }
             } else {
-                const collidableWeaponBehavior: ?*CollidableWeaponBehavior = Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface());
+                const collidableWeaponBehavior: ?*CollidableWeaponBehavior = Inheritance.upcast(?*CollidableWeaponBehavior, Inheritance.cast(?*CollidableWeaponBehavior, Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface()));
                 if (Inheritance.receiver(collidableWeaponBehavior.?, "isCollided").isCollided()) {
                     _ = Inheritance.call(self, "setAnimationInterface", .{ self.destroyedAnimationInterface });
                     _ = Inheritance.receiverOf(self.getMovement().?, "stop").stop();
@@ -217,12 +223,12 @@ pub const WeaponLayer = struct {
     
 
     pub fn getAnimationInterface(self: *Self) ?*Animation {
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
     
 
     pub fn getInitAnimationInterfaceP(self: *Self) ?*Animation {
-        return self.initAnimationInterface;
+        return Inheritance.upcast(?*Animation, self.initAnimationInterface);
     }
     
 
@@ -232,12 +238,12 @@ pub const WeaponLayer = struct {
     
 
     pub fn getDestroyedAnimationInterface(self: *Self) ?*Animation {
-        return self.destroyedAnimationInterface;
+        return Inheritance.upcast(?*Animation, self.destroyedAnimationInterface);
     }
     
 
     pub fn getOwnerLayerInterface(self: *Self) ?*AllBinaryLayer {
-        return self.sourceLayerInterface;
+        return Inheritance.upcast(?*AllBinaryLayer, self.sourceLayerInterface);
     }
     
 
@@ -259,7 +265,7 @@ pub const WeaponLayer = struct {
     
 
     pub fn getMovement(self: *Self) ?*Movement {
-        return self.movement;
+        return Inheritance.upcast(?*Movement, self.movement);
     }
     
 
@@ -269,7 +275,7 @@ pub const WeaponLayer = struct {
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return WeaponLayer.getStaticType();
     }
     
@@ -290,12 +296,12 @@ pub const WeaponLayer = struct {
     
 
     pub fn getWeaponPropertiesP(self: *Self) ?*WeaponProperties {
-        return self.weaponProperties;
+        return Inheritance.upcast(?*WeaponProperties, self.weaponProperties);
     }
     
 
     pub fn implmentsTickableInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     

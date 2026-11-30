@@ -81,6 +81,13 @@ pub const BasicTouchButtonCellPositionFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "START").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         const touchButtonLocationHelper: ?*TouchButtonLocationHelper = TouchButtonLocationHelper.create();
@@ -127,7 +134,6 @@ pub const BasicTouchButtonCellPositionFactory = struct {
             this.TOP_SECOND_FROM_LEFT = Inheritance.upcast(@TypeOf(this.TOP_SECOND_FROM_LEFT), Inheritance.fieldPointer(cellPositionFactory.?, "NONE").*);
             this.TOP_SECOND_FROM_RIGHT = Inheritance.upcast(@TypeOf(this.TOP_SECOND_FROM_RIGHT), Inheritance.fieldPointer(cellPositionFactory.?, "NONE").*);
         }
-        return this;
     }
 };
 

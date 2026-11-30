@@ -33,24 +33,30 @@ pub const PopupCommandFormInputProcessor = struct {
     
 
     pub fn create5(gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*MyCanvas, form: ?*ScrollSelectionForm, popupMenuInputProcessor: ?*PopupMenuInputProcessor) *Self {
-        _ = popupMenuInputProcessor;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CommandFormInputProcessor, "create4", .{ gameKeyEventList, playerInputId, gameCanvas, form }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit5(gameKeyEventList, playerInputId, gameCanvas, form, popupMenuInputProcessor);
         return this;
+    }
+
+    pub fn jinit5(this: *Self, gameKeyEventList: ?*BasicArrayList, playerInputId: i32, gameCanvas: ?*MyCanvas, form: ?*ScrollSelectionForm, popupMenuInputProcessor: ?*PopupMenuInputProcessor) void {
+        _ = &this;
+        _ = popupMenuInputProcessor;
+        Inheritance.construct(&this.base, "create4", .{ gameKeyEventList, playerInputId, gameCanvas, form });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn processInput(self: *Self, key: i32) i32 {
-        return Inheritance.call(&self.base, "processInput", .{ key });
+        return Inheritance.callSuper(&self.base, "processInput", .{ key });
     }
     
 
     // throws Exception
     pub fn processMotionInput(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
-        _ = Inheritance.call(&self.base, "processMotionInput", .{ motionGestureEvent });
+        _ = Inheritance.callSuper(&self.base, "processMotionInput", .{ motionGestureEvent });
     }
 };
 

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
+const IOException = @import("java/io/IOException.zig").IOException;
 const XmlRpcException = @import("org/apache/xmlrpc/XmlRpcException.zig").XmlRpcException;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
@@ -31,6 +31,8 @@ const Log = @import("org/allbinary/logic/communication/log/Log.zig").Log;
 const LogFormatUtil = @import("org/allbinary/logic/communication/log/LogFormatUtil.zig").LogFormatUtil;
 const XmlRpcRemoteLogClient = @import("org/allbinary/logic/communication/log/XmlRpcRemoteLogClient.zig").XmlRpcRemoteLogClient;
 const System = @import("java/lang/System.zig").System;
+const Throwable = @import("java/lang/Throwable.zig").Throwable;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 //ActualPlatform
 pub const LogUtil = struct {
@@ -41,11 +43,18 @@ pub const LogUtil = struct {
     timeDelayHelper: ?*TimeDelayHelper = null,
     abeClientInformation: ?*AbeClientInformationInterface = null,
     stringBuffer: ?*StringMaker = null,
-    var instance: ?*LogUtil = undefined;
+    var instance: ?*LogUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,20 +67,28 @@ pub const LogUtil = struct {
     
 
     pub fn getInstance() ?*LogUtil {
-        return Inheritance.upcast(?*LogUtil, LogUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogUtil, Inheritance.upcast(?*LogUtil, LogUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn putL(self: *Self, log: ?*Log) void {
-        if (log == null) {
+        if (Object.isNull(log)) {
             return;
         }
         const specialMessage: ?*String = Inheritance.upcast(?*String, log.?.getSpecialMessage());
@@ -86,7 +103,7 @@ pub const LogUtil = struct {
         _ = specialMessage;
         _ = anyType;
         _ = functionName;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -94,34 +111,34 @@ pub const LogUtil = struct {
         _ = specialMessage;
         _ = className;
         _ = functionName;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn put(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
-        if (exception != null) {
-            if (Inheritance.call(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(exception).?.class))).?))).name).?, "compareTo", .{ Inheritance.receiverOf(XmlRpcException.?, "getName").getName() }) == 0) {
+        if (!Object.isNull(exception)) {
+            if (Inheritance.call(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(exception).?.class))).?))).name).?, "compareTo", .{ @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(XmlRpcException))))) }) == 0) {
                 return;
             }
-            if (Inheritance.call(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(exception).?.class))).?))).name).?, "compareTo", .{ Inheritance.receiverOf(IOException.?, "getName").getName() }) == 0) {
+            if (Inheritance.call(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(exception).?.class))).?))).name).?, "compareTo", .{ @import("java/lang/Class.zig").Class.getName(@as(?*anyopaque, @ptrCast(@constCast(Object.classOf(IOException))))) }) == 0) {
                 return;
             }
             if (self.isFirstException or self.timeDelayHelper.?.isTimeTNT()) {
-                var className: ?*String = Inheritance.upcast(?*String, CommonStrings.getInstance().?.EMPTY);
+                var className: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
                 self.isFirstException = false;
-                if (anyType != null and String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) != null) {
+                if (!Object.isNull(anyType) and !Object.isNull(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name))) {
                     className = Inheritance.callStatic(String, "create1", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name) });
                 }
                 const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(LogFormatUtil.getInstance().?, "get", .{ className, functionName, specialMessage, exception }));
                 { // try
                     _ = std.debug.print("{s}\n", .{String.text(String.literal("Eeeek"))});
-                    if (self.abeClientInformation == null) {
+                    if (Object.isNull(self.abeClientInformation)) {
                         std.debug.panic("{any}", .{error.RuntimeException});
                     }
                     const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, self.abeClientInformation.?.toHashtable());
                     _ = Inheritance.call(self.stringBuffer.?, "delete", .{ 0, self.stringBuffer.?.length() });
                     _ = Inheritance.call(self.stringBuffer.?, "append", .{ message });
-                    _ = Inheritance.call(self.stringBuffer.?, "append", .{ CommonSeps.getInstance().?.SPACE });
+                    _ = Inheritance.call(self.stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
                     _ = Inheritance.call(self.stringBuffer.?, "append", .{ Inheritance.receiverOf(SpecialMessageUtil.getInstance().?, "get").get() });
                     _ = Inheritance.call(hashtable.?, "put", .{ self.MESSAGE, Object.toString(Object.of(self.stringBuffer)) });
                     _ = Inheritance.call(Inheritance.callStatic(XmlRpcRemoteLogClient, "create1", .{ self.abeClientInformation }), "get", .{ hashtable });

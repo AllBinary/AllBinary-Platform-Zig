@@ -28,18 +28,32 @@ pub const NoCompleteMotionGestureInputEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.motion.action.NoCompleteMotionGestureInputEventListener";
     // Implements CompleteMotionGestureInputEventListenerInterface
-    var instance: ?*NoCompleteMotionGestureInputEventListener = undefined;
+    var instance: ?*NoCompleteMotionGestureInputEventListener = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoCompleteMotionGestureInputEventListener.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -51,12 +65,13 @@ pub const NoCompleteMotionGestureInputEventListener = struct {
 
     pub fn onCompleteMotionGestureInputEvent(self: *Self, completeMotionGestureInputEvent: ?*CompleteMotionGestureInputEvent) void {
         _ = completeMotionGestureInputEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getInstance() ?*NoCompleteMotionGestureInputEventListener {
-        return Inheritance.upcast(?*NoCompleteMotionGestureInputEventListener, NoCompleteMotionGestureInputEventListener.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoCompleteMotionGestureInputEventListener, Inheritance.upcast(?*NoCompleteMotionGestureInputEventListener, NoCompleteMotionGestureInputEventListener.instance));
     }
 };
 

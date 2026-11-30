@@ -43,13 +43,19 @@ pub const ImageArrayRotationAnimationInfo = struct {
     pub fn create5(imageArray: []?*Image, angleIncrement: i32, totalAngle: i32, dx: i32, dy: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(imageArray, angleIncrement, totalAngle, dx, dy);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, imageArray: []?*Image, angleIncrement: i32, totalAngle: i32, dx: i32, dy: i32) void {
+        _ = &this;
         this.initFields();
         this.imageArray = imageArray;
         this.angleIncrement = angleIncrement;
         this.totalAngle = totalAngle;
         this.dx = dx;
         this.dy = dy;
-        return this;
     }
     
 
@@ -64,7 +70,7 @@ pub const ImageArrayRotationAnimationInfo = struct {
     
 
     pub fn getAngleInfoP(self: *Self) ?*AngleInfo {
-        return Inheritance.upcast(?*AngleInfo, Inheritance.callStatic(AngleInfo, "getInstance", .{ @as(i16, @intCast(self.angleIncrement)) }));
+        return Inheritance.upcast(?*AngleInfo, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, self.angleIncrement) }));
     }
     
 

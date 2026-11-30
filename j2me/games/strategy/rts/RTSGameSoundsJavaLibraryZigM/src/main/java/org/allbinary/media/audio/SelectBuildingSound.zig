@@ -24,25 +24,41 @@ pub const SelectBuildingSound = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.SelectBuildingSound";
     base: CompositeSound = undefined,
-    var soundInterface: ?*Sound = undefined;
+    var soundInterface: ?*Sound = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         soundInterface = Inheritance.upcast(?*Sound, SelectBuildingSound.create());
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CompositeSound);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CompositeSound, "create1", .{ String.literal("resource:/wav/select_building.wav") }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ String.literal("resource:/wav/select_building.wav") });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*Sound {
-        return Inheritance.upcast(?*Sound, SelectBuildingSound.soundInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*Sound, Inheritance.upcast(?*Sound, SelectBuildingSound.soundInterface));
     }
 };
 

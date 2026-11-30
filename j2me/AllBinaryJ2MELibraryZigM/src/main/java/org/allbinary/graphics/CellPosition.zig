@@ -39,16 +39,22 @@ pub const CellPosition = struct {
     
 
     pub fn create4(column: i32, row: i32, columns: i32, rows: i32) *Self {
-        _ = rows;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = V.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(column, row, columns, rows);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, column: i32, row: i32, columns: i32, rows: i32) void {
+        _ = &this;
+        _ = rows;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.column = column;
         this.row = row;
         this.id = (row * columns) + column;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

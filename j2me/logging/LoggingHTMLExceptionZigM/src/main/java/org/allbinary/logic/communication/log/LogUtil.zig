@@ -23,6 +23,7 @@ const PlayN = @import("playn/core/PlayN.zig").PlayN;
 const Log = @import("org/allbinary/logic/communication/log/Log.zig").Log;
 const LogFormatUtil = @import("org/allbinary/logic/communication/log/LogFormatUtil.zig").LogFormatUtil;
 const PreLogUtil = @import("org/allbinary/logic/communication/log/PreLogUtil.zig").PreLogUtil;
+const Throwable = @import("java/lang/Throwable.zig").Throwable;
 
 //ActualPlatform
 pub const LogUtil = struct {
@@ -30,11 +31,18 @@ pub const LogUtil = struct {
     pub const java_name = "org.allbinary.logic.communication.log.LogUtil";
     logFormatUtil: ?*LogFormatUtil = null,
     LOG_SUCCESS: ?*String = null,
-    var instance: ?*LogUtil = undefined;
+    var instance: ?*LogUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,20 +52,28 @@ pub const LogUtil = struct {
     
 
     pub fn getInstance() ?*LogUtil {
-        return Inheritance.upcast(?*LogUtil, LogUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogUtil, Inheritance.upcast(?*LogUtil, LogUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn putL(self: *Self, log: ?*Log) void {
-        if (log == null) {
+        if (Object.isNull(log)) {
             return;
         }
         const specialMessage: ?*String = Inheritance.upcast(?*String, log.?.getSpecialMessage());
@@ -70,8 +86,8 @@ pub const LogUtil = struct {
 
     pub fn putF(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String) void {
         var className: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(PreLogUtil, "getClassName", .{ anyType }));
-        if (className == null) {
-            className = Inheritance.upcast(@TypeOf(className), CommonStrings.getInstance().?.EMPTY);
+        if (Object.isNull(className)) {
+            className = Inheritance.upcast(@TypeOf(className), Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
         }
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "getS", .{ className, functionName, specialMessage }));
         _ = Inheritance.call(PlayN.log().?, "debug", .{ String.plus(self.LOG_SUCCESS, message) });
@@ -86,11 +102,11 @@ pub const LogUtil = struct {
 
     pub fn put(self: *Self, specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
         var className: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(PreLogUtil, "getClassName", .{ anyType }));
-        if (className == null) {
-            className = Inheritance.upcast(@TypeOf(className), CommonStrings.getInstance().?.EMPTY);
+        if (Object.isNull(className)) {
+            className = Inheritance.upcast(@TypeOf(className), Inheritance.fieldPointer(CommonStrings.getInstance().?, "EMPTY").*);
         }
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.logFormatUtil.?, "get", .{ className, functionName, specialMessage, exception }));
-        if (exception != null) {
+        if (!Object.isNull(exception)) {
             _ = Inheritance.call(PlayN.log().?, "error", .{ String.plus(self.LOG_SUCCESS, message), Inheritance.cast(?anyerror, exception) });
         } else {
             _ = Inheritance.call(PlayN.log().?, "debug", .{ String.plus(self.LOG_SUCCESS, message) });

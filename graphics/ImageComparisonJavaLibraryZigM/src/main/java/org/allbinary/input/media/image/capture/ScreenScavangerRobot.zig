@@ -27,6 +27,7 @@ const InputRobotInterface = @import("org/allbinary/input/automation/robot/InputR
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ScreenScavangerRobot = struct {
     const Self = @This();
@@ -43,20 +44,26 @@ pub const ScreenScavangerRobot = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn getScreenAsBufferedImages(self: *Self) []?*BufferedImage {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("getScreenAsBufferedImages") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("getScreenAsBufferedImages") });
         const dimScreenSize: ?*Dimension = Inheritance.upcast(?*Dimension, Inheritance.receiverOf(Toolkit.getDefaultToolkit().?, "getScreenSize").getScreenSize());
         const rectScreenSize: ?*Rectangle = Inheritance.callStatic(Rectangle, "create1", .{ dimScreenSize });
         const robotHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(InputRobotFactory.getInstance().?, "get").get());
         const bufferedImageArray: []?*BufferedImage = array_N66225: { const array_N66225_array = allocator.alloc(?*BufferedImage, @intCast(1)) catch unreachable; @memset(array_N66225_array, null); break :array_N66225 array_N66225_array; };
         const index: i32 = 0;
-        const inputRobotInterface: ?*InputRobotInterface = Inheritance.cast(?*InputRobotInterface, Inheritance.call(robotHashtable.?, "get", .{ String.literal("Java Robot") }));
+        const inputRobotInterface: ?*InputRobotInterface = Inheritance.upcast(?*InputRobotInterface, Inheritance.cast(?*InputRobotInterface, Inheritance.call(robotHashtable.?, "get", .{ String.literal("Java Robot") })));
         bufferedImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(bufferedImageArray[@intCast(index)]), Inheritance.call(inputRobotInterface.?, "createScreenCapture", .{ rectScreenSize }));
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Finish"), self, String.literal("getScreenAsBufferedImages") });
         return bufferedImageArray;

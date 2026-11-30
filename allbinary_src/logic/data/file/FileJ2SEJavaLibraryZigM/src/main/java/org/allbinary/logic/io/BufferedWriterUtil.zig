@@ -36,11 +36,18 @@ pub const BufferedWriterUtil = struct {
     commonStrings: ?*CommonStrings = null,
     commonLabels: ?*CommonLabels = null,
     REMOVING_OLD: ?*String = null,
-    var instance: ?*BufferedWriterUtil = undefined;
+    var instance: ?*BufferedWriterUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BufferedWriterUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,15 +58,23 @@ pub const BufferedWriterUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BufferedWriterUtil {
-        return Inheritance.upcast(?*BufferedWriterUtil, BufferedWriterUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BufferedWriterUtil, Inheritance.upcast(?*BufferedWriterUtil, BufferedWriterUtil.instance));
     }
     
 
@@ -109,7 +124,7 @@ pub const BufferedWriterUtil = struct {
 
     // throws Exception
     pub fn write(self: *Self, abFile: ?*AbFile, data: ?*String) void {
-        _ = self;
+        _ = &self;
         const fileOut: ?*BufferedWriter = Inheritance.callStatic(BufferedWriter, "create1", .{ Inheritance.callStatic(FileWriter, "create1", .{ Inheritance.callStatic(AbFileNativeUtil, "get", .{ abFile }) }) });
         _ = Inheritance.call(fileOut.?, "write", .{ data, 0, data.?.length() });
         _ = fileOut.?.newLine();

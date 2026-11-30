@@ -46,16 +46,22 @@ pub const IndexedAnimation = struct {
     pub fn create1(animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(animationBehavior);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.animationBehaviorP = animationBehavior;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getAnimationBehavior(self: *Self) ?*AnimationBehavior {
-        return self.animationBehaviorP;
+        return Inheritance.upcast(?*AnimationBehavior, self.animationBehaviorP);
     }
     
 
@@ -67,30 +73,30 @@ pub const IndexedAnimation = struct {
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = index;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -105,12 +111,12 @@ pub const IndexedAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
@@ -123,13 +129,13 @@ pub const IndexedAnimation = struct {
     
 
     pub fn getWidth(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

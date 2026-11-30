@@ -18,6 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const BasicTableInterface = struct {
@@ -26,17 +27,17 @@ pub const BasicTableInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    dropFn: *const fn (pointer: *anyopaque) ?*String,
-    createFn: *const fn (pointer: *anyopaque) ?*String,
-    restoreFn: *const fn (pointer: *anyopaque) ?*String,
-    backupFn: *const fn (pointer: *anyopaque) ?*String,
+    dropFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    create_MethodFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    restoreFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    backupFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn drop(self: *Self) ?*String {
         return self.dropFn(self.pointer);
     }
 
-    pub fn create(self: *Self) ?*String {
-        return self.createFn(self.pointer);
+    pub fn create_Method(self: *Self) ?*String {
+        return self.create_MethodFn(self.pointer);
     }
 
     pub fn restore(self: *Self) ?*String {
@@ -53,31 +54,32 @@ pub const BasicTableInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn drop(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn drop(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "drop").drop());
             }
-            fn create(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "create").create());
+            fn create_Method(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "create_Method").create_Method());
             }
-            fn restore(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn restore(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "restore").restore());
             }
-            fn backup(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn backup(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "backup").backup());
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .dropFn = Methods.drop, .createFn = Methods.create, .restoreFn = Methods.restore, .backupFn = Methods.backup };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .dropFn = Methods.drop, .create_MethodFn = Methods.create_Method, .restoreFn = Methods.restore, .backupFn = Methods.backup };
         return this;
     }
 };

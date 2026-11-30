@@ -22,6 +22,7 @@ const CollisionType = @import("org/allbinary/game/collision/CollisionType.zig").
 const CollisionTypeFactory = @import("org/allbinary/game/collision/CollisionTypeFactory.zig").CollisionTypeFactory;
 const CollidableDestroyableDamageableBehavior = @import("org/allbinary/game/layer/special/CollidableDestroyableDamageableBehavior.zig").CollidableDestroyableDamageableBehavior;
 const CollidableCompositeLayer = @import("org/allbinary/game/layer/CollidableCompositeLayer.zig").CollidableCompositeLayer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CollidableRTSBehavior = struct {
     const Self = @This();
@@ -32,20 +33,26 @@ pub const CollidableRTSBehavior = struct {
     pub fn create1(collidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableDestroyableDamageableBehavior, "create1", .{ collidable }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(collidable);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, collidable: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ collidable });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isCollision(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) bool {
         const collisionTypeFactory: ?*CollisionTypeFactory = Inheritance.upcast(?*CollisionTypeFactory, CollisionTypeFactory.getInstance());
         const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface().?, "getCollisionTypeWith", .{ ownerLayer }));
-        if (Object.same(collisionType, collisionTypeFactory.?.PICKUP)) {
-        } else if (Object.same(collisionType, collisionTypeFactory.?.COLLISION)) {
-            return Inheritance.call(&self.base, "isCollision", .{ ownerLayer, collidableInterfaceCompositeInterface });
+        if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "PICKUP").*)) {
+        } else if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "COLLISION").*)) {
+            return Inheritance.callSuper(&self.base, "isCollision", .{ ownerLayer, collidableInterfaceCompositeInterface });
         } else {
-            if (Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getX2").getX2() <= Inheritance.receiver(ownerLayer.?, "getXP").getXP() or Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getY2").getY2() <= Inheritance.receiver(ownerLayer.?, "getYP").getYP() or Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getYP").getYP() >= Inheritance.receiver(ownerLayer.?, "getY2").getY2() or Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getXP").getXP() >= Inheritance.receiver(ownerLayer.?, "getX2").getX2()) {
+            if (Inheritance.arithmetic(.less_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getX2").getX2(), Inheritance.receiver(ownerLayer.?, "getXP").getXP()) or Inheritance.arithmetic(.less_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getY2").getY2(), Inheritance.receiver(ownerLayer.?, "getYP").getYP()) or Inheritance.arithmetic(.greater_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getYP").getYP(), Inheritance.receiver(ownerLayer.?, "getY2").getY2()) or Inheritance.arithmetic(.greater_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getXP").getXP(), Inheritance.receiver(ownerLayer.?, "getX2").getX2())) {
                 return false;
             } else {
                 return true;
@@ -59,9 +66,9 @@ pub const CollidableRTSBehavior = struct {
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) void {
         const collisionTypeFactory: ?*CollisionTypeFactory = Inheritance.upcast(?*CollisionTypeFactory, CollisionTypeFactory.getInstance());
         const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface().?, "getCollisionTypeWith", .{ ownerLayer }));
-        if (Object.same(collisionType, collisionTypeFactory.?.PICKUP)) {
-        } else if (Object.same(collisionType, collisionTypeFactory.?.COLLISION)) {
-            _ = Inheritance.call(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });
+        if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "PICKUP").*)) {
+        } else if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "COLLISION").*)) {
+            _ = Inheritance.callSuper(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });
         } else {
             _ = Inheritance.call(self, "collideNone", .{ ownerLayer, collidableInterfaceCompositeInterface });
         }
@@ -72,7 +79,7 @@ pub const CollidableRTSBehavior = struct {
     pub fn collideNone(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterface: ?*CollidableCompositeLayer) void {
         _ = ownerLayer;
         _ = collidableInterface;
-        _ = self;
+        _ = &self;
     }
 };
 

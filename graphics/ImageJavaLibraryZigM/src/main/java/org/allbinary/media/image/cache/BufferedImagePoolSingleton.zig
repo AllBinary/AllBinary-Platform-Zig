@@ -25,11 +25,19 @@ const PoolInterfaceFactory = @import("org/allbinary/logic/util/cache/PoolInterfa
 const PoolTypeFactory = @import("org/allbinary/logic/util/cache/PoolTypeFactory.zig").PoolTypeFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const BufferedImageCacheableFactory = @import("org/allbinary/media/image/cache/BufferedImageCacheableFactory.zig").BufferedImageCacheableFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BufferedImagePoolSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.cache.BufferedImagePoolSingleton";
     var poolInterface: ?*PoolInterface = null;
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInitializer();
+    }
     
 
     // Java static initializer: call this once at startup
@@ -39,24 +47,32 @@ pub const BufferedImagePoolSingleton = struct {
         const STATIC_BLOCK: ?*String = String.literal("Static Block");
         const instance: ?*String = String.literal("BufferedImagePoolSingleton");
         { // try
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, instance, STATIC_BLOCK });
-            BufferedImagePoolSingleton.poolInterface = Inheritance.upcast(@TypeOf(BufferedImagePoolSingleton.poolInterface), Inheritance.callStatic(PoolInterfaceFactory, "getInstance", .{ BufferedImageCacheableFactory.create(), PoolTypeFactory.getInstance().?.VECTOR_POOL, CachePolicyFactory.getInstance().?.MAX_TIME_THOUSAND_MAX }));
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.END, instance, STATIC_BLOCK });
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, instance, STATIC_BLOCK });
+            BufferedImagePoolSingleton.poolInterface = Inheritance.upcast(@TypeOf(BufferedImagePoolSingleton.poolInterface), Inheritance.callStatic(PoolInterfaceFactory, "getInstance", .{ BufferedImageCacheableFactory.create(), Inheritance.fieldPointer(PoolTypeFactory.getInstance().?, "VECTOR_POOL").*, Inheritance.fieldPointer(CachePolicyFactory.getInstance().?, "MAX_TIME_THOUSAND_MAX").* }));
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "END").*, instance, STATIC_BLOCK });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, instance, STATIC_BLOCK, e });
+//             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, instance, STATIC_BLOCK, e });
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*PoolInterface {
-        return Inheritance.upcast(?*PoolInterface, BufferedImagePoolSingleton.poolInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*PoolInterface, Inheritance.upcast(?*PoolInterface, BufferedImagePoolSingleton.poolInterface));
     }
 };
 

@@ -60,9 +60,15 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
     pub fn create1(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseResourceAnimationInterfaceFactoryInterfaceFactory, "create4", .{ name, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable(), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable(), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ name, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable(), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable(), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable() });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -147,7 +153,7 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
         } else {
             _ = Inheritance.call(self, "add", .{ Inheritance.fieldPointer(touchButtonStartResource.?, "HINT").*, nullAnimationFactory });
         }
-        _ = Inheritance.call(&self.base, "init", .{ level });
+        _ = Inheritance.callSuper(&self.base, "init", .{ level });
     }
     
 
@@ -156,13 +162,13 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
         if (level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_TOUCH").*.?, "getLevel").getLevel()) {
             return true;
         } else {
-            return Inheritance.call(&self.base, "isLoadingLevel", .{ level });
+            return Inheritance.callSuper(&self.base, "isLoadingLevel", .{ level });
         }
     }
     
 
     pub fn isFeature(self: *Self) bool {
-        _ = self;
+        _ = &self;
         if (!Inheritance.call(Features.getInstance().?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             return true;
         } else {

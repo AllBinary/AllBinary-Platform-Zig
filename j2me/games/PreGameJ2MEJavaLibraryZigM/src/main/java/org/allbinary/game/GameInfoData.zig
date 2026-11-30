@@ -28,11 +28,18 @@ pub const GameInfoData = struct {
     HIGHEST_LEVEL: ?*String = null,
     CURRENT_LEVEL: ?*String = null,
     SOFTWARE_INFORMATION: ?*String = null,
-    var instance: ?*GameInfoData = undefined;
+    var instance: ?*GameInfoData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameInfoData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const GameInfoData = struct {
     
 
     pub fn getInstance() ?*GameInfoData {
-        return Inheritance.upcast(?*GameInfoData, GameInfoData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameInfoData, Inheritance.upcast(?*GameInfoData, GameInfoData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

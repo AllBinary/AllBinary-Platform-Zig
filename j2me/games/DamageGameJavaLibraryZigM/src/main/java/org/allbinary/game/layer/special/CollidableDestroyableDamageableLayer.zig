@@ -68,12 +68,20 @@ pub const CollidableDestroyableDamageableLayer = struct {
     // Implements DamageableInterface
     // Implements PickupCompositeInterface
     // Implements SpecialGameInputInterface
-    var NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER: ?Object = undefined;
+    var NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER: ?Object = null;
     const READYFOREXPLOSION: ?*String = String.literal("ReadyForExplosion: ");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CollidableCompositeLayer);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -94,24 +102,32 @@ pub const CollidableDestroyableDamageableLayer = struct {
     
 
     pub fn getNullInstance() ?*CollidableDestroyableDamageableLayer {
+        Self.jclinit();
         if (Object.same(CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
-            CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER = Inheritance.upcast(@TypeOf(CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER), Inheritance.callStatic(CollidableDestroyableDamageableLayer, "create4", .{ Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, RectangleFactory.SINGLETON, ViewPositionBase.NULL_VIEW_POSITION }));
+            CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER = Inheritance.upcast(@TypeOf(CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER), Inheritance.callStatic(CollidableDestroyableDamageableLayer, "create4", .{ Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66561: { Inheritance.clinit(RectangleFactory); break :jclinit_N66561 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }), (jclinit_N66577: { Inheritance.clinit(ViewPositionBase); break :jclinit_N66577 Inheritance.Declaring(ViewPositionBase, "NULL_VIEW_POSITION").NULL_VIEW_POSITION; }) }));
         }
-        return Inheritance.cast(?*CollidableDestroyableDamageableLayer, CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER);
+        return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, CollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER)));
     }
     
 
     pub fn create4(groupInterface: []?*Group, name: ?*String, layerInfo: ?*Rectangle, viewPosition: ?*ViewPositionBase) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableCompositeLayer, "create4", .{ name, layerInfo, viewPosition, CollidableNeverCollideBehaviorFactory.getInstance() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(groupInterface, name, layerInfo, viewPosition);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, groupInterface: []?*Group, name: ?*String, layerInfo: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ name, layerInfo, viewPosition, CollidableNeverCollideBehaviorFactory.getInstance() });
         this.initFields();
         this.initWidth = Inheritance.receiver(layerInfo.?, "getWidth").getWidth();
         this.initHeight = Inheritance.receiver(layerInfo.?, "getHeight").getHeight();
         this.groupInterface = groupInterface;
         this.pickupBehavior = Inheritance.upcast(@TypeOf(this.pickupBehavior), PickupBehavior.getNullInstance());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -130,7 +146,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
     
 
@@ -138,20 +154,20 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn damage(self: *Self, damage_: i32, damageType: i32) void {
         _ = damage_;
         _ = damageType;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn getDamage(self: *Self, damageType: i32) i32 {
         _ = damageType;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn isDestroyed(self: *Self) bool {
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
@@ -206,37 +222,37 @@ pub const CollidableDestroyableDamageableLayer = struct {
 
     // throws Exception
     pub fn up(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn down(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn right(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn left(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn strafeLeft(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn strafeRight(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -244,7 +260,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn fire(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -252,7 +268,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn special1(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -260,7 +276,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn special2(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -268,7 +284,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn special3(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -276,7 +292,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn special4(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -284,35 +300,35 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn special5(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn upAnalog(self: *Self, yAnalogValue: i32) void {
         _ = yAnalogValue;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn downAnalog(self: *Self, yAnalogValue: i32) void {
         _ = yAnalogValue;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn rightAnalog(self: *Self, xAnalogValue: i32) void {
         _ = xAnalogValue;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn leftAnalog(self: *Self, xAnalogValue: i32) void {
         _ = xAnalogValue;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -321,7 +337,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
         _ = layerManager;
         _ = gameKeyEvent;
         _ = xAnalogValue;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -330,18 +346,18 @@ pub const CollidableDestroyableDamageableLayer = struct {
         _ = layerManager;
         _ = gameKeyEvent;
         _ = xAnalogValue;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onDestroyed(self: *Self, destroyedEvent: ?*DestroyedEvent) void {
         _ = destroyedEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getPickupBehavior(self: *Self) ?*PickupBehavior {
-        return self.pickupBehavior;
+        return Inheritance.upcast(?*PickupBehavior, self.pickupBehavior);
     }
     
 
@@ -353,7 +369,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     // throws Exception
     pub fn addPart(self: *Self, pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface) void {
         _ = pickedUpLayerInterfaceFactoryInterface;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -370,7 +386,7 @@ pub const CollidableDestroyableDamageableLayer = struct {
     pub fn toStringAppend(self: *Self, stringBuffer: ?*StringMaker) void {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const positionStrings: ?*PositionStrings = Inheritance.upcast(?*PositionStrings, PositionStrings.getInstance());
-        _ = Inheritance.call(&self.base, "toStringAppend", .{ stringBuffer });
+        _ = Inheritance.callSuper(&self.base, "toStringAppend", .{ stringBuffer });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         const groupInterfaceArray: []?*Group = self.getGroupInterface();
         const size: i32 = @as(i32, @intCast(groupInterfaceArray.len));

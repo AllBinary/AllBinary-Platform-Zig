@@ -31,27 +31,39 @@ pub const Time = struct {
     }
     
 
-    pub fn create1(time: ?*String) *Self {
+    pub fn create1__String(time: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__String(time);
+        return this;
+    }
+
+    pub fn jinit1__String(this: *Self, time: ?*String) void {
+        _ = &this;
         this.initFields();
         this.timeLong = Inheritance.callStatic(Long, "create1", .{ time });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(time: i64) *Self {
+    pub fn create1__long(time: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__long(time);
+        return this;
+    }
+
+    pub fn jinit1__long(this: *Self, time: i64) void {
+        _ = &this;
         this.initFields();
         this.timeLong = Inheritance.callStatic(Long, "create1", .{ time });
-        return this;
     }
     
 
     pub fn getLong(self: *Self) ?*Long {
-        return self.timeLong;
+        return Inheritance.upcast(?*Long, self.timeLong);
     }
     
 

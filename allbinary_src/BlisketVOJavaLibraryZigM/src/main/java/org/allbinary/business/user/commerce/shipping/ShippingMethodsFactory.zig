@@ -43,6 +43,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const ShippingMethodData = @import("org/allbinary/business/user/commerce/shipping/ShippingMethodData.zig").ShippingMethodData;
 const ShippingMethodsData = @import("org/allbinary/business/user/commerce/shipping/ShippingMethodsData.zig").ShippingMethodsData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ShippingMethodsFactory = struct {
     const Self = @This();
@@ -50,8 +51,15 @@ pub const ShippingMethodsFactory = struct {
     defaultShippingMethodInterface: ?*ShippingInterface = null,
     document: ?*Document = null,
     shippingVector: ?*BasicArrayList = null,
-    const SHIPPINGMETHODSFILEPATHSTRING: ?*String = null;
+    var SHIPPINGMETHODSFILEPATHSTRING: ?*String = null;
     const SHIPPINGMETHODSFILENAME: ?*String = String.literal("shippingMethods.xml");
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInitializer();
+    }
 
     fn initFields(this: *Self) void {
         this.defaultShippingMethodInterface = null;
@@ -63,7 +71,7 @@ pub const ShippingMethodsFactory = struct {
     // Java static initializer: call this once at startup
     pub fn staticInitializer() void {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const sep: ?*String = Inheritance.upcast(?*String, AbPathData.getInstance().?.SEPARATOR);
+        const sep: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*);
         _ = Inheritance.call(stringBuffer.?, "append", .{ sep });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("generic") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ sep });
@@ -74,34 +82,42 @@ pub const ShippingMethodsFactory = struct {
     
 
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, storeFrontInterface: ?*StoreFrontInterface) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, storeFrontInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, storeFrontInterface: ?*StoreFrontInterface) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const sep: ?*String = Inheritance.upcast(?*String, AbPathData.getInstance().?.SEPARATOR);
+        const sep: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*);
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getMainPath() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(storeFrontInterface.?, "getName").getName() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ sep });
         _ = Inheritance.call(stringBuffer.?, "append", .{ ShippingMethodsFactory.SHIPPINGMETHODSFILEPATHSTRING });
-        const abPath: ?*AbPath = Inheritance.cast(?*AbPath, Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), this.SHIPPINGMETHODSFILENAME }));
-        const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoObjectConfigData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoObjectConfigData.getInstance().?.ENCRYPTED_EXTENSION }), "get", .{ abPath }));
-        this.document = Inheritance.upcast(@TypeOf(this.document), Inheritance.callStatic(DomDocumentHelper, "create", .{ data }));
+        const abPath: ?*AbPath = Inheritance.upcast(?*AbPath, Inheritance.cast(?*AbPath, Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), ShippingMethodsFactory.SHIPPINGMETHODSFILENAME })));
+        const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoObjectConfigData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoObjectConfigData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "get", .{ abPath }));
+        this.document = Inheritance.upcast(@TypeOf(this.document), Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ data }));
         this.shippingVector = Inheritance.upcast(@TypeOf(this.shippingVector), BasicArrayListD.create());
-        const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(this.document.?, "getElementsByTagName", .{ ShippingMethodsData.NAME }));
+        const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(this.document.?, "getElementsByTagName", .{ (jclinit_N67461: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N67461 Inheritance.Declaring(ShippingMethodsData, "NAME").NAME; }) }));
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
             const shippingMethodNodeChildren: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
-            const shippingMethodNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ ShippingMethodData.NAME, shippingMethodNodeChildren }));
-            const classNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ DynamicObjectData.NAME, shippingMethodNameNode.?.getChildNodes() }));
+            const shippingMethodNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N67649: { Inheritance.clinit(ShippingMethodData); break :jclinit_N67649 Inheritance.Declaring(ShippingMethodData, "NAME").NAME; }), shippingMethodNodeChildren }));
+            const classNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N67726: { Inheritance.clinit(DynamicObjectData); break :jclinit_N67726 Inheritance.Declaring(DynamicObjectData, "NAME").NAME; }), shippingMethodNameNode.?.getChildNodes() }));
             const shippingMethodClassName: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ classNameNode }));
-            const shippingMethodInterface: ?*ShippingInterface = Inheritance.cast(?*ShippingInterface, Inheritance.call(AbeFactory.getInstance().?, "getInstance", .{ abeClientInformation, shippingMethodClassName }));
+            const shippingMethodInterface: ?*ShippingInterface = Inheritance.upcast(?*ShippingInterface, Inheritance.cast(?*ShippingInterface, Inheritance.call(AbeFactory.getInstance().?, "getInstance", .{ abeClientInformation, shippingMethodClassName })));
             _ = Inheritance.call(this.shippingVector.?, "add", .{ shippingMethodInterface });
-            const defaultShippingMethodNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ ShippingMethodData.DEFAULT, shippingMethodNameNode.?.getChildNodes() }));
+            const defaultShippingMethodNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N67995: { Inheritance.clinit(ShippingMethodData); break :jclinit_N67995 Inheritance.Declaring(ShippingMethodData, "DEFAULT").DEFAULT; }), shippingMethodNameNode.?.getChildNodes() }));
             const defaultShippingMethodNameNodeValue: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ defaultShippingMethodNameNode }));
-            if (defaultShippingMethodNameNodeValue != null and Inheritance.call(defaultShippingMethodNameNodeValue.?, "compareTo", .{ ShippingMethodData.DEFAULT }) == 0) {
+            if (!Object.isNull(defaultShippingMethodNameNodeValue) and Inheritance.call(defaultShippingMethodNameNodeValue.?, "compareTo", .{ (jclinit_N68150: { Inheritance.clinit(ShippingMethodData); break :jclinit_N68150 Inheritance.Declaring(ShippingMethodData, "DEFAULT").DEFAULT; }) }) == 0) {
                 this.defaultShippingMethodInterface = shippingMethodInterface;
             }
             }
@@ -111,18 +127,17 @@ pub const ShippingMethodsFactory = struct {
             _ = Inheritance.call(this.shippingVector.?, "add", .{ this.defaultShippingMethodInterface });
             _ = Inheritance.call(this.shippingVector.?, "add", .{ NoShippingModuleView.create() });
         }
-        return this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*BasicArrayList {
-        return self.shippingVector;
+        return Inheritance.upcast(?*BasicArrayList, self.shippingVector);
     }
     
 
     pub fn getDefaultInstance(self: *Self) ?*ShippingInterface {
-        return self.defaultShippingMethodInterface;
+        return Inheritance.upcast(?*ShippingInterface, self.defaultShippingMethodInterface);
     }
 };
 

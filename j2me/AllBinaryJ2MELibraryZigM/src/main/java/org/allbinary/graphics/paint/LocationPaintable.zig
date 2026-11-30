@@ -26,22 +26,37 @@ pub const LocationPaintable = struct {
     pub const java_name = "org.allbinary.graphics.paint.LocationPaintable";
     pub const java_interfaces = .{ LocationPaintableInterface };
     // Implements LocationPaintableInterface
-    var instance: ?*LocationPaintable = undefined;
+    var instance: ?*LocationPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LocationPaintable.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*LocationPaintable {
-        return Inheritance.upcast(?*LocationPaintable, LocationPaintable.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LocationPaintable, Inheritance.upcast(?*LocationPaintable, LocationPaintable.instance));
     }
     
 
@@ -49,7 +64,7 @@ pub const LocationPaintable = struct {
         _ = graphics;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
 };
 

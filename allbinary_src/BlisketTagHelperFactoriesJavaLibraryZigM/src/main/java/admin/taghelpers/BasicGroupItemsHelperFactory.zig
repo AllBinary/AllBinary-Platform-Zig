@@ -22,8 +22,11 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const PageContext = @import("javax/servlet/jsp/PageContext.zig").PageContext;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicGroupItemsHelper = @import("admin/taghelpers/BasicGroupItemsHelper.zig").BasicGroupItemsHelper;
 const TagHelperFactory = @import("admin/taghelpers/TagHelperFactory.zig").TagHelperFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicGroupItemsHelperFactory = struct {
     const Self = @This();
@@ -39,22 +42,28 @@ pub const BasicGroupItemsHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TagHelperFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws LicensingException
     pub fn getInstance(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
-        _ = self;
+        _ = &self;
         { // try
-            return Inheritance.upcast(?Object, Inheritance.callStatic(BasicGroupItemsHelper, "create2", .{ hashMap, pageContext }));
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(BasicGroupItemsHelper, "create2", .{ hashMap, pageContext })));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERFACTORYERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.GET_INSTANCE, e });
+//             if (Inheritance.call((jclinit_N65935: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65935 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERFACTORYERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "GET_INSTANCE").*, e });
 //             }
 //             return null;
     }

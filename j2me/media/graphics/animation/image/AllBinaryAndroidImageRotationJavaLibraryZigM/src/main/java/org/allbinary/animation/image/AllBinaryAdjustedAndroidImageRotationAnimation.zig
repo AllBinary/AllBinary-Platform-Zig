@@ -18,11 +18,12 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const AnimationBehavior = @import("org/allbinary/animation/AnimationBehavior.zig").AnimationBehavior;
 const AngleInfo = @import("org/allbinary/math/AngleInfo.zig").AngleInfo;
 const AllBinaryFlickerAndroidImageRotationAnimation = @import("org/allbinary/animation/image/AllBinaryFlickerAndroidImageRotationAnimation.zig").AllBinaryFlickerAndroidImageRotationAnimation;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryAdjustedAndroidImageRotationAnimation = struct {
     const Self = @This();
@@ -40,11 +41,17 @@ pub const AllBinaryAdjustedAndroidImageRotationAnimation = struct {
     pub fn create7(originalImage: ?*Image, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryFlickerAndroidImageRotationAnimation, "create5", .{ originalImage, image, angleInfo, totalAngle, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(originalImage, image, angleInfo, totalAngle, dx, dy, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, originalImage: ?*Image, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, dx: i32, dy: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ originalImage, image, angleInfo, totalAngle, animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "init", .{ dx, dy });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -76,7 +83,7 @@ pub const AllBinaryAdjustedAndroidImageRotationAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x + self.dx, y + self.dy });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x + self.dx, y + self.dy });
     }
 };
 

@@ -54,10 +54,16 @@ pub const RotationAnimationFactory = struct {
     pub fn create2(totalAngle: i16, angleIncrement: i16) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(totalAngle, angleIncrement);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, totalAngle: i16, angleIncrement: i16) void {
+        _ = &this;
         this.initFields();
         this.totalAngle = totalAngle;
         this.angleIncrement = angleIncrement;
-        return this;
     }
     
 
@@ -77,7 +83,7 @@ pub const RotationAnimationFactory = struct {
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -24,11 +24,18 @@ pub const ImageJ2SEUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageJ2SEUtil";
     TRANSPARENT_COLOR: ?*Color = null,
-    var instance: ?*ImageJ2SEUtil = undefined;
+    var instance: ?*ImageJ2SEUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageJ2SEUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const ImageJ2SEUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ImageJ2SEUtil {
-        return Inheritance.upcast(?*ImageJ2SEUtil, ImageJ2SEUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageJ2SEUtil, Inheritance.upcast(?*ImageJ2SEUtil, ImageJ2SEUtil.instance));
     }
 };
 

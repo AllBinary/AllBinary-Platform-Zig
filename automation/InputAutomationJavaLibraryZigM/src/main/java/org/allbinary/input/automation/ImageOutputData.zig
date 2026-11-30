@@ -25,18 +25,32 @@ const System = @import("java/lang/System.zig").System;
 pub const ImageOutputData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.automation.ImageOutputData";
-    pub var SAVE_PATH: ?*String = undefined;
+    pub var SAVE_PATH: ?*String = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        SAVE_PATH = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.callStatic(System, "getProperty", .{ String.literal("user.dir") }) }).?, "appendchar", .{ FilePathData.getInstance().?.SEPARATORCHAR }).?, "append", .{ String.literal("saves") }).?, "appendchar", .{ FilePathData.getInstance().?.SEPARATORCHAR }))));
+        SAVE_PATH = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.callStatic(System, "getProperty", .{ String.literal("user.dir") }) }).?, "appendchar", .{ Inheritance.fieldPointer(FilePathData.getInstance().?, "SEPARATORCHAR").* }).?, "append", .{ String.literal("saves") }).?, "appendchar", .{ Inheritance.fieldPointer(FilePathData.getInstance().?, "SEPARATORCHAR").* }))));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

@@ -23,6 +23,7 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const GenericOperatingSystem = @import("org/allbinary/logic/system/os/GenericOperatingSystem.zig").GenericOperatingSystem;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const AndroidSystemProperties = @import("org/allbinary/logic/system/os/android/AndroidSystemProperties.zig").AndroidSystemProperties;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AndroidOS = struct {
     const Self = @This();
@@ -46,7 +47,14 @@ pub const AndroidOS = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GenericOperatingSystem.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const SDK_VERSION: i32 = Inheritance.receiverOf(AndroidInfoFactory.getInstance().?, "getVersion").getVersion();
         if (SDK_VERSION > 10) {
@@ -55,73 +63,72 @@ pub const AndroidOS = struct {
         const properties: ?*AndroidSystemProperties = Inheritance.upcast(?*AndroidSystemProperties, AndroidSystemProperties.getInstance());
         const commonStrings: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ this.DEVICE_ID });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getDeviceId() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ this.DEVICE_SOFTWARE_VERSION });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getDeviceSoftwareVersion() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ this.LINE_1_NUMBER });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getLine1Number() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("NetworkCountryIso") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getNetworkCountryIso() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("NetworkOperator") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getNetworkOperator() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("NetworkOperatorName") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getNetworkOperatorName() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("NetworkType") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
-        _ = Inheritance.call(this.stringBuffer.?, "appendint", .{ @as(i32, @intCast(properties.?.getNetworkType())) });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
+        _ = Inheritance.call(this.stringBuffer.?, "appendint", .{ Inheritance.number(i32, properties.?.getNetworkType()) });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("PhoneType") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
-        _ = Inheritance.call(this.stringBuffer.?, "appendint", .{ @as(i32, @intCast(properties.?.getPhoneType())) });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
+        _ = Inheritance.call(this.stringBuffer.?, "appendint", .{ Inheritance.number(i32, properties.?.getPhoneType()) });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("SimCountryIso") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getSimCountryIso() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("SimOperator") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getSimOperator() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("SimOperatorName") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getSimOperatorName() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("SimSerialNumber") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getSimSerialNumber() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("SubscriberId") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getSubscriberId() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("VoiceMailAlphaTag") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getVoiceMailAlphaTag() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ String.literal("VoiceMailNumber") });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.EQUALS });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "EQUALS").* });
         _ = Inheritance.call(this.stringBuffer.?, "append", .{ properties.?.getVoiceMailNumber() });
-        _ = Inheritance.call(this.stringBuffer.?, "append", .{ commonStrings.?.SPACE });
+        _ = Inheritance.call(this.stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonStrings.?, "SPACE").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isOverScan(self: *Self) bool {
         const properties: ?*AndroidSystemProperties = Inheritance.upcast(?*AndroidSystemProperties, AndroidSystemProperties.getInstance());
-        if (Inheritance.call(Inheritance.receiverOf(properties.?.getDevice().?, "toLowerCase").toLowerCase().?, "indexOf", .{ self.OUYA }) >= 0) {
+        if (Inheritance.arithmetic(.greater_equal, Inheritance.call(Inheritance.receiverOf(properties.?.getDevice().?, "toLowerCase").toLowerCase().?, "indexOf", .{ self.OUYA }), 0)) {
             return true;
         }
         return false;
@@ -129,21 +136,21 @@ pub const AndroidOS = struct {
     
 
     pub fn getOverScanXPercent(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 90;
     }
     
 
     pub fn getOverScanYPercent(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 90;
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const osBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(osBuffer.?, "append", .{ self.base.toString() });
-        _ = Inheritance.call(osBuffer.?, "append", .{ CommonSeps.getInstance().?.SPACE });
+        _ = Inheritance.call(osBuffer.?, "append", .{ String.valueOf(&self.base) });
+        _ = Inheritance.call(osBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(osBuffer.?, "append", .{ String.literal("Other System Info: \n") });
         _ = Inheritance.call(osBuffer.?, "append", .{ Object.toString(Object.of(self.stringBuffer)) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(osBuffer)));

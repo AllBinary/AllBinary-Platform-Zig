@@ -26,20 +26,35 @@ pub const GameKey = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.GameKey";
     base: Input = undefined,
-    pub var NULL_GAME_KEY: ?*GameKey = undefined;
+    pub var NULL_GAME_KEY: ?*GameKey = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GAME_KEY = Inheritance.callStatic(GameKey, "create2", .{ -1, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").* });
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Input);
+        staticInit();
+    }
     
 
     pub fn create2(key: i32, name: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Input, "create2", .{ key, name }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(key, name);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, key: i32, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ key, name });
+        Inheritance.bindOverrides(this);
     }
     
 

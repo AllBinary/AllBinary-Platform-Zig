@@ -28,11 +28,19 @@ pub const AppUrlGlobals = struct {
     pub const java_name = "org.allbinary.globals.AppUrlGlobals";
     base: UrlGlobalsInterface = undefined,
     path: ?*String = null,
-    pub var NULL_APP_URL_GLOBALS: ?*AppUrlGlobals = undefined;
+    pub var NULL_APP_URL_GLOBALS: ?*AppUrlGlobals = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_APP_URL_GLOBALS = AppUrlGlobals.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(UrlGlobalsInterface);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,23 +48,30 @@ pub const AppUrlGlobals = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = UrlGlobalsInterface.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isTestingMode(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getWebappPath(self: *Self) ?*String {
-        return self.path;
+        return Inheritance.upcast(?*String, self.path);
     }
     
 
@@ -72,14 +87,14 @@ pub const AppUrlGlobals = struct {
     
 
     pub fn getTestHtmlPath(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     // throws Exception
     pub fn getMainPath(self: *Self) ?*String {
-        return self.path;
+        return Inheritance.upcast(?*String, self.path);
     }
 };
 

@@ -51,18 +51,24 @@ pub const CommandCurrentSelectionForm = struct {
     pub fn create6(title: ?*String, items: []?*ABCustomItem, border: i32, moveForSmallScreen: bool, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ScrollCurrentSelectionForm, "create8", .{ title, items, ItemPaintableFactory.getInstance(), border, -3, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(title, items, border, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, title: ?*String, items: []?*ABCustomItem, border: i32, moveForSmallScreen: bool, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ title, items, ItemPaintableFactory.getInstance(), border, -3, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         _ = this.initAnimations();
         _ = Inheritance.call(this, "addAll", .{ items });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self, "updateAll", .{ graphics, Inheritance.receiver(self, "getAllitems").getAllitems() });
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
@@ -100,9 +106,9 @@ pub const CommandCurrentSelectionForm = struct {
         const width: i32 = item.?.getMinimumWidth();
         const height: i32 = item.?.getMinimumHeight();
         var adjustedBorder: i32 = 3;
-        const offset: i32 = -(Inheritance.fieldPointer(self, "halfBorder").* + adjustedBorder);
-        const rectWidth: i32 = Inheritance.arithmetic(.subtract, width + Inheritance.fieldPointer(self, "border").*, adjustedBorder);
-        const rectHeight: i32 = Inheritance.arithmetic(.subtract, height + Inheritance.fieldPointer(self, "border").*, adjustedBorder);
+        const offset: i32 = -(Inheritance.plus(Inheritance.fieldPointer(self, "halfBorder").*, adjustedBorder));
+        const rectWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.plus(width, Inheritance.fieldPointer(self, "border").*), adjustedBorder);
+        const rectHeight: i32 = Inheritance.arithmetic(.subtract, Inheritance.plus(height, Inheritance.fieldPointer(self, "border").*), adjustedBorder);
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
             self.selectedAnimationArray[@intCast(index)] = Inheritance.upcast(@TypeOf(self.selectedAnimationArray[@intCast(index)]), Inheritance.callStatic(RectangleAdjustedAnimation, "create5", .{ rectWidth, rectHeight, offset, offset, selectedButtonColor }));
         } else {
@@ -135,18 +141,18 @@ pub const CommandCurrentSelectionForm = struct {
         const width: i32 = item.?.getMinimumWidth();
         const height: i32 = item.?.getMinimumHeight();
         var adjustedBorder: i32 = 3;
-        const offset: i32 = -(Inheritance.fieldPointer(self, "halfBorder").* + adjustedBorder);
-        const rectWidth: i32 = Inheritance.arithmetic(.subtract, width + Inheritance.fieldPointer(self, "border").*, adjustedBorder);
-        const rectHeight: i32 = Inheritance.arithmetic(.subtract, height + Inheritance.fieldPointer(self, "border").*, adjustedBorder);
+        const offset: i32 = -(Inheritance.plus(Inheritance.fieldPointer(self, "halfBorder").*, adjustedBorder));
+        const rectWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.plus(width, Inheritance.fieldPointer(self, "border").*), adjustedBorder);
+        const rectHeight: i32 = Inheritance.arithmetic(.subtract, Inheritance.plus(height, Inheritance.fieldPointer(self, "border").*), adjustedBorder);
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
-            const rectangleAdjustedAnimation: ?*RectangleAdjustedAnimation = Inheritance.cast(?*RectangleAdjustedAnimation, self.selectedAnimationArray[@intCast(index)]);
+            const rectangleAdjustedAnimation: ?*RectangleAdjustedAnimation = Inheritance.upcast(?*RectangleAdjustedAnimation, Inheritance.cast(?*RectangleAdjustedAnimation, self.selectedAnimationArray[@intCast(index)]));
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setWidth", .{ rectWidth });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setHeight", .{ rectHeight });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setOffsetX", .{ offset });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setOffsetY", .{ offset });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setBasicColorP", .{ selectedButtonColor });
         } else {
-            const rectangleAdjustedAnimation: ?*RectangleFilledAdjustedAnimation = Inheritance.cast(?*RectangleFilledAdjustedAnimation, self.selectedAnimationArray[@intCast(index)]);
+            const rectangleAdjustedAnimation: ?*RectangleFilledAdjustedAnimation = Inheritance.upcast(?*RectangleFilledAdjustedAnimation, Inheritance.cast(?*RectangleFilledAdjustedAnimation, self.selectedAnimationArray[@intCast(index)]));
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setWidth", .{ rectWidth });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setHeight", .{ rectHeight });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setOffsetX", .{ offset });
@@ -155,14 +161,14 @@ pub const CommandCurrentSelectionForm = struct {
         }
         adjustedBorder = 4;
         if (J2MEUtil.isJ2ME() or J2MEUtil.isHTML()) {
-            const rectangleAdjustedAnimation: ?*RectangleAdjustedAnimation = Inheritance.cast(?*RectangleAdjustedAnimation, self.unSelectedAnimationArray[@intCast(index)]);
+            const rectangleAdjustedAnimation: ?*RectangleAdjustedAnimation = Inheritance.upcast(?*RectangleAdjustedAnimation, Inheritance.cast(?*RectangleAdjustedAnimation, self.unSelectedAnimationArray[@intCast(index)]));
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setWidth", .{ rectWidth });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setHeight", .{ rectHeight });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setOffsetX", .{ offset });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setOffsetY", .{ offset });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setBasicColorP", .{ buttonColor });
         } else {
-            const rectangleAdjustedAnimation: ?*RectangleFilledAdjustedAnimation = Inheritance.cast(?*RectangleFilledAdjustedAnimation, self.unSelectedAnimationArray[@intCast(index)]);
+            const rectangleAdjustedAnimation: ?*RectangleFilledAdjustedAnimation = Inheritance.upcast(?*RectangleFilledAdjustedAnimation, Inheritance.cast(?*RectangleFilledAdjustedAnimation, self.unSelectedAnimationArray[@intCast(index)]));
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setWidth", .{ rectWidth });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setHeight", .{ rectHeight });
             _ = Inheritance.call(rectangleAdjustedAnimation.?, "setOffsetX", .{ offset });
@@ -174,20 +180,20 @@ pub const CommandCurrentSelectionForm = struct {
 
     pub fn getSelectedCommand(self: *Self) ?*Command {
         const index: i32 = Inheritance.receiver(&self.base, "getSelectedIndex").getSelectedIndex();
-        const commandTextItem: ?*CommandTextItem = Inheritance.cast(?*CommandTextItem, Inheritance.call(self, "get", .{ index }));
+        const commandTextItem: ?*CommandTextItem = Inheritance.upcast(?*CommandTextItem, Inheritance.cast(?*CommandTextItem, Inheritance.call(self, "get", .{ index })));
         return Inheritance.upcast(?*Command, Inheritance.receiver(commandTextItem.?, "getCommand").getCommand());
     }
     
 
     pub fn append(self: *Self, item: ?*ABCustomItem) i32 {
-        const result: i32 = Inheritance.call(&self.base, "append", .{ item });
+        const result: i32 = Inheritance.callSuper(&self.base, "append", .{ item });
         _ = Inheritance.call(self, "addAt", .{ result, item });
         return result;
     }
     
 
     pub fn delete(self: *Self, itemNum: i32) void {
-        _ = Inheritance.call(&self.base, "delete", .{ itemNum });
+        _ = Inheritance.callSuper(&self.base, "delete", .{ itemNum });
     }
     
 
@@ -198,32 +204,32 @@ pub const CommandCurrentSelectionForm = struct {
     
 
     pub fn insert(self: *Self, itemNum: i32, item: ?*ABCustomItem) void {
-        _ = Inheritance.call(&self.base, "insert", .{ itemNum, item });
+        _ = Inheritance.callSuper(&self.base, "insert", .{ itemNum, item });
     }
     
 
     pub fn set(self: *Self, itemNum: i32, item: ?*ABCustomItem) void {
-        _ = Inheritance.call(&self.base, "set", .{ itemNum, item });
+        _ = Inheritance.callSuper(&self.base, "set", .{ itemNum, item });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
     
 
     // throws Exception
     pub fn paintItem(self: *Self, graphics: ?*Graphics, index: i32, item: ?*ABCustomItem, x: i32, y: i32) i32 {
         _ = Inheritance.call(self.selectedAnimationArray[@intCast(index)].?, "paintXY", .{ graphics, x, y });
-        return Inheritance.call(&self.base, "paintItem", .{ graphics, index, item, x, y });
+        return Inheritance.callSuper(&self.base, "paintItem", .{ graphics, index, item, x, y });
     }
     
 
     // throws Exception
     pub fn paintUnselectedItem(self: *Self, graphics: ?*Graphics, index: i32, item: ?*ABCustomItem, x: i32, y: i32) i32 {
         _ = Inheritance.call(self.unSelectedAnimationArray[@intCast(index)].?, "paintXY", .{ graphics, x, y });
-        return Inheritance.call(&self.base, "paintUnselectedItem", .{ graphics, index, item, x, y });
+        return Inheritance.callSuper(&self.base, "paintUnselectedItem", .{ graphics, index, item, x, y });
     }
 };
 

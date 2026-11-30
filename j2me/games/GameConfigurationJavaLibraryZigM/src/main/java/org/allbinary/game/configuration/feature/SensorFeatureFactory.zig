@@ -31,11 +31,18 @@ pub const SensorFeatureFactory = struct {
     YAW_MINUS_LEFT_PLUS_RIGHT: ?*SensorFeature = null,
     PITCH: ?*SensorFeature = null,
     ROLL: ?*SensorFeature = null,
-    var instance: ?*SensorFeatureFactory = undefined;
+    var instance: ?*SensorFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SensorFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,15 +58,23 @@ pub const SensorFeatureFactory = struct {
     
 
     pub fn getInstance() ?*SensorFeatureFactory {
-        return Inheritance.upcast(?*SensorFeatureFactory, SensorFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SensorFeatureFactory, Inheritance.upcast(?*SensorFeatureFactory, SensorFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

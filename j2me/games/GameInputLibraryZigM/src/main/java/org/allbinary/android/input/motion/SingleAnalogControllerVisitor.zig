@@ -39,11 +39,17 @@ pub const SingleAnalogControllerVisitor = struct {
     pub fn create1(playerInputId: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AnalogControllerVisitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(playerInputId);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, playerInputId: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.playerInputId = playerInputId;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

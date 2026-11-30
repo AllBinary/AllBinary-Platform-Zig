@@ -32,15 +32,21 @@ pub const NullRotationAnimation = struct {
     pub fn create3(angleInfo: ?*AngleInfo, circularIndexUtil: ?*CircularIndexUtil, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ angleInfo, circularIndexUtil, animationBehavior }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(angleInfo, circularIndexUtil, animationBehavior);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, angleInfo: ?*AngleInfo, circularIndexUtil: ?*CircularIndexUtil, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, circularIndexUtil, animationBehavior });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

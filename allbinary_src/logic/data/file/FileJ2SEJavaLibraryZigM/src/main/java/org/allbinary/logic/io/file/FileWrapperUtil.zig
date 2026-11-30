@@ -30,7 +30,13 @@ pub const FileWrapperUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -57,7 +63,7 @@ pub const FileWrapperUtil = struct {
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(PreLogUtil, "putSE", .{ String.literal("Exception Wrapping File"), String.literal("FileWrapperUtil"), String.literal("wrapFile"), e });
-//             return Inheritance.upcast(?*AbFile, AbFile.NULL_FILE);
+//             return Inheritance.upcast(?*AbFile, Inheritance.upcast(?*AbFile, (jclinit_N66177: { Inheritance.clinit(AbFile); break :jclinit_N66177 Inheritance.Declaring(AbFile, "NULL_FILE").NULL_FILE; })));
     }
 };
 

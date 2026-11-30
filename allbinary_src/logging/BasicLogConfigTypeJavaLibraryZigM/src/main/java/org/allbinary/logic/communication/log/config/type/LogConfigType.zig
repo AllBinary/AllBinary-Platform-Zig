@@ -35,20 +35,26 @@ pub const LogConfigType = struct {
     pub fn create2(name: ?*String, description: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, description);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, description: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.description = description;
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getDescription(self: *Self) ?*String {
-        return self.description;
+        return Inheritance.upcast(?*String, self.description);
     }
     
 

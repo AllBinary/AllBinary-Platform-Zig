@@ -30,10 +30,10 @@ pub const RaceTrackGeographicMapInterface = struct {
     object: Object,
     base: GeographicMapInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getRaceTrackInfoFn: *const fn (pointer: *anyopaque) ?*RaceTrackInfo,
-    setRaceTrackInfoFn: *const fn (pointer: *anyopaque, aRaceTrackInfo: ?*RaceTrackInfo) void,
-    getRaceTrackDataFn: *const fn (pointer: *anyopaque) ?*RaceTrackData,
-    setRaceTrackDataFn: *const fn (pointer: *anyopaque, raceTrackData: ?*RaceTrackData) void,
+    getRaceTrackInfoFn: *const fn (interface_pointer: *anyopaque) ?*RaceTrackInfo,
+    setRaceTrackInfoFn: *const fn (interface_pointer: *anyopaque, aRaceTrackInfo: ?*RaceTrackInfo) void,
+    getRaceTrackDataFn: *const fn (interface_pointer: *anyopaque) ?*RaceTrackData,
+    setRaceTrackDataFn: *const fn (interface_pointer: *anyopaque, raceTrackData: ?*RaceTrackData) void,
 
     pub fn getRaceTrackInfo(self: *Self) ?*RaceTrackInfo {
         return self.getRaceTrackInfoFn(self.pointer);
@@ -57,27 +57,28 @@ pub const RaceTrackGeographicMapInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getRaceTrackInfo(pointer: *anyopaque) ?*RaceTrackInfo {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRaceTrackInfo(interface_pointer: *anyopaque) ?*RaceTrackInfo {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*RaceTrackInfo, Inheritance.receiver(implementation, "getRaceTrackInfo").getRaceTrackInfo());
             }
-            fn setRaceTrackInfo(pointer: *anyopaque, aRaceTrackInfo: ?*RaceTrackInfo) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRaceTrackInfo").setRaceTrackInfo(aRaceTrackInfo);
+            fn setRaceTrackInfo(interface_pointer: *anyopaque, aRaceTrackInfo: ?*RaceTrackInfo) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRaceTrackInfo", .{ aRaceTrackInfo });
             }
-            fn getRaceTrackData(pointer: *anyopaque) ?*RaceTrackData {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRaceTrackData(interface_pointer: *anyopaque) ?*RaceTrackData {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*RaceTrackData, Inheritance.receiver(implementation, "getRaceTrackData").getRaceTrackData());
             }
-            fn setRaceTrackData(pointer: *anyopaque, raceTrackData: ?*RaceTrackData) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRaceTrackData").setRaceTrackData(raceTrackData);
+            fn setRaceTrackData(interface_pointer: *anyopaque, raceTrackData: ?*RaceTrackData) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRaceTrackData", .{ raceTrackData });
             }
         };
         const this = allocator.create(Self) catch unreachable;

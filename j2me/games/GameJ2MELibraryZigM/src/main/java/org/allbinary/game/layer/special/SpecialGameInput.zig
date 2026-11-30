@@ -33,43 +33,49 @@ pub const SpecialGameInput = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn up(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn down(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn right(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn left(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn strafeLeft(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn strafeRight(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -77,7 +83,7 @@ pub const SpecialGameInput = struct {
     pub fn fire(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -85,7 +91,7 @@ pub const SpecialGameInput = struct {
     pub fn special1(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -93,7 +99,7 @@ pub const SpecialGameInput = struct {
     pub fn special2(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -101,7 +107,7 @@ pub const SpecialGameInput = struct {
     pub fn special3(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -109,7 +115,7 @@ pub const SpecialGameInput = struct {
     pub fn special4(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -117,19 +123,19 @@ pub const SpecialGameInput = struct {
     pub fn special5(self: *Self, layerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = layerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -46,10 +46,16 @@ pub const DownKeyEventHandlerBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -68,7 +74,7 @@ pub const DownKeyEventHandlerBase = struct {
 
     pub fn removeListenerSingleThreaded(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListenerSingleThreaded", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListenerSingleThreaded", .{ eventListenerInterface });
     }
     
 
@@ -77,7 +83,7 @@ pub const DownKeyEventHandlerBase = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -87,7 +93,7 @@ pub const DownKeyEventHandlerBase = struct {
             var index: i32 = self.list.?.size();
             while (value_N66578: { index -= 1; break :value_N66578 index; } >= 0) {
             { // try
-                const playerGameInput: ?*PlayerGameInput = Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(playerGameInput.?, "onDownKey", .{ eventObject });
             }
             // catch (Exception e):
@@ -98,7 +104,7 @@ pub const DownKeyEventHandlerBase = struct {
         var eventListenerInterface: ?*EventListenerInterface = null;
         while (index < Inheritance.receiverOf(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size").size()) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index })));
                 _ = Inheritance.call(self, "processI", .{ eventObject, eventListenerInterface });
             }
             // catch (Exception e):
@@ -115,7 +121,7 @@ pub const DownKeyEventHandlerBase = struct {
             var index: i32 = size;
             while (value_N67328: { index -= 1; break :value_N67328 index; } >= 0) {
             { // try
-                const playerGameInput: ?*PlayerGameInput = Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(playerGameInput.?, "onDownKeyEvent", .{ eventObject });
             }
             // catch (Exception e):
@@ -126,7 +132,7 @@ pub const DownKeyEventHandlerBase = struct {
         var eventListenerInterface: ?*EventListenerInterface = null;
         while (index < Inheritance.receiverOf(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size").size()) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index })));
                 _ = Inheritance.call(self, "processEvent", .{ eventObject, eventListenerInterface });
             }
             // catch (Exception e):
@@ -138,16 +144,16 @@ pub const DownKeyEventHandlerBase = struct {
 
     // throws Exception
     pub fn processI(self: *Self, eventObject: ?*Integer, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const downKeyEventListenerInterface: ?*DownKeyEventListenerInterface = Inheritance.cast(?*DownKeyEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const downKeyEventListenerInterface: ?*DownKeyEventListenerInterface = Inheritance.upcast(?*DownKeyEventListenerInterface, Inheritance.cast(?*DownKeyEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(downKeyEventListenerInterface.?, "onDownKey", .{ eventObject });
     }
     
 
     // throws Exception
     pub fn processEvent(self: *Self, eventObject: ?*GameKeyEvent, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const downKeyEventListenerInterface: ?*DownKeyEventListenerInterface = Inheritance.cast(?*DownKeyEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const downKeyEventListenerInterface: ?*DownKeyEventListenerInterface = Inheritance.upcast(?*DownKeyEventListenerInterface, Inheritance.cast(?*DownKeyEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(downKeyEventListenerInterface.?, "onDownKeyEvent", .{ eventObject });
     }
     
@@ -162,7 +168,7 @@ pub const DownKeyEventHandlerBase = struct {
             var index: i32 = 0;
             while (index < self.list.?.size()) : (index += 1) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.list.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ DownKeyEventHandlerBase.LISTENER_LABEL });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(eventListenerInterface)) });
             }

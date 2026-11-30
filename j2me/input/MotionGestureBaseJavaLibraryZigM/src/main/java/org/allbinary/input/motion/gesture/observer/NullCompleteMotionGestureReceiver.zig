@@ -39,17 +39,23 @@ pub const NullCompleteMotionGestureReceiver = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("Null Gesture Reciever"), this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
-        return this;
     }
     
 
     // throws Exception
     pub fn onMotionGestureCompleted(self: *Self, list: ?*BasicArrayList) void {
         _ = list;
-        _ = self;
+        _ = &self;
     }
 };
 

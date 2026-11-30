@@ -26,11 +26,18 @@ pub const EventStrings = struct {
     TOTAL_LISTENERS: ?*String = null,
     LISTENER_LABEL: ?*String = null,
     FIRE_EVENT: ?*String = null,
-    var instance: ?*EventStrings = undefined;
+    var instance: ?*EventStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = EventStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,15 +48,23 @@ pub const EventStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*EventStrings {
-        return Inheritance.upcast(?*EventStrings, EventStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*EventStrings, Inheritance.upcast(?*EventStrings, EventStrings.instance));
     }
 };
 

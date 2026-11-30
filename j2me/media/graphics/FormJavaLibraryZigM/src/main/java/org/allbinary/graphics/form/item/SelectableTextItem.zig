@@ -32,14 +32,20 @@ pub const SelectableTextItem = struct {
     pub fn create5(label: ?*String, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ABTextItem, "create5", .{ label, layout, altText, backgroundBasicColor, foregroundBasicColor }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit5(label, layout, altText, backgroundBasicColor, foregroundBasicColor);
         return this;
+    }
+
+    pub fn jinit5(this: *Self, label: ?*String, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ label, layout, altText, backgroundBasicColor, foregroundBasicColor });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isFocusable(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     

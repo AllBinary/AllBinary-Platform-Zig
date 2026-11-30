@@ -38,11 +38,19 @@ pub const CheatGameInputProcessor = struct {
     PROCESS_GAME: ?*String = null,
     gameCanvas: ?*AllBinaryGameCanvas = null,
     gameKeyFactory: ?*GameKeyFactory = null,
-    pub var inputProcessor: ?*SpecialGameInputInterface = undefined;
+    pub var inputProcessor: ?*SpecialGameInputInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        inputProcessor = Inheritance.upcast(?*SpecialGameInputInterface, SpecialGameInputFactory.NO_SPECIAL_GAME_INPUT);
+        inputProcessor = Inheritance.upcast(?*SpecialGameInputInterface, (jclinit_N66000: { Inheritance.clinit(SpecialGameInputFactory); break :jclinit_N66000 Inheritance.Declaring(SpecialGameInputFactory, "NO_SPECIAL_GAME_INPUT").NO_SPECIAL_GAME_INPUT; }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PlayerGameInput);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -53,13 +61,20 @@ pub const CheatGameInputProcessor = struct {
     
 
     pub fn create1(gameCanvas: ?*AllBinaryGameCanvas) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PlayerGameInput, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(gameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, gameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 });
         this.initFields();
         this.gameCanvas = gameCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -96,10 +111,10 @@ pub const CheatGameInputProcessor = struct {
                     _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "down").down();
                     break;
                 } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "KEY_NUM1").*.?, "getId").getId()) {
-                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "special1", .{ gameLayerManager, GameKeyEvent.NONE });
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "special1", .{ gameLayerManager, (jclinit_N67027: { Inheritance.clinit(GameKeyEvent); break :jclinit_N67027 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
                     break;
                 } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "KEY_NUM3").*.?, "getId").getId()) {
-                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "special2", .{ gameLayerManager, GameKeyEvent.NONE });
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "special2", .{ gameLayerManager, (jclinit_N66952: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66952 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
                     break;
                 }
                 }

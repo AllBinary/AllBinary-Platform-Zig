@@ -53,10 +53,16 @@ pub const KeyValuePersistance = struct {
     pub fn create1(recordId: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicPersitance, "create1", .{ recordId }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(recordId);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, recordId: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ recordId });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -68,10 +74,10 @@ pub const KeyValuePersistance = struct {
 
     // throws Exception
     pub fn loadAllSize(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, size: i32) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N66216: { Inheritance.clinit(NullRecordStore); break :jclinit_N66216 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
-            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ NullRecordFilter.NULL_RECORD_FILTER, NullRecordComparator.NULL_RECORD_COMPARATOR, true }));
+            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ (jclinit_N66471: { Inheritance.clinit(NullRecordFilter); break :jclinit_N66471 Inheritance.Declaring(NullRecordFilter, "NULL_RECORD_FILTER").NULL_RECORD_FILTER; }), (jclinit_N66487: { Inheritance.clinit(NullRecordComparator); break :jclinit_N66487 Inheritance.Declaring(NullRecordComparator, "NULL_RECORD_COMPARATOR").NULL_RECORD_COMPARATOR; }), true }));
             var hashtable: ?*ABHashtable = null;
             var name: ?*String = null;
             var value: ?*String = null;
@@ -116,7 +122,7 @@ pub const KeyValuePersistance = struct {
 
     // throws Exception
     pub fn save(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, hashtable: ?*ABHashtable) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N67661: { Inheritance.clinit(NullRecordStore); break :jclinit_N67661 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "SAVING").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ hashtable }) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "SAVE").* });
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
@@ -132,8 +138,8 @@ pub const KeyValuePersistance = struct {
                 while (index < size) : (index += 1) {
                 _ = Inheritance.call(outputStream.?, "writeUTF", .{ Inheritance.cast(?*String, objectArray[@intCast(index)]) });
                 _ = Inheritance.call(outputStream.?, "writeUTF", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").* });
-                anyType = Inheritance.cast(?Object, objectArray[@intCast(index)]);
-                value = Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ anyType }));
+                anyType = Inheritance.upcast(@TypeOf(anyType), Inheritance.cast(?Object, objectArray[@intCast(index)]));
+                value = Inheritance.upcast(@TypeOf(value), Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ anyType })));
                 _ = Inheritance.call(outputStream.?, "writeUTF", .{ value });
                 }
             }
@@ -153,8 +159,8 @@ pub const KeyValuePersistance = struct {
     
 
     pub fn get(self: *Self, index: i32) ?*ABHashtable {
-        const hashtable: ?*ABHashtable = Inheritance.cast(?*ABHashtable, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "valueList").*.?, "objectArray").*[@intCast(index)]);
-        return hashtable;
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.cast(?*ABHashtable, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "valueList").*.?, "objectArray").*[@intCast(index)]));
+        return Inheritance.upcast(?*ABHashtable, hashtable);
     }
 };
 

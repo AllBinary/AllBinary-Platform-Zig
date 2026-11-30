@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
-// const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
 const J2MEUtil = @import("org/allbinary/J2MEUtil.zig").J2MEUtil;
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
 const LazyImageRotationAnimation = @import("org/allbinary/animation/image/LazyImageRotationAnimation.zig").LazyImageRotationAnimation;
@@ -48,6 +48,8 @@ const ABSystemWrapper = @import("org/allbinary/logic/ABSystemWrapper.zig").ABSys
 const ImageCacheBase = @import("org/allbinary/image/ImageCacheBase.zig").ImageCacheBase;
 const ImageFactory = @import("org/allbinary/image/ImageFactory.zig").ImageFactory;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const ImageCache = struct {
     const Self = @This();
@@ -67,16 +69,24 @@ pub const ImageCache = struct {
     lock: ?*SynchObject = null,
     firstTime: bool = false,
     totalLoaded: i32 = 0,
-    progressEnded: bool = false,
+    progressEnded_Field: bool = false,
     hasAnyLazyAnimationFactories: bool = false,
     processor: ?*Processor = null,
     endProcessor: ?*Processor = null,
     LOAD_IMAGE_FOR_ANIMATION: ?*String = null,
-    pub var NULL_IMAGE_CACHE: ?*ImageCache = undefined;
+    pub var NULL_IMAGE_CACHE: ?*ImageCache = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_IMAGE_CACHE = ImageCache.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ImageCacheBase);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -94,21 +104,28 @@ pub const ImageCache = struct {
         this.lock = SynchObject.create();
         this.firstTime = true;
         this.totalLoaded = 0;
-        this.progressEnded = false;
+        this.progressEnded_Field = false;
         this.hasAnyLazyAnimationFactories = false;
-        this.processor = Inheritance.upcast(?*Processor, FirstProcessor.create());
+        this.processor = Inheritance.upcast(?*Processor, Inheritance.withOuter(FirstProcessor.create(), this));
         this.endProcessor = Inheritance.upcast(?*Processor, Processor.getInstance());
         this.LOAD_IMAGE_FOR_ANIMATION = String.literal("Load Image Animation");
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ImageCacheBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -117,22 +134,22 @@ pub const ImageCache = struct {
         const isHTML: bool = J2MEUtil.isHTML();
         if (isHTML) {
             self.processor = Inheritance.upcast(@TypeOf(self.processor), Processor.getInstance());
-            self.endProcessor = Inheritance.upcast(@TypeOf(self.endProcessor), HTMLEndProcessor.create());
+            self.endProcessor = Inheritance.upcast(@TypeOf(self.endProcessor), Inheritance.withOuter(HTMLEndProcessor.create(), self));
         } else {
-            self.processor = Inheritance.upcast(@TypeOf(self.processor), NotHTMLProcessor.create());
-            self.endProcessor = Inheritance.upcast(@TypeOf(self.endProcessor), NotHTMLEndProcessor.create());
+            self.processor = Inheritance.upcast(@TypeOf(self.processor), Inheritance.withOuter(NotHTMLProcessor.create(), self));
+            self.endProcessor = Inheritance.upcast(@TypeOf(self.endProcessor), Inheritance.withOuter(NotHTMLEndProcessor.create(), self));
             { // try
                 _ = self.runTask();
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(logUtil.?, "putF", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.END_METHOD_NAME });
+//                 _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "END_METHOD_NAME").* });
         }
     }
     
 
     pub fn addListener(self: *Self, renderer: ?Object) void {
         _ = renderer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -140,8 +157,8 @@ pub const ImageCache = struct {
     pub fn waitForLoadNow(self: *Self) void {
         if (self.firstTime) {
             const abToGBUtil: ?*ABToGBUtil = Inheritance.upcast(?*ABToGBUtil, ABToGBUtil.getInstance());
-            const abCanvas: ?*AllBinaryGameCanvas = Inheritance.cast(?*AllBinaryGameCanvas, abToGBUtil.?.abCanvas);
-            while (self.loadNowList.?.isEmpty() and (!Inheritance.receiver(abCanvas.?, "isInitialized").isInitialized() or (Inheritance.receiver(abCanvas.?, "isInitialized").isInitialized() and self.hasAnyLazyAnimationFactories)) and !self.progressEnded) {
+            const abCanvas: ?*AllBinaryGameCanvas = Inheritance.upcast(?*AllBinaryGameCanvas, Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.fieldPointer(abToGBUtil.?, "abCanvas").*));
+            while (self.loadNowList.?.isEmpty() and (!Inheritance.receiver(abCanvas.?, "isInitialized").isInitialized() or (Inheritance.receiver(abCanvas.?, "isInitialized").isInitialized() and self.hasAnyLazyAnimationFactories)) and !self.progressEnded_Field) {
                 _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(120), .awake) catch {});
             }
             self.firstTime = false;
@@ -160,26 +177,26 @@ pub const ImageCache = struct {
                 if (self.loadSoonList.?.isEmpty()) {
                     if (self.loadAfterList.?.isEmpty()) {
                         if (self.firstTime) {
-                        } else if (self.gameGlobalsFactory.?.newCanvas) {
+                        } else if (Inheritance.fieldPointer(self.gameGlobalsFactory.?, "newCanvas").*) {
                         } else {
                             _ = self.loadNextImage();
                         }
                         return;
                     } else {
-                        lazyImageRotationAnimation = Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadAfterList.?, "get", .{ 0 }));
+                        lazyImageRotationAnimation = Inheritance.upcast(@TypeOf(lazyImageRotationAnimation), Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadAfterList.?, "get", .{ 0 })));
                         if (Inheritance.call(self, "loadImageForLazyAnimation", .{ lazyImageRotationAnimation })) {
                             _ = Inheritance.call(self.loadAfterList.?, "remove", .{ lazyImageRotationAnimation });
                         }
                     }
                 } else {
-                    lazyImageRotationAnimation = Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadSoonList.?, "get", .{ 0 }));
+                    lazyImageRotationAnimation = Inheritance.upcast(@TypeOf(lazyImageRotationAnimation), Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadSoonList.?, "get", .{ 0 })));
                     if (Inheritance.call(self, "loadImageForLazyAnimation", .{ lazyImageRotationAnimation })) {
                         _ = Inheritance.call(self.loadSoonList.?, "remove", .{ lazyImageRotationAnimation });
                     }
                 }
                 return;
             }
-            lazyImageRotationAnimation = Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadNowList.?, "get", .{ 0 }));
+            lazyImageRotationAnimation = Inheritance.upcast(@TypeOf(lazyImageRotationAnimation), Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadNowList.?, "get", .{ 0 })));
         }
         if (Inheritance.call(self, "loadImageForLazyAnimation", .{ lazyImageRotationAnimation })) {
             {
@@ -187,7 +204,7 @@ pub const ImageCache = struct {
                 defer monitor_N69342.exit();
                 _ = Inheritance.call(self.loadNowList.?, "remove", .{ lazyImageRotationAnimation });
             }
-            if (lazyImageRotationAnimation.?.layoutIndex != 0) {
+            if (Inheritance.fieldPointer(lazyImageRotationAnimation.?, "layoutIndex").* != 0) {
                 const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getAssociated", .{ lazyImageRotationAnimation }));
                 {
                     const monitor_N69491 = Object.monitor(self.lock).enter();
@@ -239,10 +256,10 @@ pub const ImageCache = struct {
                 const monitor_N70268 = Object.monitor(self.lock).enter();
                 defer monitor_N70268.exit();
                 if (!self.loadAfterList.?.isEmpty()) {
-                    lazyImageRotationAnimation = Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadAfterList.?, "removeAt", .{ 0 }));
+                    lazyImageRotationAnimation = Inheritance.upcast(@TypeOf(lazyImageRotationAnimation), Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadAfterList.?, "removeAt", .{ 0 })));
                 }
             }
-            if (lazyImageRotationAnimation != null) {
+            if (!Object.isNull(lazyImageRotationAnimation)) {
                 _ = Inheritance.call(self, "loadImageForLazyAnimation", .{ lazyImageRotationAnimation });
             }
         }
@@ -251,7 +268,7 @@ pub const ImageCache = struct {
 
     // throws Exception
     pub fn loadImageForLazyAnimation(self: *Self, lazyImageRotationAnimation: ?*LazyImageRotationAnimation) bool {
-        const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.receiverOf(lazyImageRotationAnimation.?.animationInterfaceFactoryInterface.?, "getImage").getImage());
+        const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.receiverOf(Inheritance.fieldPointer(lazyImageRotationAnimation.?, "animationInterfaceFactoryInterface").*.?, "getImage").getImage());
         if (Inheritance.call(self, "loadImage", .{ image })) {
             _ = Inheritance.receiver(lazyImageRotationAnimation.?, "setRealAnimation").setRealAnimation();
             return true;
@@ -269,7 +286,7 @@ pub const ImageCache = struct {
             if (self.loadList.?.size() == 0) {
                 return;
             }
-            image = Inheritance.cast(?*Image, Inheritance.call(self.loadList.?, "removeAt", .{ 0 }));
+            image = Inheritance.upcast(@TypeOf(image), Inheritance.cast(?*Image, Inheritance.call(self.loadList.?, "removeAt", .{ 0 })));
         }
         _ = Inheritance.call(self, "loadImage", .{ image });
     }
@@ -280,7 +297,7 @@ pub const ImageCache = struct {
         if (image.?.isReady()) {
             return true;
         } else {
-            if (image.?.getImage() != null) {
+            if (!Object.isNull(image.?.getImage())) {
                 if (image.?.setReady()) {
                     if (image.?.isReady()) {
                         self.totalLoaded += 1;
@@ -304,7 +321,7 @@ pub const ImageCache = struct {
 
     // throws Exception
     pub fn init(self: *Self, image: ?*Image, image2: ?*Image) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(image.?, "init", .{ image2.?.getImage() });
     }
     
@@ -314,7 +331,7 @@ pub const ImageCache = struct {
         const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(self.resourceUtil.?, "getResourceAsStream", .{ key }));
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(ImageFactory.getInstance().?, "createImageFromInputStream", .{ inputStream }));
         _ = Inheritance.call(image.?, "setName", .{ key });
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
@@ -322,14 +339,14 @@ pub const ImageCache = struct {
     pub fn get(self: *Self, caller: ?*String, width: i32, height: i32) ?*Image {
         var foundIndex: i32 = Inheritance.call(self, "getIndexWH", .{ width, height });
         var image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self, "getFromAvailable", .{ foundIndex, width, height }));
-        if (Object.same(image, NullImage.NULL_IMAGE)) {
+        if (Object.same(image, (jclinit_N71922: { Inheritance.clinit(NullImage); break :jclinit_N71922 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
             Inheritance.fieldPointer(self, "volume").* += width * height;
-            if (Inheritance.fieldPointer(self, "volume").* > 32000) {
+            if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(self, "volume").*, 32000)) {
                 _ = self.tsUtil.?.gc();
                 Inheritance.fieldPointer(self, "volume").* = 0;
             }
             image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImage", .{ caller, width, height }));
-            if (Inheritance.fieldPointer(self, "nextIndex").* > @as(i32, @intCast(Inheritance.fieldPointer(self, "widths").*.len)) - 1) {
+            if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(self, "nextIndex").*, @as(i32, @intCast(Inheritance.fieldPointer(self, "widths").*.len)) - 1)) {
                 if (foundIndex == -1) {
                     foundIndex = Inheritance.fieldPointer(self, "nextIndex").*;
                     Inheritance.fieldPointer(self, "widths").*[@intCast(Inheritance.fieldPointer(self, "nextIndex").*)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "widths").*[@intCast(Inheritance.fieldPointer(self, "nextIndex").*)]), width);
@@ -339,35 +356,35 @@ pub const ImageCache = struct {
                 _ = Inheritance.call(Inheritance.fieldPointer(self, "listOfList").*[@intCast(foundIndex)].?, "add", .{ image });
             }
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     // throws Exception
     pub fn getWithKey(self: *Self, key: ?Object) ?*Image {
         var image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self, "getImage", .{ key }));
-        if (Object.same(image, NullImage.NULL_IMAGE)) {
+        if (Object.same(image, (jclinit_N72596: { Inheritance.clinit(NullImage); break :jclinit_N72596 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
             const inputStream: ?*InputStream = null;
             { // try
                 image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImageFromInputStream", .{ key, inputStream }));
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ String.literal("Exception: Trying Again After GC"), self, self.commonStrings.?.GET, e });
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("InputStream: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ inputStream }) }))), self, self.commonStrings.?.GET });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ String.literal("Exception: Trying Again After GC"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").*, e });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("InputStream: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ inputStream }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
 //                 _ = self.tsUtil.?.gc();
 //                 _ = self.tsUtil.?.gc();
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Memory.getInfo(), self, self.commonStrings.?.GET });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Memory.getInfo(), self, Inheritance.fieldPointer(self.commonStrings.?, "GET").* });
 //                 _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(100), .awake) catch {});
 //                 image = Inheritance.upcast(@TypeOf(image), Inheritance.call(self, "createImageFromInputStream", .{ key, inputStream }));
             _ = Inheritance.call(Inheritance.fieldPointer(self, "hashtable").*.?, "put", .{ key, image });
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     pub fn getIndex(self: *Self, key: ?Object) i32 {
         const gdResources: ?*GDResources = Inheritance.upcast(?*GDResources, GDResources.getInstance());
-        const resourceStringArray: []?*String = gdResources.?.resourceStringArray;
+        const resourceStringArray: []?*String = Inheritance.fieldPointer(gdResources.?, "resourceStringArray").*;
         const size: i32 = @as(i32, @intCast(resourceStringArray.len));
         {
             var index: i32 = 0;
@@ -377,7 +394,7 @@ pub const ImageCache = struct {
             }
             }
         }
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("unable to find key: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ key }) }))), self, self.commonStrings.?.RUN });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("unable to find key: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ key }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -386,7 +403,7 @@ pub const ImageCache = struct {
     pub fn createImageFromInputStream(self: *Self, key: ?Object, inputStream: ?*InputStream) ?*Image {
         _ = inputStream;
         const gdLazyResources: ?*GDLazyResources = Inheritance.upcast(?*GDLazyResources, GDLazyResources.getInstance());
-        const resourceStringArray: []?*String = gdLazyResources.?.requiredResourcesBeforeLoadingArray;
+        const resourceStringArray: []?*String = Inheritance.fieldPointer(gdLazyResources.?, "requiredResourcesBeforeLoadingArray").*;
         const size: i32 = @as(i32, @intCast(resourceStringArray.len));
         {
             var index: i32 = 0;
@@ -398,21 +415,21 @@ pub const ImageCache = struct {
         }
         _ = self.runTask();
         var index: i32 = Inheritance.call(self, "getIndex", .{ key });
-        const width: i32 = gdLazyResources.?.imageResourceWidthArray[@intCast(index)];
-        const height: i32 = gdLazyResources.?.imageResourceHeightArray[@intCast(index)];
+        const width: i32 = Inheritance.fieldPointer(gdLazyResources.?, "imageResourceWidthArray").*[@intCast(index)];
+        const height: i32 = Inheritance.fieldPointer(gdLazyResources.?, "imageResourceHeightArray").*[@intCast(index)];
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self, "createImageLater", .{ Inheritance.cast(?*String, key), width, height }));
         {
             const monitor_N74327 = Object.monitor(self.lock).enter();
             defer monitor_N74327.exit();
             _ = Inheritance.call(self.loadList.?, "add", .{ image });
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     // throws Exception
     pub fn createImageLater(self: *Self, key: ?*String, width: i32, height: i32) ?*Image {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImageLater", .{ key, width, height }));
     }
     
@@ -427,8 +444,8 @@ pub const ImageCache = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                lazyImageRotationAnimation2 = Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadAfterList.?, "get", .{ index }));
-                if (Object.same(lazyImageRotationAnimation2.?.instanceId, lazyImageRotationAnimation.?.instanceId)) {
+                lazyImageRotationAnimation2 = Inheritance.upcast(@TypeOf(lazyImageRotationAnimation2), Inheritance.cast(?*LazyImageRotationAnimation, Inheritance.call(self.loadAfterList.?, "get", .{ index })));
+                if (Object.same(Inheritance.fieldPointer(lazyImageRotationAnimation2.?, "instanceId").*, Inheritance.fieldPointer(lazyImageRotationAnimation.?, "instanceId").*)) {
                     _ = Inheritance.call(list.?, "add", .{ lazyImageRotationAnimation2 });
                 }
                 }
@@ -441,7 +458,7 @@ pub const ImageCache = struct {
                 }
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
     
 
@@ -470,7 +487,7 @@ pub const ImageCache = struct {
     
 
     pub fn progressEnded(self: *Self) void {
-        self.progressEnded = true;
+        self.progressEnded_Field = true;
     }
     
 
@@ -488,89 +505,119 @@ pub const ImageCache = struct {
     
 
     pub fn isLazy(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     pub const NotHTMLProcessor = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.image.NotHTMLProcessor";
         base: Processor = undefined,
+        jouter: ?*Self = null,
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
         
 
-        pub fn process(self: *Self) void {
-            _ = self.concurrentImageLoadingProcessor.?.runTask();
+        pub fn process(self: *Self1) void {
+            _ = &self;
+            _ = self.jouter.?.concurrentImageLoadingProcessor.?.runTask();
         }
     };
     pub const NotHTMLEndProcessor = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.image.NotHTMLEndProcessor";
         base: Processor = undefined,
+        jouter: ?*Self = null,
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
         
 
-        pub fn process(self: *Self) void {
-            _ = self;
+        pub fn process(self: *Self1) void {
+            _ = &self;
             const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
             _ = Inheritance.receiver(progressCanvas.?, "endIfPaintedSinceStart").endIfPaintedSinceStart();
         }
     };
     pub const HTMLEndProcessor = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.image.HTMLEndProcessor";
         base: Processor = undefined,
+        jouter: ?*Self = null,
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
         
 
-        pub fn process(self: *Self) void {
-            const size: i32 = self.gdResources.?.currentLayoutRequiredTotal;
+        pub fn process(self: *Self1) void {
+            _ = &self;
+            const size: i32 = Inheritance.fieldPointer(self.jouter.?.gdResources.?, "currentLayoutRequiredTotal").*;
             if (size == 0) {
                 const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
                 _ = Inheritance.receiver(progressCanvas.?, "endIfPaintedSinceStart").endIfPaintedSinceStart();
-            } else if (self.totalLoaded > @divTrunc(size, 12)) {
+            } else if (self.jouter.?.totalLoaded > @divTrunc(size, 12)) {
                 const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
                 _ = Inheritance.receiver(progressCanvas.?, "endIfPaintedSinceStart").endIfPaintedSinceStart();
-                self.endProcessor = Inheritance.upcast(@TypeOf(self.endProcessor), NotHTMLEndProcessor.create());
+                self.jouter.?.endProcessor = Inheritance.upcast(@TypeOf(self.jouter.?.endProcessor), Inheritance.withOuter(NotHTMLEndProcessor.create(), self.jouter));
             }
         }
     };
     pub const FirstProcessor = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.image.FirstProcessor";
         base: Processor = undefined,
+        jouter: ?*Self = null,
 
-    pub fn create() *Self {
-        const this = allocator.create(Self) catch unreachable;
+    pub fn create() *Self1 {
+        const this = allocator.create(Self1) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self1) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
         
 
-        pub fn process(self: *Self) void {
-            _ = self.firstProcess();
+        pub fn process(self: *Self1) void {
+            _ = Inheritance.receiver(self, "firstProcess").firstProcess();
         }
     };
 };

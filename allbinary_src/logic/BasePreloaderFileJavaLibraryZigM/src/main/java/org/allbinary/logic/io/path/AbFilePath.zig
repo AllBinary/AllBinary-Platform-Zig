@@ -33,14 +33,20 @@ pub const AbFilePath = struct {
     pub fn create1(aPath: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(aPath);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, aPath: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         const pathData: ?*AbPathData = Inheritance.upcast(?*AbPathData, AbPathData.getInstance());
         const abPathUtil: ?*PathUtil = Inheritance.upcast(?*PathUtil, PathUtil.getInstance());
         Inheritance.fieldPointer(this, "schema").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "schema").*), Inheritance.call(this, "getSchema", .{ aPath }));
         _ = Inheritance.call(this, "setName", .{ Inheritance.call(pathData.?, "getNameFromPath", .{ aPath }) });
         _ = Inheritance.call(this, "setPath", .{ Inheritance.call(abPathUtil.?, "adjust", .{ Inheritance.call(this, "getPathFromPath", .{ Object.toString(Object.of(Inheritance.call(abPathUtil.?, "removeNameFromPath", .{ aPath }))) }) }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

@@ -26,6 +26,7 @@ const SavedCaptureGenericProfileDataWorkerType = @import("org/allbinary/input/au
 const CaptureWorkerInterface = @import("org/allbinary/input/media/image/capture/CaptureWorkerInterface.zig").CaptureWorkerInterface;
 const ScreenCaptureImagesWorker = @import("org/allbinary/input/media/image/capture/ScreenCaptureImagesWorker.zig").ScreenCaptureImagesWorker;
 const SavedCaptureImagesWorker = @import("org/allbinary/input/automation/module/generic/SavedCaptureImagesWorker.zig").SavedCaptureImagesWorker;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GenericProfileCaptureWorkerFactory = struct {
     const Self = @This();
@@ -35,7 +36,13 @@ pub const GenericProfileCaptureWorkerFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -46,15 +53,15 @@ pub const GenericProfileCaptureWorkerFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.cast(?*GenericProfileDataWorkerType, Inheritance.call(vector.?, "get", .{ index }));
-            if (Object.same(genericProfileDataWorkerType, GenericProfileDataWorkerType.SCREEN_CAPTURE)) {
+            const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.upcast(?*GenericProfileDataWorkerType, Inheritance.cast(?*GenericProfileDataWorkerType, Inheritance.call(vector.?, "get", .{ index })));
+            if (Object.same(genericProfileDataWorkerType, (jclinit_N66084: { Inheritance.clinit(GenericProfileDataWorkerType); break :jclinit_N66084 Inheritance.Declaring(GenericProfileDataWorkerType, "SCREEN_CAPTURE").SCREEN_CAPTURE; }))) {
                 return Inheritance.upcast(?*CaptureWorkerInterface, ScreenCaptureImagesWorker.create());
-            } else if (Object.same(genericProfileDataWorkerType, GenericProfileDataWorkerType.SAVED_CAPTURE)) {
+            } else if (Object.same(genericProfileDataWorkerType, (jclinit_N66116: { Inheritance.clinit(GenericProfileDataWorkerType); break :jclinit_N66116 Inheritance.Declaring(GenericProfileDataWorkerType, "SAVED_CAPTURE").SAVED_CAPTURE; }))) {
                 return Inheritance.upcast(?*CaptureWorkerInterface, Inheritance.callStatic(SavedCaptureImagesWorker, "create1", .{ Inheritance.cast(?*SavedCaptureGenericProfileDataWorkerType, genericProfileDataWorkerType) }));
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.literal("No CaptureWorkerInterface specified in GenericProfile"); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No CaptureWorkerInterface specified in GenericProfile") }; break :exception error.Exception; }});
     }
 };
 

@@ -18,10 +18,12 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Method = @import("java/lang/reflect/Method.zig").Method;
+const Method = @import("java/lang/reflect/Method.zig").Method;
 const DbConnectionInfo = @import("org/allbinary/business/init/db/DbConnectionInfo.zig").DbConnectionInfo;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Class = @import("java/lang/Class.zig").Class;
 
 //Warning you must have sql root access
 pub const InitDb = struct {
@@ -49,17 +51,29 @@ pub const InitDb = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn create1(dbConnectionInfo: ?*DbConnectionInfo) *Self {
-        _ = dbConnectionInfo;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit1(dbConnectionInfo);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, dbConnectionInfo: ?*DbConnectionInfo) void {
+        _ = &this;
+        _ = dbConnectionInfo;
+        this.initFields();
     }
     
 
@@ -69,16 +83,16 @@ pub const InitDb = struct {
     
 
     pub fn getHelper(self: *Self) ?Object {
-        return self.anyType;
+        return Inheritance.upcast(?Object, self.anyType);
     }
     
 
     pub fn getHostName(self: *Self) ?*String {
         { // try
             const dynamicClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(self.anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(dynamicClass.?, "getMethod", .{ self.METHOD_CALL_GET_HOST_NAME, null }));
-            const result: ?*String = Inheritance.cast(?*String, Inheritance.call(method.?, "invoke", .{ self.anyType, null }));
-            return result;
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(dynamicClass, .{ self.METHOD_CALL_GET_HOST_NAME, null }));
+            const result: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(method.?, "invoke", .{ self.anyType, null })));
+            return Inheritance.upcast(?*String, result);
         }
         // catch (Exception e):
 //             return null;
@@ -88,8 +102,8 @@ pub const InitDb = struct {
     pub fn addUsers(self: *Self) bool {
         { // try
             const dynamicClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(self.anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(dynamicClass.?, "getMethod", .{ self.METHOD_CALL_ADD_USERS, null }));
-            const result: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(dynamicClass, .{ self.METHOD_CALL_ADD_USERS, null }));
+            const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null })));
             return result.?.booleanValue();
         }
         // catch (Exception e):
@@ -100,8 +114,8 @@ pub const InitDb = struct {
     pub fn addDatabases(self: *Self) bool {
         { // try
             const dynamicClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(self.anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(dynamicClass.?, "getMethod", .{ self.METHOD_CALL_ADD_DATABASES, null }));
-            const result: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(dynamicClass, .{ self.METHOD_CALL_ADD_DATABASES, null }));
+            const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null })));
             return result.?.booleanValue();
         }
         // catch (Exception e):
@@ -112,8 +126,8 @@ pub const InitDb = struct {
     pub fn addTables(self: *Self) bool {
         { // try
             const dynamicClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(self.anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(dynamicClass.?, "getMethod", .{ self.METHOD_CALL_ADD_TABLES, null }));
-            const result: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(dynamicClass, .{ self.METHOD_CALL_ADD_TABLES, null }));
+            const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null })));
             return result.?.booleanValue();
         }
         // catch (Exception e):
@@ -124,8 +138,8 @@ pub const InitDb = struct {
     pub fn useTemporaryMainPath(self: *Self) bool {
         { // try
             const dynamicClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(self.anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(dynamicClass.?, "getMethod", .{ self.METHOD_CALL_TEMP_MAIN_PATH, null }));
-            const result: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(dynamicClass, .{ self.METHOD_CALL_TEMP_MAIN_PATH, null }));
+            const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null })));
             return result.?.booleanValue();
         }
         // catch (Exception e):
@@ -136,8 +150,8 @@ pub const InitDb = struct {
     pub fn useNormalMainPath(self: *Self) bool {
         { // try
             const dynamicClass: ?*anyopaque = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(self.anyType).?.class))));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(dynamicClass.?, "getMethod", .{ self.METHOD_CALL_MAIN_PATH, null }));
-            const result: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(dynamicClass, .{ self.METHOD_CALL_MAIN_PATH, null }));
+            const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(method.?, "invoke", .{ self.anyType, null })));
             return result.?.booleanValue();
         }
         // catch (Exception e):

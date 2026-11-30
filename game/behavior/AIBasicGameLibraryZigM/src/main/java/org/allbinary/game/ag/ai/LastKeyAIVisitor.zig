@@ -42,16 +42,22 @@ pub const LastKeyAIVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         { // try
-            const basicAI: ?*BasicAI = Inheritance.cast(?*BasicAI, anyType);
+            const basicAI: ?*BasicAI = Inheritance.upcast(?*BasicAI, Inheritance.cast(?*BasicAI, anyType));
             const key: i32 = Inheritance.receiver(basicAI.?, "getLastKey").getLastKey();
             if (key != -1) {
                 _ = Inheritance.call(basicAI.?, "processKeyAI", .{ key });
@@ -60,7 +66,7 @@ pub const LastKeyAIVisitor = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "VISIT").*, e });
-        return Inheritance.upcast(?Object, self.TRUE);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.TRUE));
     }
 };
 

@@ -31,6 +31,7 @@ const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const GenericProfileData = @import("org/allbinary/input/automation/module/generic/configuration/profile/GenericProfileData.zig").GenericProfileData;
 const GenericProfileDataWorkerData = @import("org/allbinary/input/automation/module/generic/configuration/profile/GenericProfileDataWorkerData.zig").GenericProfileDataWorkerData;
 const GenericProfileDataWorkerType = @import("org/allbinary/input/automation/module/generic/configuration/profile/GenericProfileDataWorkerType.zig").GenericProfileDataWorkerType;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GenericProfile = struct {
     const Self = @This();
@@ -48,9 +49,16 @@ pub const GenericProfile = struct {
     }
     
 
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
+        return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ node }) });
         this.vector = Inheritance.upcast(@TypeOf(this.vector), BasicArrayListD.create());
@@ -58,32 +66,37 @@ pub const GenericProfile = struct {
         _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.literal("Name: "), this.getName()), String.literal(" Child Nodes: ")), nodeList.?.getLength()), this, String.literal("Contructor") });
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const profileNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (Inheritance.call(profileNode.?.getNodeName().?, "compareTo", .{ GenericProfileDataWorkerData.NAME }) == 0) {
+            if (Inheritance.call(profileNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66358: { Inheritance.clinit(GenericProfileDataWorkerData); break :jclinit_N66358 Inheritance.Declaring(GenericProfileDataWorkerData, "NAME").NAME; }) }) == 0) {
                 const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.upcast(?*GenericProfileDataWorkerType, Inheritance.callStatic(GenericProfileDataWorkerType, "getInstance", .{ profileNode }));
                 _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Adding GenericProfileDataWorkerType: "), Object.toString(Object.of(genericProfileDataWorkerType))), this, String.literal("Contructor") });
                 _ = Inheritance.call(this.vector.?, "add", .{ genericProfileDataWorkerType });
             }
             }
         }
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(name: ?*String) *Self {
+    pub fn create1__String(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__String(name);
+        return this;
+    }
+
+    pub fn jinit1__String(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
         this.vector = Inheritance.upcast(@TypeOf(this.vector), BasicArrayListD.create());
-        return this;
     }
     
 
     pub fn getGenericProfileDataWorkerTypeVector(self: *Self) ?*BasicArrayList {
-        return self.vector;
+        return Inheritance.upcast(?*BasicArrayList, self.vector);
     }
     
 
@@ -101,21 +114,21 @@ pub const GenericProfile = struct {
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createTextNode", .{ document, GenericProfileData.NAME, self.name }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createTextNode", .{ document, (jclinit_N67029: { Inheritance.clinit(GenericProfileData); break :jclinit_N67029 Inheritance.Declaring(GenericProfileData, "NAME").NAME; }), self.name }));
         const size: i32 = self.vector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.cast(?*GenericProfileDataWorkerType, Inheritance.call(self.vector.?, "get", .{ index }));
+            const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.upcast(?*GenericProfileDataWorkerType, Inheritance.cast(?*GenericProfileDataWorkerType, Inheritance.call(self.vector.?, "get", .{ index })));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(genericProfileDataWorkerType.?, "toXmlNode", .{ document }) });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -125,7 +138,7 @@ pub const GenericProfile = struct {
     
 
     pub fn getGenericProfileActions(self: *Self) ?*GenericProfileActions {
-        return self.genericProfileActions;
+        return Inheritance.upcast(?*GenericProfileActions, self.genericProfileActions);
     }
     
 

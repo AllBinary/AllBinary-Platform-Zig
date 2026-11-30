@@ -43,46 +43,52 @@ pub const TouchButtonAndroidResources = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Init.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
         const resourceUtil: ?*ResourceUtil = Inheritance.upcast(?*ResourceUtil, ResourceUtil.getInstance());
         const androidResources: ?*AndroidResources = Inheritance.upcast(?*AndroidResources, AndroidResources.getInstance());
-        const RESOURCE_STRING_ARRAY: []?*TouchButtonResource = @constCast(&[_]?*TouchButtonResource{ TouchButtonBlankResource.getInstance(), TouchButtonGenericActionResource.getInstance(), TouchButtonStartResource.getInstance(), TouchButtonUpResource.getInstance(), TouchButtonDownResource.getInstance(), TouchButtonTurnLeftResource.getInstance(), TouchButtonTurnRightResource.getInstance(), TouchButtonStrafeLeftResource.getInstance(), TouchButtonStrafeRightResource.getInstance() })[0..];
+        const RESOURCE_STRING_ARRAY: []?*TouchButtonResource = @constCast(&[_]?*TouchButtonResource{ Inheritance.upcast(?*TouchButtonResource, TouchButtonBlankResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonGenericActionResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonStartResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonUpResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonDownResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonTurnLeftResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonTurnRightResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonStrafeLeftResource.getInstance()), Inheritance.upcast(?*TouchButtonResource, TouchButtonStrafeRightResource.getInstance()) })[0..];
         const RESOURCE_ARRAY: []i32 = array_N66415: { const array_N66415_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(RESOURCE_STRING_ARRAY.len)))) catch unreachable; @memset(array_N66415_array, 0); break :array_N66415 array_N66415_array; };
-        if (CommonButtons.getInstance().?.STANDARD_BUTTON_SIZE == 128) {
-            RESOURCE_ARRAY[@intCast(0)] = androidResources.?.raw.?.touch_button_128_by_128;
-            RESOURCE_ARRAY[@intCast(1)] = androidResources.?.raw.?.touch_button_generic_action_128_by_128;
-            RESOURCE_ARRAY[@intCast(2)] = androidResources.?.raw.?.touch_button_start_128_by_128;
-            RESOURCE_ARRAY[@intCast(3)] = androidResources.?.raw.?.touch_button_up_arrow_128_by_128;
-            RESOURCE_ARRAY[@intCast(4)] = androidResources.?.raw.?.touch_button_down_arrow_128_by_128;
-            RESOURCE_ARRAY[@intCast(5)] = androidResources.?.raw.?.touch_button_turn_left_arrow_128_by_128;
-            RESOURCE_ARRAY[@intCast(6)] = androidResources.?.raw.?.touch_button_turn_right_arrow_128_by_128;
-            RESOURCE_ARRAY[@intCast(7)] = androidResources.?.raw.?.touch_button_strafe_left_arrow_128_by_128;
-            RESOURCE_ARRAY[@intCast(8)] = androidResources.?.raw.?.touch_button_strafe_right_arrow_128_by_128;
+        if (Inheritance.fieldPointer(CommonButtons.getInstance().?, "STANDARD_BUTTON_SIZE").* == 128) {
+            RESOURCE_ARRAY[@intCast(0)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(1)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_generic_action_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(2)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_start_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(3)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_up_arrow_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(4)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_down_arrow_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(5)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_turn_left_arrow_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(6)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_turn_right_arrow_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(7)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_strafe_left_arrow_128_by_128").*;
+            RESOURCE_ARRAY[@intCast(8)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_strafe_right_arrow_128_by_128").*;
             if (Inheritance.receiverOf(Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance().?, "isOverScan").isOverScan()) {
-                _ = Inheritance.call(resourceUtil.?, "addResource", .{ RESOURCE_STRING_ARRAY[@intCast(2)].?.HINT, Inheritance.callStatic(Integer, "valueOf", .{ androidResources.?.raw.?.ouya_o }) });
+                _ = Inheritance.call(resourceUtil.?, "addResource", .{ Inheritance.fieldPointer(RESOURCE_STRING_ARRAY[@intCast(2)].?, "HINT").*, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "ouya_o").* }) });
             }
         } else {
-            RESOURCE_ARRAY[@intCast(0)] = androidResources.?.raw.?.touch_button_64_by_64;
-            RESOURCE_ARRAY[@intCast(1)] = androidResources.?.raw.?.touch_button_generic_action_64_by_64;
-            RESOURCE_ARRAY[@intCast(2)] = androidResources.?.raw.?.touch_button_start_64_by_64;
-            RESOURCE_ARRAY[@intCast(3)] = androidResources.?.raw.?.touch_button_up_arrow_64_by_64;
-            RESOURCE_ARRAY[@intCast(4)] = androidResources.?.raw.?.touch_button_down_arrow_64_by_64;
-            RESOURCE_ARRAY[@intCast(5)] = androidResources.?.raw.?.touch_button_turn_left_arrow_64_by_64;
-            RESOURCE_ARRAY[@intCast(6)] = androidResources.?.raw.?.touch_button_turn_right_arrow_64_by_64;
-            RESOURCE_ARRAY[@intCast(7)] = androidResources.?.raw.?.touch_button_strafe_left_arrow_64_by_64;
-            RESOURCE_ARRAY[@intCast(8)] = androidResources.?.raw.?.touch_button_strafe_right_arrow_64_by_64;
+            RESOURCE_ARRAY[@intCast(0)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(1)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_generic_action_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(2)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_start_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(3)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_up_arrow_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(4)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_down_arrow_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(5)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_turn_left_arrow_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(6)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_turn_right_arrow_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(7)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_strafe_left_arrow_64_by_64").*;
+            RESOURCE_ARRAY[@intCast(8)] = Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "touch_button_strafe_right_arrow_64_by_64").*;
         }
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(RESOURCE_ARRAY.len))) : (index += 1) {
-            _ = Inheritance.call(resourceUtil.?, "addResource", .{ RESOURCE_STRING_ARRAY[@intCast(index)].?.RESOURCE, Inheritance.callStatic(Integer, "valueOf", .{ RESOURCE_ARRAY[@intCast(index)] }) });
+            _ = Inheritance.call(resourceUtil.?, "addResource", .{ Inheritance.fieldPointer(RESOURCE_STRING_ARRAY[@intCast(index)].?, "RESOURCE").*, Inheritance.callStatic(Integer, "valueOf", .{ RESOURCE_ARRAY[@intCast(index)] }) });
             }
         }
     }

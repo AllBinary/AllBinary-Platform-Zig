@@ -33,9 +33,15 @@ pub const SpecialUpGameInputProcessor = struct {
     pub fn create1(collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SpecialGameInputProcessor, "create1", .{ collidableDestroyableDamageableLayer }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(collidableDestroyableDamageableLayer);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ collidableDestroyableDamageableLayer });
+        Inheritance.bindOverrides(this);
     }
     
 

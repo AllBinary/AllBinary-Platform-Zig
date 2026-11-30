@@ -62,19 +62,25 @@ pub const InputPersistance = struct {
     pub fn create1(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicPersitance, "create1", .{ name }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ name });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn loadAll(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N66362: { Inheritance.clinit(NullRecordStore); break :jclinit_N66362 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
-            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ NullRecordFilter.NULL_RECORD_FILTER, NullRecordComparator.NULL_RECORD_COMPARATOR, true }));
+            const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ (jclinit_N66617: { Inheritance.clinit(NullRecordFilter); break :jclinit_N66617 Inheritance.Declaring(NullRecordFilter, "NULL_RECORD_FILTER").NULL_RECORD_FILTER; }), (jclinit_N66633: { Inheritance.clinit(NullRecordComparator); break :jclinit_N66633 Inheritance.Declaring(NullRecordComparator, "NULL_RECORD_COMPARATOR").NULL_RECORD_COMPARATOR; }), true }));
             var gameActionInputId: i64 = 0;
             var inputId: i64 = 0;
             var gameActionInput: ?*Input = null;
@@ -101,12 +107,12 @@ pub const InputPersistance = struct {
                     while (Inheritance.arithmetic(.greater, inputStream.?.available(), 0)) {
                         const gameActionInputIdAsString: ?*String = Inheritance.upcast(?*String, inputStream.?.readUTF());
                         value = (std.fmt.parseInt(i32, gameActionInputIdAsString.?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
-                        gameActionInputId = @as(i64, @intCast(value));
+                        gameActionInputId = Inheritance.number(i64, value);
                         _ = inputStream.?.readUTF();
                         value = (std.fmt.parseInt(i32, inputStream.?.readUTF().?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
-                        inputId = @as(i64, @intCast(value));
-                        gameActionInput = Inheritance.upcast(@TypeOf(gameActionInput), Inheritance.call(gameKeyFactory.?, "getGameKey", .{ @as(i32, @intCast(gameActionInputId)) }));
-                        input = Inheritance.upcast(@TypeOf(input), Inheritance.call(inputFactory.?, "getInstanceById", .{ @as(i32, @intCast(inputId)) }));
+                        inputId = Inheritance.number(i64, value);
+                        gameActionInput = Inheritance.upcast(@TypeOf(gameActionInput), Inheritance.call(gameKeyFactory.?, "getGameKey", .{ Inheritance.number(i32, gameActionInputId) }));
+                        input = Inheritance.upcast(@TypeOf(input), Inheritance.call(inputFactory.?, "getInstanceById", .{ Inheritance.number(i32, inputId) }));
                         if (Object.same(input, Inheritance.fieldPointer(inputFactory.?, "NO_INPUT").*) or Object.isNull(gameActionInput)) {
                             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
                             if (Object.same(input, Inheritance.fieldPointer(inputFactory.?, "NO_INPUT").*)) {
@@ -147,7 +153,7 @@ pub const InputPersistance = struct {
 
     // throws Exception
     pub fn save(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, hashtable: ?*ABHashtable) void {
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N68880: { Inheritance.clinit(NullRecordStore); break :jclinit_N68880 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "persistanceStrings").*.?, "SAVING").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ hashtable }) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "SAVE").* });
@@ -165,15 +171,15 @@ pub const InputPersistance = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                gameActionInput = Inheritance.cast(?*Input, inputObjectArray[@intCast(index)]);
-                list = Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, inputObjectArray[@intCast(index)]) }));
+                gameActionInput = Inheritance.upcast(@TypeOf(gameActionInput), Inheritance.cast(?*Input, inputObjectArray[@intCast(index)]));
+                list = Inheritance.upcast(@TypeOf(list), Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, inputObjectArray[@intCast(index)]) })));
                 {
                     var index2: i32 = 0;
                     while (index2 < list.?.size()) : (index2 += 1) {
                     const gameActionInputIdAsString: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ gameActionInput.?.getId() }))));
                     _ = Inheritance.call(outputStream.?, "writeUTF", .{ gameActionInputIdAsString });
                     _ = Inheritance.call(outputStream.?, "writeUTF", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").* });
-                    input = Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)]);
+                    input = Inheritance.upcast(@TypeOf(input), Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)]));
                     const inputIdAsString: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ input.?.getId() }))));
                     _ = Inheritance.call(outputStream.?, "writeUTF", .{ inputIdAsString });
                     }

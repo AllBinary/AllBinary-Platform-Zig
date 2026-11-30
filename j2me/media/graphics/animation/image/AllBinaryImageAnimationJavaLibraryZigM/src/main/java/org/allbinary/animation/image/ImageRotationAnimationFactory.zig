@@ -45,13 +45,19 @@ pub const ImageRotationAnimationFactory = struct {
     pub fn create7(image: ?*Image, width: i32, height: i32, dx: i32, dy: i32, angleIncrement: i16, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(image, width, height, dx, dy, angleIncrement, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, image: ?*Image, width: i32, height: i32, dx: i32, dy: i32, angleIncrement: i16, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory });
         this.initFields();
         this.angleIncrement = angleIncrement;
         Inheritance.fieldPointer(Inheritance.fieldPointer(this, "animationFactoryInitializationVisitor").*.?, "dx").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(this, "animationFactoryInitializationVisitor").*.?, "dx").*), dx);
         Inheritance.fieldPointer(Inheritance.fieldPointer(this, "animationFactoryInitializationVisitor").*.?, "dy").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(this, "animationFactoryInitializationVisitor").*.?, "dy").*), dy);
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

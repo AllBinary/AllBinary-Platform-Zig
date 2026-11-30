@@ -27,11 +27,18 @@ pub const Direction = struct {
     otherName: ?*String = null,
     value: i32 = 0,
     frameFactor: i32 = 0,
-    var directionArray: []?*Direction = undefined;
+    var directionArray: []?*Direction = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         directionArray = array_N65627: { const array_N65627_array = allocator.alloc(?*Direction, @intCast(13)) catch unreachable; @memset(array_N65627_array, null); break :array_N65627 array_N65627_array; };
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,19 +51,27 @@ pub const Direction = struct {
     
 
     pub fn create4(name: ?*String, otherName: ?*String, value: i32, frameFactor: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(name, otherName, value, frameFactor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, otherName: ?*String, value: i32, frameFactor: i32) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.otherName = otherName;
         this.value = value;
         this.frameFactor = frameFactor;
         Direction.directionArray[@intCast(value)] = Inheritance.upcast(@TypeOf(Direction.directionArray[@intCast(value)]), this);
-        return this;
     }
     
 
     pub fn getInstance(direction: i32) ?*Direction {
+        Self.jclinit();
         return Inheritance.upcast(?*Direction, Direction.directionArray[@intCast(direction)]);
     }
     
@@ -72,12 +87,12 @@ pub const Direction = struct {
     
 
     pub fn getOtherName(self: *Self) ?*String {
-        return self.otherName;
+        return Inheritance.upcast(?*String, self.otherName);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 

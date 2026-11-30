@@ -32,14 +32,20 @@ pub const J2MEGameKey = struct {
     pub fn create2(key: i32, keyName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Input, "create2", .{ key, keyName }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(key, keyName);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, key: i32, keyName: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ key, keyName });
         const id: i32 = Inheritance.receiver(this, "getId").getId();
         if (id >= 0) {
             const inputFactory: ?*InputFactory = Inheritance.upcast(?*InputFactory, InputFactory.getInstance());
             _ = Inheritance.call(inputFactory.?, "add", .{ id, this });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,7 +59,7 @@ pub const J2MEGameKey = struct {
         if (!Object.isNull(input)) {
             return Inheritance.upcast(?*String, input.?.getName());
         } else {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
     }
 };

@@ -40,7 +40,10 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Float = @import("java/lang/Float.zig").Float;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ShippingMethodsView = struct {
     const Self = @This();
@@ -61,19 +64,25 @@ pub const ShippingMethodsView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ Inheritance.receiverOf(Inheritance.receiver(this, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName() }));
         this.shippingMethods = Inheritance.callStatic(ShippingMethods, "create2", .{ Inheritance.fieldPointer(this, "abeClientInformation").*, this.storeFrontInterface });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         { // try
-            const shippingMethodsNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ ShippingMethodsData.SHIPPINGMETHODSORDERSUMMARIES }));
+            const shippingMethodsNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66842: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N66842 Inheritance.Declaring(ShippingMethodsData, "SHIPPINGMETHODSORDERSUMMARIES").SHIPPINGMETHODSORDERSUMMARIES; }) }));
             const order: ?*OrderInterface = Inheritance.upcast(?*OrderInterface, Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getOrder").getOrder());
             const basket: ?*BasketInterface = Inheritance.upcast(?*BasketInterface, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getOrder").getOrder().?, "getBasket").getBasket());
             const shippingAddressesEntityInterface: ?*StreetAddressesEntityInterface = Inheritance.upcast(?*StreetAddressesEntityInterface, Inheritance.call(ShippingAddressesEntityFactory.getInstance().?, "getInstance", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getUserName").getUserName() }));
@@ -83,9 +92,9 @@ pub const ShippingMethodsView = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const shippingMethodNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ ShippingMethodsData.SHIPPINGMETHODORDERSUMMARY }));
-                const shipping: ?*ShippingInterface = Inheritance.cast(?*ShippingInterface, Inheritance.call(shippingVector.?, "get", .{ index }));
-                const shippingView: ?*DomNodeInterface = Inheritance.cast(?*DomNodeInterface, shipping);
+                const shippingMethodNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N67220: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N67220 Inheritance.Declaring(ShippingMethodsData, "SHIPPINGMETHODORDERSUMMARY").SHIPPINGMETHODORDERSUMMARY; }) }));
+                const shipping: ?*ShippingInterface = Inheritance.upcast(?*ShippingInterface, Inheritance.cast(?*ShippingInterface, Inheritance.call(shippingVector.?, "get", .{ index })));
+                const shippingView: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.cast(?*DomNodeInterface, shipping));
                 _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.call(shippingView.?, "toXmlNode", .{ document }) });
                 const shippingCost: ?*Money = Inheritance.upcast(?*Money, Inheritance.call(shipping.?, "getCost", .{ order }));
                 const subTotal: ?*Money = Inheritance.upcast(?*Money, basket.?.getSubTotal());
@@ -97,20 +106,20 @@ pub const ShippingMethodsView = struct {
                 _ = Inheritance.call(tax.?, "add", .{ Object.toString(Object.of(total)) });
                 _ = Inheritance.call(tax.?, "multiply", .{ taxRate });
                 _ = Inheritance.call(total.?, "add", .{ Object.toString(Object.of(tax)) });
-                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ShippingMethodsData.SHIPPINGCOST, Object.toString(Object.of(shippingCost)) }) });
-                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ShippingMethodsData.TAXRATE, String.valueOf(taxRate.?) }) });
-                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ShippingMethodsData.SUBTOTAL, Object.toString(Object.of(subTotal)) }) });
-                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ShippingMethodsData.TAX, Object.toString(Object.of(tax)) }) });
-                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, ShippingMethodsData.TOTAL, Object.toString(Object.of(total)) }) });
-                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, EntryData.getInstance().?.DEFAULT, Inheritance.receiverOf(self.shippingMethods.?.getDefault().?, "getName").getName() }) });
+                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67924: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N67924 Inheritance.Declaring(ShippingMethodsData, "SHIPPINGCOST").SHIPPINGCOST; }), Object.toString(Object.of(shippingCost)) }) });
+                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N68006: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N68006 Inheritance.Declaring(ShippingMethodsData, "TAXRATE").TAXRATE; }), String.valueOf(taxRate.?) }) });
+                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N68088: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N68088 Inheritance.Declaring(ShippingMethodsData, "SUBTOTAL").SUBTOTAL; }), Object.toString(Object.of(subTotal)) }) });
+                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N68170: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N68170 Inheritance.Declaring(ShippingMethodsData, "TAX").TAX; }), Object.toString(Object.of(tax)) }) });
+                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N68252: { Inheritance.clinit(ShippingMethodsData); break :jclinit_N68252 Inheritance.Declaring(ShippingMethodsData, "TOTAL").TOTAL; }), Object.toString(Object.of(total)) }) });
+                _ = Inheritance.call(shippingMethodNode.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, Inheritance.fieldPointer(EntryData.getInstance().?, "DEFAULT").*, Inheritance.receiverOf(self.shippingMethods.?.getDefault().?, "getName").getName() }) });
                 _ = Inheritance.call(shippingMethodsNode.?, "appendChild", .{ shippingMethodNode });
                 }
             }
-            return shippingMethodsNode;
+            return Inheritance.upcast(?*Node, shippingMethodsNode);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XSLLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.FAILURE, self, String.literal("toXmlNode"), e });
+//             if (Inheritance.call((jclinit_N68521: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68521 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XSLLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "FAILURE").*, self, String.literal("toXmlNode"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }
@@ -124,14 +133,14 @@ pub const ShippingMethodsView = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to view ShippingMethods"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N68877: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68877 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

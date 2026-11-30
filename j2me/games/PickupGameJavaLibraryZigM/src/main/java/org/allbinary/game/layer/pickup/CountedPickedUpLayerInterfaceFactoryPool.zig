@@ -25,11 +25,18 @@ pub const CountedPickedUpLayerInterfaceFactoryPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactoryPool";
     list: ?*BasicArrayList = null,
-    var SINGLETON: ?*CountedPickedUpLayerInterfaceFactoryPool = undefined;
+    var SINGLETON: ?*CountedPickedUpLayerInterfaceFactoryPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = CountedPickedUpLayerInterfaceFactoryPool.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,25 +46,34 @@ pub const CountedPickedUpLayerInterfaceFactoryPool = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
-        return this;
     }
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
     
 
     pub fn getInstance() ?*CountedPickedUpLayerInterfaceFactoryPool {
-        return Inheritance.upcast(?*CountedPickedUpLayerInterfaceFactoryPool, CountedPickedUpLayerInterfaceFactoryPool.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*CountedPickedUpLayerInterfaceFactoryPool, Inheritance.upcast(?*CountedPickedUpLayerInterfaceFactoryPool, CountedPickedUpLayerInterfaceFactoryPool.SINGLETON));
     }
     
 
     pub fn init() void {
+        Self.jclinit();
         CountedPickedUpLayerInterfaceFactoryPool.SINGLETON = Inheritance.upcast(@TypeOf(CountedPickedUpLayerInterfaceFactoryPool.SINGLETON), CountedPickedUpLayerInterfaceFactoryPool.create());
     }
 };

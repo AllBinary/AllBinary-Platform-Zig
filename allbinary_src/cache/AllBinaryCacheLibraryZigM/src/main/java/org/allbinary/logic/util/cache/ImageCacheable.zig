@@ -31,22 +31,28 @@ pub const ImageCacheable = struct {
     
 
     pub fn create2(name: ?*String, anyType: ?Object) *Self {
-        _ = name;
-        _ = anyType;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit2(name, anyType);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, anyType: ?Object) void {
+        _ = &this;
+        _ = name;
+        _ = anyType;
+        this.initFields();
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.name);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.name));
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

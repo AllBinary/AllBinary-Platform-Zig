@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const Replace = @import("org/allbinary/logic/string/regex/replace/Replace.zig").Replace;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DocumentToNode = struct {
     const Self = @This();
@@ -35,7 +36,13 @@ pub const DocumentToNode = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -44,7 +51,7 @@ pub const DocumentToNode = struct {
         var documentString = documentStringParameter;
         documentString = Inheritance.upcast(@TypeOf(documentString), Inheritance.callStatic(DocumentToNode, "remove", .{ documentString, DocumentToNode.XMLJSPROOTSTART, DocumentToNode.XMLEND }));
         documentString = Inheritance.upcast(@TypeOf(documentString), Inheritance.callStatic(DocumentToNode, "remove", .{ documentString, DocumentToNode.XMLJSPROOTENDSTART, DocumentToNode.XMLEND }));
-        const replaceXmlRoot: ?*Replace = Inheritance.callStatic(Replace, "create2", .{ DocumentToNode.XMLROOT, StringUtil.getInstance().?.EMPTY_STRING });
+        const replaceXmlRoot: ?*Replace = Inheritance.callStatic(Replace, "create2", .{ DocumentToNode.XMLROOT, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         return Inheritance.upcast(?*String, Inheritance.call(replaceXmlRoot.?, "all", .{ documentString }));
     }
     
@@ -66,7 +73,7 @@ pub const DocumentToNode = struct {
                 }
             }
         }
-        return documentString;
+        return Inheritance.upcast(?*String, documentString);
     }
 };
 

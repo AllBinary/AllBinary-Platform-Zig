@@ -34,24 +34,30 @@ pub const OptimizedArtificialIntelligenceLayerProcessorForCollidableLayer = stru
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(LayerProcessor, "create1", .{ OptimizedArtificialIntelligenceLayerManager.create() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ OptimizedArtificialIntelligenceLayerManager.create() });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn processAt(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, layerInterface: ?*AllBinaryLayer, index: i32) void {
         _ = index;
-        _ = self;
-        const artificialIntelligenceCompositeInterface: ?*CollidableCompositeLayer = Inheritance.cast(?*CollidableCompositeLayer, layerInterface);
+        _ = &self;
+        const artificialIntelligenceCompositeInterface: ?*CollidableCompositeLayer = Inheritance.upcast(?*CollidableCompositeLayer, Inheritance.cast(?*CollidableCompositeLayer, layerInterface));
         _ = Inheritance.call(Inheritance.receiver(artificialIntelligenceCompositeInterface.?, "getArtificialIntelligenceInterface").getArtificialIntelligenceInterface().?, "processAI", .{ allBinaryLayerManager });
     }
     
 
     // throws Exception
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.receiver(layerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
             return true;
         } else {

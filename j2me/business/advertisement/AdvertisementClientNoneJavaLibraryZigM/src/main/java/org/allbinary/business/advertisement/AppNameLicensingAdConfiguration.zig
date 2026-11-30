@@ -18,9 +18,15 @@ pub const AppNameLicensingAdConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AdConfiguration, "create1", .{ @constCast(&[_]?Object{ Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*) })[0..] }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ @constCast(&[_]?Object{ Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*) })[0..] });
+        Inheritance.bindOverrides(this);
     }
 };
 

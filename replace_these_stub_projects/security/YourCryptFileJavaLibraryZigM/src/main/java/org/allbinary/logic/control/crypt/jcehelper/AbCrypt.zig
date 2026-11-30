@@ -25,32 +25,38 @@ pub const AbCrypt = struct {
     
 
     pub fn create2(algorithm: ?*String, key: ?*String) *Self {
-        _ = algorithm;
-        _ = key;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(algorithm, key);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, algorithm: ?*String, key: ?*String) void {
+        _ = &this;
+        _ = algorithm;
+        _ = key;
     }
     
 
     pub fn encrypt(self: *Self, array: []i8) []i8 {
         _ = array;
-        _ = self;
-        return null;
+        _ = &self;
+        return &.{};
     }
     
 
     pub fn decrypt(self: *Self, array: []i8) []i8 {
         _ = array;
-        _ = self;
-        return null;
+        _ = &self;
+        return &.{};
     }
     
 
     pub fn mutilate(self: *Self, array: []i8) []i8 {
         _ = array;
-        _ = self;
-        return null;
+        _ = &self;
+        return &.{};
     }
 };
 

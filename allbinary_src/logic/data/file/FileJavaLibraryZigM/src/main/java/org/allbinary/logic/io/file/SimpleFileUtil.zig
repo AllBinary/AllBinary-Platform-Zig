@@ -44,11 +44,18 @@ pub const SimpleFileUtil = struct {
     commonStrings: ?*CommonStrings = null,
     nullUtil: ?*NullUtil = null,
     streamUtil: ?*StreamUtil = null,
-    var instance: ?*SimpleFileUtil = undefined;
+    var instance: ?*SimpleFileUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SimpleFileUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,30 +68,41 @@ pub const SimpleFileUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*SimpleFileUtil {
-        return Inheritance.upcast(?*SimpleFileUtil, SimpleFileUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SimpleFileUtil, Inheritance.upcast(?*SimpleFileUtil, SimpleFileUtil.instance));
     }
     
 
     pub fn nullOutputStream() ?*OutputStream {
-        return Inheritance.upcast(?*OutputStream, NullOutputStream.NULL_OUTPUT_STREAM);
+        Self.jclinit();
+        return Inheritance.upcast(?*OutputStream, Inheritance.upcast(?*OutputStream, (jclinit_N66146: { Inheritance.clinit(NullOutputStream); break :jclinit_N66146 Inheritance.Declaring(NullOutputStream, "NULL_OUTPUT_STREAM").NULL_OUTPUT_STREAM; })));
     }
     
 
     pub fn nullWriter() ?*Writer {
-        return Inheritance.upcast(?*Writer, NullWriter.NULL_WRITER);
+        Self.jclinit();
+        return Inheritance.upcast(?*Writer, Inheritance.upcast(?*Writer, (jclinit_N66200: { Inheritance.clinit(NullWriter); break :jclinit_N66200 Inheritance.Declaring(NullWriter, "NULL_WRITER").NULL_WRITER; })));
     }
     
 
     pub fn nullReader() ?*Reader {
-        return Inheritance.upcast(?*Reader, NullReader.NULL_READER);
+        Self.jclinit();
+        return Inheritance.upcast(?*Reader, Inheritance.upcast(?*Reader, (jclinit_N66254: { Inheritance.clinit(NullReader); break :jclinit_N66254 Inheritance.Declaring(NullReader, "NULL_READER").NULL_READER; })));
     }
     
 
@@ -96,7 +114,7 @@ pub const SimpleFileUtil = struct {
     pub fn loadFileAsListReturnLine(self: *Self, inputStream: ?*InputStream, max: i32, byteArray1: []i8, includeReturnLine: i32) ?*BasicArrayList {
         const stringList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         if (Object.isNull(inputStream)) {
-            return stringList;
+            return Inheritance.upcast(?*BasicArrayList, stringList);
         }
         var byteArray: []i8 = Inheritance.fieldPointer(self.nullUtil.?, "NULL_BYTE_ARRAY").*;
         { // try
@@ -108,7 +126,7 @@ pub const SimpleFileUtil = struct {
 //             _ = Inheritance.call(self.streamUtil.?, "close", .{ inputStream });
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "ADD").*, e });
         if (Object.isNull(byteArray)) {
-            return stringList;
+            return Inheritance.upcast(?*BasicArrayList, stringList);
         }
         const size: i32 = @as(i32, @intCast(byteArray.len));
         var index: i32 = 0;
@@ -116,11 +134,11 @@ pub const SimpleFileUtil = struct {
         var returnLine: i32 = 0;
         while (index < size) {
             startIndex = index;
-            while (index < size - 1 and byteArray[@intCast(index)] != @as(i8, @intCast('\n'))) {
+            while (index < size - 1 and byteArray[@intCast(index)] != Inheritance.number(i8, '\n')) {
                 index += 1;
             }
             if (includeReturnLine == 0) {
-                if (index > 0 and byteArray[@intCast(index - 1)] == @as(i8, @intCast('\r'))) {
+                if (index > 0 and byteArray[@intCast(index - 1)] == Inheritance.number(i8, '\r')) {
                     returnLine = 1;
                 } else {
                     returnLine = 0;
@@ -130,12 +148,12 @@ pub const SimpleFileUtil = struct {
             _ = Inheritance.call(stringList.?, "add", .{ s });
             index += 1;
         }
-        return stringList;
+        return Inheritance.upcast(?*BasicArrayList, stringList);
     }
     
 
     pub fn createStringFromArrayOfStrings(self: *Self, stringArray: []?*String) ?*String {
-        _ = self;
+        _ = &self;
         const stringMaker: ?*StringMaker = StringMaker.create();
         const size: i32 = @as(i32, @intCast(stringArray.len));
         {

@@ -18,10 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Paint = @import("android/graphics/Paint.zig").Paint;
-const PorterDuff = @import("android/graphics/PorterDuff.zig").PorterDuff;
-const PorterDuffColorFilter = @import("android/graphics/PorterDuffColorFilter.zig").PorterDuffColorFilter;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+// const Paint = @import("android/graphics/Paint.zig").Paint;
+// const PorterDuff = @import("android/graphics/PorterDuff.zig").PorterDuff;
+// const PorterDuffColorFilter = @import("android/graphics/PorterDuffColorFilter.zig").PorterDuffColorFilter;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 
 pub const ImageModifierUtil = struct {
@@ -30,14 +30,20 @@ pub const ImageModifierUtil = struct {
     paint: ?*Paint = null,
 
     fn initFields(this: *Self) void {
-        this.paint = Inheritance.callStatic(Paint, "create1", .{ Paint.ANTI_ALIAS_FLAG });
+        this.paint = Inheritance.callStatic(Paint, "create1", .{ (jclinit_N65792: { Inheritance.clinit(Paint); break :jclinit_N65792 Inheritance.Declaring(Paint, "ANTI_ALIAS_FLAG").ANTI_ALIAS_FLAG; }) });
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -50,7 +56,7 @@ pub const ImageModifierUtil = struct {
         _ = unusedOriginalImage;
         _ = image;
         _ = imageIndex;
-        _ = Inheritance.call(self.paint.?, "setColorFilter", .{ Inheritance.callStatic(PorterDuffColorFilter, "create2", .{ basicColor.?.intValue(), PorterDuff.Mode.?.SRC_IN }) });
+        _ = Inheritance.call(self.paint.?, "setColorFilter", .{ Inheritance.callStatic(PorterDuffColorFilter, "create2", .{ basicColor.?.intValue(), (jclinit_N65892: { Inheritance.clinit(PorterDuff); break :jclinit_N65892 PorterDuff.Mode; }).SRC_IN }) });
     }
     
 
@@ -58,7 +64,7 @@ pub const ImageModifierUtil = struct {
         _ = unusedOriginalImage;
         _ = image;
         _ = imageIndex;
-        _ = Inheritance.call(self.paint.?, "setColorFilter", .{ Inheritance.callStatic(PorterDuffColorFilter, "create2", .{ basicColor.?.intValue(), PorterDuff.Mode.?.SRC_IN }) });
+        _ = Inheritance.call(self.paint.?, "setColorFilter", .{ Inheritance.callStatic(PorterDuffColorFilter, "create2", .{ basicColor.?.intValue(), (jclinit_N66097: { Inheritance.clinit(PorterDuff); break :jclinit_N66097 PorterDuff.Mode; }).SRC_IN }) });
     }
     
 
@@ -73,7 +79,7 @@ pub const ImageModifierUtil = struct {
     
 
     pub fn getImageArray(self: *Self, originalImageArray: []?*Image) []?*Image {
-        _ = self;
+        _ = &self;
         return originalImageArray;
     }
     
@@ -82,12 +88,12 @@ pub const ImageModifierUtil = struct {
         _ = imageArray;
         _ = index;
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

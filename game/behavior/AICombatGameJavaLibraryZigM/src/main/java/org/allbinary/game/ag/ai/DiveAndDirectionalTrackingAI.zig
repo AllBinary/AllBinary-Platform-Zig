@@ -82,12 +82,12 @@ pub const DiveAndDirectionalTrackingAI = struct {
         this.list = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         
         
-        this.directionToKeyMap = @constCast(&[_]i32{ Canvas.LEFT, Canvas.DOWN, Canvas.UP, Canvas.RIGHT })[0..];
+        this.directionToKeyMap = @constCast(&[_]i32{ (jclinit_N66892: { Inheritance.clinit(Canvas); break :jclinit_N66892 Inheritance.Declaring(Canvas, "LEFT").LEFT; }), (jclinit_N66908: { Inheritance.clinit(Canvas); break :jclinit_N66908 Inheritance.Declaring(Canvas, "DOWN").DOWN; }), (jclinit_N66924: { Inheritance.clinit(Canvas); break :jclinit_N66924 Inheritance.Declaring(Canvas, "UP").UP; }), (jclinit_N66940: { Inheritance.clinit(Canvas); break :jclinit_N66940 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) })[0..];
         this.initialDropped = false;
         this.diveP = false;
         this.directionOfTarget = Inheritance.upcast(?*Direction, Inheritance.callStatic(Direction, "getInstance", .{ 0 }));
         this.MIN_DISTANCE = 40;
-        this.lastTrackingLayerInterface = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.lastTrackingLayerInterface = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N67132: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N67132 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
         
         
         this.lastDirection = Inheritance.upcast(?*Direction, Inheritance.fieldPointer(DirectionFactory.getInstance().?, "NO_DIRECTION").*);
@@ -97,18 +97,24 @@ pub const DiveAndDirectionalTrackingAI = struct {
     pub fn create4(ownerLayerInterface: ?*AllBinaryLayer, artificialIntelligenceInterface: ?*ArtificialIntelligenceInterface, gameInput: ?*GameInput, visitor: ?*Visitor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(ownerLayerInterface, artificialIntelligenceInterface, gameInput, visitor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, artificialIntelligenceInterface: ?*ArtificialIntelligenceInterface, gameInput: ?*GameInput, visitor: ?*Visitor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.aiVistor = visitor;
         this.artificialIntelligenceInterface = artificialIntelligenceInterface;
-        const directionalCompositeInterface: ?*DirectionalCompositeInterface = Inheritance.cast(?*DirectionalCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const directionalCompositeInterface: ?*DirectionalCompositeInterface = Inheritance.upcast(?*DirectionalCompositeInterface, Inheritance.cast(?*DirectionalCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
         this.directionalInterface = Inheritance.upcast(@TypeOf(this.directionalInterface), directionalCompositeInterface.?.getDirectionalInterface());
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
         this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), velocityInterfaceCompositeInterface.?.getVelocityProperties());
         _ = Inheritance.call(DestroyedEventHandler.getInstance().?, "addListenerInterface", .{ this });
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -140,7 +146,7 @@ pub const DiveAndDirectionalTrackingAI = struct {
         if (self.list.?.size() == 0) {
             return;
         }
-        const lastTrackingEvent: ?*TrackingEvent = Inheritance.cast(?*TrackingEvent, Inheritance.call(self.list.?, "removeAt", .{ 0 }));
+        const lastTrackingEvent: ?*TrackingEvent = Inheritance.upcast(?*TrackingEvent, Inheritance.cast(?*TrackingEvent, Inheritance.call(self.list.?, "removeAt", .{ 0 })));
         self.lastTrackingLayerInterface = Inheritance.upcast(@TypeOf(self.lastTrackingLayerInterface), Inheritance.receiver(lastTrackingEvent.?, "getLayerInterface").getLayerInterface());
         const layerInterface: ?*AllBinaryLayer = self.lastTrackingLayerInterface;
         const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
@@ -260,7 +266,7 @@ pub const DiveAndDirectionalTrackingAI = struct {
 
     // throws Exception
     pub fn attack(self: *Self) void {
-        _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
+        _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N70918: { Inheritance.clinit(Canvas); break :jclinit_N70918 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
     }
     
 
@@ -327,27 +333,27 @@ pub const DiveAndDirectionalTrackingAI = struct {
         self.lastDirection = lastDirection;
         const value: i32 = Inheritance.receiverOf(self.getLastDirection().?, "getValue").getValue();
         if (value < 4) {
-            _ = Inheritance.call(&self.base, "setLastKey", .{ self.directionToKeyMap[@intCast(value)] });
+            _ = Inheritance.callSuper(&self.base, "setLastKey", .{ self.directionToKeyMap[@intCast(value)] });
         }
     }
     
 
     pub fn setLastKey(self: *Self, lastKey: i32) void {
-        _ = Inheritance.call(&self.base, "setLastKey", .{ lastKey });
-        if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), Canvas.LEFT)) {
+        _ = Inheritance.callSuper(&self.base, "setLastKey", .{ lastKey });
+        if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), (jclinit_N72310: { Inheritance.clinit(Canvas); break :jclinit_N72310 Inheritance.Declaring(Canvas, "LEFT").LEFT; }))) {
             self.lastDirection = Inheritance.upcast(@TypeOf(self.lastDirection), Inheritance.fieldPointer(DirectionFactory.getInstance().?, "LEFT").*);
-        } else if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), Canvas.DOWN)) {
+        } else if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), (jclinit_N72345: { Inheritance.clinit(Canvas); break :jclinit_N72345 Inheritance.Declaring(Canvas, "DOWN").DOWN; }))) {
             self.lastDirection = Inheritance.upcast(@TypeOf(self.lastDirection), Inheritance.fieldPointer(DirectionFactory.getInstance().?, "DOWN").*);
-        } else if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), Canvas.UP)) {
+        } else if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), (jclinit_N72380: { Inheritance.clinit(Canvas); break :jclinit_N72380 Inheritance.Declaring(Canvas, "UP").UP; }))) {
             self.lastDirection = Inheritance.upcast(@TypeOf(self.lastDirection), Inheritance.fieldPointer(DirectionFactory.getInstance().?, "UP").*);
-        } else if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), Canvas.RIGHT)) {
+        } else if (Object.same(Inheritance.receiver(self, "getLastKey").getLastKey(), (jclinit_N72415: { Inheritance.clinit(Canvas); break :jclinit_N72415 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }))) {
             self.lastDirection = Inheritance.upcast(@TypeOf(self.lastDirection), Inheritance.fieldPointer(DirectionFactory.getInstance().?, "RIGHT").*);
         }
     }
     
 
     pub fn getLastDirection(self: *Self) ?*Direction {
-        return self.lastDirection;
+        return Inheritance.upcast(?*Direction, self.lastDirection);
     }
     
 

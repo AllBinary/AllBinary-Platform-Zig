@@ -28,28 +28,43 @@ pub const SelectAdvancedRTSLayerVisitorFactory = struct {
     pub const java_name = "org.allbinary.game.input.SelectAdvancedRTSLayerVisitorFactory";
     pub const java_interfaces = .{ SelectRTSLayerVisitorFactoryInterface };
     // Implements SelectRTSLayerVisitorFactoryInterface
-    var instance: ?*SelectAdvancedRTSLayerVisitorFactory = undefined;
+    var instance: ?*SelectAdvancedRTSLayerVisitorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SelectAdvancedRTSLayerVisitorFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*SelectAdvancedRTSLayerVisitorFactory {
-        return Inheritance.upcast(?*SelectAdvancedRTSLayerVisitorFactory, SelectAdvancedRTSLayerVisitorFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SelectAdvancedRTSLayerVisitorFactory, Inheritance.upcast(?*SelectAdvancedRTSLayerVisitorFactory, SelectAdvancedRTSLayerVisitorFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
-    pub fn create(self: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor {
-        _ = self;
+    pub fn create_Method(self: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) ?*Visitor {
+        _ = &self;
         return Inheritance.upcast(?*Visitor, Inheritance.callStatic(SelectAdvancedRTSLayerVisitor, "create1", .{ selectedRTSLayersPlayerGameInput }));
     }
 };

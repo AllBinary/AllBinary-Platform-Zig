@@ -47,10 +47,16 @@ pub const MineLayer = struct {
     pub fn create1(viewPosition: ?*ViewPositionBase) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SimpleWeaponLayer, "create8", .{ MineLayer.NAME, RemoteInfo.REMOTE_INFO, -1, Inheritance.receiverOf(NoMovementFactory.getInstance().?, "getMovmentInstance").getMovmentInstance(), Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(MineWeaponResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }), SimpleWeaponLayer.createDestroyed(), Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 10, 10 }), viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(viewPosition);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ MineLayer.NAME, (jclinit_N66006: { Inheritance.clinit(RemoteInfo); break :jclinit_N66006 Inheritance.Declaring(RemoteInfo, "REMOTE_INFO").REMOTE_INFO; }), -1, Inheritance.receiverOf(NoMovementFactory.getInstance().?, "getMovmentInstance").getMovmentInstance(), Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "get", .{ Inheritance.fieldPointer(MineWeaponResources.getInstance().?, "RESOURCE").* }).?, "getInstance", .{ 0 }), SimpleWeaponLayer.createDestroyed(), Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 10, 10 }), viewPosition });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -69,13 +75,13 @@ pub const MineLayer = struct {
     
 
     pub fn getDamage(self: *Self, damageType: i32) i32 {
-        _ = Inheritance.call(&self.base, "getDamage", .{ damageType });
+        _ = Inheritance.callSuper(&self.base, "getDamage", .{ damageType });
         return Inheritance.receiver(self, "getInitDamage").getInitDamage();
     }
     
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
-        _ = Inheritance.call(&self.base, "setDestroyed", .{ destroyed });
+        _ = Inheritance.callSuper(&self.base, "setDestroyed", .{ destroyed });
         if (Inheritance.receiver(self, "isDestroyed").isDestroyed()) {
             _ = Inheritance.call(self.viewPositionEventHandler.?, "removeListener", .{ self });
         }

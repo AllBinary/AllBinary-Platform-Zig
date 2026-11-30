@@ -54,11 +54,17 @@ pub const CustomTextBoxIndexedAnimation = struct {
     pub fn create1(customTextBox: ?*CustomTextBox) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ AnimationBehavior.getInstance() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(customTextBox);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, customTextBox: ?*CustomTextBox) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ AnimationBehavior.getInstance() });
         this.initFields();
         this.customTextBox = customTextBox;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -119,7 +125,7 @@ pub const CustomTextBoxIndexedAnimation = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
     
 

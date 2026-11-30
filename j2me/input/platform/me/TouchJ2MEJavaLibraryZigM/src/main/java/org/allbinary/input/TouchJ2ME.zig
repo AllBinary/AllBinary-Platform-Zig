@@ -44,10 +44,16 @@ pub const TouchJ2ME = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const motionGesturesHandler: ?*BasicMotionGesturesHandler = Inheritance.upcast(?*BasicMotionGesturesHandler, Inheritance.receiverOf(Inheritance.receiver(this.motionRecognizer.?, "getMotionGestureRecognizer").getMotionGestureRecognizer().?, "getMotionGesturesHandler").getMotionGesturesHandler());
         _ = Inheritance.call(motionGesturesHandler.?, "addListenerInterface", .{ Inheritance.callStatic(GameMotionGestureListener, "create1", .{ MotionGestureReceiveInterfaceFactory.getInstance() }) });
-        return this;
     }
     
 

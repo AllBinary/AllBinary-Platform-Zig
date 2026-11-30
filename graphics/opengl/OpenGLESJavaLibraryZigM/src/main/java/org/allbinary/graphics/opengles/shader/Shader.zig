@@ -31,17 +31,23 @@ pub const Shader = struct {
     shaderHandle: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.shaderName = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.shaderName = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.shaderStringList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
-        this.shaderAsString = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.shaderAsString = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.shaderHandle = 0;
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

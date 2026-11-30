@@ -39,20 +39,26 @@ pub const BufferedImageCacheable = struct {
     pub fn create1(key: ?*BufferedImageInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(key);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, key: ?*BufferedImageInfo) void {
+        _ = &this;
         this.initFields();
         this.key = key;
         _ = Inheritance.call(this, "setBufferedImage", .{ Inheritance.callStatic(BufferedImage, "create3", .{ key.?.getWidth(), key.?.getHeight(), key.?.getType() }) });
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.key);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.key));
     }
     
 
     pub fn getBufferedImage(self: *Self) ?*BufferedImage {
-        return self.bufferedImage;
+        return Inheritance.upcast(?*BufferedImage, self.bufferedImage);
     }
     
 

@@ -23,84 +23,99 @@ const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingL
 pub const RTSLayer2LogHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.RTSLayer2LogHelper";
-    var instance: ?*RTSLayer2LogHelper = undefined;
+    var instance: ?*RTSLayer2LogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RTSLayer2LogHelper.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*RTSLayer2LogHelper {
-        return Inheritance.upcast(?*RTSLayer2LogHelper, RTSLayer2LogHelper.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSLayer2LogHelper, Inheritance.upcast(?*RTSLayer2LogHelper, RTSLayer2LogHelper.instance));
     }
     
 
     pub fn steeringUp(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
         _ = pathFindingLayerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn steeringFireOrStop(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
         _ = pathFindingLayerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingAbove(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
         _ = pathFindingLayerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingChaseLeft(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
         _ = pathFindingLayerInterface;
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingChaseRight(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
         _ = pathFindingLayerInterface;
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingDown(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
         _ = pathFindingLayerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingChaseDown(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
         _ = pathFindingLayerInterface;
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingChaseUp(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
         _ = pathFindingLayerInterface;
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingLeft(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn buildingRight(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

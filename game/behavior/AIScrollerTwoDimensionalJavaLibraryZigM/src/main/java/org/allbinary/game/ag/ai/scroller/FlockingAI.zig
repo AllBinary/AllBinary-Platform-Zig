@@ -48,12 +48,18 @@ pub const FlockingAI = struct {
     pub fn create3(hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(hashtable, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        const allowedDistance: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ BasePatrolAI.MAX_DISTANCE }));
+        const allowedDistance: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ (jclinit_N66019: { Inheritance.clinit(BasePatrolAI); break :jclinit_N66019 Inheritance.Declaring(BasePatrolAI, "MAX_DISTANCE").MAX_DISTANCE; }) })));
         this.allowedDistance = allowedDistance.?.intValue();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -61,7 +67,7 @@ pub const FlockingAI = struct {
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
         var maxDistance: i32 = 0;
-        var farAllbinaryLayer: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        var farAllbinaryLayer: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N66263: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N66263 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
         const groupLayerManagerListener: ?*GroupLayerManagerListener = Inheritance.upcast(?*GroupLayerManagerListener, GroupLayerManagerListener.getInstance());
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(groupLayerManagerListener.?, "getList", .{ Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "ENEMY").* }));
         const size: i32 = list.?.size();
@@ -70,7 +76,7 @@ pub const FlockingAI = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            allBinaryLayer = Inheritance.cast(?*AllBinaryLayer, Inheritance.call(list.?, "get", .{ index }));
+            allBinaryLayer = Inheritance.upcast(@TypeOf(allBinaryLayer), Inheritance.cast(?*AllBinaryLayer, Inheritance.call(list.?, "get", .{ index })));
             if (!Object.same(Inheritance.receiver(allBinaryLayer.?, "getType").getType(), WeaponLayer.getStaticType())) {
                 const distance: i32 = Inheritance.call(self, "getXYDistance", .{ allBinaryLayer });
                 if (distance > maxDistance) {
@@ -84,16 +90,16 @@ pub const FlockingAI = struct {
             }
         }
         if (maxDistance > self.allowedDistance) {
-            if (!Object.same(farAllbinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER)) {
+            if (!Object.same(farAllbinaryLayer, (jclinit_N66912: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N66912 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }))) {
                 ownerLayerInterface = Inheritance.upcast(@TypeOf(ownerLayerInterface), Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
                 if (Inheritance.arithmetic(.less, Inheritance.receiver(farAllbinaryLayer.?, "getXP").getXP(), Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP())) {
-                    _ = Inheritance.call(self, "processKeyAI", .{ Canvas.LEFT });
+                    _ = Inheritance.call(self, "processKeyAI", .{ (jclinit_N67268: { Inheritance.clinit(Canvas); break :jclinit_N67268 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) });
                 } else if (Inheritance.arithmetic(.greater, Inheritance.receiver(farAllbinaryLayer.?, "getXP").getXP(), Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP())) {
-                    _ = Inheritance.call(self, "processKeyAI", .{ Canvas.RIGHT });
+                    _ = Inheritance.call(self, "processKeyAI", .{ (jclinit_N67226: { Inheritance.clinit(Canvas); break :jclinit_N67226 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) });
                 } else if (Inheritance.arithmetic(.greater, Inheritance.receiver(farAllbinaryLayer.?, "getYP").getYP(), Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP())) {
-                    _ = Inheritance.call(self, "processKeyAI", .{ Canvas.UP });
+                    _ = Inheritance.call(self, "processKeyAI", .{ (jclinit_N67184: { Inheritance.clinit(Canvas); break :jclinit_N67184 Inheritance.Declaring(Canvas, "UP").UP; }) });
                 } else if (Inheritance.arithmetic(.less, Inheritance.receiver(farAllbinaryLayer.?, "getYP").getYP(), Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP())) {
-                    _ = Inheritance.call(self, "processKeyAI", .{ Canvas.DOWN });
+                    _ = Inheritance.call(self, "processKeyAI", .{ (jclinit_N67142: { Inheritance.clinit(Canvas); break :jclinit_N67142 Inheritance.Declaring(Canvas, "DOWN").DOWN; }) });
                 }
             }
         }

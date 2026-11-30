@@ -40,11 +40,17 @@ pub const DisplayInBrowserContraints = struct {
     
 
     pub fn create1(node: ?*Node) *Self {
-        _ = node;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        _ = node;
+        this.initFields();
     }
     
 
@@ -79,7 +85,7 @@ pub const DisplayInBrowserContraints = struct {
     
 
     pub fn getMountedLink(self: *Self) ?*String {
-        return self.mountedLink;
+        return Inheritance.upcast(?*String, self.mountedLink);
     }
     
 

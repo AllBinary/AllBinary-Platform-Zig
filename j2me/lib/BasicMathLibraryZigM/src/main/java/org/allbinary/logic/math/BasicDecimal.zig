@@ -28,11 +28,18 @@ pub const BasicDecimal = struct {
     scaled: i32 = 0,
     factor: i32 = 0,
     factorValue: i32 = 0,
-    pub var ZERO_BIGDECIMAL: ?*BasicDecimal = undefined;
+    pub var ZERO_BIGDECIMAL: ?*BasicDecimal = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         ZERO_BIGDECIMAL = Inheritance.callStatic(BasicDecimal, "create1", .{ 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,22 +51,30 @@ pub const BasicDecimal = struct {
     
 
     pub fn createBigDecimal(bigDecimal: ?*BasicDecimal) ?*BasicDecimal {
+        Self.jclinit();
         return Inheritance.callStatic(BasicDecimal, "create1", .{ bigDecimal.?.getUnscaled() });
     }
     
 
     pub fn create1(units: i64) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(units);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, units: i64) void {
+        _ = &this;
         this.initFields();
         this.units = units;
         _ = this.updateScaled();
-        return this;
     }
     
 
     pub fn setint(self: *Self, value: i32) void {
-        self.units = @as(i64, @intCast(value));
+        self.units = Inheritance.number(i64, value);
         _ = self.updateScaled();
     }
     
@@ -77,7 +92,7 @@ pub const BasicDecimal = struct {
     
 
     pub fn addint(self: *Self, value: i32) void {
-        self.units = self.units + @as(i64, @intCast(value));
+        self.units = self.units + Inheritance.number(i64, value);
         _ = self.updateScaled();
     }
     
@@ -95,7 +110,7 @@ pub const BasicDecimal = struct {
     
 
     pub fn subtractint(self: *Self, value: i32) void {
-        self.units = self.units - @as(i64, @intCast(value));
+        self.units = self.units - Inheritance.number(i64, value);
         _ = self.updateScaled();
     }
     
@@ -113,7 +128,7 @@ pub const BasicDecimal = struct {
     
 
     pub fn multiplyint(self: *Self, value: i32) void {
-        self.units = self.units * @as(i64, @intCast(value));
+        self.units = self.units * Inheritance.number(i64, value);
         _ = self.updateScaled();
     }
     
@@ -131,7 +146,7 @@ pub const BasicDecimal = struct {
     
 
     pub fn divideint(self: *Self, value: i32) void {
-        self.units = @divTrunc(self.units, @as(i64, @intCast(value)));
+        self.units = @divTrunc(self.units, Inheritance.number(i64, value));
         _ = self.updateScaled();
     }
     
@@ -154,7 +169,7 @@ pub const BasicDecimal = struct {
     
 
     pub fn updateScaled(self: *Self) void {
-        self.scaled = @as(i32, @intCast((@divTrunc(self.units, @as(i64, @intCast(self.factorValue))))));
+        self.scaled = Inheritance.number(i32, (@divTrunc(self.units, Inheritance.number(i64, self.factorValue))));
     }
     
 

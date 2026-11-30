@@ -42,14 +42,20 @@ pub const VehicleFrictionProperties = struct {
     pub fn create4(tireFriction: i32, brakeFriction: i32, airFriction: i32, crashFriction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = FrictionProperties.create().*;
-        this.initFields();
-        this.TIRE_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - tireFriction;
-        this.BRAKE_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - brakeFriction;
-        this.AIR_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - airFriction;
-        this.CRASH_FRICTION_NOMINATOR = FrictionData.getFrictionDenominator() - crashFriction;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(tireFriction, brakeFriction, airFriction, crashFriction);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, tireFriction: i32, brakeFriction: i32, airFriction: i32, crashFriction: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        this.initFields();
+        this.TIRE_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), tireFriction);
+        this.BRAKE_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), brakeFriction);
+        this.AIR_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), airFriction);
+        this.CRASH_FRICTION_NOMINATOR = Inheritance.arithmetic(.subtract, FrictionData.getFrictionDenominator(), crashFriction);
+        Inheritance.bindOverrides(this);
     }
     
 

@@ -47,11 +47,18 @@ pub const BasicTouchInputFactory = struct {
     NONE: ?*TouchButtonInput = null,
     initialized: bool = false,
     list: ?*BasicArrayList = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -75,16 +82,25 @@ pub const BasicTouchInputFactory = struct {
     
 
     pub fn getInstance() ?*BasicTouchInputFactory {
+        Self.jclinit();
         if (Object.same(BasicTouchInputFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             BasicTouchInputFactory.instance = Inheritance.upcast(@TypeOf(BasicTouchInputFactory.instance), BasicTouchInputFactory.create());
         }
-        return Inheritance.cast(?*BasicTouchInputFactory, BasicTouchInputFactory.instance);
+        return Inheritance.upcast(?*BasicTouchInputFactory, Inheritance.upcast(?*BasicTouchInputFactory, Inheritance.cast(?*BasicTouchInputFactory, BasicTouchInputFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const MAX: i32 = Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*;
         this.SPECIAL_BUTTON_SEVEN_TESTING_ONLY = Inheritance.callStatic(TouchButtonInput, "create2", .{ MAX - 41, String.literal("Button 7 - Testing Only May Cross Over Key Values") });
@@ -100,7 +116,6 @@ pub const BasicTouchInputFactory = struct {
         this.RIGHT = Inheritance.callStatic(TouchButtonInput, "create2", .{ MAX - 38, String.literal("Right Button") });
         this.DOWN = Inheritance.callStatic(TouchButtonInput, "create2", .{ MAX - 39, String.literal("Down Button") });
         this.NONE = Inheritance.callStatic(TouchButtonInput, "create2", .{ MAX - 40, String.literal("No Button") });
-        return this;
     }
     
 
@@ -139,7 +154,7 @@ pub const BasicTouchInputFactory = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            touchButtonInput = Inheritance.cast(?*TouchButtonInput, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            touchButtonInput = Inheritance.upcast(@TypeOf(touchButtonInput), Inheritance.cast(?*TouchButtonInput, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(touchButtonInput.?, "update", .{ inputToGameKeyMapping });
             }
         }
@@ -147,7 +162,7 @@ pub const BasicTouchInputFactory = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

@@ -37,12 +37,18 @@ pub const AcceptableResponse = struct {
     pub fn create3(candidate: ?*String, tagName: ?*String, index: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ tagName, this, this.commonStrings.?.CONSTRUCTOR });
-        const acceptableResponseUtil: ?*AcceptableResponseUtil = Inheritance.upcast(?*AcceptableResponseUtil, AcceptableResponseUtil.getInstance());
-        _ = Inheritance.call(acceptableResponseUtil.?.candidateVector.?, "addAt", .{ index, candidate });
-        _ = Inheritance.call(acceptableResponseUtil.?.tagNameVector.?, "addAt", .{ index, tagName });
+        Inheritance.setDynamic(this);
+        this.jinit3(candidate, tagName, index);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, candidate: ?*String, tagName: ?*String, index: i32) void {
+        _ = &this;
+        this.initFields();
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ tagName, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
+        const acceptableResponseUtil: ?*AcceptableResponseUtil = Inheritance.upcast(?*AcceptableResponseUtil, AcceptableResponseUtil.getInstance());
+        _ = Inheritance.call(Inheritance.fieldPointer(acceptableResponseUtil.?, "candidateVector").*.?, "addAt", .{ index, candidate });
+        _ = Inheritance.call(Inheritance.fieldPointer(acceptableResponseUtil.?, "tagNameVector").*.?, "addAt", .{ index, tagName });
     }
 };
 

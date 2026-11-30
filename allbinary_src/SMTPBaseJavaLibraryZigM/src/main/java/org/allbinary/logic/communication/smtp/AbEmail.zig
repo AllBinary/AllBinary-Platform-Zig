@@ -22,8 +22,11 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const MimeMessage = @import("javax/mail/internet/MimeMessage.zig").MimeMessage;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Email = @import("org/allbinary/logic/communication/smtp/Email.zig").Email;
 const EmailInterface = @import("org/allbinary/logic/communication/smtp/EmailInterface.zig").EmailInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbEmail = struct {
     const Self = @This();
@@ -40,13 +43,19 @@ pub const AbEmail = struct {
     pub fn create7(server: ?*String, from: ?*String, to: ?*String, subject: ?*String, textBody: ?*String, htmlAttachment: ?*String, contentBase: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit7(server, from, to, subject, textBody, htmlAttachment, contentBase);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, server: ?*String, from: ?*String, to: ?*String, subject: ?*String, textBody: ?*String, htmlAttachment: ?*String, contentBase: ?*String) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGINGERROR })) {
+        if (Inheritance.call((jclinit_N65832: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65832 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGINGERROR").* })) {
             this.email = Inheritance.callStatic(Email, "create8", .{ from, to, subject, server, textBody, htmlAttachment, contentBase, true });
         } else {
             this.email = Inheritance.callStatic(Email, "create7", .{ from, to, subject, server, textBody, htmlAttachment, contentBase });
         }
-        return this;
     }
     
 
@@ -79,7 +88,7 @@ pub const AbEmail = struct {
     
 
     pub fn getEmail(self: *Self) ?*Email {
-        return Inheritance.cast(?*Email, self.email);
+        return Inheritance.upcast(?*Email, Inheritance.upcast(?*Email, Inheritance.cast(?*Email, self.email)));
     }
     
 

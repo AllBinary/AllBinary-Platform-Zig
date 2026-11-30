@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const ImageModifierUtil = @import("org/allbinary/media/image/ImageModifierUtil.zig").ImageModifierUtil;
 const AlphaBaseProcessor = @import("org/allbinary/animation/image/AlphaBaseProcessor.zig").AlphaBaseProcessor;
 
@@ -26,30 +26,46 @@ pub const AlphaProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.AlphaProcessor";
     base: AlphaBaseProcessor = undefined,
-    var instanceC: ?*AlphaProcessor = undefined;
+    var instanceC: ?*AlphaProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = AlphaProcessor.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AlphaBaseProcessor);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AlphaBaseProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*AlphaProcessor {
-        return Inheritance.upcast(?*AlphaProcessor, AlphaProcessor.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*AlphaProcessor, Inheritance.upcast(?*AlphaProcessor, AlphaProcessor.instanceC));
     }
     
 
     pub fn setAlpha(self: *Self, imageModifierUtil: ?*ImageModifierUtil, originalImage: ?*Image, imageToShow: ?*Image, alpha: i32) void {
         _ = originalImage;
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(imageModifierUtil.?, "setAlpha3", .{ imageToShow, alpha });
     }
 };

@@ -38,6 +38,8 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const JMenu = ProfileActionScriptItem.JMenu;
+const JMenuItem = ProfileActionScriptItem.JMenuItem;
 const AlwaysActionScriptCondition = @import("org/allbinary/input/automation/actions/script/condition/AlwaysActionScriptCondition.zig").AlwaysActionScriptCondition;
 const ColorAtActionScriptCondition = @import("org/allbinary/input/automation/actions/script/condition/ColorAtActionScriptCondition.zig").ColorAtActionScriptCondition;
 const GenericProfileActionScriptConditionData = @import("org/allbinary/input/automation/actions/script/condition/GenericProfileActionScriptConditionData.zig").GenericProfileActionScriptConditionData;
@@ -45,6 +47,7 @@ const ProfileActionScriptConditionFactory = @import("org/allbinary/input/automat
 const ProfileActionScriptConditionInterface = @import("org/allbinary/input/automation/actions/script/condition/ProfileActionScriptConditionInterface.zig").ProfileActionScriptConditionInterface;
 const TimeIntervalActionScriptCondition = @import("org/allbinary/input/automation/actions/script/condition/TimeIntervalActionScriptCondition.zig").TimeIntervalActionScriptCondition;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicProfileActionScriptCondition = struct {
     const Self = @This();
@@ -66,27 +69,33 @@ pub const BasicProfileActionScriptCondition = struct {
     pub fn create2(label: ?*String, node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ProfileActionScriptItem, "create2", .{ label, node }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(label, node);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, label: ?*String, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ label, node });
         this.initFields();
         _ = this.init();
         const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const actionItemNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (Object.same(actionItemNode.?.getNodeType(), Node.ELEMENT_NODE)) {
-                if (Inheritance.call(actionItemNode.?.getNodeName().?, "compareTo", .{ GenericProfileActionScriptConditionData.NAME }) == 0) {
+            if (Object.same(actionItemNode.?.getNodeType(), (jclinit_N66734: { Inheritance.clinit(Node); break :jclinit_N66734 Inheritance.Declaring(Node, "ELEMENT_NODE").ELEMENT_NODE; }))) {
+                if (Inheritance.call(actionItemNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66788: { Inheritance.clinit(GenericProfileActionScriptConditionData); break :jclinit_N66788 Inheritance.Declaring(GenericProfileActionScriptConditionData, "NAME").NAME; }) }) == 0) {
                     _ = Inheritance.call(this, "addCondition", .{ Inheritance.callStatic(ProfileActionScriptConditionFactory, "getInstance", .{ actionItemNode }) });
-                } else if (Inheritance.call(actionItemNode.?.getNodeName().?, "compareTo", .{ GenericProfileActionScriptInputData.NAME }) == 0) {
+                } else if (Inheritance.call(actionItemNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66843: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N66843 Inheritance.Declaring(GenericProfileActionScriptInputData, "NAME").NAME; }) }) == 0) {
                     _ = Inheritance.call(this, "addProcessor", .{ Inheritance.callStatic(ProfileActionScriptInputFactory, "getInstance", .{ actionItemNode }) });
-                } else if (Inheritance.call(actionItemNode.?.getNodeName().?, "compareTo", .{ GenericProfileActionScriptOutputData.NAME }) == 0) {
+                } else if (Inheritance.call(actionItemNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66898: { Inheritance.clinit(GenericProfileActionScriptOutputData); break :jclinit_N66898 Inheritance.Declaring(GenericProfileActionScriptOutputData, "NAME").NAME; }) }) == 0) {
                     _ = Inheritance.call(this, "addProcessor", .{ Inheritance.callStatic(ProfileActionScriptOutputFactory, "getInstance", .{ actionItemNode }) });
                 }
             }
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -95,11 +104,11 @@ pub const BasicProfileActionScriptCondition = struct {
         const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const processorActionItemNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (Inheritance.call(processorActionItemNode.?.getNodeName().?, "compareTo", .{ GenericProfileActionScriptInputData.NAME }) == 0) {
+            if (Inheritance.call(processorActionItemNode.?.getNodeName().?, "compareTo", .{ (jclinit_N67368: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N67368 Inheritance.Declaring(GenericProfileActionScriptInputData, "NAME").NAME; }) }) == 0) {
                 _ = Inheritance.call(self, "addProcessor", .{ Inheritance.callStatic(ProfileActionScriptInputFactory, "getInstance", .{ processorActionItemNode }) });
-            } else if (Inheritance.call(processorActionItemNode.?.getNodeName().?, "compareTo", .{ GenericProfileActionScriptOutputData.NAME }) == 0) {
+            } else if (Inheritance.call(processorActionItemNode.?.getNodeName().?, "compareTo", .{ (jclinit_N67423: { Inheritance.clinit(GenericProfileActionScriptOutputData); break :jclinit_N67423 Inheritance.Declaring(GenericProfileActionScriptOutputData, "NAME").NAME; }) }) == 0) {
                 _ = Inheritance.call(self, "addProcessor", .{ Inheritance.callStatic(ProfileActionScriptOutputFactory, "getInstance", .{ processorActionItemNode }) });
             }
             }
@@ -110,11 +119,17 @@ pub const BasicProfileActionScriptCondition = struct {
     pub fn create1(label: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ProfileActionScriptItem, "create1", .{ label }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(label);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, label: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ label });
         this.initFields();
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -128,67 +143,67 @@ pub const BasicProfileActionScriptCondition = struct {
     
 
     pub fn getConditionJPopupMenu(self: *Self) ?*JMenu {
-        const jMenu: ?*JMenu = Inheritance.callStatic(JMenu, "create1", .{ NEW_CONDITION });
-        const jMenuItemColorAt: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_COLOR_AT });
-        const jMenuItemAlways: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_ALWAYS });
-        const jMenuItemTimeInterval: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_TIME_INTERVAL });
+        const jMenu: ?*JMenu = Inheritance.callStatic(JMenu, "create1", .{ Inheritance.Declaring(Self, "NEW_CONDITION").NEW_CONDITION });
+        const jMenuItemColorAt: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_COLOR_AT").NEW_COLOR_AT });
+        const jMenuItemAlways: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_ALWAYS").NEW_ALWAYS });
+        const jMenuItemTimeInterval: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_TIME_INTERVAL").NEW_TIME_INTERVAL });
         _ = Inheritance.call(jMenuItemColorAt.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenuItemAlways.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenuItemTimeInterval.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemColorAt });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemAlways });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemTimeInterval });
-        return jMenu;
+        return Inheritance.upcast(?*JMenu, jMenu);
     }
     
 
     pub fn getInputJPopupMenu(self: *Self) ?*JMenu {
-        const jMenu: ?*JMenu = Inheritance.callStatic(JMenu, "create1", .{ NEW_INPUT });
-        const jMenuItemKey: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_KEY_INPUT });
-        const jMenuItemMouse: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_MOUSE_INPUT });
-        const jMenuItemJoystick: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_JOYSTICK_INPUT });
+        const jMenu: ?*JMenu = Inheritance.callStatic(JMenu, "create1", .{ Inheritance.Declaring(Self, "NEW_INPUT").NEW_INPUT });
+        const jMenuItemKey: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_KEY_INPUT").NEW_KEY_INPUT });
+        const jMenuItemMouse: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_MOUSE_INPUT").NEW_MOUSE_INPUT });
+        const jMenuItemJoystick: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_JOYSTICK_INPUT").NEW_JOYSTICK_INPUT });
         _ = Inheritance.call(jMenuItemKey.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenuItemMouse.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenuItemJoystick.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemKey });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemMouse });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemJoystick });
-        return jMenu;
+        return Inheritance.upcast(?*JMenu, jMenu);
     }
     
 
     pub fn getOutputJPopupMenu(self: *Self) ?*JMenu {
-        const jMenu: ?*JMenu = Inheritance.callStatic(JMenu, "create1", .{ NEW_OUTPUT });
-        const jMenuItemImage: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ NEW_IMAGE_OUTPUT });
+        const jMenu: ?*JMenu = Inheritance.callStatic(JMenu, "create1", .{ Inheritance.Declaring(Self, "NEW_OUTPUT").NEW_OUTPUT });
+        const jMenuItemImage: ?*JMenuItem = Inheritance.callStatic(JMenuItem, "create1", .{ Inheritance.Declaring(Self, "NEW_IMAGE_OUTPUT").NEW_IMAGE_OUTPUT });
         _ = Inheritance.call(jMenuItemImage.?, "addActionListener", .{ self });
         _ = Inheritance.call(jMenu.?, "add", .{ jMenuItemImage });
-        return jMenu;
+        return Inheritance.upcast(?*JMenu, jMenu);
     }
     
 
     pub fn addProcessor(self: *Self, profileActionProcessorInterface: ?*ProfileActionScriptProcessorInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, String.literal("addInput") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("addInput") });
         _ = Inheritance.call(self.getProfileActionProcessorInterfaceVector().?, "add", .{ profileActionProcessorInterface });
         _ = Inheritance.call(self, "add", .{ profileActionProcessorInterface });
     }
     
 
     pub fn removeProcessor(self: *Self, profileActionProcessorInterface: ?*ProfileActionScriptProcessorInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, String.literal("removeInput") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("removeInput") });
         _ = Inheritance.call(self.getProfileActionProcessorInterfaceVector().?, "remove", .{ profileActionProcessorInterface });
         _ = Inheritance.call(self, "remove", .{ profileActionProcessorInterface });
     }
     
 
     pub fn removeCondition(self: *Self, profileActionScriptNodeInterface: ?*ProfileActionScriptNodeInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, String.literal("removeCondition") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("removeCondition") });
         _ = Inheritance.call(self.getProfileActionConditionInterfaceVector().?, "remove", .{ profileActionScriptNodeInterface });
         _ = Inheritance.call(self, "remove", .{ profileActionScriptNodeInterface });
     }
     
 
     pub fn addCondition(self: *Self, profileActionScriptNodeInterface: ?*ProfileActionScriptNodeInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, String.literal("addCondition") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("addCondition") });
         _ = Inheritance.call(self.getProfileActionConditionInterfaceVector().?, "add", .{ profileActionScriptNodeInterface });
         _ = Inheritance.call(self, "add", .{ profileActionScriptNodeInterface });
     }
@@ -196,13 +211,13 @@ pub const BasicProfileActionScriptCondition = struct {
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ GenericProfileActionScriptConditionData.NAME }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N69636: { Inheritance.clinit(GenericProfileActionScriptConditionData); break :jclinit_N69636 Inheritance.Declaring(GenericProfileActionScriptConditionData, "NAME").NAME; }) }));
         const profileActionConditionInterfaceVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getProfileActionConditionInterfaceVector());
         const size: i32 = profileActionConditionInterfaceVector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const profileActionConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(profileActionConditionInterfaceVector.?, "get", .{ index }));
+            const profileActionConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.upcast(?*ProfileActionScriptConditionInterface, Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(profileActionConditionInterfaceVector.?, "get", .{ index })));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(profileActionConditionInterface.?, "toXmlNode", .{ document }) });
             }
         }
@@ -211,16 +226,16 @@ pub const BasicProfileActionScriptCondition = struct {
         {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
-            const profileActionProcessorInterface: ?*ProfileActionScriptProcessorInterface = Inheritance.cast(?*ProfileActionScriptProcessorInterface, Inheritance.call(profileActionProcessorInterfaceVector.?, "get", .{ index }));
+            const profileActionProcessorInterface: ?*ProfileActionScriptProcessorInterface = Inheritance.upcast(?*ProfileActionScriptProcessorInterface, Inheritance.cast(?*ProfileActionScriptProcessorInterface, Inheritance.call(profileActionProcessorInterfaceVector.?, "get", .{ index })));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(profileActionProcessorInterface.?, "toXmlNode", .{ document }) });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn getProfileActionConditionInterfaceVector(self: *Self) ?*BasicArrayList {
-        return self.profileActionConditionInterfaceVector;
+        return Inheritance.upcast(?*BasicArrayList, self.profileActionConditionInterfaceVector);
     }
     
 
@@ -231,29 +246,29 @@ pub const BasicProfileActionScriptCondition = struct {
 
     pub fn actionPerformed(self: *Self, actionEvent: ?*ActionEvent) void {
         { // try
-            _ = Inheritance.call(&self.base, "actionPerformed", .{ actionEvent });
-            if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ DELETE }) == 0) {
+            _ = Inheritance.callSuper(&self.base, "actionPerformed", .{ actionEvent });
+            if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "DELETE").DELETE }) == 0) {
                 if (Object.instanceOf(Object.of(Inheritance.receiver(self, "getParent").getParent()), ProfileActionScriptNodeInterface)) {
-                    const profileActionScriptNodeInterface: ?*ProfileActionScriptNodeInterface = Inheritance.cast(?*ProfileActionScriptNodeInterface, Inheritance.receiver(self, "getParent").getParent());
+                    const profileActionScriptNodeInterface: ?*ProfileActionScriptNodeInterface = Inheritance.upcast(?*ProfileActionScriptNodeInterface, Inheritance.cast(?*ProfileActionScriptNodeInterface, Inheritance.receiver(self, "getParent").getParent()));
                     _ = Inheritance.call(profileActionScriptNodeInterface.?, "removeCondition", .{ self });
                     _ = Inheritance.receiverOf(Inheritance.receiverOf(JTreeInterfaceFactory.getInstance().?, "getJTreeInterface").getJTreeInterface().?, "updateJTree").updateJTree();
                 }
-            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ NEW_COLOR_AT }) == 0) {
+            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "NEW_COLOR_AT").NEW_COLOR_AT }) == 0) {
                 _ = Inheritance.call(self, "addCondition", .{ ColorAtActionScriptCondition.create() });
                 _ = self.updateTree();
-            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ NEW_ALWAYS }) == 0) {
+            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "NEW_ALWAYS").NEW_ALWAYS }) == 0) {
                 _ = Inheritance.call(self, "addCondition", .{ AlwaysActionScriptCondition.create() });
                 _ = self.updateTree();
-            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ NEW_TIME_INTERVAL }) == 0) {
+            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "NEW_TIME_INTERVAL").NEW_TIME_INTERVAL }) == 0) {
                 _ = Inheritance.call(self, "addCondition", .{ TimeIntervalActionScriptCondition.create() });
                 _ = self.updateTree();
-            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ NEW_KEY_INPUT }) == 0) {
+            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "NEW_KEY_INPUT").NEW_KEY_INPUT }) == 0) {
                 _ = Inheritance.call(self, "addProcessor", .{ KeyboardActionScriptInput.create() });
                 _ = self.updateTree();
-            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ NEW_MOUSE_INPUT }) == 0) {
+            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "NEW_MOUSE_INPUT").NEW_MOUSE_INPUT }) == 0) {
                 _ = Inheritance.call(self, "addProcessor", .{ MouseActionScriptInput.create() });
                 _ = self.updateTree();
-            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ NEW_IMAGE_OUTPUT }) == 0) {
+            } else if (Inheritance.call(actionEvent.?.getActionCommand().?, "compareTo", .{ Inheritance.Declaring(Self, "NEW_IMAGE_OUTPUT").NEW_IMAGE_OUTPUT }) == 0) {
                 _ = Inheritance.call(self, "addProcessor", .{ ImageActionScriptOutput.create() });
                 _ = self.updateTree();
             }
@@ -264,7 +279,7 @@ pub const BasicProfileActionScriptCondition = struct {
     
 
     pub fn getProfileActionProcessorInterfaceVector(self: *Self) ?*BasicArrayList {
-        return self.profileActionProcessorInterfaceVector;
+        return Inheritance.upcast(?*BasicArrayList, self.profileActionProcessorInterfaceVector);
     }
     
 
@@ -287,7 +302,7 @@ pub const BasicProfileActionScriptCondition = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const profileActionScriptConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(profileActionConditionInterfaceVector.?, "get", .{ index }));
+            const profileActionScriptConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.upcast(?*ProfileActionScriptConditionInterface, Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(profileActionConditionInterfaceVector.?, "get", .{ index })));
             if (!Inheritance.call(profileActionScriptConditionInterface.?, "shouldProcess", .{ frame })) {
                 return false;
             }
@@ -299,13 +314,13 @@ pub const BasicProfileActionScriptCondition = struct {
 
     // throws Exception
     pub fn process(self: *Self, frame: ?*Long) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Start - Processing ") }).?, "appendint", .{ Inheritance.receiverOf(self.getProfileActionProcessorInterfaceVector().?, "size").size() }).?, "append", .{ String.literal(" inputs") }))), self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Start - Processing ") }).?, "appendint", .{ Inheritance.receiverOf(self.getProfileActionProcessorInterfaceVector().?, "size").size() }).?, "append", .{ String.literal(" inputs") }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").* });
         const profileActionProcessorInterfaceVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getProfileActionProcessorInterfaceVector());
         const size: i32 = profileActionProcessorInterfaceVector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const profileActionScriptProcessorInterface: ?*ProfileActionScriptProcessorInterface = Inheritance.cast(?*ProfileActionScriptProcessorInterface, Inheritance.call(profileActionProcessorInterfaceVector.?, "get", .{ index }));
+            const profileActionScriptProcessorInterface: ?*ProfileActionScriptProcessorInterface = Inheritance.upcast(?*ProfileActionScriptProcessorInterface, Inheritance.cast(?*ProfileActionScriptProcessorInterface, Inheritance.call(profileActionProcessorInterfaceVector.?, "get", .{ index })));
             _ = Inheritance.call(profileActionScriptProcessorInterface.?, "process", .{ frame });
             }
         }

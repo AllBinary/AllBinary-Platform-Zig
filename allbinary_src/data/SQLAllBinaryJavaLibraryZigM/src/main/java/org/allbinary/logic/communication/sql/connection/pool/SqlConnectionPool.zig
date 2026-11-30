@@ -27,6 +27,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 
 pub const SqlConnectionPool = struct {
     const Self = @This();
@@ -44,11 +46,18 @@ pub const SqlConnectionPool = struct {
     CONNECTION_ALLREADY_CLOSED: ?*String = null,
     METHOD_GET: ?*String = null,
     METHOD_ADD: ?*String = null,
-    var instance: ?*SqlConnectionPool = undefined;
+    var instance: ?*SqlConnectionPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SqlConnectionPool.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -69,15 +78,23 @@ pub const SqlConnectionPool = struct {
     
 
     pub fn getInstance() ?*SqlConnectionPool {
-        return Inheritance.upcast(?*SqlConnectionPool, SqlConnectionPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SqlConnectionPool, Inheritance.upcast(?*SqlConnectionPool, SqlConnectionPool.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -86,17 +103,17 @@ pub const SqlConnectionPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        if (self.connectionHashMap == null) {
+        if (Object.isNull(self.connectionHashMap)) {
             self.connectionHashMap = Inheritance.upcast(@TypeOf(self.connectionHashMap), self.stdUtil.?.createHashMap());
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+            if (Inheritance.call((jclinit_N68051: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68051 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.FIRST_NEW_CONNECTION_CREATED, url), self, self.METHOD_GET });
             }
             return Inheritance.upcast(?*Connection, Inheritance.callStatic(DriverManager, "getConnection", .{ url }));
         } else {
-            var connectionVector: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(self.connectionHashMap.?, "get", .{ url }));
-            if (connectionVector == null) {
+            var connectionVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(self.connectionHashMap.?, "get", .{ url })));
+            if (Object.isNull(connectionVector)) {
                 connectionVector = Inheritance.upcast(@TypeOf(connectionVector), BasicArrayListD.create());
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+                if (Inheritance.call((jclinit_N67681: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67681 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
                     const stringBuffer: ?*StringMaker = StringMaker.create();
                     _ = Inheritance.call(stringBuffer.?, "append", .{ self.FIRST });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ self.NEW_CONNECTION_FOR });
@@ -106,7 +123,7 @@ pub const SqlConnectionPool = struct {
                 }
                 return Inheritance.upcast(?*Connection, Inheritance.callStatic(DriverManager, "getConnection", .{ url }));
             } else if (connectionVector.?.size() == 0) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+                if (Inheritance.call((jclinit_N67431: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67431 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.NEW_CONNECTION_FOR }).?, "append", .{ url }).?, "append", .{ self.CREATED }))), self, self.METHOD_GET });
                 }
                 return Inheritance.upcast(?*Connection, Inheritance.callStatic(DriverManager, "getConnection", .{ url }));
@@ -116,11 +133,11 @@ pub const SqlConnectionPool = struct {
                 {
                     var i: i32 = 0;
                     while (i < size) : (i += 1) {
-                    const sqlConnection: ?*Connection = Inheritance.cast(?*Connection, Inheritance.call(connectionVector.?, "get", .{ i }));
+                    const sqlConnection: ?*Connection = Inheritance.upcast(?*Connection, Inheritance.cast(?*Connection, Inheritance.call(connectionVector.?, "get", .{ i })));
                     if (!sqlConnection.?.isClosed()) {
                         _ = Inheritance.call(connectionVector.?, "remove", .{ sqlConnection });
                         _ = Inheritance.call(self.connectionHashMap.?, "put", .{ url, connectionVector });
-                        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+                        if (Inheritance.call((jclinit_N66963: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66963 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
                             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
                             _ = Inheritance.call(stringBuffer.?, "append", .{ self.NUMBER_OF_SQL_CONNECTIONS_FOR });
                             _ = Inheritance.call(stringBuffer.?, "append", .{ url });
@@ -129,13 +146,13 @@ pub const SqlConnectionPool = struct {
                             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.NUMBER_OF_SQL_CONNECTION_VECTORS, self.connectionHashMap.?.size()), self, self.METHOD_GET });
                             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, self.METHOD_GET });
                         }
-                        return Inheritance.cast(?*Connection, sqlConnection);
+                        return Inheritance.upcast(?*Connection, Inheritance.upcast(?*Connection, Inheritance.cast(?*Connection, sqlConnection)));
                     }
                     }
                 }
             }
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+        if (Inheritance.call((jclinit_N68208: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68208 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.NEW_CONNECTION_FOR });
             _ = Inheritance.call(stringBuffer.?, "append", .{ url });
@@ -153,19 +170,19 @@ pub const SqlConnectionPool = struct {
         defer javaMonitor.exit();
         if (!sqlConnection.?.isClosed()) {
             var connectionVector: ?*BasicArrayList = null;
-            if (self.connectionHashMap == null) {
+            if (Object.isNull(self.connectionHashMap)) {
                 self.connectionHashMap = Inheritance.upcast(@TypeOf(self.connectionHashMap), self.stdUtil.?.createHashMap());
                 connectionVector = Inheritance.upcast(@TypeOf(connectionVector), BasicArrayListD.create());
                 _ = Inheritance.call(connectionVector.?, "add", .{ sqlConnection });
             } else {
-                connectionVector = Inheritance.cast(?*BasicArrayList, Inheritance.call(self.connectionHashMap.?, "get", .{ url }));
-                if (connectionVector == null) {
+                connectionVector = Inheritance.upcast(@TypeOf(connectionVector), Inheritance.cast(?*BasicArrayList, Inheritance.call(self.connectionHashMap.?, "get", .{ url })));
+                if (Object.isNull(connectionVector)) {
                     connectionVector = Inheritance.upcast(@TypeOf(connectionVector), BasicArrayListD.create());
                 }
                 _ = Inheritance.call(connectionVector.?, "add", .{ sqlConnection });
                 _ = Inheritance.call(self.connectionHashMap.?, "put", .{ url, connectionVector });
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+            if (Inheritance.call((jclinit_N68948: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68948 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
                 const stringBuffer: ?*StringMaker = StringMaker.create();
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.NUMBER_OF_SQL_CONNECTIONS_FOR });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ url });
@@ -175,7 +192,7 @@ pub const SqlConnectionPool = struct {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, self.METHOD_ADD });
             }
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLLOGGINGPOOL })) {
+        if (Inheritance.call((jclinit_N69325: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69325 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLLOGGINGPOOL").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.CONNECTION_ALLREADY_CLOSED, self, self.METHOD_ADD });
         }
     }

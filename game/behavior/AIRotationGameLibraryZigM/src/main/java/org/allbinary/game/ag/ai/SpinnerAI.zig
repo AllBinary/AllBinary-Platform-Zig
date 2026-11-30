@@ -41,11 +41,17 @@ pub const SpinnerAI = struct {
     pub fn create3(direction: []i32, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(direction, ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, direction: []i32, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.direction = direction;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,10 +59,10 @@ pub const SpinnerAI = struct {
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
         if (self.isEven) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ self.direction[@intCast(0)] });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ self.direction[@intCast(0)] });
             self.isEven = false;
         } else {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM1 });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N65970: { Inheritance.clinit(Canvas); break :jclinit_N65970 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
             self.isEven = true;
         }
     }

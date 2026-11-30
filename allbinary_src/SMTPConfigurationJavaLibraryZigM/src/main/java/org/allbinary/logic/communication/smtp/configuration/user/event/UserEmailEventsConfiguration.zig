@@ -26,9 +26,12 @@ const UserEmailEventListenerInterface = @import("org/allbinary/logic/communicati
 const UserEmailEventNameData = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventNameData.zig").UserEmailEventNameData;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const UserEmailEventConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationInterface.zig").UserEmailEventConfigurationInterface;
 const UserEmailEventListenerFactory = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventListenerFactory.zig").UserEmailEventListenerFactory;
 const UserEmailEventsConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventsConfigurationInterface.zig").UserEmailEventsConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailEventsConfiguration = struct {
     const Self = @This();
@@ -49,37 +52,49 @@ pub const UserEmailEventsConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = this.init();
-        return this;
     }
     
 
     pub fn create1(hashMap: ?*HashMap) *Self {
-        _ = hashMap;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        _ = hashMap;
         this.initFields();
         _ = this.init();
-        return this;
     }
     
 
     pub fn init(self: *Self) void {
         self.emailEventHashMap = Inheritance.upcast(@TypeOf(self.emailEventHashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.CONSTRUCTOR, self, String.literal(" Constructor") });
+        if (Inheritance.call((jclinit_N66245: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66245 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, self, String.literal(" Constructor") });
         }
     }
     
 
     pub fn getEventConfigurationHashMap(self: *Self) ?*HashMap {
-        return self.emailEventHashMap;
+        return Inheritance.upcast(?*HashMap, self.emailEventHashMap);
     }
     
 
     pub fn addUserEmailEventConfiguration(self: *Self, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N66429: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66429 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Adding: "), userEmailEventConfigurationInterface.?.log()), self, String.literal("addUserEmailEventConfiguration") });
         }
         _ = Inheritance.call(self.emailEventHashMap.?, "put", .{ userEmailEventConfigurationInterface.?.getName(), userEmailEventConfigurationInterface });
@@ -88,7 +103,7 @@ pub const UserEmailEventsConfiguration = struct {
 
     // throws Exception
     pub fn getEventListener(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, userEmailEventNameData: ?*UserEmailEventNameData, userInterface: ?*UserInterface) ?*UserEmailEventListenerInterface {
-        const userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface = Inheritance.cast(?*UserEmailEventConfigurationInterface, Inheritance.call(self.emailEventHashMap.?, "get", .{ Object.toString(Object.of(userEmailEventNameData)) }));
+        const userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface = Inheritance.upcast(?*UserEmailEventConfigurationInterface, Inheritance.cast(?*UserEmailEventConfigurationInterface, Inheritance.call(self.emailEventHashMap.?, "get", .{ Object.toString(Object.of(userEmailEventNameData)) })));
         return Inheritance.upcast(?*UserEmailEventListenerInterface, Inheritance.callStatic(UserEmailEventListenerFactory, "getInstance", .{ abeClientInformation, userEmailEventConfigurationInterface, userInterface }));
     }
 };

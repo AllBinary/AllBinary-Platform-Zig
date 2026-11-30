@@ -26,28 +26,43 @@ const AngleFactory = @import("org/allbinary/math/AngleFactory.zig").AngleFactory
 pub const FrameUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.FrameUtil";
-    var instance: ?*FrameUtil = undefined;
+    var instance: ?*FrameUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FrameUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*FrameUtil {
-        return Inheritance.upcast(?*FrameUtil, FrameUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FrameUtil, Inheritance.upcast(?*FrameUtil, FrameUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getFrameForAngle(self: *Self, angle: i16, angleIncrement: i32) i32 {
-        return @divTrunc(Inheritance.call(self, "adjustAngleToFrameAngle", .{ @as(i32, @intCast(angle)) }), angleIncrement);
+        return @divTrunc(Inheritance.call(self, "adjustAngleToFrameAngle", .{ Inheritance.number(i32, angle) }), angleIncrement);
     }
     
 
@@ -59,7 +74,7 @@ pub const FrameUtil = struct {
 
     pub fn adjustAngleToFrameAngle(self: *Self, currentAngleParameter: i32) i32 {
         var currentAngle = currentAngleParameter;
-        _ = self;
+        _ = &self;
         const angleFactory: ?*AngleFactory = Inheritance.upcast(?*AngleFactory, AngleFactory.getInstance());
         if (currentAngle > 359) {
             currentAngle = (Inheritance.arithmetic(.subtract, currentAngle, Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*));
@@ -68,9 +83,9 @@ pub const FrameUtil = struct {
             }
         }
         if (currentAngle < 0) {
-            currentAngle = (currentAngle + Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*);
+            currentAngle = (Inheritance.plus(currentAngle, Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*));
             while (currentAngle < 0) {
-                currentAngle = (currentAngle + Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*);
+                currentAngle = (Inheritance.plus(currentAngle, Inheritance.fieldPointer(angleFactory.?, "TOTAL_ANGLE").*));
             }
         }
         return currentAngle;

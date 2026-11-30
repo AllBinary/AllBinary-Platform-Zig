@@ -23,6 +23,7 @@ const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInt
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const TransformInfoObjectConfigInterface = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigInterface.zig").TransformInfoObjectConfigInterface;
 const Document = @import("org/w3c/dom/Document.zig").Document;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const TransformInfoInterface = struct {
@@ -32,30 +33,30 @@ pub const TransformInfoInterface = struct {
     object: Object,
     base: TableMappingInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    logFn: *const fn (pointer: *anyopaque) ?*String,
-    overrideFn: *const fn (pointer: *anyopaque, hashMap: ?*HashMap) void,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    setStoreNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    getStoreNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getObjectFileFn: *const fn (pointer: *anyopaque) ?*String,
-    getObjectFn: *const fn (pointer: *anyopaque) ?Object,
-    getTemplateFilePathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    getTemplateFileFn: *const fn (pointer: *anyopaque) ?*String,
-    getTemplateFn: *const fn (pointer: *anyopaque) ?*String,
-    getDataFilePathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    getDataFileFn: *const fn (pointer: *anyopaque) ?*String,
-    getDataDocumentFn: *const fn (pointer: *anyopaque) ?*Document,
-    setNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setObjectFileFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setObjectFn: *const fn (pointer: *anyopaque, anyType: ?Object) void,
-    setObjectConfigInterfaceFn: *const fn (pointer: *anyopaque, transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface) void,
-    getObjectConfigInterfaceFn: *const fn (pointer: *anyopaque) ?*TransformInfoObjectConfigInterface,
-    setTemplateFileFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTemplateFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setDataFileFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setDataFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setChildFn: *const fn (pointer: *anyopaque) void,
-    isChildFn: *const fn (pointer: *anyopaque) bool,
+    logFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    overrideFn: *const fn (interface_pointer: *anyopaque, hashMap: ?*HashMap) void,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setStoreNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    getStoreNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getObjectFileFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getObjectFn: *const fn (interface_pointer: *anyopaque) ?Object,
+    getTemplateFilePathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    getTemplateFileFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTemplateFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDataFilePathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    getDataFileFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getDataDocumentFn: *const fn (interface_pointer: *anyopaque) ?*Document,
+    setNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setObjectFileFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setObjectFn: *const fn (interface_pointer: *anyopaque, anyType: ?Object) void,
+    setObjectConfigInterfaceFn: *const fn (interface_pointer: *anyopaque, transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface) void,
+    getObjectConfigInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*TransformInfoObjectConfigInterface,
+    setTemplateFileFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTemplateFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setDataFileFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setDataFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setChildFn: *const fn (interface_pointer: *anyopaque) void,
+    isChildFn: *const fn (interface_pointer: *anyopaque) bool,
 
     pub fn log(self: *Self) ?*String {
         return self.logFn(self.pointer);
@@ -159,106 +160,107 @@ pub const TransformInfoInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn log(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "log").log());
             }
-            fn override(pointer: *anyopaque, hashMap: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "override").override(hashMap);
+            fn override(interface_pointer: *anyopaque, hashMap: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "override", .{ hashMap });
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn setStoreName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStoreName").setStoreName(value);
+            fn setStoreName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStoreName", .{ value });
             }
-            fn getStoreName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getStoreName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStoreName").getStoreName());
             }
-            fn getObjectFile(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getObjectFile(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getObjectFile").getObjectFile());
             }
-            fn getObject(pointer: *anyopaque) ?Object {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getObject(interface_pointer: *anyopaque) ?Object {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?Object, Inheritance.receiver(implementation, "getObject").getObject());
             }
-            fn getTemplateFilePath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTemplateFilePath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getTemplateFilePath").getTemplateFilePath());
             }
-            fn getTemplateFile(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTemplateFile(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTemplateFile").getTemplateFile());
             }
-            fn getTemplate(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTemplate(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTemplate").getTemplate());
             }
-            fn getDataFilePath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDataFilePath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getDataFilePath").getDataFilePath());
             }
-            fn getDataFile(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDataFile(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDataFile").getDataFile());
             }
-            fn getDataDocument(pointer: *anyopaque) ?*Document {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDataDocument(interface_pointer: *anyopaque) ?*Document {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Document, Inheritance.receiver(implementation, "getDataDocument").getDataDocument());
             }
-            fn setName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setName").setName(value);
+            fn setName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setName", .{ value });
             }
-            fn setObjectFile(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setObjectFile").setObjectFile(value);
+            fn setObjectFile(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setObjectFile", .{ value });
             }
-            fn setObject(pointer: *anyopaque, anyType: ?Object) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setObject").setObject(anyType);
+            fn setObject(interface_pointer: *anyopaque, anyType: ?Object) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setObject", .{ anyType });
             }
-            fn setObjectConfigInterface(pointer: *anyopaque, transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setObjectConfigInterface").setObjectConfigInterface(transformInfoObjectConfigInterface);
+            fn setObjectConfigInterface(interface_pointer: *anyopaque, transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setObjectConfigInterface", .{ transformInfoObjectConfigInterface });
             }
-            fn getObjectConfigInterface(pointer: *anyopaque) ?*TransformInfoObjectConfigInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getObjectConfigInterface(interface_pointer: *anyopaque) ?*TransformInfoObjectConfigInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.receiver(implementation, "getObjectConfigInterface").getObjectConfigInterface());
             }
-            fn setTemplateFile(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTemplateFile").setTemplateFile(value);
+            fn setTemplateFile(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTemplateFile", .{ value });
             }
-            fn setTemplate(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTemplate").setTemplate(value);
+            fn setTemplate(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTemplate", .{ value });
             }
-            fn setDataFile(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDataFile").setDataFile(value);
+            fn setDataFile(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDataFile", .{ value });
             }
-            fn setData(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setData").setData(value);
+            fn setData(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setData", .{ value });
             }
-            fn setChild(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn setChild(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "setChild").setChild();
             }
-            fn isChild(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isChild(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isChild").isChild();
             }
         };

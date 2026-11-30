@@ -18,39 +18,45 @@ pub const ShaderOpenGLProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = OpenGLProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn process0(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn process1(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn process(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn process2(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn process3(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
 };
 

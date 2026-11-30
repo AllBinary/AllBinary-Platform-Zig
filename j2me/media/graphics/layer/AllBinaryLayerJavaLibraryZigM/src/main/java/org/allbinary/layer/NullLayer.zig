@@ -25,31 +25,47 @@ pub const NullLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.NullLayer";
     base: Layer = undefined,
-    var instance: ?*NullLayer = undefined;
+    var instance: ?*NullLayer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NullLayer.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Layer);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NullLayer {
-        return Inheritance.upcast(?*NullLayer, NullLayer.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullLayer, Inheritance.upcast(?*NullLayer, NullLayer.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Layer, "create2", .{ 0, 0 }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ 0, 0 });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

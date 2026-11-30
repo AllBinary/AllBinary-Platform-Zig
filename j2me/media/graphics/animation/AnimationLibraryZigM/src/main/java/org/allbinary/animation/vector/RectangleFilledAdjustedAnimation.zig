@@ -41,24 +41,30 @@ pub const RectangleFilledAdjustedAnimation = struct {
     pub fn create5(width: i32, height: i32, offsetX: i32, offsetY: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RectangleFilledAnimation, "create3", .{ width, height, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(width, height, offsetX, offsetY, basicColor);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, width: i32, height: i32, offsetX: i32, offsetY: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ width, height, basicColor });
         this.initFields();
         this.offsetX = offsetX;
         this.offsetY = offsetY;
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, self.getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x + self.offsetX, y + self.offsetY });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x + self.offsetX, y + self.offsetY });
     }
     
 
@@ -78,7 +84,7 @@ pub const RectangleFilledAdjustedAnimation = struct {
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
     }
 };
 

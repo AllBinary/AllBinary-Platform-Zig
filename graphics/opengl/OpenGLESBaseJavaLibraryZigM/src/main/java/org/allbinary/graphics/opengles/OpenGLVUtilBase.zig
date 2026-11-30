@@ -27,7 +27,13 @@ pub const OpenGLVUtilBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -36,7 +42,7 @@ pub const OpenGLVUtilBase = struct {
         _ = target;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -45,7 +51,7 @@ pub const OpenGLVUtilBase = struct {
         _ = target;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -54,7 +60,7 @@ pub const OpenGLVUtilBase = struct {
         _ = textureId;
         _ = target;
         _ = generateMipMap;
-        _ = self;
+        _ = &self;
     }
 };
 

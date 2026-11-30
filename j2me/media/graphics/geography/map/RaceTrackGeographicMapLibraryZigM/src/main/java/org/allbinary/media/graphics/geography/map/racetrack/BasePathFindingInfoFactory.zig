@@ -30,6 +30,8 @@ const PathFindingNode = @import("org/allbinary/media/graphics/geography/pathfind
 const GeographicMapCellPositionFactoryInitVisitorInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInitVisitorInterface.zig").GeographicMapCellPositionFactoryInitVisitorInterface;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const RaceTrackRoadsGeographicMapCellHistoryFactory = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackRoadsGeographicMapCellHistoryFactory.zig").RaceTrackRoadsGeographicMapCellHistoryFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const BasePathFindingInfoFactory = struct {
     const Self = @This();
@@ -43,56 +45,108 @@ pub const BasePathFindingInfoFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn init(self: *Self, geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, mapArray: [][]i32) void {
-        const RaceTrackGeographicMapCellPositionFactoryInitVisitor = struct {
-            const Self = @This();
+        // Java local class RaceTrackGeographicMapCellPositionFactoryInitVisitor is declared with the class
+        _ = Inheritance.call(Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory().?, "visit", .{ Inheritance.withOuter(Inheritance.callStatic(RaceTrackGeographicMapCellPositionFactoryInitVisitor, "create4", .{ self, geographicMapInterface, pathFindingInfo, mapArray }), self) });
+    }
+    
+
+    // throws Exception
+    pub fn addStartPathFindingNode(self: *Self, pathFindingInfo: ?*PathFindingInfo, startGeographicMapCellPosition: ?*GeographicMapCellPosition) void {
+        _ = &self;
+        _ = Inheritance.call(pathFindingInfo.?, "addStartPathFindingNode", .{ Inheritance.callStatic(PathFindingNode, "create2", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*, startGeographicMapCellPosition }) });
+    }
+    
+
+    // throws Exception
+    pub fn addEndPathFindingNode(self: *Self, pathFindingInfo: ?*PathFindingInfo, endGeographicMapCellPosition: ?*GeographicMapCellPosition) void {
+        _ = &self;
+        _ = Inheritance.call(pathFindingInfo.?, "addEndPathFindingNode", .{ Inheritance.callStatic(PathFindingNode, "create2", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*, endGeographicMapCellPosition }) });
+    }
+    
+
+    // throws Exception
+    pub fn getInstancePathFindingInfo(self: *Self, geographicMapInterface: ?*BasicGeographicMap, graphArray: [][]i32) ?*PathFindingInfo {
+        _ = geographicMapInterface;
+        _ = graphArray;
+        _ = &self;
+        std.debug.panic("{any}", .{error.RuntimeException});
+    }
+
+            const RaceTrackGeographicMapCellPositionFactoryInitVisitor = struct {
+            const Self1 = @This();
             pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellPositionFactoryInitVisitor";
+            jouter: ?*Self = null,
             startLineId: i32 = 0,
             finishLineId: i32 = 0,
+            pathFindingInfoFactory: ?*BasePathFindingInfoFactory = null,
+            geographicMapInterface: ?*BasicGeographicMap = null,
+            pathFindingInfo: ?*PathFindingInfo = null,
+            mapArray: [][]i32 = &.{},
     // Implements GeographicMapCellPositionFactoryInitVisitorInterface
 
-    fn initFields(this: *Self) void {
+    fn initFields(this: *Self1) void {
         _ = this;
+                
+                
+                
+                
                 
                 
     }
             
 
-            pub fn create() *Self {
-                const this = allocator.create(Self) catch unreachable;
+            pub fn create4(pathFindingInfoFactory: ?*BasePathFindingInfoFactory, geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, mapArray: [][]i32) *Self1 {
+                const this = allocator.create(Self1) catch unreachable;
                 this.* = .{};
+                Inheritance.setDynamic(this);
+                this.jinit4(pathFindingInfoFactory, geographicMapInterface, pathFindingInfo, mapArray);
+                return this;
+            }
+
+            pub fn jinit4(this: *Self1, pathFindingInfoFactory: ?*BasePathFindingInfoFactory, geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, mapArray: [][]i32) void {
+                _ = &this;
                 this.initFields();
-                const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(Inheritance.fieldPointer(this, "geographicMapInterface").*.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
+                this.pathFindingInfoFactory = pathFindingInfoFactory;
+                this.geographicMapInterface = geographicMapInterface;
+                this.pathFindingInfo = pathFindingInfo;
+                this.mapArray = mapArray;
+                const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
                 this.startLineId = raceTrackGeographicMapCellTypeFactory.?.getStartType();
                 this.finishLineId = raceTrackGeographicMapCellTypeFactory.?.getEndType();
-                return this;
             }
             
 
             // throws Exception
-            pub fn visit(self: *Self, tiledLayer: ?*AllBinaryTiledLayer, cellPosition: ?*GeographicMapCellPosition) void {
+            pub fn visit(self: *Self1, tiledLayer: ?*AllBinaryTiledLayer, cellPosition: ?*GeographicMapCellPosition) void {
                 const row: i32 = Inheritance.receiver(cellPosition.?, "getRow").getRow();
                 const column: i32 = Inheritance.receiver(cellPosition.?, "getColumn").getColumn();
                 { // try
-                    const cellTypeId: i32 = Inheritance.fieldPointer(self, "mapArray").*[@intCast(row)][@intCast(column)];
-                    const geographicCellType: i32 = Inheritance.call(Inheritance.fieldPointer(self, "geographicMapInterface").*.?, "getCellTypeFromMapCellTypeInt", .{ cellTypeId });
+                    const cellTypeId: i32 = self.mapArray[@intCast(row)][@intCast(column)];
+                    const geographicCellType: i32 = Inheritance.call(self.geographicMapInterface.?, "getCellTypeFromMapCellTypeInt", .{ cellTypeId });
                     if (geographicCellType == self.startLineId) {
-                        _ = Inheritance.call(self, "addStartPathFindingNode", .{ Inheritance.fieldPointer(self, "pathFindingInfo").*, cellPosition });
+                        _ = Inheritance.call(self.pathFindingInfoFactory.?, "addStartPathFindingNode", .{ self.pathFindingInfo, cellPosition });
                     }
                     if (geographicCellType == self.finishLineId) {
                         if (geographicCellType == self.startLineId) {
-                            _ = Inheritance.call(self, "addEndPathFindingNode", .{ Inheritance.fieldPointer(self, "pathFindingInfo").*, Inheritance.call(Inheritance.receiver(Inheritance.fieldPointer(self, "geographicMapInterface").*.?, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface().?, "getInstance", .{ Inheritance.fieldPointer(self, "geographicMapInterface").*, Inheritance.receiver(cellPosition.?, "getColumn").getColumn(), Inheritance.receiver(cellPosition.?, "getRow").getRow(), Inheritance.receiver(tiledLayer.?, "getColumns").getColumns(), Inheritance.receiver(tiledLayer.?, "getRows").getRows(), Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth(), Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight() }) });
+                            _ = Inheritance.call(self.pathFindingInfoFactory.?, "addEndPathFindingNode", .{ self.pathFindingInfo, Inheritance.call(Inheritance.receiver(self.geographicMapInterface.?, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface().?, "getInstance", .{ self.geographicMapInterface, Inheritance.receiver(cellPosition.?, "getColumn").getColumn(), Inheritance.receiver(cellPosition.?, "getRow").getRow(), Inheritance.receiver(tiledLayer.?, "getColumns").getColumns(), Inheritance.receiver(tiledLayer.?, "getRows").getRows(), Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth(), Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight() }) });
                         } else {
-                            _ = Inheritance.call(self, "addEndPathFindingNode", .{ Inheritance.fieldPointer(self, "pathFindingInfo").*, cellPosition });
+                            _ = Inheritance.call(self.pathFindingInfoFactory.?, "addEndPathFindingNode", .{ self.pathFindingInfo, cellPosition });
                         }
                     }
-                    const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(Inheritance.fieldPointer(self, "geographicMapInterface").*.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
+                    const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(self.geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
                     const geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
                     if (Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "isPath", .{ Inheritance.call(geographicMapCellTypeFactory.?, "get", .{ geographicCellType }) })) {
                         _ = Inheritance.call(RaceTrackRoadsGeographicMapCellHistoryFactory.getInstance().?, "track", .{ cellPosition });
@@ -101,34 +155,9 @@ pub const BasePathFindingInfoFactory = struct {
                 }
                 // catch (Exception e):
 //                     const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance()); _ = commonSeps;
-//                     _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ commonSeps.?.BRACKET_OPEN }).?, "appendint", .{ row }).?, "append", .{ commonSeps.?.BRACKET_CLOSE }).?, "append", .{ commonSeps.?.BRACKET_OPEN }).?, "appendint", .{ column }).?, "append", .{ String.literal("] in [") }).?, "appendint", .{ @as(i32, @intCast(Inheritance.fieldPointer(self, "mapArray").*.len)) }).?, "append", .{ commonSeps.?.BRACKET_CLOSE }).?, "append", .{ commonSeps.?.BRACKET_OPEN }).?, "appendint", .{ @as(i32, @intCast(Inheritance.fieldPointer(self, "mapArray").*[@intCast(0)].len)) }).?, "append", .{ commonSeps.?.BRACKET_CLOSE }))), self, String.literal("visit"), e });
+//                     _ = Inheritance.call(self.pathFindingInfoFactory.?.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_OPEN").* }).?, "appendint", .{ row }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_CLOSE").* }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_OPEN").* }).?, "appendint", .{ column }).?, "append", .{ String.literal("] in [") }).?, "appendint", .{ @as(i32, @intCast(self.mapArray.len)) }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_CLOSE").* }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_OPEN").* }).?, "appendint", .{ @as(i32, @intCast(self.mapArray[@intCast(0)].len)) }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "BRACKET_CLOSE").* }))), self, String.literal("visit"), e });
 //                     std.debug.panic("{any}", .{e});
             }
         };
-        _ = Inheritance.call(Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory().?, "visit", .{ RaceTrackGeographicMapCellPositionFactoryInitVisitor.create() });
-    }
-    
-
-    // throws Exception
-    pub fn addStartPathFindingNode(self: *Self, pathFindingInfo: ?*PathFindingInfo, startGeographicMapCellPosition: ?*GeographicMapCellPosition) void {
-        _ = self;
-        _ = Inheritance.call(pathFindingInfo.?, "addStartPathFindingNode", .{ Inheritance.callStatic(PathFindingNode, "create2", .{ NullUtil.getInstance().?.NULL_OBJECT, startGeographicMapCellPosition }) });
-    }
-    
-
-    // throws Exception
-    pub fn addEndPathFindingNode(self: *Self, pathFindingInfo: ?*PathFindingInfo, endGeographicMapCellPosition: ?*GeographicMapCellPosition) void {
-        _ = self;
-        _ = Inheritance.call(pathFindingInfo.?, "addEndPathFindingNode", .{ Inheritance.callStatic(PathFindingNode, "create2", .{ NullUtil.getInstance().?.NULL_OBJECT, endGeographicMapCellPosition }) });
-    }
-    
-
-    // throws Exception
-    pub fn getInstancePathFindingInfo(self: *Self, geographicMapInterface: ?*BasicGeographicMap, graphArray: [][]i32) ?*PathFindingInfo {
-        _ = geographicMapInterface;
-        _ = graphArray;
-        _ = self;
-        std.debug.panic("{any}", .{error.RuntimeException});
-    }
 };
 

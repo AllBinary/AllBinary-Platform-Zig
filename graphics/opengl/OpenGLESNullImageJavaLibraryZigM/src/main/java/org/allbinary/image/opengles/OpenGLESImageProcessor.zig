@@ -23,22 +23,37 @@ const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 pub const OpenGLESImageProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLESImageProcessor";
-    var instance: ?*OpenGLESImageProcessor = undefined;
+    var instance: ?*OpenGLESImageProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLESImageProcessor.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*OpenGLESImageProcessor {
-        return Inheritance.upcast(?*OpenGLESImageProcessor, OpenGLESImageProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLESImageProcessor, Inheritance.upcast(?*OpenGLESImageProcessor, OpenGLESImageProcessor.instance));
     }
     
 
@@ -46,14 +61,14 @@ pub const OpenGLESImageProcessor = struct {
         _ = gl;
         _ = translateX;
         _ = translateY;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn rotate(self: *Self, gl: ?*GL10, angle: f32) void {
         _ = gl;
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -61,7 +76,7 @@ pub const OpenGLESImageProcessor = struct {
         _ = gl;
         _ = scaleX;
         _ = scaleY;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -71,7 +86,7 @@ pub const OpenGLESImageProcessor = struct {
         _ = green;
         _ = blue;
         _ = alpha;
-        _ = self;
+        _ = &self;
     }
 };
 

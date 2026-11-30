@@ -29,7 +29,7 @@ pub const InputAutomationRobotServiceInterface = struct {
     object: Object,
     base: OSGIServiceInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInputRobotInterfaceArrayFn: *const fn (pointer: *anyopaque) []?*InputRobotInterface,
+    getInputRobotInterfaceArrayFn: *const fn (interface_pointer: *anyopaque) []?*InputRobotInterface,
 
     pub fn getInputRobotInterfaceArray(self: *Self) []?*InputRobotInterface {
         return self.getInputRobotInterfaceArrayFn(self.pointer);
@@ -41,14 +41,15 @@ pub const InputAutomationRobotServiceInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInputRobotInterfaceArray(pointer: *anyopaque) []?*InputRobotInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInputRobotInterfaceArray(interface_pointer: *anyopaque) []?*InputRobotInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getInputRobotInterfaceArray").getInputRobotInterfaceArray();
             }
         };

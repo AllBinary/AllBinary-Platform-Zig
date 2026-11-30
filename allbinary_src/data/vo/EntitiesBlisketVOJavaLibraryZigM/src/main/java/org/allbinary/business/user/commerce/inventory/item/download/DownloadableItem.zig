@@ -31,6 +31,7 @@ const StringValidationUtil = @import("org/allbinary/logic/string/StringValidatio
 const TimeUtil = @import("org/allbinary/time/TimeUtil.zig").TimeUtil;
 const DownloadItemData = @import("org/allbinary/business/user/commerce/inventory/item/download/DownloadItemData.zig").DownloadItemData;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DownloadableItem = struct {
     const Self = @This();
@@ -67,14 +68,21 @@ pub const DownloadableItem = struct {
     }
     
 
-    pub fn create1(id: ?*String) *Self {
+    pub fn create1__String(id: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__String(id);
+        return this;
+    }
+
+    pub fn jinit1__String(this: *Self, id: ?*String) void {
+        _ = &this;
         this.initFields();
-        const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.id = Inheritance.upcast(@TypeOf(this.id), Inheritance.receiver(ProductIdGenerator.create(), "getNext").getNext());
         this.basicItemId = id;
-        this.enabled = Inheritance.upcast(@TypeOf(this.enabled), EntryData.getInstance().?.YES);
+        this.enabled = Inheritance.upcast(@TypeOf(this.enabled), Inheritance.fieldPointer(EntryData.getInstance().?, "YES").*);
         this.system = String.literal("Java");
         this.platform = String.literal("Android");
         this.specialName = EMPTY_STRING;
@@ -85,52 +93,57 @@ pub const DownloadableItem = struct {
         this.size = Inheritance.upcast(@TypeOf(this.size), Inheritance.callStatic(Long, "valueOf", .{ 0 }));
         this.validTime = Inheritance.upcast(@TypeOf(this.validTime), Inheritance.callStatic(Long, "valueOf", .{ 0 }));
         this.retries = EMPTY_STRING;
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(hashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(hashMap);
+        return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
-        this.id = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.ID }));
-        this.basicItemId = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ BasicItemData.getInstance().?.ID }));
-        this.enabled = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ EntryData.getInstance().?.ENABLE }));
-        this.system = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.SYSTEM }));
-        this.platform = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.PLATFORM }));
-        this.specialName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.SPECIAL_NAME }));
-        this.version = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VERSION }));
-        this.changes = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.CHANGES }));
-        this.licenseFile = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.LICENSE_FILE }));
-        this.file = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.FILE }));
-        const value: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.SIZE }));
+        this.id = Inheritance.upcast(@TypeOf(this.id), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N66925: { Inheritance.clinit(DownloadItemData); break :jclinit_N66925 Inheritance.Declaring(DownloadItemData, "ID").ID; }) })));
+        this.basicItemId = Inheritance.upcast(@TypeOf(this.basicItemId), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(BasicItemData.getInstance().?, "ID").* })));
+        this.enabled = Inheritance.upcast(@TypeOf(this.enabled), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "ENABLE").* })));
+        this.system = Inheritance.upcast(@TypeOf(this.system), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67142: { Inheritance.clinit(DownloadItemData); break :jclinit_N67142 Inheritance.Declaring(DownloadItemData, "SYSTEM").SYSTEM; }) })));
+        this.platform = Inheritance.upcast(@TypeOf(this.platform), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67209: { Inheritance.clinit(DownloadItemData); break :jclinit_N67209 Inheritance.Declaring(DownloadItemData, "PLATFORM").PLATFORM; }) })));
+        this.specialName = Inheritance.upcast(@TypeOf(this.specialName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67276: { Inheritance.clinit(DownloadItemData); break :jclinit_N67276 Inheritance.Declaring(DownloadItemData, "SPECIAL_NAME").SPECIAL_NAME; }) })));
+        this.version = Inheritance.upcast(@TypeOf(this.version), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67343: { Inheritance.clinit(DownloadItemData); break :jclinit_N67343 Inheritance.Declaring(DownloadItemData, "VERSION").VERSION; }) })));
+        this.changes = Inheritance.upcast(@TypeOf(this.changes), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67410: { Inheritance.clinit(DownloadItemData); break :jclinit_N67410 Inheritance.Declaring(DownloadItemData, "CHANGES").CHANGES; }) })));
+        this.licenseFile = Inheritance.upcast(@TypeOf(this.licenseFile), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67477: { Inheritance.clinit(DownloadItemData); break :jclinit_N67477 Inheritance.Declaring(DownloadItemData, "LICENSE_FILE").LICENSE_FILE; }) })));
+        this.file = Inheritance.upcast(@TypeOf(this.file), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67544: { Inheritance.clinit(DownloadItemData); break :jclinit_N67544 Inheritance.Declaring(DownloadItemData, "FILE").FILE; }) })));
+        const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67604: { Inheritance.clinit(DownloadItemData); break :jclinit_N67604 Inheritance.Declaring(DownloadItemData, "SIZE").SIZE; }) })));
         if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ value })) {
             this.size = Inheritance.upcast(@TypeOf(this.size), Inheritance.callStatic(Long, "valueOf", .{ value }));
         } else {
             this.size = Inheritance.callStatic(Long, "create1", .{ 0 });
         }
-        const validTime: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME }));
+        const validTime: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67822: { Inheritance.clinit(DownloadItemData); break :jclinit_N67822 Inheritance.Declaring(DownloadItemData, "VALID_TIME").VALID_TIME; }) })));
         if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ validTime })) {
             this.validTime = Inheritance.upcast(@TypeOf(this.validTime), Inheritance.callStatic(Long, "valueOf", .{ validTime }));
         } else {
-            const totalYears: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME_YEARS }));
-            const totalMonths: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME_MONTHS }));
-            const totalDays: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME_DAYS }));
-            const totalHours: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME_HOURS }));
-            const totalMinutes: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME_MINUTES }));
-            const totalSeconds: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.VALID_TIME_SECONDS }));
+            const totalYears: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N67944: { Inheritance.clinit(DownloadItemData); break :jclinit_N67944 Inheritance.Declaring(DownloadItemData, "VALID_TIME_YEARS").VALID_TIME_YEARS; }) })));
+            const totalMonths: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N68018: { Inheritance.clinit(DownloadItemData); break :jclinit_N68018 Inheritance.Declaring(DownloadItemData, "VALID_TIME_MONTHS").VALID_TIME_MONTHS; }) })));
+            const totalDays: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N68092: { Inheritance.clinit(DownloadItemData); break :jclinit_N68092 Inheritance.Declaring(DownloadItemData, "VALID_TIME_DAYS").VALID_TIME_DAYS; }) })));
+            const totalHours: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N68166: { Inheritance.clinit(DownloadItemData); break :jclinit_N68166 Inheritance.Declaring(DownloadItemData, "VALID_TIME_HOURS").VALID_TIME_HOURS; }) })));
+            const totalMinutes: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N68240: { Inheritance.clinit(DownloadItemData); break :jclinit_N68240 Inheritance.Declaring(DownloadItemData, "VALID_TIME_MINUTES").VALID_TIME_MINUTES; }) })));
+            const totalSeconds: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N68314: { Inheritance.clinit(DownloadItemData); break :jclinit_N68314 Inheritance.Declaring(DownloadItemData, "VALID_TIME_SECONDS").VALID_TIME_SECONDS; }) })));
             const totalTime: i64 = Inheritance.call(TimeUtil.getInstance().?, "getTotalTime", .{ totalYears, totalMonths, totalDays, totalHours, totalMinutes, totalSeconds });
             this.validTime = Inheritance.callStatic(Long, "create1", .{ totalTime });
         }
-        this.retries = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ DownloadItemData.RETRIES }));
-        return this;
+        this.retries = Inheritance.upcast(@TypeOf(this.retries), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N68593: { Inheritance.clinit(DownloadItemData); break :jclinit_N68593 Inheritance.Declaring(DownloadItemData, "RETRIES").RETRIES; }) })));
     }
     
 
     pub fn toVector(self: *Self) ?*BasicArrayList {
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const time: ?*String = Inheritance.upcast(?*String, String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() }).?));
+        const time: ?*String = Inheritance.upcast(?*String, String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() })));
         const values: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(values.?, "add", .{ self.getId() });
         _ = Inheritance.call(values.?, "add", .{ self.basicItemId });
@@ -147,84 +160,84 @@ pub const DownloadableItem = struct {
         _ = Inheritance.call(values.?, "add", .{ self.getRetries() });
         _ = Inheritance.call(values.?, "add", .{ time });
         _ = Inheritance.call(values.?, "add", .{ time });
-        return values;
+        return Inheritance.upcast(?*BasicArrayList, values);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const values: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.ID, self.getId() });
-        _ = Inheritance.call(values.?, "put", .{ BasicItemData.getInstance().?.ID, self.basicItemId });
-        _ = Inheritance.call(values.?, "put", .{ EntryData.getInstance().?.ENABLE, self.enabled });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.SYSTEM, self.getSystem() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.PLATFORM, self.getPlatform() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.SPECIAL_NAME, self.getSpecialName() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.VERSION, self.getVersion() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.CHANGES, self.getChanges() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.LICENSE_FILE, self.getLicenseFile() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.FILE, self.getFile() });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.SIZE, Object.toString(Object.of(self.getSize())) });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.VALID_TIME, Object.toString(Object.of(self.getValidTime())) });
-        _ = Inheritance.call(values.?, "put", .{ DownloadItemData.RETRIES, self.getRetries() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69442: { Inheritance.clinit(DownloadItemData); break :jclinit_N69442 Inheritance.Declaring(DownloadItemData, "ID").ID; }), self.getId() });
+        _ = Inheritance.call(values.?, "put", .{ Inheritance.fieldPointer(BasicItemData.getInstance().?, "ID").*, self.basicItemId });
+        _ = Inheritance.call(values.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "ENABLE").*, self.enabled });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69608: { Inheritance.clinit(DownloadItemData); break :jclinit_N69608 Inheritance.Declaring(DownloadItemData, "SYSTEM").SYSTEM; }), self.getSystem() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69658: { Inheritance.clinit(DownloadItemData); break :jclinit_N69658 Inheritance.Declaring(DownloadItemData, "PLATFORM").PLATFORM; }), self.getPlatform() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69708: { Inheritance.clinit(DownloadItemData); break :jclinit_N69708 Inheritance.Declaring(DownloadItemData, "SPECIAL_NAME").SPECIAL_NAME; }), self.getSpecialName() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69758: { Inheritance.clinit(DownloadItemData); break :jclinit_N69758 Inheritance.Declaring(DownloadItemData, "VERSION").VERSION; }), self.getVersion() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69808: { Inheritance.clinit(DownloadItemData); break :jclinit_N69808 Inheritance.Declaring(DownloadItemData, "CHANGES").CHANGES; }), self.getChanges() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69858: { Inheritance.clinit(DownloadItemData); break :jclinit_N69858 Inheritance.Declaring(DownloadItemData, "LICENSE_FILE").LICENSE_FILE; }), self.getLicenseFile() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69908: { Inheritance.clinit(DownloadItemData); break :jclinit_N69908 Inheritance.Declaring(DownloadItemData, "FILE").FILE; }), self.getFile() });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N69958: { Inheritance.clinit(DownloadItemData); break :jclinit_N69958 Inheritance.Declaring(DownloadItemData, "SIZE").SIZE; }), Object.toString(Object.of(self.getSize())) });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N70016: { Inheritance.clinit(DownloadItemData); break :jclinit_N70016 Inheritance.Declaring(DownloadItemData, "VALID_TIME").VALID_TIME; }), Object.toString(Object.of(self.getValidTime())) });
+        _ = Inheritance.call(values.?, "put", .{ (jclinit_N70074: { Inheritance.clinit(DownloadItemData); break :jclinit_N70074 Inheritance.Declaring(DownloadItemData, "RETRIES").RETRIES; }), self.getRetries() });
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() }).?) });
-        _ = Inheritance.call(values.?, "put", .{ EntryData.getInstance().?.LASTMODIFIED, time });
+        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() })) });
+        _ = Inheritance.call(values.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").*, time });
         return Inheritance.upcast(?*HashMap, values);
     }
     
 
     pub fn getId(self: *Self) ?*String {
-        return self.id;
+        return Inheritance.upcast(?*String, self.id);
     }
     
 
     pub fn getSystem(self: *Self) ?*String {
-        return self.system;
+        return Inheritance.upcast(?*String, self.system);
     }
     
 
     pub fn getPlatform(self: *Self) ?*String {
-        return self.platform;
+        return Inheritance.upcast(?*String, self.platform);
     }
     
 
     pub fn getSpecialName(self: *Self) ?*String {
-        return self.specialName;
+        return Inheritance.upcast(?*String, self.specialName);
     }
     
 
     pub fn getVersion(self: *Self) ?*String {
-        return self.version;
+        return Inheritance.upcast(?*String, self.version);
     }
     
 
     pub fn getChanges(self: *Self) ?*String {
-        return self.changes;
+        return Inheritance.upcast(?*String, self.changes);
     }
     
 
     pub fn getLicenseFile(self: *Self) ?*String {
-        return self.licenseFile;
+        return Inheritance.upcast(?*String, self.licenseFile);
     }
     
 
     pub fn getFile(self: *Self) ?*String {
-        return self.file;
+        return Inheritance.upcast(?*String, self.file);
     }
     
 
     pub fn getSize(self: *Self) ?*Long {
-        return self.size;
+        return Inheritance.upcast(?*Long, self.size);
     }
     
 
     pub fn getValidTime(self: *Self) ?*Long {
-        return self.validTime;
+        return Inheritance.upcast(?*Long, self.validTime);
     }
     
 
     pub fn getRetries(self: *Self) ?*String {
-        return self.retries;
+        return Inheritance.upcast(?*String, self.retries);
     }
 };
 

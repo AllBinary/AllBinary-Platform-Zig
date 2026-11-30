@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const MyCanvasEvent = @import("org/allbinary/graphics/j2me/workarea/canvas/event/MyCanvasEvent.zig").MyCanvasEvent;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const MyCanvasEventListener = struct {
@@ -27,13 +28,13 @@ pub const MyCanvasEventListener = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    deleteFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
-    duplicateFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
-    selectFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
-    rotateFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
-    explodeFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
-    autoExplodeFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
-    centerFn: *const fn (pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    deleteFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    duplicateFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    selectFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    rotateFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    explodeFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    autoExplodeFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
+    centerFn: *const fn (interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void,
 
     pub fn delete(self: *Self, evt: ?*MyCanvasEvent) void {
         return self.deleteFn(self.pointer, evt);
@@ -69,39 +70,40 @@ pub const MyCanvasEventListener = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn delete(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "delete").delete(evt);
+            fn delete(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "delete", .{ evt });
             }
-            fn duplicate(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "duplicate").duplicate(evt);
+            fn duplicate(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "duplicate", .{ evt });
             }
-            fn select(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "select").select(evt);
+            fn select(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "select", .{ evt });
             }
-            fn rotate(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "rotate").rotate(evt);
+            fn rotate(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "rotate", .{ evt });
             }
-            fn explode(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "explode").explode(evt);
+            fn explode(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "explode", .{ evt });
             }
-            fn autoExplode(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "autoExplode").autoExplode(evt);
+            fn autoExplode(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "autoExplode", .{ evt });
             }
-            fn center(pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "center").center(evt);
+            fn center(interface_pointer: *anyopaque, evt: ?*MyCanvasEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "center", .{ evt });
             }
         };
         const this = allocator.create(Self) catch unreachable;

@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const ViewPositionBase = @import("org/allbinary/view/ViewPositionBase.zig").ViewPositionBase;
 const ViewPositionFactoryInterface = @import("org/allbinary/view/ViewPositionFactoryInterface.zig").ViewPositionFactoryInterface;
 const StaticTileLayerIntoPositionViewPosition = @import("org/allbinary/game/view/StaticTileLayerIntoPositionViewPosition.zig").StaticTileLayerIntoPositionViewPosition;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StaticTileLayerViewPositionFactory = struct {
     const Self = @This();
@@ -30,13 +31,19 @@ pub const StaticTileLayerViewPositionFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*ViewPositionBase {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*ViewPositionBase, StaticTileLayerIntoPositionViewPosition.create());
     }
 };

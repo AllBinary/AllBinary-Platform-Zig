@@ -22,36 +22,53 @@ const AllBinaryEventObject = @import("org/allbinary/logic/util/event/AllBinaryEv
 const EventListenerInterface = @import("org/allbinary/logic/util/event/EventListenerInterface.zig").EventListenerInterface;
 const BasicEventHandler = @import("org/allbinary/logic/util/event/handler/BasicEventHandler.zig").BasicEventHandler;
 const BuildingEventListenerInterface = @import("org/allbinary/game/layer/building/event/BuildingEventListenerInterface.zig").BuildingEventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LocalPlayerBuildingEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.building.event.LocalPlayerBuildingEventHandler";
     base: BasicEventHandler = undefined,
-    var eventHandler: ?*LocalPlayerBuildingEventHandler = undefined;
+    var eventHandler: ?*LocalPlayerBuildingEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         eventHandler = LocalPlayerBuildingEventHandler.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*LocalPlayerBuildingEventHandler {
-        return Inheritance.upcast(?*LocalPlayerBuildingEventHandler, LocalPlayerBuildingEventHandler.eventHandler);
+        Self.jclinit();
+        return Inheritance.upcast(?*LocalPlayerBuildingEventHandler, Inheritance.upcast(?*LocalPlayerBuildingEventHandler, LocalPlayerBuildingEventHandler.eventHandler));
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const buildingEventListenerInterface: ?*BuildingEventListenerInterface = Inheritance.upcast(?*BuildingEventListenerInterface, (Inheritance.cast(?*BuildingEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(buildingEventListenerInterface.?, "onBuildingEvent", .{ Inheritance.cast(?*RTSLayerEvent, eventObject) });
     }

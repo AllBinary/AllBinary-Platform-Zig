@@ -51,53 +51,68 @@ pub const GameKeyFactory = struct {
     FIRE: ?*GameKey = null,
     LEVEL_DOWN: ?*GameKey = null,
     LEVEL_UP: ?*GameKey = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.NONE = Inheritance.callStatic(GameKey, "create2", .{ Inheritance.arithmetic(.subtract, Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*, 1), String.literal("None") });
-        this.UP = Inheritance.callStatic(GameKey, "create2", .{ Canvas.UP, CommonPhoneStrings.getInstance().?.UP });
-        this.DOWN = Inheritance.callStatic(GameKey, "create2", .{ Canvas.DOWN, CommonPhoneStrings.getInstance().?.DOWN });
-        this.LEFT = Inheritance.callStatic(GameKey, "create2", .{ Canvas.LEFT, CommonPhoneStrings.getInstance().?.LEFT });
-        this.RIGHT = Inheritance.callStatic(GameKey, "create2", .{ Canvas.RIGHT, CommonPhoneStrings.getInstance().?.RIGHT });
-        this.KEY_POUND = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_POUND, String.literal("POUND") });
-        this.KEY_STAR = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_STAR, String.literal("STAR") });
-        this.KEY_NUM0 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM0, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "ZERO").* });
-        this.KEY_NUM1 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM1, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "ONE").* });
-        this.KEY_NUM2 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM2, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "TWO").* });
-        this.KEY_NUM3 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM3, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "THREE").* });
-        this.KEY_NUM4 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM4, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "FOUR").* });
-        this.KEY_NUM5 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM5, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "FIVE").* });
-        this.KEY_NUM6 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM6, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "SIX").* });
-        this.KEY_NUM7 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM7, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "SEVEN").* });
-        this.KEY_NUM8 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM8, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "EIGHT").* });
-        this.KEY_NUM9 = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM9, Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "NINE").* });
-        this.GAME_A = Inheritance.callStatic(GameKey, "create2", .{ Canvas.GAME_A, String.literal("Game A") });
-        this.GAME_B = Inheritance.callStatic(GameKey, "create2", .{ Canvas.GAME_B, String.literal("Game B") });
-        this.GAME_C = Inheritance.callStatic(GameKey, "create2", .{ Canvas.GAME_C, String.literal("Game C") });
-        this.GAME_D = Inheritance.callStatic(GameKey, "create2", .{ Canvas.GAME_D, String.literal("Game D") });
-        this.FIRE = Inheritance.callStatic(GameKey, "create2", .{ Canvas.FIRE, CommonPhoneStrings.getInstance().?.FIRE });
-        this.LEVEL_DOWN = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM9 + 1, String.literal("Cheat Level Up") });
-        this.LEVEL_UP = Inheritance.callStatic(GameKey, "create2", .{ Canvas.KEY_NUM9 + 2, String.literal("Cheat Level Down") });
+        this.UP = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N65993: { Inheritance.clinit(Canvas); break :jclinit_N65993 Inheritance.Declaring(Canvas, "UP").UP; }), CommonPhoneStrings.getInstance().?.UP });
+        this.DOWN = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66082: { Inheritance.clinit(Canvas); break :jclinit_N66082 Inheritance.Declaring(Canvas, "DOWN").DOWN; }), CommonPhoneStrings.getInstance().?.DOWN });
+        this.LEFT = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66171: { Inheritance.clinit(Canvas); break :jclinit_N66171 Inheritance.Declaring(Canvas, "LEFT").LEFT; }), CommonPhoneStrings.getInstance().?.LEFT });
+        this.RIGHT = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66260: { Inheritance.clinit(Canvas); break :jclinit_N66260 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }), CommonPhoneStrings.getInstance().?.RIGHT });
+        this.KEY_POUND = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66349: { Inheritance.clinit(Canvas); break :jclinit_N66349 Inheritance.Declaring(Canvas, "KEY_POUND").KEY_POUND; }), String.literal("POUND") });
+        this.KEY_STAR = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66418: { Inheritance.clinit(Canvas); break :jclinit_N66418 Inheritance.Declaring(Canvas, "KEY_STAR").KEY_STAR; }), String.literal("STAR") });
+        this.KEY_NUM0 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66487: { Inheritance.clinit(Canvas); break :jclinit_N66487 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "ZERO").* });
+        this.KEY_NUM1 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66576: { Inheritance.clinit(Canvas); break :jclinit_N66576 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "ONE").* });
+        this.KEY_NUM2 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66665: { Inheritance.clinit(Canvas); break :jclinit_N66665 Inheritance.Declaring(Canvas, "KEY_NUM2").KEY_NUM2; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "TWO").* });
+        this.KEY_NUM3 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66754: { Inheritance.clinit(Canvas); break :jclinit_N66754 Inheritance.Declaring(Canvas, "KEY_NUM3").KEY_NUM3; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "THREE").* });
+        this.KEY_NUM4 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66843: { Inheritance.clinit(Canvas); break :jclinit_N66843 Inheritance.Declaring(Canvas, "KEY_NUM4").KEY_NUM4; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "FOUR").* });
+        this.KEY_NUM5 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N66932: { Inheritance.clinit(Canvas); break :jclinit_N66932 Inheritance.Declaring(Canvas, "KEY_NUM5").KEY_NUM5; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "FIVE").* });
+        this.KEY_NUM6 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67021: { Inheritance.clinit(Canvas); break :jclinit_N67021 Inheritance.Declaring(Canvas, "KEY_NUM6").KEY_NUM6; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "SIX").* });
+        this.KEY_NUM7 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67110: { Inheritance.clinit(Canvas); break :jclinit_N67110 Inheritance.Declaring(Canvas, "KEY_NUM7").KEY_NUM7; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "SEVEN").* });
+        this.KEY_NUM8 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67199: { Inheritance.clinit(Canvas); break :jclinit_N67199 Inheritance.Declaring(Canvas, "KEY_NUM8").KEY_NUM8; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "EIGHT").* });
+        this.KEY_NUM9 = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67288: { Inheritance.clinit(Canvas); break :jclinit_N67288 Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9; }), Inheritance.fieldPointer(CommonPhoneStrings.getInstance().?, "NINE").* });
+        this.GAME_A = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67377: { Inheritance.clinit(Canvas); break :jclinit_N67377 Inheritance.Declaring(Canvas, "GAME_A").GAME_A; }), String.literal("Game A") });
+        this.GAME_B = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67446: { Inheritance.clinit(Canvas); break :jclinit_N67446 Inheritance.Declaring(Canvas, "GAME_B").GAME_B; }), String.literal("Game B") });
+        this.GAME_C = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67515: { Inheritance.clinit(Canvas); break :jclinit_N67515 Inheritance.Declaring(Canvas, "GAME_C").GAME_C; }), String.literal("Game C") });
+        this.GAME_D = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67584: { Inheritance.clinit(Canvas); break :jclinit_N67584 Inheritance.Declaring(Canvas, "GAME_D").GAME_D; }), String.literal("Game D") });
+        this.FIRE = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67653: { Inheritance.clinit(Canvas); break :jclinit_N67653 Inheritance.Declaring(Canvas, "FIRE").FIRE; }), CommonPhoneStrings.getInstance().?.FIRE });
+        this.LEVEL_DOWN = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67746: { Inheritance.clinit(Canvas); break :jclinit_N67746 Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9; }) + 1, String.literal("Cheat Level Up") });
+        this.LEVEL_UP = Inheritance.callStatic(GameKey, "create2", .{ (jclinit_N67820: { Inheritance.clinit(Canvas); break :jclinit_N67820 Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9; }) + 2, String.literal("Cheat Level Down") });
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameKeyFactory {
+        Self.jclinit();
         if (Object.same(GameKeyFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             GameKeyFactory.instance = Inheritance.upcast(@TypeOf(GameKeyFactory.instance), GameKeyFactory.create());
         }
-        return Inheritance.cast(?*GameKeyFactory, GameKeyFactory.instance);
+        return Inheritance.upcast(?*GameKeyFactory, Inheritance.upcast(?*GameKeyFactory, Inheritance.cast(?*GameKeyFactory, GameKeyFactory.instance)));
     }
 };
 

@@ -52,22 +52,28 @@ pub const PrimitiveLongUtil = struct {
         if (@rem(powerOfTen, 10) != 0) {
             const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, primitiveLongUtil, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, exception: { _ = String.literal("Max must be power of 10"); break :exception error.Exception; } });
+            _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, primitiveLongUtil, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, exception: { _ = .{ String.literal("Max must be power of 10") }; break :exception error.Exception; } });
         }
-        return primitiveLongUtil;
+        return Inheritance.upcast(?*PrimitiveLongUtil, primitiveLongUtil);
     }
     
 
     pub fn create2(powerOfTen: i32, unused: ?Object) *Self {
-        _ = unused;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(powerOfTen, unused);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, powerOfTen: i32, unused: ?Object) void {
+        _ = &this;
+        _ = unused;
         this.initFields();
         this.maxDigits = Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ powerOfTen });
         this.powerOfTen = powerOfTen;
         this.maxValue = (powerOfTen * 10) - 1;
         this.charArray = Inheritance.upcast(@TypeOf(this.charArray), array_N66432: { const array_N66432_array = allocator.alloc(u16, @intCast(this.maxDigits)) catch unreachable; @memset(array_N66432_array, 0); break :array_N66432 array_N66432_array; });
-        return this;
     }
     
 

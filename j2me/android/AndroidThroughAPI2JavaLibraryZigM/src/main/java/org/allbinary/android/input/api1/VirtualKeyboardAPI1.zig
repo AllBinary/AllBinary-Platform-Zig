@@ -20,7 +20,9 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const VirtualKeyboard = @import("org/allbinary/android/input/VirtualKeyboard.zig").VirtualKeyboard;
 const VirtualKeyboardEventListenerInterface = @import("org/allbinary/input/event/VirtualKeyboardEventListenerInterface.zig").VirtualKeyboardEventListenerInterface;
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
+const VirtualKeyboardEvent = @import("org/allbinary/input/event/VirtualKeyboardEvent.zig").VirtualKeyboardEvent;
+const AllBinaryEventObject = @import("org/allbinary/logic/util/event/AllBinaryEventObject.zig").AllBinaryEventObject;
 
 pub const VirtualKeyboardAPI1 = struct {
     const Self = @This();
@@ -32,12 +34,28 @@ pub const VirtualKeyboardAPI1 = struct {
     
 
     pub fn create1(activity: ?*Activity) *Self {
-        _ = activity;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = VirtualKeyboard.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(activity);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, activity: ?*Activity) void {
+        _ = &this;
+        _ = activity;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
+    }
+    
+
+    pub fn onVirtualKeyboardEvent(self: *Self, virtualKeyboardEvent: ?*VirtualKeyboardEvent) void {
+        _ = Inheritance.callSuper(&self.base, "onVirtualKeyboardEvent", .{ virtualKeyboardEvent });
+    }
+    
+
+    pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
+        _ = Inheritance.callSuper(&self.base, "onEvent", .{ eventObject });
     }
 };
 

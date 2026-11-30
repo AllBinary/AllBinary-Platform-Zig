@@ -31,7 +31,13 @@ pub const KeyCharDefaultComboBoxModelFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -47,7 +53,7 @@ pub const KeyCharDefaultComboBoxModelFactory = struct {
             _ = Inheritance.call(defaultComboBoxModel.?, "addElement", .{ String.valueOf(keyChar) });
             }
         }
-        return defaultComboBoxModel;
+        return Inheritance.upcast(?*DefaultComboBoxModel, defaultComboBoxModel);
     }
 };
 

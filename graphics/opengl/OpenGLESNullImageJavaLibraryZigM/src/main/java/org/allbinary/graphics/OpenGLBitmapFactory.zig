@@ -13,43 +13,60 @@ const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const PlatformBitmapBase = @import("org/allbinary/platform/graphics/PlatformBitmapBase.zig").PlatformBitmapBase;
 const PlatformBitmapBaseFactory = @import("org/allbinary/platform/graphics/PlatformBitmapBaseFactory.zig").PlatformBitmapBaseFactory;
 const OpenGLBitmap = @import("org/allbinary/graphics/OpenGLBitmap.zig").OpenGLBitmap;
+const OpenGLBitmapConfig = @import("org/allbinary/graphics/OpenGLBitmapConfig.zig").OpenGLBitmapConfig;
 
 pub const OpenGLBitmapFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.OpenGLBitmapFactory";
     base: PlatformBitmapBaseFactory = undefined,
-    ARGB_8888: ?*Config = null,
-    var instance: ?*OpenGLBitmapFactory = undefined;
+    ARGB_8888: ?*OpenGLBitmapConfig = null,
+    var instance: ?*OpenGLBitmapFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLBitmapFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PlatformBitmapBaseFactory);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.ARGB_8888 = Inheritance.callStatic(Config, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
+        this.ARGB_8888 = Inheritance.callStatic(OpenGLBitmapConfig, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PlatformBitmapBaseFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*OpenGLBitmapFactory {
-        return Inheritance.upcast(?*OpenGLBitmapFactory, OpenGLBitmapFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLBitmapFactory, Inheritance.upcast(?*OpenGLBitmapFactory, OpenGLBitmapFactory.instance));
     }
     
 
-    pub fn createBitmap3(self: *Self, width: i32, height: i32, config: ?*Config) ?*OpenGLBitmap {
+    pub fn createBitmap3(self: *Self, width: i32, height: i32, config: ?*OpenGLBitmapConfig) ?*OpenGLBitmap {
         _ = width;
         _ = height;
         _ = config;
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(OpenGLBitmap, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
     
@@ -57,34 +74,15 @@ pub const OpenGLBitmapFactory = struct {
     // throws IOException
     pub fn decodeStream(self: *Self, inputStream: ?*InputStream) ?*OpenGLBitmap {
         _ = inputStream;
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(OpenGLBitmap, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
     
 
     pub fn createBitmap(self: *Self, image: ?*Image) ?*PlatformBitmapBase {
         _ = image;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*PlatformBitmapBase, Inheritance.callStatic(OpenGLBitmap, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* }));
     }
-    pub const Config = struct {
-        const Self1 = @This();
-        pub const java_name = "org.allbinary.graphics.Config";
-        bitmapConfig: ?Object = null,
-
-    fn initFields(this: *Self1) void {
-        _ = this;
-            
-    }
-        
-
-        pub fn create1(bitmapConfig: ?Object) *Self1 {
-            const this = allocator.create(Self1) catch unreachable;
-            this.* = .{};
-            this.initFields();
-            this.bitmapConfig = bitmapConfig;
-            return this;
-        }
-    };
 };
 

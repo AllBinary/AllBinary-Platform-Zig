@@ -25,6 +25,7 @@ const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInt
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const ContextConfigurationData = @import("org/allbinary/business/context/configuration/ContextConfigurationData.zig").ContextConfigurationData;
 const ContextConfigurationInterface = @import("org/allbinary/business/context/configuration/ContextConfigurationInterface.zig").ContextConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ContextConfigurationTableMapping = struct {
     const Self = @This();
@@ -41,31 +42,37 @@ pub const ContextConfigurationTableMapping = struct {
     pub fn create1(contextConfigurationInterface: ?*ContextConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(contextConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, contextConfigurationInterface: ?*ContextConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.contextConfigurationInterface = contextConfigurationInterface;
-        return this;
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
-        _ = self;
+        _ = &self;
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, ContextConfigurationData.getInstance().?.NAME);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(ContextConfigurationData.getInstance().?, "NAME").*));
     }
     
 
     // throws Exception
     pub fn toVector(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

@@ -26,26 +26,42 @@ pub const NoSound = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.NoSound";
     base: Sound = undefined,
-    var instance: ?*NoSound = undefined;
+    var instance: ?*NoSound = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoSound.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Sound);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NoSound {
-        return Inheritance.upcast(?*NoSound, NoSound.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoSound, Inheritance.upcast(?*NoSound, NoSound.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Sound, "create1", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).*;
-        _ = Inheritance.call(this, "setPlayerP", .{ NoPlayer.NO_PLAYER });
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+        _ = Inheritance.call(this, "setPlayerP", .{ (jclinit_N65791: { Inheritance.clinit(NoPlayer); break :jclinit_N65791 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; }) });
+        Inheritance.bindOverrides(this);
     }
 };
 

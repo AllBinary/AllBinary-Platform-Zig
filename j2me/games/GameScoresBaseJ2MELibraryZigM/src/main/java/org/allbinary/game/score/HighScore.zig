@@ -48,13 +48,19 @@ pub const HighScore = struct {
     pub fn create4(id: i32, name: ?*String, gameInfo: ?*GameInfo, score: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(id, name, gameInfo, score);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, id: i32, name: ?*String, gameInfo: ?*GameInfo, score: i64) void {
+        _ = &this;
         this.initFields();
         this.id = id;
         this.name = name;
         this.gameInfo = gameInfo;
         this.score = score;
         this.scoreString = Inheritance.upcast(@TypeOf(this.scoreString), String.valueOf(this.score));
-        return this;
     }
     
 
@@ -64,7 +70,7 @@ pub const HighScore = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -84,12 +90,12 @@ pub const HighScore = struct {
     
 
     pub fn getGameInfo(self: *Self) ?*GameInfo {
-        return self.gameInfo;
+        return Inheritance.upcast(?*GameInfo, self.gameInfo);
     }
     
 
     pub fn getScoreString(self: *Self) ?*String {
-        return self.scoreString;
+        return Inheritance.upcast(?*String, self.scoreString);
     }
     
 

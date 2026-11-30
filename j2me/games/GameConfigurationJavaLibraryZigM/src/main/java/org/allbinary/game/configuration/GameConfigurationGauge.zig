@@ -30,9 +30,15 @@ pub const GameConfigurationGauge = struct {
     pub fn create1(gameConfiguration: ?*GameConfiguration) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Gauge, "create4", .{ gameConfiguration.?.getName(), Inheritance.receiverOf(gameConfiguration.?.isModifiable().?, "booleanValue").booleanValue(), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(gameConfiguration);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, gameConfiguration: ?*GameConfiguration) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ gameConfiguration.?.getName(), Inheritance.receiverOf(gameConfiguration.?.isModifiable().?, "booleanValue").booleanValue(), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
+        Inheritance.bindOverrides(this);
     }
 };
 

@@ -35,15 +35,21 @@ pub const ThirdPartyStore = struct {
     pub fn create1(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
-        return this;
     }
     
 
     pub fn authorize(self: *Self, clientInformationInterface: ?*AbeClientInformationInterface) void {
         _ = clientInformationInterface;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -58,7 +64,7 @@ pub const ThirdPartyStore = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

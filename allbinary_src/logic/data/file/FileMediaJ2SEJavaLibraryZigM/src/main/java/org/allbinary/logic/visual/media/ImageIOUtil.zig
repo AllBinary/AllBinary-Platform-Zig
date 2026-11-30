@@ -11,6 +11,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const ImageIO = @import("javax/imageio/ImageIO.zig").ImageIO;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const AbFileNativeUtil = @import("org/allbinary/logic/io/file/AbFileNativeUtil.zig").AbFileNativeUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageIOUtil = struct {
     const Self = @This();
@@ -19,7 +20,13 @@ pub const ImageIOUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 

@@ -30,11 +30,18 @@ pub const ArtificialIntelligenceInterfaceFactoryInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ai.ArtificialIntelligenceInterfaceFactoryInterfaceFactory";
     list: ?*BasicArrayList = null,
-    var SINGLETON: ?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory = undefined;
+    var SINGLETON: ?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = ArtificialIntelligenceInterfaceFactoryInterfaceFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,10 +49,17 @@ pub const ArtificialIntelligenceInterfaceFactoryInterfaceFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -55,15 +69,16 @@ pub const ArtificialIntelligenceInterfaceFactoryInterfaceFactory = struct {
     
 
     pub fn getInstance() ?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory {
-        return Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory, ArtificialIntelligenceInterfaceFactoryInterfaceFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory, Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterfaceFactory, ArtificialIntelligenceInterfaceFactoryInterfaceFactory.SINGLETON));
     }
     
 
     pub fn getInstanceFromCollection(self: *Self, hashtable: ?*ABHashtable) ?*ArtificialIntelligenceInterfaceFactoryInterface {
-        const typeInteger: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, BasicAI.ID) }));
+        const typeInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N65943: { Inheritance.clinit(BasicAI); break :jclinit_N65943 Inheritance.Declaring(BasicAI, "ID").ID; })) })));
         const @"type": i32 = typeInteger.?.intValue();
-        const artificialIntelligenceInterfaceFactoryInterface: ?*ArtificialIntelligenceInterfaceFactoryInterface = Inheritance.cast(?*ArtificialIntelligenceInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(@"type" - 1)]);
-        return artificialIntelligenceInterfaceFactoryInterface;
+        const artificialIntelligenceInterfaceFactoryInterface: ?*ArtificialIntelligenceInterfaceFactoryInterface = Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterface, Inheritance.cast(?*ArtificialIntelligenceInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(@"type" - 1)]));
+        return Inheritance.upcast(?*ArtificialIntelligenceInterfaceFactoryInterface, artificialIntelligenceInterfaceFactoryInterface);
     }
     
 

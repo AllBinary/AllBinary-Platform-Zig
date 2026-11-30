@@ -34,15 +34,21 @@ pub const AccelerometerSensorUpdateProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
         const sensorFeatureFactory: ?*SensorFeatureFactory = Inheritance.upcast(?*SensorFeatureFactory, SensorFeatureFactory.getInstance());
         if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "ORIENTATION_SENSORS").* })) {
             _ = Inheritance.call(AccelerometerSensorFactory.getInstance().?, "setCompleteMotionGestureInputEventListener", .{ SingleKeyPressGameKeyFromMotionGestureEventListener.create() });
@@ -51,7 +57,7 @@ pub const AccelerometerSensorUpdateProcessor = struct {
         } else if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "NO_ORIENTATION").* })) {
             _ = Inheritance.call(AccelerometerSensorFactory.getInstance().?, "setCompleteMotionGestureInputEventListener", .{ NoCompleteMotionGestureInputEventListener.getInstance() });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Sensor Feature Not Set"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Sensor Feature Not Set") }; break :exception error.Exception; }});
         }
     }
 };

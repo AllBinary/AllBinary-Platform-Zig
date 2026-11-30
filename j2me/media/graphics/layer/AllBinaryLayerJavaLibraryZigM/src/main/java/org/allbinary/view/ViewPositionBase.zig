@@ -24,20 +24,35 @@ pub const ViewPositionBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.view.ViewPositionBase";
     base: GPoint = undefined,
-    pub var NULL_VIEW_POSITION: ?*ViewPositionBase = undefined;
+    pub var NULL_VIEW_POSITION: ?*ViewPositionBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_VIEW_POSITION = Inheritance.callStatic(ViewPositionBase, "create3", .{ 0, 0, 0 });
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GPoint);
+        staticInit();
+    }
     
 
     pub fn create3(x: i32, y: i32, z: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GPoint, "create3", .{ x, y, z }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(x, y, z);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, x: i32, y: i32, z: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ x, y, z });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -58,7 +73,7 @@ pub const ViewPositionBase = struct {
 
     pub fn setAllbinaryLayer(self: *Self, allbinaryLayer: ?Object) void {
         _ = allbinaryLayer;
-        _ = self;
+        _ = &self;
     }
 };
 

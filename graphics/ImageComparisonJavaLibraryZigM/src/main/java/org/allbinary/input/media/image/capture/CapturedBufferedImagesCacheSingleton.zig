@@ -25,6 +25,7 @@ const CacheInterfaceFactory = @import("org/allbinary/logic/util/cache/CacheInter
 const CachePolicyFactory = @import("org/allbinary/logic/util/cache/CachePolicyFactory.zig").CachePolicyFactory;
 const CacheTypeFactory = @import("org/allbinary/logic/util/cache/CacheTypeFactory.zig").CacheTypeFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CapturedBufferedImagesCacheSingleton = struct {
     const Self = @This();
@@ -32,21 +33,36 @@ pub const CapturedBufferedImagesCacheSingleton = struct {
     logUtil: ?*LogUtil = null,
     var cacheInterface: ?*AutomaticCacheInterface = null;
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInitializer();
+    }
+
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CacheInterface {
-        return Inheritance.upcast(?*CacheInterface, CapturedBufferedImagesCacheSingleton.cacheInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*CacheInterface, Inheritance.upcast(?*CacheInterface, CapturedBufferedImagesCacheSingleton.cacheInterface));
     }
     
 
@@ -57,12 +73,12 @@ pub const CapturedBufferedImagesCacheSingleton = struct {
         const STATIC_BLOCK: ?*String = String.literal("Static Block");
         const instance: ?*String = String.literal("CapturedBufferedImagesCacheSingleton");
         { // try
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, instance, STATIC_BLOCK });
-            CapturedBufferedImagesCacheSingleton.cacheInterface = Inheritance.cast(?*AutomaticCacheInterface, Inheritance.callStatic(CacheInterfaceFactory, "getInstance", .{ (CacheTypeFactory.getInstance().?.SET), (CachePolicyFactory.getInstance().?.ONE_MINUTE_FIVE_MAX) }));
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.END, instance, STATIC_BLOCK });
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, instance, STATIC_BLOCK });
+            CapturedBufferedImagesCacheSingleton.cacheInterface = Inheritance.upcast(@TypeOf(CapturedBufferedImagesCacheSingleton.cacheInterface), Inheritance.cast(?*AutomaticCacheInterface, Inheritance.callStatic(CacheInterfaceFactory, "getInstance", .{ (Inheritance.fieldPointer(CacheTypeFactory.getInstance().?, "SET").*), (Inheritance.fieldPointer(CachePolicyFactory.getInstance().?, "ONE_MINUTE_FIVE_MAX").*) })));
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "END").*, instance, STATIC_BLOCK });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, instance, STATIC_BLOCK, e });
+//             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, instance, STATIC_BLOCK, e });
     }
 };
 

@@ -27,48 +27,64 @@ pub const PathFindingThreadPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.PathFindingThreadPool";
     base: ThreadPool = undefined,
-    var instance: ?*ThreadPool = undefined;
+    var instance: ?*ThreadPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?*ThreadPool, Inheritance.callStatic(PathFindingThreadPool, "create3", .{ String.literal("PathFinding"), 1, 1 }));
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ThreadPool);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ThreadPool {
-        return Inheritance.upcast(?*ThreadPool, PathFindingThreadPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadPool, Inheritance.upcast(?*ThreadPool, PathFindingThreadPool.instance));
     }
     
 
     pub fn create3(poolName: ?*String, numThreads: i32, priority: i32) *Self {
-        _ = priority;
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ThreadPool, "create3", .{ poolName, numThreads, ThreadPool.NORMAL_PRIORITY }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(poolName, numThreads, priority);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, poolName: ?*String, numThreads: i32, priority: i32) void {
+        _ = &this;
+        _ = priority;
+        Inheritance.construct(&this.base, "create3", .{ poolName, numThreads, (jclinit_N65743: { Inheritance.clinit(ThreadPool); break :jclinit_N65743 Inheritance.Declaring(ThreadPool, "NORMAL_PRIORITY").NORMAL_PRIORITY; }) });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn runTaskWithPriority(self: *Self, task: ?*PriorityRunnable) void {
-        _ = Inheritance.call(&self.base, "runTaskWithPriority", .{ task });
+        _ = Inheritance.callSuper(&self.base, "runTaskWithPriority", .{ task });
     }
     
 
     pub fn runTask(self: *Self, task: ?*Runnable) void {
-        _ = Inheritance.call(&self.base, "runTask", .{ task });
+        _ = Inheritance.callSuper(&self.base, "runTask", .{ task });
     }
     
 
     pub fn startTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn completedTask(self: *Self, task: ?*Runnable) void {
         _ = task;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -25,6 +25,9 @@ const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathData;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //Used to correct user input for paths
 pub const AbPathUtilOld = struct {
@@ -33,12 +36,19 @@ pub const AbPathUtilOld = struct {
     logUtil: ?*LogUtil = null,
     abPathData: ?*AbPathData = null,
     filePathData: ?*FilePathData = null,
-    var instance: ?*AbPathUtilOld = undefined;
+    var instance: ?*AbPathUtilOld = null;
     const MIN: i32 = 4;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbPathUtilOld.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,71 +59,79 @@ pub const AbPathUtilOld = struct {
     
 
     pub fn getInstance() ?*AbPathUtilOld {
-        return Inheritance.upcast(?*AbPathUtilOld, AbPathUtilOld.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbPathUtilOld, Inheritance.upcast(?*AbPathUtilOld, AbPathUtilOld.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
-    pub fn getExtension(self: *Self, abFilePath: ?*AbFilePath) ?*String {
+    pub fn getExtension__AbFilePath(self: *Self, abFilePath: ?*AbFilePath) ?*String {
         return Inheritance.upcast(?*String, Inheritance.call(self, "getExtension", .{ Object.toString(Object.of(abFilePath)) }));
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getExtension(self: *Self, abPath: ?*AbPath) ?*String {
+    pub fn getExtension__AbPath(self: *Self, abPath: ?*AbPath) ?*String {
         return Inheritance.upcast(?*String, Inheritance.call(self, "getExtension", .{ Object.toString(Object.of(abPath)) }));
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getExtension(self: *Self, filePath: ?*String) ?*String {
-        if (filePath.?.length() < AbPathUtilOld.MIN) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Could not be a file path since its less that 4 characters"); break :exception error.Exception; }});
+    pub fn getExtension__String(self: *Self, filePath: ?*String) ?*String {
+        if (Inheritance.arithmetic(.less, filePath.?.length(), AbPathUtilOld.MIN)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Could not be a file path since its less that 4 characters") }; break :exception error.Exception; }});
         }
-        const beginIndex: i32 = filePath.?.length() - AbPathUtilOld.MIN;
+        const beginIndex: i32 = Inheritance.arithmetic(.subtract, filePath.?.length(), AbPathUtilOld.MIN);
         const extension: ?*String = Inheritance.upcast(?*String, Inheritance.call(filePath.?, "substring", .{ beginIndex + 1 }));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N66642: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66642 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("FileExtension: "), extension), self, String.literal("getExtension()") });
         }
-        return extension;
+        return Inheritance.upcast(?*String, extension);
     }
     
 
     // throws Exception
-    pub fn getWithoutExtension(self: *Self, abFilePath: ?*AbFilePath) ?*String {
+    pub fn getWithoutExtension__AbFilePath(self: *Self, abFilePath: ?*AbFilePath) ?*String {
         return Inheritance.upcast(?*String, Inheritance.call(self, "getWithoutExtension", .{ Object.toString(Object.of(abFilePath)) }));
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getWithoutExtension(self: *Self, abPath: ?*AbPath) ?*String {
+    pub fn getWithoutExtension__AbPath(self: *Self, abPath: ?*AbPath) ?*String {
         return Inheritance.upcast(?*String, Inheritance.call(self, "getWithoutExtension", .{ Object.toString(Object.of(abPath)) }));
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getWithoutExtension(self: *Self, filePath: ?*String) ?*String {
-        if (filePath.?.length() < AbPathUtilOld.MIN) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Could not be a file path since its less that 4 characters"); break :exception error.Exception; }});
+    pub fn getWithoutExtension__String(self: *Self, filePath: ?*String) ?*String {
+        if (Inheritance.arithmetic(.less, filePath.?.length(), AbPathUtilOld.MIN)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Could not be a file path since its less that 4 characters") }; break :exception error.Exception; }});
         }
-        const endIndex: i32 = filePath.?.length() - AbPathUtilOld.MIN;
+        const endIndex: i32 = Inheritance.arithmetic(.subtract, filePath.?.length(), AbPathUtilOld.MIN);
         const pathWithoutExtension: ?*String = Inheritance.upcast(?*String, filePath.?.substring2(0, endIndex));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N67210: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67210 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("FileWithoutExtension: "), pathWithoutExtension), self, String.literal("getWithoutExtension()") });
         }
-        return pathWithoutExtension;
+        return Inheritance.upcast(?*String, pathWithoutExtension);
     }
     
 
@@ -128,7 +146,7 @@ pub const AbPathUtilOld = struct {
     
 
     pub fn isValidStart(self: *Self, path: ?*String) bool {
-        if (Object.same(Inheritance.call(path.?, "charAt", .{ 0 }), self.abPathData.?.SEPARATORCHAR)) {
+        if (Object.same(Inheritance.call(path.?, "charAt", .{ 0 }), Inheritance.fieldPointer(self.abPathData.?, "SEPARATORCHAR").*)) {
             return true;
         } else {
             return false;
@@ -140,7 +158,7 @@ pub const AbPathUtilOld = struct {
         if (Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ path })) {
             return false;
         }
-        if (Object.same(Inheritance.call(path.?, "charAt", .{ path.?.length() - 1 }), self.abPathData.?.SEPARATORCHAR)) {
+        if (Object.same(Inheritance.call(path.?, "charAt", .{ path.?.length() - 1 }), Inheritance.fieldPointer(self.abPathData.?, "SEPARATORCHAR").*)) {
             return true;
         } else {
             return false;
@@ -151,30 +169,30 @@ pub const AbPathUtilOld = struct {
     pub fn adjustStart(self: *Self, pathParameter: ?*String) ?*String {
         var path = pathParameter;
         if (!Inheritance.call(self, "isValidStart", .{ path })) {
-            path = Inheritance.upcast(@TypeOf(path), String.plus(self.abPathData.?.SEPARATOR, path));
+            path = Inheritance.upcast(@TypeOf(path), String.plus(Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*, path));
         }
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
     
 
     pub fn adjustEnd(self: *Self, pathParameter: ?*String) ?*String {
         var path = pathParameter;
         if (!Inheritance.call(self, "isValidEnd", .{ path })) {
-            path = Inheritance.upcast(@TypeOf(path), String.plus(path, self.abPathData.?.SEPARATOR));
+            path = Inheritance.upcast(@TypeOf(path), String.plus(path, Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*));
         }
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
     
 
     pub fn adjust(self: *Self, pathParameter: ?*String) ?*String {
         var path = pathParameter;
         if (Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ path })) {
-            return Inheritance.upcast(?*String, self.abPathData.?.SEPARATOR);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*));
         }
-        if (Inheritance.call(path.?, "indexOf", .{ String.literal("\\") }) >= 0) {
-            path = Inheritance.upcast(@TypeOf(path), Inheritance.call(path.?, "replace", .{ '\\', self.abPathData.?.SEPARATORCHAR }));
+        if (Inheritance.arithmetic(.greater_equal, Inheritance.call(path.?, "indexOf", .{ String.literal("\\") }), 0)) {
+            path = Inheritance.upcast(@TypeOf(path), Inheritance.call(path.?, "replace", .{ '\\', Inheritance.fieldPointer(self.abPathData.?, "SEPARATORCHAR").* }));
         }
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
     
 
@@ -182,19 +200,19 @@ pub const AbPathUtilOld = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        var endIndex: i32 = Inheritance.call(categoryPath.?, "lastIndexOf", .{ self.abPathData.?.SEPARATOR });
+        var endIndex: i32 = Inheritance.call(categoryPath.?, "lastIndexOf", .{ Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").* });
         if (endIndex < 0) {
-            endIndex = Inheritance.call(categoryPath.?, "lastIndexOf", .{ self.filePathData.?.SEPARATORCHAR });
+            endIndex = Inheritance.call(categoryPath.?, "lastIndexOf", .{ Inheritance.fieldPointer(self.filePathData.?, "SEPARATORCHAR").* });
         }
         if (endIndex < 0) {
-            return categoryPath;
+            return Inheritance.upcast(?*String, categoryPath);
         }
         if (categoryPath.?.length() == endIndex + 1) {
             const categoryName: ?*String = Inheritance.upcast(?*String, categoryPath.?.substring2(0, endIndex));
             return Inheritance.upcast(?*String, Inheritance.call(self, "getNameFromPath", .{ categoryName }));
         } else {
             const categoryName: ?*String = Inheritance.upcast(?*String, Inheritance.call(categoryPath.?, "substring", .{ endIndex + 1 }));
-            return categoryName;
+            return Inheritance.upcast(?*String, categoryName);
         }
     }
     
@@ -204,9 +222,9 @@ pub const AbPathUtilOld = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        var endIndex: i32 = Inheritance.call(categoryPath.?, "lastIndexOf", .{ self.abPathData.?.SEPARATOR });
+        var endIndex: i32 = Inheritance.call(categoryPath.?, "lastIndexOf", .{ Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").* });
         if (endIndex < 0) {
-            endIndex = Inheritance.call(categoryPath.?, "lastIndexOf", .{ self.filePathData.?.SEPARATORCHAR });
+            endIndex = Inheritance.call(categoryPath.?, "lastIndexOf", .{ Inheritance.fieldPointer(self.filePathData.?, "SEPARATORCHAR").* });
         }
         if (endIndex < 0) {
             return Inheritance.upcast(?*AbPath, AbPath.createAbPath());
@@ -215,7 +233,7 @@ pub const AbPathUtilOld = struct {
             return Inheritance.upcast(?*AbPath, Inheritance.call(self, "removeNameFromPath", .{ categoryPath.?.substring2(0, endIndex - 1) }));
         } else {
             const categoryName: ?*String = Inheritance.upcast(?*String, categoryPath.?.substring2(0, endIndex));
-            return Inheritance.callStatic(AbPath, "create2", .{ categoryName, StringUtil.getInstance().?.EMPTY_STRING });
+            return Inheritance.callStatic(AbPath, "create2", .{ categoryName, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         }
     }
 };

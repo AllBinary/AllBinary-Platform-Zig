@@ -29,49 +29,64 @@ pub const NoHardware = struct {
     pub const java_name = "org.allbinary.logic.system.hardware.NoHardware";
     pub const java_interfaces = .{ HardwareInterface };
     // Implements HardwareInterface
-    var instance: ?*HardwareInterface = undefined;
+    var instance: ?*HardwareInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?*HardwareInterface, NoHardware.create());
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*HardwareInterface {
-        return Inheritance.upcast(?*HardwareInterface, NoHardware.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HardwareInterface, Inheritance.upcast(?*HardwareInterface, NoHardware.instance));
     }
     
 
     pub fn getComponent(self: *Self, index: i32) ?*HardwareComponentInterface {
         _ = index;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*HardwareComponentInterface, NoHardwareComponent.getInstance());
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return String.literal("No Hardware");
     }
     
 
     pub fn compareTo(self: *Self, hardwareInterface: ?*HardwareInterface) bool {
         _ = hardwareInterface;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn difference(self: *Self, hardwareInterface: ?*HardwareInterface) ?*ABHashtable {
         _ = hardwareInterface;
-        _ = self;
-        return Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*);
+        _ = &self;
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
 };
 

@@ -32,6 +32,7 @@ const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const UserConfiguration = @import("org/allbinary/business/user/modules/configuration/UserConfiguration.zig").UserConfiguration;
 const UserConfigurationData = @import("org/allbinary/business/user/modules/configuration/UserConfigurationData.zig").UserConfigurationData;
 const UserConfigurationInterface = @import("org/allbinary/business/user/modules/configuration/UserConfigurationInterface.zig").UserConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserConfigurationView = struct {
     const Self = @This();
@@ -45,51 +46,63 @@ pub const UserConfigurationView = struct {
     }
     
 
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
+        return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
-        this.userConfigurationInterface = Inheritance.cast(?*UserConfigurationInterface, UserConfiguration.create());
+        this.userConfigurationInterface = Inheritance.upcast(@TypeOf(this.userConfigurationInterface), Inheritance.cast(?*UserConfigurationInterface, UserConfiguration.create()));
         const childNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
-        const emailConfigurationNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ UserEmailConfigurationData.NAME, childNodeList }));
+        const emailConfigurationNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66137: { Inheritance.clinit(UserEmailConfigurationData); break :jclinit_N66137 Inheritance.Declaring(UserEmailConfigurationData, "NAME").NAME; }), childNodeList }));
         const userEmailConfigurationView: ?*UserEmailConfigurationView = Inheritance.callStatic(UserEmailConfigurationView, "create1", .{ emailConfigurationNode });
-        const userEmailConfigurationInterface: ?*UserEmailConfigurationInterface = Inheritance.cast(?*UserEmailConfigurationInterface, userEmailConfigurationView.?.getEmailConfigurationInterface());
+        const userEmailConfigurationInterface: ?*UserEmailConfigurationInterface = Inheritance.upcast(?*UserEmailConfigurationInterface, Inheritance.cast(?*UserEmailConfigurationInterface, userEmailConfigurationView.?.getEmailConfigurationInterface()));
         _ = Inheritance.call(this.userConfigurationInterface.?, "setUserEmailConfigurationInterface", .{ userEmailConfigurationInterface });
-        const timeCreatedNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ EntryData.getInstance().?.TIMECREATED, childNodeList }));
+        const timeCreatedNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "TIMECREATED").*, childNodeList }));
         const timeCreatedView: ?*TimeCreatedView = Inheritance.callStatic(TimeCreatedView, "create1", .{ timeCreatedNode });
         _ = Inheritance.call(this.userConfigurationInterface.?, "setTimeCreated", .{ timeCreatedView.?.getTimeCreated() });
-        const timeLastModifiedNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ EntryData.getInstance().?.LASTMODIFIED, childNodeList }));
+        const timeLastModifiedNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").*, childNodeList }));
         const timeLastModifiedView: ?*TimeLastModifiedView = Inheritance.callStatic(TimeLastModifiedView, "create1", .{ timeLastModifiedNode });
         _ = Inheritance.call(this.userConfigurationInterface.?, "setTimeLastModified", .{ timeLastModifiedView.?.getTimeLastModified() });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(userConfigurationInterface: ?*UserConfigurationInterface) *Self {
+    pub fn create1__UserConfigurationInterface(userConfigurationInterface: ?*UserConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__UserConfigurationInterface(userConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1__UserConfigurationInterface(this: *Self, userConfigurationInterface: ?*UserConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.userConfigurationInterface = userConfigurationInterface;
-        return this;
     }
     
 
     pub fn getUserConfigurationInterface(self: *Self) ?*UserConfigurationInterface {
-        return self.userConfigurationInterface;
+        return Inheritance.upcast(?*UserConfigurationInterface, self.userConfigurationInterface);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ UserConfigurationData.NAME }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66858: { Inheritance.clinit(UserConfigurationData); break :jclinit_N66858 Inheritance.Declaring(UserConfigurationData, "NAME").NAME; }) }));
         const userEmailConfigurationView: ?*UserEmailConfigurationView = Inheritance.callStatic(UserEmailConfigurationView, "create1", .{ self.userConfigurationInterface.?.getUserEmailConfigurationInterface() });
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(userEmailConfigurationView.?, "toXmlNode", .{ document }) });
         const timeCreatedView: ?*TimeCreatedView = Inheritance.callStatic(TimeCreatedView, "create1", .{ self.userConfigurationInterface.?.getTimeCreated() });
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(timeCreatedView.?, "toXmlNode", .{ document }) });
         const timeLastModifiedView: ?*TimeLastModifiedView = Inheritance.callStatic(TimeLastModifiedView, "create1", .{ self.userConfigurationInterface.?.getTimeLastModified() });
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(timeLastModifiedView.?, "toXmlNode", .{ document }) });
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

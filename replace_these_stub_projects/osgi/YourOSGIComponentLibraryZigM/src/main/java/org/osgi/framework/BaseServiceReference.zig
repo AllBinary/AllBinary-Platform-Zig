@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const ServiceReference = @import("org/osgi/framework/ServiceReference.zig").ServiceReference;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const BaseServiceReference = struct {
     const Self = @This();
@@ -29,26 +30,32 @@ pub const BaseServiceReference = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getProperty(self: *Self, key: ?*String) ?Object {
         _ = key;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getPropertyKeys(self: *Self) []?*String {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn compareTo(self: *Self, o: ?Object) i32 {
         _ = o;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

@@ -19,14 +19,15 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const File = @import("java/io/File.zig").File;
-// const FileFilter = @import("java/io/FileFilter.zig").FileFilter;
-// const FilenameFilter = @import("java/io/FilenameFilter.zig").FilenameFilter;
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const URI = @import("java/net/URI.zig").URI;
+const FileFilter = @import("java/io/FileFilter.zig").FileFilter;
+const FilenameFilter = @import("java/io/FilenameFilter.zig").FilenameFilter;
+const IOException = @import("java/io/IOException.zig").IOException;
+const URI = @import("java/net/URI.zig").URI;
 const TsUtil = @import("org/allbinary/TsUtil.zig").TsUtil;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const AbFileInterface = @import("org/allbinary/logic/io/file/AbFileInterface.zig").AbFileInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbFile = struct {
     const Self = @This();
@@ -34,11 +35,18 @@ pub const AbFile = struct {
     pub const java_interfaces = .{ AbFileInterface };
     file: ?*File = null,
     // Implements AbFileInterface
-    pub var NULL_FILE: ?*AbFile = undefined;
+    pub var NULL_FILE: ?*AbFile = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_FILE = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromRawPath", .{ StringUtil.getInstance().?.EMPTY_STRING }));
+        NULL_FILE = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromRawPath", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,38 +57,50 @@ pub const AbFile = struct {
 
     // throws Exception
     pub fn createAbFileWithChild(file: ?*AbFile, childPathName: ?*String) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ file.?.getFile(), childPathName }) });
     }
     
 
     // throws Exception
     pub fn createAbFile(filePath: ?*String) ?*AbFile {
-        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ Inheritance.callStatic(AbPath, "create2", .{ filePath, StringUtil.getInstance().?.EMPTY_STRING }).toFileSystemString() }) });
+        Self.jclinit();
+        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ Inheritance.callStatic(AbPath, "create2", .{ filePath, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).toFileSystemString() }) });
     }
     
 
     // throws Exception
     pub fn createAbFilePathAndName(filePath: ?*String, fileName: ?*String) ?*AbFile {
-        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ Inheritance.callStatic(AbPath, "create2", .{ filePath, StringUtil.getInstance().?.EMPTY_STRING }).toFileSystemString(), fileName }) });
+        Self.jclinit();
+        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ Inheritance.callStatic(AbPath, "create2", .{ filePath, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }).toFileSystemString(), fileName }) });
     }
     
 
     pub fn createAbFileFromAbPath(abPath: ?*AbPath) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ abPath.?.toFileSystemString() }) });
     }
     
 
     pub fn createAbFileFromRawPath(filePath: ?*String) ?*AbFile {
+        Self.jclinit();
         return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ filePath }) });
     }
     
 
     pub fn create1(file: ?*File) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*File) void {
+        _ = &this;
         this.initFields();
         this.file = file;
-        return this;
     }
     
 
@@ -177,7 +197,7 @@ pub const AbFile = struct {
     
 
     pub fn length(self: *Self) i64 {
-        return @as(i64, @intCast(self.file.?.length()));
+        return Inheritance.number(i64, self.file.?.length());
     }
     
 

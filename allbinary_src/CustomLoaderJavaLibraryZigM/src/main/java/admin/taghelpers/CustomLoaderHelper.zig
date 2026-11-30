@@ -24,6 +24,9 @@ const AppUrlGlobals = @import("org/allbinary/globals/AppUrlGlobals.zig").AppUrlG
 const URLGLOBALS = @import("org/allbinary/globals/URLGLOBALS.zig").URLGLOBALS;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomLoaderHelper = struct {
     const Self = @This();
@@ -38,28 +41,40 @@ pub const CustomLoaderHelper = struct {
     
 
     pub fn create2(hashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
-        _ = hashMap;
-        _ = pageContext;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit2(hashMap, pageContext);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        _ = hashMap;
+        _ = pageContext;
+        this.initFields();
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn getWebappPath(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
-            return Inheritance.upcast(?*String, Inheritance.receiverOf(org.allbinary.?.globals.?.URLGLOBALS.?, "getWebappPath").getWebappPath());
+            return Inheritance.upcast(?*String, URLGLOBALS.getWebappPath());
         }
         // catch (Exception e):
 //             return null;
@@ -68,15 +83,15 @@ pub const CustomLoaderHelper = struct {
 
     // throws Exception
     pub fn setWebappPath(self: *Self, path: ?*String) void {
-        _ = self;
+        _ = &self;
         { // try
             const urlGlobals: ?*AppUrlGlobals = AppUrlGlobals.create();
             _ = Inheritance.call(urlGlobals.?, "setWebappPath", .{ path });
             _ = Inheritance.callStatic(URLGLOBALS, "init", .{ urlGlobals });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("setWebappPath()"), e });
+//             if (Inheritance.call((jclinit_N66244: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66244 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("setWebappPath()"), e });
 //             }
     }
 };

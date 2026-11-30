@@ -27,17 +27,26 @@ const EventStrings = @import("org/allbinary/logic/util/event/EventStrings.zig").
 const BasicEventHandler = @import("org/allbinary/logic/util/event/handler/BasicEventHandler.zig").BasicEventHandler;
 const GeographicMapCellPositionEvent = @import("org/allbinary/media/graphics/geography/map/event/GeographicMapCellPositionEvent.zig").GeographicMapCellPositionEvent;
 const GeographicMapCellPositionEventListenerInterface = @import("org/allbinary/media/graphics/geography/map/event/GeographicMapCellPositionEventListenerInterface.zig").GeographicMapCellPositionEventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapCellPositionEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventHandler";
     base: BasicEventHandler = undefined,
     list: ?*BasicArrayList = null,
-    var instance: ?*GeographicMapCellPositionEventHandler = undefined;
+    var instance: ?*GeographicMapCellPositionEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GeographicMapCellPositionEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,17 +55,25 @@ pub const GeographicMapCellPositionEventHandler = struct {
     
 
     pub fn getInstance() ?*GeographicMapCellPositionEventHandler {
-        return Inheritance.upcast(?*GeographicMapCellPositionEventHandler, GeographicMapCellPositionEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GeographicMapCellPositionEventHandler, Inheritance.upcast(?*GeographicMapCellPositionEventHandler, GeographicMapCellPositionEventHandler.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -69,13 +86,13 @@ pub const GeographicMapCellPositionEventHandler = struct {
 
     pub fn removeAllListeners(self: *Self) void {
         _ = self.list.?.clear();
-        _ = self.base.removeAllListeners();
+        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
     }
     
 
     pub fn removeListener(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -85,14 +102,14 @@ pub const GeographicMapCellPositionEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66579: { index -= 1; break :value_N66579 index; } >= 0) {
             { // try
-                const miniMapLayer: ?*MiniMapLayer = Inheritance.cast(?*MiniMapLayer, Inheritance.call(self.list.?, "get", .{ index }));
+                const miniMapLayer: ?*MiniMapLayer = Inheritance.upcast(?*MiniMapLayer, Inheritance.cast(?*MiniMapLayer, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.call(miniMapLayer.?, "onGeographicMapCellPositionEvent", .{ Inheritance.cast(?*GeographicMapCellPositionEvent, eventObject) });
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, EventStrings.getInstance().?.FIRE_EVENT, e });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
-        _ = Inheritance.call(&self.base, "fireEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "fireEvent", .{ eventObject });
     }
     
 
@@ -106,11 +123,11 @@ pub const GeographicMapCellPositionEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N67018: { index -= 1; break :value_N67018 index; } >= 0) {
             { // try
-                const miniMapLayer: ?*MiniMapLayer = Inheritance.cast(?*MiniMapLayer, Inheritance.call(self.list.?, "get", .{ index }));
+                const miniMapLayer: ?*MiniMapLayer = Inheritance.upcast(?*MiniMapLayer, Inheritance.cast(?*MiniMapLayer, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.call(miniMapLayer.?, "onRemoveGeographicMapCellPositionEvent", .{ Inheritance.cast(?*GeographicMapCellPositionEvent, eventObject) });
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, EventStrings.getInstance().?.FIRE_EVENT, e });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
         var eventListenerInterface: ?*EventListenerInterface = null;
@@ -120,12 +137,12 @@ pub const GeographicMapCellPositionEventHandler = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(list.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(list.?, "get", .{ index })));
                 geographicMapCellPositionEventListenerInterface = Inheritance.upcast(@TypeOf(geographicMapCellPositionEventListenerInterface), (Inheritance.cast(?*GeographicMapCellPositionEventListenerInterface, eventListenerInterface)));
                 _ = Inheritance.call(geographicMapCellPositionEventListenerInterface.?, "onRemoveGeographicMapCellPositionEvent", .{ Inheritance.cast(?*GeographicMapCellPositionEvent, eventObject) });
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, EventStrings.getInstance().?.FIRE_EVENT, e });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
     }
@@ -133,7 +150,7 @@ pub const GeographicMapCellPositionEventHandler = struct {
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const geographicMapCellPositionEventListenerInterface: ?*GeographicMapCellPositionEventListenerInterface = Inheritance.upcast(?*GeographicMapCellPositionEventListenerInterface, (Inheritance.cast(?*GeographicMapCellPositionEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(geographicMapCellPositionEventListenerInterface.?, "onGeographicMapCellPositionEvent", .{ Inheritance.cast(?*GeographicMapCellPositionEvent, eventObject) });
     }

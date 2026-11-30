@@ -23,6 +23,7 @@ const PaymentData = @import("org/allbinary/business/user/commerce/money/payment/
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const StoreValidationTransformTag = @import("tags/StoreValidationTransformTag.zig").StoreValidationTransformTag;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentTag = struct {
     const Self = @This();
@@ -33,9 +34,15 @@ pub const PaymentTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = StoreValidationTransformTag.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -44,26 +51,26 @@ pub const PaymentTag = struct {
         { // try
             _ = Inheritance.call(self, "setName", .{ String.literal("Basic Payment View") });
             _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.payment.ValidationView") });
-            if (Inheritance.receiver(self, "getCommand").getCommand() != null) {
-                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ PaymentData.VIEW }) == 0 or Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ PaymentData.CHANGE }) == 0 or Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ PaymentData.ADDNEW }) == 0) {
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.INSERT }) == 0) {
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.DELETE }) == 0) {
+            if (!Object.isNull(Inheritance.receiver(self, "getCommand").getCommand())) {
+                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N65894: { Inheritance.clinit(PaymentData); break :jclinit_N65894 Inheritance.Declaring(PaymentData, "VIEW").VIEW; }) }) == 0 or Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N65941: { Inheritance.clinit(PaymentData); break :jclinit_N65941 Inheritance.Declaring(PaymentData, "CHANGE").CHANGE; }) }) == 0 or Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N65989: { Inheritance.clinit(PaymentData); break :jclinit_N65989 Inheritance.Declaring(PaymentData, "ADDNEW").ADDNEW; }) }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "INSERT").* }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "DELETE").* }) == 0) {
                     return Inheritance.fieldPointer(self, "EVAL_BODY_INCLUDE").*;
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ PaymentData.SELECT }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N66146: { Inheritance.clinit(PaymentData); break :jclinit_N66146 Inheritance.Declaring(PaymentData, "SELECT").SELECT; }) }) == 0) {
                     return Inheritance.fieldPointer(self, "EVAL_BODY_INCLUDE").*;
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()) }; break :exception error.Exception; }});
                 }
-                return self.base.doStartTag();
+                return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
             }
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Command Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Command Null") }; break :exception error.Exception; }});
         }
         // catch (LicensingException e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagLicensingRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

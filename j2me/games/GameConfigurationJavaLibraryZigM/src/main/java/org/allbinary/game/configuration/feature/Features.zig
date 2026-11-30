@@ -45,11 +45,18 @@ pub const Features = struct {
     commonStrings: ?*CommonStrings = null,
     list: ?*BasicArrayList = null,
     defaultList: ?*BasicArrayList = null,
-    var SINGLETON: ?Object = undefined;
+    var SINGLETON: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,21 +68,29 @@ pub const Features = struct {
     
 
     pub fn getInstance() ?*Features {
+        Self.jclinit();
         if (Object.same(Features.SINGLETON, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             Features.SINGLETON = Inheritance.upcast(@TypeOf(Features.SINGLETON), Features.create());
         }
-        return Inheritance.cast(?*Features, Features.SINGLETON);
+        return Inheritance.upcast(?*Features, Inheritance.upcast(?*Features, Inheritance.cast(?*Features, Features.SINGLETON)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
         this.defaultList = Inheritance.upcast(@TypeOf(this.defaultList), BasicArrayListD.create());
         _ = this.init();
-        return this;
     }
     
 

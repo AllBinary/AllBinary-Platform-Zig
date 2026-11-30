@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const ShippingInterface = @import("org/allbinary/business/user/commerce/shipping/modules/ShippingInterface.zig").ShippingInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const ShippingMethodsInterface = struct {
@@ -29,9 +30,9 @@ pub const ShippingMethodsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getShippingInterfaceFn: *const fn (pointer: *anyopaque, name: ?*String) ?*ShippingInterface,
-    getDefaultFn: *const fn (pointer: *anyopaque) ?*ShippingInterface,
+    getFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getShippingInterfaceFn: *const fn (interface_pointer: *anyopaque, name: ?*String) ?*ShippingInterface,
+    getDefaultFn: *const fn (interface_pointer: *anyopaque) ?*ShippingInterface,
 
     pub fn get(self: *Self) ?*BasicArrayList {
         return self.getFn(self.pointer);
@@ -51,22 +52,23 @@ pub const ShippingMethodsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn get(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn get(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "get").get());
             }
-            fn getShippingInterface(pointer: *anyopaque, name: ?*String) ?*ShippingInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*ShippingInterface, Inheritance.receiver(implementation, "getShippingInterface").getShippingInterface(name));
+            fn getShippingInterface(interface_pointer: *anyopaque, name: ?*String) ?*ShippingInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*ShippingInterface, Inheritance.call(implementation, "getShippingInterface", .{ name }));
             }
-            fn getDefault(pointer: *anyopaque) ?*ShippingInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDefault(interface_pointer: *anyopaque) ?*ShippingInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*ShippingInterface, Inheritance.receiver(implementation, "getDefault").getDefault());
             }
         };

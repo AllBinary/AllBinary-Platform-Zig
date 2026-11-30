@@ -27,11 +27,19 @@ pub const CollidableAlwaysPickupNeverCollideBehaviorFactory = struct {
     pub const java_name = "org.allbinary.game.collision.CollidableAlwaysPickupNeverCollideBehaviorFactory";
     base: CollidableBaseBehaviorFactory = undefined,
     instance: ?*CollidableAlwaysPickupNeverCollideBehavior = null,
-    var instanceC: ?*CollidableAlwaysPickupNeverCollideBehaviorFactory = undefined;
+    var instanceC: ?*CollidableAlwaysPickupNeverCollideBehaviorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = CollidableAlwaysPickupNeverCollideBehaviorFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CollidableBaseBehaviorFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,22 +47,30 @@ pub const CollidableAlwaysPickupNeverCollideBehaviorFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CollidableBaseBehaviorFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*CollidableAlwaysPickupNeverCollideBehaviorFactory {
-        return Inheritance.upcast(?*CollidableAlwaysPickupNeverCollideBehaviorFactory, CollidableAlwaysPickupNeverCollideBehaviorFactory.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*CollidableAlwaysPickupNeverCollideBehaviorFactory, Inheritance.upcast(?*CollidableAlwaysPickupNeverCollideBehaviorFactory, CollidableAlwaysPickupNeverCollideBehaviorFactory.instanceC));
     }
     
 
     pub fn createBehavior(self: *Self) ?*CollidableBaseBehavior {
-        return Inheritance.upcast(?*CollidableBaseBehavior, self.instance);
+        return Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.upcast(?*CollidableBaseBehavior, self.instance));
     }
 };
 

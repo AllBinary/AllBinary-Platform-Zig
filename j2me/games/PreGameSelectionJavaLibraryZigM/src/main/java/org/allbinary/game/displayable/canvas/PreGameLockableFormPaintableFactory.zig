@@ -23,6 +23,7 @@ const ItemPaintableFactory = @import("org/allbinary/graphics/form/ItemPaintableF
 const PaintableForm = @import("org/allbinary/graphics/form/PaintableForm.zig").PaintableForm;
 const ScrollCurrentSelectionForm = @import("org/allbinary/graphics/form/ScrollCurrentSelectionForm.zig").ScrollCurrentSelectionForm;
 const PreGameLockablePaintable = @import("org/allbinary/game/displayable/canvas/PreGameLockablePaintable.zig").PreGameLockablePaintable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PreGameLockableFormPaintableFactory = struct {
     const Self = @This();
@@ -39,11 +40,17 @@ pub const PreGameLockableFormPaintableFactory = struct {
     pub fn create1(lockedIndex: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ItemPaintableFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(lockedIndex);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, lockedIndex: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.lockedIndex = lockedIndex;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

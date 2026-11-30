@@ -22,11 +22,18 @@ pub const ApplicationConfiguration = struct {
     fullscreen: bool = false,
     showTitleBar: bool = false,
     progressBarView: bool = false,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -38,16 +45,25 @@ pub const ApplicationConfiguration = struct {
     
 
     pub fn getInstance() ?*ApplicationConfiguration {
+        Self.jclinit();
         if (Object.same(ApplicationConfiguration.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             ApplicationConfiguration.instance = Inheritance.upcast(@TypeOf(ApplicationConfiguration.instance), ApplicationConfiguration.create());
         }
-        return Inheritance.cast(?*ApplicationConfiguration, ApplicationConfiguration.instance);
+        return Inheritance.upcast(?*ApplicationConfiguration, Inheritance.upcast(?*ApplicationConfiguration, Inheritance.cast(?*ApplicationConfiguration, ApplicationConfiguration.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             _ = this.read();
@@ -55,7 +71,6 @@ pub const ApplicationConfiguration = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
-        return this;
     }
     
 
@@ -70,7 +85,7 @@ pub const ApplicationConfiguration = struct {
 
     // throws Exception
     pub fn write(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 

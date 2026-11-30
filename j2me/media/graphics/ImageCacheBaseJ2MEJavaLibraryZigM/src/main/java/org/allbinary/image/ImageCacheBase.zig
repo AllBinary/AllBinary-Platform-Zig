@@ -64,6 +64,13 @@ pub const ImageCacheBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         {
             var index: i32 = @as(i32, @intCast(this.listOfList.len)) - 1;
@@ -77,16 +84,15 @@ pub const ImageCacheBase = struct {
             this.availableListOfList[@intCast(index)] = Inheritance.upcast(@TypeOf(this.availableListOfList[@intCast(index)]), BasicArrayListD.create());
             }
         }
-        return this;
     }
     
 
     pub fn getImage(self: *Self, resourceId: ?Object) ?*Image {
         const imageCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.hashtable.?, "get", .{ resourceId }));
         if (Object.isNull(imageCanBeNull)) {
-            return Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+            return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, (jclinit_N66803: { Inheritance.clinit(NullImage); break :jclinit_N66803 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
         }
-        return Inheritance.cast(?*Image, imageCanBeNull);
+        return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, Inheritance.cast(?*Image, imageCanBeNull)));
     }
     
 
@@ -124,10 +130,10 @@ pub const ImageCacheBase = struct {
         if (foundIndex != -1) {
             if (self.availableListOfList[@intCast(foundIndex)].?.size() > 0) {
                 const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.availableListOfList[@intCast(foundIndex)]);
-                return Inheritance.cast(?*Image, Inheritance.call(list.?, "removeAt", .{ list.?.size() - 1 }));
+                return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, Inheritance.cast(?*Image, Inheritance.call(list.?, "removeAt", .{ list.?.size() - 1 }))));
             }
         }
-        return Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        return Inheritance.upcast(?*Image, Inheritance.upcast(?*Image, (jclinit_N67764: { Inheritance.clinit(NullImage); break :jclinit_N67764 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; })));
     }
     
 
@@ -136,7 +142,7 @@ pub const ImageCacheBase = struct {
         _ = caller;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -144,7 +150,7 @@ pub const ImageCacheBase = struct {
     // throws Exception
     pub fn getWithKey(self: *Self, key: ?Object) ?*Image {
         _ = key;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -186,18 +192,18 @@ pub const ImageCacheBase = struct {
     
 
     pub fn getHashtableP(self: *Self) ?*ABHashtable {
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
     
 
     pub fn init(self: *Self, image: ?*Image) void {
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn initProgress(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

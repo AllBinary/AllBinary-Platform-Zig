@@ -40,9 +40,15 @@ pub const FallingPickupLayer = struct {
     pub fn create1(remoteInfo: ?*RemoteInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PickupLayer, "create7", .{ FallingPickupLayer.NAME, remoteInfo, 0, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }), Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 0, 0 }), ViewPosition.getInstanceD() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(remoteInfo);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, remoteInfo: ?*RemoteInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ FallingPickupLayer.NAME, remoteInfo, 0, (jclinit_N65959: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N65959 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }), Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 0, 0 }), ViewPosition.getInstanceD() });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -53,7 +59,7 @@ pub const FallingPickupLayer = struct {
     
 
     pub fn implmentsTickableInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
 };

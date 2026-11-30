@@ -29,39 +29,45 @@ pub const ABStack = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Stack.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn push(self: *Self, item: ?Object) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.call(&self.base, "push", .{ item }));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callSuper(&self.base, "push", .{ item })));
     }
     
 
     pub fn pop(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.base.pop());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.receiver(&self.base, "pop").pop()));
     }
     
 
     pub fn peek(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.base.peek());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.receiver(&self.base, "peek").peek()));
     }
     
 
     pub fn empty(self: *Self) bool {
-        return self.base.empty();
+        return Inheritance.receiver(&self.base, "empty").empty();
     }
     
 
     pub fn search(self: *Self, obj: ?Object) i32 {
-        return Inheritance.call(&self.base, "search", .{ obj });
+        return Inheritance.callSuper(&self.base, "search", .{ obj });
     }
     
 
     pub fn removeElement(self: *Self, obj: ?Object) bool {
-        return Inheritance.call(&self.base, "removeElement", .{ obj });
+        return Inheritance.callSuper(&self.base, "removeElement", .{ obj });
     }
 };
 

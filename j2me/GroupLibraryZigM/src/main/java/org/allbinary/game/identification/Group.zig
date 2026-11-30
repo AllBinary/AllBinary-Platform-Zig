@@ -42,15 +42,21 @@ pub const Group = struct {
     pub fn create2(teamName: ?*String, teamId: i16) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(teamName, teamId);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, teamName: ?*String, teamId: i16) void {
+        _ = &this;
         this.initFields();
         this.teamId = teamId;
         _ = Inheritance.call(this, "setName", .{ teamName });
-        return this;
     }
     
 
     pub fn getGroupName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -72,7 +78,7 @@ pub const Group = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.string;
+        return Inheritance.upcast(?*String, self.string);
     }
 };
 

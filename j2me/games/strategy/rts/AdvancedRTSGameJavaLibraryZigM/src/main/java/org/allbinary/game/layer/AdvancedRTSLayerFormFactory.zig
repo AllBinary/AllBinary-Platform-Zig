@@ -26,6 +26,7 @@ const ScrollSelectionForm = @import("org/allbinary/graphics/form/ScrollSelection
 const ItemArraySingletonFactoryInterface = @import("org/allbinary/graphics/form/item/ItemArraySingletonFactoryInterface.zig").ItemArraySingletonFactoryInterface;
 const RTSLayer = @import("org/allbinary/game/layer/RTSLayer.zig").RTSLayer;
 const RTSScrollSelectionFormFactory = @import("org/allbinary/game/layer/RTSScrollSelectionFormFactory.zig").RTSScrollSelectionFormFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AdvancedRTSLayerFormFactory = struct {
     const Self = @This();
@@ -43,7 +44,14 @@ pub const AdvancedRTSLayerFormFactory = struct {
     pub fn create2(label: ?*String, itemArrayFactoryInterface: ?*ItemArraySingletonFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RTSLayerFormFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(label, itemArrayFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, label: ?*String, itemArrayFactoryInterface: ?*ItemArraySingletonFactoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         var scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, ScrollSelectionForm.getNullScrollSelectionForm());
         { // try
@@ -52,16 +60,15 @@ pub const AdvancedRTSLayerFormFactory = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(this.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, this, commonStrings.?.CONSTRUCTOR, e });
+//             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
         this.scrollSelectionForm = scrollSelectionForm;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance(self: *Self, rtsLayer: ?*RTSLayer) ?*ScrollSelectionForm {
         _ = rtsLayer;
-        return self.scrollSelectionForm;
+        return Inheritance.upcast(?*ScrollSelectionForm, self.scrollSelectionForm);
     }
 };
 

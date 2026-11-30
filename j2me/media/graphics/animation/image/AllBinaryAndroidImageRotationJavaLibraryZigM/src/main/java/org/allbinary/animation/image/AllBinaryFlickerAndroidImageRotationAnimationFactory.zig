@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
-// const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
 const Animation = @import("org/allbinary/animation/Animation.zig").Animation;
 const AnimationBehaviorFactory = @import("org/allbinary/animation/AnimationBehaviorFactory.zig").AnimationBehaviorFactory;
 const AnimationInterfaceFactoryInterface = @import("org/allbinary/animation/AnimationInterfaceFactoryInterface.zig").AnimationInterfaceFactoryInterface;
@@ -29,6 +29,7 @@ const AngleFactory = @import("org/allbinary/math/AngleFactory.zig").AngleFactory
 const AngleInfo = @import("org/allbinary/math/AngleInfo.zig").AngleInfo;
 const ScaleProperties = @import("org/allbinary/media/ScaleProperties.zig").ScaleProperties;
 const AllBinaryFlickerAndroidImageRotationAnimation = @import("org/allbinary/animation/image/AllBinaryFlickerAndroidImageRotationAnimation.zig").AllBinaryFlickerAndroidImageRotationAnimation;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryFlickerAndroidImageRotationAnimationFactory = struct {
     const Self = @This();
@@ -39,22 +40,28 @@ pub const AllBinaryFlickerAndroidImageRotationAnimationFactory = struct {
     // Implements AnimationInterfaceFactoryInterface
 
     fn initFields(this: *Self) void {
-        this.image = Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        this.image = Inheritance.upcast(?*Image, (jclinit_N65878: { Inheritance.clinit(NullImage); break :jclinit_N65878 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }));
         
         
     }
     
 
     pub fn create5(image: ?*Image, width: i32, height: i32, angleIncrement: i16, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
-        _ = width;
-        _ = height;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(image, width, height, angleIncrement, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, image: ?*Image, width: i32, height: i32, angleIncrement: i16, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        _ = width;
+        _ = height;
         this.initFields();
         _ = Inheritance.call(this, "setImage", .{ image });
         this.angleIncrement = angleIncrement;
         this.animationBehaviorFactory = animationBehaviorFactory;
-        return this;
     }
     
 
@@ -62,7 +69,7 @@ pub const AllBinaryFlickerAndroidImageRotationAnimationFactory = struct {
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(ImageCopyUtil.getInstance().?, "createImage", .{ self.getImage() }));
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(AllBinaryFlickerAndroidImageRotationAnimation, "create5", .{ self.getImage(), image, Inheritance.callStatic(AngleInfo, "getInstance", .{ self.angleIncrement }), AngleFactory.getInstance().?.TOTAL_ANGLE, self.animationBehaviorFactory.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(AllBinaryFlickerAndroidImageRotationAnimation, "create5", .{ self.getImage(), image, Inheritance.callStatic(AngleInfo, "getInstance", .{ self.angleIncrement }), Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, self.animationBehaviorFactory.?.getOrCreateInstance() }));
     }
     
 
@@ -77,13 +84,13 @@ pub const AllBinaryFlickerAndroidImageRotationAnimationFactory = struct {
     
 
     pub fn getImage(self: *Self) ?*Image {
-        return self.image;
+        return Inheritance.upcast(?*Image, self.image);
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -29,6 +29,7 @@ const FtpConfiguration = @import("org/allbinary/logic/communication/ftp/configur
 const FtpConfigurationData = @import("org/allbinary/logic/communication/ftp/configuration/FtpConfigurationData.zig").FtpConfigurationData;
 const FtpConfigurationInterface = @import("org/allbinary/logic/communication/ftp/configuration/FtpConfigurationInterface.zig").FtpConfigurationInterface;
 const FtpConfigurationMapping = @import("org/allbinary/logic/communication/ftp/configuration/FtpConfigurationMapping.zig").FtpConfigurationMapping;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FtpConfigurationView = struct {
     const Self = @This();
@@ -41,31 +42,43 @@ pub const FtpConfigurationView = struct {
     }
     
 
-    pub fn create1(node: ?*Node) *Self {
+    pub fn create1__Node(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Node(node);
+        return this;
+    }
+
+    pub fn jinit1__Node(this: *Self, node: ?*Node) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setFtpConfigurationInterface", .{ Inheritance.cast(?*FtpConfigurationInterface, FtpConfiguration.create()) });
         const chileNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, node.?.getChildNodes());
-        const server: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ FtpConfigurationData.SERVER, chileNodeList }));
+        const server: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ (jclinit_N65955: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N65955 Inheritance.Declaring(FtpConfigurationData, "SERVER").SERVER; }), chileNodeList }));
         _ = Inheritance.call(this.getFtpConfigurationInterface().?, "setServer", .{ server });
-        const userName: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ FtpConfigurationData.USERNAME, chileNodeList }));
+        const userName: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ (jclinit_N66059: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66059 Inheritance.Declaring(FtpConfigurationData, "USERNAME").USERNAME; }), chileNodeList }));
         _ = Inheritance.call(this.getFtpConfigurationInterface().?, "setUserName", .{ userName });
-        const password: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ FtpConfigurationData.PASSWORD, chileNodeList }));
+        const password: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ (jclinit_N66163: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66163 Inheritance.Declaring(FtpConfigurationData, "PASSWORD").PASSWORD; }), chileNodeList }));
         _ = Inheritance.call(this.getFtpConfigurationInterface().?, "setPassword", .{ password });
-        const path: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ FtpConfigurationData.PATH, chileNodeList }));
+        const path: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ (jclinit_N66267: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66267 Inheritance.Declaring(FtpConfigurationData, "PATH").PATH; }), chileNodeList }));
         _ = Inheritance.call(this.getFtpConfigurationInterface().?, "setPath", .{ path });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(ftpConfigurationInterface: ?*FtpConfigurationInterface) *Self {
+    pub fn create1__FtpConfigurationInterface(ftpConfigurationInterface: ?*FtpConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__FtpConfigurationInterface(ftpConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1__FtpConfigurationInterface(this: *Self, ftpConfigurationInterface: ?*FtpConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setFtpConfigurationInterface", .{ ftpConfigurationInterface });
-        return this;
     }
     
 
@@ -73,13 +86,13 @@ pub const FtpConfigurationView = struct {
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const ftpConfigurationMapping: ?*FtpConfigurationMapping = Inheritance.callStatic(FtpConfigurationMapping, "create1", .{ self.getFtpConfigurationInterface() });
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, ftpConfigurationMapping.?.toHashMap());
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, FtpConfigurationData.NAME, hashMap }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N66607: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66607 Inheritance.Declaring(FtpConfigurationData, "NAME").NAME; }), hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     pub fn getFtpConfigurationInterface(self: *Self) ?*FtpConfigurationInterface {
-        return self.ftpConfigurationInterface;
+        return Inheritance.upcast(?*FtpConfigurationInterface, self.ftpConfigurationInterface);
     }
     
 

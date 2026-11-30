@@ -39,8 +39,8 @@ pub const AllBinaryGameLayerManager = struct {
     foregroundBasicColor: ?*BasicColor = null,
     gameInfo: ?*GameInfo = null,
     playerGameInputCompositeInterface: ?*PlayerGameInputCompositeInterface = null,
-    var NULL_ALLBINARY_LAYER_MANAGER: ?Object = undefined;
-    pub var ID: ?*Integer = undefined;
+    var NULL_ALLBINARY_LAYER_MANAGER: ?Object = null;
+    pub var ID: ?*Integer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -48,26 +48,43 @@ pub const AllBinaryGameLayerManager = struct {
         ID = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 22 }));
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryLayerManager);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         
         
         
-        this.playerGameInputCompositeInterface = Inheritance.upcast(?*PlayerGameInputCompositeInterface, NullPlayerGameInputComposite.NULL_PLAYER_GAME_INPUT_COMPOSITE);
+        this.playerGameInputCompositeInterface = Inheritance.upcast(?*PlayerGameInputCompositeInterface, (jclinit_N66356: { Inheritance.clinit(NullPlayerGameInputComposite); break :jclinit_N66356 Inheritance.Declaring(NullPlayerGameInputComposite, "NULL_PLAYER_GAME_INPUT_COMPOSITE").NULL_PLAYER_GAME_INPUT_COMPOSITE; }));
     }
     
 
     pub fn getNullInstance() ?*AllBinaryGameLayerManager {
+        Self.jclinit();
         if (Object.same(AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
-            AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER = Inheritance.upcast(@TypeOf(AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER), Inheritance.callStatic(AllBinaryGameLayerManager, "create3", .{ Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*, GameInfo.NONE }));
+            AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER = Inheritance.upcast(@TypeOf(AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER), Inheritance.callStatic(AllBinaryGameLayerManager, "create3", .{ Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*, (jclinit_N66101: { Inheritance.clinit(GameInfo); break :jclinit_N66101 Inheritance.Declaring(GameInfo, "NONE").NONE; }) }));
         }
-        return Inheritance.cast(?*AllBinaryGameLayerManager, AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER);
+        return Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.cast(?*AllBinaryGameLayerManager, AllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER)));
     }
     
 
     pub fn create3(backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor, gameInfo: ?*GameInfo) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryLayerManager.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(backgroundBasicColor, foregroundBasicColor, gameInfo);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor, gameInfo: ?*GameInfo) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.backgroundBasicColor = backgroundBasicColor;
         this.foregroundBasicColor = foregroundBasicColor;
@@ -76,7 +93,6 @@ pub const AllBinaryGameLayerManager = struct {
         Inheritance.fieldPointer(itemColorFactory.?, "PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(itemColorFactory.?, "PAINT").*), this.foregroundBasicColor.?.intValue());
         this.gameInfo = gameInfo;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -86,12 +102,12 @@ pub const AllBinaryGameLayerManager = struct {
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getBackgroundBasicColor(self: *Self) ?*BasicColor {
-        return self.backgroundBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.backgroundBasicColor);
     }
     
 
@@ -102,7 +118,7 @@ pub const AllBinaryGameLayerManager = struct {
     
 
     pub fn getForegroundBasicColor(self: *Self) ?*BasicColor {
-        return self.foregroundBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.foregroundBasicColor);
     }
     
 
@@ -113,7 +129,7 @@ pub const AllBinaryGameLayerManager = struct {
     
 
     pub fn getGameInfo(self: *Self) ?*GameInfo {
-        return self.gameInfo;
+        return Inheritance.upcast(?*GameInfo, self.gameInfo);
     }
     
 
@@ -128,7 +144,7 @@ pub const AllBinaryGameLayerManager = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            layerProcessorInterfaceArray[@intCast(index)] = Inheritance.cast(?*LayerProcessor, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            layerProcessorInterfaceArray[@intCast(index)] = Inheritance.upcast(@TypeOf(layerProcessorInterfaceArray[@intCast(index)]), Inheritance.cast(?*LayerProcessor, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             }
         }
         _ = Inheritance.call(self, "setLayerProcessorArray", .{ layerProcessorInterfaceArray });
@@ -141,7 +157,7 @@ pub const AllBinaryGameLayerManager = struct {
     
 
     pub fn getPlayerGameInputCompositeInterface(self: *Self) ?*PlayerGameInputCompositeInterface {
-        return self.playerGameInputCompositeInterface;
+        return Inheritance.upcast(?*PlayerGameInputCompositeInterface, self.playerGameInputCompositeInterface);
     }
 };
 

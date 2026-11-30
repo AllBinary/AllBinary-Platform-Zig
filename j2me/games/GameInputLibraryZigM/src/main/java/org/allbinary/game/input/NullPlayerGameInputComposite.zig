@@ -30,40 +30,54 @@ pub const NullPlayerGameInputComposite = struct {
     pub const java_name = "org.allbinary.game.input.NullPlayerGameInputComposite";
     pub const java_interfaces = .{ PlayerGameInputCompositeInterface };
     // Implements PlayerGameInputCompositeInterface
-    pub var NULL_PLAYER_GAME_INPUT_COMPOSITE: ?*NullPlayerGameInputComposite = undefined;
+    pub var NULL_PLAYER_GAME_INPUT_COMPOSITE: ?*NullPlayerGameInputComposite = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PLAYER_GAME_INPUT_COMPOSITE = NullPlayerGameInputComposite.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     // throws Exception
     pub fn processInput(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         _ = layerManager;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn initInputProcessors(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getPlayerGameInput(self: *Self) ?*PlayerGameInput {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*PlayerGameInput, NoPlayerGameInput.getInstance());
     }
 };

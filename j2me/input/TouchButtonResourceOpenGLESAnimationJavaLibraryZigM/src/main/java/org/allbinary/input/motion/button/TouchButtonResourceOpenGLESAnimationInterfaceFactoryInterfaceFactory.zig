@@ -33,20 +33,26 @@ pub const TouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory =
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory, "create1", .{ String.literal("OpenGL TouchButton Animations") }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ String.literal("OpenGL TouchButton Animations") });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn init(self: *Self, level: i32) void {
-        _ = Inheritance.call(&self.base, "initImageCache", .{ OpenGLImageCacheFactory.getInstance(), level });
+        _ = Inheritance.callSuper(&self.base, "initImageCache", .{ OpenGLImageCacheFactory.getInstance(), level });
     }
     
 
     pub fn isFeature(self: *Self) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.call(Features.getInstance().?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             return true;
         } else {

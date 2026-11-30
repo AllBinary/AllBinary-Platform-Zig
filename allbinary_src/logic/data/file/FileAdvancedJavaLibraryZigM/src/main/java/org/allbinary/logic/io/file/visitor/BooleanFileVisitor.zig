@@ -41,38 +41,44 @@ pub const BooleanFileVisitor = struct {
     pub fn create1(filterStringBasicArrayList: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(filterStringBasicArrayList);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, filterStringBasicArrayList: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setFilterStringBasicArrayList", .{ filterStringBasicArrayList });
-        _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Filter BasicArrayList: "), Object.toString(Object.of(this.getFilterStringBasicArrayList()))), this, this.commonStrings.?.CONSTRUCTOR });
-        return this;
+        _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Filter BasicArrayList: "), Object.toString(Object.of(this.getFilterStringBasicArrayList()))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
     }
     
 
-    pub fn visit(self: *Self, anyType: ?Object) ?Object {
-        return Inheritance.cast(?Object, Inheritance.call(self, "visit", .{ Inheritance.cast(?*AbFile, anyType) }));
+    pub fn visit__Any(self: *Self, anyType: ?Object) ?Object {
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.cast(?Object, Inheritance.call(self, "visit", .{ Inheritance.cast(?*AbFile, anyType) }))));
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn visit(self: *Self, file: ?*AbFile) ?*Boolean {
+    pub fn visit__AbFile(self: *Self, file: ?*AbFile) ?*Boolean {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getFilterStringBasicArrayList());
         const size: i32 = list.?.size();
         var nextFileFilterString: ?*String = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            nextFileFilterString = Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ index }));
+            nextFileFilterString = Inheritance.upcast(@TypeOf(nextFileFilterString), Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ index })));
             if (Inheritance.receiverOf(Inheritance.call(self, "visit", .{ file, nextFileFilterString }).?, "booleanValue").booleanValue()) {
-                return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66334: { Inheritance.clinit(Boolean); break :jclinit_N66334 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
             }
             }
         }
-        return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66423: { Inheritance.clinit(Boolean); break :jclinit_N66423 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn getFilterStringBasicArrayList(self: *Self) ?*BasicArrayList {
-        return self.filterStringBasicArrayList;
+        return Inheritance.upcast(?*BasicArrayList, self.filterStringBasicArrayList);
     }
     
 
@@ -84,8 +90,8 @@ pub const BooleanFileVisitor = struct {
     pub fn visit2(self: *Self, file: ?*AbFile, fileNameString: ?*String) ?*Boolean {
         _ = file;
         _ = fileNameString;
-        _ = self;
-        return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        _ = &self;
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66611: { Inheritance.clinit(Boolean); break :jclinit_N66611 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
 };
 

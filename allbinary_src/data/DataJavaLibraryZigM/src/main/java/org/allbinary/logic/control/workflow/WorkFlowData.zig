@@ -26,11 +26,18 @@ pub const WorkFlowData = struct {
     WORKFLOW: ?*String = null,
     NAME: ?*String = null,
     DATA: ?*String = null,
-    var instance: ?*WorkFlowData = undefined;
+    var instance: ?*WorkFlowData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WorkFlowData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const WorkFlowData = struct {
     
 
     pub fn getInstance() ?*WorkFlowData {
-        return Inheritance.upcast(?*WorkFlowData, WorkFlowData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WorkFlowData, Inheritance.upcast(?*WorkFlowData, WorkFlowData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

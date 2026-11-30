@@ -60,25 +60,31 @@ pub const HorizontaRotationManeuverAI = struct {
     pub fn create2(ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(ownerLayerInterface, gameInput);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
         this.rotationAnimationInterface = Inheritance.upcast(@TypeOf(this.rotationAnimationInterface), Inheritance.receiver(rotationAnimationInterfaceCompositeInterface.?, "getRotationAnimationInterface").getRotationAnimationInterface());
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
         this.baseVelocityInterface = Inheritance.upcast(@TypeOf(this.baseVelocityInterface), velocityInterfaceCompositeInterface.?.getVelocityProperties());
-        this.velocityInterface = Inheritance.cast(?*VelocityInterface, this.baseVelocityInterface);
-        const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.cast(?*RotationAnimationInterface, this.rotationAnimationInterface);
+        this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), Inheritance.cast(?*VelocityInterface, this.baseVelocityInterface));
+        const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.upcast(?*RotationAnimationInterface, Inheritance.cast(?*RotationAnimationInterface, this.rotationAnimationInterface));
         const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.receiverOf(Inheritance.receiver(rotationAnimationInterface.?, "getAngleInfoP").getAngleInfoP().?, "getAngleIncrementInfo").getAngleIncrementInfo());
         _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue").intValue() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn transition(self: *Self) void {
-        const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.cast(?*RotationAnimationInterface, self.rotationAnimationInterface);
+        const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.upcast(?*RotationAnimationInterface, Inheritance.cast(?*RotationAnimationInterface, self.rotationAnimationInterface));
         const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.receiverOf(Inheritance.receiver(rotationAnimationInterface.?, "getAngleInfoP").getAngleInfoP().?, "getAngleIncrementInfo").getAngleIncrementInfo());
-        const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
         _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue").intValue() });
         const allbinaryLayer: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
         _ = Inheritance.call(allbinaryLayer.?, "setPosition", .{ Inheritance.receiver(allbinaryLayer.?, "getXP").getXP(), 1, Inheritance.receiver(allbinaryLayer.?, "getZP").getZP() });
@@ -104,28 +110,28 @@ pub const HorizontaRotationManeuverAI = struct {
         }
         const index: i32 = self.circularIndexUtil.?.getIndex();
         if (@rem(index, self.currentSpeedDivisor) == 0 and @rem(index, 2) == 0) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.UP });
-            _ = Inheritance.call(self.velocityInterface.?, "limitMaxXYVelocity", .{ (divide_N67853: { const left_N67853 = Inheritance.receiver(self.velocityInterface.?, "getMaxForwardVelocity").getMaxForwardVelocity(); const right_N67853 = self.currentSpeedDivisor; break :divide_N67853 if (comptime @typeInfo(@TypeOf(left_N67853)) == .int or @TypeOf(left_N67853) == comptime_int) @divTrunc(left_N67853, right_N67853) else left_N67853 / right_N67853; }) });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N67811: { Inheritance.clinit(Canvas); break :jclinit_N67811 Inheritance.Declaring(Canvas, "UP").UP; }) });
+            _ = Inheritance.call(self.velocityInterface.?, "limitMaxXYVelocity", .{ Inheritance.divide(Inheritance.receiver(self.velocityInterface.?, "getMaxForwardVelocity").getMaxForwardVelocity(), self.currentSpeedDivisor) });
         }
         _ = self.circularIndexUtil.?.next();
         if (frame == Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "LEFT_FRAME").*.?, "intValue").intValue()) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_NUM0 });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N68059: { Inheritance.clinit(Canvas); break :jclinit_N68059 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; }) });
         } else if (frame == Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue").intValue()) {
-            _ = Inheritance.call(&self.base, "processKeyAI", .{ Canvas.KEY_POUND });
+            _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N68017: { Inheritance.clinit(Canvas); break :jclinit_N68017 Inheritance.Declaring(Canvas, "KEY_POUND").KEY_POUND; }) });
         }
     }
     
 
     pub fn reverse(self: *Self) void {
-        const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.cast(?*RotationAnimationInterface, self.rotationAnimationInterface);
+        const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.upcast(?*RotationAnimationInterface, Inheritance.cast(?*RotationAnimationInterface, self.rotationAnimationInterface));
         const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.receiverOf(Inheritance.receiver(rotationAnimationInterface.?, "getAngleInfoP").getAngleInfoP().?, "getAngleIncrementInfo").getAngleIncrementInfo());
         const frame: i32 = Inheritance.receiver(self.rotationAnimationInterface.?, "getFrame").getFrame();
         if (frame == Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "LEFT_FRAME").*.?, "intValue").intValue()) {
-            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
+            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
             _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue").intValue() });
             _ = self.baseVelocityInterface.?.zero();
         } else if (frame == Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue").intValue()) {
-            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
+            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
             _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "LEFT_FRAME").*.?, "intValue").intValue() });
             _ = self.baseVelocityInterface.?.zero();
         }
@@ -153,8 +159,8 @@ pub const HorizontaRotationManeuverAI = struct {
     
 
     pub fn getId(self: *Self) i32 {
-        _ = self;
-        return ArtificialIntelligence.AI_ID;
+        _ = &self;
+        return (jclinit_N69146: { Inheritance.clinit(ArtificialIntelligence); break :jclinit_N69146 Inheritance.Declaring(ArtificialIntelligence, "AI_ID").AI_ID; });
     }
 };
 

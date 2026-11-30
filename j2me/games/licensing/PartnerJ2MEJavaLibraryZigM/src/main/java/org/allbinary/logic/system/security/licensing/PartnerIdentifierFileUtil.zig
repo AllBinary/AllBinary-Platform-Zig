@@ -31,11 +31,18 @@ pub const PartnerIdentifierFileUtil = struct {
     pub const java_name = "org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil";
     logUtil: ?*LogUtil = null,
     FILE_NAME: ?*String = null,
-    var instance: ?*PartnerIdentifierFileUtil = undefined;
+    var instance: ?*PartnerIdentifierFileUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PartnerIdentifierFileUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +51,23 @@ pub const PartnerIdentifierFileUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PartnerIdentifierFileUtil {
-        return Inheritance.upcast(?*PartnerIdentifierFileUtil, PartnerIdentifierFileUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PartnerIdentifierFileUtil, Inheritance.upcast(?*PartnerIdentifierFileUtil, PartnerIdentifierFileUtil.instance));
     }
     
 
@@ -68,12 +83,12 @@ pub const PartnerIdentifierFileUtil = struct {
                 partnerString = Inheritance.callStatic(String, "create3", .{ chars, 0, size });
             }
             _ = inputStreamReader.?.close();
-            return partnerString;
+            return Inheritance.upcast(?*String, partnerString);
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET").*, e });
-//             return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*);
+//             return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*));
     }
 };
 

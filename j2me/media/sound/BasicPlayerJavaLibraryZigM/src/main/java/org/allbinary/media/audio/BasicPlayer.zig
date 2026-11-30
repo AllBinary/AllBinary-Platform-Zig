@@ -53,34 +53,40 @@ pub const BasicPlayer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setLoopCount", .{ 0 });
-        _ = Inheritance.call(this, "setState", .{ Player.UNREALIZED });
-        return this;
+        _ = Inheritance.call(this, "setState", .{ (jclinit_N66046: { Inheritance.clinit(Player); break :jclinit_N66046 Inheritance.Declaring(Player, "UNREALIZED").UNREALIZED; }) });
     }
     
 
     pub fn getContentType(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn getControl(self: *Self, controlType: ?*String) ?*Control {
         _ = controlType;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Control, NullControl.create());
     }
     
 
     pub fn getControls(self: *Self) []?*Control {
-        _ = self;
+        _ = &self;
         return array_N66236: { const array_N66236_array = allocator.alloc(?*Control, @intCast(0)) catch unreachable; @memset(array_N66236_array, null); break :array_N66236 array_N66236_array; };
     }
     
 
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -113,31 +119,31 @@ pub const BasicPlayer = struct {
     
 
     pub fn getDuration(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn getMediaTime(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn deallocate(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws MediaException
     pub fn prefetch(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws MediaException
     pub fn realize(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -169,7 +175,7 @@ pub const BasicPlayer = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(self, "setState", .{ Player.STARTED });
+        _ = Inheritance.call(self, "setState", .{ (jclinit_N67121: { Inheritance.clinit(Player); break :jclinit_N67121 Inheritance.Declaring(Player, "STARTED").STARTED; }) });
     }
     
 
@@ -178,14 +184,14 @@ pub const BasicPlayer = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(self, "setState", .{ Player.PREFETCHED });
+        _ = Inheritance.call(self, "setState", .{ (jclinit_N67206: { Inheritance.clinit(Player); break :jclinit_N67206 Inheritance.Declaring(Player, "PREFETCHED").PREFETCHED; }) });
     }
     
 
     pub fn setVolume(self: *Self, leftVolume: i32, rightVolume: i32) void {
         _ = leftVolume;
         _ = rightVolume;
-        _ = self;
+        _ = &self;
     }
 };
 

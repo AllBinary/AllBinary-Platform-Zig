@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DefaultListModelHelper = struct {
     const Self = @This();
@@ -38,10 +39,16 @@ pub const DefaultListModelHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.vector = Inheritance.upcast(@TypeOf(this.vector), BasicArrayListD.create());
         this.defaultListModel = DefaultListModel.create();
-        return this;
     }
     
 
@@ -51,7 +58,7 @@ pub const DefaultListModelHelper = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const moduleName: ?*String = Inheritance.cast(?*String, Inheritance.call(self.vector.?, "get", .{ index }));
+            const moduleName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.vector.?, "get", .{ index })));
             _ = Inheritance.call(self.defaultListModel.?, "addElement", .{ moduleName });
             }
         }
@@ -59,7 +66,7 @@ pub const DefaultListModelHelper = struct {
     
 
     pub fn getListModel(self: *Self) ?*ListModel {
-        return Inheritance.cast(?*ListModel, self.defaultListModel);
+        return Inheritance.upcast(?*ListModel, Inheritance.upcast(?*ListModel, Inheritance.cast(?*ListModel, self.defaultListModel)));
     }
     
 

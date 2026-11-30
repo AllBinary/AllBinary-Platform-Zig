@@ -36,29 +36,35 @@ pub const ScoreableAddOnlyForHud = struct {
     pub fn create1(scoreVectorGraphic: ?*ScoreHudWidget) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Scoreable, "create1", .{ 0 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(scoreVectorGraphic);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, scoreVectorGraphic: ?*ScoreHudWidget) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ 0 });
         this.initFields();
         this.scoreHudWidget = scoreVectorGraphic;
         _ = Inheritance.call(this.getScoreHudWidget().?, "set", .{ 0 });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn removePoints(self: *Self, points: i32) void {
         _ = points;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addPoints(self: *Self, points: i32) void {
-        _ = Inheritance.call(&self.base, "addPoints", .{ points });
+        _ = Inheritance.callSuper(&self.base, "addPoints", .{ points });
         _ = Inheritance.call(self.getScoreHudWidget().?, "add", .{ points });
     }
     
 
     pub fn getScoreHudWidget(self: *Self) ?*ScoreHudWidget {
-        return self.scoreHudWidget;
+        return Inheritance.upcast(?*ScoreHudWidget, self.scoreHudWidget);
     }
 };
 

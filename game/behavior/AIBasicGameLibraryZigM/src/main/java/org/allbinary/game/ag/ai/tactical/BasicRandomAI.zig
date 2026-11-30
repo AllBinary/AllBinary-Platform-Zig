@@ -44,7 +44,7 @@ pub const BasicRandomAI = struct {
         this.i_random = 0;
         
         
-        this.keyArray = @constCast(&[_]i32{ Canvas.UP, Canvas.DOWN, Canvas.LEFT, Canvas.RIGHT, Canvas.KEY_NUM1, Canvas.KEY_NUM7, Canvas.KEY_NUM9 })[0..];
+        this.keyArray = @constCast(&[_]i32{ (jclinit_N65986: { Inheritance.clinit(Canvas); break :jclinit_N65986 Inheritance.Declaring(Canvas, "UP").UP; }), (jclinit_N66002: { Inheritance.clinit(Canvas); break :jclinit_N66002 Inheritance.Declaring(Canvas, "DOWN").DOWN; }), (jclinit_N66018: { Inheritance.clinit(Canvas); break :jclinit_N66018 Inheritance.Declaring(Canvas, "LEFT").LEFT; }), (jclinit_N66034: { Inheritance.clinit(Canvas); break :jclinit_N66034 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }), (jclinit_N66050: { Inheritance.clinit(Canvas); break :jclinit_N66050 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }), (jclinit_N66066: { Inheritance.clinit(Canvas); break :jclinit_N66066 Inheritance.Declaring(Canvas, "KEY_NUM7").KEY_NUM7; }), (jclinit_N66082: { Inheritance.clinit(Canvas); break :jclinit_N66082 Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9; }) })[0..];
         this.myRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
     }
     
@@ -52,12 +52,18 @@ pub const BasicRandomAI = struct {
     pub fn create4(ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput, inputProbability: ?*InputProbability, visitor: ?*Visitor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(ownerLayerInterface, gameInput, inputProbability, visitor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput, inputProbability: ?*InputProbability, visitor: ?*Visitor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.inputProbability = inputProbability;
         this.visitor = visitor;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

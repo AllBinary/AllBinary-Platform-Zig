@@ -31,22 +31,28 @@ pub const DirectoryBooleanFileVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
-    pub fn visit(self: *Self, anyType: ?Object) ?Object {
-        return Inheritance.cast(?Object, Inheritance.call(self, "visit", .{ Inheritance.cast(?*AbFile, anyType) }));
+    pub fn visit__Any(self: *Self, anyType: ?Object) ?Object {
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.cast(?Object, Inheritance.call(self, "visit", .{ Inheritance.cast(?*AbFile, anyType) }))));
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn visit(self: *Self, file: ?*AbFile) ?*Boolean {
-        _ = self;
+    pub fn visit__AbFile(self: *Self, file: ?*AbFile) ?*Boolean {
+        _ = &self;
         if (file.?.isDirectory()) {
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65827: { Inheritance.clinit(Boolean); break :jclinit_N65827 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
-        return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65850: { Inheritance.clinit(Boolean); break :jclinit_N65850 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
 };
 

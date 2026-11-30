@@ -27,9 +27,9 @@ pub const AdvertisementImageInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getFileNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getUrlFn: *const fn (pointer: *anyopaque) ?*String,
-    getTwoDimensionalConstraintFn: *const fn (pointer: *anyopaque) ?*TwoDimensionalConstraintInterface,
+    getFileNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getUrlFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTwoDimensionalConstraintFn: *const fn (interface_pointer: *anyopaque) ?*TwoDimensionalConstraintInterface,
 
     pub fn getFileName(self: *Self) ?*String {
         return self.getFileNameFn(self.pointer);
@@ -49,22 +49,23 @@ pub const AdvertisementImageInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getFileName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFileName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFileName").getFileName());
             }
-            fn getUrl(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUrl(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUrl").getUrl());
             }
-            fn getTwoDimensionalConstraint(pointer: *anyopaque) ?*TwoDimensionalConstraintInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTwoDimensionalConstraint(interface_pointer: *anyopaque) ?*TwoDimensionalConstraintInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*TwoDimensionalConstraintInterface, Inheritance.receiver(implementation, "getTwoDimensionalConstraint").getTwoDimensionalConstraint());
             }
         };

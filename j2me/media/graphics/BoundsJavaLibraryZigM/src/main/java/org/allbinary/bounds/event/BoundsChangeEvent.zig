@@ -30,14 +30,20 @@ pub const BoundsChangeEvent = struct {
     pub fn create1(rectangle: ?*Rectangle) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ rectangle }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(rectangle);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, rectangle: ?*Rectangle) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ rectangle });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getRectangle(self: *Self) ?*Rectangle {
-        return Inheritance.cast(?*Rectangle, Inheritance.receiver(self, "getSource").getSource());
+        return Inheritance.upcast(?*Rectangle, Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, Inheritance.receiver(self, "getSource").getSource())));
     }
 };
 

@@ -26,22 +26,28 @@ pub const AdvertisementProcessorInterface = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn start(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn stop(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -33,14 +33,20 @@ pub const InputAutomationRobotChangeEvent = struct {
     pub fn create1(inputAutomationRobotInterfaceWrapper: ?*InputAutomationRobotInterfaceWrapper) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(inputAutomationRobotInterfaceWrapper);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, inputAutomationRobotInterfaceWrapper: ?*InputAutomationRobotInterfaceWrapper) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setInputAutomationRobotInterfaceWrapper", .{ inputAutomationRobotInterfaceWrapper });
-        return this;
     }
     
 
     pub fn getInputAutomationRobotInterfaceWrapper(self: *Self) ?*InputAutomationRobotInterfaceWrapper {
-        return self.inputAutomationRobotInterfaceWrapper;
+        return Inheritance.upcast(?*InputAutomationRobotInterfaceWrapper, self.inputAutomationRobotInterfaceWrapper);
     }
     
 

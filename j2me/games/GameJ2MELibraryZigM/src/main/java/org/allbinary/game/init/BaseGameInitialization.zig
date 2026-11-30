@@ -53,11 +53,18 @@ pub const BaseGameInitialization = struct {
     gameInitialized: bool = false,
     allLoaded: bool = false,
     // Implements GameInitializationInterface
-    pub var NULL_BASE_GAME_INITIALIZATION: ?*BaseGameInitialization = undefined;
+    pub var NULL_BASE_GAME_INITIALIZATION: ?*BaseGameInitialization = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_BASE_GAME_INITIALIZATION = Inheritance.callStatic(BaseGameInitialization, "create2", .{ array_N66215: { const array_N66215_array = allocator.alloc(?*ResourceInitialization, @intCast(0)) catch unreachable; @memset(array_N66215_array, null); break :array_N66215 array_N66215_array; }, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -74,26 +81,33 @@ pub const BaseGameInitialization = struct {
     
 
     pub fn create2(resourceInitializationArray: []?*ResourceInitialization, portion: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(resourceInitializationArray, portion);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, resourceInitializationArray: []?*ResourceInitialization, portion: i32) void {
+        _ = &this;
         this.initFields();
         this.resourceInitializationArray = resourceInitializationArray;
         this.portion = portion;
-        return this;
     }
     
 
     // throws Exception
     pub fn initKey(self: *Self, portion: i32) void {
         _ = portion;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn initKeyMapping(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, portion: i32) void {
         _ = portion;
-        _ = self;
+        _ = &self;
         if (Inheritance.call(ChangedGameFeatureListener.getInstance().?, "isChangedFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "INPUT_MAPPING").* })) {
             _ = Inheritance.call(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "init", .{ abeClientInformation });
             _ = Inheritance.call(ProgressCanvasFactory.getInstance().?, "addNormalPortion", .{ 50, String.literal("Game Keys") });
@@ -150,7 +164,7 @@ pub const BaseGameInitialization = struct {
     
 
     pub fn resourceAnimationChange(self: *Self) bool {
-        _ = self;
+        _ = &self;
         const changedGameFeatureListener: ?*ChangedGameFeatureListener = Inheritance.upcast(?*ChangedGameFeatureListener, ChangedGameFeatureListener.getInstance());
         const gameConfigurationCentral: ?*GameConfigurationCentral = Inheritance.upcast(?*GameConfigurationCentral, GameConfigurationCentral.getInstance());
         if (Inheritance.call(changedGameFeatureListener.?, "isChangedGameConfiguration", .{ Inheritance.fieldPointer(gameConfigurationCentral.?, "SCALE").* })) {

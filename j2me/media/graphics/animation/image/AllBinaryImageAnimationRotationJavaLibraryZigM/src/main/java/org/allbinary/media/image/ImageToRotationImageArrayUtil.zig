@@ -25,29 +25,44 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageToRotationImageArrayUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageToRotationImageArrayUtil";
-    var instance: ?*ImageToRotationImageArrayUtil = undefined;
+    var instance: ?*ImageToRotationImageArrayUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageToRotationImageArrayUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ImageToRotationImageArrayUtil {
-        return Inheritance.upcast(?*ImageToRotationImageArrayUtil, ImageToRotationImageArrayUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageToRotationImageArrayUtil, Inheritance.upcast(?*ImageToRotationImageArrayUtil, ImageToRotationImageArrayUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn generate(self: *Self, image: ?*Image, angleIncrement: i32, totalAngle: i32) []?*Image {
-        _ = self;
+        _ = &self;
         const imageRotationUtil: ?*ImageRotationUtil = Inheritance.upcast(?*ImageRotationUtil, ImageRotationUtil.getInstance());
         const totalFrames: i32 = @divTrunc(totalAngle, angleIncrement);
         const imageArray: []?*Image = array_N65861: { const array_N65861_array = allocator.alloc(?*Image, @intCast(totalFrames)) catch unreachable; @memset(array_N65861_array, null); break :array_N65861 array_N65861_array; };

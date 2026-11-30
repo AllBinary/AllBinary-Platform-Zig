@@ -31,12 +31,19 @@ pub const AllBinarySensor = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     // Implements AllBinarySensorListener
-    pub var NULL_ALLBINARY_SENSOR: ?*AllBinarySensor = undefined;
+    pub var NULL_ALLBINARY_SENSOR: ?*AllBinarySensor = null;
     var max: i32 = 100;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_ALLBINARY_SENSOR = AllBinarySensor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,36 +53,45 @@ pub const AllBinarySensor = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn update(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setMax(max_: i32) void {
+        Self.jclinit();
         AllBinarySensor.max = Inheritance.upcast(@TypeOf(AllBinarySensor.max), max_);
     }
     
 
     pub fn getMax() i32 {
+        Self.jclinit();
         return AllBinarySensor.max;
     }
     
 
     pub fn getId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return AllBinarySensor.getMax();
     }
     

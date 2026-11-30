@@ -45,10 +45,16 @@ pub const UpKeyEventHandlerBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -67,7 +73,7 @@ pub const UpKeyEventHandlerBase = struct {
 
     pub fn removeListenerSingleThreaded(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListenerSingleThreaded", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListenerSingleThreaded", .{ eventListenerInterface });
     }
     
 
@@ -76,7 +82,7 @@ pub const UpKeyEventHandlerBase = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -86,7 +92,7 @@ pub const UpKeyEventHandlerBase = struct {
             var index: i32 = self.list.?.size();
             while (value_N66560: { index -= 1; break :value_N66560 index; } >= 0) {
             { // try
-                const playerGameInput: ?*PlayerGameInput = Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(playerGameInput.?, "onUpKeyEvent", .{ eventObject });
             }
             // catch (Exception e):
@@ -97,7 +103,7 @@ pub const UpKeyEventHandlerBase = struct {
         var eventListenerInterface: ?*EventListenerInterface = null;
         while (index < Inheritance.receiverOf(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "size").size()) {
             { // try
-                eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index }));
+                eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(Inheritance.fieldPointer(self, "eventListenerInterfaceList").*.?, "get", .{ index })));
                 _ = Inheritance.call(self, "processForInteger", .{ eventObject, eventListenerInterface });
             }
             // catch (Exception e):
@@ -109,8 +115,8 @@ pub const UpKeyEventHandlerBase = struct {
 
     // throws Exception
     pub fn processForInteger(self: *Self, eventObject: ?*Integer, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const upKeyEventListenerInterface: ?*UpKeyEventListenerInterface = Inheritance.cast(?*UpKeyEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const upKeyEventListenerInterface: ?*UpKeyEventListenerInterface = Inheritance.upcast(?*UpKeyEventListenerInterface, Inheritance.cast(?*UpKeyEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(upKeyEventListenerInterface.?, "onUpKeyEvent", .{ eventObject });
     }
     
@@ -124,7 +130,7 @@ pub const UpKeyEventHandlerBase = struct {
             var index: i32 = 0;
             while (index < self.list.?.size()) : (index += 1) {
             { // try
-                const eventListenerInterface: ?*EventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.list.?, "get", .{ index }));
+                const eventListenerInterface: ?*EventListenerInterface = Inheritance.upcast(?*EventListenerInterface, Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ UpKeyEventHandlerBase.LISTENER_LABEL });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(eventListenerInterface)) });
             }

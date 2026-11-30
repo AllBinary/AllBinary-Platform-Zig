@@ -32,16 +32,22 @@ pub const CollidableAlwaysPickupNeverCollideBehavior = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableNeverCollideBehavior, "create1", .{ true }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ true });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getCollisionTypeWith(self: *Self, layerInterface: ?*AllBinaryLayer) ?*CollisionType {
         _ = layerInterface;
-        _ = self;
-        return Inheritance.upcast(?*CollisionType, Inheritance.fieldPointer(CollisionTypeFactory.getInstance().?, "PICKUP").*);
+        _ = &self;
+        return Inheritance.upcast(?*CollisionType, Inheritance.upcast(?*CollisionType, Inheritance.fieldPointer(CollisionTypeFactory.getInstance().?, "PICKUP").*));
     }
 };
 

@@ -24,22 +24,36 @@ const NoButtonsTouchInputFactory = @import("org/allbinary/input/motion/button/No
 pub const TouchButtonsBuilderFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonsBuilderFactory";
-    pub var NO_TOUCH_BUTTON_BUILDER_FACTORY: ?*TouchButtonsBuilderFactory = undefined;
+    pub var NO_TOUCH_BUTTON_BUILDER_FACTORY: ?*TouchButtonsBuilderFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NO_TOUCH_BUTTON_BUILDER_FACTORY = TouchButtonsBuilderFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self) ?*BaseTouchInput {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*BaseTouchInput, NoButtonsTouchInputFactory.getInstance());
     }
 };

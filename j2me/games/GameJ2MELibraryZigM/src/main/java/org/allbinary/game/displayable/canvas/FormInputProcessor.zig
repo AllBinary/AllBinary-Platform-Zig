@@ -66,11 +66,17 @@ pub const FormInputProcessor = struct {
     pub fn create1(allBinaryGameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(allBinaryGameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.allBinaryGameCanvas = allBinaryGameCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -92,7 +98,7 @@ pub const FormInputProcessor = struct {
             if (Inheritance.call(self.platformKeyFactory.?, "isEnter", .{ input })) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.inputFactory.?, "KEY_CODE_LABEL").* }).?, "appendint", .{ keyCode }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(self.inputFactory.?, "DEVICE_ID_LABEL").* }).?, "appendint", .{ deviceId }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "gameInputStrings").*.?, "KEY_RELEASED").* });
                 const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(GameKeyFactory.getInstance().?, "KEY_NUM0").*);
-                const gameKeyEventSourceInterface: ?*GameKeyEventSourceInterface = Inheritance.cast(?*GameKeyEventSourceInterface, canvas);
+                const gameKeyEventSourceInterface: ?*GameKeyEventSourceInterface = Inheritance.upcast(?*GameKeyEventSourceInterface, Inheritance.cast(?*GameKeyEventSourceInterface, canvas));
                 const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.call(self.gameKeyEventFactory.?, "getInstanceForInput", .{ gameKeyEventSourceInterface, gameKey }));
                 _ = Inheritance.call(self.upGameKeyEventHandler.?, "fireEvent", .{ gameKeyEvent });
                 _ = Inheritance.call(Inheritance.call(self.upGameKeyEventHandler.?, "getInstanceForDevice", .{ deviceId }).?, "fireEvent", .{ gameKeyEvent });

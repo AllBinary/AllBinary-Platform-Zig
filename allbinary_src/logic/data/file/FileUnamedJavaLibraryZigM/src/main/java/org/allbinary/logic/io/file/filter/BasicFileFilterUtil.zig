@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const FileFilter = @import("java/io/FileFilter.zig").FileFilter;
+const FileFilter = @import("java/io/FileFilter.zig").FileFilter;
 const IncludeFileExtensionsBooleanFileVisitor = @import("org/allbinary/logic/io/file/visitor/IncludeFileExtensionsBooleanFileVisitor.zig").IncludeFileExtensionsBooleanFileVisitor;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
@@ -32,7 +32,13 @@ pub const BasicFileFilterUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -40,7 +46,7 @@ pub const BasicFileFilterUtil = struct {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(vector.?, "add", .{ extension });
         const includeFileExtensionsBooleanFileVisitor: ?*IncludeFileExtensionsBooleanFileVisitor = Inheritance.callStatic(IncludeFileExtensionsBooleanFileVisitor, "create1", .{ vector });
-        return Inheritance.cast(?*FileFilter, Inheritance.callStatic(VisitorFileFilter, "create1", .{ includeFileExtensionsBooleanFileVisitor }));
+        return Inheritance.upcast(?*FileFilter, Inheritance.upcast(?*FileFilter, Inheritance.cast(?*FileFilter, Inheritance.callStatic(VisitorFileFilter, "create1", .{ includeFileExtensionsBooleanFileVisitor }))));
     }
 };
 

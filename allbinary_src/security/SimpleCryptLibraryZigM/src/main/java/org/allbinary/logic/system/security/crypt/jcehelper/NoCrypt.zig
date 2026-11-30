@@ -28,18 +28,24 @@ pub const NoCrypt = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn encrypt(self: *Self, array: []i8) []i8 {
-        _ = self;
+        _ = &self;
         return array;
     }
     
 
     pub fn decrypt(self: *Self, array: []i8) []i8 {
-        _ = self;
+        _ = &self;
         return array;
     }
 };

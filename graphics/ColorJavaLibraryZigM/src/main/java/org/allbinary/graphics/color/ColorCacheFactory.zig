@@ -25,11 +25,19 @@ const CachePolicyFactory = @import("org/allbinary/logic/util/cache/CachePolicyFa
 const CacheTypeFactory = @import("org/allbinary/logic/util/cache/CacheTypeFactory.zig").CacheTypeFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ColorCacheableFactory = @import("org/allbinary/graphics/color/ColorCacheableFactory.zig").ColorCacheableFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ColorCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.ColorCacheFactory";
     var cacheInterface: ?*AutomaticCacheInterface = null;
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInitializer();
+    }
     
 
     // Java static initializer: call this once at startup
@@ -38,24 +46,32 @@ pub const ColorCacheFactory = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const STATIC_BLOCK: ?*String = String.literal("Static Block");
         { // try
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, ColorCacheFactory, STATIC_BLOCK });
-            ColorCacheFactory.cacheInterface = Inheritance.upcast(@TypeOf(ColorCacheFactory.cacheInterface), Inheritance.callStatic(AutomaticCacheInterfaceFactory, "getInstance", .{ ColorCacheableFactory.create(), CacheTypeFactory.getInstance().?.CACHE, CachePolicyFactory.getInstance().?.THIRTY_MINUTES_TEN_THOUSAND_MAX }));
-            _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.END, ColorCacheFactory, STATIC_BLOCK });
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(ColorCacheFactory)))), STATIC_BLOCK });
+            ColorCacheFactory.cacheInterface = Inheritance.upcast(@TypeOf(ColorCacheFactory.cacheInterface), Inheritance.callStatic(AutomaticCacheInterfaceFactory, "getInstance", .{ ColorCacheableFactory.create(), Inheritance.fieldPointer(CacheTypeFactory.getInstance().?, "CACHE").*, Inheritance.fieldPointer(CachePolicyFactory.getInstance().?, "THIRTY_MINUTES_TEN_THOUSAND_MAX").* }));
+            _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "END").*, @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(ColorCacheFactory)))), STATIC_BLOCK });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, ColorCacheFactory, STATIC_BLOCK, e });
+//             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(ColorCacheFactory)))), STATIC_BLOCK, e });
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AutomaticCacheInterface {
-        return Inheritance.upcast(?*AutomaticCacheInterface, ColorCacheFactory.cacheInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*AutomaticCacheInterface, Inheritance.upcast(?*AutomaticCacheInterface, ColorCacheFactory.cacheInterface));
     }
 };
 

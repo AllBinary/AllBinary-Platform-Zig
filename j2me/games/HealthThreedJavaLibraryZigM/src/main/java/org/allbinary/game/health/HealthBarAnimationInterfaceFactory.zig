@@ -25,6 +25,7 @@ const AllBinaryLayer = @import("org/allbinary/layer/AllBinaryLayer.zig").AllBina
 const ScaleProperties = @import("org/allbinary/media/ScaleProperties.zig").ScaleProperties;
 const HealthBarAnimation = @import("org/allbinary/game/health/HealthBarAnimation.zig").HealthBarAnimation;
 const HealthBarThreedAnimation = @import("org/allbinary/game/health/HealthBarThreedAnimation.zig").HealthBarThreedAnimation;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HealthBarAnimationInterfaceFactory = struct {
     const Self = @This();
@@ -36,13 +37,19 @@ pub const HealthBarAnimationInterfaceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstanceByLocation(self: *Self, layerInterface: ?*AllBinaryLayer, location: i32) ?*HealthBarAnimation {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*HealthBarAnimation, Inheritance.callStatic(HealthBarThreedAnimation, "create2", .{ layerInterface, location }));
     }
     
@@ -50,7 +57,7 @@ pub const HealthBarAnimationInterfaceFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -58,14 +65,14 @@ pub const HealthBarAnimationInterfaceFactory = struct {
     // throws Exception
     pub fn getInstanceAnimation(self: *Self, animationInterface: ?*Animation) ?*Animation {
         _ = animationInterface;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

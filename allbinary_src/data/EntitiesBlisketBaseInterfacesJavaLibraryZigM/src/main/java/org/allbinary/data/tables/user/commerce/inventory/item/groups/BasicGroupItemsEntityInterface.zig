@@ -31,9 +31,9 @@ pub const BasicGroupItemsEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    deleteFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    insertFn: *const fn (pointer: *anyopaque, values: ?*BasicArrayList) void,
-    updateFn: *const fn (pointer: *anyopaque, updatedValues: ?*HashMap) void,
+    deleteFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, values: ?*BasicArrayList) void,
+    updateFn: *const fn (interface_pointer: *anyopaque, updatedValues: ?*HashMap) void,
 
     pub fn delete(self: *Self, value: ?*String) void {
         return self.deleteFn(self.pointer, value);
@@ -53,23 +53,24 @@ pub const BasicGroupItemsEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn delete(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "delete").delete(value);
+            fn delete(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "delete", .{ value });
             }
-            fn insert(pointer: *anyopaque, values: ?*BasicArrayList) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(values);
+            fn insert(interface_pointer: *anyopaque, values: ?*BasicArrayList) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ values });
             }
-            fn update(pointer: *anyopaque, updatedValues: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(updatedValues);
+            fn update(interface_pointer: *anyopaque, updatedValues: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ updatedValues });
             }
         };
         const this = allocator.create(Self) catch unreachable;

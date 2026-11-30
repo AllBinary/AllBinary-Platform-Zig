@@ -31,21 +31,27 @@ pub const NoAccelerometerSensor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryOrientationSensor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getOrientation(self: *Self) ?*Orientation {
-        _ = self;
-        return Inheritance.upcast(?*Orientation, Orientation.NONE);
+        _ = &self;
+        return Inheritance.upcast(?*Orientation, Inheritance.upcast(?*Orientation, (jclinit_N65683: { Inheritance.clinit(Orientation); break :jclinit_N65683 Inheritance.Declaring(Orientation, "NONE").NONE; })));
     }
     
 
     pub fn onSensorChange(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

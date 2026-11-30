@@ -47,9 +47,15 @@ pub const GameFeatureItemCommandListener = struct {
     pub fn create1(gameOptionsForm: ?*GameOptionsForm) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(gameOptionsForm);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, gameOptionsForm: ?*GameOptionsForm) void {
+        _ = &this;
         this.initFields();
         this.gameOptionsForm = gameOptionsForm;
-        return this;
     }
     
 

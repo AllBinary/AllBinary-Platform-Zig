@@ -44,11 +44,18 @@ pub const LogFormatUtil = struct {
     stringUtil: ?*StringUtil = null,
     exceptionUtil: ?*ExceptionUtil = null,
     nullUtil: ?*NullUtil = null,
-    var instance: ?*LogFormatUtil = undefined;
+    var instance: ?*LogFormatUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogFormatUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -69,15 +76,23 @@ pub const LogFormatUtil = struct {
     
 
     pub fn getInstance() ?*LogFormatUtil {
-        return Inheritance.upcast(?*LogFormatUtil, LogFormatUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogFormatUtil, Inheritance.upcast(?*LogFormatUtil, LogFormatUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -108,7 +123,7 @@ pub const LogFormatUtil = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ className });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.FUNCTION_CALL });
         _ = Inheritance.call(stringBuffer.?, "append", .{ functionName });
-        return stringBuffer;
+        return Inheritance.upcast(?*StringMaker, stringBuffer);
     }
     
 
@@ -126,7 +141,7 @@ pub const LogFormatUtil = struct {
             }
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         } else {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
     }
 };

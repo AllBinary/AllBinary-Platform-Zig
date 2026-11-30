@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const MutableTreeNode = @import("javax/swing/tree/MutableTreeNode.zig").MutableTreeNode;
+const JPopupMenu = MutableTreeNode.JPopupMenu;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const CustomTreeNodeInterface = struct {
@@ -28,7 +29,7 @@ pub const CustomTreeNodeInterface = struct {
     object: Object,
     base: MutableTreeNode,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getJPopupMenuFn: *const fn (pointer: *anyopaque) ?*JPopupMenu,
+    getJPopupMenuFn: *const fn (interface_pointer: *anyopaque) ?*JPopupMenu,
 
     pub fn getJPopupMenu(self: *Self) ?*JPopupMenu {
         return self.getJPopupMenuFn(self.pointer);
@@ -40,14 +41,15 @@ pub const CustomTreeNodeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getJPopupMenu(pointer: *anyopaque) ?*JPopupMenu {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getJPopupMenu(interface_pointer: *anyopaque) ?*JPopupMenu {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*JPopupMenu, Inheritance.receiver(implementation, "getJPopupMenu").getJPopupMenu());
             }
         };

@@ -34,22 +34,28 @@ pub const AuthenticationRequestHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws LicensingException
-    pub fn getInstance(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ AuthenticationRequestHelperFactory.FACTORYNAME, AuthenticationRequestHelperFactory.CLASSNAME, hashMap, pageContext }));
+    pub fn getInstance__HashMap_PageContext(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ AuthenticationRequestHelperFactory.FACTORYNAME, AuthenticationRequestHelperFactory.CLASSNAME, hashMap, pageContext })));
     }
     
 
     // throws LicensingException
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance(self: *Self, hashMap: ?*HashMap, httpServletRequest: ?*HttpServletRequest) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ AuthenticationRequestHelperFactory.FACTORYNAME, AuthenticationRequestHelperFactory.CLASSNAME, hashMap, httpServletRequest }));
+    pub fn getInstance__HashMap_HttpServletRequest(self: *Self, hashMap: ?*HashMap, httpServletRequest: ?*HttpServletRequest) ?Object {
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ AuthenticationRequestHelperFactory.FACTORYNAME, AuthenticationRequestHelperFactory.CLASSNAME, hashMap, httpServletRequest })));
     }
 };
 

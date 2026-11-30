@@ -52,17 +52,23 @@ pub const MotionGestureEvent = struct {
     pub fn create3(source: ?Object, id: i32, motionGesture: ?*MotionGestureInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ source }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(source, id, motionGesture);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, source: ?Object, id: i32, motionGesture: ?*MotionGestureInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ source });
         this.initFields();
         this.id = id;
         _ = Inheritance.call(this, "setMotionGesture", .{ motionGesture });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getMotionGesture(self: *Self) ?*MotionGestureInput {
-        return self.motionGesture;
+        return Inheritance.upcast(?*MotionGestureInput, self.motionGesture);
     }
     
 
@@ -72,7 +78,7 @@ pub const MotionGestureEvent = struct {
     
 
     pub fn getPreviousPoint(self: *Self) ?*GPoint {
-        return self.previousPoint;
+        return Inheritance.upcast(?*GPoint, self.previousPoint);
     }
     
 
@@ -82,7 +88,7 @@ pub const MotionGestureEvent = struct {
     
 
     pub fn getCurrentPoint(self: *Self) ?*GPoint {
-        return self.currentPoint;
+        return Inheritance.upcast(?*GPoint, self.currentPoint);
     }
     
 

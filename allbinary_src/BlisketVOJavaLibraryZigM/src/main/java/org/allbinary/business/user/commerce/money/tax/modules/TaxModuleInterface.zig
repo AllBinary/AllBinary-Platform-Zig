@@ -22,6 +22,7 @@ const StoreFrontInterface = @import("org/allbinary/business/context/modules/stor
 const StreetAddress = @import("org/allbinary/business/user/address/StreetAddress.zig").StreetAddress;
 const Float = @import("java/lang/Float.zig").Float;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const TaxModuleInterface = struct {
@@ -30,8 +31,8 @@ pub const TaxModuleInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getTaxRateFn: *const fn (pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Float,
-    isValidFn: *const fn (pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Boolean,
+    getTaxRateFn: *const fn (interface_pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Float,
+    isValidFn: *const fn (interface_pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Boolean,
 
     pub fn getTaxRate(self: *Self, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Float {
         return self.getTaxRateFn(self.pointer, streetAddress, storeFrontInterface);
@@ -47,19 +48,20 @@ pub const TaxModuleInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getTaxRate(pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Float {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Float, Inheritance.receiver(implementation, "getTaxRate").getTaxRate(streetAddress, storeFrontInterface));
+            fn getTaxRate(interface_pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Float {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Float, Inheritance.call(implementation, "getTaxRate", .{ streetAddress, storeFrontInterface }));
             }
-            fn isValid(pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Boolean {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Boolean, Inheritance.receiver(implementation, "isValid").isValid(streetAddress, storeFrontInterface));
+            fn isValid(interface_pointer: *anyopaque, streetAddress: ?*StreetAddress, storeFrontInterface: ?*StoreFrontInterface) ?*Boolean {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Boolean, Inheritance.call(implementation, "isValid", .{ streetAddress, storeFrontInterface }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

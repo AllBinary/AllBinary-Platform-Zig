@@ -34,16 +34,23 @@ pub const PaymentGatewayPageData = struct {
     AUTHORIZE: ?*String = null,
     FINISH: ?*String = null,
     const EXTENSION: ?*String = String.literal(".jsp");
-    var NAME: ?*String = undefined;
+    var NAME: ?*String = null;
     pub const FORWARDMAKEPAYMENT: ?*String = String.literal("MakePayment.jsp");
-    pub var PAYMENTOPTIONS: ?*String = undefined;
-    pub var STARTCHECKOUT: ?*String = undefined;
+    pub var PAYMENTOPTIONS: ?*String = null;
+    pub var STARTCHECKOUT: ?*String = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NAME = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        NAME = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         PAYMENTOPTIONS = Inheritance.upcast(?*String, String.plus(String.literal("PaymentOptions"), PaymentGatewayPageData.EXTENSION));
         STARTCHECKOUT = Inheritance.upcast(?*String, String.plus(String.literal("StartCheckout"), PaymentGatewayPageData.EXTENSION));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,8 +68,16 @@ pub const PaymentGatewayPageData = struct {
     
 
     pub fn create2(location: ?*String, paymentMethod: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(location, paymentMethod);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, location: ?*String, paymentMethod: ?*String) void {
+        _ = &this;
         this.initFields();
         const paymentMethodString: ?*String = Inheritance.upcast(?*String, String.plus(PaymentGatewayPageData.NAME, paymentMethod));
         const stringBuffer: ?*StringMaker = StringMaker.create();
@@ -110,7 +125,6 @@ pub const PaymentGatewayPageData = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("PaymentFinish") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ PaymentGatewayPageData.EXTENSION });
         this.FINISH = Inheritance.upcast(@TypeOf(this.FINISH), Object.toString(Object.of(stringBuffer)));
-        return this;
     }
 };
 

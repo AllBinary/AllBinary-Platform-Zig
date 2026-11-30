@@ -32,16 +32,22 @@ pub const CollidableNeverCollideBehavior = struct {
     pub fn create1(isCollidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableBaseBehavior, "create1", .{ isCollidable }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(isCollidable);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, isCollidable: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ isCollidable });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isCollision(self: *Self, ownerLayer: ?*CollidableCompositeLayer, allbinaryCollidableLayer: ?*CollidableCompositeLayer) bool {
         _ = ownerLayer;
         _ = allbinaryCollidableLayer;
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -50,21 +56,21 @@ pub const CollidableNeverCollideBehavior = struct {
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, allbinaryCollidableLayer: ?*CollidableCompositeLayer) void {
         _ = ownerLayer;
         _ = allbinaryCollidableLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn collideInterface(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface) void {
         _ = ownerLayer;
         _ = collidableInterfaceCompositeInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isCollisionInterface(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface) bool {
         _ = ownerLayer;
         _ = collidableInterfaceCompositeInterface;
-        _ = self;
+        _ = &self;
         return false;
     }
 };

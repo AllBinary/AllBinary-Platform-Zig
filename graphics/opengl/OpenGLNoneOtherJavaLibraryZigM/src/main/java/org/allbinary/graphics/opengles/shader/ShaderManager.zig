@@ -29,11 +29,18 @@ pub const ShaderManager = struct {
     commonStrings: ?*CommonStrings = null,
     GL_VERTEX_SHADER: i32 = 0,
     GL_FRAGMENT_SHADER: i32 = 0,
-    var instance: ?*ShaderManager = undefined;
+    var instance: ?*ShaderManager = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.callStatic(ShaderManager, "create2", .{ -1, -1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,17 +52,25 @@ pub const ShaderManager = struct {
     
 
     pub fn getInstance() ?*ShaderManager {
-        return Inheritance.upcast(?*ShaderManager, ShaderManager.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ShaderManager, Inheritance.upcast(?*ShaderManager, ShaderManager.instance));
     }
     
 
     pub fn create2(GL_VERTEX_SHADER: i32, GL_FRAGMENT_SHADER: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(GL_VERTEX_SHADER, GL_FRAGMENT_SHADER);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, GL_VERTEX_SHADER: i32, GL_FRAGMENT_SHADER: i32) void {
+        _ = &this;
         this.initFields();
         this.GL_VERTEX_SHADER = GL_VERTEX_SHADER;
         this.GL_FRAGMENT_SHADER = GL_FRAGMENT_SHADER;
-        return this;
     }
     
 
@@ -64,7 +79,7 @@ pub const ShaderManager = struct {
         _ = resource;
         _ = shaderAsStringArray;
         _ = shaderType;
-        _ = self;
+        _ = &self;
         return -1;
     }
     
@@ -74,7 +89,7 @@ pub const ShaderManager = struct {
         _ = resource;
         _ = stringList;
         _ = shaderType;
-        _ = self;
+        _ = &self;
         return -1;
     }
 };

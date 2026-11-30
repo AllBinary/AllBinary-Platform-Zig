@@ -29,10 +29,16 @@ pub const XAxisMathVector = struct {
     pub fn create2(magnitudeBasicDecimal: ?*BasicDecimal, direction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MathVector, "create2", .{ magnitudeBasicDecimal, direction }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(magnitudeBasicDecimal, direction);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, magnitudeBasicDecimal: ?*BasicDecimal, direction: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ magnitudeBasicDecimal, direction });
         _ = this.calculate();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

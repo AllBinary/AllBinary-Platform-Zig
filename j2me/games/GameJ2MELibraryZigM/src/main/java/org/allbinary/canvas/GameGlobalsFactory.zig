@@ -28,29 +28,44 @@ pub const GameGlobalsFactory = struct {
     newCanvas: bool = false,
     newDisplaybleTime: i64 = 0,
     point: ?*GPoint = null,
-    var instance: ?*GameGlobalsFactory = undefined;
+    var instance: ?*GameGlobalsFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameGlobalsFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.newCanvas = true;
-        this.newDisplaybleTime = @as(i64, @intCast(@as(i32, std.math.minInt(i32))));
+        this.newDisplaybleTime = Inheritance.number(i64, @as(i32, std.math.minInt(i32)));
         this.point = Inheritance.upcast(?*GPoint, Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameGlobalsFactory {
-        return Inheritance.upcast(?*GameGlobalsFactory, GameGlobalsFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameGlobalsFactory, Inheritance.upcast(?*GameGlobalsFactory, GameGlobalsFactory.instance));
     }
 };
 

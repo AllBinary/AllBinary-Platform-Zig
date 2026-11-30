@@ -60,7 +60,14 @@ pub const LevelHudWidget = struct {
     pub fn create3(maxlevel: i32, location: i32, direction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREY").* }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(maxlevel, location, direction);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, maxlevel: i32, location: i32, direction: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREY").* });
         this.initFields();
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ 1000 }));
         const LEVEL: ?*String = String.literal("Lv ");
@@ -70,7 +77,6 @@ pub const LevelHudWidget = struct {
         _ = this.update();
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -78,7 +84,7 @@ pub const LevelHudWidget = struct {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), 4));
         self.offset = Inheritance.plus(Inheritance.call(font.?, "charsWidth", .{ self.levelString, 0, @as(i32, @intCast(self.levelString.len)) }), font.?.getSize());
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
@@ -119,13 +125,13 @@ pub const LevelHudWidget = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paintDX", .{ graphics, self.levelString, 0, @as(i32, @intCast(self.levelString.len)), self.levelNumberCharArray, 0, self.levelNumberTotalDigits, self.offset });
+        _ = Inheritance.callSuper(&self.base, "paintDX", .{ graphics, self.levelString, 0, @as(i32, @intCast(self.levelString.len)), self.levelNumberCharArray, 0, self.levelNumberTotalDigits, self.offset });
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

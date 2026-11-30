@@ -26,9 +26,9 @@ pub const AlwaysActionScriptConditionInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setIsOnFn: *const fn (pointer: *anyopaque, isOn: bool) void,
-    isIsOnFn: *const fn (pointer: *anyopaque) bool,
-    logFn: *const fn (pointer: *anyopaque) void,
+    setIsOnFn: *const fn (interface_pointer: *anyopaque, isOn: bool) void,
+    isIsOnFn: *const fn (interface_pointer: *anyopaque) bool,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn setIsOn(self: *Self, isOn: bool) void {
         return self.setIsOnFn(self.pointer, isOn);
@@ -48,22 +48,23 @@ pub const AlwaysActionScriptConditionInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setIsOn(pointer: *anyopaque, isOn: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setIsOn").setIsOn(isOn);
+            fn setIsOn(interface_pointer: *anyopaque, isOn: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setIsOn", .{ isOn });
             }
-            fn isIsOn(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isIsOn(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isIsOn").isIsOn();
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
         };

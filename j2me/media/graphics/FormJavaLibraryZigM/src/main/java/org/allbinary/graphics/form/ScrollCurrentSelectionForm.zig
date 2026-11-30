@@ -68,17 +68,23 @@ pub const ScrollCurrentSelectionForm = struct {
     pub fn create8(title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, adjustedExtraBorder: i32, moveForSmallScreen: bool, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ScrollSelectionForm, "create7", .{ title, items, formPaintableFactory, border, adjustedExtraBorder, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(title, items, formPaintableFactory, border, adjustedExtraBorder, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, adjustedExtraBorder: i32, moveForSmallScreen: bool, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ title, items, formPaintableFactory, border, adjustedExtraBorder, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         this.moveForSmallScreen = moveForSmallScreen;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self, rectangle: ?*Rectangle, formType: ?*FormType) void {
-        _ = Inheritance.call(&self.base, "init", .{ rectangle, formType });
+        _ = Inheritance.callSuper(&self.base, "init", .{ rectangle, formType });
         const formTypeFactory: ?*FormTypeFactory = Inheritance.upcast(?*FormTypeFactory, FormTypeFactory.getInstance());
         if (Object.same(formType, Inheritance.fieldPointer(formTypeFactory.?, "TEMP_HORIZONTAL_FORM").*)) {
             self.processor = Inheritance.upcast(@TypeOf(self.processor), Inheritance.callStatic(TempHorizontalFormProcessor, "create1", .{ self }));
@@ -145,9 +151,9 @@ pub const ScrollCurrentSelectionForm = struct {
             totalHeight += Inheritance.plus(item2.?.getMinimumHeight(), Inheritance.fieldPointer(self, "border").*);
             }
         }
-        self.dx = ((divide_N68257: { const left_N68257 = (Inheritance.arithmetic(.subtract, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth").getWidth(), self.maxWidth)); const right_N68257 = 2; break :divide_N68257 if (comptime @typeInfo(@TypeOf(left_N68257)) == .int or @TypeOf(left_N68257) == comptime_int) @divTrunc(left_N68257, right_N68257) else left_N68257 / right_N68257; }));
+        self.dx = (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth").getWidth(), self.maxWidth)), 2));
         if (Inheritance.receiver(self, "size").size() > 0) {
-            self.dy = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, ((divide_N68414: { const left_N68414 = (Inheritance.arithmetic(.subtract, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight").getHeight(), totalHeight)); const right_N68414 = 2; break :divide_N68414 if (comptime @typeInfo(@TypeOf(left_N68414)) == .int or @TypeOf(left_N68414) == comptime_int) @divTrunc(left_N68414, right_N68414) else left_N68414 / right_N68414; })));
+            self.dy = Inheritance.plus(Inheritance.fieldPointer(self, "y").*, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight").getHeight(), totalHeight)), 2)));
             if (self.moveForSmallScreen) {
                 const maxTitleHeight: i32 = 175;
                 if (self.dy < maxTitleHeight) {
@@ -173,7 +179,7 @@ pub const ScrollCurrentSelectionForm = struct {
         _ = item;
         _ = dx;
         _ = dy;
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -182,7 +188,7 @@ pub const ScrollCurrentSelectionForm = struct {
         _ = index;
         _ = dx;
         _ = dy;
-        return Inheritance.call(self, "getDiffX", .{ item }) + Inheritance.fieldPointer(self, "halfBorder").*;
+        return Inheritance.plus(Inheritance.call(self, "getDiffX", .{ item }), Inheritance.fieldPointer(self, "halfBorder").*);
     }
     
 
@@ -228,7 +234,7 @@ pub const ScrollCurrentSelectionForm = struct {
                 } else if (Object.same(Inheritance.fieldPointer(self, "formType").*, Inheritance.fieldPointer(formTypeFactory.?, "VERTICAL_CENTER_FORM").*)) {
                     deltaY = delta;
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(formTypeFactory.?, "UNK").*; break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(formTypeFactory.?, "UNK").* }; break :exception error.Exception; }});
                 }
                 }
             }

@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const StreetAddressData = @import("org/allbinary/business/user/address/StreetAddressData.zig").StreetAddressData;
@@ -30,6 +30,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const BasicItemView = @import("org/allbinary/business/user/commerce/inventory/item/BasicItemView.zig").BasicItemView;
 const ItemData = @import("org/allbinary/business/user/commerce/inventory/item/ItemData.zig").ItemData;
 const OrderItemInterface = @import("org/allbinary/business/user/commerce/inventory/item/OrderItemInterface.zig").OrderItemInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ItemView = struct {
     const Self = @This();
@@ -47,10 +48,16 @@ pub const ItemView = struct {
     pub fn create2(itemInterface: ?*OrderItemInterface, vector: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(itemInterface, vector);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, itemInterface: ?*OrderItemInterface, vector: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         this.itemInterface = itemInterface;
         this.vector = vector;
-        return this;
     }
     
 
@@ -58,7 +65,7 @@ pub const ItemView = struct {
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.itemInterface.?, "toHashMap").toHashMap());
         const keySet: ?*Set = Inheritance.upcast(?*Set, hashMap.?.keySet());
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ ItemData.ITEM }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66146: { Inheritance.clinit(ItemData); break :jclinit_N66146 Inheritance.Declaring(ItemData, "ITEM").ITEM; }) }));
         const basicItemView: ?*BasicItemView = Inheritance.callStatic(BasicItemView, "create2", .{ self.itemInterface, self.vector });
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(basicItemView.?, "toXmlNode", .{ document }) });
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
@@ -67,15 +74,15 @@ pub const ItemView = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const name: ?*String = Inheritance.cast(?*String, nameArray[@intCast(index)]);
-            var value: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ name }));
+            const name: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, nameArray[@intCast(index)]));
+            var value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ name })));
             value = Inheritance.upcast(@TypeOf(value), Inheritance.call(stringUtil.?, "getNonNull", .{ value }));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, name, value }) });
             }
         }
-        const shippingAddressNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ StreetAddressData.NAME }));
+        const shippingAddressNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66782: { Inheritance.clinit(StreetAddressData); break :jclinit_N66782 Inheritance.Declaring(StreetAddressData, "NAME").NAME; }) }));
         _ = Inheritance.call(shippingAddressNode.?, "appendChild", .{ Inheritance.call(Inheritance.receiver(self.itemInterface.?, "getShippingAddress").getShippingAddress().?, "toXmlNode", .{ document }) });
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

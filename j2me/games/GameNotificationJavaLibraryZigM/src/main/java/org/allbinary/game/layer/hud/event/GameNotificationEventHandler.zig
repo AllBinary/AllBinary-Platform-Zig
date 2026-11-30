@@ -32,11 +32,19 @@ pub const GameNotificationEventHandler = struct {
     pub const java_name = "org.allbinary.game.layer.hud.event.GameNotificationEventHandler";
     base: BasicEventHandler = undefined,
     enabled: bool = false,
-    var instance: ?*GameNotificationEventHandler = undefined;
+    var instance: ?*GameNotificationEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameNotificationEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,12 +53,19 @@ pub const GameNotificationEventHandler = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -58,20 +73,21 @@ pub const GameNotificationEventHandler = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        var eventListenerInterface: ?*EventListenerInterface = Inheritance.upcast(?*EventListenerInterface, NullEventListener.NULL_EVENT_LISTENER);
+        var eventListenerInterface: ?*EventListenerInterface = Inheritance.upcast(?*EventListenerInterface, (jclinit_N65899: { Inheritance.clinit(NullEventListener); break :jclinit_N65899 Inheritance.Declaring(NullEventListener, "NULL_EVENT_LISTENER").NULL_EVENT_LISTENER; }));
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.fieldPointer(self, "eventListenerInterfaceList").*);
         if (list.?.size() > 0) {
-            eventListenerInterface = Inheritance.cast(?*EventListenerInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(0)]);
+            eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(0)]));
         }
         _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
-        if (!Object.same(eventListenerInterface, NullEventListener.NULL_EVENT_LISTENER)) {
+        if (!Object.same(eventListenerInterface, (jclinit_N66092: { Inheritance.clinit(NullEventListener); break :jclinit_N66092 Inheritance.Declaring(NullEventListener, "NULL_EVENT_LISTENER").NULL_EVENT_LISTENER; }))) {
             _ = Inheritance.call(self, "addListenerInterface", .{ eventListenerInterface });
         }
     }
     
 
     pub fn getInstance() ?*GameNotificationEventHandler {
-        return Inheritance.upcast(?*GameNotificationEventHandler, GameNotificationEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameNotificationEventHandler, Inheritance.upcast(?*GameNotificationEventHandler, GameNotificationEventHandler.instance));
     }
     
 
@@ -80,7 +96,7 @@ pub const GameNotificationEventHandler = struct {
         if (!self.enabled) {
             return;
         }
-        const gameNotificationListenerInterface: ?*GameNotificationListenerInterface = Inheritance.cast(?*GameNotificationListenerInterface, eventListenerInterface);
+        const gameNotificationListenerInterface: ?*GameNotificationListenerInterface = Inheritance.upcast(?*GameNotificationListenerInterface, Inheritance.cast(?*GameNotificationListenerInterface, eventListenerInterface));
         _ = Inheritance.call(gameNotificationListenerInterface.?, "onGameNotificationEvent", .{ Inheritance.cast(?*GameNotificationEvent, eventObject) });
     }
 };

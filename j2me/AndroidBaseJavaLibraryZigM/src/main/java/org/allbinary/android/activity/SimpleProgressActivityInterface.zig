@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const Runnable = @import("java/lang/Runnable.zig").Runnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const SimpleProgressActivityInterface = struct {
@@ -27,10 +28,10 @@ pub const SimpleProgressActivityInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    runOnUiThreadFn: *const fn (pointer: *anyopaque, action: ?*Runnable) void,
-    onSetProgressFn: *const fn (pointer: *anyopaque, value: i32, text: ?*String) void,
-    onDismissProgressFn: *const fn (pointer: *anyopaque, animationSequence: []i32) void,
-    onShowProgressFn: *const fn (pointer: *anyopaque, indeterminate: bool, animationSequence: []i32) void,
+    runOnUiThreadFn: *const fn (interface_pointer: *anyopaque, action: ?*Runnable) void,
+    onSetProgressFn: *const fn (interface_pointer: *anyopaque, value: i32, text: ?*String) void,
+    onDismissProgressFn: *const fn (interface_pointer: *anyopaque, animationSequence: []i32) void,
+    onShowProgressFn: *const fn (interface_pointer: *anyopaque, indeterminate: bool, animationSequence: []i32) void,
 
     pub fn runOnUiThread(self: *Self, action: ?*Runnable) void {
         return self.runOnUiThreadFn(self.pointer, action);
@@ -54,27 +55,28 @@ pub const SimpleProgressActivityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn runOnUiThread(pointer: *anyopaque, action: ?*Runnable) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "runOnUiThread").runOnUiThread(action);
+            fn runOnUiThread(interface_pointer: *anyopaque, action: ?*Runnable) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "runOnUiThread", .{ action });
             }
-            fn onSetProgress(pointer: *anyopaque, value: i32, text: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onSetProgress").onSetProgress(value, text);
+            fn onSetProgress(interface_pointer: *anyopaque, value: i32, text: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onSetProgress", .{ value, text });
             }
-            fn onDismissProgress(pointer: *anyopaque, animationSequence: []i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onDismissProgress").onDismissProgress(animationSequence);
+            fn onDismissProgress(interface_pointer: *anyopaque, animationSequence: []i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onDismissProgress", .{ animationSequence });
             }
-            fn onShowProgress(pointer: *anyopaque, indeterminate: bool, animationSequence: []i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onShowProgress").onShowProgress(indeterminate, animationSequence);
+            fn onShowProgress(interface_pointer: *anyopaque, indeterminate: bool, animationSequence: []i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onShowProgress", .{ indeterminate, animationSequence });
             }
         };
         const this = allocator.create(Self) catch unreachable;

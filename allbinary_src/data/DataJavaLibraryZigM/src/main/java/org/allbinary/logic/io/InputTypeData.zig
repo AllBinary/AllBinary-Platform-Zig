@@ -23,11 +23,18 @@ pub const InputTypeData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.InputTypeData";
     NAME: ?*String = null,
-    var instance: ?*InputTypeData = undefined;
+    var instance: ?*InputTypeData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InputTypeData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const InputTypeData = struct {
     
 
     pub fn getInstance() ?*InputTypeData {
-        return Inheritance.upcast(?*InputTypeData, InputTypeData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputTypeData, Inheritance.upcast(?*InputTypeData, InputTypeData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

@@ -39,18 +39,24 @@ pub const LicenseInitInfo = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getLicenseId(self: *Self) ?*String {
-        return self.id;
+        return Inheritance.upcast(?*String, self.id);
     }
     
 
     pub fn getServer(self: *Self, index: i32) ?*String {
-        return Inheritance.cast(?*String, Inheritance.fieldPointer(self.serverVector.?, "objectArray").*[@intCast(index)]);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.fieldPointer(self.serverVector.?, "objectArray").*[@intCast(index)])));
     }
     
 
@@ -80,7 +86,7 @@ pub const LicenseInitInfo = struct {
     
 
     pub fn getServerList(self: *Self) ?*BasicArrayList {
-        return self.serverVector;
+        return Inheritance.upcast(?*BasicArrayList, self.serverVector);
     }
     
 

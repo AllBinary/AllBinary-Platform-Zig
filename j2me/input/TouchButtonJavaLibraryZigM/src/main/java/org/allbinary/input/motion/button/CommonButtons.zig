@@ -28,11 +28,18 @@ pub const CommonButtons = struct {
     STANDARD_BUTTON_SIZE: i32 = 0,
     NORMAL_BUTTON: ?*Rectangle = null,
     LARGE_BUTTON: ?*Rectangle = null,
-    var instance: ?*CommonButtons = undefined;
+    var instance: ?*CommonButtons = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CommonButtons.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,19 +51,28 @@ pub const CommonButtons = struct {
     
 
     pub fn getInstance() ?*CommonButtons {
-        return Inheritance.upcast(?*CommonButtons, CommonButtons.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommonButtons, Inheritance.upcast(?*CommonButtons, CommonButtons.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         var commonButtonSize: i32 = 128;
         while (commonButtonSize > 64) {
-            const totalColumns: i32 = (divide_N65971: { const left_N65971 = displayInfo.?.getLastWidth(); const right_N65971 = commonButtonSize; break :divide_N65971 if (comptime @typeInfo(@TypeOf(left_N65971)) == .int or @TypeOf(left_N65971) == comptime_int) @divTrunc(left_N65971, right_N65971) else left_N65971 / right_N65971; });
-            const totalRows: i32 = (divide_N66023: { const left_N66023 = displayInfo.?.getLastHeight(); const right_N66023 = commonButtonSize; break :divide_N66023 if (comptime @typeInfo(@TypeOf(left_N66023)) == .int or @TypeOf(left_N66023) == comptime_int) @divTrunc(left_N66023, right_N66023) else left_N66023 / right_N66023; });
+            const totalColumns: i32 = Inheritance.divide(displayInfo.?.getLastWidth(), commonButtonSize);
+            const totalRows: i32 = Inheritance.divide(displayInfo.?.getLastHeight(), commonButtonSize);
             var max: i32 = totalColumns;
             if (totalRows > max) {
                 max = totalRows;
@@ -69,7 +85,6 @@ pub const CommonButtons = struct {
         this.STANDARD_BUTTON_SIZE = commonButtonSize;
         this.NORMAL_BUTTON = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, this.STANDARD_BUTTON_SIZE, this.STANDARD_BUTTON_SIZE });
         this.LARGE_BUTTON = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, this.STANDARD_BUTTON_SIZE << @intCast(1), this.STANDARD_BUTTON_SIZE << @intCast(1) });
-        return this;
     }
 };
 

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 // const StringBufferInputStream = @import("java/io/StringBufferInputStream.zig").StringBufferInputStream;
 // const URIResolver = @import("javax/xml/transform/URIResolver.zig").URIResolver;
 // const StreamSource = @import("javax/xml/transform/stream/StreamSource.zig").StreamSource;
@@ -28,7 +28,10 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const TransformInfoObjectConfigGenerator = @import("org/allbinary/logic/visual/transform/info/objectConfig/generator/TransformInfoObjectConfigGenerator.zig").TransformInfoObjectConfigGenerator;
 const TransformInfoObjectConfigGeneratorFactory = @import("org/allbinary/logic/visual/transform/info/objectConfig/generator/TransformInfoObjectConfigGeneratorFactory.zig").TransformInfoObjectConfigGeneratorFactory;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicTransformerInterface = @import("org/allbinary/logic/visual/transform/BasicTransformerInterface.zig").BasicTransformerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AbTransformer = struct {
     const Self = @This();
@@ -53,14 +56,20 @@ pub const AbTransformer = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
         this.initFields();
         this.transformInfoInterface = transformInfoInterface;
-        return this;
     }
     
 
     pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
-        return self.transformInfoInterface;
+        return Inheritance.upcast(?*TransformInfoInterface, self.transformInfoInterface);
     }
     
 
@@ -75,12 +84,12 @@ pub const AbTransformer = struct {
     
 
     pub fn getInputStream(self: *Self) ?*InputStream {
-        return self.inputStream;
+        return Inheritance.upcast(?*InputStream, self.inputStream);
     }
     
 
     pub fn getURIResolver(self: *Self) ?*URIResolver {
-        return self.uriResolver;
+        return Inheritance.upcast(?*URIResolver, self.uriResolver);
     }
     
 
@@ -92,21 +101,21 @@ pub const AbTransformer = struct {
     // throws Exception
     pub fn translate(self: *Self, xmlDocumentStr: ?*String) ?*String {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XMLLOGGING })) {
+            if (Inheritance.call((jclinit_N66661: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66661 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XMLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("xml: \n"), xmlDocumentStr), self, String.literal("translate(String xmlDocumentStr)") });
             }
-            if (self.getURIResolver() == null) {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("No URIResolver"); break :exception error.Exception; }});
+            if (Object.isNull(self.getURIResolver())) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No URIResolver") }; break :exception error.Exception; }});
             }
             const result: ?*String = Inheritance.upcast(?*String, Inheritance.call(XslHelper.getInstance().?, "translate", .{ self.getURIResolver(), Inheritance.callStatic(StreamSource, "create1", .{ self.getInputStream() }), Inheritance.callStatic(StreamSource, "create1", .{ Inheritance.callStatic(StringBufferInputStream, "create1", .{ xmlDocumentStr }) }) }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XSLLOGGING })) {
+            if (Inheritance.call((jclinit_N66955: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66955 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XSLLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("translated xml: "), result), self, String.literal("translate(String xmlDocumentStr)") });
             }
             const transformInfoObjectConfigGeneratorInterface: ?*TransformInfoObjectConfigGenerator = Inheritance.upcast(?*TransformInfoObjectConfigGenerator, Inheritance.call(TransformInfoObjectConfigGeneratorFactory.getInstance().?, "getInstance", .{ self.getTransformInfoInterface() }));
             return Inheritance.upcast(?*String, Inheritance.call(transformInfoObjectConfigGeneratorInterface.?, "process", .{ result }));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N67175: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67175 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.receiver(self.transformInfoInterface.?, "log").log(), self, String.literal("translate(document)"), e });
 //             }
 //             std.debug.panic("{any}", .{e});

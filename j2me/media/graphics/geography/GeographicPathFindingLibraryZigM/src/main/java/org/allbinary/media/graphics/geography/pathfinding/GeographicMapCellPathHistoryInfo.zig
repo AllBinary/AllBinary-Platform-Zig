@@ -31,23 +31,29 @@ pub const GeographicMapCellPathHistoryInfo = struct {
     nextChosenOnPathGeographicMapCellPosition: ?*GeographicMapCellPosition = null,
 
     fn initFields(this: *Self) void {
-        this.previousGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.previousOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.nextUnvisitedOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.nextOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.nextChosenOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        this.previousGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65692: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65692 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.previousOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65738: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65738 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.nextUnvisitedOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65784: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65784 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.nextOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65830: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65830 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.nextChosenOnPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N65876: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65876 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getPreviousGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.previousGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.previousGeographicMapCellPosition);
     }
     
 
@@ -57,7 +63,7 @@ pub const GeographicMapCellPathHistoryInfo = struct {
     
 
     pub fn getPreviousOnPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.previousOnPathGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.previousOnPathGeographicMapCellPosition);
     }
     
 
@@ -67,7 +73,7 @@ pub const GeographicMapCellPathHistoryInfo = struct {
     
 
     pub fn getNextUnvisitedOnPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.nextUnvisitedOnPathGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.nextUnvisitedOnPathGeographicMapCellPosition);
     }
     
 
@@ -77,7 +83,7 @@ pub const GeographicMapCellPathHistoryInfo = struct {
     
 
     pub fn getNextOnPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.nextOnPathGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.nextOnPathGeographicMapCellPosition);
     }
     
 
@@ -87,7 +93,7 @@ pub const GeographicMapCellPathHistoryInfo = struct {
     
 
     pub fn getNextChosenOnPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.nextChosenOnPathGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.nextChosenOnPathGeographicMapCellPosition);
     }
     
 

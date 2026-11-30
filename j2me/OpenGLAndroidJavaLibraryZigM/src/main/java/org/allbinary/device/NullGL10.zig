@@ -18,33 +18,47 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
-// const Buffer = @import("java/nio/Buffer.zig").Buffer;
-// const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
-// const IntBuffer = @import("java/nio/IntBuffer.zig").IntBuffer;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const Buffer = @import("java/nio/Buffer.zig").Buffer;
+const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
+const IntBuffer = @import("java/nio/IntBuffer.zig").IntBuffer;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 
 pub const NullGL10 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.NullGL10";
     // Implements GL10
-    pub var NULL_GL10: ?*NullGL10 = undefined;
+    pub var NULL_GL10: ?*NullGL10 = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GL10 = NullGL10.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn glActiveTexture(self: *Self, texture: i32) void {
         _ = texture;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -52,7 +66,7 @@ pub const NullGL10 = struct {
     pub fn glAlphaFunc(self: *Self, func: i32, ref: f32) void {
         _ = func;
         _ = ref;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -60,14 +74,14 @@ pub const NullGL10 = struct {
     pub fn glAlphaFuncx(self: *Self, func: i32, ref: i32) void {
         _ = func;
         _ = ref;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glBindTexture(self: *Self, target: i32, texture: i32) void {
         _ = target;
         _ = texture;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -75,14 +89,14 @@ pub const NullGL10 = struct {
     pub fn glBlendFunc(self: *Self, sfactor: i32, dfactor: i32) void {
         _ = sfactor;
         _ = dfactor;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glClear(self: *Self, mask: i32) void {
         _ = mask;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -92,7 +106,7 @@ pub const NullGL10 = struct {
         _ = green;
         _ = blue;
         _ = alpha;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -102,33 +116,33 @@ pub const NullGL10 = struct {
         _ = green;
         _ = blue;
         _ = alpha;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glClearDepthf(self: *Self, depth: f32) void {
         _ = depth;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glClearDepthx(self: *Self, depth: i32) void {
         _ = depth;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glClearStencil(self: *Self, s: i32) void {
         _ = s;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glClientActiveTexture(self: *Self, texture: i32) void {
         _ = texture;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -138,7 +152,7 @@ pub const NullGL10 = struct {
         _ = green;
         _ = blue;
         _ = alpha;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -148,7 +162,7 @@ pub const NullGL10 = struct {
         _ = green;
         _ = blue;
         _ = alpha;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -157,7 +171,7 @@ pub const NullGL10 = struct {
         _ = green;
         _ = blue;
         _ = alpha;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -167,7 +181,7 @@ pub const NullGL10 = struct {
         _ = @"type";
         _ = stride;
         _ = pointer;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -181,7 +195,7 @@ pub const NullGL10 = struct {
         _ = border;
         _ = imageSize;
         _ = data;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -196,7 +210,7 @@ pub const NullGL10 = struct {
         _ = format;
         _ = imageSize;
         _ = data;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -210,7 +224,7 @@ pub const NullGL10 = struct {
         _ = width;
         _ = height;
         _ = border;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -224,14 +238,14 @@ pub const NullGL10 = struct {
         _ = y;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glCullFace(self: *Self, mode: i32) void {
         _ = mode;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -240,7 +254,7 @@ pub const NullGL10 = struct {
         _ = n;
         _ = textures;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -248,21 +262,21 @@ pub const NullGL10 = struct {
     pub fn glDeleteTextures(self: *Self, n: i32, textures: ?*IntBuffer) void {
         _ = n;
         _ = textures;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glDepthFunc(self: *Self, func: i32) void {
         _ = func;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glDepthMask(self: *Self, flag: bool) void {
         _ = flag;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -270,7 +284,7 @@ pub const NullGL10 = struct {
     pub fn glDepthRangef(self: *Self, zNear: f32, zFar: f32) void {
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -278,20 +292,20 @@ pub const NullGL10 = struct {
     pub fn glDepthRangex(self: *Self, zNear: i32, zFar: i32) void {
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glDisable(self: *Self, cap: i32) void {
         _ = cap;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glDisableClientState(self: *Self, array: i32) void {
         _ = array;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -300,7 +314,7 @@ pub const NullGL10 = struct {
         _ = mode;
         _ = first;
         _ = count;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -310,33 +324,33 @@ pub const NullGL10 = struct {
         _ = count;
         _ = @"type";
         _ = indices;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glEnable(self: *Self, cap: i32) void {
         _ = cap;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glEnableClientState(self: *Self, array: i32) void {
         _ = array;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glFinish(self: *Self) void {
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glFlush(self: *Self) void {
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -344,7 +358,7 @@ pub const NullGL10 = struct {
     pub fn glFogf(self: *Self, pname: i32, param: f32) void {
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -353,7 +367,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -361,7 +375,7 @@ pub const NullGL10 = struct {
     pub fn glFogfv(self: *Self, pname: i32, params: ?*FloatBuffer) void {
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -369,7 +383,7 @@ pub const NullGL10 = struct {
     pub fn glFogx(self: *Self, pname: i32, param: i32) void {
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -377,20 +391,20 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glFogxv(self: *Self, pname: i32, params: ?*IntBuffer) void {
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glFrontFace(self: *Self, mode: i32) void {
         _ = mode;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -402,7 +416,7 @@ pub const NullGL10 = struct {
         _ = top;
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -414,7 +428,7 @@ pub const NullGL10 = struct {
         _ = top;
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -422,7 +436,7 @@ pub const NullGL10 = struct {
         _ = n;
         _ = textures;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -430,13 +444,13 @@ pub const NullGL10 = struct {
     pub fn glGenTextures(self: *Self, n: i32, textures: ?*IntBuffer) void {
         _ = n;
         _ = textures;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glGetError(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -445,7 +459,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -453,22 +467,22 @@ pub const NullGL10 = struct {
     pub fn glGetIntegerv(self: *Self, pname: i32, params: ?*IntBuffer) void {
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glGetString(self: *Self, name: i32) ?*String {
         _ = name;
-        _ = self;
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn glHint(self: *Self, target: i32, mode: i32) void {
         _ = target;
         _ = mode;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -476,7 +490,7 @@ pub const NullGL10 = struct {
     pub fn glLightModelf(self: *Self, pname: i32, param: f32) void {
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -485,7 +499,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -493,7 +507,7 @@ pub const NullGL10 = struct {
     pub fn glLightModelfv(self: *Self, pname: i32, params: ?*FloatBuffer) void {
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -501,7 +515,7 @@ pub const NullGL10 = struct {
     pub fn glLightModelx(self: *Self, pname: i32, param: i32) void {
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -509,14 +523,14 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glLightModelxv(self: *Self, pname: i32, params: ?*IntBuffer) void {
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -524,7 +538,7 @@ pub const NullGL10 = struct {
         _ = light;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -534,7 +548,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -543,7 +557,7 @@ pub const NullGL10 = struct {
         _ = light;
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -552,7 +566,7 @@ pub const NullGL10 = struct {
         _ = light;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -561,7 +575,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -569,25 +583,25 @@ pub const NullGL10 = struct {
         _ = light;
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glLineWidth(self: *Self, width: f32) void {
         _ = width;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glLineWidthx(self: *Self, width: i32) void {
         _ = width;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glLoadIdentity(self: *Self) void {
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -595,14 +609,14 @@ pub const NullGL10 = struct {
     pub fn glLoadMatrixf2(self: *Self, m: []f32, offset: i32) void {
         _ = m;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glLoadMatrixf(self: *Self, m: ?*FloatBuffer) void {
         _ = m;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -610,19 +624,19 @@ pub const NullGL10 = struct {
     pub fn glLoadMatrixx2(self: *Self, m: []i32, offset: i32) void {
         _ = m;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glLoadMatrixx(self: *Self, m: ?*IntBuffer) void {
         _ = m;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glLogicOp(self: *Self, opcode: i32) void {
         _ = opcode;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -631,7 +645,7 @@ pub const NullGL10 = struct {
         _ = face;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -641,7 +655,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -650,7 +664,7 @@ pub const NullGL10 = struct {
         _ = face;
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -659,7 +673,7 @@ pub const NullGL10 = struct {
         _ = face;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -668,7 +682,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -676,13 +690,13 @@ pub const NullGL10 = struct {
         _ = face;
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glMatrixMode(self: *Self, mode: i32) void {
         _ = mode;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -690,14 +704,14 @@ pub const NullGL10 = struct {
     pub fn glMultMatrixf2(self: *Self, m: []f32, offset: i32) void {
         _ = m;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glMultMatrixf(self: *Self, m: ?*FloatBuffer) void {
         _ = m;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -705,13 +719,13 @@ pub const NullGL10 = struct {
     pub fn glMultMatrixx2(self: *Self, m: []i32, offset: i32) void {
         _ = m;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glMultMatrixx(self: *Self, m: ?*IntBuffer) void {
         _ = m;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -721,7 +735,7 @@ pub const NullGL10 = struct {
         _ = t;
         _ = r;
         _ = q;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -732,7 +746,7 @@ pub const NullGL10 = struct {
         _ = t;
         _ = r;
         _ = q;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -740,7 +754,7 @@ pub const NullGL10 = struct {
         _ = nx;
         _ = ny;
         _ = nz;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -749,7 +763,7 @@ pub const NullGL10 = struct {
         _ = nx;
         _ = ny;
         _ = nz;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -757,7 +771,7 @@ pub const NullGL10 = struct {
         _ = @"type";
         _ = stride;
         _ = pointer;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -769,7 +783,7 @@ pub const NullGL10 = struct {
         _ = top;
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -781,35 +795,35 @@ pub const NullGL10 = struct {
         _ = top;
         _ = zNear;
         _ = zFar;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glPixelStorei(self: *Self, pname: i32, param: i32) void {
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glPointSize(self: *Self, size: f32) void {
         _ = size;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glPointSizex(self: *Self, size: i32) void {
         _ = size;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glPolygonOffset(self: *Self, factor: f32, units: f32) void {
         _ = factor;
         _ = units;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -817,18 +831,18 @@ pub const NullGL10 = struct {
     pub fn glPolygonOffsetx(self: *Self, factor: i32, units: i32) void {
         _ = factor;
         _ = units;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn glPopMatrix(self: *Self) void {
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glPushMatrix(self: *Self) void {
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -841,7 +855,7 @@ pub const NullGL10 = struct {
         _ = format;
         _ = @"type";
         _ = pixels;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -851,7 +865,7 @@ pub const NullGL10 = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -861,7 +875,7 @@ pub const NullGL10 = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -869,7 +883,7 @@ pub const NullGL10 = struct {
     pub fn glSampleCoverage(self: *Self, value: f32, invert: bool) void {
         _ = value;
         _ = invert;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -877,7 +891,7 @@ pub const NullGL10 = struct {
     pub fn glSampleCoveragex(self: *Self, value: i32, invert: bool) void {
         _ = value;
         _ = invert;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -885,7 +899,7 @@ pub const NullGL10 = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -894,7 +908,7 @@ pub const NullGL10 = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -904,14 +918,14 @@ pub const NullGL10 = struct {
         _ = y;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glShadeModel(self: *Self, mode: i32) void {
         _ = mode;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -920,14 +934,14 @@ pub const NullGL10 = struct {
         _ = func;
         _ = ref;
         _ = mask;
-        _ = self;
+        _ = &self;
         return;
     }
     
 
     pub fn glStencilMask(self: *Self, mask: i32) void {
         _ = mask;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -936,7 +950,7 @@ pub const NullGL10 = struct {
         _ = fail;
         _ = zfail;
         _ = zpass;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -946,7 +960,7 @@ pub const NullGL10 = struct {
         _ = @"type";
         _ = stride;
         _ = pointer;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -955,7 +969,7 @@ pub const NullGL10 = struct {
         _ = target;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -965,7 +979,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -974,7 +988,7 @@ pub const NullGL10 = struct {
         _ = target;
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -983,7 +997,7 @@ pub const NullGL10 = struct {
         _ = target;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -992,7 +1006,7 @@ pub const NullGL10 = struct {
         _ = pname;
         _ = params;
         _ = offset;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -1000,7 +1014,7 @@ pub const NullGL10 = struct {
         _ = target;
         _ = pname;
         _ = params;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -1014,7 +1028,7 @@ pub const NullGL10 = struct {
         _ = format;
         _ = @"type";
         _ = pixels;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -1023,7 +1037,7 @@ pub const NullGL10 = struct {
         _ = target;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -1032,7 +1046,7 @@ pub const NullGL10 = struct {
         _ = target;
         _ = pname;
         _ = param;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -1046,7 +1060,7 @@ pub const NullGL10 = struct {
         _ = format;
         _ = @"type";
         _ = pixels;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -1055,7 +1069,7 @@ pub const NullGL10 = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -1064,7 +1078,7 @@ pub const NullGL10 = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -1073,7 +1087,7 @@ pub const NullGL10 = struct {
         _ = @"type";
         _ = stride;
         _ = pointer;
-        _ = self;
+        _ = &self;
         return;
     }
     
@@ -1083,7 +1097,7 @@ pub const NullGL10 = struct {
         _ = y;
         _ = width;
         _ = height;
-        _ = self;
+        _ = &self;
         return;
     }
 };

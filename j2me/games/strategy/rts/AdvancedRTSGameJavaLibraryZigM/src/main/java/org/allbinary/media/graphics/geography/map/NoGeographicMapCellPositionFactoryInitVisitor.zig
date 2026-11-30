@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLayer.zig").AllBinaryTiledLayer;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const GeographicMapCellPositionFactoryInitVisitorInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInitVisitorInterface.zig").GeographicMapCellPositionFactoryInitVisitorInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const NoGeographicMapCellPositionFactoryInitVisitor = struct {
     const Self = @This();
@@ -31,7 +32,13 @@ pub const NoGeographicMapCellPositionFactoryInitVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -39,7 +46,7 @@ pub const NoGeographicMapCellPositionFactoryInitVisitor = struct {
     pub fn visit(self: *Self, tiledLayer: ?*AllBinaryTiledLayer, cellPosition: ?*GeographicMapCellPosition) void {
         _ = tiledLayer;
         _ = cellPosition;
-        _ = self;
+        _ = &self;
     }
 };
 

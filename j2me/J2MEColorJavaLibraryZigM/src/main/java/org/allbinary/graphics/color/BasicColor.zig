@@ -57,6 +57,13 @@ pub const BasicColor = struct {
     pub fn create3(alphaValue: i32, value: i32, name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(alphaValue, value, name);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, alphaValue: i32, value: i32, name: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         var tempValue: i32 = 0;
@@ -71,19 +78,18 @@ pub const BasicColor = struct {
             tempValue = value;
         }
         const alphaInt: i32 = ((tempValue >> @intCast(24)) & 255);
-        this.alpha = @as(i16, @intCast(alphaInt));
+        this.alpha = Inheritance.number(i16, alphaInt);
         this.alphaComponent = (@as(f32, @floatFromInt(alphaInt))) / 255.0;
         const redInt: i32 = ((tempValue >> @intCast(16)) & 255);
-        this.red = @as(i16, @intCast(redInt));
+        this.red = Inheritance.number(i16, redInt);
         this.redComponent = (@as(f32, @floatFromInt(redInt))) / 255.0;
         const greenInt: i32 = ((tempValue >> @intCast(8)) & 255);
-        this.green = @as(i16, @intCast(greenInt));
+        this.green = Inheritance.number(i16, greenInt);
         this.greenComponent = (@as(f32, @floatFromInt(greenInt))) / 255.0;
         const blueInt: i32 = ((tempValue) & 255);
-        this.blue = @as(i16, @intCast(blueInt));
+        this.blue = Inheritance.number(i16, blueInt);
         this.blueComponent = (@as(f32, @floatFromInt(blueInt))) / 255.0;
         this.value = tempValue;
-        return this;
     }
     
 
@@ -115,7 +121,7 @@ pub const BasicColor = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 

@@ -29,11 +29,18 @@ pub const RandomRotationFactory = struct {
     pub const java_name = "org.allbinary.graphics.pipeline.RandomRotationFactory";
     myRandomFactory: ?*MyRandomFactory = null,
     angleFactory: ?*AngleFactory = null,
-    var instance: ?*RandomRotationFactory = undefined;
+    var instance: ?*RandomRotationFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RandomRotationFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const RandomRotationFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*RandomRotationFactory {
-        return Inheritance.upcast(?*RandomRotationFactory, RandomRotationFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RandomRotationFactory, Inheritance.upcast(?*RandomRotationFactory, RandomRotationFactory.instance));
     }
     
 

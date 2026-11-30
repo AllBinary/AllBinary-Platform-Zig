@@ -38,31 +38,46 @@ pub const DrawVerticalStringUtil = struct {
     charHeight: i32 = 0,
     offsetY: i32 = 0,
     offsetXArray: []i32 = &.{},
-    var instance: ?*DrawVerticalStringUtil = undefined;
+    var instance: ?*DrawVerticalStringUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DrawVerticalStringUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.EMPTY_STRING = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66033: { Inheritance.clinit(Anchor); break :jclinit_N66033 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.charHeight = 0;
         this.offsetY = 0;
         this.offsetXArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*DrawVerticalStringUtil {
-        return Inheritance.upcast(?*DrawVerticalStringUtil, DrawVerticalStringUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DrawVerticalStringUtil, Inheritance.upcast(?*DrawVerticalStringUtil, DrawVerticalStringUtil.instance));
     }
     
 
@@ -88,7 +103,7 @@ pub const DrawVerticalStringUtil = struct {
             while (index >= 0) : (index -= 1) {
             aChar = Inheritance.call(string.?, "charAt", .{ index });
             if (openGLFeatureUtil.?.isAnyThreed()) {
-                offsetXArray[@intCast(index)] = (divide_N66752: { const left_N66752 = Inheritance.call(font.?, "charWidth", .{ aChar }); const right_N66752 = 2; break :divide_N66752 if (comptime @typeInfo(@TypeOf(left_N66752)) == .int or @TypeOf(left_N66752) == comptime_int) @divTrunc(left_N66752, right_N66752) else left_N66752 / right_N66752; });
+                offsetXArray[@intCast(index)] = Inheritance.divide(Inheritance.call(font.?, "charWidth", .{ aChar }), 2);
             }
             }
         }

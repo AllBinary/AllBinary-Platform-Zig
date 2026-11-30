@@ -58,10 +58,16 @@ pub const PlayerComposite = struct {
     pub fn create2(player: ?*Player, repeatTime: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(player, repeatTime);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, player: ?*Player, repeatTime: i32) void {
+        _ = &this;
         this.initFields();
         this.player = player;
         Inheritance.fieldPointer(this.timeElapsedHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.timeElapsedHelper.?, "delay").*), repeatTime);
-        return this;
     }
     
 
@@ -151,7 +157,7 @@ pub const PlayerComposite = struct {
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("setMediaTime"), e });
-//             return @as(i64, @intCast(-1));
+//             return Inheritance.number(i64, -1);
     }
     
 
@@ -181,7 +187,7 @@ pub const PlayerComposite = struct {
     
 
     pub fn getControls(self: *Self) []?*Control {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -193,7 +199,7 @@ pub const PlayerComposite = struct {
     
 
     pub fn getPlayerP(self: *Self) ?*Player {
-        return self.player;
+        return Inheritance.upcast(?*Player, self.player);
     }
 };
 

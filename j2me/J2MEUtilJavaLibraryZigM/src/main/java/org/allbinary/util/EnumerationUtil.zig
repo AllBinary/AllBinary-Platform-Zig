@@ -28,34 +28,49 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const EnumerationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.EnumerationUtil";
-    var instance: ?*EnumerationUtil = undefined;
+    var instance: ?*EnumerationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = EnumerationUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*EnumerationUtil {
-        return Inheritance.upcast(?*EnumerationUtil, EnumerationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*EnumerationUtil, Inheritance.upcast(?*EnumerationUtil, EnumerationUtil.instance));
     }
     
 
     pub fn hasMoreElements(self: *Self, enumeration: ?*Enumeration) bool {
-        _ = self;
+        _ = &self;
         return enumeration.?.hasMoreElements();
     }
     
 
     pub fn nextElement(self: *Self, enumeration: ?*Enumeration) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, enumeration.?.nextElement());
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, enumeration.?.nextElement()));
     }
     
 

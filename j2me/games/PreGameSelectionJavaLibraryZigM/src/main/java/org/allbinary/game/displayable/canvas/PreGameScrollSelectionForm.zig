@@ -24,6 +24,7 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 const FormTypeFactory = @import("org/allbinary/graphics/form/FormTypeFactory.zig").FormTypeFactory;
 const ItemPaintableFactory = @import("org/allbinary/graphics/form/ItemPaintableFactory.zig").ItemPaintableFactory;
 const ScrollCurrentSelectionForm = @import("org/allbinary/graphics/form/ScrollCurrentSelectionForm.zig").ScrollCurrentSelectionForm;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PreGameScrollSelectionForm = struct {
     const Self = @This();
@@ -34,15 +35,21 @@ pub const PreGameScrollSelectionForm = struct {
     pub fn create5(title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ScrollCurrentSelectionForm, "create8", .{ title, items, formPaintableFactory, 0, 3, false, backgroundBasicColor, foregroundBasicColor }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit5(title, items, formPaintableFactory, backgroundBasicColor, foregroundBasicColor);
         return this;
+    }
+
+    pub fn jinit5(this: *Self, title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ title, items, formPaintableFactory, 0, 3, false, backgroundBasicColor, foregroundBasicColor });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn init(self: *Self, rectangle: ?*Rectangle) void {
-        _ = Inheritance.call(&self.base, "init", .{ rectangle, FormTypeFactory.getInstance().?.TEMP_HORIZONTAL_FORM });
+        _ = Inheritance.callSuper(&self.base, "init", .{ rectangle, Inheritance.fieldPointer(FormTypeFactory.getInstance().?, "TEMP_HORIZONTAL_FORM").* });
     }
 };
 

@@ -50,11 +50,17 @@ pub const HighScores = struct {
     pub fn create3(name: ?*String, heading: ?*String, columnTwoHeading: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(name, heading, columnTwoHeading);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, heading: ?*String, columnTwoHeading: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.heading = heading;
         this.columnTwoHeading = columnTwoHeading;
-        return this;
     }
     
 
@@ -64,12 +70,12 @@ pub const HighScores = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.orderedHighScoresList;
+        return Inheritance.upcast(?*BasicArrayList, self.orderedHighScoresList);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -84,24 +90,24 @@ pub const HighScores = struct {
     
 
     pub fn getHeading(self: *Self) ?*String {
-        return self.heading;
+        return Inheritance.upcast(?*String, self.heading);
     }
     
 
     pub fn getColumnOneHeading(self: *Self) ?*String {
-        return self.columnOneHeading;
+        return Inheritance.upcast(?*String, self.columnOneHeading);
     }
     
 
     pub fn getColumnTwoHeading(self: *Self) ?*String {
-        return self.columnTwoHeading;
+        return Inheritance.upcast(?*String, self.columnTwoHeading);
     }
     
 
     // throws Exception
     pub fn isBestScore(self: *Self, newHighScore: ?*HighScore) bool {
         _ = newHighScore;
-        _ = self;
+        _ = &self;
         return false;
     }
     

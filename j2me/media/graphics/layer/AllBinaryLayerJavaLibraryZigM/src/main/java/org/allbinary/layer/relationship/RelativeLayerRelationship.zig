@@ -30,18 +30,24 @@ pub const RelativeLayerRelationship = struct {
     layer: ?*AllBinaryLayer = null,
 
     fn initFields(this: *Self) void {
-        this.layer = Inheritance.upcast(?*AllBinaryLayer, AllBinaryLayer.NULL_ALLBINARY_LAYER);
+        this.layer = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65709: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65709 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
     }
     
 
     pub fn create3(layer: ?*AllBinaryLayer, point: ?*GPoint, typesAllowedList: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RelativeRelationship, "create2", .{ point, typesAllowedList }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(layer, point, typesAllowedList);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, layer: ?*AllBinaryLayer, point: ?*GPoint, typesAllowedList: ?*BasicArrayList) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ point, typesAllowedList });
         this.initFields();
         this.layer = layer;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

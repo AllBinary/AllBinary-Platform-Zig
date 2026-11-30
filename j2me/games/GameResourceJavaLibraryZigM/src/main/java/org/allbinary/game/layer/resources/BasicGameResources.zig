@@ -32,11 +32,18 @@ pub const BasicGameResources = struct {
     logUtil: ?*LogUtil = null,
     RESOURCE: ?*String = null,
     RESOURCE_DESTROY: ?*String = null,
-    pub var stringBuffer: ?*StringMaker = undefined;
+    pub var stringBuffer: ?*StringMaker = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         stringBuffer = StringMaker.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,10 +54,17 @@ pub const BasicGameResources = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -60,7 +74,7 @@ pub const BasicGameResources = struct {
             if (scale > 1 and scale - 1 < @as(i32, @intCast(SIZE.len))) {
                 _ = Inheritance.call(self, "append", .{ ROOT, SIZE[@intCast(scale - 1)] });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Invalid Value: ") }).?, "appendint", .{ scale }))); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Invalid Value: ") }).?, "appendint", .{ scale }))) }; break :exception error.Exception; }});
             }
         }
         // catch (Exception e):
@@ -89,7 +103,7 @@ pub const BasicGameResources = struct {
 
     // throws Exception
     pub fn getString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*String, Inheritance.receiverOf(GameGraphicsResourceUtil.getInstance().?, "getName").getName());
     }
 };

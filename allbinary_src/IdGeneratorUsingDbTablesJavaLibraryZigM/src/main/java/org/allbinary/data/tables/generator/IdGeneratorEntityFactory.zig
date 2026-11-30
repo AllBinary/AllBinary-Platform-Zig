@@ -22,6 +22,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const IdGeneratorEntity = @import("org/allbinary/data/tables/generator/IdGeneratorEntity.zig").IdGeneratorEntity;
 const IdGeneratorEntityInterface = @import("org/allbinary/data/tables/generator/IdGeneratorEntityInterface.zig").IdGeneratorEntityInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const IdGeneratorEntityFactory = struct {
     const Self = @This();
@@ -31,18 +32,24 @@ pub const IdGeneratorEntityFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*IdGeneratorEntityInterface {
         { // try
-            return Inheritance.cast(?*IdGeneratorEntityInterface, IdGeneratorEntity.create());
+            return Inheritance.upcast(?*IdGeneratorEntityInterface, Inheritance.upcast(?*IdGeneratorEntityInterface, Inheritance.cast(?*IdGeneratorEntityInterface, IdGeneratorEntity.create())));
         }
         // catch (Exception e):
 //             const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, String.literal("ServerLicenseRequestEntityFactory"), commonStrings.?.GET_INSTANCE, e });
+//             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, String.literal("ServerLicenseRequestEntityFactory"), Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             return null;
     }
 };

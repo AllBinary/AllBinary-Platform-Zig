@@ -49,12 +49,19 @@ pub const BasicPlatormGeographicMapCellTypeFactory = struct {
     pub fn create2(tileTypeToTileIdsMap: ?*ABHashtable, maxTileId: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GeographicMapCellTypeFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(tileTypeToTileIdsMap, maxTileId);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, tileTypeToTileIdsMap: ?*ABHashtable, maxTileId: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.INIT });
+        _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
         this.maxTileId = maxTileId;
-        Inheritance.callStatic(GeographicMapCellType, "create2", .{ 0, 0 });
+        _ = Inheritance.callStatic(GeographicMapCellType, "create2", .{ 0, 0 });
         var BLOCK_CELL_TYPE: ?*BasicPlatormGeographicMapCellType = Inheritance.upcast(?*BasicPlatormGeographicMapCellType, Inheritance.callStatic(BasicPlatormGeographicMapCellType, "createType", .{ 1 }));
         var JUMP_THRU_CELL_TYPE: ?*BasicPlatormGeographicMapCellType = BLOCK_CELL_TYPE;
         var LADDER_CELL_TYPE: ?*BasicPlatormGeographicMapCellType = BLOCK_CELL_TYPE;
@@ -66,9 +73,9 @@ pub const BasicPlatormGeographicMapCellTypeFactory = struct {
         var key: ?*String = null;
         var basicPlatormGeographicMapCellType: ?*BasicPlatormGeographicMapCellType = null;
         while (Inheritance.call(this.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
-            key = Inheritance.cast(?*String, Inheritance.call(this.enumerationUtil.?, "nextElement", .{ enumeration }));
-            _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ key, this, commonStrings.?.INIT });
-            idsWithTypeList = Inheritance.cast(?*BasicArrayList, Inheritance.call(tileTypeToTileIdsMap.?, "get", .{ key }));
+            key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*String, Inheritance.call(this.enumerationUtil.?, "nextElement", .{ enumeration })));
+            _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ key, this, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
+            idsWithTypeList = Inheritance.upcast(@TypeOf(idsWithTypeList), Inheritance.cast(?*BasicArrayList, Inheritance.call(tileTypeToTileIdsMap.?, "get", .{ key })));
             basicPlatormGeographicMapCellType = Inheritance.callStatic(BasicPlatormGeographicMapCellType, "create1", .{ idsWithTypeList });
             if (Inheritance.call(key.?, "equals", .{ PLATFORM })) {
                 BLOCK_CELL_TYPE = basicPlatormGeographicMapCellType;
@@ -83,10 +90,9 @@ pub const BasicPlatormGeographicMapCellTypeFactory = struct {
         this.BLOCK_CELL_TYPE = BLOCK_CELL_TYPE;
         this.JUMP_THRU_CELL_TYPE = JUMP_THRU_CELL_TYPE;
         this.LADDER_CELL_TYPE = LADDER_CELL_TYPE;
-        Inheritance.callStatic(GeographicMapCellType, "create2", .{ this.maxTileId - 1, 0 });
-        Inheritance.callStatic(GeographicMapCellType, "create2", .{ this.maxTileId - 2, 0 });
+        _ = Inheritance.callStatic(GeographicMapCellType, "create2", .{ this.maxTileId - 1, 0 });
+        _ = Inheritance.callStatic(GeographicMapCellType, "create2", .{ this.maxTileId - 2, 0 });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -101,13 +107,13 @@ pub const BasicPlatormGeographicMapCellTypeFactory = struct {
     
 
     pub fn getEmptyType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn isPath(self: *Self, cellType: ?*GeographicMapCellType) bool {
-        _ = self;
+        _ = &self;
         if (cellType.?.getType() == 0) {
             return true;
         }

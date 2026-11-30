@@ -23,17 +23,31 @@ const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 pub const Anchor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.Anchor";
-    pub var TOP_LEFT: i32 = undefined;
+    pub var TOP_LEFT: i32 = 0;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        TOP_LEFT = Graphics.TOP & Graphics.LEFT;
+        TOP_LEFT = (jclinit_N65626: { Inheritance.clinit(Graphics); break :jclinit_N65626 Inheritance.Declaring(Graphics, "TOP").TOP; }) & (jclinit_N65642: { Inheritance.clinit(Graphics); break :jclinit_N65642 Inheritance.Declaring(Graphics, "LEFT").LEFT; });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
 };
 

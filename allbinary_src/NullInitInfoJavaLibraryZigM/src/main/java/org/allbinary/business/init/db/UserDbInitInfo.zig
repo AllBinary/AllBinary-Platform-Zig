@@ -29,19 +29,31 @@ pub const UserDbInitInfo = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DbInitInfo, "create2", .{ null, false }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ null, false });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn create1(read: bool) *Self {
-        _ = read;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DbInitInfo, "create2", .{ null, false }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(read);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, read: bool) void {
+        _ = &this;
+        _ = read;
+        Inheritance.construct(&this.base, "create2", .{ null, false });
+        Inheritance.bindOverrides(this);
     }
 };
 

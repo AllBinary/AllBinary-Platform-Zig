@@ -28,15 +28,22 @@ pub const GameConfigurationTextInput = struct {
     pub const java_name = "org.allbinary.game.configuration.GameConfigurationTextInput";
     label: ?*String = null,
     text: ?*String = null,
-    var hashtable: ?*ABHashtable = undefined;
-    pub var SIMULATOR_IP: ?*GameConfigurationTextInput = undefined;
-    pub var SIMULATOR_PORT: ?*GameConfigurationTextInput = undefined;
+    var hashtable: ?*ABHashtable = null;
+    pub var SIMULATOR_IP: ?*GameConfigurationTextInput = null;
+    pub var SIMULATOR_PORT: ?*GameConfigurationTextInput = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
         SIMULATOR_IP = Inheritance.callStatic(GameConfigurationTextInput, "create2", .{ String.literal("IP: "), String.literal("192.168.1.3") });
         SIMULATOR_PORT = Inheritance.callStatic(GameConfigurationTextInput, "create2", .{ String.literal("Port: "), String.literal("8010") });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,19 +53,27 @@ pub const GameConfigurationTextInput = struct {
     
 
     pub fn create2(label: ?*String, text: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(label, text);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, label: ?*String, text: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setText", .{ text });
         _ = Inheritance.call(this, "setLabel", .{ label });
         _ = Inheritance.call(GameConfigurationTextInput.hashtable.?, "put", .{ this.getLabel(), this });
-        return this;
     }
     
 
     pub fn update(textField: ?*TextField) void {
-        const anyType: ?Object = Inheritance.cast(?Object, Inheritance.receiver(textField.?, "getLabel").getLabel());
-        const gameConfigurationTextInput: ?*GameConfigurationTextInput = Inheritance.cast(?*GameConfigurationTextInput, Inheritance.call(GameConfigurationTextInput.hashtable.?, "get", .{ anyType }));
+        Self.jclinit();
+        const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.cast(?Object, Inheritance.receiver(textField.?, "getLabel").getLabel()));
+        const gameConfigurationTextInput: ?*GameConfigurationTextInput = Inheritance.upcast(?*GameConfigurationTextInput, Inheritance.cast(?*GameConfigurationTextInput, Inheritance.call(GameConfigurationTextInput.hashtable.?, "get", .{ anyType })));
         _ = Inheritance.call(gameConfigurationTextInput.?, "setText", .{ Inheritance.receiver(textField.?, "getString").getString() });
     }
     
@@ -69,7 +84,7 @@ pub const GameConfigurationTextInput = struct {
     
 
     pub fn getText(self: *Self) ?*String {
-        return self.text;
+        return Inheritance.upcast(?*String, self.text);
     }
     
 
@@ -79,12 +94,13 @@ pub const GameConfigurationTextInput = struct {
     
 
     pub fn getLabel(self: *Self) ?*String {
-        return self.label;
+        return Inheritance.upcast(?*String, self.label);
     }
     
 
     pub fn getHashtable() ?*ABHashtable {
-        return Inheritance.upcast(?*ABHashtable, GameConfigurationTextInput.hashtable);
+        Self.jclinit();
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, GameConfigurationTextInput.hashtable));
     }
 };
 

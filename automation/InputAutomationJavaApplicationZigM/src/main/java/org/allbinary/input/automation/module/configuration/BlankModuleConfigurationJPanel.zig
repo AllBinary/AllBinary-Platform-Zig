@@ -18,6 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+// const GroupLayout = @import("javax/swing/GroupLayout.zig").GroupLayout;
+// const JLabel = @import("javax/swing/JLabel.zig").JLabel;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
 const Short = @import("java/lang/Short.zig").Short;
 
 pub const BlankModuleConfigurationJPanel = struct {
@@ -34,11 +37,17 @@ pub const BlankModuleConfigurationJPanel = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = this.initComponents();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -47,8 +56,8 @@ pub const BlankModuleConfigurationJPanel = struct {
         _ = Inheritance.call(self.jLabel1.?, "setText", .{ String.literal("No Configuration Available") });
         const layout: ?*GroupLayout = Inheritance.callStatic(GroupLayout, "create1", .{ self });
         _ = Inheritance.call(self, "setLayout", .{ layout });
-        _ = Inheritance.call(layout.?, "setHorizontalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ javax.swing.?.GroupLayout.?.Alignment.?.LEADING }).?, "addGroup", .{ javax.swing.?.GroupLayout.?.Alignment.?.TRAILING, Inheritance.call(Inheritance.call(Inheritance.call(layout.?.createSequentialGroup().?, "addContainerGap", .{ 231, @as(i16, std.math.maxInt(i16)) }).?, "addComponent", .{ self.jLabel1 }).?, "addGap", .{ 225, 225, 225 }) }) });
-        _ = Inheritance.call(layout.?, "setVerticalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ javax.swing.?.GroupLayout.?.Alignment.?.LEADING }).?, "addGroup", .{ Inheritance.call(Inheritance.call(Inheritance.receiverOf(layout.?.createSequentialGroup().?, "addContainerGap").addContainerGap().?, "addComponent", .{ self.jLabel1 }).?, "addContainerGap", .{ 362, @as(i16, std.math.maxInt(i16)) }) }) });
+        _ = Inheritance.call(layout.?, "setHorizontalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ (jclinit_N65893: { Inheritance.clinit(GroupLayout); break :jclinit_N65893 GroupLayout.Alignment; }).LEADING }).?, "addGroup", .{ (jclinit_N65921: { Inheritance.clinit(GroupLayout); break :jclinit_N65921 GroupLayout.Alignment; }).TRAILING, Inheritance.call(Inheritance.call(Inheritance.call(layout.?.createSequentialGroup().?, "addContainerGap", .{ 231, @as(i16, std.math.maxInt(i16)) }).?, "addComponent", .{ self.jLabel1 }).?, "addGap", .{ 225, 225, 225 }) }) });
+        _ = Inheritance.call(layout.?, "setVerticalGroup", .{ Inheritance.call(Inheritance.call(layout.?, "createParallelGroup", .{ (jclinit_N66083: { Inheritance.clinit(GroupLayout); break :jclinit_N66083 GroupLayout.Alignment; }).LEADING }).?, "addGroup", .{ Inheritance.call(Inheritance.call(Inheritance.receiverOf(layout.?.createSequentialGroup().?, "addContainerGap").addContainerGap().?, "addComponent", .{ self.jLabel1 }).?, "addContainerGap", .{ 362, @as(i16, std.math.maxInt(i16)) }) }) });
     }
 };
 

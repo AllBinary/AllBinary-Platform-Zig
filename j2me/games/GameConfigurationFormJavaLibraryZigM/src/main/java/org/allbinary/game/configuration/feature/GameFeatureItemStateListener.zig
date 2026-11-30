@@ -41,11 +41,18 @@ pub const GameFeatureItemStateListener = struct {
     logUtil: ?*LogUtil = null,
     gameOptionsForm: ?*GameOptionsForm = null,
     // Implements ItemStateListener
-    var toggleList: ?*BasicArrayList = undefined;
+    var toggleList: ?*BasicArrayList = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         toggleList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -55,8 +62,16 @@ pub const GameFeatureItemStateListener = struct {
     
 
     pub fn create1(gameOptionsForm: ?*GameOptionsForm) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(gameOptionsForm);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, gameOptionsForm: ?*GameOptionsForm) void {
+        _ = &this;
         this.initFields();
         this.gameOptionsForm = gameOptionsForm;
         const gameFeatureFactory: ?*GameFeatureFactory = Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.getInstance());
@@ -68,11 +83,11 @@ pub const GameFeatureItemStateListener = struct {
         _ = Inheritance.callStatic(GameFeatureItemStateListener, "add", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "HEALTH_BARS").* });
         _ = Inheritance.callStatic(GameFeatureItemStateListener, "add", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "SOUND").* });
         _ = Inheritance.callStatic(GameFeatureItemStateListener, "add", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "TICKABLE_LAYER_PROCESSOR").* });
-        return this;
     }
     
 
     pub fn add(gameFeature: ?*GameFeature) void {
+        Self.jclinit();
         if (!Inheritance.call(GameFeatureItemStateListener.toggleList.?, "contains", .{ gameFeature })) {
             _ = Inheritance.call(GameFeatureItemStateListener.toggleList.?, "add", .{ gameFeature });
         }

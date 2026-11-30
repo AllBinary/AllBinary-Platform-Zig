@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const MotionEvent = @import("android/view/MotionEvent.zig").MotionEvent;
+// const MotionEvent = @import("android/view/MotionEvent.zig").MotionEvent;
 const BaseGameInputMotionEventProcessor = @import("org/allbinary/android/input/motion/BaseGameInputMotionEventProcessor.zig").BaseGameInputMotionEventProcessor;
 const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/DisplayInfoSingleton.zig").DisplayInfoSingleton;
 const ScalableListener = @import("org/allbinary/graphics/displayable/ScalableListener.zig").ScalableListener;
@@ -28,6 +28,7 @@ const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const ForcedLogUtil = @import("org/allbinary/logic/communication/log/ForcedLogUtil.zig").ForcedLogUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const GameInputMotionInfoAPI5 = @import("org/allbinary/android/input/motion/api5/GameInputMotionInfoAPI5.zig").GameInputMotionInfoAPI5;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GameInputMotionEventProcessorAPI5 = struct {
     const Self = @This();
@@ -37,11 +38,19 @@ pub const GameInputMotionEventProcessorAPI5 = struct {
     displayInfo: ?*DisplayInfoSingleton = null,
     motionRecognizerArray: []?*MotionRecognizer = &.{},
     TOTAL_MINUS_ONE: i32 = 0,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BaseGameInputMotionEventProcessor);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -53,19 +62,28 @@ pub const GameInputMotionEventProcessorAPI5 = struct {
     
 
     pub fn getInstance() ?*GameInputMotionEventProcessorAPI5 {
-        if (Object.same(GameInputMotionEventProcessorAPI5.instance, NullUtil.getInstance().?.NULL_OBJECT)) {
+        Self.jclinit();
+        if (Object.same(GameInputMotionEventProcessorAPI5.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             GameInputMotionEventProcessorAPI5.instance = Inheritance.upcast(@TypeOf(GameInputMotionEventProcessorAPI5.instance), GameInputMotionEventProcessorAPI5.create());
         }
-        return Inheritance.cast(?*GameInputMotionEventProcessorAPI5, GameInputMotionEventProcessorAPI5.instance);
+        return Inheritance.upcast(?*GameInputMotionEventProcessorAPI5, Inheritance.upcast(?*GameInputMotionEventProcessorAPI5, Inheritance.cast(?*GameInputMotionEventProcessorAPI5, GameInputMotionEventProcessorAPI5.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseGameInputMotionEventProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        const size: i32 = GameInputMotionInfoAPI5.getInstance().?.MAX_POINTERS;
+        const size: i32 = Inheritance.fieldPointer(GameInputMotionInfoAPI5.getInstance().?, "MAX_POINTERS").*;
         this.motionRecognizerArray = Inheritance.upcast(@TypeOf(this.motionRecognizerArray), array_N66344: { const array_N66344_array = allocator.alloc(?*AllMotionRecognizer, @intCast(size)) catch unreachable; @memset(array_N66344_array, null); break :array_N66344 array_N66344_array; });
         this.TOTAL_MINUS_ONE = size;
         {
@@ -75,7 +93,6 @@ pub const GameInputMotionEventProcessorAPI5 = struct {
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -94,48 +111,48 @@ pub const GameInputMotionEventProcessorAPI5 = struct {
         { // try
             const action: i32 = motionEvent.?.getAction();
             var total: i32 = @as(i32, @intCast(self.motionRecognizerArray.len));
-            if (total > motionEvent.?.getPointerCount()) {
+            if (Inheritance.arithmetic(.greater, total, motionEvent.?.getPointerCount())) {
                 total = motionEvent.?.getPointerCount();
             } else {
                 const message: ?*String = String.literal("Log that Android has more pointers than I have expected so increase it motionEvent.getPointerCount(): ");
                 _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ String.plus(message, motionEvent.?.getPointerCount()), self });
             }
             const totalMinusOne: i32 = total - 1;
-            if (action == MotionEvent.ACTION_DOWN) {
+            if (action == (jclinit_N67058: { Inheritance.clinit(MotionEvent); break :jclinit_N67058 Inheritance.Declaring(MotionEvent, "ACTION_DOWN").ACTION_DOWN; })) {
                 {
                     var pointerIndex: i32 = totalMinusOne;
                     while (pointerIndex >= 0) : (pointerIndex -= 1) {
                     const pointerId: i32 = Inheritance.call(motionEvent.?, "getPointerId", .{ pointerIndex });
                     if (Inheritance.call(self, "isValid", .{ pointerId })) {
                         const scalableListener: ?*ScalableListener = Inheritance.upcast(?*ScalableListener, self.displayInfo.?.getScalableListener());
-                        const x: i32 = @as(i32, @intCast(((divide_N68520: { const left_N68520 = (Inheritance.call(motionEvent.?, "getX", .{ pointerIndex }) - self.displayInfo.?.getLeft()); const right_N68520 = Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }); break :divide_N68520 if (comptime @typeInfo(@TypeOf(left_N68520)) == .int or @TypeOf(left_N68520) == comptime_int) @divTrunc(left_N68520, right_N68520) else left_N68520 / right_N68520; }))));
-                        const y: i32 = @as(i32, @intCast(((divide_N68660: { const left_N68660 = (Inheritance.call(motionEvent.?, "getY", .{ pointerIndex }) - self.displayInfo.?.getTop()); const right_N68660 = Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }); break :divide_N68660 if (comptime @typeInfo(@TypeOf(left_N68660)) == .int or @TypeOf(left_N68660) == comptime_int) @divTrunc(left_N68660, right_N68660) else left_N68660 / right_N68660; }))));
+                        const x: i32 = Inheritance.number(i32, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(motionEvent.?, "getX", .{ pointerIndex }), self.displayInfo.?.getLeft())), Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }))));
+                        const y: i32 = Inheritance.number(i32, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(motionEvent.?, "getY", .{ pointerIndex }), self.displayInfo.?.getTop())), Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }))));
                         _ = Inheritance.call(self.motionRecognizerArray[@intCast(pointerId)].?, "processStartMotionEvent", .{ x, y, motionEvent.?.getDeviceId(), 0 });
                     }
                     }
                 }
-            } else if (action == MotionEvent.ACTION_UP or action == MotionEvent.ACTION_CANCEL) {
+            } else if (action == (jclinit_N67094: { Inheritance.clinit(MotionEvent); break :jclinit_N67094 Inheritance.Declaring(MotionEvent, "ACTION_UP").ACTION_UP; }) or action == (jclinit_N67123: { Inheritance.clinit(MotionEvent); break :jclinit_N67123 Inheritance.Declaring(MotionEvent, "ACTION_CANCEL").ACTION_CANCEL; })) {
                 {
                     var pointerIndex: i32 = totalMinusOne;
                     while (pointerIndex >= 0) : (pointerIndex -= 1) {
                     const pointerId: i32 = Inheritance.call(motionEvent.?, "getPointerId", .{ pointerIndex });
                     if (Inheritance.call(self, "isValid", .{ pointerId })) {
                         const scalableListener: ?*ScalableListener = Inheritance.upcast(?*ScalableListener, self.displayInfo.?.getScalableListener());
-                        const x: i32 = @as(i32, @intCast(((divide_N67933: { const left_N67933 = (Inheritance.call(motionEvent.?, "getX", .{ pointerIndex }) - self.displayInfo.?.getLeft()); const right_N67933 = Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }); break :divide_N67933 if (comptime @typeInfo(@TypeOf(left_N67933)) == .int or @TypeOf(left_N67933) == comptime_int) @divTrunc(left_N67933, right_N67933) else left_N67933 / right_N67933; }))));
-                        const y: i32 = @as(i32, @intCast(((divide_N68073: { const left_N68073 = (Inheritance.call(motionEvent.?, "getY", .{ pointerIndex }) - self.displayInfo.?.getTop()); const right_N68073 = Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }); break :divide_N68073 if (comptime @typeInfo(@TypeOf(left_N68073)) == .int or @TypeOf(left_N68073) == comptime_int) @divTrunc(left_N68073, right_N68073) else left_N68073 / right_N68073; }))));
+                        const x: i32 = Inheritance.number(i32, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(motionEvent.?, "getX", .{ pointerIndex }), self.displayInfo.?.getLeft())), Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }))));
+                        const y: i32 = Inheritance.number(i32, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(motionEvent.?, "getY", .{ pointerIndex }), self.displayInfo.?.getTop())), Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }))));
                         _ = Inheritance.call(self.motionRecognizerArray[@intCast(pointerId)].?, "processEndMotionEvent", .{ x, y, motionEvent.?.getDeviceId(), 0 });
                     }
                     }
                 }
-            } else if (action == MotionEvent.ACTION_MOVE) {
+            } else if (action == (jclinit_N67156: { Inheritance.clinit(MotionEvent); break :jclinit_N67156 Inheritance.Declaring(MotionEvent, "ACTION_MOVE").ACTION_MOVE; })) {
                 {
                     var pointerIndex: i32 = totalMinusOne;
                     while (pointerIndex >= 0) : (pointerIndex -= 1) {
                     const pointerId: i32 = Inheritance.call(motionEvent.?, "getPointerId", .{ pointerIndex });
                     if (Inheritance.call(self, "isValid", .{ pointerId })) {
                         const scalableListener: ?*ScalableListener = Inheritance.upcast(?*ScalableListener, self.displayInfo.?.getScalableListener());
-                        const x: i32 = @as(i32, @intCast(((divide_N67350: { const left_N67350 = (Inheritance.call(motionEvent.?, "getX", .{ pointerIndex }) - self.displayInfo.?.getLeft()); const right_N67350 = Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }); break :divide_N67350 if (comptime @typeInfo(@TypeOf(left_N67350)) == .int or @TypeOf(left_N67350) == comptime_int) @divTrunc(left_N67350, right_N67350) else left_N67350 / right_N67350; }))));
-                        const y: i32 = @as(i32, @intCast(((divide_N67490: { const left_N67490 = (Inheritance.call(motionEvent.?, "getY", .{ pointerIndex }) - self.displayInfo.?.getTop()); const right_N67490 = Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }); break :divide_N67490 if (comptime @typeInfo(@TypeOf(left_N67490)) == .int or @TypeOf(left_N67490) == comptime_int) @divTrunc(left_N67490, right_N67490) else left_N67490 / right_N67490; }))));
+                        const x: i32 = Inheritance.number(i32, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(motionEvent.?, "getX", .{ pointerIndex }), self.displayInfo.?.getLeft())), Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }))));
+                        const y: i32 = Inheritance.number(i32, (Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(motionEvent.?, "getY", .{ pointerIndex }), self.displayInfo.?.getTop())), Inheritance.call(scalableListener.?, "getRatio", .{ self.displayInfo.?.getRatio() }))));
                         _ = Inheritance.call(self.motionRecognizerArray[@intCast(pointerId)].?, "processDraggedMotionEvent", .{ x, y, motionEvent.?.getDeviceId(), 0 });
                     }
                     }
@@ -143,7 +160,7 @@ pub const GameInputMotionEventProcessorAPI5 = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
     }
 };
 

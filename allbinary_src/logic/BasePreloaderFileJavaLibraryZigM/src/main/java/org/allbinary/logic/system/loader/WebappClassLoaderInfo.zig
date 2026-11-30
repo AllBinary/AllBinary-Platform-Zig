@@ -24,22 +24,37 @@ const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 pub const WebappClassLoaderInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.loader.WebappClassLoaderInfo";
-    var classLoader: ?Object = undefined;
+    var classLoader: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         classLoader = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn setLoader(classLoader_: ?*ClassLoader) void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -48,10 +63,11 @@ pub const WebappClassLoaderInfo = struct {
     
 
     pub fn getLoader() ?*ClassLoader {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        return Inheritance.cast(?*ClassLoader, WebappClassLoaderInfo.classLoader);
+        return Inheritance.upcast(?*ClassLoader, Inheritance.upcast(?*ClassLoader, Inheritance.cast(?*ClassLoader, WebappClassLoaderInfo.classLoader)));
     }
 };
 

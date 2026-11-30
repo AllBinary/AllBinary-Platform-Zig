@@ -32,18 +32,24 @@ pub const GeographicMapCellPositionEvent = struct {
     geographicMapCellPosition: ?*CellPosition = null,
 
     fn initFields(this: *Self) void {
-        this.geographicMapCellPosition = Inheritance.upcast(?*CellPosition, CellPositionFactory.getInstance().?.NONE);
+        this.geographicMapCellPosition = Inheritance.upcast(?*CellPosition, Inheritance.fieldPointer(CellPositionFactory.getInstance().?, "NONE").*);
     }
     
 
     pub fn create2(anyType: ?Object, geographicMapCellPosition: ?*CellPosition) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(anyType, geographicMapCellPosition);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, anyType: ?Object, geographicMapCellPosition: ?*CellPosition) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
         this.initFields();
         this.geographicMapCellPosition = geographicMapCellPosition;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,12 +59,12 @@ pub const GeographicMapCellPositionEvent = struct {
     
 
     pub fn setGeographicMapCellPosition(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
-        self.geographicMapCellPosition = geographicMapCellPosition;
+        self.geographicMapCellPosition = Inheritance.upcast(@TypeOf(self.geographicMapCellPosition), geographicMapCellPosition);
     }
     
 
     pub fn getGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return Inheritance.cast(?*GeographicMapCellPosition, self.geographicMapCellPosition);
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, self.geographicMapCellPosition)));
     }
     
 

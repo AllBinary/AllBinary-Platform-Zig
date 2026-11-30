@@ -27,16 +27,24 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const AbFileOutputStream = @import("org/allbinary/logic/io/AbFileOutputStream.zig").AbFileOutputStream;
 const StreamUtil = @import("org/allbinary/logic/io/StreamUtil.zig").StreamUtil;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FileLockUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.FileLockUtil";
     logUtil: ?*LogUtil = null,
-    var instance: ?*FileLockUtil = undefined;
+    var instance: ?*FileLockUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FileLockUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +53,23 @@ pub const FileLockUtil = struct {
     
 
     pub fn getInstance() ?*FileLockUtil {
-        return Inheritance.upcast(?*FileLockUtil, FileLockUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FileLockUtil, Inheritance.upcast(?*FileLockUtil, FileLockUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -64,19 +80,19 @@ pub const FileLockUtil = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const file: ?*AbFile = Inheritance.cast(?*AbFile, Inheritance.call(vector.?, "get", .{ index }));
+            const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.cast(?*AbFile, Inheritance.call(vector.?, "get", .{ index })));
             const fileLock: ?*FileLock = Inheritance.upcast(?*FileLock, Inheritance.call(self, "getLock", .{ file }));
-            if (fileLock != null) {
+            if (!Object.isNull(fileLock)) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("File Lock Obtained: "), file.?.getAbsolutePath()), self, String.literal("getAll") });
                 _ = Inheritance.call(fileLockVector.?, "add", .{ fileLock });
             } else if (isReturnOnFailure) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Total Locks Obtained: "), fileLockVector.?.size()), self, String.literal("getAll") });
-                return fileLockVector;
+                return Inheritance.upcast(?*BasicArrayList, fileLockVector);
             }
             }
         }
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Total Locks Obtained: "), fileLockVector.?.size()), self, String.literal("getAll") });
-        return fileLockVector;
+        return Inheritance.upcast(?*BasicArrayList, fileLockVector);
     }
     
 
@@ -92,13 +108,13 @@ pub const FileLockUtil = struct {
         if (vector.?.size() != fileLockVector.?.size()) {
             return Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         } else {
-            return fileLockVector;
+            return Inheritance.upcast(?*BasicArrayList, fileLockVector);
         }
     }
     
 
     // throws Exception
-    pub fn getLock(self: *Self, file: ?*AbFile) ?*FileLock {
+    pub fn getLock__AbFile(self: *Self, file: ?*AbFile) ?*FileLock {
         { // try
             return Inheritance.upcast(?*FileLock, Inheritance.call(self, "getLock", .{ Inheritance.callStatic(AbFileOutputStream, "createFromAbFileAppend", .{ file, true }) }));
         }
@@ -112,10 +128,10 @@ pub const FileLockUtil = struct {
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getLock(self: *Self, fileOutputStream: ?*AbFileOutputStream) ?*FileLock {
+    pub fn getLock__AbFileOutputStream(self: *Self, fileOutputStream: ?*AbFileOutputStream) ?*FileLock {
         { // try
             const fileLock: ?*FileLock = Inheritance.upcast(?*FileLock, Inheritance.call(self, "getLock", .{ Inheritance.receiver(fileOutputStream.?, "getChannel").getChannel() }));
-            return fileLock;
+            return Inheritance.upcast(?*FileLock, fileLock);
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Exception returns null"), self, String.literal("getLock"), e });
@@ -129,10 +145,10 @@ pub const FileLockUtil = struct {
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getLock(self: *Self, fileChannel: ?*FileChannel) ?*FileLock {
+    pub fn getLock__FileChannel(self: *Self, fileChannel: ?*FileChannel) ?*FileLock {
         { // try
             const fileLock: ?*FileLock = Inheritance.upcast(?*FileLock, fileChannel.?.tryLock());
-            return fileLock;
+            return Inheritance.upcast(?*FileLock, fileLock);
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Exception returns null"), self, String.literal("getLock"), e });

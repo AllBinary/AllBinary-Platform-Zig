@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const InitInfoInterface = struct {
@@ -27,16 +28,16 @@ pub const InitInfoInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    isTestingFn: *const fn (pointer: *anyopaque) bool,
-    getTestingFn: *const fn (pointer: *anyopaque) ?*String,
-    getTestHtmlPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getMainPathFn: *const fn (pointer: *anyopaque) ?*String,
-    setTestingFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTestHtmlPathFn: *const fn (pointer: *anyopaque, value: ?*AbPath) void,
-    setMainPathFn: *const fn (pointer: *anyopaque, value: ?*AbPath) void,
-    isTestingValidFn: *const fn (pointer: *anyopaque, testing: ?*String) bool,
-    isTestHtmlPathValidFn: *const fn (pointer: *anyopaque, value: ?*AbPath) bool,
-    isMainPathValidFn: *const fn (pointer: *anyopaque, value: ?*AbPath) bool,
+    isTestingFn: *const fn (interface_pointer: *anyopaque) bool,
+    getTestingFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTestHtmlPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getMainPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setTestingFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTestHtmlPathFn: *const fn (interface_pointer: *anyopaque, value: ?*AbPath) void,
+    setMainPathFn: *const fn (interface_pointer: *anyopaque, value: ?*AbPath) void,
+    isTestingValidFn: *const fn (interface_pointer: *anyopaque, testing: ?*String) bool,
+    isTestHtmlPathValidFn: *const fn (interface_pointer: *anyopaque, value: ?*AbPath) bool,
+    isMainPathValidFn: *const fn (interface_pointer: *anyopaque, value: ?*AbPath) bool,
 
     pub fn isTesting(self: *Self) bool {
         return self.isTestingFn(self.pointer);
@@ -84,51 +85,52 @@ pub const InitInfoInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn isTesting(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isTesting(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isTesting").isTesting();
             }
-            fn getTesting(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTesting(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTesting").getTesting());
             }
-            fn getTestHtmlPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTestHtmlPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTestHtmlPath").getTestHtmlPath());
             }
-            fn getMainPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMainPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getMainPath").getMainPath());
             }
-            fn setTesting(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTesting").setTesting(value);
+            fn setTesting(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTesting", .{ value });
             }
-            fn setTestHtmlPath(pointer: *anyopaque, value: ?*AbPath) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setTestHtmlPath").setTestHtmlPath(value);
+            fn setTestHtmlPath(interface_pointer: *anyopaque, value: ?*AbPath) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setTestHtmlPath", .{ value });
             }
-            fn setMainPath(pointer: *anyopaque, value: ?*AbPath) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMainPath").setMainPath(value);
+            fn setMainPath(interface_pointer: *anyopaque, value: ?*AbPath) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMainPath", .{ value });
             }
-            fn isTestingValid(pointer: *anyopaque, testing: ?*String) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isTestingValid").isTestingValid(testing);
+            fn isTestingValid(interface_pointer: *anyopaque, testing: ?*String) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isTestingValid", .{ testing });
             }
-            fn isTestHtmlPathValid(pointer: *anyopaque, value: ?*AbPath) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isTestHtmlPathValid").isTestHtmlPathValid(value);
+            fn isTestHtmlPathValid(interface_pointer: *anyopaque, value: ?*AbPath) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isTestHtmlPathValid", .{ value });
             }
-            fn isMainPathValid(pointer: *anyopaque, value: ?*AbPath) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isMainPathValid").isMainPathValid(value);
+            fn isMainPathValid(interface_pointer: *anyopaque, value: ?*AbPath) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isMainPathValid", .{ value });
             }
         };
         const this = allocator.create(Self) catch unreachable;

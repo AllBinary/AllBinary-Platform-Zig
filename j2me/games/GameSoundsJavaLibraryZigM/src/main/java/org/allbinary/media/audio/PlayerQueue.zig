@@ -46,9 +46,15 @@ pub const PlayerQueue = struct {
     pub fn create1(max: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(max);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, max: i32) void {
+        _ = &this;
         this.initFields();
         this.max = max;
-        return this;
     }
     
 
@@ -68,7 +74,7 @@ pub const PlayerQueue = struct {
         { // try
             var played: bool = false;
             if (self.list.?.size() > 0) {
-                sound = Inheritance.cast(?*Sound, Inheritance.call(self.list.?, "removeAt", .{ 0 }));
+                sound = Inheritance.upcast(@TypeOf(sound), Inheritance.cast(?*Sound, Inheritance.call(self.list.?, "removeAt", .{ 0 })));
                 if (!Object.isNull(sound)) {
                     _ = Inheritance.receiverOf(sound.?.getPlayerP().?, "start").start();
                 }

@@ -28,6 +28,7 @@ const FileData = @import("org/allbinary/logic/io/file/FileData.zig").FileData;
 const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathData;
 const PathUtil = @import("org/allbinary/logic/io/path/PathUtil.zig").PathUtil;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FileTableMapping = struct {
     const Self = @This();
@@ -44,15 +45,21 @@ pub const FileTableMapping = struct {
     pub fn create1(file: ?*AbFile) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*AbFile) void {
+        _ = &this;
         this.initFields();
         this.file = file;
-        return this;
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.cast(?Object, self.file.?.getPath());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.cast(?Object, self.file.?.getPath())));
     }
     
 
@@ -64,7 +71,7 @@ pub const FileTableMapping = struct {
         _ = Inheritance.call(filePropertyVector.?, "add", .{ self.file.?.getName() });
         _ = Inheritance.call(filePropertyVector.?, "add", .{ self.file.?.getParent() });
         _ = Inheritance.call(filePropertyVector.?, "add", .{ self.file.?.getPath() });
-        return filePropertyVector;
+        return Inheritance.upcast(?*BasicArrayList, filePropertyVector);
     }
     
 
@@ -75,17 +82,17 @@ pub const FileTableMapping = struct {
         const pathUtil: ?*PathUtil = Inheritance.upcast(?*PathUtil, PathUtil.getInstance());
         const rootFileName: ?*String = Inheritance.upcast(?*String, Inheritance.call(pathData.?, "getNameFromPath", .{ Inheritance.call(pathUtil.?, "getWithoutExtension", .{ self.file.?.getPath() }) }));
         const fileData: ?*FileData = Inheritance.upcast(?*FileData, FileData.getInstance());
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.ROOT_NAME, rootFileName });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.ISFILE, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isFile() }))) });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.ISDIRECTORY, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isDirectory() }))) });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.ISHIDDEN, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isHidden() }))) });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.ISABSOLUTE, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isAbsolute() }))) });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.ABSOLUTE_PATH, self.file.?.getAbsolutePath() });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.CANONICAL_PATH, self.file.?.getCanonicalPath() });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.NAME, self.file.?.getName() });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.PARENT, self.file.?.getParent() });
-        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ fileData.?.PATH, self.file.?.getPath() });
-        return filePropertyHashMap;
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "ROOT_NAME").*, rootFileName });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "ISFILE").*, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isFile() }))) });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "ISDIRECTORY").*, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isDirectory() }))) });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "ISHIDDEN").*, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isHidden() }))) });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "ISABSOLUTE").*, Object.toString(Object.of(Inheritance.callStatic(Boolean, "valueOf", .{ self.file.?.isAbsolute() }))) });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "ABSOLUTE_PATH").*, self.file.?.getAbsolutePath() });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "CANONICAL_PATH").*, self.file.?.getCanonicalPath() });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "NAME").*, self.file.?.getName() });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "PARENT").*, self.file.?.getParent() });
+        _ = Inheritance.call(filePropertyHashMap.?, "put", .{ Inheritance.fieldPointer(fileData.?, "PATH").*, self.file.?.getPath() });
+        return Inheritance.upcast(?*HashMap, filePropertyHashMap);
     }
 };
 

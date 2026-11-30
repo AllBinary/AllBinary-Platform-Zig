@@ -37,12 +37,18 @@ pub const BasicGroupItemsTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TableTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setTagHelperFactory", .{ BasicGroupItemsHelperFactory.create() });
         _ = Inheritance.call(this, "setTagRequestHelperFactory", .{ BasicGroupItemsRequestHelperFactory.create() });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

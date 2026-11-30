@@ -36,9 +36,15 @@ pub const RightToLeftImageAnimationFactory = struct {
     pub fn create4(image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getWidth(), image.?.getHeight(), dx, dy, animationBehaviorFactory }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(image, dx, dy, animationBehaviorFactory);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, image: ?*Image, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), image.?.getWidth(), image.?.getHeight(), dx, dy, animationBehaviorFactory });
+        Inheritance.bindOverrides(this);
     }
     
 

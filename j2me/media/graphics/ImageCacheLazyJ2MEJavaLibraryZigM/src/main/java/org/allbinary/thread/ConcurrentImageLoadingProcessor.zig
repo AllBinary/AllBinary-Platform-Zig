@@ -26,6 +26,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const ABRunnable = @import("org/allbinary/thread/ABRunnable.zig").ABRunnable;
 const BaseImageLoadingProcessor = @import("org/allbinary/thread/BaseImageLoadingProcessor.zig").BaseImageLoadingProcessor;
 const ImageThreadPool = @import("org/allbinary/thread/ImageThreadPool.zig").ImageThreadPool;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ConcurrentImageLoadingProcessor = struct {
     const Self = @This();
@@ -43,11 +44,17 @@ pub const ConcurrentImageLoadingProcessor = struct {
     pub fn create1(imageCache: ?*ImageCache) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseImageLoadingProcessor.create().*;
-        this.initFields();
-        this.runnable = Inheritance.upcast(@TypeOf(this.runnable), Inheritance.callStatic(ImageCacheRunnable, "create1", .{ imageCache }));
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(imageCache);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, imageCache: ?*ImageCache) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        this.initFields();
+        this.runnable = Inheritance.upcast(@TypeOf(this.runnable), Inheritance.withOuter(Inheritance.callStatic(ImageCacheRunnable, "create1", .{ imageCache }), this));
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -57,45 +64,52 @@ pub const ConcurrentImageLoadingProcessor = struct {
         }
     }
     pub const ImageCacheRunnable = struct {
-        const Self = @This();
+        const Self1 = @This();
         pub const java_name = "org.allbinary.thread.ImageCacheRunnable";
         base: ABRunnable = undefined,
+        jouter: ?*Self = null,
         imageCache: ?*ImageCache = null,
 
-    fn initFields(this: *Self) void {
+    fn initFields(this: *Self1) void {
         _ = this;
             
     }
         
 
-        pub fn create1(imageCache: ?*ImageCache) *Self {
-            const this = allocator.create(Self) catch unreachable;
+        pub fn create1(imageCache: ?*ImageCache) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
             this.* = .{};
-        this.base = ABRunnable.create().*;
-            this.initFields();
-            Inheritance.fieldPointer(this, "imageCache").* = imageCache;
-            Inheritance.bindOverrides(this);
+            Inheritance.setDynamic(this);
+            this.jinit1(imageCache);
             return this;
+        }
+
+        pub fn jinit1(this: *Self1, imageCache: ?*ImageCache) void {
+            _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+            this.initFields();
+            this.imageCache = imageCache;
+            Inheritance.bindOverrides(this);
         }
         
 
-        pub fn run(self: *Self) void {
+        pub fn run(self: *Self1) void {
             const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
             { // try
                 _ = Inheritance.call(self, "setRunning", .{ true });
-                _ = Inheritance.receiver(Inheritance.fieldPointer(self, "imageCache").*.?, "waitForLoadNow").waitForLoadNow();
-                _ = Inheritance.receiver(Inheritance.fieldPointer(self, "imageCache").*.?, "loadImages").loadImages();
-                _ = Inheritance.receiver(Inheritance.fieldPointer(self, "imageCache").*.?, "loadRemainingAnimations").loadRemainingAnimations();
+                _ = Inheritance.receiver(self.imageCache.?, "waitForLoadNow").waitForLoadNow();
+                _ = Inheritance.receiver(self.imageCache.?, "loadImages").loadImages();
+                _ = Inheritance.receiver(self.imageCache.?, "loadRemainingAnimations").loadRemainingAnimations();
                 _ = Inheritance.call(self, "setRunning", .{ false });
                 const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
-                if (!progressCanvas.?.inProgress) {
+                if (!Inheritance.fieldPointer(progressCanvas.?, "inProgress").*) {
                     _ = Inheritance.receiver(progressCanvas.?, "endFromInitialLazyLoadingComplete").endFromInitialLazyLoadingComplete();
                 }
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(self, "setRunning", .{ false });
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.RUN, e });
+//                 _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
         }
     };
 };

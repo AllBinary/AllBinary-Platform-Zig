@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const PathFinderGraphVisitorBase = @import("org/allbinary/media/graphics/geography/pathfinding/PathFinderGraphVisitorBase.zig").PathFinderGraphVisitorBase;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const PathFinderGraphVisitorFactoryBase = struct {
     const Self = @This();
@@ -28,13 +29,19 @@ pub const PathFinderGraphVisitorFactoryBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, geographicMapInterface: ?*BasicGeographicMap) ?*PathFinderGraphVisitorBase {
         _ = geographicMapInterface;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

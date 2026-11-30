@@ -18,10 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
-// const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
-const Activity = @import("android/app/Activity.zig").Activity;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+// const Activity = @import("android/app/Activity.zig").Activity;
 const AndroidUtil = @import("org/allbinary/AndroidUtil.zig").AndroidUtil;
 const GameFeatureImageCacheFactory = @import("org/allbinary/image/GameFeatureImageCacheFactory.zig").GameFeatureImageCacheFactory;
 const PreResourceImageUtil = @import("org/allbinary/image/PreResourceImageUtil.zig").PreResourceImageUtil;
@@ -51,6 +51,7 @@ const ShowTitleProgressBarRunnable = @import("org/allbinary/graphics/canvas/tran
 const TitleProgressBarPortionSetProgressRunnable = @import("org/allbinary/graphics/canvas/transition/progress/TitleProgressBarPortionSetProgressRunnable.zig").TitleProgressBarPortionSetProgressRunnable;
 const TitleProgressBarSetProgressRunnable = @import("org/allbinary/graphics/canvas/transition/progress/TitleProgressBarSetProgressRunnable.zig").TitleProgressBarSetProgressRunnable;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AndroidBasicTitleProgressBar = struct {
     const Self = @This();
@@ -74,10 +75,10 @@ pub const AndroidBasicTitleProgressBar = struct {
         this.dismissTitleProgressBarRunnable = Inheritance.upcast(?*ARunnable, NullRunnable.getInstance());
         this.titleProgressDialogPortionSetProgressRunnable = Inheritance.upcast(?*ARunnable, NullRunnable.getInstance());
         this.titleProgressDialogSetProgressRunnable = Inheritance.upcast(?*ARunnable, NullRunnable.getInstance());
-        this.midletActivity = Inheritance.upcast(?*Activity, AndroidUtil.NULL_ACTIVITY);
+        this.midletActivity = Inheritance.upcast(?*Activity, (jclinit_N66640: { Inheritance.clinit(AndroidUtil); break :jclinit_N66640 Inheritance.Declaring(AndroidUtil, "NULL_ACTIVITY").NULL_ACTIVITY; }));
         this.portion = 0;
         this.IMAGE = array_N66720: { const array_N66720_array = allocator.alloc(?*Image, @intCast(4)) catch unreachable; @memset(array_N66720_array, null); break :array_N66720 array_N66720_array; };
-        this.image = Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        this.image = Inheritance.upcast(?*Image, (jclinit_N66778: { Inheritance.clinit(NullImage); break :jclinit_N66778 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }));
         this.animation = Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
     }
     
@@ -85,7 +86,14 @@ pub const AndroidBasicTitleProgressBar = struct {
     pub fn create3(title: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ProgressCanvas, "create3", .{ title, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(title, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, title: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ title, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         _ = this.init();
         _ = Inheritance.call(DisplayChangeEventHandler.getInstance().?, "addListenerInterface", .{ this });
@@ -93,11 +101,10 @@ pub const AndroidBasicTitleProgressBar = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            this.IMAGE[@intCast(index)] = Inheritance.upcast(@TypeOf(this.IMAGE[@intCast(index)]), NullImage.NULL_IMAGE);
+            this.IMAGE[@intCast(index)] = Inheritance.upcast(@TypeOf(this.IMAGE[@intCast(index)]), (jclinit_N67076: { Inheritance.clinit(NullImage); break :jclinit_N67076 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }));
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -110,7 +117,7 @@ pub const AndroidBasicTitleProgressBar = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.INIT, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "INIT").*, e });
     }
     
 
@@ -127,7 +134,7 @@ pub const AndroidBasicTitleProgressBar = struct {
             _ = self.updateCurrent();
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.INIT, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "INIT").*, e });
     }
     
 
@@ -143,7 +150,7 @@ pub const AndroidBasicTitleProgressBar = struct {
                 } else {
                     currentImage = Inheritance.upcast(@TypeOf(currentImage), Inheritance.call(self, "getImage", .{ 2 }));
                 }
-                if (currentImage == null) {
+                if (Object.isNull(currentImage)) {
                     self.animation = Inheritance.upcast(@TypeOf(self.animation), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
                 } else {
                     self.animation = Inheritance.upcast(@TypeOf(self.animation), Inheritance.callStatic(ImageAnimation, "create2", .{ currentImage, AnimationBehavior.getInstance() }));
@@ -151,13 +158,13 @@ pub const AndroidBasicTitleProgressBar = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.UPDATE, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "UPDATE").*, e });
     }
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
@@ -168,7 +175,7 @@ pub const AndroidBasicTitleProgressBar = struct {
             _ = self.updateCurrent();
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION_LABEL + Inheritance.call(ExceptionUtil.getInstance().?, "getStackTrace", .{ e }), self, Inheritance.fieldPointer(self, "canvasStrings").*.?.ON_DISPLAY_CHANGE_EVENT });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION_LABEL").*, Inheritance.call(ExceptionUtil.getInstance().?, "getStackTrace", .{ e })), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "ON_DISPLAY_CHANGE_EVENT").* });
 //             self.animation = Inheritance.upcast(@TypeOf(self.animation), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
     }
     
@@ -188,13 +195,13 @@ pub const AndroidBasicTitleProgressBar = struct {
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.plus(String.literal("IllegalArgumentException "), Inheritance.call(ExceptionUtil.getInstance().?, "getStackTrace", .{ e })), self, String.literal("loadProgressImages") });
 //             self.animation = Inheritance.upcast(@TypeOf(self.animation), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION_LABEL + Inheritance.call(ExceptionUtil.getInstance().?, "getStackTrace", .{ e }), self, String.literal("loadProgressImages") });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION_LABEL").*, Inheritance.call(ExceptionUtil.getInstance().?, "getStackTrace", .{ e })), self, String.literal("loadProgressImages") });
 //             self.animation = Inheritance.upcast(@TypeOf(self.animation), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
     }
     
 
     pub fn isInitialized(self: *Self) bool {
-        if (!Object.same(self.midletActivity, AndroidUtil.NULL_ACTIVITY)) {
+        if (!Object.same(self.midletActivity, (jclinit_N69623: { Inheritance.clinit(AndroidUtil); break :jclinit_N69623 Inheritance.Declaring(AndroidUtil, "NULL_ACTIVITY").NULL_ACTIVITY; }))) {
             return true;
         } else {
             return false;
@@ -204,88 +211,88 @@ pub const AndroidBasicTitleProgressBar = struct {
 
     pub fn start(self: *Self) void {
         { // try
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.START_METHOD_NAME });
-            _ = self.base.start();
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START_METHOD_NAME").* });
+            _ = Inheritance.receiver(&self.base, "start").start();
             _ = Inheritance.call(self.midletActivity.?, "runOnUiThread", .{ self.showTitleProgressBarRunnable });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.START_METHOD_NAME, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START_METHOD_NAME").*, e });
     }
     
 
     pub fn end(self: *Self) void {
         { // try
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.END_METHOD_NAME });
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END_METHOD_NAME").* });
             _ = Inheritance.call(self.midletActivity.?, "runOnUiThread", .{ self.dismissTitleProgressBarRunnable });
-            _ = self.base.end();
+            _ = Inheritance.receiver(&self.base, "end").end();
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "commonStrings").*.?.END_METHOD_NAME, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END_METHOD_NAME").*, e });
     }
     
 
     pub fn addEarlyPortion(self: *Self, value: i32, text: ?*String, index: i32) void {
         { // try
             self.portion = value;
-            _ = Inheritance.call(&self.base, "addEarlyPortion", .{ value, text, index });
-            if (!Object.same(self.midletActivity, AndroidUtil.NULL_ACTIVITY)) {
+            _ = Inheritance.callSuper(&self.base, "addEarlyPortion", .{ value, text, index });
+            if (!Object.same(self.midletActivity, (jclinit_N70345: { Inheritance.clinit(AndroidUtil); break :jclinit_N70345 Inheritance.Declaring(AndroidUtil, "NULL_ACTIVITY").NULL_ACTIVITY; }))) {
                 _ = Inheritance.call(self.midletActivity.?, "runOnUiThread", .{ self.titleProgressDialogPortionSetProgressRunnable });
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "ADD_PORTION").*, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self, "ADD_PORTION").*, e });
     }
     
 
     pub fn addPortion(self: *Self, value: i32, text: ?*String, index: i32) void {
         { // try
             self.portion = value;
-            _ = Inheritance.call(&self.base, "addPortion", .{ value, text, index });
+            _ = Inheritance.callSuper(&self.base, "addPortion", .{ value, text, index });
             _ = Inheritance.call(self.midletActivity.?, "runOnUiThread", .{ self.titleProgressDialogPortionSetProgressRunnable });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "ADD_PORTION").*, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self, "ADD_PORTION").*, e });
     }
     
 
     pub fn addNormalPortion(self: *Self, value: i32, text: ?*String) void {
         { // try
             self.portion = value;
-            _ = Inheritance.call(&self.base, "addNormalPortion", .{ value, text });
+            _ = Inheritance.callSuper(&self.base, "addNormalPortion", .{ value, text });
             _ = Inheritance.call(self.midletActivity.?, "runOnUiThread", .{ self.titleProgressDialogPortionSetProgressRunnable });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "ADD_PORTION").*, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self, "ADD_PORTION").*, e });
     }
     
 
     pub fn setValue(self: *Self, value: i32) void {
         { // try
-            _ = Inheritance.call(&self.base, "setValue", .{ value });
+            _ = Inheritance.callSuper(&self.base, "setValue", .{ value });
             _ = Inheritance.call(self.midletActivity.?, "runOnUiThread", .{ self.titleProgressDialogSetProgressRunnable });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("setValue"), e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("setValue"), e });
     }
     
 
     pub fn waitUntilDisplayed(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn setImages(self: *Self, index: i32, lastWidth: i32, lastHeight: i32) void {
         const image: ?*Image = self.image;
-        if (!Object.same(image, NullImage.NULL_IMAGE)) {
-            if (Inheritance.call(Features.getInstance().?, "isFeature", .{ MainFeatureFactory.getInstance().?.FULL_SCREEN })) {
-                if (Object.same(self.IMAGE[@intCast(index)], NullImage.NULL_IMAGE)) {
-                    self.IMAGE[@intCast(index)] = Inheritance.upcast(@TypeOf(self.IMAGE[@intCast(index)]), Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ ImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(lastWidth)), @as(f32, @floatCast(image.?.getWidth())), @as(f32, @floatFromInt(lastHeight)) - 20.0, @as(f32, @floatCast(image.?.getHeight())), false }));
+        if (!Object.same(image, (jclinit_N71471: { Inheritance.clinit(NullImage); break :jclinit_N71471 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
+            if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(MainFeatureFactory.getInstance().?, "FULL_SCREEN").* })) {
+                if (Object.same(self.IMAGE[@intCast(index)], (jclinit_N71860: { Inheritance.clinit(NullImage); break :jclinit_N71860 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
+                    self.IMAGE[@intCast(index)] = Inheritance.upcast(@TypeOf(self.IMAGE[@intCast(index)]), Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ ImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(lastWidth)), Inheritance.number(f32, image.?.getWidth()), @as(f32, @floatFromInt(lastHeight)) - 20.0, Inheritance.number(f32, image.?.getHeight()), false }));
                 }
             } else {
                 const nextIndex: i32 = index + 1;
-                if (Object.same(self.IMAGE[@intCast(nextIndex)], NullImage.NULL_IMAGE)) {
-                    self.IMAGE[@intCast(nextIndex)] = Inheritance.upcast(@TypeOf(self.IMAGE[@intCast(nextIndex)]), Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ ImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(lastWidth)), @as(f32, @floatCast(image.?.getWidth())), @as(f32, @floatFromInt(lastHeight)) - 28.0, @as(f32, @floatCast(image.?.getHeight())), false }));
+                if (Object.same(self.IMAGE[@intCast(nextIndex)], (jclinit_N71622: { Inheritance.clinit(NullImage); break :jclinit_N71622 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
+                    self.IMAGE[@intCast(nextIndex)] = Inheritance.upcast(@TypeOf(self.IMAGE[@intCast(nextIndex)]), Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ ImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(lastWidth)), Inheritance.number(f32, image.?.getWidth()), @as(f32, @floatFromInt(lastHeight)) - 28.0, Inheritance.number(f32, image.?.getHeight()), false }));
                 }
             }
         }
@@ -295,14 +302,14 @@ pub const AndroidBasicTitleProgressBar = struct {
     // throws Exception
     pub fn initOpenGL(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.INIT });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "INIT").* });
         self.image = Inheritance.upcast(@TypeOf(self.image), Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "getWithKey", .{ AndroidBasicTitleProgressBar.RESOURCE }));
         const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
         const size: i32 = @as(i32, @intCast(self.IMAGE.len));
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            if (!Object.same(self.IMAGE[@intCast(index)], NullImage.NULL_IMAGE)) {
+            if (!Object.same(self.IMAGE[@intCast(index)], (jclinit_N72402: { Inheritance.clinit(NullImage); break :jclinit_N72402 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
                 self.IMAGE[@intCast(index)] = Inheritance.upcast(@TypeOf(self.IMAGE[@intCast(index)]), Inheritance.call(preResourceImageUtil.?, "encapsulate", .{ self.IMAGE[@intCast(index)] }));
             }
             }
@@ -313,7 +320,7 @@ pub const AndroidBasicTitleProgressBar = struct {
 
     // throws Exception
     pub fn update(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.UPDATE });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "UPDATE").* });
         _ = Inheritance.call(self, "initOpenGL", .{ graphics });
         self.image = Inheritance.upcast(@TypeOf(self.image), Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "getWithKey", .{ AndroidBasicTitleProgressBar.RESOURCE }));
         const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
@@ -321,7 +328,7 @@ pub const AndroidBasicTitleProgressBar = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            if (!Object.same(self.IMAGE[@intCast(index)], NullImage.NULL_IMAGE)) {
+            if (!Object.same(self.IMAGE[@intCast(index)], (jclinit_N72917: { Inheritance.clinit(NullImage); break :jclinit_N72917 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
                 _ = Inheritance.call(preResourceImageUtil.?, "update", .{ graphics, self.IMAGE[@intCast(index)] });
             }
             }
@@ -331,23 +338,23 @@ pub const AndroidBasicTitleProgressBar = struct {
 
     // throws Exception
     pub fn getImage(self: *Self, index: i32) ?*Image {
-        var image: ?*Image = Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
-        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ MainFeatureFactory.getInstance().?.FULL_SCREEN })) {
+        var image: ?*Image = Inheritance.upcast(?*Image, (jclinit_N73140: { Inheritance.clinit(NullImage); break :jclinit_N73140 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }));
+        if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(MainFeatureFactory.getInstance().?, "FULL_SCREEN").* })) {
             image = Inheritance.upcast(@TypeOf(image), self.IMAGE[@intCast(index)]);
         } else {
             image = Inheritance.upcast(@TypeOf(image), self.IMAGE[@intCast(index + 1)]);
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
     pub fn paint2(self: *Self, graphics: ?*Graphics) void {
         { // try
             _ = Inheritance.call(self.animation.?, "paintXY", .{ graphics, 0, 20 });
-            _ = Inheritance.call(&self.base, "paint2", .{ graphics });
+            _ = Inheritance.callSuper(&self.base, "paint2", .{ graphics });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, Inheritance.fieldPointer(self, "canvasStrings").*.?.PAINT, e });
+//             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "PAINT").*, e });
     }
     
 
@@ -357,7 +364,7 @@ pub const AndroidBasicTitleProgressBar = struct {
     
 
     pub fn setBackground(self: *Self, background_: bool) void {
-        _ = Inheritance.call(&self.base, "setBackground", .{ background_ });
+        _ = Inheritance.callSuper(&self.base, "setBackground", .{ background_ });
         _ = self.updateCurrent();
     }
     

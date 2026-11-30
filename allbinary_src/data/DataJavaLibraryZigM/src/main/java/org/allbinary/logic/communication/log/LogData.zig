@@ -33,7 +33,7 @@ pub const LogData = struct {
     fn initFields(this: *Self) void {
         this.MAX = 5000000;
         this.extension = String.literal("log");
-        this.backupFileExt = Inheritance.upcast(?*String, String.plus(String.plus(String.plus(AbPathData.getInstance().?.EXTENSION_SEP, String.literal("bak")), AbPathData.getInstance().?.EXTENSION_SEP), String.literal("txt")));
+        this.backupFileExt = Inheritance.upcast(?*String, String.plus(String.plus(String.plus(Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").*, String.literal("bak")), Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").*), String.literal("txt")));
         this.ALLBINARY = String.literal("allbinary");
         this.NAME = String.literal("LOG_NAME");
         this.DESCRIPTION = String.literal("LOG_DESCRIPTION");
@@ -42,8 +42,14 @@ pub const LogData = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

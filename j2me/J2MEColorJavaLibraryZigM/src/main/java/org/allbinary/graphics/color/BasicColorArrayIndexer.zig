@@ -40,10 +40,16 @@ pub const BasicColorArrayIndexer = struct {
     pub fn create1(basicColorArray: []?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(basicColorArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicColorArray: []?*BasicColor) void {
+        _ = &this;
         this.initFields();
         this.basicColorArray = basicColorArray;
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @as(i32, @intCast(this.basicColorArray.len)) }));
-        return this;
     }
     
 

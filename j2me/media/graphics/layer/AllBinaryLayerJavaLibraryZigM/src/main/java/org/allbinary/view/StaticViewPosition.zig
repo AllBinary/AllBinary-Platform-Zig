@@ -29,9 +29,15 @@ pub const StaticViewPosition = struct {
     pub fn create3(x: i32, y: i32, z: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ViewPosition, "create3", .{ x, y, z }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(x, y, z);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, x: i32, y: i32, z: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ x, y, z });
+        Inheritance.bindOverrides(this);
     }
     
 

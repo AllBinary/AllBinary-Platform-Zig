@@ -33,11 +33,18 @@ pub const MouseStrings = struct {
     MOUSE_CLICKED_LABEL: ?*String = null,
     MOUSE_DRAGGED_LABEL: ?*String = null,
     MOUSE_MOVED_LABEL: ?*String = null,
-    var instance: ?*MouseStrings = undefined;
+    var instance: ?*MouseStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MouseStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,23 +53,31 @@ pub const MouseStrings = struct {
         this.MOUSE_CLICKED = String.literal("mouseClicked");
         this.MOUSE_DRAGGED = String.literal("mouseDragged");
         this.MOUSE_MOVED = String.literal("mouseMoved");
-        this.MOUSE_PRESSED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MousePressed"), CommonSeps.getInstance().?.COLON_SEP));
-        this.MOUSE_RELEASED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseReleased"), CommonSeps.getInstance().?.COLON_SEP));
-        this.MOUSE_CLICKED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseClicked"), CommonSeps.getInstance().?.COLON_SEP));
-        this.MOUSE_DRAGGED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseDragged"), CommonSeps.getInstance().?.COLON_SEP));
-        this.MOUSE_MOVED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseMoved"), CommonSeps.getInstance().?.COLON_SEP));
+        this.MOUSE_PRESSED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MousePressed"), Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").*));
+        this.MOUSE_RELEASED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseReleased"), Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").*));
+        this.MOUSE_CLICKED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseClicked"), Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").*));
+        this.MOUSE_DRAGGED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseDragged"), Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").*));
+        this.MOUSE_MOVED_LABEL = Inheritance.upcast(?*String, String.plus(String.literal("MouseMoved"), Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").*));
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*MouseStrings {
-        return Inheritance.upcast(?*MouseStrings, MouseStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MouseStrings, Inheritance.upcast(?*MouseStrings, MouseStrings.instance));
     }
 };
 

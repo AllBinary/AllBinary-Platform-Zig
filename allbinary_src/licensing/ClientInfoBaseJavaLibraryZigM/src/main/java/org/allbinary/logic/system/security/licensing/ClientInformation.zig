@@ -50,7 +50,7 @@ pub const ClientInformation = struct {
     // Implements AbeClientInformationInterface
 
     fn initFields(this: *Self) void {
-        this.operatingSystemInterface = Inheritance.upcast(?*GenericOperatingSystem, NoOperatingSystem.NO_OPERATING_SYSTEM);
+        this.operatingSystemInterface = Inheritance.upcast(?*GenericOperatingSystem, (jclinit_N65968: { Inheritance.clinit(NoOperatingSystem); break :jclinit_N65968 Inheritance.Declaring(NoOperatingSystem, "NO_OPERATING_SYSTEM").NO_OPERATING_SYSTEM; }));
         this.tsUtil = Inheritance.upcast(?*TsUtil, TsUtil.getInstance());
         
         
@@ -65,53 +65,59 @@ pub const ClientInformation = struct {
     pub fn create4(name: ?*String, version: ?*String, specialName: ?*String, shortName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(name, version, specialName, shortName);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, version: ?*String, specialName: ?*String, shortName: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.version = version;
         this.specialName = specialName;
         this.shortName = Inheritance.upcast(@TypeOf(this.shortName), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ shortName }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "UNDERSCORE").* }).?, "append", .{ version }))));
         _ = this.init();
-        return this;
     }
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getOperatingSystemInterface(self: *Self) ?*GenericOperatingSystem {
-        return self.operatingSystemInterface;
+        return Inheritance.upcast(?*GenericOperatingSystem, self.operatingSystemInterface);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getSpecialName(self: *Self) ?*String {
-        return self.specialName;
+        return Inheritance.upcast(?*String, self.specialName);
     }
     
 
     pub fn getVersion(self: *Self) ?*String {
-        return self.version;
+        return Inheritance.upcast(?*String, self.version);
     }
     
 
     pub fn getLicenseId(self: *Self) ?*String {
-        return self.licenseId;
+        return Inheritance.upcast(?*String, self.licenseId);
     }
     
 
     pub fn getLicenseServers(self: *Self) ?*BasicArrayList {
-        return self.licenseServers;
+        return Inheritance.upcast(?*BasicArrayList, self.licenseServers);
     }
     
 
     pub fn getLicenseServer(self: *Self, index: i32) ?*String {
-        return Inheritance.cast(?*String, Inheritance.fieldPointer(self.licenseServers.?, "objectArray").*[@intCast(index)]);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.fieldPointer(self.licenseServers.?, "objectArray").*[@intCast(index)])));
     }
     
 
@@ -135,7 +141,7 @@ pub const ClientInformation = struct {
         const hardwareInterface: ?*HardwareInterface = Inheritance.upcast(?*HardwareInterface, Inheritance.call(SystemHardwareFactory.getInstance().?, "getInstance", .{ genericOperatingSystem }));
         const hardwareString: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(hardwareInterface)));
         _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "HARDWARE").*, hardwareString });
-        return clientInfoHashtable;
+        return Inheritance.upcast(?*ABHashtable, clientInfoHashtable);
     }
     
 
@@ -157,11 +163,11 @@ pub const ClientInformation = struct {
         {
             var index: i32 = size;
             while (index >= 0) : (index -= 1) {
-            const newServerName: ?*String = Inheritance.cast(?*String, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const newServerName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             {
                 var index2: i32 = currentSize;
                 while (index2 >= 0) : (index2 -= 1) {
-                const nextOldServerName: ?*String = Inheritance.cast(?*String, Inheritance.fieldPointer(self.licenseServers.?, "objectArray").*[@intCast(index)]);
+                const nextOldServerName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.fieldPointer(self.licenseServers.?, "objectArray").*[@intCast(index)]));
                 if (Inheritance.call(self.tsUtil.?, "compareTo", .{ newServerName, nextOldServerName }) != 0) {
                     return true;
                 }
@@ -199,7 +205,7 @@ pub const ClientInformation = struct {
     
 
     pub fn toShortString(self: *Self) ?*String {
-        return self.shortName;
+        return Inheritance.upcast(?*String, self.shortName);
     }
 };
 

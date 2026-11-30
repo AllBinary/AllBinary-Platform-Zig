@@ -61,21 +61,27 @@ pub const CustomTextAnimationFactory = struct {
         const customTextAnimationFactory: ?*CustomTextAnimationFactory = Inheritance.callStatic(CustomTextAnimationFactory, "create3", .{ text, fontSize, animationBehaviorFactory });
         customTextAnimationFactory.?.dx = Inheritance.upcast(@TypeOf(customTextAnimationFactory.?.dx), dx);
         customTextAnimationFactory.?.dy = Inheritance.upcast(@TypeOf(customTextAnimationFactory.?.dy), dy);
-        return customTextAnimationFactory;
+        return Inheritance.upcast(?*CustomTextAnimationFactory, customTextAnimationFactory);
     }
     
 
     pub fn create3(text: ?*String, fontSize: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(text, fontSize, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, text: ?*String, fontSize: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.scaleProperties = ScaleProperties.create();
         this.text = text;
         Inheritance.fieldPointer(this.scaleProperties.?, "scaleHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.scaleProperties.?, "scaleHeight").*), fontSize - (@divTrunc(fontSize, 4)));
         this.initScaleHeight = Inheritance.fieldPointer(this.scaleProperties.?, "scaleHeight").*;
         this.animationBehaviorFactory = animationBehaviorFactory;
-        this.font = Inheritance.upcast(@TypeOf(this.font), Inheritance.callStatic(Font, "getFont", .{ Font.FACE_SYSTEM, Font.STYLE_PLAIN, this.initScaleHeight }));
-        return this;
+        this.font = Inheritance.upcast(@TypeOf(this.font), Inheritance.callStatic(Font, "getFont", .{ (jclinit_N66668: { Inheritance.clinit(Font); break :jclinit_N66668 Inheritance.Declaring(Font, "FACE_SYSTEM").FACE_SYSTEM; }), (jclinit_N66684: { Inheritance.clinit(Font); break :jclinit_N66684 Inheritance.Declaring(Font, "STYLE_PLAIN").STYLE_PLAIN; }), this.initScaleHeight }));
     }
     
 
@@ -89,13 +95,13 @@ pub const CustomTextAnimationFactory = struct {
             customTextAnimation = Inheritance.callStatic(CustomTextAnimation, "create3", .{ self.text, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").*, self.animationBehaviorFactory.?.getOrCreateInstance() });
         }
         _ = Inheritance.call(customTextAnimation.?, "setBasicColorP", .{ self.basicColor });
-        return Inheritance.upcast(?*Animation, customTextAnimation);
+        return Inheritance.upcast(?*Animation, Inheritance.upcast(?*Animation, customTextAnimation));
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
     
 

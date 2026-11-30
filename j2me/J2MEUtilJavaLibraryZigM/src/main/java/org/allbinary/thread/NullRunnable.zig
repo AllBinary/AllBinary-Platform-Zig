@@ -27,25 +27,41 @@ pub const NullRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.NullRunnable";
     base: ARunnable = undefined,
-    var instance: ?*NullRunnable = undefined;
+    var instance: ?*NullRunnable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NullRunnable.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ARunnable);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NullRunnable {
-        return Inheritance.upcast(?*NullRunnable, NullRunnable.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullRunnable, Inheritance.upcast(?*NullRunnable, NullRunnable.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ARunnable.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
 };
 

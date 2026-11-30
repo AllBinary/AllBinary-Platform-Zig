@@ -32,9 +32,15 @@ pub const ColorLessVectorAnimation = struct {
     pub fn create2(currentPoints: [][][]i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(VectorAnimation, "create3", .{ currentPoints, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*, animationBehavior }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(currentPoints, animationBehavior);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, currentPoints: [][][]i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ currentPoints, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*, animationBehavior });
+        Inheritance.bindOverrides(this);
     }
     
 

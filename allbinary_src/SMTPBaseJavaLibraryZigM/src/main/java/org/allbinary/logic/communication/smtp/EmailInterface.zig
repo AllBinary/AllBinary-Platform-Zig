@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const MimeMessage = @import("javax/mail/internet/MimeMessage.zig").MimeMessage;
 const DomNodeInterface = @import("org/allbinary/data/tree/dom/DomNodeInterface.zig").DomNodeInterface;
 const DomDocumentMappingInterface = @import("org/allbinary/data/tree/dom/document/mapping/DomDocumentMappingInterface.zig").DomDocumentMappingInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const EmailInterface = struct {
@@ -29,10 +30,11 @@ pub const EmailInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: DomNodeInterface,
+    base2: DomDocumentMappingInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getDebugInfoFn: *const fn (pointer: *anyopaque) ?*String,
-    getMimeMessageFn: *const fn (pointer: *anyopaque) ?*MimeMessage,
-    logFn: *const fn (pointer: *anyopaque) ?*String,
+    getDebugInfoFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getMimeMessageFn: *const fn (interface_pointer: *anyopaque) ?*MimeMessage,
+    logFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn getDebugInfo(self: *Self) ?*String {
         return self.getDebugInfoFn(self.pointer);
@@ -52,27 +54,28 @@ pub const EmailInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getDebugInfo(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDebugInfo(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getDebugInfo").getDebugInfo());
             }
-            fn getMimeMessage(pointer: *anyopaque) ?*MimeMessage {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMimeMessage(interface_pointer: *anyopaque) ?*MimeMessage {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*MimeMessage, Inheritance.receiver(implementation, "getMimeMessage").getMimeMessage());
             }
-            fn log(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "log").log());
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DomNodeInterface.of(object).?.*, .toStringFn = Methods.toString, .getDebugInfoFn = Methods.getDebugInfo, .getMimeMessageFn = Methods.getMimeMessage, .logFn = Methods.log };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DomNodeInterface.of(object).?.*, .base2 = DomDocumentMappingInterface.of(object).?.*, .toStringFn = Methods.toString, .getDebugInfoFn = Methods.getDebugInfo, .getMimeMessageFn = Methods.getMimeMessage, .logFn = Methods.log };
         return this;
     }
 };

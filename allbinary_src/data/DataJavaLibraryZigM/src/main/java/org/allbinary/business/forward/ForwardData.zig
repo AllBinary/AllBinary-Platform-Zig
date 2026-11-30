@@ -25,11 +25,18 @@ pub const ForwardData = struct {
     PAGE: ?*String = null,
     NAME: ?*String = null,
     VALUE: ?*String = null,
-    var instance: ?*ForwardData = undefined;
+    var instance: ?*ForwardData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ForwardData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const ForwardData = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*ForwardData {
-        return Inheritance.upcast(?*ForwardData, ForwardData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ForwardData, Inheritance.upcast(?*ForwardData, ForwardData.instance));
     }
 };
 

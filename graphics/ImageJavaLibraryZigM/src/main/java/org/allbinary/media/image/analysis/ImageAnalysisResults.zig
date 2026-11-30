@@ -38,15 +38,21 @@ pub const ImageAnalysisResults = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.imageColorRangeResults = ImageColorRangeResults.create();
         this.imageColorResults = ImageColorResults.create();
-        return this;
     }
     
 
     pub fn getImageColorRangeResults(self: *Self) ?*ImageColorRangeResults {
-        return self.imageColorRangeResults;
+        return Inheritance.upcast(?*ImageColorRangeResults, self.imageColorRangeResults);
     }
     
 
@@ -66,7 +72,7 @@ pub const ImageAnalysisResults = struct {
     
 
     pub fn getImageColorResults(self: *Self) ?*ImageColorResults {
-        return self.imageColorResults;
+        return Inheritance.upcast(?*ImageColorResults, self.imageColorResults);
     }
     
 

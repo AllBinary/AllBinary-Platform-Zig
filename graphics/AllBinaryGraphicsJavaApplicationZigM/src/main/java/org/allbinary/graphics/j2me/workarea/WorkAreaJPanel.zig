@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const EventListener = @import("java/util/EventListener.zig").EventListener;
+const EventListener = @import("java/util/EventListener.zig").EventListener;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const LinkedList = @import("java/util/LinkedList.zig").LinkedList;
+const LinkedList = @import("java/util/LinkedList.zig").LinkedList;
 // const MutableTreeNode = @import("javax/swing/tree/MutableTreeNode.zig").MutableTreeNode;
 const DomHelper = @import("org/allbinary/dom/DomHelper.zig").DomHelper;
 const StatusFactory = @import("org/allbinary/graphics/j2me/StatusFactory.zig").StatusFactory;
@@ -37,12 +37,21 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+// const GridBagConstraints = @import("java/awt/GridBagConstraints.zig").GridBagConstraints;
+// const GridLayout = @import("java/awt/GridLayout.zig").GridLayout;
+// const KeyAdapter = @import("java/awt/event/KeyAdapter.zig").KeyAdapter;
+const KeyEvent = @import("java/awt/event/KeyEvent.zig").KeyEvent;
+// const JPanel = @import("javax/swing/JPanel.zig").JPanel;
+const Component = JPanel.Component;
+const Dimension = JPanel.Dimension;
+const GridBagLayout = JPanel.GridBagLayout;
 const WorkAreaDom = @import("org/allbinary/graphics/j2me/workarea/WorkAreaDom.zig").WorkAreaDom;
 const WorkAreaJPanelInterface = @import("org/allbinary/graphics/j2me/workarea/WorkAreaJPanelInterface.zig").WorkAreaJPanelInterface;
 const WorkAreaJTreeJPanel = @import("org/allbinary/graphics/j2me/workarea/WorkAreaJTreeJPanel.zig").WorkAreaJTreeJPanel;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Thread = @import("java/lang/Thread.zig").Thread;
 const Runnable = @import("java/lang/Runnable.zig").Runnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WorkAreaJPanel = struct {
     const Self = @This();
@@ -56,7 +65,7 @@ pub const WorkAreaJPanel = struct {
     selectedFrame: i32 = 0,
     propertiesJPanel: ?*PropertiesJPanel = null,
     workAreaJTreeJPanel: ?*WorkAreaJTreeJPanel = null,
-    isPlaying: bool = false,
+    isPlaying_Field: bool = false,
     innerJPanel: ?*JPanel = null,
     // Implements WorkAreaJPanelInterface
     // Implements MyCanvasEventListener
@@ -72,7 +81,7 @@ pub const WorkAreaJPanel = struct {
         this.selectedFrame = 0;
         this.propertiesJPanel = null;
         this.workAreaJTreeJPanel = null;
-        this.isPlaying = false;
+        this.isPlaying_Field = false;
         this.innerJPanel = null;
     }
     
@@ -80,7 +89,14 @@ pub const WorkAreaJPanel = struct {
     pub fn create4(name: ?*String, dimension: ?*Dimension, x: i32, y: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(name, dimension, x, y);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, dimension: ?*Dimension, x: i32, y: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         { // try
             _ = this.initComponents();
@@ -96,14 +112,20 @@ pub const WorkAreaJPanel = struct {
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create2(workAreaDom: ?*WorkAreaDom, dimension: ?*Dimension) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = JPanel.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(workAreaDom, dimension);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, workAreaDom: ?*WorkAreaDom, dimension: ?*Dimension) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         { // try
             _ = this.initComponents();
@@ -114,7 +136,7 @@ pub const WorkAreaJPanel = struct {
             {
                 var index: i32 = 0;
                 while (index < numberOfFrames) : (index += 1) {
-                const node: ?*Node = Inheritance.cast(?*Node, Inheritance.call(canvasNodeList.?, "get", .{ index }));
+                const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.cast(?*Node, Inheritance.call(canvasNodeList.?, "get", .{ index })));
                 const canvasJPanel: ?*CanvasJPanel = Inheritance.callStatic(CanvasJPanel, "create3", .{ this.workAreaJTreeJPanel, Inheritance.receiver(this, "getSize").getSize(), Inheritance.callStatic(CanvasDom, "create1", .{ node }) });
                 _ = Inheritance.call(this.canvasJPanelList.?, "add", .{ canvasJPanel });
                 }
@@ -124,12 +146,11 @@ pub const WorkAreaJPanel = struct {
             _ = Inheritance.call(this.propertiesJPanel.?, "set", .{ this.workAreaJTreeJPanel });
         }
         // catch (Exception e):
-//             if (Inheritance.callStatic(LOGGING, "contains", .{ LOGGING.LOADINGERROR })) {
+//             if (Inheritance.callStatic(LOGGING, "contains", .{ (jclinit_N67731: { Inheritance.clinit(LOGGING); break :jclinit_N67731 Inheritance.Declaring(LOGGING, "LOADINGERROR").LOADINGERROR; }) })) {
 //                 _ = Inheritance.call(this.logUtil.?, "put", .{ String.literal("Constructor Error"), this, String.literal("WorkAreaJPanel"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -143,31 +164,31 @@ pub const WorkAreaJPanel = struct {
         const gridBagLayout: ?*GridBagLayout = GridBagLayout.create();
         var gridBagConstraints: ?*GridBagConstraints = GridBagConstraints.create();
         _ = Inheritance.call(self.innerJPanel.?, "setLayout", .{ gridBagLayout });
-        gridBagConstraints.?.gridx = 0;
-        gridBagConstraints.?.gridy = 0;
-        gridBagConstraints.?.gridwidth = 1;
-        gridBagConstraints.?.fill = Inheritance.upcast(@TypeOf(gridBagConstraints.?.fill), java.awt.?.GridBagConstraints.?.BOTH);
-        gridBagConstraints.?.weightx = .05;
-        gridBagConstraints.?.weighty = .05;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridx").* = 0;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridy").* = 0;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridwidth").* = 1;
+        Inheritance.fieldPointer(gridBagConstraints.?, "fill").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(gridBagConstraints.?, "fill").*), (jclinit_N68351: { Inheritance.clinit(GridBagConstraints); break :jclinit_N68351 Inheritance.Declaring(GridBagConstraints, "BOTH").BOTH; }));
+        Inheritance.fieldPointer(gridBagConstraints.?, "weightx").* = 0.05;
+        Inheritance.fieldPointer(gridBagConstraints.?, "weighty").* = 0.05;
         const toolJPanel: ?*ToolJPanel = ToolJPanel.create();
         _ = Inheritance.call(gridBagLayout.?, "setConstraints", .{ toolJPanel, gridBagConstraints });
         _ = Inheritance.call(self.innerJPanel.?, "add", .{ toolJPanel });
         gridBagConstraints = GridBagConstraints.create();
-        gridBagConstraints.?.gridx = 1;
-        gridBagConstraints.?.gridy = 0;
-        gridBagConstraints.?.gridwidth = 6;
-        gridBagConstraints.?.fill = Inheritance.upcast(@TypeOf(gridBagConstraints.?.fill), java.awt.?.GridBagConstraints.?.BOTH);
-        gridBagConstraints.?.weightx = 1;
-        gridBagConstraints.?.weighty = 1;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridx").* = 1;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridy").* = 0;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridwidth").* = 6;
+        Inheritance.fieldPointer(gridBagConstraints.?, "fill").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(gridBagConstraints.?, "fill").*), (jclinit_N68682: { Inheritance.clinit(GridBagConstraints); break :jclinit_N68682 Inheritance.Declaring(GridBagConstraints, "BOTH").BOTH; }));
+        Inheritance.fieldPointer(gridBagConstraints.?, "weightx").* = 1;
+        Inheritance.fieldPointer(gridBagConstraints.?, "weighty").* = 1;
         _ = Inheritance.call(gridBagLayout.?, "setConstraints", .{ self.canvasHolderJPanel, gridBagConstraints });
         _ = Inheritance.call(self.innerJPanel.?, "add", .{ self.canvasHolderJPanel });
         gridBagConstraints = GridBagConstraints.create();
-        gridBagConstraints.?.gridx = 8;
-        gridBagConstraints.?.gridy = 0;
-        gridBagConstraints.?.gridwidth = Inheritance.upcast(@TypeOf(gridBagConstraints.?.gridwidth), java.awt.?.GridBagConstraints.?.REMAINDER);
-        gridBagConstraints.?.fill = Inheritance.upcast(@TypeOf(gridBagConstraints.?.fill), java.awt.?.GridBagConstraints.?.BOTH);
-        gridBagConstraints.?.weightx = .1;
-        gridBagConstraints.?.weighty = .1;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridx").* = 8;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridy").* = 0;
+        Inheritance.fieldPointer(gridBagConstraints.?, "gridwidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(gridBagConstraints.?, "gridwidth").*), (jclinit_N68951: { Inheritance.clinit(GridBagConstraints); break :jclinit_N68951 Inheritance.Declaring(GridBagConstraints, "REMAINDER").REMAINDER; }));
+        Inheritance.fieldPointer(gridBagConstraints.?, "fill").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(gridBagConstraints.?, "fill").*), (jclinit_N68992: { Inheritance.clinit(GridBagConstraints); break :jclinit_N68992 Inheritance.Declaring(GridBagConstraints, "BOTH").BOTH; }));
+        Inheritance.fieldPointer(gridBagConstraints.?, "weightx").* = 0.1;
+        Inheritance.fieldPointer(gridBagConstraints.?, "weighty").* = 0.1;
         self.propertiesJPanel = PropertiesJPanel.create();
         _ = Inheritance.call(gridBagLayout.?, "setConstraints", .{ self.propertiesJPanel, gridBagConstraints });
         _ = Inheritance.call(self.innerJPanel.?, "add", .{ self.propertiesJPanel });
@@ -181,11 +202,11 @@ pub const WorkAreaJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index }));
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index })));
             _ = Inheritance.call(canvasJPanelHashMap.?, "put", .{ Inheritance.receiver(canvasJPanel.?, "getTreeNode").getTreeNode(), Inheritance.callStatic(Integer, "create1", .{ index }) });
             }
         }
-        return canvasJPanelHashMap;
+        return Inheritance.upcast(?*HashMap, canvasJPanelHashMap);
     }
     
 
@@ -193,7 +214,7 @@ pub const WorkAreaJPanel = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        self.isPlaying = true;
+        self.isPlaying_Field = true;
     }
     
 
@@ -201,7 +222,7 @@ pub const WorkAreaJPanel = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        self.isPlaying = false;
+        self.isPlaying_Field = false;
     }
     
 
@@ -209,12 +230,12 @@ pub const WorkAreaJPanel = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        return self.isPlaying;
+        return self.isPlaying_Field;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -234,15 +255,15 @@ pub const WorkAreaJPanel = struct {
     
 
     pub fn deselect(self: *Self) void {
-        _ = Inheritance.call(&self.base, "setVisible", .{ false });
+        _ = Inheritance.callSuper(&self.base, "setVisible", .{ false });
     }
     
 
     pub fn select(self: *Self) void {
-        _ = Inheritance.call(&self.base, "setVisible", .{ true });
+        _ = Inheritance.callSuper(&self.base, "setVisible", .{ true });
         if (self.canvasHolderJPanel.?.getComponentCount() == 1) {
             const component: ?*Component = Inheritance.upcast(?*Component, Inheritance.call(self.canvasHolderJPanel.?, "getComponent", .{ 0 }));
-            if (component != null) {
+            if (!Object.isNull(component)) {
                 _ = component.?.repaint();
             }
         }
@@ -254,7 +275,7 @@ pub const WorkAreaJPanel = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index }));
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index })));
             _ = Inheritance.call(Inheritance.receiver(canvasJPanel.?, "getGrid").getGrid().?, "setZoom", .{ Inheritance.receiverOf(Inheritance.receiver(canvasJPanel.?, "getGrid").getGrid().?, "getZoom").getZoom() + factor });
             }
         }
@@ -262,12 +283,12 @@ pub const WorkAreaJPanel = struct {
     
 
     pub fn getCurrentFrame(self: *Self) ?*CanvasJPanel {
-        return Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ self.selectedFrame }));
+        return Inheritance.upcast(?*CanvasJPanel, Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ self.selectedFrame }))));
     }
     
 
     pub fn initDuplicate(self: *Self, newCanvasJPanel: ?*CanvasJPanel) void {
-        if (newCanvasJPanel != null) {
+        if (!Object.isNull(newCanvasJPanel)) {
             _ = Inheritance.call(self.canvasJPanelList.?, "add", .{ newCanvasJPanel });
             _ = Inheritance.call(self, "select", .{ self.canvasJPanelList.?.size() - 1 });
         }
@@ -275,11 +296,11 @@ pub const WorkAreaJPanel = struct {
     
 
     // throws Exception
-    pub fn duplicate(self: *Self, treeNode: ?*MutableTreeNode) void {
+    pub fn duplicate__MutableTreeNode(self: *Self, treeNode: ?*MutableTreeNode) void {
         const canvasJPanelHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.getCanvasHashMap());
         if (Inheritance.call(canvasJPanelHashMap.?, "containsKey", .{ treeNode })) {
-            const frameInteger: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ treeNode }));
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ frameInteger.?.intValue() }));
+            const frameInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ treeNode })));
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ frameInteger.?.intValue() })));
             _ = Inheritance.call(self, "initDuplicate", .{ Inheritance.receiver(canvasJPanel.?, "duplicate").duplicate() });
         }
     }
@@ -291,7 +312,7 @@ pub const WorkAreaJPanel = struct {
         {
             var index: i32 = 1;
             while (index < increments) : (index += 1) {
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame());
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame()));
             const newCanvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.receiver(canvasJPanel.?, "duplicate").duplicate());
             _ = Inheritance.call(newCanvasJPanel.?, "setAngle", .{ incrementAngle * index });
             _ = Inheritance.call(self, "initDuplicate", .{ newCanvasJPanel });
@@ -301,7 +322,7 @@ pub const WorkAreaJPanel = struct {
     
 
     pub fn explodeAll(self: *Self) void {
-        const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame());
+        const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame()));
         _ = Inheritance.receiver(canvasJPanel.?, "explodeAll").explodeAll();
     }
     
@@ -311,7 +332,7 @@ pub const WorkAreaJPanel = struct {
         {
             var index: i32 = 1;
             while (index < numberOfFrames) : (index += 1) {
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame());
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame()));
             const newCanvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.receiver(canvasJPanel.?, "duplicate").duplicate());
             _ = Inheritance.call(newCanvasJPanel.?, "explode", .{ index + 1, explodeType });
             _ = Inheritance.call(self, "initDuplicate", .{ newCanvasJPanel });
@@ -322,20 +343,20 @@ pub const WorkAreaJPanel = struct {
 
     // throws Exception
     pub fn autoMirror(self: *Self) void {
-        const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame());
+        const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame()));
         const newCanvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.receiver(canvasJPanel.?, "duplicate").duplicate());
         _ = Inheritance.receiver(newCanvasJPanel.?, "mirror").mirror();
         _ = Inheritance.call(self, "initDuplicate", .{ newCanvasJPanel });
     }
     
 
-    pub fn select1(self: *Self, index: i32) void {
+    pub fn select1__int(self: *Self, index: i32) void {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         if (index < self.canvasJPanelList.?.size()) {
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index }));
-            if (canvasJPanel != null) {
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index })));
+            if (!Object.isNull(canvasJPanel)) {
                 _ = self.canvasHolderJPanel.?.removeAll();
                 _ = Inheritance.call(self.canvasHolderJPanel.?, "add", .{ canvasJPanel });
                 self.selectedFrame = index;
@@ -348,84 +369,68 @@ pub const WorkAreaJPanel = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn select1(self: *Self, treeNode: ?*MutableTreeNode) void {
+    pub fn select1__MutableTreeNode(self: *Self, treeNode: ?*MutableTreeNode) void {
         const canvasJPanelHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.getCanvasHashMap());
-        const frameInteger: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ treeNode }));
-        if (frameInteger != null) {
+        const frameInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ treeNode })));
+        if (!Object.isNull(frameInteger)) {
             _ = Inheritance.call(self, "select", .{ frameInteger.?.intValue() });
         }
     }
     
 
     pub fn getDocument() ?*Document {
-        return Inheritance.upcast(?*Document, WorkAreaJPanel.document);
+        return Inheritance.upcast(?*Document, Inheritance.upcast(?*Document, WorkAreaJPanel.document));
     }
     
 
     // throws Exception
     pub fn toDocument(self: *Self) ?*Document {
         WorkAreaJPanel.document = Inheritance.upcast(@TypeOf(WorkAreaJPanel.document), Inheritance.receiverOf(DomHelper.getInstance().?, "createDocument").createDocument());
-        const workAreaNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createElement", .{ WorkAreaDom.WORKAREA }));
-        const nameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createElement", .{ WorkAreaDom.NAME }));
+        const workAreaNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createElement", .{ (jclinit_N72734: { Inheritance.clinit(WorkAreaDom); break :jclinit_N72734 Inheritance.Declaring(WorkAreaDom, "WORKAREA").WORKAREA; }) }));
+        const nameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createElement", .{ (jclinit_N72804: { Inheritance.clinit(WorkAreaDom); break :jclinit_N72804 Inheritance.Declaring(WorkAreaDom, "NAME").NAME; }) }));
         const nameTextNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createTextNode", .{ self.name }));
         _ = Inheritance.call(nameNode.?, "appendChild", .{ nameTextNode });
-        const framesNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createElement", .{ WorkAreaDom.FRAMES }));
+        const framesNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(WorkAreaJPanel.document.?, "createElement", .{ (jclinit_N72970: { Inheritance.clinit(WorkAreaDom); break :jclinit_N72970 Inheritance.Declaring(WorkAreaDom, "FRAMES").FRAMES; }) }));
         const size: i32 = self.canvasJPanelList.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index }));
+            const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ index })));
             _ = Inheritance.call(framesNode.?, "appendChild", .{ Inheritance.receiver(canvasJPanel.?, "toDom").toDom() });
             }
         }
         _ = Inheritance.call(workAreaNode.?, "appendChild", .{ nameNode });
         _ = Inheritance.call(workAreaNode.?, "appendChild", .{ framesNode });
         _ = Inheritance.call(WorkAreaJPanel.document.?, "appendChild", .{ workAreaNode });
-        return WorkAreaJPanel.document;
+        return Inheritance.upcast(?*Document, WorkAreaJPanel.document);
     }
     
 
     pub fn initComponents(self: *Self) void {
         self.innerJPanel = JPanel.create();
         _ = Inheritance.call(self, "setLayout", .{ Inheritance.callStatic(GridLayout, "create2", .{ 1, 1 }) });
-        _ = Inheritance.call(self.innerJPanel.?, "addKeyListener", .{ KeyAdapter.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             pub fn keyTyped(self: *Self, evt: ?*KeyEvent) void {
-//                 _ = Inheritance.call(self, "innerJPanelKeyTyped", .{ evt });
-//             }
-//             
-// 
-//             pub fn keyPressed(self: *Self, evt: ?*KeyEvent) void {
-//                 _ = Inheritance.call(self, "innerJPanelKeyPressed", .{ evt });
-//             }
-//             
-// 
-//             pub fn keyReleased(self: *Self, evt: ?*KeyEvent) void {
-//                 _ = Inheritance.call(self, "innerJPanelKeyReleased", .{ evt });
-//             }
- });
+        _ = Inheritance.call(self.innerJPanel.?, "addKeyListener", .{ Inheritance.upcast(?*KeyAdapter, Anonymous1.create(self)) });
         _ = Inheritance.call(self, "add", .{ self.innerJPanel });
     }
     
 
     pub fn innerJPanelKeyReleased(self: *Self, evt: ?*KeyEvent) void {
         _ = evt;
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.literal("Key Pressed1") });
     }
     
 
     pub fn innerJPanelKeyPressed(self: *Self, evt: ?*KeyEvent) void {
         _ = evt;
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.literal("Key Pressed2") });
     }
     
 
     pub fn innerJPanelKeyTyped(self: *Self, evt: ?*KeyEvent) void {
         _ = evt;
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.literal("Key Pressed3") });
     }
     
@@ -437,21 +442,21 @@ pub const WorkAreaJPanel = struct {
 
     pub fn keyReleased(self: *Self, keyEvent: ?*KeyEvent) void {
         _ = keyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn keyTyped(self: *Self, keyEvent: ?*KeyEvent) void {
         _ = keyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn delete(self: *Self, evt: ?*MyCanvasEvent) void {
         const canvasJPanelHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.getCanvasHashMap());
-        if (Inheritance.call(canvasJPanelHashMap.?, "containsKey", .{ evt.?.getTreeNode() })) {
+        if (Inheritance.call(canvasJPanelHashMap.?, "containsKey", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() })) {
             _ = self.canvasHolderJPanel.?.removeAll();
-            const frameInt: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ evt.?.getTreeNode() }));
+            const frameInt: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() })));
             _ = Inheritance.call(self.canvasJPanelList.?, "remove", .{ frameInt.?.intValue() });
             _ = Inheritance.call(self, "select", .{ frameInt.?.intValue() });
         }
@@ -460,25 +465,25 @@ pub const WorkAreaJPanel = struct {
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn duplicate(self: *Self, evt: ?*MyCanvasEvent) void {
-        _ = Inheritance.call(self, "duplicate", .{ evt.?.getTreeNode() });
+    pub fn duplicate__MyCanvasEvent(self: *Self, evt: ?*MyCanvasEvent) void {
+        _ = Inheritance.call(self, "duplicate", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() });
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn select1(self: *Self, evt: ?*MyCanvasEvent) void {
-        _ = Inheritance.call(self, "select", .{ evt.?.getTreeNode() });
+    pub fn select1__MyCanvasEvent(self: *Self, evt: ?*MyCanvasEvent) void {
+        _ = Inheritance.call(self, "select", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() });
         _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.literal("Frame Selected") });
     }
     
 
     pub fn rotate(self: *Self, evt: ?*MyCanvasEvent) void {
         const canvasJPanelHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.getCanvasHashMap());
-        const treeNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, evt.?.getTreeNode()); _ = treeNode;
-        const frameInt: ?*Integer = Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ evt.?.getTreeNode() }));
-        const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ frameInt.?.intValue() }));
-        if (canvasJPanel != null) {
-            _ = Inheritance.call(canvasJPanel.?, "addAngle", .{ evt.?.getAngle() });
+        const treeNode: ?*MutableTreeNode = Inheritance.upcast(?*MutableTreeNode, Inheritance.receiver(evt.?, "getTreeNode").getTreeNode()); _ = treeNode;
+        const frameInt: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(canvasJPanelHashMap.?, "get", .{ Inheritance.receiver(evt.?, "getTreeNode").getTreeNode() })));
+        const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, Inheritance.call(self.canvasJPanelList.?, "get", .{ frameInt.?.intValue() })));
+        if (!Object.isNull(canvasJPanel)) {
+            _ = Inheritance.call(canvasJPanel.?, "addAngle", .{ Inheritance.receiver(evt.?, "getAngle").getAngle() });
             _ = Inheritance.call(self, "select", .{ frameInt.?.intValue() });
         }
         _ = Inheritance.call(StatusFactory.getInstance().?, "setStatus", .{ String.literal("Canvas Rotated") });
@@ -500,7 +505,7 @@ pub const WorkAreaJPanel = struct {
 
     // throws Exception
     pub fn center(self: *Self) void {
-        const canvasJPanel: ?*CanvasJPanel = Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame());
+        const canvasJPanel: ?*CanvasJPanel = Inheritance.upcast(?*CanvasJPanel, Inheritance.cast(?*CanvasJPanel, self.getCurrentFrame()));
         _ = Inheritance.receiver(canvasJPanel.?, "center").center();
     }
     
@@ -535,5 +540,47 @@ pub const WorkAreaJPanel = struct {
         }
         // catch (Exception e):
     }
+
+    // Java anonymous class body: new KeyAdapter() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.graphics.j2me.workarea.WorkAreaJPanel$1";
+        base: KeyAdapter = undefined,
+        jouter: ?*Self = null,
+
+        pub fn create(jouter: ?*Self) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            pub fn keyTyped(jself: *Self1, evt: ?*KeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                _ = Inheritance.call(self, "innerJPanelKeyTyped", .{ evt });
+            }
+            
+
+            pub fn keyPressed(jself: *Self1, evt: ?*KeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                _ = Inheritance.call(self, "innerJPanelKeyPressed", .{ evt });
+            }
+            
+
+            pub fn keyReleased(jself: *Self1, evt: ?*KeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                _ = Inheritance.call(self, "innerJPanelKeyReleased", .{ evt });
+            }
+    };
 };
 

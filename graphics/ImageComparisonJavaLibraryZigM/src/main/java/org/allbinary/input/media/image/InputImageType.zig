@@ -28,11 +28,11 @@ pub const InputImageType = struct {
     pub const java_name = "org.allbinary.input.media.image.InputImageType";
     name: ?*String = null,
     index: i32 = 0,
-    var hashMap: ?*HashMap = undefined;
-    var TYPE_VECTOR: ?*BasicArrayList = undefined;
-    pub var CAPTURE: ?*InputImageType = undefined;
-    pub var COMPARISON: ?*InputImageType = undefined;
-    pub var MOTION: ?*InputImageType = undefined;
+    var hashMap: ?*HashMap = null;
+    var TYPE_VECTOR: ?*BasicArrayList = null;
+    pub var CAPTURE: ?*InputImageType = null;
+    pub var COMPARISON: ?*InputImageType = null;
+    pub var MOTION: ?*InputImageType = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -43,6 +43,13 @@ pub const InputImageType = struct {
         MOTION = Inheritance.callStatic(InputImageType, "create2", .{ String.literal("Motion"), 2 });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         _ = this;
         
@@ -51,14 +58,21 @@ pub const InputImageType = struct {
     
 
     pub fn create2(name: ?*String, index: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, index);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, index: i32) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.index = index;
         _ = Inheritance.call(InputImageType.TYPE_VECTOR.?, "add", .{ this });
         _ = Inheritance.call(InputImageType.hashMap.?, "put", .{ this.getName(), this });
-        return this;
     }
     
 
@@ -68,17 +82,19 @@ pub const InputImageType = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getInstance(imageTypeString: ?*String) ?*InputImageType {
-        return Inheritance.cast(?*InputImageType, Inheritance.call(InputImageType.hashMap.?, "get", .{ imageTypeString }));
+        Self.jclinit();
+        return Inheritance.upcast(?*InputImageType, Inheritance.upcast(?*InputImageType, Inheritance.cast(?*InputImageType, Inheritance.call(InputImageType.hashMap.?, "get", .{ imageTypeString }))));
     }
     
 
     pub fn getAllAsVector() ?*BasicArrayList {
-        return Inheritance.upcast(?*BasicArrayList, InputImageType.TYPE_VECTOR);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, InputImageType.TYPE_VECTOR));
     }
     
 

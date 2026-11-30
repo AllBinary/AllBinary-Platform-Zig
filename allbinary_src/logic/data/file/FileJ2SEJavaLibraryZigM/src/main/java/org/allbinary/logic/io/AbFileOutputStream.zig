@@ -56,9 +56,15 @@ pub const AbFileOutputStream = struct {
     pub fn create2(name: ?*String, append: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(FileOutputStream, "create2", .{ name, append }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(name, append);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, append: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ name, append });
+        Inheritance.bindOverrides(this);
     }
 };
 

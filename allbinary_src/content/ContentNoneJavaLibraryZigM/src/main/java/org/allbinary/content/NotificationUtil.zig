@@ -23,22 +23,37 @@ const Command = @import("javax/microedition/lcdui/Command.zig").Command;
 pub const NotificationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.content.NotificationUtil";
-    var SINGLETON: ?*NotificationUtil = undefined;
+    var SINGLETON: ?*NotificationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NotificationUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*NotificationUtil {
-        return Inheritance.upcast(?*NotificationUtil, NotificationUtil.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NotificationUtil, Inheritance.upcast(?*NotificationUtil, NotificationUtil.SINGLETON));
     }
     
 
@@ -46,7 +61,7 @@ pub const NotificationUtil = struct {
         _ = command;
         _ = resource;
         _ = message;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -31,11 +31,19 @@ pub const GestureOnlyMotionRecognizer = struct {
     motionGestureRecognizer: ?*MotionGestureRecognizer = null,
     id: i32 = 0,
     var index: i32 = 0;
-    var pointCircularPool: ?*GPointCircularPool = undefined;
+    var pointCircularPool: ?*GPointCircularPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         pointCircularPool = Inheritance.callStatic(GPointCircularPool, "create1", .{ 40 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(MotionRecognizer);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,20 +54,27 @@ pub const GestureOnlyMotionRecognizer = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = MotionRecognizer.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.id = value_N65864: { const value_N65864_value = GestureOnlyMotionRecognizer.index; GestureOnlyMotionRecognizer.index += 1; break :value_N65864 value_N65864_value; };
         this.motionGestureRecognizer = Inheritance.callStatic(MotionGestureRecognizer, "create1", .{ this.id });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processStartMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance());
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processPressedMotionEvent", .{ point, deviceId, modifiers });
@@ -68,7 +83,7 @@ pub const GestureOnlyMotionRecognizer = struct {
 
     // throws Exception
     pub fn processEndMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance());
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processReleasedMotionEvent", .{ point, deviceId, modifiers });
@@ -77,7 +92,7 @@ pub const GestureOnlyMotionRecognizer = struct {
 
     // throws Exception
     pub fn processDraggedMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance());
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processDraggedMotionEvent", .{ point, deviceId, modifiers });

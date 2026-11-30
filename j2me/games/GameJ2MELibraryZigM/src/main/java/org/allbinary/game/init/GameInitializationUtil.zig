@@ -34,11 +34,18 @@ pub const GameInitializationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.init.GameInitializationUtil";
     EVENT: ?*GameInitializedEvent = null,
-    var instance: ?*GameInitializationUtil = undefined;
+    var instance: ?*GameInitializationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameInitializationUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,10 +53,17 @@ pub const GameInitializationUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -66,7 +80,7 @@ pub const GameInitializationUtil = struct {
                 _ = Inheritance.call(gameInitializationInterface.?, "init", .{ abeClientInformation, Inheritance.receiver(canvas.?, "getCustomCommandListener").getCustomCommandListener(), Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel").getLevel() });
                 _ = Inheritance.call(self.EVENT.?, "setResourceLoadingLevel", .{ Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").* });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("No Loading Feature Available"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Loading Feature Available") }; break :exception error.Exception; }});
             }
             _ = Inheritance.call(GameInitializedEventHandler.getInstance().?, "fireEvent", .{ self.EVENT });
         }
@@ -87,7 +101,8 @@ pub const GameInitializationUtil = struct {
     
 
     pub fn getInstance() ?*GameInitializationUtil {
-        return Inheritance.upcast(?*GameInitializationUtil, GameInitializationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameInitializationUtil, Inheritance.upcast(?*GameInitializationUtil, GameInitializationUtil.instance));
     }
 };
 

@@ -45,10 +45,16 @@ pub const SimpleWeaponLayer = struct {
     pub fn create8(name: ?*String, remoteInfo: ?*RemoteInfo, multiPlayerType: i32, movement: ?*Movement, animationInterface: ?*Animation, destroyedAnimationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(WeaponLayer, "create8", .{ name, remoteInfo, multiPlayerType, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit8(name, remoteInfo, multiPlayerType, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition);
+        return this;
+    }
+
+    pub fn jinit8(this: *Self, name: ?*String, remoteInfo: ?*RemoteInfo, multiPlayerType: i32, movement: ?*Movement, animationInterface: ?*Animation, destroyedAnimationInterface: ?*Animation, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ name, remoteInfo, multiPlayerType, movement, animationInterface, destroyedAnimationInterface, rectangle, viewPosition });
         _ = Inheritance.call(this, "setCollidableInferface", .{ Inheritance.callStatic(CollidableWeaponBehavior, "create1", .{ true }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

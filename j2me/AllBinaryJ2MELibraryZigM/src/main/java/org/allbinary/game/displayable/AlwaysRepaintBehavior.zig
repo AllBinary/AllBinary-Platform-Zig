@@ -34,11 +34,19 @@ pub const AlwaysRepaintBehavior = struct {
     pub const java_name = "org.allbinary.game.displayable.AlwaysRepaintBehavior";
     base: RepaintBehavior = undefined,
     NAME: ?*String = null,
-    var instanceC: ?*AlwaysRepaintBehavior = undefined;
+    var instanceC: ?*AlwaysRepaintBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = AlwaysRepaintBehavior.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(RepaintBehavior);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,17 +54,25 @@ pub const AlwaysRepaintBehavior = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RepaintBehavior.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*AlwaysRepaintBehavior {
-        return Inheritance.upcast(?*AlwaysRepaintBehavior, AlwaysRepaintBehavior.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*AlwaysRepaintBehavior, Inheritance.upcast(?*AlwaysRepaintBehavior, AlwaysRepaintBehavior.instanceC));
     }
     
 
@@ -74,7 +90,7 @@ pub const AlwaysRepaintBehavior = struct {
 
     pub fn onChangeRepaint(self: *Self, canvas: ?*Canvas) void {
         _ = canvas;
-        _ = self;
+        _ = &self;
     }
 };
 

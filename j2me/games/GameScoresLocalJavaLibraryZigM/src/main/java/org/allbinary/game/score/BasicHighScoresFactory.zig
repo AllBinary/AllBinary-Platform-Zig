@@ -43,14 +43,20 @@ pub const BasicHighScoresFactory = struct {
     
 
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, softwareInformation: ?*SoftwareInformation) *Self {
-        _ = softwareInformation;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = HighScoresBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, softwareInformation);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, softwareInformation: ?*SoftwareInformation) void {
+        _ = &this;
+        _ = softwareInformation;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.abeClientInformation = abeClientInformation;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -72,7 +78,7 @@ pub const BasicHighScoresFactory = struct {
     
 
     pub fn createHighScoresHelper(self: *Self) ?*HighScoresHelperBaseInterface {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*HighScoresHelperBaseInterface, HighScoresHelper2.create());
     }
     

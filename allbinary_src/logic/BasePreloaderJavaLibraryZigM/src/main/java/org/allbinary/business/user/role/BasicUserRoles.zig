@@ -27,11 +27,18 @@ pub const BasicUserRoles = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.role.BasicUserRoles";
     roleVector: ?*BasicArrayList = null,
-    var instance: ?*BasicUserRoles = undefined;
+    var instance: ?*BasicUserRoles = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicUserRoles.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,15 +46,23 @@ pub const BasicUserRoles = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicUserRoles {
-        return Inheritance.upcast(?*BasicUserRoles, BasicUserRoles.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicUserRoles, Inheritance.upcast(?*BasicUserRoles, BasicUserRoles.instance));
     }
     
 
@@ -58,18 +73,18 @@ pub const BasicUserRoles = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const userRole: ?*BasicUserRole = Inheritance.cast(?*BasicUserRole, Inheritance.call(roleVector.?, "get", .{ index }));
+            const userRole: ?*BasicUserRole = Inheritance.upcast(?*BasicUserRole, Inheritance.cast(?*BasicUserRole, Inheritance.call(roleVector.?, "get", .{ index })));
             if (Inheritance.call(role.?, "compareTo", .{ Object.toString(Object.of(userRole)) }) == 0) {
-                return userRole;
+                return Inheritance.upcast(?*BasicUserRole, userRole);
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.literal("Unable to get role - Unknown Role"); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Unable to get role - Unknown Role") }; break :exception error.Exception; }});
     }
     
 
     pub fn getAll(self: *Self) ?*BasicArrayList {
-        return self.roleVector;
+        return Inheritance.upcast(?*BasicArrayList, self.roleVector);
     }
 };
 

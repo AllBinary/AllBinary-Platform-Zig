@@ -46,16 +46,22 @@ pub const TouchButtonLocationHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const buttonSize: i32 = Inheritance.fieldPointer(CommonButtons.getInstance().?, "STANDARD_BUTTON_SIZE").*;
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        this.totalColumns = @round(Inheritance.number(f32, displayInfo.?.getLastWidth()) / @as(f32, @floatFromInt(buttonSize)));
-        this.totalRows = @round(Inheritance.number(f32, displayInfo.?.getLastHeight()) / @as(f32, @floatFromInt(buttonSize)));
+        this.totalColumns = @round(Inheritance.number(f32, displayInfo.?.getLastWidth()) / Inheritance.number(f32, @as(f32, @floatFromInt(buttonSize))));
+        this.totalRows = @round(Inheritance.number(f32, displayInfo.?.getLastHeight()) / Inheritance.number(f32, @as(f32, @floatFromInt(buttonSize))));
         this.columnsRemainder = @rem(displayInfo.?.getLastWidth(), buttonSize);
         this.columnsRemainderHalf = (this.columnsRemainder >> @intCast(1));
         this.rowsRemainder = @rem(displayInfo.?.getLastHeight(), buttonSize);
         this.rowsRemainderHalf = (this.rowsRemainder >> @intCast(1));
-        return this;
     }
     
 

@@ -28,16 +28,25 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const LogConfigType = @import("org/allbinary/logic/communication/log/config/type/LogConfigType.zig").LogConfigType;
 const LogConfigTypeData = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeData.zig").LogConfigTypeData;
 const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LogConfigTypes = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.config.type.LogConfigTypes";
     pub const JSP_ERROR_NO_FUNCTION: ?*String = String.literal("in JSP Not In Function");
-    pub var LOGGING: ?*BasicArrayList = undefined;
+    pub var LOGGING: ?*BasicArrayList = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         LOGGING = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+        staticInitializer();
     }
     
 
@@ -48,13 +57,21 @@ pub const LogConfigTypes = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn init() void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -66,7 +83,7 @@ pub const LogConfigTypes = struct {
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Number Of Log Configs: "), loggingInitInfo.?.getNumberOfLogConfigs()), String.literal("LogConfigTypes"), String.literal("init()") });
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Number Of Log Config Type Names: "), logConfigTypeVector.?.size()), String.literal("LogConfigTypes"), String.literal("init()") });
             _ = Inheritance.call(LogConfigTypes.LOGGING.?, "addAllList", .{ logConfigTypeVector });
-            _ = Inheritance.call(LogConfigTypes.LOGGING.?, "add", .{ LogConfigTypeFactory.getInstance().?.NETBEANS_MODULE });
+            _ = Inheritance.call(LogConfigTypes.LOGGING.?, "add", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "NETBEANS_MODULE").* });
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(PreLogUtil, "putSE", .{ String.literal("Unable to initialize LogConfigTypes"), String.literal("LogConfigTypes"), String.literal("init()"), e });
@@ -75,25 +92,26 @@ pub const LogConfigTypes = struct {
 
     // throws Exception
     pub fn getInstance(node: ?*Node) ?*LogConfigType {
-        const nameValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ LogConfigTypeData.getInstance().?.NAME, node.?.getChildNodes() }));
+        Self.jclinit();
+        const nameValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(LogConfigTypeData.getInstance().?, "NAME").*, node.?.getChildNodes() }));
         const name: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ nameValueNode }));
-        const descriptionValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ LogConfigTypeData.getInstance().?.DESCRIPTION, node.?.getChildNodes() }));
-        if (descriptionValueNode != null) {
+        const descriptionValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ Inheritance.fieldPointer(LogConfigTypeData.getInstance().?, "DESCRIPTION").*, node.?.getChildNodes() }));
+        if (!Object.isNull(descriptionValueNode)) {
             const description: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ descriptionValueNode })); _ = description;
         }
-        const availableLogConfigTypes: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, LogConfigType.availableLogConfigTypes);
+        const availableLogConfigTypes: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, (jclinit_N66812: { Inheritance.clinit(LogConfigType); break :jclinit_N66812 LogConfigType.availableLogConfigTypes; }));
         const size: i32 = availableLogConfigTypes.?.size();
         var logConfigType: ?*LogConfigType = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            logConfigType = Inheritance.cast(?*LogConfigType, Inheritance.call(availableLogConfigTypes.?, "get", .{ index }));
+            logConfigType = Inheritance.upcast(@TypeOf(logConfigType), Inheritance.cast(?*LogConfigType, Inheritance.call(availableLogConfigTypes.?, "get", .{ index })));
             if (Inheritance.call(logConfigType.?.getName().?, "compareTo", .{ name }) == 0) {
-                return logConfigType;
+                return Inheritance.upcast(?*LogConfigType, logConfigType);
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Such LogConfigType: "), name); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Such LogConfigType: "), name) }; break :exception error.Exception; }});
     }
 };
 

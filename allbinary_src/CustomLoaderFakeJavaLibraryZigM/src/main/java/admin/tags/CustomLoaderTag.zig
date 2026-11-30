@@ -26,6 +26,9 @@ const AbResponseHandler = @import("org/allbinary/logic/communication/http/reques
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const CustomTagSupport = @import("tags/CustomTagSupport.zig").CustomTagSupport;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomLoaderTag = struct {
     const Self = @This();
@@ -45,10 +48,16 @@ pub const CustomLoaderTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomTagSupport.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -70,8 +79,8 @@ pub const CustomLoaderTag = struct {
             _ = Inheritance.callStatic(URLGLOBALS, "init", .{ urlGlobals });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.JSPTAGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("setCustomLoaderWebappPath()"), e });
+//             if (Inheritance.call((jclinit_N66324: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66324 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("setCustomLoaderWebappPath()"), e });
 //             }
     }
     
@@ -79,22 +88,22 @@ pub const CustomLoaderTag = struct {
     // throws JspTagException
     pub fn doStartTag(self: *Self) i32 {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.JSPTAG })) {
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "tagStrings").*.?.DO_START_TAG });
+            if (Inheritance.call((jclinit_N66512: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66512 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "JSPTAG").* })) {
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "tagStrings").*.?, "DO_START_TAG").* });
             }
-            if (self.command != null) {
-                if (Inheritance.call(self.command.?, "compareTo", .{ GLOBALS2.SET }) == 0) {
+            if (!Object.isNull(self.command)) {
+                if (Inheritance.call(self.command.?, "compareTo", .{ (jclinit_N66682: { Inheritance.clinit(GLOBALS2); break :jclinit_N66682 Inheritance.Declaring(GLOBALS2, "SET").SET; }) }) == 0) {
                     _ = self.setCustomLoaderWebappPath();
                 }
             }
-            return SKIP_BODY;
+            return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         }
         // catch (LicensingException e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagLicensingRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

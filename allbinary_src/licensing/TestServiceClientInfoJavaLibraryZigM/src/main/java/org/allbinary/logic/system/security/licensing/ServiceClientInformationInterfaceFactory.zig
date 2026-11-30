@@ -24,22 +24,37 @@ const TestClientInformation = @import("org/allbinary/logic/system/security/licen
 pub const ServiceClientInformationInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.ServiceClientInformationInterfaceFactory";
-    var instance: ?*TestClientInformation = undefined;
+    var instance: ?*TestClientInformation = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TestClientInformation.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AbeClientInformationInterface {
-        return Inheritance.upcast(?*AbeClientInformationInterface, ServiceClientInformationInterfaceFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbeClientInformationInterface, Inheritance.upcast(?*AbeClientInformationInterface, ServiceClientInformationInterfaceFactory.instance));
     }
 };
 

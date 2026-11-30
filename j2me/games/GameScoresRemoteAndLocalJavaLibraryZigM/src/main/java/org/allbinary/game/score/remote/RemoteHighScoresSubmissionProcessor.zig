@@ -35,6 +35,7 @@ const RemoteHighScoresData = @import("org/allbinary/game/score/remote/RemoteHigh
 const RemoteHighScoresSubmissionProcessorInterface = @import("org/allbinary/game/score/remote/RemoteHighScoresSubmissionProcessorInterface.zig").RemoteHighScoresSubmissionProcessorInterface;
 const XmlRpcRemoteHighScoresClient = @import("org/allbinary/game/score/remote/XmlRpcRemoteHighScoresClient.zig").XmlRpcRemoteHighScoresClient;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RemoteHighScoresSubmissionProcessor = struct {
     const Self = @This();
@@ -55,8 +56,14 @@ pub const RemoteHighScoresSubmissionProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -65,25 +72,25 @@ pub const RemoteHighScoresSubmissionProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Begin Remote HighScores Submission"), self, self.commonStrings.?.PROCESS });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Begin Remote HighScores Submission"), self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
             const gameInfoData: ?*GameInfoData = Inheritance.upcast(?*GameInfoData, GameInfoData.getInstance());
             const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, abeClientInformation.?.toHashtable());
             _ = Inheritance.call(HashtableUtil.getInstance().?, "putAll", .{ Inheritance.receiverOf(highScore.?.getGameInfo().?, "toHashtable").toHashtable(), hashtable });
-            _ = Inheritance.call(hashtable.?, "put", .{ RemoteHighScoresData.getInstance().?.CUSTOMER_USER_NAME, String.literal("None") });
-            _ = Inheritance.call(hashtable.?, "put", .{ RemoteHighScoresData.getInstance().?.DISPLAY_NAME, highScore.?.getName() });
-            _ = Inheritance.call(hashtable.?, "put", .{ gameInfoData.?.SOFTWARE_INFORMATION, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getSoftwareInformation").getSoftwareInformation())) });
-            _ = Inheritance.call(hashtable.?, "put", .{ remoteHighScores.?.ASCENDING, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getAscending").getAscending())) });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(RemoteHighScoresData.getInstance().?, "CUSTOMER_USER_NAME").*, String.literal("None") });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(RemoteHighScoresData.getInstance().?, "DISPLAY_NAME").*, highScore.?.getName() });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(gameInfoData.?, "SOFTWARE_INFORMATION").*, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getSoftwareInformation").getSoftwareInformation())) });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(remoteHighScores.?, "ASCENDING").*, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getAscending").getAscending())) });
             const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-            _ = Inheritance.call(hashtable.?, "put", .{ displayInfoSingleton.?.ORIENTATION, Inheritance.call(BooleanFactory.getInstance().?, "toStringb", .{ displayInfoSingleton.?.isPortrait() }) });
-            _ = Inheritance.call(hashtable.?, "put", .{ RemoteHighScoresData.getInstance().?.GAME_CONFIGURATION, Object.toString(Object.of(GameConfigurationCentral.getInstance())) });
-            _ = Inheritance.call(hashtable.?, "put", .{ RemoteHighScoresData.getInstance().?.SCORE, String.valueOf(highScore.?.getScore()) });
-            if (XmlRpcAbeClient.isOnline) {
-                const resultHashtable: ?*ABHashtable = Inheritance.cast(?*ABHashtable, Inheritance.call(Inheritance.callStatic(XmlRpcRemoteHighScoresClient, "create3", .{ abeClientInformation, String.literal("highscoresubmissionservicessl.php"), String.literal("HighScoreSubmissionService.process") }), "get", .{ hashtable, self.noCrypt }));
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(displayInfoSingleton.?, "ORIENTATION").*, Inheritance.call(BooleanFactory.getInstance().?, "toStringb", .{ displayInfoSingleton.?.isPortrait() }) });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(RemoteHighScoresData.getInstance().?, "GAME_CONFIGURATION").*, Object.toString(Object.of(GameConfigurationCentral.getInstance())) });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(RemoteHighScoresData.getInstance().?, "SCORE").*, String.valueOf(highScore.?.getScore()) });
+            if ((jclinit_N66933: { Inheritance.clinit(XmlRpcAbeClient); break :jclinit_N66933 XmlRpcAbeClient.isOnline; })) {
+                const resultHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.cast(?*ABHashtable, Inheritance.call(Inheritance.callStatic(XmlRpcRemoteHighScoresClient, "create3", .{ abeClientInformation, String.literal("highscoresubmissionservicessl.php"), String.literal("HighScoreSubmissionService.process") }), "get", .{ hashtable, self.noCrypt })));
                 _ = Inheritance.call(remoteHighScores.?, "update", .{ resultHashtable });
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.PROCESS, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").*, e });
     }
 };
 

@@ -94,6 +94,44 @@ pub const CommonDataFileStrings = struct {
     _EX: ?*String = null,
     EXS: ?*String = null,
     _EXS: ?*String = null,
+    M: ?*String = null,
+    _M: ?*String = null,
+    SWIFT: ?*String = null,
+    _SWIFT: ?*String = null,
+    ASM: ?*String = null,
+    _ASM: ?*String = null,
+    S: ?*String = null,
+    _S: ?*String = null,
+    NIM: ?*String = null,
+    _NIM: ?*String = null,
+    VALA: ?*String = null,
+    _VALA: ?*String = null,
+    LISP: ?*String = null,
+    _LISP: ?*String = null,
+    RKT: ?*String = null,
+    _RKT: ?*String = null,
+    SCM: ?*String = null,
+    _SCM: ?*String = null,
+    AS: ?*String = null,
+    _AS: ?*String = null,
+    OBX: ?*String = null,
+    _OBX: ?*String = null,
+    SCALA: ?*String = null,
+    _SCALA: ?*String = null,
+    GROOVY: ?*String = null,
+    _GROOVY: ?*String = null,
+    JL: ?*String = null,
+    _JL: ?*String = null,
+    TCL: ?*String = null,
+    _TCL: ?*String = null,
+    WREN: ?*String = null,
+    _WREN: ?*String = null,
+    JANET: ?*String = null,
+    _JANET: ?*String = null,
+    GR: ?*String = null,
+    _GR: ?*String = null,
+    ELM: ?*String = null,
+    _ELM: ?*String = null,
     KOTLIN: ?*String = null,
     TYPESCRIPT: ?*String = null,
     JAVASCRIPT: ?*String = null,
@@ -111,12 +149,25 @@ pub const CommonDataFileStrings = struct {
     COBOL: ?*String = null,
     FORTRAN: ?*String = null,
     ELIXIR: ?*String = null,
+    OBJECTIVE_C: ?*String = null,
+    RACKET: ?*String = null,
+    SCHEME: ?*String = null,
+    ACTIONSCRIPT: ?*String = null,
+    OBERON_PLUS: ?*String = null,
+    JULIA: ?*String = null,
+    GRAIN: ?*String = null,
     CPLUSPLUS: ?*String = null,
     GOLANG: ?*String = null,
     CSHARP_ALIAS: ?*String = null,
     C23: ?*String = null,
     PASCAL: ?*String = null,
     OBJECT_PASCAL_ALIAS: ?*String = null,
+    OBJC: ?*String = null,
+    OBJECTIVE_C_ALIAS: ?*String = null,
+    ASSEMBLY: ?*String = null,
+    COMMON_LISP: ?*String = null,
+    OBERON: ?*String = null,
+    OBERON_PLUS_ALIAS: ?*String = null,
     KT_SHORT_NAME: ?*String = null,
     TS_SHORT_NAME: ?*String = null,
     JS_SHORT_NAME: ?*String = null,
@@ -140,13 +191,38 @@ pub const CommonDataFileStrings = struct {
     F90_SHORT_NAME: ?*String = null,
     DART_SHORT_NAME: ?*String = null,
     EX_SHORT_NAME: ?*String = null,
+    OBJC_SHORT_NAME: ?*String = null,
+    SWIFT_SHORT_NAME: ?*String = null,
+    ASM_SHORT_NAME: ?*String = null,
+    NIM_SHORT_NAME: ?*String = null,
+    VALA_SHORT_NAME: ?*String = null,
+    LISP_SHORT_NAME: ?*String = null,
+    RKT_SHORT_NAME: ?*String = null,
+    SCM_SHORT_NAME: ?*String = null,
+    AS_SHORT_NAME: ?*String = null,
+    OBX_SHORT_NAME: ?*String = null,
+    SCALA_SHORT_NAME: ?*String = null,
+    GROOVY_SHORT_NAME: ?*String = null,
+    JL_SHORT_NAME: ?*String = null,
+    TCL_SHORT_NAME: ?*String = null,
+    WREN_SHORT_NAME: ?*String = null,
+    JANET_SHORT_NAME: ?*String = null,
+    GR_SHORT_NAME: ?*String = null,
+    ELM_SHORT_NAME: ?*String = null,
     UNCRYPTED_EXTENSION: ?*String = null,
     ENCRYPTED_EXTENSION: ?*String = null,
-    var instance: ?*CommonDataFileStrings = undefined;
+    var instance: ?*CommonDataFileStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CommonDataFileStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -222,6 +298,44 @@ pub const CommonDataFileStrings = struct {
         this._EX = String.literal(".ex");
         this.EXS = String.literal("exs");
         this._EXS = String.literal(".exs");
+        this.M = String.literal("m");
+        this._M = String.literal(".m");
+        this.SWIFT = String.literal("swift");
+        this._SWIFT = String.literal(".swift");
+        this.ASM = String.literal("asm");
+        this._ASM = String.literal(".asm");
+        this.S = String.literal("s");
+        this._S = String.literal(".s");
+        this.NIM = String.literal("nim");
+        this._NIM = String.literal(".nim");
+        this.VALA = String.literal("vala");
+        this._VALA = String.literal(".vala");
+        this.LISP = String.literal("lisp");
+        this._LISP = String.literal(".lisp");
+        this.RKT = String.literal("rkt");
+        this._RKT = String.literal(".rkt");
+        this.SCM = String.literal("scm");
+        this._SCM = String.literal(".scm");
+        this.AS = String.literal("as");
+        this._AS = String.literal(".as");
+        this.OBX = String.literal("obx");
+        this._OBX = String.literal(".obx");
+        this.SCALA = String.literal("scala");
+        this._SCALA = String.literal(".scala");
+        this.GROOVY = String.literal("groovy");
+        this._GROOVY = String.literal(".groovy");
+        this.JL = String.literal("jl");
+        this._JL = String.literal(".jl");
+        this.TCL = String.literal("tcl");
+        this._TCL = String.literal(".tcl");
+        this.WREN = String.literal("wren");
+        this._WREN = String.literal(".wren");
+        this.JANET = String.literal("janet");
+        this._JANET = String.literal(".janet");
+        this.GR = String.literal("gr");
+        this._GR = String.literal(".gr");
+        this.ELM = String.literal("elm");
+        this._ELM = String.literal(".elm");
         this.KOTLIN = String.literal("kotlin");
         this.TYPESCRIPT = String.literal("typescript");
         this.JAVASCRIPT = String.literal("javascript");
@@ -239,12 +353,25 @@ pub const CommonDataFileStrings = struct {
         this.COBOL = String.literal("cobol");
         this.FORTRAN = String.literal("fortran");
         this.ELIXIR = String.literal("elixir");
+        this.OBJECTIVE_C = String.literal("objective-c");
+        this.RACKET = String.literal("racket");
+        this.SCHEME = String.literal("scheme");
+        this.ACTIONSCRIPT = String.literal("actionscript");
+        this.OBERON_PLUS = String.literal("oberon+");
+        this.JULIA = String.literal("julia");
+        this.GRAIN = String.literal("grain");
         this.CPLUSPLUS = String.literal("cplusplus");
         this.GOLANG = String.literal("golang");
         this.CSHARP_ALIAS = String.literal("csharp");
         this.C23 = String.literal("c23");
         this.PASCAL = String.literal("pascal");
         this.OBJECT_PASCAL_ALIAS = String.literal("object pascal");
+        this.OBJC = String.literal("objc");
+        this.OBJECTIVE_C_ALIAS = String.literal("objectivec");
+        this.ASSEMBLY = String.literal("assembly");
+        this.COMMON_LISP = String.literal("common lisp");
+        this.OBERON = String.literal("oberon");
+        this.OBERON_PLUS_ALIAS = String.literal("oberonplus");
         this.KT_SHORT_NAME = String.literal("Kt");
         this.TS_SHORT_NAME = String.literal("Ts");
         this.JS_SHORT_NAME = String.literal("Js");
@@ -268,20 +395,46 @@ pub const CommonDataFileStrings = struct {
         this.F90_SHORT_NAME = String.literal("F90");
         this.DART_SHORT_NAME = String.literal("Dart");
         this.EX_SHORT_NAME = String.literal("Ex");
+        this.OBJC_SHORT_NAME = String.literal("ObjC");
+        this.SWIFT_SHORT_NAME = String.literal("Swift");
+        this.ASM_SHORT_NAME = String.literal("Asm");
+        this.NIM_SHORT_NAME = String.literal("Nim");
+        this.VALA_SHORT_NAME = String.literal("Vala");
+        this.LISP_SHORT_NAME = String.literal("Lisp");
+        this.RKT_SHORT_NAME = String.literal("Rkt");
+        this.SCM_SHORT_NAME = String.literal("Scm");
+        this.AS_SHORT_NAME = String.literal("As");
+        this.OBX_SHORT_NAME = String.literal("Obx");
+        this.SCALA_SHORT_NAME = String.literal("Scala");
+        this.GROOVY_SHORT_NAME = String.literal("Groovy");
+        this.JL_SHORT_NAME = String.literal("Jl");
+        this.TCL_SHORT_NAME = String.literal("Tcl");
+        this.WREN_SHORT_NAME = String.literal("Wren");
+        this.JANET_SHORT_NAME = String.literal("Janet");
+        this.GR_SHORT_NAME = String.literal("Gr");
+        this.ELM_SHORT_NAME = String.literal("Elm");
         this.UNCRYPTED_EXTENSION = this.XML;
         this.ENCRYPTED_EXTENSION = String.literal("abd");
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*CommonDataFileStrings {
-        return Inheritance.upcast(?*CommonDataFileStrings, CommonDataFileStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CommonDataFileStrings, Inheritance.upcast(?*CommonDataFileStrings, CommonDataFileStrings.instance));
     }
 };
 

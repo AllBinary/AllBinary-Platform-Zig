@@ -26,11 +26,18 @@ pub const RegistrationConfiguration = struct {
     pub const java_name = "org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration";
     registrationCode: ?*String = null,
     NAME: ?*String = null,
-    var SINGLETON: ?*RegistrationConfiguration = undefined;
+    var SINGLETON: ?*RegistrationConfiguration = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = RegistrationConfiguration.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,27 +47,35 @@ pub const RegistrationConfiguration = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*RegistrationConfiguration {
-        return Inheritance.upcast(?*RegistrationConfiguration, RegistrationConfiguration.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*RegistrationConfiguration, Inheritance.upcast(?*RegistrationConfiguration, RegistrationConfiguration.SINGLETON));
     }
     
 
     // throws Exception
     pub fn read(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn write(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -75,7 +90,7 @@ pub const RegistrationConfiguration = struct {
     
 
     pub fn getRegistrationCode(self: *Self) ?*String {
-        return self.registrationCode;
+        return Inheritance.upcast(?*String, self.registrationCode);
     }
 };
 

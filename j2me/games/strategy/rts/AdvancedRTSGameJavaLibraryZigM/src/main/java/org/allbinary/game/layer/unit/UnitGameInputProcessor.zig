@@ -36,11 +36,17 @@ pub const UnitGameInputProcessor = struct {
     pub fn create1(unitLayer: ?*UnitLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GameInputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(unitLayer);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, unitLayer: ?*UnitLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.unitLayer = unitLayer;
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

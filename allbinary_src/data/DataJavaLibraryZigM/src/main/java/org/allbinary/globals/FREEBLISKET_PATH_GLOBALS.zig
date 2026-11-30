@@ -37,21 +37,28 @@ pub const FREEBLISKET_PATH_GLOBALS = struct {
     CONTEXTCONFIGURATIONPATH: ?*String = null,
     LICENSEERRORPAGE: ?*String = null,
     ERRORPAGE: ?*String = null,
-    var instance: ?*FREEBLISKET_PATH_GLOBALS = undefined;
+    var instance: ?*FREEBLISKET_PATH_GLOBALS = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FREEBLISKET_PATH_GLOBALS.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         
         
-        this.TEMPLATEPATH = Inheritance.upcast(?*String, String.plus(String.literal("template"), AbPathData.getInstance().?.SEPARATOR));
-        this.STYLEPATH = Inheritance.upcast(?*String, String.plus(String.plus(this.TEMPLATEPATH, String.literal("style")), AbPathData.getInstance().?.SEPARATOR));
-        this.THEMEPATH = Inheritance.upcast(?*String, String.plus(String.plus(this.STYLEPATH, String.literal("theme")), AbPathData.getInstance().?.SEPARATOR));
-        this.DBINITPATH = Inheritance.upcast(?*String, String.plus(String.plus(PATH_GLOBALS.getInstance().?.INIT_PATH, String.literal("db")), AbPathData.getInstance().?.SEPARATOR));
-        this.LINEDATAPATH = Inheritance.upcast(?*String, String.plus(String.plus(PATH_GLOBALS.getInstance().?.INIT_PATH, String.literal("lineData")), AbPathData.getInstance().?.SEPARATOR));
+        this.TEMPLATEPATH = Inheritance.upcast(?*String, String.plus(String.literal("template"), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*));
+        this.STYLEPATH = Inheritance.upcast(?*String, String.plus(String.plus(this.TEMPLATEPATH, String.literal("style")), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*));
+        this.THEMEPATH = Inheritance.upcast(?*String, String.plus(String.plus(this.STYLEPATH, String.literal("theme")), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*));
+        this.DBINITPATH = Inheritance.upcast(?*String, String.plus(String.plus(Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").*, String.literal("db")), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*));
+        this.LINEDATAPATH = Inheritance.upcast(?*String, String.plus(String.plus(Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").*, String.literal("lineData")), Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*));
         
         
         
@@ -61,40 +68,48 @@ pub const FREEBLISKET_PATH_GLOBALS = struct {
     
 
     pub fn getInstance() ?*FREEBLISKET_PATH_GLOBALS {
-        return Inheritance.upcast(?*FREEBLISKET_PATH_GLOBALS, FREEBLISKET_PATH_GLOBALS.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FREEBLISKET_PATH_GLOBALS, Inheritance.upcast(?*FREEBLISKET_PATH_GLOBALS, FREEBLISKET_PATH_GLOBALS.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("install") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         this.INSTALLPATH = Inheritance.upcast(@TypeOf(this.INSTALLPATH), Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ PATH_GLOBALS.getInstance().?.INIT_PATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("views") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         this.XSLPATH = Inheritance.upcast(@TypeOf(this.XSLPATH), Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.XSLPATH });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("configuration") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         this.CONFIGURATIONPATH = Inheritance.upcast(@TypeOf(this.CONFIGURATIONPATH), Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.CONFIGURATIONPATH });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("user") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         this.USERCONFIGURATIONPATH = Inheritance.upcast(@TypeOf(this.USERCONFIGURATIONPATH), Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.CONFIGURATIONPATH });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("context") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
         this.CONTEXTCONFIGURATIONPATH = Inheritance.upcast(@TypeOf(this.CONTEXTCONFIGURATIONPATH), Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-        return this;
     }
 };
 

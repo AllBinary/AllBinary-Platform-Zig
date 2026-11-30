@@ -34,11 +34,18 @@ pub const OperatingSystems = struct {
     ANDROID: ?*String = null,
     HARMONY: ?*String = null,
     unknownSpecificOSAllowed: bool = false,
-    var instance: ?*OperatingSystems = undefined;
+    var instance: ?*OperatingSystems = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OperatingSystems.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,10 +65,17 @@ pub const OperatingSystems = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -76,7 +90,8 @@ pub const OperatingSystems = struct {
     
 
     pub fn getInstance() ?*OperatingSystems {
-        return Inheritance.upcast(?*OperatingSystems, OperatingSystems.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OperatingSystems, Inheritance.upcast(?*OperatingSystems, OperatingSystems.instance));
     }
 };
 

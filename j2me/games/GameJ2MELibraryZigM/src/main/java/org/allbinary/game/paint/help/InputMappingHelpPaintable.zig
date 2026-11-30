@@ -81,7 +81,14 @@ pub const InputMappingHelpPaintable = struct {
     pub fn create3(gameInputMappingArray: []?*GameInputMapping, backgroundBasicColor: ?*BasicColor, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HelpPaintable, "create3", .{ String.literal("Input Mapping"), backgroundBasicColor, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(gameInputMappingArray, backgroundBasicColor, basicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, gameInputMappingArray: []?*GameInputMapping, backgroundBasicColor: ?*BasicColor, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Input Mapping"), backgroundBasicColor, basicColor });
         this.initFields();
         this.gameInputMappingArray = gameInputMappingArray;
         _ = Inheritance.call(this, "update", .{ this.NONE, this.NONE });
@@ -91,7 +98,6 @@ pub const InputMappingHelpPaintable = struct {
             this.selectedBasicColor = Inheritance.upcast(@TypeOf(this.selectedBasicColor), Inheritance.fieldPointer(this.basicColorFactory.?, "WHITE").*);
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -131,7 +137,7 @@ pub const InputMappingHelpPaintable = struct {
             {
                 var index2: i32 = 0;
                 while (index2 < size2) : (index2 += 1) {
-                input = Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)]);
+                input = Inheritance.upcast(@TypeOf(input), Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)]));
                 Inheritance.fieldPointer(updateMyFontProperties.?, "inputDeltaXArray").*[@intCast(index)][@intCast(index2)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(updateMyFontProperties.?, "inputDeltaXArray").*[@intCast(index)][@intCast(index2)]), Inheritance.call(font.?, "stringWidth", .{ input.?.getName() }));
                 Inheritance.fieldPointer(updateMyFontProperties.?, "sepArray").*[@intCast(index)][@intCast(index2)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(updateMyFontProperties.?, "sepArray").*[@intCast(index)][@intCast(index2)]), self.EMPTY_STRING);
                 if (index2 + 1 < list.?.size()) {
@@ -153,7 +159,7 @@ pub const InputMappingHelpPaintable = struct {
             }
         }
         self.updateMyFontProperties = updateMyFontProperties;
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
@@ -203,20 +209,20 @@ pub const InputMappingHelpPaintable = struct {
         self.keyMappingArray = keyMappingArray;
         self.actionBasicColor = actionBasicColor;
         self.inputBasicColorArray = inputBasicColorArray;
-        _ = Inheritance.call(&self.base, "setInputInfoP", .{ keyInfo });
+        _ = Inheritance.callSuper(&self.base, "setInputInfoP", .{ keyInfo });
         Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), Inheritance.fieldPointer(self, "updateMyFontProcessor").*);
     }
     
 
     pub fn get(self: *Self, keyList: ?*BasicArrayList) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         var key: ?*Input = null;
         const size: i32 = keyList.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            key = Inheritance.cast(?*Input, Inheritance.fieldPointer(keyList.?, "objectArray").*[@intCast(index)]);
+            key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*Input, Inheritance.fieldPointer(keyList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringBuffer.?, "append", .{ key.?.getName() });
             if (index + 1 < keyList.?.size()) {
                 if (keyList.?.size() == 2) {
@@ -265,7 +271,7 @@ pub const InputMappingHelpPaintable = struct {
             {
                 var index2: i32 = 0;
                 while (index2 < size2) : (index2 += 1) {
-                input = Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)]);
+                input = Inheritance.upcast(@TypeOf(input), Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index2)]));
                 _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(self.inputBasicColorArray[@intCast(index)][@intCast(index2)].?, "intValue").intValue() });
                 _ = Inheritance.call(graphics.?, "drawString", .{ input.?.getName(), halfWidth - beginWidth + deltaX, y, Inheritance.fieldPointer(self, "anchor").* });
                 deltaX += Inheritance.fieldPointer(self.updateMyFontProperties.?, "inputDeltaXArray").*[@intCast(index)][@intCast(index2)];

@@ -27,11 +27,18 @@ pub const RendererStrings = struct {
     ON_DRAW_FRAME: ?*String = null,
     ON_DRAW_FRAME_THREED: ?*String = null,
     ON_DRAW_FRAME_2D: ?*String = null,
-    var instance: ?*RendererStrings = undefined;
+    var instance: ?*RendererStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RendererStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const RendererStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*RendererStrings {
-        return Inheritance.upcast(?*RendererStrings, RendererStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RendererStrings, Inheritance.upcast(?*RendererStrings, RendererStrings.instance));
     }
 };
 

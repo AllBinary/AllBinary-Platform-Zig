@@ -38,6 +38,7 @@ const UsbInterface = @import("org/allbinary/logic/system/hardware/components/int
 const VideoInterface = @import("org/allbinary/logic/system/hardware/components/interfaces/VideoInterface.zig").VideoInterface;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WindowsHardware = struct {
     const Self = @This();
@@ -81,6 +82,13 @@ pub const WindowsHardware = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             this.componentInterfaceVector = Inheritance.upcast(@TypeOf(this.componentInterfaceVector), BasicArrayListD.create());
@@ -96,30 +104,29 @@ pub const WindowsHardware = struct {
             this.macInterfaceVector = Inheritance.upcast(@TypeOf(this.macInterfaceVector), BasicArrayListD.create());
             this.monitorInterfaceVector = Inheritance.upcast(@TypeOf(this.monitorInterfaceVector), BasicArrayListD.create());
             if (this.componentInterfaceVector.?.size() < this.MINHARDWARE) {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("Not Enough Data For A Valid License On Windows"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Enough Data For A Valid License On Windows") }; break :exception error.Exception; }});
             }
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
-        return this;
     }
     
 
     pub fn getComponentType(self: *Self, component: ?*String) ?*String {
-        if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.ETHERNET)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.ETHERNET)));
-        } else if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.BRIDGE)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.BRIDGE)));
-        } else if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.IDE)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.IDE)));
-        } else if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.MULTIMEDIA)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.MULTIMEDIA)));
-        } else if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.SCSI)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.SCSI)));
-        } else if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.USB)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.USB)));
-        } else if (Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(self.componentFactory.?.VGA)) }) >= 0) {
-            return Inheritance.upcast(?*String, Object.toString(Object.of(self.componentFactory.?.VGA)));
+        if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "ETHERNET").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "ETHERNET").*)));
+        } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "BRIDGE").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "BRIDGE").*)));
+        } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "IDE").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "IDE").*)));
+        } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "MULTIMEDIA").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "MULTIMEDIA").*)));
+        } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "SCSI").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "SCSI").*)));
+        } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "USB").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "USB").*)));
+        } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(component.?, "indexOf", .{ Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "VGA").*)) }), 0)) {
+            return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.fieldPointer(self.componentFactory.?, "VGA").*)));
         } else {
             return null;
         }
@@ -127,62 +134,62 @@ pub const WindowsHardware = struct {
     
 
     pub fn getMultimedia(self: *Self, index: i32) ?*MediaInterface {
-        return Inheritance.cast(?*MediaInterface, Inheritance.call(self.multimediaInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*MediaInterface, Inheritance.upcast(?*MediaInterface, Inheritance.cast(?*MediaInterface, Inheritance.call(self.multimediaInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getBridge(self: *Self, index: i32) ?*BridgeInterface {
-        return Inheritance.cast(?*BridgeInterface, Inheritance.call(self.bridgeInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*BridgeInterface, Inheritance.upcast(?*BridgeInterface, Inheritance.cast(?*BridgeInterface, Inheritance.call(self.bridgeInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getCpu(self: *Self, index: i32) ?*CpuInterface {
-        return Inheritance.cast(?*CpuInterface, Inheritance.call(self.cpuInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*CpuInterface, Inheritance.upcast(?*CpuInterface, Inheritance.cast(?*CpuInterface, Inheritance.call(self.cpuInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getEthernet(self: *Self, index: i32) ?*EthernetInterface {
-        return Inheritance.cast(?*EthernetInterface, Inheritance.call(self.ethernetInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*EthernetInterface, Inheritance.upcast(?*EthernetInterface, Inheritance.cast(?*EthernetInterface, Inheritance.call(self.ethernetInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getFireWire(self: *Self, index: i32) ?*FireWireInterface {
-        return Inheritance.cast(?*FireWireInterface, Inheritance.call(self.fireWireInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*FireWireInterface, Inheritance.upcast(?*FireWireInterface, Inheritance.cast(?*FireWireInterface, Inheritance.call(self.fireWireInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getHardDriveController(self: *Self, index: i32) ?*HardDriveControllerInterface {
-        return Inheritance.cast(?*HardDriveControllerInterface, Inheritance.call(self.hardDriveControllerInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardDriveControllerInterface, Inheritance.upcast(?*HardDriveControllerInterface, Inheritance.cast(?*HardDriveControllerInterface, Inheritance.call(self.hardDriveControllerInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getHardDrive(self: *Self, index: i32) ?*HardDriveInterface {
-        return Inheritance.cast(?*HardDriveInterface, Inheritance.call(self.hardDriveInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardDriveInterface, Inheritance.upcast(?*HardDriveInterface, Inheritance.cast(?*HardDriveInterface, Inheritance.call(self.hardDriveInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getMachineAccessControlAddress(self: *Self, index: i32) ?*MachineAccessControlAddressInterface {
-        return Inheritance.cast(?*MachineAccessControlAddressInterface, Inheritance.call(self.macInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*MachineAccessControlAddressInterface, Inheritance.upcast(?*MachineAccessControlAddressInterface, Inheritance.cast(?*MachineAccessControlAddressInterface, Inheritance.call(self.macInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getMonitor(self: *Self, index: i32) ?*MonitorInterface {
-        return Inheritance.cast(?*MonitorInterface, Inheritance.call(self.monitorInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*MonitorInterface, Inheritance.upcast(?*MonitorInterface, Inheritance.cast(?*MonitorInterface, Inheritance.call(self.monitorInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getUsb(self: *Self, index: i32) ?*UsbInterface {
-        return Inheritance.cast(?*UsbInterface, Inheritance.call(self.usbInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*UsbInterface, Inheritance.upcast(?*UsbInterface, Inheritance.cast(?*UsbInterface, Inheritance.call(self.usbInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getVideo(self: *Self, index: i32) ?*VideoInterface {
-        return Inheritance.cast(?*VideoInterface, Inheritance.call(self.videoInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*VideoInterface, Inheritance.upcast(?*VideoInterface, Inheritance.cast(?*VideoInterface, Inheritance.call(self.videoInterfaceVector.?, "get", .{ index }))));
     }
     
 
     pub fn getComponent(self: *Self, index: i32) ?*HardwareComponentInterface {
-        return Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*HardwareComponentInterface, Inheritance.upcast(?*HardwareComponentInterface, Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }))));
     }
     
 
@@ -192,9 +199,9 @@ pub const WindowsHardware = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const componentInterface: ?*HardwareComponentInterface = Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index }));
+            const componentInterface: ?*HardwareComponentInterface = Inheritance.upcast(?*HardwareComponentInterface, Inheritance.cast(?*HardwareComponentInterface, Inheritance.call(self.componentInterfaceVector.?, "get", .{ index })));
             _ = Inheritance.call(hardwareBuffer.?, "append", .{ Object.toString(Object.of(componentInterface)) });
-            _ = Inheritance.call(hardwareBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+            _ = Inheritance.call(hardwareBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(hardwareBuffer)));
@@ -203,15 +210,15 @@ pub const WindowsHardware = struct {
 
     pub fn compareTo(self: *Self, hardwareInterface: ?*HardwareInterface) bool {
         _ = hardwareInterface;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn difference(self: *Self, hardwareInterface: ?*HardwareInterface) ?*ABHashtable {
         _ = hardwareInterface;
-        _ = self;
-        return Inheritance.upcast(?*ABHashtable, StdUtil.getInstance().?.NULL_TABLE);
+        _ = &self;
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*));
     }
 };
 

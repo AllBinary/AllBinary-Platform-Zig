@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
+const IOException = @import("java/io/IOException.zig").IOException;
 // const HttpServletRequest = @import("javax/servlet/http/HttpServletRequest.zig").HttpServletRequest;
 const FileItemFactory = @import("org/apache/commons/fileupload/FileItemFactory.zig").FileItemFactory;
 const FileItemIterator = @import("org/apache/commons/fileupload/FileItemIterator.zig").FileItemIterator;
@@ -35,15 +35,21 @@ pub const AbFileUpload = struct {
     pub fn create1(fileItemFactory: ?*FileItemFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(FileUpload, "create1", .{ fileItemFactory }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(fileItemFactory);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, fileItemFactory: ?*FileItemFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ fileItemFactory });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws FileUploadException, IOException
     pub fn getItemIterator(self: *Self, request: ?*HttpServletRequest) ?*FileItemIterator {
-        return Inheritance.upcast(?*FileItemIterator, Inheritance.call(&self.base, "getItemIterator", .{ Inheritance.callStatic(ServletRequestContext, "create1", .{ request }) }));
+        return Inheritance.upcast(?*FileItemIterator, Inheritance.callSuper(&self.base, "getItemIterator", .{ Inheritance.callStatic(ServletRequestContext, "create1", .{ request }) }));
     }
 };
 

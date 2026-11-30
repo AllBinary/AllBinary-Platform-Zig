@@ -25,6 +25,7 @@ const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/B
 const PathFinderGraphVisitorBase = @import("org/allbinary/media/graphics/geography/pathfinding/PathFinderGraphVisitorBase.zig").PathFinderGraphVisitorBase;
 const PathFindingNode = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNode.zig").PathFindingNode;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasePathFinderGraphVisitor = struct {
     const Self = @This();
@@ -47,14 +48,20 @@ pub const BasePathFinderGraphVisitor = struct {
     pub fn create4(geographicMapInterface: ?*BasicGeographicMap, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PathFinderGraphVisitorBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(geographicMapInterface, edgeMinimum, minPathWeight, maxPathWeight);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, geographicMapInterface: ?*BasicGeographicMap, edgeMinimum: i32, minPathWeight: i32, maxPathWeight: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.geographicMapInterface = geographicMapInterface;
         this.edgeMinimum = edgeMinimum;
         this.minPathWeight = minPathWeight;
         this.maxPathWeight = maxPathWeight;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -63,27 +70,27 @@ pub const BasePathFinderGraphVisitor = struct {
         _ = graph;
         _ = startPathFindingNodeList;
         _ = endPathFindingNodeList;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn fixPath(self: *Self, startPathFindingNodeList: ?*BasicArrayList, endPathFindingNodeList: ?*BasicArrayList, pathList: ?*BasicArrayList) void {
         _ = endPathFindingNodeList;
-        _ = self;
+        _ = &self;
         {
             var index: i32 = startPathFindingNodeList.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const startPathFindingNode: ?*PathFindingNode = Inheritance.cast(?*PathFindingNode, Inheritance.call(startPathFindingNodeList.?, "get", .{ index }));
-            _ = Inheritance.call(pathList.?, "remove", .{ startPathFindingNode.?.geographicMapCellPosition });
-            _ = Inheritance.call(pathList.?, "addAt", .{ 0, startPathFindingNode.?.geographicMapCellPosition });
+            const startPathFindingNode: ?*PathFindingNode = Inheritance.upcast(?*PathFindingNode, Inheritance.cast(?*PathFindingNode, Inheritance.call(startPathFindingNodeList.?, "get", .{ index })));
+            _ = Inheritance.call(pathList.?, "remove", .{ Inheritance.fieldPointer(startPathFindingNode.?, "geographicMapCellPosition").* });
+            _ = Inheritance.call(pathList.?, "addAt", .{ 0, Inheritance.fieldPointer(startPathFindingNode.?, "geographicMapCellPosition").* });
             }
         }
     }
     
 
     pub fn isValid(self: *Self, graphPath: ?*GraphPath) bool {
-        if (Inheritance.receiverOf(graphPath.?.getEdgeList().?, "size").size() > self.edgeMinimum and graphPath.?.getWeight() < self.maxPathWeight and graphPath.?.getWeight() > self.minPathWeight) {
+        if (Inheritance.receiverOf(graphPath.?.getEdgeList().?, "size").size() > self.edgeMinimum and Inheritance.arithmetic(.less, graphPath.?.getWeight(), self.maxPathWeight) and Inheritance.arithmetic(.greater, graphPath.?.getWeight(), self.minPathWeight)) {
             return true;
         } else {
             return false;
@@ -96,10 +103,10 @@ pub const BasePathFinderGraphVisitor = struct {
         if (Inheritance.receiverOf(graphPath.?.getEdgeList().?, "size").size() < self.edgeMinimum) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(String.literal("Ignoring Small: "), Inheritance.receiverOf(graphPath.?.getEdgeList().?, "size").size()) });
         }
-        if (graphPath.?.getWeight() <= self.minPathWeight) {
+        if (Inheritance.arithmetic(.less_equal, graphPath.?.getWeight(), self.minPathWeight)) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(String.literal(" Low Weighted Path: "), graphPath.?.getWeight()) });
         }
-        if (graphPath.?.getWeight() >= self.maxPathWeight) {
+        if (Inheritance.arithmetic(.greater_equal, graphPath.?.getWeight(), self.maxPathWeight)) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.plus(String.literal(" To High Weighted Path: "), graphPath.?.getWeight()) });
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

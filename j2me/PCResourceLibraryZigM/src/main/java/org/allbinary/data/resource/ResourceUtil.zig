@@ -37,11 +37,18 @@ pub const ResourceUtil = struct {
     logUtil: ?*LogUtil = null,
     path: ?*String = null,
     ext: ?*String = null,
-    var instance: ?*ResourceUtil = undefined;
+    var instance: ?*ResourceUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ResourceUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -52,15 +59,23 @@ pub const ResourceUtil = struct {
     
 
     pub fn getInstance() ?*ResourceUtil {
-        return Inheritance.upcast(?*ResourceUtil, ResourceUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ResourceUtil, Inheritance.upcast(?*ResourceUtil, ResourceUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -72,7 +87,7 @@ pub const ResourceUtil = struct {
 
     pub fn setClassLoader(self: *Self, classLoader: ?*ClassLoader) void {
         _ = classLoader;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -82,10 +97,10 @@ pub const ResourceUtil = struct {
         if (Object.isNull(inputStream)) {
             inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(self, "getResourceAsStreamAtStart", .{ resource, 1 }));
             if (Object.isNull(inputStream)) {
-                std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
             }
         }
-        return inputStream;
+        return Inheritance.upcast(?*InputStream, inputStream);
     }
     
 
@@ -98,14 +113,14 @@ pub const ResourceUtil = struct {
             _ = Inheritance.call(StreamUtil.getInstance().?, "getByteArray", .{ inputStream, ByteArrayOutputStream.create(), byteArray });
             return Inheritance.upcast(?*InputStream, Inheritance.callStatic(ByteArrayInputStream, "create1", .{ byteArray }));
         }
-        return inputStream;
+        return Inheritance.upcast(?*InputStream, inputStream);
     }
     
 
     pub fn addResource(self: *Self, resource: ?*String, value: ?*Integer) void {
         _ = resource;
         _ = value;
-        _ = self;
+        _ = &self;
     }
 };
 

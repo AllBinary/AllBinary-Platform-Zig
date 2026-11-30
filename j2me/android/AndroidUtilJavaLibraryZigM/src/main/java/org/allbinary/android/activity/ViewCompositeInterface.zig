@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const View = @import("android/view/View.zig").View;
+// const View = @import("android/view/View.zig").View;
 const Runnable = @import("java/lang/Runnable.zig").Runnable;
 
 // Java interface: an implementation is a pointer and a table of functions
@@ -28,9 +28,9 @@ pub const ViewCompositeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getRootViewFn: *const fn (pointer: *anyopaque) ?*View,
-    getViewFn: *const fn (pointer: *anyopaque) ?*View,
-    runOnUiThreadFn: *const fn (pointer: *anyopaque, action: ?*Runnable) void,
+    getRootViewFn: *const fn (interface_pointer: *anyopaque) ?*View,
+    getViewFn: *const fn (interface_pointer: *anyopaque) ?*View,
+    runOnUiThreadFn: *const fn (interface_pointer: *anyopaque, action: ?*Runnable) void,
 
     pub fn getRootView(self: *Self) ?*View {
         return self.getRootViewFn(self.pointer);
@@ -50,23 +50,24 @@ pub const ViewCompositeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getRootView(pointer: *anyopaque) ?*View {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRootView(interface_pointer: *anyopaque) ?*View {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*View, Inheritance.receiver(implementation, "getRootView").getRootView());
             }
-            fn getView(pointer: *anyopaque) ?*View {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getView(interface_pointer: *anyopaque) ?*View {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*View, Inheritance.receiver(implementation, "getView").getView());
             }
-            fn runOnUiThread(pointer: *anyopaque, action: ?*Runnable) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "runOnUiThread").runOnUiThread(action);
+            fn runOnUiThread(interface_pointer: *anyopaque, action: ?*Runnable) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "runOnUiThread", .{ action });
             }
         };
         const this = allocator.create(Self) catch unreachable;

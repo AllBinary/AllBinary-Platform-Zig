@@ -32,11 +32,18 @@ pub const StringUtil = struct {
     ONE_EMPTY_STRING_ARRAY: []?*String = &.{},
     ONE_EMPTY_STRING_ARRAY_OF_ARRAYS: [][]?*String = &.{},
     stringArray: []?*String = &.{},
-    var instance: ?*StringUtil = undefined;
+    var instance: ?*StringUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StringUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,21 +57,29 @@ pub const StringUtil = struct {
     
 
     pub fn getInstance() ?*StringUtil {
-        return Inheritance.upcast(?*StringUtil, StringUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StringUtil, Inheritance.upcast(?*StringUtil, StringUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getNonNull(self: *Self, string: ?*String) ?*String {
-        _ = self;
-        return string;
+        _ = &self;
+        return Inheritance.upcast(?*String, string);
     }
     
 
@@ -74,7 +89,7 @@ pub const StringUtil = struct {
     
 
     pub fn count(self: *Self, string: ?*String, aChar: u16) i32 {
-        _ = self;
+        _ = &self;
         var count_: i32 = 0;
         const size: i32 = string.?.length();
         {
@@ -93,7 +108,7 @@ pub const StringUtil = struct {
         if (!Object.isNull(anyType)) {
             return Inheritance.upcast(?*String, Object.toString(Object.of(anyType)));
         } else {
-            return self.NULL_STRING;
+            return Inheritance.upcast(?*String, self.NULL_STRING);
         }
     }
 };

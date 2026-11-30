@@ -18,10 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
-// const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const NullImage = @import("javax/microedition/lcdui/NullImage.zig").NullImage;
 const ABCustomImageItem = @import("org/allbinary/graphics/form/item/ABCustomImageItem.zig").ABCustomImageItem;
 const CharArrayFactory = @import("org/allbinary/logic/java/character/CharArrayFactory.zig").CharArrayFactory;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
@@ -30,6 +30,7 @@ const UpdateMyFontInterface = @import("org/allbinary/graphics/font/UpdateMyFontI
 const UpdateMyFontProcessor = @import("org/allbinary/graphics/font/UpdateMyFontProcessor.zig").UpdateMyFontProcessor;
 const PrimitiveLongUtil = @import("org/allbinary/logic/math/PrimitiveLongUtil.zig").PrimitiveLongUtil;
 const RTSInterface = @import("org/allbinary/game/layer/RTSInterface.zig").RTSInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TechnologyRTSInterfaceImageItem = struct {
     const Self = @This();
@@ -74,12 +75,18 @@ pub const TechnologyRTSInterfaceImageItem = struct {
     pub fn create6(label: ?*String, img: ?*Image, layout: i32, altText: ?*String, basicColor: ?*BasicColor, rtsInterface: ?*RTSInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ABCustomImageItem, "create6", .{ label, img, layout, altText, basicColor, 0 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(label, img, layout, altText, basicColor, rtsInterface);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, label: ?*String, img: ?*Image, layout: i32, altText: ?*String, basicColor: ?*BasicColor, rtsInterface: ?*RTSInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create6", .{ label, img, layout, altText, basicColor, 0 });
         this.initFields();
         this.rtsInterface = rtsInterface;
         _ = this.update();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -88,20 +95,20 @@ pub const TechnologyRTSInterfaceImageItem = struct {
         const fontHeight: i32 = font.?.getHeight();
         var imageHeight: i32 = 0;
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.receiver(self, "getImage").getImage());
-        if (!Object.same(image, NullImage.NULL_IMAGE)) {
+        if (!Object.same(image, (jclinit_N66944: { Inheritance.clinit(NullImage); break :jclinit_N66944 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }))) {
             imageHeight = image.?.getHeight();
         }
-        self.adjustedCostLabelY = -Inheritance.fieldPointer(self, "yOffset").* + imageHeight - (3 * fontHeight);
-        self.adjustedCostY = -Inheritance.fieldPointer(self, "yOffset").* + imageHeight - (2 * fontHeight);
+        self.adjustedCostLabelY = Inheritance.arithmetic(.subtract, -Inheritance.fieldPointer(self, "yOffset").* + imageHeight, (3 * fontHeight));
+        self.adjustedCostY = Inheritance.arithmetic(.subtract, -Inheritance.fieldPointer(self, "yOffset").* + imageHeight, (2 * fontHeight));
         self.adjustedCostX = 2 + (self.DOLLAR.?.length() * (fontHeight - 1));
-        self.adjustedLevelY = -Inheritance.fieldPointer(self, "yOffset").* + imageHeight - fontHeight;
+        self.adjustedLevelY = Inheritance.arithmetic(.subtract, -Inheritance.fieldPointer(self, "yOffset").* + imageHeight, fontHeight);
         self.adjustedLevelX = 2 + (self.LEVEL.?.length() * (fontHeight - 1));
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
 
     pub fn getRtsInterface(self: *Self) ?*RTSInterface {
-        return self.rtsInterface;
+        return Inheritance.upcast(?*RTSInterface, self.rtsInterface);
     }
     
 
@@ -113,7 +120,7 @@ pub const TechnologyRTSInterfaceImageItem = struct {
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x, y });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
         const xa: i32 = x + 2;
         _ = Inheritance.call(graphics.?, "drawString", .{ self.COST, xa, y + self.adjustedCostLabelY, 0 });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.DOLLAR, xa, y + self.adjustedCostY, 0 });

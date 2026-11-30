@@ -39,11 +39,17 @@ pub const SecuredNativeLibraryHelperWrapper = struct {
     pub fn create1(securedNativeLibraryInterface: ?*SecuredNativeLibraryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(NativeLibraryHelperWrapper, "create1", .{ securedNativeLibraryInterface.?.getLibraryName() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(securedNativeLibraryInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, securedNativeLibraryInterface: ?*SecuredNativeLibraryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ securedNativeLibraryInterface.?.getLibraryName() });
         this.initFields();
         this.securedNativeLibraryInterface = securedNativeLibraryInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

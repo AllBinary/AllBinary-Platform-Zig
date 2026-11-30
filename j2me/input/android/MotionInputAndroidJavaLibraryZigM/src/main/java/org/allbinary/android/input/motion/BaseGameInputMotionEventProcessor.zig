@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const MotionEvent = @import("android/view/MotionEvent.zig").MotionEvent;
+// const MotionEvent = @import("android/view/MotionEvent.zig").MotionEvent;
 const BasicMotionGesturesHandler = @import("org/allbinary/input/motion/gesture/observer/BasicMotionGesturesHandler.zig").BasicMotionGesturesHandler;
 const GameMotionGestureListener = @import("org/allbinary/input/motion/gesture/observer/GameMotionGestureListener.zig").GameMotionGestureListener;
 const MotionGestureReceiveInterfaceFactory = @import("org/allbinary/input/motion/gesture/observer/MotionGestureReceiveInterfaceFactory.zig").MotionGestureReceiveInterfaceFactory;
@@ -41,18 +41,24 @@ pub const BaseGameInputMotionEventProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = MotionEventProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.gameMotionGestureListener = Inheritance.callStatic(GameMotionGestureListener, "create1", .{ MotionGestureReceiveInterfaceFactory.getInstance() });
         _ = this.addListener();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn process(self: *Self, motionEvent: ?*MotionEvent) void {
         _ = motionEvent;
-        _ = self;
+        _ = &self;
     }
     
 

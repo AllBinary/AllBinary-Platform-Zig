@@ -41,29 +41,35 @@ pub const SingletonAnimationInterfaceFactory = struct {
     pub fn create1(animationInterface: ?*Animation) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(animationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, animationInterface: ?*Animation) void {
+        _ = &this;
         this.initFields();
         this.animationInterface = animationInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
     
 
     // throws Exception
     pub fn getInstanceAnimation(self: *Self, animationInterface: ?*Animation) ?*Animation {
         _ = animationInterface;
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

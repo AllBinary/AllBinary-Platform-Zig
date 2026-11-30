@@ -29,17 +29,25 @@ const GraphicsItemInterfaceFactoryInterface = @import("org/allbinary/graphics/j2
 const LinesGraphicItem = @import("org/allbinary/graphics/j2me/workarea/tools/LinesGraphicItem.zig").LinesGraphicItem;
 const LinesGraphicItemFactory = @import("org/allbinary/graphics/j2me/workarea/tools/LinesGraphicItemFactory.zig").LinesGraphicItemFactory;
 const SelectionToolFactory = @import("org/allbinary/graphics/j2me/workarea/tools/SelectionToolFactory.zig").SelectionToolFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GraphicItemFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.j2me.workarea.tools.GraphicItemFactory";
     graphicItems: ?*HashMap = null,
     DEFAULT: ?*GraphicsItemInterfaceFactoryInterface = null,
-    var instance: ?*GraphicItemFactory = undefined;
+    var instance: ?*GraphicItemFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GraphicItemFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,36 +57,44 @@ pub const GraphicItemFactory = struct {
     
 
     pub fn getInstance() ?*GraphicItemFactory {
-        return Inheritance.upcast(?*GraphicItemFactory, GraphicItemFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GraphicItemFactory, Inheritance.upcast(?*GraphicItemFactory, GraphicItemFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.graphicItems = Inheritance.upcast(@TypeOf(this.graphicItems), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         _ = Inheritance.call(this.graphicItems.?, "put", .{ LinesGraphicItem.getStaticName(), LinesGraphicItemFactory.create() });
-        return this;
     }
     
 
-    pub fn getInstance1(self: *Self, itemName: ?*String) ?*GraphicsItemInterfaceFactoryInterface {
-        var graphicsItemInterfaceFactoryInterface: ?*GraphicsItemInterfaceFactoryInterface = Inheritance.cast(?*GraphicsItemInterfaceFactoryInterface, Inheritance.call(self.graphicItems.?, "get", .{ itemName }));
-        if (graphicsItemInterfaceFactoryInterface == null) {
+    pub fn getInstance1__String(self: *Self, itemName: ?*String) ?*GraphicsItemInterfaceFactoryInterface {
+        var graphicsItemInterfaceFactoryInterface: ?*GraphicsItemInterfaceFactoryInterface = Inheritance.upcast(?*GraphicsItemInterfaceFactoryInterface, Inheritance.cast(?*GraphicsItemInterfaceFactoryInterface, Inheritance.call(self.graphicItems.?, "get", .{ itemName })));
+        if (Object.isNull(graphicsItemInterfaceFactoryInterface)) {
             graphicsItemInterfaceFactoryInterface = self.DEFAULT;
         }
-        return graphicsItemInterfaceFactoryInterface;
+        return Inheritance.upcast(?*GraphicsItemInterfaceFactoryInterface, graphicsItemInterfaceFactoryInterface);
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance1(self: *Self, graphicItemNodeList: ?*BasicArrayList) ?*HashMap {
-        _ = self;
+    pub fn getInstance1__BasicArrayList(self: *Self, graphicItemNodeList: ?*BasicArrayList) ?*HashMap {
+        _ = &self;
         const numberOfItems: i32 = graphicItemNodeList.?.size();
         const graphicItemHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        if (Inheritance.callStatic(LOGGING, "contains", .{ LOGGING.MENUEVENT })) {
+        if (Inheritance.callStatic(LOGGING, "contains", .{ (jclinit_N66322: { Inheritance.clinit(LOGGING); break :jclinit_N66322 Inheritance.Declaring(LOGGING, "MENUEVENT").MENUEVENT; }) })) {
         }
         {
             var index: i32 = 0;
@@ -87,7 +103,7 @@ pub const GraphicItemFactory = struct {
             _ = Inheritance.call(graphicItemHashMap.?, "put", .{ graphicItem.?.getTreeNode(), graphicItem });
             }
         }
-        return graphicItemHashMap;
+        return Inheritance.upcast(?*HashMap, graphicItemHashMap);
     }
 };
 

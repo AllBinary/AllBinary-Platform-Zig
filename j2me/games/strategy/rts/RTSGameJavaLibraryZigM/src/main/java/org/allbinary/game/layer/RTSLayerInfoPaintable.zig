@@ -18,10 +18,11 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const InitUpdatePaintable = @import("org/allbinary/graphics/paint/InitUpdatePaintable.zig").InitUpdatePaintable;
 const NullInitUpdatePaintable = @import("org/allbinary/graphics/paint/NullInitUpdatePaintable.zig").NullInitUpdatePaintable;
 const SelectionHudPaintable = @import("org/allbinary/game/layer/SelectionHudPaintable.zig").SelectionHudPaintable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RTSLayerInfoPaintable = struct {
     const Self = @This();
@@ -37,10 +38,16 @@ pub const RTSLayerInfoPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InitUpdatePaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -61,7 +68,7 @@ pub const RTSLayerInfoPaintable = struct {
 
     pub fn updateRTSLayerInfoSelection(self: *Self, hudPaintable: ?*SelectionHudPaintable) void {
         _ = Inheritance.receiver(hudPaintable.?, "updateSelectionInfo").updateSelectionInfo();
-        self.initUpdatePaintable = hudPaintable;
+        self.initUpdatePaintable = Inheritance.upcast(@TypeOf(self.initUpdatePaintable), hudPaintable);
     }
 };
 

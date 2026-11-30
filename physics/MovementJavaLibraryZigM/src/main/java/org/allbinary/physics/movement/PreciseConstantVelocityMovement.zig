@@ -34,10 +34,16 @@ pub const PreciseConstantVelocityMovement = struct {
     pub fn create2(basicDecimal: ?*BasicDecimal, velocityProperties: ?*BasicVelocityProperties) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicConstantVelocityMovement, "create2", .{ basicDecimal, velocityProperties }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(basicDecimal, velocityProperties);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, basicDecimal: ?*BasicDecimal, velocityProperties: ?*BasicVelocityProperties) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ basicDecimal, velocityProperties });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -45,7 +51,7 @@ pub const PreciseConstantVelocityMovement = struct {
         _ = speedBasicDecimal;
         _ = angle;
         _ = otherAngle;
-        _ = self;
+        _ = &self;
     }
     
 

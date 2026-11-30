@@ -40,12 +40,18 @@ pub const IndexedAnimationBehavior = struct {
     pub fn create2(loopTotal: i32, frameDelayTime: i64) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AnimationBehavior.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(loopTotal, frameDelayTime);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, loopTotal: i32, frameDelayTime: i64) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.loopTotal = loopTotal;
         this.frameDelayTime = frameDelayTime;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -29,25 +29,41 @@ pub const DropLayerProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.drop.DropLayerProcessor";
     base: BasicLayerProcessor = undefined,
-    var LAYER_PROCESSOR: ?*BasicLayerProcessor = undefined;
+    var LAYER_PROCESSOR: ?*BasicLayerProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         LAYER_PROCESSOR = Inheritance.upcast(?*BasicLayerProcessor, DropLayerProcessor.create());
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicLayerProcessor);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicLayerProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*BasicLayerProcessor {
-        return Inheritance.upcast(?*BasicLayerProcessor, DropLayerProcessor.LAYER_PROCESSOR);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicLayerProcessor, Inheritance.upcast(?*BasicLayerProcessor, DropLayerProcessor.LAYER_PROCESSOR));
     }
     
 
@@ -60,9 +76,9 @@ pub const DropLayerProcessor = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            layerInterface = Inheritance.cast(?*AllBinaryLayer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
-            dropLayerInterface = Inheritance.cast(?*DropLayerInterface, layerInterface);
-            layerInterface = Inheritance.cast(?*AllBinaryLayer, Inheritance.receiver(dropLayerInterface.?, "getDroppedLayer").getDroppedLayer());
+            layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
+            dropLayerInterface = Inheritance.upcast(@TypeOf(dropLayerInterface), Inheritance.cast(?*DropLayerInterface, layerInterface));
+            layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.receiver(dropLayerInterface.?, "getDroppedLayer").getDroppedLayer()));
             _ = Inheritance.call(allBinaryLayerManager.?, "append", .{ layerInterface });
             }
         }

@@ -26,11 +26,18 @@ pub const ExplosionResources = struct {
     EXPLOSION_60_RESOURCE: ?*String = null,
     HALF_EXPLOSION_RESOURCE: ?*String = null,
     THIRD_EXPLOSION_RESOURCE: ?*String = null,
-    var instance: ?*ExplosionResources = undefined;
+    var instance: ?*ExplosionResources = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ExplosionResources.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const ExplosionResources = struct {
     
 
     pub fn getInstance() ?*ExplosionResources {
-        return Inheritance.upcast(?*ExplosionResources, ExplosionResources.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ExplosionResources, Inheritance.upcast(?*ExplosionResources, ExplosionResources.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

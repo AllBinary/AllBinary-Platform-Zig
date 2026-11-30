@@ -34,11 +34,18 @@ pub const GameKeyEventFactory = struct {
     MOTION_GESTURE_SOURCE_ID: i32 = 0,
     MAX_SOURCES: i32 = 0,
     ARRAY: [][]?*GameKeyEvent = &.{},
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -51,18 +58,26 @@ pub const GameKeyEventFactory = struct {
     
 
     pub fn getInstance() ?*GameKeyEventFactory {
+        Self.jclinit();
         if (Object.same(GameKeyEventFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             GameKeyEventFactory.instance = Inheritance.upcast(@TypeOf(GameKeyEventFactory.instance), GameKeyEventFactory.create());
         }
-        return Inheritance.cast(?*GameKeyEventFactory, GameKeyEventFactory.instance);
+        return Inheritance.upcast(?*GameKeyEventFactory, Inheritance.upcast(?*GameKeyEventFactory, Inheritance.cast(?*GameKeyEventFactory, GameKeyEventFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -86,14 +101,14 @@ pub const GameKeyEventFactory = struct {
     // throws Exception
     pub fn getInstanceForKey(self: *Self, anyType: ?*GameKeyEventSourceInterface, key: i32) ?*GameKeyEvent {
         const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, self.ARRAY[@intCast(anyType.?.getSourceId())][@intCast(key)]);
-        return gameKeyEvent;
+        return Inheritance.upcast(?*GameKeyEvent, gameKeyEvent);
     }
     
 
     // throws Exception
     pub fn getInstanceForInput(self: *Self, anyType: ?*GameKeyEventSourceInterface, input: ?*Input) ?*GameKeyEvent {
         const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, self.ARRAY[@intCast(anyType.?.getSourceId())][@intCast(input.?.getId())]);
-        return gameKeyEvent;
+        return Inheritance.upcast(?*GameKeyEvent, gameKeyEvent);
     }
 };
 

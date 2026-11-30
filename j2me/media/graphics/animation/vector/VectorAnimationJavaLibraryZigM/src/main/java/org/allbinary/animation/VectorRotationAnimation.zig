@@ -36,10 +36,16 @@ pub const VectorRotationAnimation = struct {
     pub fn create3(currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(VectorBaseRotationAnimation, "create4", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, ((divide_N65760: { const left_N65760 = Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*; const right_N65760 = @as(i32, @intCast(currentPoints.len)); break :divide_N65760 if (comptime @typeInfo(@TypeOf(left_N65760)) == .int or @TypeOf(left_N65760) == comptime_int) @divTrunc(left_N65760, right_N65760) else left_N65760 / right_N65760; }))) }), currentPoints, basicColor, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(currentPoints, basicColor, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, (Inheritance.divide(Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, @as(i32, @intCast(currentPoints.len))))) }), currentPoints, basicColor, animationBehavior });
         _ = Inheritance.call(Inheritance.fieldPointer(this, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(this, "getFrame").getFrame() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -55,7 +61,7 @@ pub const VectorRotationAnimation = struct {
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        _ = Inheritance.call(&self.base, "setFrame", .{ index });
+        _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(self, "getFrame").getFrame() });
     }
     

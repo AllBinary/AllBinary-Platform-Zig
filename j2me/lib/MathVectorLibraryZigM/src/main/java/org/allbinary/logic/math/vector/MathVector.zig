@@ -40,15 +40,21 @@ pub const MathVector = struct {
     pub fn create2(magnitudeBasicDecimal: ?*BasicDecimal, direction: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(magnitudeBasicDecimal, direction);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, magnitudeBasicDecimal: ?*BasicDecimal, direction: i32) void {
+        _ = &this;
         this.initFields();
         this.magnitudeBasicDecimal = magnitudeBasicDecimal;
         this.direction = direction;
-        return this;
     }
     
 
     pub fn getMagnitude(self: *Self) ?*BasicDecimal {
-        return self.magnitudeBasicDecimal;
+        return Inheritance.upcast(?*BasicDecimal, self.magnitudeBasicDecimal);
     }
     
 
@@ -58,7 +64,7 @@ pub const MathVector = struct {
     
 
     pub fn getResult(self: *Self) ?*BasicDecimal {
-        return self.resultBasicDecimal;
+        return Inheritance.upcast(?*BasicDecimal, self.resultBasicDecimal);
     }
 };
 

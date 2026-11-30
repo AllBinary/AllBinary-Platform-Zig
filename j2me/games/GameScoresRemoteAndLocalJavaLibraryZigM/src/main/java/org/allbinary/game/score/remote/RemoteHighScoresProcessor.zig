@@ -34,6 +34,7 @@ const RemoteHighScores = @import("org/allbinary/game/score/remote/RemoteHighScor
 const RemoteHighScoresData = @import("org/allbinary/game/score/remote/RemoteHighScoresData.zig").RemoteHighScoresData;
 const RemoteHighScoresProcessorInterface = @import("org/allbinary/game/score/remote/RemoteHighScoresProcessorInterface.zig").RemoteHighScoresProcessorInterface;
 const XmlRpcRemoteHighScoresClient = @import("org/allbinary/game/score/remote/XmlRpcRemoteHighScoresClient.zig").XmlRpcRemoteHighScoresClient;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RemoteHighScoresProcessor = struct {
     const Self = @This();
@@ -54,8 +55,14 @@ pub const RemoteHighScoresProcessor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -64,17 +71,17 @@ pub const RemoteHighScoresProcessor = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Begin Remote HighScores Retrieval"), self, self.commonStrings.?.PROCESS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Begin Remote HighScores Retrieval"), self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
         const gameInfoData: ?*GameInfoData = Inheritance.upcast(?*GameInfoData, GameInfoData.getInstance());
         const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, abeClientInformation.?.toHashtable());
         _ = Inheritance.call(HashtableUtil.getInstance().?, "putAll", .{ gameInfo.?.toHashtable(), hashtable });
-        _ = Inheritance.call(hashtable.?, "put", .{ gameInfoData.?.SOFTWARE_INFORMATION, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getSoftwareInformation").getSoftwareInformation())) });
-        _ = Inheritance.call(hashtable.?, "put", .{ remoteHighScores.?.ASCENDING, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getAscending").getAscending())) });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(gameInfoData.?, "SOFTWARE_INFORMATION").*, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getSoftwareInformation").getSoftwareInformation())) });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(remoteHighScores.?, "ASCENDING").*, Object.toString(Object.of(Inheritance.receiver(remoteHighScores.?, "getAscending").getAscending())) });
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        _ = Inheritance.call(hashtable.?, "put", .{ displayInfoSingleton.?.ORIENTATION, Inheritance.call(BooleanFactory.getInstance().?, "toStringb", .{ displayInfoSingleton.?.isPortrait() }) });
-        _ = Inheritance.call(hashtable.?, "put", .{ RemoteHighScoresData.getInstance().?.GAME_CONFIGURATION, Object.toString(Object.of(GameConfigurationCentral.getInstance())) });
-        if (XmlRpcAbeClient.isOnline) {
-            const resultHashtable: ?*ABHashtable = Inheritance.cast(?*ABHashtable, Inheritance.call(Inheritance.callStatic(XmlRpcRemoteHighScoresClient, "create3", .{ abeClientInformation, String.literal("highscoresservicessl.php"), String.literal("HighScoresService.process") }), "get", .{ hashtable, self.noCrypt }));
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(displayInfoSingleton.?, "ORIENTATION").*, Inheritance.call(BooleanFactory.getInstance().?, "toStringb", .{ displayInfoSingleton.?.isPortrait() }) });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(RemoteHighScoresData.getInstance().?, "GAME_CONFIGURATION").*, Object.toString(Object.of(GameConfigurationCentral.getInstance())) });
+        if ((jclinit_N66712: { Inheritance.clinit(XmlRpcAbeClient); break :jclinit_N66712 XmlRpcAbeClient.isOnline; })) {
+            const resultHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.cast(?*ABHashtable, Inheritance.call(Inheritance.callStatic(XmlRpcRemoteHighScoresClient, "create3", .{ abeClientInformation, String.literal("highscoresservicessl.php"), String.literal("HighScoresService.process") }), "get", .{ hashtable, self.noCrypt })));
             _ = Inheritance.call(remoteHighScores.?, "update", .{ resultHashtable });
         }
     }

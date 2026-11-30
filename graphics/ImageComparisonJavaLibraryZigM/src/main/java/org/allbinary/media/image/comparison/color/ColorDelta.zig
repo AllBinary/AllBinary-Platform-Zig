@@ -42,21 +42,27 @@ pub const ColorDelta = struct {
     pub fn create2(rgb1: i32, rgb2: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(rgb1, rgb2);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, rgb1: i32, rgb2: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setRgb1", .{ rgb1 });
         _ = Inheritance.call(this, "setRgb2", .{ rgb2 });
         this.key = Inheritance.upcast(@TypeOf(this.key), Inheritance.callStatic(ColorDelta, "getKey", .{ rgb1, rgb2 }));
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return self.key;
+        return Inheritance.upcast(?Object, self.key);
     }
     
 
     pub fn getKey2(rgb1: i32, rgb2: i32) ?Object {
-        return Inheritance.upcast(?Object, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.valueOf(rgb1) }).?, "append", .{ CommonSeps.getInstance().?.UNDERSCORE }).?, "append", .{ String.valueOf(rgb2) }))));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.valueOf(rgb1) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "UNDERSCORE").* }).?, "append", .{ String.valueOf(rgb2) })))));
     }
     
 

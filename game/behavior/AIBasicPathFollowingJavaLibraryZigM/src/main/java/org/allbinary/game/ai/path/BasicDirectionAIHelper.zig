@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
+const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
 const Direction = @import("org/allbinary/direction/Direction.zig").Direction;
 const DirectionFactory = @import("org/allbinary/direction/DirectionFactory.zig").DirectionFactory;
 const AngleIncrementInfo = @import("org/allbinary/math/AngleIncrementInfo.zig").AngleIncrementInfo;
@@ -41,10 +41,16 @@ pub const BasicDirectionAIHelper = struct {
     pub fn create2(name: ?*String, angleInfo: ?*AngleInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, angleInfo);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, angleInfo: ?*AngleInfo) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.angleInfo = angleInfo;
-        return this;
     }
     
 
@@ -52,18 +58,18 @@ pub const BasicDirectionAIHelper = struct {
         var keyDirection: i32 = -1;
         const directionAngle: i32 = Inheritance.call(self.angleInfo.?.getAngleIncrementInfo().?, "getFrameAngle", .{ frame });
         const angle: i16 = self.angleInfo.?.getAngle();
-        const degrees: i32 = @abs(directionAngle - @as(i32, @intCast(angle)));
+        const degrees: i32 = Inheritance.abs(directionAngle - Inheritance.number(i32, angle));
         if (degrees < 180) {
-            if (@as(i32, @intCast(angle)) > directionAngle) {
-                keyDirection = Canvas.LEFT;
-            } else if (@as(i32, @intCast(angle)) < directionAngle) {
-                keyDirection = Canvas.RIGHT;
+            if (Inheritance.number(i32, angle) > directionAngle) {
+                keyDirection = (jclinit_N66404: { Inheritance.clinit(Canvas); break :jclinit_N66404 Inheritance.Declaring(Canvas, "LEFT").LEFT; });
+            } else if (Inheritance.number(i32, angle) < directionAngle) {
+                keyDirection = (jclinit_N66363: { Inheritance.clinit(Canvas); break :jclinit_N66363 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; });
             }
         } else {
-            if (@as(i32, @intCast(angle)) > directionAngle) {
-                keyDirection = Canvas.RIGHT;
-            } else if (@as(i32, @intCast(angle)) < directionAngle) {
-                keyDirection = Canvas.LEFT;
+            if (Inheritance.number(i32, angle) > directionAngle) {
+                keyDirection = (jclinit_N66267: { Inheritance.clinit(Canvas); break :jclinit_N66267 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; });
+            } else if (Inheritance.number(i32, angle) < directionAngle) {
+                keyDirection = (jclinit_N66226: { Inheritance.clinit(Canvas); break :jclinit_N66226 Inheritance.Declaring(Canvas, "LEFT").LEFT; });
             }
         }
         return keyDirection;
@@ -71,11 +77,11 @@ pub const BasicDirectionAIHelper = struct {
     
 
     pub fn getAIKeyPressed(self: *Self, frame: ?*Integer) i32 {
-        const angle: i16 = @as(i16, @intCast(Inheritance.call(self.angleInfo.?.getAngleIncrementInfo().?, "getFrameAngle", .{ frame.?.intValue() })));
+        const angle: i16 = Inheritance.number(i16, Inheritance.call(self.angleInfo.?.getAngleIncrementInfo().?, "getFrameAngle", .{ frame.?.intValue() }));
         if (self.angleInfo.?.getAngle() != angle) {
             return Inheritance.call(self, "turnAI", .{ frame.?.intValue() });
         } else {
-            return Canvas.UP;
+            return (jclinit_N66617: { Inheritance.clinit(Canvas); break :jclinit_N66617 Inheritance.Declaring(Canvas, "UP").UP; });
         }
     }
     
@@ -84,26 +90,26 @@ pub const BasicDirectionAIHelper = struct {
         var keyDirection: i32 = -1;
         const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, self.angleInfo.?.getAngleIncrementInfo());
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
-        if (Object.same(geographicMapDirectionData, directionFactory.?.DOWN)) {
-            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ angleIncrementInfo.?.DOWN_FRAME });
-        } else if (Object.same(geographicMapDirectionData, directionFactory.?.UP)) {
-            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ angleIncrementInfo.?.UP_FRAME });
-        } else if (Object.same(geographicMapDirectionData, directionFactory.?.LEFT)) {
-            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ angleIncrementInfo.?.LEFT_FRAME });
-        } else if (Object.same(geographicMapDirectionData, directionFactory.?.RIGHT)) {
-            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ angleIncrementInfo.?.RIGHT_FRAME });
+        if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(directionFactory.?, "DOWN").*)) {
+            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ Inheritance.fieldPointer(angleIncrementInfo.?, "DOWN_FRAME").* });
+        } else if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(directionFactory.?, "UP").*)) {
+            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ Inheritance.fieldPointer(angleIncrementInfo.?, "UP_FRAME").* });
+        } else if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(directionFactory.?, "LEFT").*)) {
+            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ Inheritance.fieldPointer(angleIncrementInfo.?, "LEFT_FRAME").* });
+        } else if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(directionFactory.?, "RIGHT").*)) {
+            keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").* });
         }
         return keyDirection;
     }
     
 
     pub fn getAngleInfoP(self: *Self) ?*AngleInfo {
-        return self.angleInfo;
+        return Inheritance.upcast(?*AngleInfo, self.angleInfo);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

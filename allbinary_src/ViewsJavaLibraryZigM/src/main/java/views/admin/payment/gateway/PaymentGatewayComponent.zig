@@ -26,6 +26,9 @@ const DomNodeInterface = @import("org/allbinary/data/tree/dom/DomNodeInterface.z
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentGatewayComponent = struct {
     const Self = @This();
@@ -43,11 +46,17 @@ pub const PaymentGatewayComponent = struct {
     pub fn create2(transformInfoInterface: ?*TransformInfoInterface, paymentGatewayInterface: ?*PaymentGatewayInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(transformInfoInterface, paymentGatewayInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, transformInfoInterface: ?*TransformInfoInterface, paymentGatewayInterface: ?*PaymentGatewayInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         this.paymentGatewayInterface = paymentGatewayInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -55,7 +64,7 @@ pub const PaymentGatewayComponent = struct {
     pub fn addDomNodeInterfaces(self: *Self) void {
         const paymentType: ?*BasicPaymentType = Inheritance.upcast(?*BasicPaymentType, Inheritance.call(BasicPaymentTypeUtil.getInstance().?, "get", .{ Inheritance.receiver(self.paymentGatewayInterface.?, "getName").getName() }));
         const paymentGatewayDomNodeFactoryInterface: ?*PaymentGatewayDomNodeFactoryInterface = Inheritance.upcast(?*PaymentGatewayDomNodeFactoryInterface, paymentType.?.getPaymentGatewayDomNodeFactoryInterface());
-        const domNodeInterface: ?*DomNodeInterface = Inheritance.cast(?*DomNodeInterface, Inheritance.call(paymentGatewayDomNodeFactoryInterface.?, "getInstance", .{ self.paymentGatewayInterface }));
+        const domNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.cast(?*DomNodeInterface, Inheritance.call(paymentGatewayDomNodeFactoryInterface.?, "getInstance", .{ self.paymentGatewayInterface })));
         _ = Inheritance.call(self, "addDomNodeInterface", .{ domNodeInterface });
     }
     
@@ -63,14 +72,14 @@ pub const PaymentGatewayComponent = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to view payment gateway"); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N66579: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66579 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
 };
 

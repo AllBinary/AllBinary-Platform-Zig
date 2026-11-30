@@ -27,11 +27,18 @@ pub const CancelTouchButtonInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.CancelTouchButtonInputFactory";
     cancelInputArray: []?*TouchButtonInput = &.{},
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,16 +47,25 @@ pub const CancelTouchButtonInputFactory = struct {
     
 
     pub fn getInstance() ?*CancelTouchButtonInputFactory {
+        Self.jclinit();
         if (Object.same(CancelTouchButtonInputFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             CancelTouchButtonInputFactory.instance = Inheritance.upcast(@TypeOf(CancelTouchButtonInputFactory.instance), CancelTouchButtonInputFactory.create());
         }
-        return Inheritance.cast(?*CancelTouchButtonInputFactory, CancelTouchButtonInputFactory.instance);
+        return Inheritance.upcast(?*CancelTouchButtonInputFactory, Inheritance.upcast(?*CancelTouchButtonInputFactory, Inheritance.cast(?*CancelTouchButtonInputFactory, CancelTouchButtonInputFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const basicTouchInputFactory: ?*BasicTouchInputFactory = Inheritance.upcast(?*BasicTouchInputFactory, BasicTouchInputFactory.getInstance());
         {
@@ -62,7 +78,6 @@ pub const CancelTouchButtonInputFactory = struct {
         this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*);
         this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*);
         this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*);
-        return this;
     }
     
 

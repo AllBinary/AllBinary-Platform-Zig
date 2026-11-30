@@ -28,29 +28,44 @@ const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingL
 pub const RTSLayerLogHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.RTSLayerLogHelper";
-    var instance: ?*RTSLayerLogHelper = undefined;
+    var instance: ?*RTSLayerLogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = RTSLayerLogHelper.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*RTSLayerLogHelper {
-        return Inheritance.upcast(?*RTSLayerLogHelper, RTSLayerLogHelper.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*RTSLayerLogHelper, Inheritance.upcast(?*RTSLayerLogHelper, RTSLayerLogHelper.instance));
     }
     
 
     pub fn setClosestGeographicMapCellHistory(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, pathsList: ?*BasicArrayList) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = pathsList;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -60,7 +75,7 @@ pub const RTSLayerLogHelper = struct {
         _ = dx;
         _ = dy;
         _ = reason;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -73,80 +88,80 @@ pub const RTSLayerLogHelper = struct {
         _ = movementAngle;
         _ = evading;
         _ = targetAngle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn doneMoving(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn closeEnough(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn movingLeft(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn movingRight(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn movingUp(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn movingDown(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn currentMoveEnded(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn evade(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn rotateLeft(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn rotateRight(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn handle(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface, movementAngle: ?*NamedAngle) void {
         _ = associatedAdvancedRTSGameLayer;
         _ = movementAngle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn noRotation(self: *Self, associatedAdvancedRTSGameLayer: ?*PathFindingLayerInterface) void {
         _ = associatedAdvancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -155,7 +170,7 @@ pub const RTSLayerLogHelper = struct {
         _ = geographicMapCellHistory;
         _ = currentGeographicMapCellPosition;
         _ = pathList;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -28,13 +28,20 @@ pub const ExceptionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.java.exception.ExceptionUtil";
     NONE: ?*String = null,
-    var instance: ?*ExceptionUtil = undefined;
-    pub var PRETEND_EXCEPTION: ?anyerror = undefined;
+    var instance: ?*ExceptionUtil = null;
+    pub var PRETEND_EXCEPTION: ?anyerror = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ExceptionUtil.create();
-        PRETEND_EXCEPTION = exception: { _ = String.literal("Not Really An Exception"); break :exception error.Exception; };
+        PRETEND_EXCEPTION = exception: { _ = .{ String.literal("Not Really An Exception") }; break :exception error.Exception; };
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const ExceptionUtil = struct {
     
 
     pub fn getInstance() ?*ExceptionUtil {
-        return Inheritance.upcast(?*ExceptionUtil, ExceptionUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ExceptionUtil, Inheritance.upcast(?*ExceptionUtil, ExceptionUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -63,7 +78,7 @@ pub const ExceptionUtil = struct {
             const output: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(byteArrayOutputStream)));
             return Inheritance.callStatic(String, "create1", .{ output });
         }
-        return self.NONE;
+        return Inheritance.upcast(?*String, self.NONE);
     }
 };
 

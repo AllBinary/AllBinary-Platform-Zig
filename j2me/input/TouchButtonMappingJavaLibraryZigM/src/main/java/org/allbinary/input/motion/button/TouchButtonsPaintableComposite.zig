@@ -72,13 +72,19 @@ pub const TouchButtonsPaintableComposite = struct {
     pub fn create2(inputMappingInterface: ?*InputMappingInterface, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ProcessPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(inputMappingInterface, basicColor);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, inputMappingInterface: ?*InputMappingInterface, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.inputMappingInterface = inputMappingInterface;
         _ = Inheritance.call(CompleteMotionGestureInputEventHandler.getInstance().?, "addListenerInterface", .{ this });
         this.touchButtonsPaintable = Inheritance.callStatic(TouchButtonsMappingPaintable, "create1", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -92,7 +98,7 @@ pub const TouchButtonsPaintableComposite = struct {
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("onCompleteMotionGestureInputEvent") });
             const touchMotionGestureFactory: ?*TouchMotionGestureFactory = Inheritance.upcast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.getInstance());
-            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent);
+            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent));
             const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "getGameKey").getGameKey());
             const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(completeMotionGestureInputEvent.?, "getMotionGestureInput").getMotionGestureInput());
             if (Object.same(motionGestureInput, Inheritance.fieldPointer(touchMotionGestureFactory.?, "RELEASED").*)) {

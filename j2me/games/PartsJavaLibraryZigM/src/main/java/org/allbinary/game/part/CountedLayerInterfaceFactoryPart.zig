@@ -47,11 +47,18 @@ pub const CountedLayerInterfaceFactoryPart = struct {
     primitiveLongUtil: ?*PrimitiveLongUtil = null,
     // Implements PartInterface
     // Implements UpdateMyFontInterface
-    pub var NULL_COUNTED_LAYER_INTERFACE_FACTORY: ?*CountedLayerInterfaceFactoryPart = undefined;
+    pub var NULL_COUNTED_LAYER_INTERFACE_FACTORY: ?*CountedLayerInterfaceFactoryPart = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_COUNTED_LAYER_INTERFACE_FACTORY = Inheritance.callStatic(CountedLayerInterfaceFactoryPart, "create2", .{ 0, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY });
+        NULL_COUNTED_LAYER_INTERFACE_FACTORY = Inheritance.callStatic(CountedLayerInterfaceFactoryPart, "create2", .{ 0, (jclinit_N65972: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N65972 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,18 +68,25 @@ pub const CountedLayerInterfaceFactoryPart = struct {
         this.total = 0;
         this.totalString = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_CHAR_ARRAY").*;
         this.xOffset = 0;
-        this.countedPickedUpLayerInterfaceFactory = Inheritance.upcast(?*CountedPickedUpLayerInterfaceFactory, CountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+        this.countedPickedUpLayerInterfaceFactory = Inheritance.upcast(?*CountedPickedUpLayerInterfaceFactory, (jclinit_N66285: { Inheritance.clinit(CountedPickedUpLayerInterfaceFactory); break :jclinit_N66285 Inheritance.Declaring(CountedPickedUpLayerInterfaceFactory, "NULL_COUNTED_PICKUP_LAYER_FACTORY").NULL_COUNTED_PICKUP_LAYER_FACTORY; }));
         
     }
     
 
     pub fn create2(total: i32, countedPickedUpLayerInterfaceFactory: ?*CountedPickedUpLayerInterfaceFactory) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(total, countedPickedUpLayerInterfaceFactory);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, total: i32, countedPickedUpLayerInterfaceFactory: ?*CountedPickedUpLayerInterfaceFactory) void {
+        _ = &this;
         this.initFields();
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ 1000 }));
         _ = Inheritance.call(this, "init", .{ total, countedPickedUpLayerInterfaceFactory });
-        return this;
     }
     
 
@@ -95,7 +109,7 @@ pub const CountedLayerInterfaceFactoryPart = struct {
             _ = Inheritance.call(self, "setTotal", .{ self.total - 1 });
             return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self.getCountedPickedUpLayerInterfaceFactory().?, "getNextInstance", .{ hashtable, x, y, z }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No more left. Could use a listener to automatically remove"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No more left. Could use a listener to automatically remove") }; break :exception error.Exception; }});
         }
     }
     
@@ -119,12 +133,12 @@ pub const CountedLayerInterfaceFactoryPart = struct {
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getAnimationInterface(self: *Self) ?*Animation {
-        return self.animationInterface;
+        return Inheritance.upcast(?*Animation, self.animationInterface);
     }
     
 
@@ -149,7 +163,7 @@ pub const CountedLayerInterfaceFactoryPart = struct {
     
 
     pub fn getCountedPickedUpLayerInterfaceFactory(self: *Self) ?*CountedPickedUpLayerInterfaceFactory {
-        return self.countedPickedUpLayerInterfaceFactory;
+        return Inheritance.upcast(?*CountedPickedUpLayerInterfaceFactory, self.countedPickedUpLayerInterfaceFactory);
     }
     
 

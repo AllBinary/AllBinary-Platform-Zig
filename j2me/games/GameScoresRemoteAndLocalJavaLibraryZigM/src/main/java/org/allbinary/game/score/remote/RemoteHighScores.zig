@@ -38,6 +38,7 @@ const RemoteHighScoresProcessorFactory = @import("org/allbinary/game/score/remot
 const RemoteHighScoresSubmissionProcessorFactory = @import("org/allbinary/game/score/remote/RemoteHighScoresSubmissionProcessorFactory.zig").RemoteHighScoresSubmissionProcessorFactory;
 const Long = @import("java/lang/Long.zig").Long;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RemoteHighScores = struct {
     const Self = @This();
@@ -49,11 +50,19 @@ pub const RemoteHighScores = struct {
     softwareInformation: ?*SoftwareInformation = null,
     ascending: ?*Boolean = null,
     ASCENDING: ?*String = null,
-    var hashTable: ?*ABHashtable = undefined;
+    var hashTable: ?*ABHashtable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashTable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(HighScores);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -67,9 +76,17 @@ pub const RemoteHighScores = struct {
     
 
     pub fn create7(abeClientInformation: ?*AbeClientInformationInterface, softwareInformation: ?*SoftwareInformation, gameInfo: ?*GameInfo, heading: ?*String, columnTwoHeading: ?*String, ascending: ?*Boolean, preload: bool) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HighScores, "create3", .{ Object.toString(Object.of(gameInfo)), heading, columnTwoHeading }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(abeClientInformation, softwareInformation, gameInfo, heading, columnTwoHeading, ascending, preload);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, softwareInformation: ?*SoftwareInformation, gameInfo: ?*GameInfo, heading: ?*String, columnTwoHeading: ?*String, ascending: ?*Boolean, preload: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Object.toString(Object.of(gameInfo)), heading, columnTwoHeading });
         this.initFields();
         this.abeClientInformation = abeClientInformation;
         this.softwareInformation = softwareInformation;
@@ -78,11 +95,11 @@ pub const RemoteHighScores = struct {
             _ = Inheritance.call(RemoteHighScoresProcessorFactory.getInstance().?, "process", .{ this, this.abeClientInformation, gameInfo });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance(abeClientInformation: ?*AbeClientInformationInterface, softwareInformation: ?*SoftwareInformation, gameInfo: ?*GameInfo, heading: ?*String, columnTwoHeading: ?*String, isAscending: ?*Boolean) ?*HighScores {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -91,21 +108,22 @@ pub const RemoteHighScores = struct {
     
 
     pub fn getInstancePreload(abeClientInformation: ?*AbeClientInformationInterface, softwareInformation: ?*SoftwareInformation, gameInfo: ?*GameInfo, heading: ?*String, columnTwoHeading: ?*String, isAscending: ?*Boolean, preload: bool) ?*HighScores {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
         { // try
-            var highScores: ?*HighScores = Inheritance.cast(?*HighScores, Inheritance.call(RemoteHighScores.hashTable.?, "get", .{ gameInfo }));
-            if (highScores == null) {
+            var highScores: ?*HighScores = Inheritance.upcast(?*HighScores, Inheritance.cast(?*HighScores, Inheritance.call(RemoteHighScores.hashTable.?, "get", .{ gameInfo })));
+            if (Object.isNull(highScores)) {
                 highScores = Inheritance.upcast(@TypeOf(highScores), Inheritance.callStatic(RemoteHighScores, "create7", .{ abeClientInformation, softwareInformation, gameInfo, heading, columnTwoHeading, isAscending, preload }));
                 _ = Inheritance.call(RemoteHighScores.hashTable.?, "put", .{ gameInfo, highScores });
             }
-            return highScores;
+            return Inheritance.upcast(?*HighScores, highScores);
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, RemoteErrorHighScoresSingletonFactory.getInstance(), commonStrings.?.GET_INSTANCE, e });
+//             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, RemoteErrorHighScoresSingletonFactory.getInstance(), Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             return Inheritance.upcast(?*HighScores, RemoteErrorHighScoresSingletonFactory.getInstance());
     }
     
@@ -117,28 +135,28 @@ pub const RemoteHighScores = struct {
 
     pub fn update(self: *Self, hashtable: ?*ABHashtable) void {
         _ = Inheritance.receiverOf(Inheritance.receiver(self, "getList").getList().?, "clear").clear();
-        const vector: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, RemoteHighScoresData.getInstance().?.HIGH_SCORES) }));
-        if (vector != null) {
+        const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(RemoteHighScoresData.getInstance().?, "HIGH_SCORES").*) })));
+        if (!Object.isNull(vector)) {
             const size: i32 = vector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const highScoreVector: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(vector.?, "get", .{ index }));
-                const displayName: ?*String = Inheritance.cast(?*String, Inheritance.call(highScoreVector.?, "get", .{ 0 }));
-                const score: ?*String = Inheritance.cast(?*String, Inheritance.call(highScoreVector.?, "get", .{ 1 }));
+                const highScoreVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(vector.?, "get", .{ index })));
+                const displayName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(highScoreVector.?, "get", .{ 0 })));
+                const score: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(highScoreVector.?, "get", .{ 1 })));
                 const longScore: i64 = (std.fmt.parseInt(i64, score.?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
                 const highScore: ?*HighScore = Inheritance.callStatic(HighScore, "create4", .{ -1, displayName, null, longScore });
                 _ = Inheritance.call(Inheritance.receiver(self, "getList").getList().?, "add", .{ highScore });
                 }
             }
         } else {
-            const NEXT_ELEMENT: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonLabels.getInstance().?.NEXT }).?, "append", .{ String.literal("Element: ") }))));
+            const NEXT_ELEMENT: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "NEXT").* }).?, "append", .{ String.literal("Element: ") }))));
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
             const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(hashtable.?, "elements").elements());
             var nextElement: ?Object = null;
             while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
                 nextElement = Inheritance.upcast(@TypeOf(nextElement), Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }));
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(NEXT_ELEMENT, nextElement), self, commonStrings.?.PROCESS });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(NEXT_ELEMENT, nextElement), self, Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
             }
         }
     }
@@ -150,12 +168,12 @@ pub const RemoteHighScores = struct {
     
 
     pub fn getAscending(self: *Self) ?*Boolean {
-        return self.ascending;
+        return Inheritance.upcast(?*Boolean, self.ascending);
     }
     
 
     pub fn getSoftwareInformation(self: *Self) ?*SoftwareInformation {
-        return self.softwareInformation;
+        return Inheritance.upcast(?*SoftwareInformation, self.softwareInformation);
     }
 };
 

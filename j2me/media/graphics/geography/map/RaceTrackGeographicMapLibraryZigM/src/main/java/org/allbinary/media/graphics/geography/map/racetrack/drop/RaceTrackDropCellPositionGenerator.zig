@@ -37,6 +37,7 @@ const RaceTrackGeographicMapInterface = @import("org/allbinary/media/graphics/ge
 const RaceTrackRoadsGeographicMapCellHistoryFactory = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackRoadsGeographicMapCellHistoryFactory.zig").RaceTrackRoadsGeographicMapCellHistoryFactory;
 const GameTickTimeDelayHelperFactory = @import("org/allbinary/time/GameTickTimeDelayHelperFactory.zig").GameTickTimeDelayHelperFactory;
 const TimeDelayHelper = @import("org/allbinary/time/TimeDelayHelper.zig").TimeDelayHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RaceTrackDropCellPositionGenerator = struct {
     const Self = @This();
@@ -53,7 +54,7 @@ pub const RaceTrackDropCellPositionGenerator = struct {
         this.list = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         
         this.STRAIGHTAWAY = 4;
-        this.raceTrackGeographicMap = Inheritance.upcast(?*RaceTrackGeographicMapInterface, NullRaceTrackGeographicMap.NULL_RACE_TRACK_GEOGRAPHIC_MAP);
+        this.raceTrackGeographicMap = Inheritance.upcast(?*RaceTrackGeographicMapInterface, (jclinit_N66435: { Inheritance.clinit(NullRaceTrackGeographicMap); break :jclinit_N66435 Inheritance.Declaring(NullRaceTrackGeographicMap, "NULL_RACE_TRACK_GEOGRAPHIC_MAP").NULL_RACE_TRACK_GEOGRAPHIC_MAP; }));
         this.raceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
         this.basicArrayListUtil = Inheritance.upcast(?*BasicArrayListUtil, BasicArrayListUtil.getInstance());
     }
@@ -62,11 +63,17 @@ pub const RaceTrackDropCellPositionGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseDropCellPositionGenerator.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 10000 });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -77,9 +84,9 @@ pub const RaceTrackDropCellPositionGenerator = struct {
 
     // throws Exception
     pub fn isDropAllowedAt(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) bool {
-        const raceTrackGeographicMapCellType: ?*RaceTrackGeographicMapCellType = Inheritance.cast(?*RaceTrackGeographicMapCellType, Inheritance.call(self.raceTrackGeographicMap.?, "getCellTypeAt", .{ geographicMapCellPosition }));
-        const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, self.raceTrackGeographicMapCellTypeFactory);
-        if (Object.same(raceTrackGeographicMapCellType, raceTrackGeographicMapCellTypeFactory.?.HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE) or Object.same(raceTrackGeographicMapCellType, raceTrackGeographicMapCellTypeFactory.?.VERTICAL_STRAIGHT_ROAD_CELL_TYPE)) {
+        const raceTrackGeographicMapCellType: ?*RaceTrackGeographicMapCellType = Inheritance.upcast(?*RaceTrackGeographicMapCellType, Inheritance.cast(?*RaceTrackGeographicMapCellType, Inheritance.call(self.raceTrackGeographicMap.?, "getCellTypeAt", .{ geographicMapCellPosition })));
+        const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, self.raceTrackGeographicMapCellTypeFactory));
+        if (Object.same(raceTrackGeographicMapCellType, Inheritance.fieldPointer(raceTrackGeographicMapCellTypeFactory.?, "HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE").*) or Object.same(raceTrackGeographicMapCellType, Inheritance.fieldPointer(raceTrackGeographicMapCellTypeFactory.?, "VERTICAL_STRAIGHT_ROAD_CELL_TYPE").*)) {
             return true;
         }
         return false;
@@ -89,9 +96,9 @@ pub const RaceTrackDropCellPositionGenerator = struct {
     // throws Exception
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
         _ = self.init();
-        const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.cast(?*BaseRaceTrackGeographicMap, geographicMapInterface);
+        const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.upcast(?*BaseRaceTrackGeographicMap, Inheritance.cast(?*BaseRaceTrackGeographicMap, geographicMapInterface));
         self.raceTrackGeographicMap = Inheritance.upcast(@TypeOf(self.raceTrackGeographicMap), baseRaceTrackGeographicMap);
-        self.raceTrackGeographicMapCellTypeFactory = Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(baseRaceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
+        self.raceTrackGeographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(self.raceTrackGeographicMapCellTypeFactory), Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(baseRaceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
         const roadGeographicMapCellHistory: ?*GeographicMapCellHistory = Inheritance.upcast(?*GeographicMapCellHistory, RaceTrackRoadsGeographicMapCellHistoryFactory.getInstance());
         const trackedList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, roadGeographicMapCellHistory.?.getTracked());
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
@@ -101,7 +108,7 @@ pub const RaceTrackDropCellPositionGenerator = struct {
         {
             var index: i32 = lastIndex;
             while (index > 0) : (index -= 1) {
-            geographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(trackedList.?, "get", .{ index }));
+            geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(trackedList.?, "get", .{ index })));
             total = 0;
             ahead = index;
             while (Inheritance.call(self, "isDropAllowedAt", .{ Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(trackedList.?, "get", .{ ahead })) })) {
@@ -129,7 +136,7 @@ pub const RaceTrackDropCellPositionGenerator = struct {
 
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ GameTickTimeDelayHelperFactory.getInstance().?.startTime })) {
+        if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* })) {
             const index: i32 = Inheritance.call(self.basicArrayListUtil.?, "getRandomIndex", .{ self.list });
             _ = Inheritance.call(self, "drop", .{ allBinaryLayerManager, index });
         }
@@ -140,8 +147,8 @@ pub const RaceTrackDropCellPositionGenerator = struct {
     pub fn drop(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, index: i32) void {
         _ = allBinaryLayerManager;
         _ = index;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = CommonStrings.getInstance().?.NOT_IMPLEMENTED; break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
 };
 

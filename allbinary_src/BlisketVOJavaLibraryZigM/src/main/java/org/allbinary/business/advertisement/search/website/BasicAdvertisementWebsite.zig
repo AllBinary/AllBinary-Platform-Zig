@@ -36,14 +36,20 @@ pub const BasicAdvertisementWebsite = struct {
     pub fn create1(websiteId: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(websiteId);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, websiteId: ?*String) void {
+        _ = &this;
         this.initFields();
         this.websiteId = websiteId;
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.websiteId;
+        return Inheritance.upcast(?*String, self.websiteId);
     }
 };
 

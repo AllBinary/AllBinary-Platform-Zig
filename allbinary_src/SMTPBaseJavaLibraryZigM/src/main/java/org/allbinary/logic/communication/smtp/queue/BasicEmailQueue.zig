@@ -22,7 +22,10 @@ const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const EmailInterface = @import("org/allbinary/logic/communication/smtp/EmailInterface.zig").EmailInterface;
 const BasicQueue = @import("org/allbinary/logic/util/queue/BasicQueue.zig").BasicQueue;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const EmailQueueInterface = @import("org/allbinary/logic/communication/smtp/queue/EmailQueueInterface.zig").EmailQueueInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicEmailQueue = struct {
     const Self = @This();
@@ -31,12 +34,20 @@ pub const BasicEmailQueue = struct {
     base: BasicQueue = undefined,
     logUtil: ?*LogUtil = null,
     // Implements EmailQueueInterface
-    var instance: ?*BasicEmailQueue = undefined;
+    var instance: ?*BasicEmailQueue = null;
     var basicEmailQueue: ?*BasicEmailQueue = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicEmailQueue.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicQueue);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,23 +56,31 @@ pub const BasicEmailQueue = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicQueue.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*BasicEmailQueue {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        if (BasicEmailQueue.basicEmailQueue == null) {
+        if (Object.isNull(BasicEmailQueue.basicEmailQueue)) {
             BasicEmailQueue.basicEmailQueue = Inheritance.upcast(@TypeOf(BasicEmailQueue.basicEmailQueue), BasicEmailQueue.create());
         }
-        return Inheritance.upcast(?*BasicEmailQueue, BasicEmailQueue.basicEmailQueue);
+        return Inheritance.upcast(?*BasicEmailQueue, Inheritance.upcast(?*BasicEmailQueue, BasicEmailQueue.basicEmailQueue));
     }
     
 
@@ -113,7 +132,7 @@ pub const BasicEmailQueue = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const emailInterface: ?*EmailInterface = Inheritance.cast(?*EmailInterface, Inheritance.call(Inheritance.fieldPointer(self, "queueVector").*.?, "get", .{ index }));
+            const emailInterface: ?*EmailInterface = Inheritance.upcast(?*EmailInterface, Inheritance.cast(?*EmailInterface, Inheritance.call(Inheritance.fieldPointer(self, "queueVector").*.?, "get", .{ index })));
             if (Inheritance.call(self, "send", .{ emailInterface })) {
                 _ = Inheritance.call(self, "remove", .{ emailInterface });
                 _ = self.processAllUnsent();
@@ -128,17 +147,17 @@ pub const BasicEmailQueue = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+            if (Inheritance.call((jclinit_N66837: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66837 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Sending: "), Inheritance.receiver(emailInterface.?, "log").log()), self, String.literal("send") });
             }
             _ = Inheritance.callStatic(Transport, "send", .{ Inheritance.receiver(emailInterface.?, "getMimeMessage").getMimeMessage() });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+            if (Inheritance.call((jclinit_N67000: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67000 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Email Send Debug: "), Inheritance.receiver(emailInterface.?, "getDebugInfo").getDebugInfo()), self, String.literal("send") });
             }
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+//             if (Inheritance.call((jclinit_N67140: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67140 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Failed Email Send Debug: "), Inheritance.receiver(emailInterface.?, "getDebugInfo").getDebugInfo()), self, String.literal("send"), e });
 //             }
 //             return false;

@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const BasicGeographicMapCellPositionFactory = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMapCellPositionFactory.zig").BasicGeographicMapCellPositionFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapCellPositionBaseFactory = struct {
     const Self = @This();
@@ -28,13 +29,19 @@ pub const GeographicMapCellPositionBaseFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, geographicMapInterface: ?*BasicGeographicMap) ?*BasicGeographicMapCellPositionFactory {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(BasicGeographicMapCellPositionFactory, "create1", .{ geographicMapInterface });
     }
 };

@@ -29,9 +29,15 @@ pub const ViewPositionEvent = struct {
     pub fn create1(anyType: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ anyType }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(anyType);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, anyType: ?Object) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ anyType });
+        Inheritance.bindOverrides(this);
     }
 };
 

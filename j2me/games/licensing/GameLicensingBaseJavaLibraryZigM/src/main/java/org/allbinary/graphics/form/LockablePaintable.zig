@@ -42,11 +42,17 @@ pub const LockablePaintable = struct {
     pub fn create1(lockedIndex: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ItemPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(lockedIndex);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, lockedIndex: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.lockedIndex = lockedIndex;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -63,7 +69,7 @@ pub const LockablePaintable = struct {
     
 
     pub fn getAnimation(self: *Self) ?*Animation {
-        return self.animation;
+        return Inheritance.upcast(?*Animation, self.animation);
     }
 };
 

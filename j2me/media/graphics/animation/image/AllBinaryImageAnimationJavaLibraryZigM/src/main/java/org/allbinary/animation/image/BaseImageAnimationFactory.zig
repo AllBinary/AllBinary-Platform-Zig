@@ -49,7 +49,7 @@ pub const BaseImageAnimationFactory = struct {
         
         
         
-        this.scaleProperties = Inheritance.upcast(?*ScaleProperties, ScaleProperties.instance);
+        this.scaleProperties = Inheritance.upcast(?*ScaleProperties, (jclinit_N66318: { Inheritance.clinit(ScaleProperties); break :jclinit_N66318 ScaleProperties.instance; }));
     }
     
 
@@ -62,6 +62,13 @@ pub const BaseImageAnimationFactory = struct {
     pub fn create7(image: ?*Image, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit7(image, sequenceArray, width, height, dx, dy, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, image: ?*Image, sequenceArray: []i32, width: i32, height: i32, dx: i32, dy: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.animationFactoryInitializationVisitor = AnimationFactoryInitializationVisitor.create();
         this.image = image;
@@ -71,19 +78,18 @@ pub const BaseImageAnimationFactory = struct {
         this.sequenceArray = sequenceArray;
         Inheritance.fieldPointer(this.animationFactoryInitializationVisitor.?, "dx").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.animationFactoryInitializationVisitor.?, "dx").*), dx);
         Inheritance.fieldPointer(this.animationFactoryInitializationVisitor.?, "dy").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.animationFactoryInitializationVisitor.?, "dy").*), dy);
-        return this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ instanceId }));
     }
     
 
     pub fn getImage(self: *Self) ?*Image {
-        return self.image;
+        return Inheritance.upcast(?*Image, self.image);
     }
     
 
@@ -103,12 +109,12 @@ pub const BaseImageAnimationFactory = struct {
     
 
     pub fn getAnimationFactoryInitializationVisitorP(self: *Self) ?*AnimationFactoryInitializationVisitor {
-        return self.animationFactoryInitializationVisitor;
+        return Inheritance.upcast(?*AnimationFactoryInitializationVisitor, self.animationFactoryInitializationVisitor);
     }
     
 
     pub fn getScalePropertiesP(self: *Self) ?*ScaleProperties {
-        return self.scaleProperties;
+        return Inheritance.upcast(?*ScaleProperties, self.scaleProperties);
     }
     
 

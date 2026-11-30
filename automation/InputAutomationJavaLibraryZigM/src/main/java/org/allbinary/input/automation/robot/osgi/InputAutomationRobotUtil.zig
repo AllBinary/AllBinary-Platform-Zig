@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const InputRobotInterface = @import("org/allbinary/input/automation/robot/InputRobotInterface.zig").InputRobotInterface;
 const InputAutomationRobotChangeEvent = @import("org/allbinary/input/automation/robot/osgi/InputAutomationRobotChangeEvent.zig").InputAutomationRobotChangeEvent;
 const InputAutomationRobotInterfaceWrapper = @import("org/allbinary/input/automation/robot/osgi/InputAutomationRobotInterfaceWrapper.zig").InputAutomationRobotInterfaceWrapper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationRobotUtil = struct {
     const Self = @This();
@@ -30,7 +31,13 @@ pub const InputAutomationRobotUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -38,7 +45,7 @@ pub const InputAutomationRobotUtil = struct {
     pub fn getChangeEvent(inputRobotInterface: ?*InputRobotInterface) ?*InputAutomationRobotChangeEvent {
         const inputAutomationRobotInterfaceWrapper: ?*InputAutomationRobotInterfaceWrapper = Inheritance.callStatic(InputAutomationRobotInterfaceWrapper, "create1", .{ inputRobotInterface });
         const inputAutomationRobotChangeEvent: ?*InputAutomationRobotChangeEvent = Inheritance.callStatic(InputAutomationRobotChangeEvent, "create1", .{ inputAutomationRobotInterfaceWrapper });
-        return inputAutomationRobotChangeEvent;
+        return Inheritance.upcast(?*InputAutomationRobotChangeEvent, inputAutomationRobotChangeEvent);
     }
 };
 

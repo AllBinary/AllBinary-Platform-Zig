@@ -30,63 +30,69 @@ pub const OpenGLESGraphics = struct {
 
     fn initFields(this: *Self) void {
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        this.gl = Inheritance.upcast(?*GL10, NullGL10.NULL_GL10);
+        this.gl = Inheritance.upcast(?*GL10, (jclinit_N65864: { Inheritance.clinit(NullGL10); break :jclinit_N65864 Inheritance.Declaring(NullGL10, "NULL_GL10").NULL_GL10; }));
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Graphics.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateGL(self: *Self, gl: ?*GL) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn set(self: *Self, gl: ?*GL) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn update(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setOrthoginalMode(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setCameraMode(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getGl10(self: *Self) ?*GL10 {
-        return self.gl;
+        return Inheritance.upcast(?*GL10, self.gl);
     }
     
 
     pub fn setFontDebug(self: *Self, font: ?*Font, fontDebug: ?*FontDebugBase) void {
         _ = font;
         _ = fontDebug;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

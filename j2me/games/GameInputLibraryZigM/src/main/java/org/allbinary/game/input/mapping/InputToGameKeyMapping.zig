@@ -43,11 +43,19 @@ pub const InputToGameKeyMapping = struct {
     mappedGameKeys: []?*GameKey = &.{},
     platformToGameKeyMapping: []?*GameKey = &.{},
     negativePlatformToGameKeyMapping: []?*GameKey = &.{},
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(InputMapping);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -59,22 +67,30 @@ pub const InputToGameKeyMapping = struct {
     
 
     pub fn getNullInstance() ?*InputToGameKeyMapping {
+        Self.jclinit();
         if (Object.same(InputToGameKeyMapping.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             InputToGameKeyMapping.instance = Inheritance.upcast(@TypeOf(InputToGameKeyMapping.instance), InputToGameKeyMapping.create());
         }
-        return Inheritance.cast(?*InputToGameKeyMapping, InputToGameKeyMapping.instance);
+        return Inheritance.upcast(?*InputToGameKeyMapping, Inheritance.upcast(?*InputToGameKeyMapping, Inheritance.cast(?*InputToGameKeyMapping, InputToGameKeyMapping.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InputMapping.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         _ = this.clear();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -111,7 +127,7 @@ pub const InputToGameKeyMapping = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const mappedToInput: ?*Input = Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            const mappedToInput: ?*Input = Inheritance.upcast(?*Input, Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self, "add", .{ input, mappedToInput });
             }
         }
@@ -119,14 +135,14 @@ pub const InputToGameKeyMapping = struct {
     
 
     pub fn add(self: *Self, input: ?*Input, mappedToInput: ?*Input) void {
-        _ = Inheritance.call(&self.base, "add", .{ input, mappedToInput });
+        _ = Inheritance.callSuper(&self.base, "add", .{ input, mappedToInput });
         _ = Inheritance.call(self, "set", .{ input, mappedToInput });
     }
     
 
     pub fn remove(self: *Self, input: ?*Input, mappedToInput: ?*Input) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ input }) }).?, "append", .{ String.literal(" == ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ mappedToInput }) }))), self, String.literal("InputToGameKeyMapping::remove") });
-        _ = Inheritance.call(&self.base, "remove", .{ input, mappedToInput });
+        _ = Inheritance.callSuper(&self.base, "remove", .{ input, mappedToInput });
         _ = Inheritance.call(self, "set", .{ input, Inheritance.fieldPointer(self.gameKeyFactory.?, "NONE").* });
     }
     
@@ -134,7 +150,7 @@ pub const InputToGameKeyMapping = struct {
     pub fn set(self: *Self, input: ?*Input, mappedToInput: ?*Input) void {
         const id: i32 = mappedToInput.?.getId();
         if (id >= 0 and id < @as(i32, @intCast(self.platformToGameKeyMapping.len))) {
-            self.platformToGameKeyMapping[@intCast(id)] = Inheritance.cast(?*GameKey, input);
+            self.platformToGameKeyMapping[@intCast(id)] = Inheritance.upcast(@TypeOf(self.platformToGameKeyMapping[@intCast(id)]), Inheritance.cast(?*GameKey, input));
         }
     }
     
@@ -158,7 +174,7 @@ pub const InputToGameKeyMapping = struct {
             }
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
     
 
@@ -231,7 +247,7 @@ pub const InputToGameKeyMapping = struct {
         } else if (id < 0 and -id < @as(i32, @intCast(self.negativePlatformToGameKeyMapping.len))) {
             return Inheritance.upcast(?*GameKey, self.negativePlatformToGameKeyMapping[@intCast(-id)]);
         } else {
-            return Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(self.gameKeyFactory.?, "NONE").*);
+            return Inheritance.upcast(?*GameKey, Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(self.gameKeyFactory.?, "NONE").*));
         }
     }
     
@@ -242,7 +258,7 @@ pub const InputToGameKeyMapping = struct {
         } else if (id < 0 and -id < @as(i32, @intCast(self.negativePlatformToGameKeyMapping.len))) {
             return Inheritance.upcast(?*GameKey, self.negativePlatformToGameKeyMapping[@intCast(-id)]);
         } else {
-            return Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(self.gameKeyFactory.?, "NONE").*);
+            return Inheritance.upcast(?*GameKey, Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(self.gameKeyFactory.?, "NONE").*));
         }
     }
 };

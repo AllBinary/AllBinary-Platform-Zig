@@ -29,17 +29,17 @@ pub const KeyboardActionScriptInputInterface = struct {
     object: Object,
     base: ProfileActionScriptInputInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getDelayBetweenKeysFn: *const fn (pointer: *anyopaque) i32,
-    getKeyArrayFn: *const fn (pointer: *anyopaque) []?*Integer,
-    isPressFn: *const fn (pointer: *anyopaque) bool,
-    isReleaseFn: *const fn (pointer: *anyopaque) bool,
-    isNormalFn: *const fn (pointer: *anyopaque) bool,
-    setPressFn: *const fn (pointer: *anyopaque, press: bool) void,
-    setReleaseFn: *const fn (pointer: *anyopaque, release: bool) void,
-    setNormalFn: *const fn (pointer: *anyopaque) void,
-    getTextFn: *const fn (pointer: *anyopaque) ?*String,
-    setTextFn: *const fn (pointer: *anyopaque, text: ?*String) void,
-    logFn: *const fn (pointer: *anyopaque) void,
+    getDelayBetweenKeysFn: *const fn (interface_pointer: *anyopaque) i32,
+    getKeyArrayFn: *const fn (interface_pointer: *anyopaque) []?*Integer,
+    isPressFn: *const fn (interface_pointer: *anyopaque) bool,
+    isReleaseFn: *const fn (interface_pointer: *anyopaque) bool,
+    isNormalFn: *const fn (interface_pointer: *anyopaque) bool,
+    setPressFn: *const fn (interface_pointer: *anyopaque, press: bool) void,
+    setReleaseFn: *const fn (interface_pointer: *anyopaque, release: bool) void,
+    setNormalFn: *const fn (interface_pointer: *anyopaque) void,
+    getTextFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setTextFn: *const fn (interface_pointer: *anyopaque, text: ?*String) void,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn getDelayBetweenKeys(self: *Self) i32 {
         return self.getDelayBetweenKeysFn(self.pointer);
@@ -91,54 +91,55 @@ pub const KeyboardActionScriptInputInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getDelayBetweenKeys(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getDelayBetweenKeys(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getDelayBetweenKeys").getDelayBetweenKeys();
             }
-            fn getKeyArray(pointer: *anyopaque) []?*Integer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getKeyArray(interface_pointer: *anyopaque) []?*Integer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getKeyArray").getKeyArray();
             }
-            fn isPress(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isPress(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isPress").isPress();
             }
-            fn isRelease(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isRelease(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isRelease").isRelease();
             }
-            fn isNormal(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isNormal(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isNormal").isNormal();
             }
-            fn setPress(pointer: *anyopaque, press: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPress").setPress(press);
+            fn setPress(interface_pointer: *anyopaque, press: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPress", .{ press });
             }
-            fn setRelease(pointer: *anyopaque, release: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRelease").setRelease(release);
+            fn setRelease(interface_pointer: *anyopaque, release: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRelease", .{ release });
             }
-            fn setNormal(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn setNormal(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "setNormal").setNormal();
             }
-            fn getText(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getText(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getText").getText());
             }
-            fn setText(pointer: *anyopaque, text: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setText").setText(text);
+            fn setText(interface_pointer: *anyopaque, text: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setText", .{ text });
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
         };

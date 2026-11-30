@@ -23,18 +23,28 @@ const PaymentType = @import("org/allbinary/business/user/commerce/money/payment/
 const PaymentTypeUtil = @import("org/allbinary/business/user/commerce/money/payment/types/PaymentTypeUtil.zig").PaymentTypeUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const PaymentTransactionInterface = @import("org/allbinary/business/user/commerce/money/payment/gateway/transaction/PaymentTransactionInterface.zig").PaymentTransactionInterface;
 const PaymentTransactionInterfaceFactoryInterface = @import("org/allbinary/business/user/commerce/money/payment/gateway/transaction/PaymentTransactionInterfaceFactoryInterface.zig").PaymentTransactionInterfaceFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentTransactionInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.commerce.money.payment.gateway.transaction.PaymentTransactionInterfaceFactory";
     logUtil: ?*LogUtil = null,
-    var instance: ?*PaymentTransactionInterfaceFactory = undefined;
+    var instance: ?*PaymentTransactionInterfaceFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PaymentTransactionInterfaceFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,35 +53,43 @@ pub const PaymentTransactionInterfaceFactory = struct {
     
 
     pub fn getInstance() ?*PaymentTransactionInterfaceFactory {
-        return Inheritance.upcast(?*PaymentTransactionInterfaceFactory, PaymentTransactionInterfaceFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PaymentTransactionInterfaceFactory, Inheritance.upcast(?*PaymentTransactionInterfaceFactory, PaymentTransactionInterfaceFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn getInstance1(self: *Self, orderReview: ?*OrderHistory) ?*PaymentTransactionInterface {
-        _ = self;
+        _ = &self;
         { // try
             const gatewayName: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(orderReview.?, "getPaymentMethod").getPaymentMethod());
-            if (gatewayName != null) {
+            if (!Object.isNull(gatewayName)) {
                 const paymentType: ?*PaymentType = Inheritance.upcast(?*PaymentType, Inheritance.call(PaymentTypeUtil.getInstance().?, "get", .{ gatewayName }));
                 const paymentTransactionInterfaceFactoryInterface: ?*PaymentTransactionInterfaceFactoryInterface = Inheritance.upcast(?*PaymentTransactionInterfaceFactoryInterface, paymentType.?.getPaymentTransactionInterfaceFactoryInterface());
                 const paymentTransactionInterface: ?*PaymentTransactionInterface = Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(paymentTransactionInterfaceFactoryInterface.?, "getInstance", .{ orderReview }));
-                return paymentTransactionInterface;
+                return Inheritance.upcast(?*PaymentTransactionInterface, paymentTransactionInterface);
             }
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.plus(String.literal("Failed to create PaymentTransactionInterface: "), String.literal("GatewayName is: ")), gatewayName); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.plus(String.literal("Failed to create PaymentTransactionInterface: "), String.literal("GatewayName is: ")), gatewayName) }; break :exception error.Exception; }});
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PAYMENTERROR })) {
+//             if (Inheritance.call((jclinit_N66403: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66403 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PAYMENTERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate test data"), self, commonStrings.?.GET_INSTANCE, e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate test data"), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

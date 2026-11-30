@@ -24,35 +24,50 @@ const System = @import("java/lang/System.zig").System;
 pub const TsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.TsUtil";
-    var instance: ?*TsUtil = undefined;
+    var instance: ?*TsUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TsUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*TsUtil {
-        return Inheritance.upcast(?*TsUtil, TsUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TsUtil, Inheritance.upcast(?*TsUtil, TsUtil.instance));
     }
     
 
     pub fn hashCode(self: *Self, anyType: ?Object) i32 {
-        _ = self;
+        _ = &self;
         return Object.hashCode(Object.of(anyType));
     }
     
 
     // throws InterruptedException
     pub fn waitFor(self: *Self, any: ?Object, timeoutMillis: i64) void {
-        _ = self;
-        const anyType: ?Object = Inheritance.cast(?Object, any);
+        _ = &self;
+        const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.cast(?Object, any));
         _ = Object.monitor(anyType).wait(timeoutMillis);
     }
     
@@ -60,62 +75,62 @@ pub const TsUtil = struct {
     pub fn getRecord(self: *Self, anyType: ?Object, recordId: i32) []i8 {
         _ = anyType;
         _ = recordId;
-        _ = self;
+        _ = &self;
         return array_N65920: { const array_N65920_array = allocator.alloc(i8, @intCast(0)) catch unreachable; @memset(array_N65920_array, 0); break :array_N65920 array_N65920_array; };
     }
     
 
     pub fn compareTo(self: *Self, a: ?*String, b: ?*String) i32 {
-        _ = self;
+        _ = &self;
         return Inheritance.call(a.?, "compareTo", .{ b });
     }
     
 
     pub fn equalIgnoreCase(self: *Self, a: ?*String, b: ?*String) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(a.?, "equalsIgnoreCase", .{ b });
     }
     
 
     pub fn equalsNotstring(self: *Self, anyType: ?Object, object2: ?Object) bool {
-        _ = self;
+        _ = &self;
         return Object.equals(Object.of(anyType), object2);
     }
     
 
     pub fn toNumberFromChar(self: *Self, value: u16) i32 {
-        _ = self;
-        return @as(i32, @intCast(value));
+        _ = &self;
+        return Inheritance.number(i32, value);
     }
     
 
     pub fn toNumber(self: *Self, value: i32) i32 {
-        _ = self;
+        _ = &self;
         return value;
     }
     
 
     pub fn getByteArray(self: *Self, string: ?*String) []i8 {
-        _ = self;
+        _ = &self;
         return string.?.getBytes();
     }
     
 
     pub fn isItemListener(self: *Self, owner: ?Object) bool {
         _ = owner;
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn printAvailableMethods(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn gc(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = {};
     }
 };

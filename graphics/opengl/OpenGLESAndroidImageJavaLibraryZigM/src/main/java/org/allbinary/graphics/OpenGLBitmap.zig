@@ -6,7 +6,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Bitmap = @import("android/graphics/Bitmap.zig").Bitmap;
+// const Bitmap = @import("android/graphics/Bitmap.zig").Bitmap;
 const PlatformBitmapBase = @import("org/allbinary/platform/graphics/PlatformBitmapBase.zig").PlatformBitmapBase;
 
 pub const OpenGLBitmap = struct {
@@ -24,11 +24,17 @@ pub const OpenGLBitmap = struct {
     pub fn create1(bitmap: ?Object) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = PlatformBitmapBase.create().*;
-        this.initFields();
-        this.bitmap = Inheritance.cast(?*Bitmap, bitmap);
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(bitmap);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, bitmap: ?Object) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        this.initFields();
+        this.bitmap = Inheritance.upcast(@TypeOf(this.bitmap), Inheritance.cast(?*Bitmap, bitmap));
+        Inheritance.bindOverrides(this);
     }
     
 

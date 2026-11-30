@@ -29,11 +29,18 @@ pub const HashtableUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.HashtableUtil";
     enumerationUtil: ?*EnumerationUtil = null,
-    var instance: ?*HashtableUtil = undefined;
+    var instance: ?*HashtableUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HashtableUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,15 +48,23 @@ pub const HashtableUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*HashtableUtil {
-        return Inheritance.upcast(?*HashtableUtil, HashtableUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HashtableUtil, Inheritance.upcast(?*HashtableUtil, HashtableUtil.instance));
     }
     
 
@@ -85,7 +100,7 @@ pub const HashtableUtil = struct {
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
             _ = Inheritance.call(list.?, "add", .{ Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration }) });
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
 };
 

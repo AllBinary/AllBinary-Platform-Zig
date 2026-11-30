@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const AbstractInputAutomationWorker = @import("org/allbinary/input/automation/module/AbstractInputAutomationWorker.zig").AbstractInputAutomationWorker;
@@ -38,6 +38,7 @@ const MotionRectanglesWorker = @import("org/allbinary/media/image/comparison/mot
 const CaptureWorkerUtil = @import("org/allbinary/input/automation/module/generic/CaptureWorkerUtil.zig").CaptureWorkerUtil;
 const GenericProfileCaptureWorkerFactory = @import("org/allbinary/input/automation/module/generic/GenericProfileCaptureWorkerFactory.zig").GenericProfileCaptureWorkerFactory;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GenericInputAutomationWorker = struct {
     const Self = @This();
@@ -61,9 +62,16 @@ pub const GenericInputAutomationWorker = struct {
     pub fn create4(inputAutomationActionInterface: ?*InputAutomationActionInterface, genericProfile: ?*GenericProfile, motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface, imageComparatorConstraintsInterface: ?*ImageComparatorConstraintsInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbstractInputAutomationWorker, "create1", .{ inputAutomationActionInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(inputAutomationActionInterface, genericProfile, motionRectangleConstraintsInterface, imageComparatorConstraintsInterface);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, inputAutomationActionInterface: ?*InputAutomationActionInterface, genericProfile: ?*GenericProfile, motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface, imageComparatorConstraintsInterface: ?*ImageComparatorConstraintsInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ inputAutomationActionInterface });
         this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this, "commonStrings").*.?.START, this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         _ = Inheritance.call(this, "setCaptureWorker", .{ Inheritance.callStatic(GenericProfileCaptureWorkerFactory, "getInstance", .{ genericProfile }) });
         _ = Inheritance.call(this, "setInputAutomationActionInterface", .{ inputAutomationActionInterface });
         _ = Inheritance.call(this, "setImageComparisonWorker", .{ Inheritance.callStatic(ImageComparisonWorker, "create1", .{ imageComparatorConstraintsInterface }) });
@@ -74,25 +82,24 @@ pub const GenericInputAutomationWorker = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.cast(?*GenericProfileDataWorkerType, Inheritance.call(vector.?, "get", .{ index }));
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Adding Listener: "), genericProfileDataWorkerType), this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
-            if (Object.same(genericProfileDataWorkerType, GenericProfileDataWorkerType.COMPARISON)) {
+            const genericProfileDataWorkerType: ?*GenericProfileDataWorkerType = Inheritance.upcast(?*GenericProfileDataWorkerType, Inheritance.cast(?*GenericProfileDataWorkerType, Inheritance.call(vector.?, "get", .{ index })));
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Adding Listener: "), genericProfileDataWorkerType), this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
+            if (Object.same(genericProfileDataWorkerType, (jclinit_N66979: { Inheritance.clinit(GenericProfileDataWorkerType); break :jclinit_N66979 Inheritance.Declaring(GenericProfileDataWorkerType, "COMPARISON").COMPARISON; }))) {
                 _ = Inheritance.call(Inheritance.receiver(this, "getCaptureWorker").getCaptureWorker().?, "addListenerInterface", .{ Inheritance.receiver(this, "getImageComparisonWorker").getImageComparisonWorker() });
-            } else if (Object.same(genericProfileDataWorkerType, GenericProfileDataWorkerType.MOTION)) {
+            } else if (Object.same(genericProfileDataWorkerType, (jclinit_N67011: { Inheritance.clinit(GenericProfileDataWorkerType); break :jclinit_N67011 Inheritance.Declaring(GenericProfileDataWorkerType, "MOTION").MOTION; }))) {
                 _ = Inheritance.call(Inheritance.receiver(this, "getImageComparisonWorker").getImageComparisonWorker().?, "addListenerInterface", .{ Inheritance.receiver(this, "getMotionRectanglesWorker").getMotionRectanglesWorker() });
             }
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processDataWorkerResults(self: *Self) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, self.PROCESS_DATA_WORKER_RESULTS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, self.PROCESS_DATA_WORKER_RESULTS });
         _ = Inheritance.receiver(self, "waitForDataWorkers").waitForDataWorkers();
-        const cacheInterface: ?*J2SECacheInterface = Inheritance.cast(?*J2SECacheInterface, CapturedBufferedImagesCacheSingleton.getInstance());
+        const cacheInterface: ?*J2SECacheInterface = Inheritance.upcast(?*J2SECacheInterface, Inheritance.cast(?*J2SECacheInterface, CapturedBufferedImagesCacheSingleton.getInstance()));
         const keyArray: []?Object = Inheritance.receiverOf(Inheritance.receiver(cacheInterface.?, "keySet").keySet().?, "toArray").toArray();
         if (@as(i32, @intCast(keyArray.len)) > 0) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Image Available"), self, self.PROCESS_DATA_WORKER_RESULTS });
@@ -107,9 +114,9 @@ pub const GenericInputAutomationWorker = struct {
                 {
                     var index: i32 = 0;
                     while (index < size) : (index += 1) {
-                    const actionNameString: ?*String = Inheritance.cast(?*String, actionNameArray[@intCast(index)]);
+                    const actionNameString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, actionNameArray[@intCast(index)]));
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Processing Action: "), actionNameString), self, self.PROCESS_DATA_WORKER_RESULTS });
-                    const genericProfileAction: ?*GenericProfileAction = Inheritance.cast(?*GenericProfileAction, Inheritance.call(hashMap.?, "get", .{ actionNameString }));
+                    const genericProfileAction: ?*GenericProfileAction = Inheritance.upcast(?*GenericProfileAction, Inheritance.cast(?*GenericProfileAction, Inheritance.call(hashMap.?, "get", .{ actionNameString })));
                     const genericProfileActionScript: ?*GenericProfileActionScript = Inheritance.upcast(?*GenericProfileActionScript, genericProfileAction.?.getGenericProfileActionScript());
                     const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(genericProfileActionScript.?, "getProfileActionConditionInterfaceVector").getProfileActionConditionInterfaceVector());
                     _ = Inheritance.callStatic(CaptureWorkerUtil, "processProfileActionConditions", .{ vector, self.getFrame() });
@@ -125,14 +132,14 @@ pub const GenericInputAutomationWorker = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.START, self, Inheritance.fieldPointer(self, "commonStrings").*.?.PROCESS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").* });
         _ = Inheritance.receiver(self, "startDataWorkers").startDataWorkers();
         _ = self.processDataWorkerResults();
     }
     
 
     pub fn getGenericProfile(self: *Self) ?*GenericProfile {
-        return self.genericProfile;
+        return Inheritance.upcast(?*GenericProfile, self.genericProfile);
     }
     
 
@@ -142,7 +149,7 @@ pub const GenericInputAutomationWorker = struct {
     
 
     pub fn getFrame(self: *Self) ?*Long {
-        return self.frame;
+        return Inheritance.upcast(?*Long, self.frame);
     }
     
 

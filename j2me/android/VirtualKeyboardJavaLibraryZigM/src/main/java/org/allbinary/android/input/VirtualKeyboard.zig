@@ -26,17 +26,31 @@ const EventStrings = @import("org/allbinary/logic/util/event/EventStrings.zig").
 pub const VirtualKeyboard = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.input.VirtualKeyboard";
-    pub var NULL_VIRTUAL_KEYBOARD: ?*VirtualKeyboard = undefined;
+    pub var NULL_VIRTUAL_KEYBOARD: ?*VirtualKeyboard = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_VIRTUAL_KEYBOARD = VirtualKeyboard.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -48,17 +62,17 @@ pub const VirtualKeyboard = struct {
 
     pub fn onVirtualKeyboardEvent(self: *Self, virtualKeyboardEvent: ?*VirtualKeyboardEvent) void {
         _ = virtualKeyboardEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn forceHide(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn hide(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

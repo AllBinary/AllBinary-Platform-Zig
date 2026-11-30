@@ -51,9 +51,15 @@ pub const AngleInfo = struct {
     pub fn create1(angleIncrementInfo: ?*AngleIncrementInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(angleIncrementInfo);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, angleIncrementInfo: ?*AngleIncrementInfo) void {
+        _ = &this;
         this.initFields();
         this.angleIncrementInfo = angleIncrementInfo;
-        return this;
     }
     
 
@@ -74,7 +80,7 @@ pub const AngleInfo = struct {
     
 
     pub fn getAngleIncrementInfo(self: *Self) ?*AngleIncrementInfo {
-        return self.angleIncrementInfo;
+        return Inheritance.upcast(?*AngleIncrementInfo, self.angleIncrementInfo);
     }
     
 

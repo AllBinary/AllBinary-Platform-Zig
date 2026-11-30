@@ -33,14 +33,20 @@ pub const WorkFlowHelperFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws LicensingException
     pub fn getInstance(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ WorkFlowHelperFactory.FACTORYNAME, WorkFlowHelperFactory.CLASSNAME, hashMap, pageContext }));
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(HelperFactory, "getInstance", .{ WorkFlowHelperFactory.FACTORYNAME, WorkFlowHelperFactory.CLASSNAME, hashMap, pageContext })));
     }
 };
 

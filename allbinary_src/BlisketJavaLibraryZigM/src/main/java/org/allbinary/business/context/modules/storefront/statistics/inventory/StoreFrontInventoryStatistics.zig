@@ -31,6 +31,7 @@ const StoreFrontInventoryStatisticsData = @import("org/allbinary/business/contex
 const StoreFrontInventoryStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/inventory/StoreFrontInventoryStatisticsInterface.zig").StoreFrontInventoryStatisticsInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const StoreFrontInventoryStatistics = struct {
     const Self = @This();
@@ -49,6 +50,13 @@ pub const StoreFrontInventoryStatistics = struct {
     pub fn create1(storeFrontInterface: ?*StoreFrontInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(storeFrontInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, storeFrontInterface: ?*StoreFrontInterface) void {
+        _ = &this;
         this.initFields();
         this.totalInventorySaleValueMoney = Money.create();
         const inventoryEntityInterface: ?*InventoryEntityInterface = Inheritance.upcast(?*InventoryEntityInterface, Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance());
@@ -57,15 +65,14 @@ pub const StoreFrontInventoryStatistics = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const itemInterface: ?*ItemInterface = Inheritance.cast(?*ItemInterface, Inheritance.call(itemVector.?, "get", .{ index }));
+            const itemInterface: ?*ItemInterface = Inheritance.upcast(?*ItemInterface, Inheritance.cast(?*ItemInterface, Inheritance.call(itemVector.?, "get", .{ index })));
             const numberInStock: i32 = Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.receiver(itemInterface.?, "getNumber").getNumber() }).?, "intValue").intValue();
-            this.totalNumberOfItems = this.totalNumberOfItems + @as(i64, @intCast(numberInStock));
+            this.totalNumberOfItems = this.totalNumberOfItems + Inheritance.number(i64, numberInStock);
             const itemPriceMoney: ?*Money = Inheritance.upcast(?*Money, Inheritance.receiver(itemInterface.?, "getPrice").getPrice());
             _ = Inheritance.call(itemPriceMoney.?, "multiply", .{ numberInStock });
             _ = Inheritance.call(this.totalInventorySaleValueMoney.?, "add", .{ Object.toString(Object.of(itemPriceMoney)) });
             }
         }
-        return this;
     }
     
 
@@ -75,26 +82,26 @@ pub const StoreFrontInventoryStatistics = struct {
     
 
     pub fn getTotal(self: *Self) ?*Money {
-        return self.totalInventorySaleValueMoney;
+        return Inheritance.upcast(?*Money, self.totalInventorySaleValueMoney);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ StoreFrontInventoryStatisticsData.getInstance().?.NUMBEROFITEMS, Object.toString(Object.of(self.getNumber())) });
-        _ = Inheritance.call(hashMap.?, "put", .{ StoreFrontInventoryStatisticsData.getInstance().?.TOTALVALUE, Object.toString(Object.of(self.getTotal())) });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(StoreFrontInventoryStatisticsData.getInstance().?, "NUMBEROFITEMS").*, Object.toString(Object.of(self.getNumber())) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(StoreFrontInventoryStatisticsData.getInstance().?, "TOTALVALUE").*, Object.toString(Object.of(self.getTotal())) });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     pub fn toVector(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

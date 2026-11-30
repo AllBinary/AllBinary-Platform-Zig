@@ -38,11 +38,17 @@ pub const DestroyableSimpleBehavior = struct {
     pub fn create1(ownerLayer: ?*CollidableCompositeLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = DestroyableBaseBehavior.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(ownerLayer);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, ownerLayer: ?*CollidableCompositeLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.ownerLayer = ownerLayer;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

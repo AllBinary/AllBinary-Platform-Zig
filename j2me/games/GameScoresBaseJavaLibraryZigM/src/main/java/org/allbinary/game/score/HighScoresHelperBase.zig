@@ -43,8 +43,14 @@ pub const HighScoresHelperBase = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -61,25 +67,25 @@ pub const HighScoresHelperBase = struct {
     
 
     pub fn getNextHighScores(self: *Self) ?*HighScores {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*HighScores, NullHighScoresSingletonFactory.getInstance());
     }
     
 
     pub fn isAnyHighScores(self: *Self) bool {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn setSelectedHighScores(self: *Self, selectedHighScores: ?*HighScores) void {
         _ = selectedHighScores;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSelectedHighScores(self: *Self) ?*HighScores {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*HighScores, NullHighScoresSingletonFactory.getInstance());
     }
     
@@ -90,7 +96,7 @@ pub const HighScoresHelperBase = struct {
     
 
     pub fn selectHighScores(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -28,11 +28,18 @@ pub const AbeHttpRequestInfoData = struct {
     REMOTE_HOST_BY_ADDRESS: ?*String = null,
     REMOTE_PORT: ?*String = null,
     REQUEST_FILE_PATH: ?*String = null,
-    var instance: ?*AbeHttpRequestInfoData = undefined;
+    var instance: ?*AbeHttpRequestInfoData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbeHttpRequestInfoData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const AbeHttpRequestInfoData = struct {
     
 
     pub fn getInstance() ?*AbeHttpRequestInfoData {
-        return Inheritance.upcast(?*AbeHttpRequestInfoData, AbeHttpRequestInfoData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbeHttpRequestInfoData, Inheritance.upcast(?*AbeHttpRequestInfoData, AbeHttpRequestInfoData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

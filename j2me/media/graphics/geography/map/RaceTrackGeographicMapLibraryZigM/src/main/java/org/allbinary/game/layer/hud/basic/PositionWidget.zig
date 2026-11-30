@@ -18,12 +18,13 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const BasicHud = @import("org/allbinary/game/graphics/hud/BasicHud.zig").BasicHud;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //super.paint(graphics, positionString, currentPostString, offset2, offset);
 pub const PositionWidget = struct {
@@ -35,20 +36,26 @@ pub const PositionWidget = struct {
 
     fn initFields(this: *Self) void {
         this.position = 0;
-        this.positionString = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.positionString = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
     }
     
 
     pub fn create4(position: i32, location: i32, direction: i32, basicColor: ?*BasicColor) *Self {
-        _ = position;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, 2, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(position, location, direction, basicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, position: i32, location: i32, direction: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = position;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, 2, basicColor });
         this.initFields();
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 10;
         Inheritance.fieldPointer(this, "updateMaxWidth").* = 40;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -64,7 +71,7 @@ pub const PositionWidget = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paintString", .{ graphics, self.positionString });
+        _ = Inheritance.callSuper(&self.base, "paintString", .{ graphics, self.positionString });
     }
     
 

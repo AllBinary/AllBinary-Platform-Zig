@@ -25,6 +25,7 @@ const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInt
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const UserEmailEventConfigurationData = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationData.zig").UserEmailEventConfigurationData;
 const UserEmailEventConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationInterface.zig").UserEmailEventConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailEventConfigurationMapping = struct {
     const Self = @This();
@@ -41,24 +42,30 @@ pub const UserEmailEventConfigurationMapping = struct {
     pub fn create1(userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(userEmailEventConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, userEmailEventConfigurationInterface: ?*UserEmailEventConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.userEmailEventConfigurationInterface = userEmailEventConfigurationInterface;
-        return this;
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ UserEmailEventConfigurationData.NAME, self.userEmailEventConfigurationInterface.?.getName() });
-        _ = Inheritance.call(hashMap.?, "put", .{ UserEmailEventConfigurationData.LISTENER_CLASSPATH, self.userEmailEventConfigurationInterface.?.getEventListenerClassPath() });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65918: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N65918 Inheritance.Declaring(UserEmailEventConfigurationData, "NAME").NAME; }), self.userEmailEventConfigurationInterface.?.getName() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65976: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N65976 Inheritance.Declaring(UserEmailEventConfigurationData, "LISTENER_CLASSPATH").LISTENER_CLASSPATH; }), self.userEmailEventConfigurationInterface.?.getEventListenerClassPath() });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, UserEmailEventConfigurationData.NAME);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, (jclinit_N66059: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66059 Inheritance.Declaring(UserEmailEventConfigurationData, "NAME").NAME; })));
     }
     
 
@@ -67,7 +74,7 @@ pub const UserEmailEventConfigurationMapping = struct {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(vector.?, "add", .{ self.userEmailEventConfigurationInterface.?.getName() });
         _ = Inheritance.call(vector.?, "add", .{ self.userEmailEventConfigurationInterface.?.getEventListenerClassPath() });
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

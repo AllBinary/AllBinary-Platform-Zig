@@ -24,37 +24,37 @@ pub const PaymentGatewayData = struct {
     pub const java_name = "org.allbinary.business.user.commerce.money.payment.gateway.PaymentGatewayData";
     key: ?*String = null,
     pub const CRYPTNUM: i32 = 5;
-    pub var ID: ?*PaymentGatewayData = undefined;
-    pub var NAME: ?*PaymentGatewayData = undefined;
-    pub var VALUE: ?*PaymentGatewayData = undefined;
-    pub var PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE: ?*PaymentGatewayData = undefined;
-    pub var PAYMENTPROCESSORINTERFACEFACTORYINTERFACE: ?*PaymentGatewayData = undefined;
-    pub var MODE: ?*PaymentGatewayData = undefined;
-    pub var SERVERPROTOCOL: ?*PaymentGatewayData = undefined;
-    pub var SERVER: ?*PaymentGatewayData = undefined;
-    pub var SERVERPORT: ?*PaymentGatewayData = undefined;
-    pub var SERVERPATH: ?*PaymentGatewayData = undefined;
-    pub var TESTPROTOCOL: ?*PaymentGatewayData = undefined;
-    pub var TESTSERVER: ?*PaymentGatewayData = undefined;
-    pub var TESTPORT: ?*PaymentGatewayData = undefined;
-    pub var TESTPATH: ?*PaymentGatewayData = undefined;
-    pub var TIMEOUT: ?*PaymentGatewayData = undefined;
-    pub var PROXYPROTOCOL: ?*PaymentGatewayData = undefined;
-    pub var PROXYSERVER: ?*PaymentGatewayData = undefined;
-    pub var PROXYPATH: ?*PaymentGatewayData = undefined;
-    pub var PROXYUSERNAME: ?*PaymentGatewayData = undefined;
-    pub var PROXYPASSWORD: ?*PaymentGatewayData = undefined;
-    pub var PROXYPORT: ?*PaymentGatewayData = undefined;
-    pub var PROXYTIMEOUT: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL1: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL2: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL3: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL4: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL5: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL6: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL7: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL8: ?*PaymentGatewayData = undefined;
-    pub var SPECIAL9: ?*PaymentGatewayData = undefined;
+    pub var ID: ?*PaymentGatewayData = null;
+    pub var NAME: ?*PaymentGatewayData = null;
+    pub var VALUE: ?*PaymentGatewayData = null;
+    pub var PAYMENTTRANSACTIONINTERFACEFACTORYINTERFACE: ?*PaymentGatewayData = null;
+    pub var PAYMENTPROCESSORINTERFACEFACTORYINTERFACE: ?*PaymentGatewayData = null;
+    pub var MODE: ?*PaymentGatewayData = null;
+    pub var SERVERPROTOCOL: ?*PaymentGatewayData = null;
+    pub var SERVER: ?*PaymentGatewayData = null;
+    pub var SERVERPORT: ?*PaymentGatewayData = null;
+    pub var SERVERPATH: ?*PaymentGatewayData = null;
+    pub var TESTPROTOCOL: ?*PaymentGatewayData = null;
+    pub var TESTSERVER: ?*PaymentGatewayData = null;
+    pub var TESTPORT: ?*PaymentGatewayData = null;
+    pub var TESTPATH: ?*PaymentGatewayData = null;
+    pub var TIMEOUT: ?*PaymentGatewayData = null;
+    pub var PROXYPROTOCOL: ?*PaymentGatewayData = null;
+    pub var PROXYSERVER: ?*PaymentGatewayData = null;
+    pub var PROXYPATH: ?*PaymentGatewayData = null;
+    pub var PROXYUSERNAME: ?*PaymentGatewayData = null;
+    pub var PROXYPASSWORD: ?*PaymentGatewayData = null;
+    pub var PROXYPORT: ?*PaymentGatewayData = null;
+    pub var PROXYTIMEOUT: ?*PaymentGatewayData = null;
+    pub var SPECIAL1: ?*PaymentGatewayData = null;
+    pub var SPECIAL2: ?*PaymentGatewayData = null;
+    pub var SPECIAL3: ?*PaymentGatewayData = null;
+    pub var SPECIAL4: ?*PaymentGatewayData = null;
+    pub var SPECIAL5: ?*PaymentGatewayData = null;
+    pub var SPECIAL6: ?*PaymentGatewayData = null;
+    pub var SPECIAL7: ?*PaymentGatewayData = null;
+    pub var SPECIAL8: ?*PaymentGatewayData = null;
+    pub var SPECIAL9: ?*PaymentGatewayData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -91,6 +91,13 @@ pub const PaymentGatewayData = struct {
         SPECIAL9 = Inheritance.callStatic(PaymentGatewayData, "create1", .{ String.literal("SPECIAL9") });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         _ = this;
         
@@ -98,16 +105,23 @@ pub const PaymentGatewayData = struct {
     
 
     pub fn create1(value: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(value);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, value: ?*String) void {
+        _ = &this;
         this.initFields();
         this.key = value;
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.key;
+        return Inheritance.upcast(?*String, self.key);
     }
 };
 

@@ -46,12 +46,18 @@ pub const TouchButtonsPaintable = struct {
     pub fn create1(basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(basicColor);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.foregroundBasicColor = basicColor;
         this.foregroundColor = basicColor.?.intValue();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,14 +68,14 @@ pub const TouchButtonsPaintable = struct {
         {
             var index: i32 = list.?.size();
             while (value_N66263: { index -= 1; break :value_N66263 index; } >= 0) {
-            touchButton = Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            touchButton = Inheritance.upcast(@TypeOf(touchButton), Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(touchButton.?, "paint", .{ graphics });
             }
         }
         {
             var index: i32 = list.?.size();
             while (value_N66422: { index -= 1; break :value_N66422 index; } >= 0) {
-            touchButton = Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            touchButton = Inheritance.upcast(@TypeOf(touchButton), Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(touchButton.?, "paintHint", .{ graphics });
             }
         }

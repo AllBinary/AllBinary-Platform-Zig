@@ -26,41 +26,56 @@ const Set = @import("java/util/Set.zig").Set;
 pub const J2SEUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.J2SEUtil";
-    var instance: ?*J2SEUtil = undefined;
+    var instance: ?*J2SEUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = J2SEUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*J2SEUtil {
-        return Inheritance.upcast(?*J2SEUtil, J2SEUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*J2SEUtil, Inheritance.upcast(?*J2SEUtil, J2SEUtil.instance));
     }
     
 
     pub fn getHashMapAsArray(self: *Self, hashMap: ?*HashMap) []?Object {
-        _ = self;
+        _ = &self;
         const objectArray: []?Object = Inheritance.receiverOf(hashMap.?.keySet().?, "toArray").toArray();
         return objectArray;
     }
     
 
     pub fn getMapAsArray(self: *Self, map: ?*Map) []?Object {
-        _ = self;
+        _ = &self;
         const objectArray: []?Object = Inheritance.receiverOf(map.?.keySet().?, "toArray").toArray();
         return objectArray;
     }
     
 
     pub fn getSetAsArray(self: *Self, set: ?*Set) []?Object {
-        _ = self;
+        _ = &self;
         const objectArray: []?Object = set.?.toArray();
         return objectArray;
     }

@@ -22,28 +22,43 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const ColorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.ColorUtil";
-    var instance: ?*ColorUtil = undefined;
+    var instance: ?*ColorUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ColorUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ColorUtil {
-        return Inheritance.upcast(?*ColorUtil, ColorUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ColorUtil, Inheritance.upcast(?*ColorUtil, ColorUtil.instance));
     }
     
 
     pub fn isGreyishOrWhiteLike(self: *Self, color: ?*Color) bool {
-        _ = self;
-        if (@abs(color.?.getRed() - color.?.getGreen()) > 20 or @abs(color.?.getRed() - color.?.getBlue()) > 20 or @abs(color.?.getGreen() - color.?.getBlue()) > 20) {
+        _ = &self;
+        if (Inheritance.arithmetic(.greater, Inheritance.abs(Inheritance.arithmetic(.subtract, color.?.getRed(), color.?.getGreen())), 20) or Inheritance.arithmetic(.greater, Inheritance.abs(Inheritance.arithmetic(.subtract, color.?.getRed(), color.?.getBlue())), 20) or Inheritance.arithmetic(.greater, Inheritance.abs(Inheritance.arithmetic(.subtract, color.?.getGreen(), color.?.getBlue())), 20)) {
             return false;
         }
         return true;
@@ -51,8 +66,8 @@ pub const ColorUtil = struct {
     
 
     pub fn isDark(self: *Self, color: ?*Color) bool {
-        _ = self;
-        if (color.?.getRed() < 0x77 and color.?.getRed() < 0x77 and color.?.getRed() < 0x77) {
+        _ = &self;
+        if (Inheritance.arithmetic(.less, color.?.getRed(), 0x77) and Inheritance.arithmetic(.less, color.?.getRed(), 0x77) and Inheritance.arithmetic(.less, color.?.getRed(), 0x77)) {
             return true;
         }
         return false;

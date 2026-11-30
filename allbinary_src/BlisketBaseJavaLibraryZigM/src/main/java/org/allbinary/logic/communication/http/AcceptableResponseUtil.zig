@@ -29,11 +29,19 @@ pub const AcceptableResponseUtil = struct {
     pub const java_name = "org.allbinary.logic.communication.http.AcceptableResponseUtil";
     candidateVector: ?*BasicArrayList = null,
     tagNameVector: ?*BasicArrayList = null,
-    var instance: ?*AcceptableResponseUtil = undefined;
+    var instance: ?*AcceptableResponseUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AcceptableResponseUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+        staticInitializer();
     }
 
     fn initFields(this: *Self) void {
@@ -42,31 +50,39 @@ pub const AcceptableResponseUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AcceptableResponseUtil {
-        return Inheritance.upcast(?*AcceptableResponseUtil, AcceptableResponseUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AcceptableResponseUtil, Inheritance.upcast(?*AcceptableResponseUtil, AcceptableResponseUtil.instance));
     }
     
 
     // Java static initializer: call this once at startup
     pub fn staticInitializer() void {
-        _ = Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ AcceptableResponseFactory.getInstance().?.HTML });
+        _ = Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ Inheritance.fieldPointer(AcceptableResponseFactory.getInstance().?, "HTML").* });
     }
     
 
     pub fn get(self: *Self, index: i32) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.candidateVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.candidateVector.?, "get", .{ index }))));
     }
     
 
     pub fn getTagName(self: *Self, index: i32) ?*String {
-        return Inheritance.cast(?*String, Inheritance.call(self.tagNameVector.?, "get", .{ index }));
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.tagNameVector.?, "get", .{ index }))));
     }
     
 

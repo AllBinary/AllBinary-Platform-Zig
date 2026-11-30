@@ -27,6 +27,7 @@ const TransformInfoHttpInterface = @import("org/allbinary/logic/visual/transform
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const CreateUserFactory = @import("org/allbinary/business/user/CreateUserFactory.zig").CreateUserFactory;
 const UserInterface = @import("org/allbinary/business/user/UserInterface.zig").UserInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const NewUserFactory = struct {
     const Self = @This();
@@ -36,7 +37,13 @@ pub const NewUserFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -48,24 +55,24 @@ pub const NewUserFactory = struct {
 
     // throws Exception
     pub fn getInstance1(transformInfoInterface: ?*TransformInfoInterface) ?*UserInterface {
-        const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.cast(?*TransformInfoHttpInterface, transformInfoInterface);
-        const httpServletRequest: ?*HttpServletRequest = Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest());
+        const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.upcast(?*TransformInfoHttpInterface, Inheritance.cast(?*TransformInfoHttpInterface, transformInfoInterface));
+        const httpServletRequest: ?*HttpServletRequest = Inheritance.upcast(?*HttpServletRequest, Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest()));
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.callStatic(RequestParams, "create1", .{ httpServletRequest }).toHashMap());
-        const role: ?*String = Inheritance.cast(?*String, Inheritance.call(Inheritance.receiver(httpTransformInfoInterface.?, "getPropertiesHashMap").getPropertiesHashMap().?, "get", .{ Object.toString(Object.of(UserRoleData.NAME)) }));
-        _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of(UserRoleData.NAME)), role });
+        const role: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(Inheritance.receiver(httpTransformInfoInterface.?, "getPropertiesHashMap").getPropertiesHashMap().?, "get", .{ Object.toString(Object.of((jclinit_N66119: { Inheritance.clinit(UserRoleData); break :jclinit_N66119 Inheritance.Declaring(UserRoleData, "NAME").NAME; }))) })));
+        _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of((jclinit_N66190: { Inheritance.clinit(UserRoleData); break :jclinit_N66190 Inheritance.Declaring(UserRoleData, "NAME").NAME; }))), role });
         return Inheritance.upcast(?*UserInterface, Inheritance.callStatic(CreateUserFactory, "getInstance", .{ hashMap }));
     }
     
 
     // throws Exception
     pub fn getInstance2(httpServletRequest: ?*HttpServletRequest, propertiesHashMap: ?*HashMap) ?*UserInterface {
-        if (propertiesHashMap != null) {
+        if (!Object.isNull(propertiesHashMap)) {
             const requestHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.callStatic(RequestParams, "create1", .{ httpServletRequest }).toHashMap());
-            const roleString: ?*String = Inheritance.cast(?*String, Inheritance.call(propertiesHashMap.?, "get", .{ Object.toString(Object.of(UserRoleData.NAME)) }));
-            _ = Inheritance.call(requestHashMap.?, "put", .{ Object.toString(Object.of(UserRoleData.NAME)), roleString });
+            const roleString: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(propertiesHashMap.?, "get", .{ Object.toString(Object.of((jclinit_N66468: { Inheritance.clinit(UserRoleData); break :jclinit_N66468 Inheritance.Declaring(UserRoleData, "NAME").NAME; }))) })));
+            _ = Inheritance.call(requestHashMap.?, "put", .{ Object.toString(Object.of((jclinit_N66539: { Inheritance.clinit(UserRoleData); break :jclinit_N66539 Inheritance.Declaring(UserRoleData, "NAME").NAME; }))), roleString });
             return Inheritance.upcast(?*UserInterface, Inheritance.callStatic(CreateUserFactory, "getInstance", .{ requestHashMap }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Null HashMap"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Null HashMap") }; break :exception error.Exception; }});
         }
     }
 };

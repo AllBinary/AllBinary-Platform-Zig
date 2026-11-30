@@ -29,9 +29,15 @@ pub const InputAutomationClientInformation = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbeClientInformation, "create4", .{ String.literal("InputAutomationTool"), String.literal("0.0.1"), String.literal("InputAutomationTool 0.0.1"), String.literal("IA") }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ String.literal("InputAutomationTool"), String.literal("0.0.1"), String.literal("InputAutomationTool 0.0.1"), String.literal("IA") });
+        Inheritance.bindOverrides(this);
     }
 };
 

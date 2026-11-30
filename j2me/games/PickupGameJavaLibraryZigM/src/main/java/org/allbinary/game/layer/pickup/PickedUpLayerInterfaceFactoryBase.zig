@@ -29,34 +29,48 @@ pub const PickedUpLayerInterfaceFactoryBase = struct {
     pub const java_name = "org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactoryBase";
     pub const java_interfaces = .{ PickedUpLayerInterfaceFactoryInterface };
     // Implements PickedUpLayerInterfaceFactoryInterface
-    pub var NULL_PICKED_UP_LAYER_FACTORY_BASE: ?*PickedUpLayerInterfaceFactoryBase = undefined;
+    pub var NULL_PICKED_UP_LAYER_FACTORY_BASE: ?*PickedUpLayerInterfaceFactoryBase = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PICKED_UP_LAYER_FACTORY_BASE = PickedUpLayerInterfaceFactoryBase.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getIconLayer(self: *Self) ?*AllBinaryLayer {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getAnimationInterface(self: *Self) ?*Animation {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getPickedUpLayerType(self: *Self) ?*PickedUpLayerType {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

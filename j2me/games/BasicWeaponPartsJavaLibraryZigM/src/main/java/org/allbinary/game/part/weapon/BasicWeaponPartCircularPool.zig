@@ -30,22 +30,36 @@ pub const BasicWeaponPartCircularPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.weapon.BasicWeaponPartCircularPool";
     basicWeaponPart: ?*BasicWeaponPart = null,
-    pub var NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: ?*BasicWeaponPartCircularPool = undefined;
+    pub var NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: ?*BasicWeaponPartCircularPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_BASIC_WEAPON_PART_CIRCULAR_POOL = BasicWeaponPartCircularPool.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.basicWeaponPart = Inheritance.upcast(?*BasicWeaponPart, BasicWeaponPart.NULL_BASIC_WEAPON_PART);
+        this.basicWeaponPart = Inheritance.upcast(?*BasicWeaponPart, (jclinit_N65772: { Inheritance.clinit(BasicWeaponPart); break :jclinit_N65772 Inheritance.Declaring(BasicWeaponPart, "NULL_BASIC_WEAPON_PART").NULL_BASIC_WEAPON_PART; }));
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -61,7 +75,7 @@ pub const BasicWeaponPartCircularPool = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self.basicWeaponPart.?, "init", .{ sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship });
-        return self.basicWeaponPart;
+        return Inheritance.upcast(?*BasicWeaponPart, self.basicWeaponPart);
     }
 };
 

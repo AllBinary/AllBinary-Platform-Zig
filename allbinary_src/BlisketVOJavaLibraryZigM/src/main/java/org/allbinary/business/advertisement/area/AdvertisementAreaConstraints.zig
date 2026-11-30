@@ -27,6 +27,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const AdvertisementAreaConstraintsInterface = @import("org/allbinary/business/advertisement/area/AdvertisementAreaConstraintsInterface.zig").AdvertisementAreaConstraintsInterface;
 const AdvertisementAreaData = @import("org/allbinary/business/advertisement/area/AdvertisementAreaData.zig").AdvertisementAreaData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AdvertisementAreaConstraints = struct {
     const Self = @This();
@@ -46,11 +47,17 @@ pub const AdvertisementAreaConstraints = struct {
     pub fn create1(document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(document);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, document: ?*Document) void {
+        _ = &this;
         this.initFields();
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ AdvertisementAreaData.getInstance().?.NAME, document.?.getChildNodes() }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(AdvertisementAreaData.getInstance().?, "NAME").*, document.?.getChildNodes() }));
         this.displayInBrowserContraintsInterface = Inheritance.upcast(@TypeOf(this.displayInBrowserContraintsInterface), Inheritance.callStatic(DisplayInBrowserContraints, "create1", .{ node }));
         this.twoDimensionConstraintsInterface = Inheritance.upcast(@TypeOf(this.twoDimensionConstraintsInterface), Inheritance.callStatic(TwoDimensionalConstraint, "create1", .{ node }));
-        return this;
     }
     
 
@@ -65,12 +72,12 @@ pub const AdvertisementAreaConstraints = struct {
     
 
     pub fn getDisplayInBrowserContraints(self: *Self) ?*DisplayInBrowserContraintsInterface {
-        return self.displayInBrowserContraintsInterface;
+        return Inheritance.upcast(?*DisplayInBrowserContraintsInterface, self.displayInBrowserContraintsInterface);
     }
     
 
     pub fn getTwoDimensionContraints(self: *Self) ?*TwoDimensionalConstraintInterface {
-        return self.twoDimensionConstraintsInterface;
+        return Inheritance.upcast(?*TwoDimensionalConstraintInterface, self.twoDimensionConstraintsInterface);
     }
 };
 

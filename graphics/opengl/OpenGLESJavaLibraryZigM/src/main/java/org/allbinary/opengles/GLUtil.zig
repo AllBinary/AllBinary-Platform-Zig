@@ -18,21 +18,28 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Buffer = @import("java/nio/Buffer.zig").Buffer;
-// const ByteBuffer = @import("java/nio/ByteBuffer.zig").ByteBuffer;
-// const ByteOrder = @import("java/nio/ByteOrder.zig").ByteOrder;
-// const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
+const Buffer = @import("java/nio/Buffer.zig").Buffer;
+const ByteBuffer = @import("java/nio/ByteBuffer.zig").ByteBuffer;
+const ByteOrder = @import("java/nio/ByteOrder.zig").ByteOrder;
+const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
 
 pub const GLUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.opengles.GLUtil";
     BYTES_PER_FLOAT: i32 = 0,
     NULL_FLOAT_BUFFER: ?*FloatBuffer = null,
-    var instance: ?*GLUtil = undefined;
+    var instance: ?*GLUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GLUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,15 +48,23 @@ pub const GLUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GLUtil {
-        return Inheritance.upcast(?*GLUtil, GLUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GLUtil, Inheritance.upcast(?*GLUtil, GLUtil.instance));
     }
     
 
@@ -61,7 +76,7 @@ pub const GLUtil = struct {
         _ = Inheritance.call(buffer.?, "put", .{ p_b });
         _ = Inheritance.call(buffer.?, "put", .{ p_c });
         _ = Inheritance.call(self, "position", .{ buffer, 0 });
-        return buffer;
+        return Inheritance.upcast(?*FloatBuffer, buffer);
     }
     
 
@@ -74,34 +89,34 @@ pub const GLUtil = struct {
         _ = Inheritance.call(buffer.?, "put", .{ p_c });
         _ = Inheritance.call(buffer.?, "put", .{ p_d });
         _ = Inheritance.call(self, "position", .{ buffer, 0 });
-        return buffer;
+        return Inheritance.upcast(?*FloatBuffer, buffer);
     }
     
 
     pub fn makeFloatBuffer(self: *Self, byteBuffer: ?*ByteBuffer) ?*FloatBuffer {
-        const b: ?*ByteBuffer = Inheritance.upcast(?*ByteBuffer, Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ byteBuffer.?.limit() * self.BYTES_PER_FLOAT }));
+        const b: ?*ByteBuffer = Inheritance.upcast(?*ByteBuffer, Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ Inheritance.arithmetic(.multiply, byteBuffer.?.limit(), self.BYTES_PER_FLOAT) }));
         _ = Inheritance.call(b.?, "order", .{ ByteOrder.nativeOrder() });
         const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, b.?.asFloatBuffer());
         var unsigned: i32 = 0;
         var v: f32 = 0.0;
         while (byteBuffer.?.hasRemaining()) {
-            unsigned = (@as(i32, @intCast(byteBuffer.?.get()))) & 0xFF;
+            unsigned = (Inheritance.number(i32, byteBuffer.?.get())) & 0xFF;
             v = (@as(f32, @floatFromInt(unsigned))) / 255.0;
             _ = Inheritance.call(buffer.?, "put", .{ v });
         }
         _ = Inheritance.call(self, "position", .{ buffer, 0 });
-        return buffer;
+        return Inheritance.upcast(?*FloatBuffer, buffer);
     }
     
 
     pub fn position(self: *Self, buffer: ?*Buffer, newPosition: i32) ?*Buffer {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Buffer, Inheritance.call(buffer.?, "position", .{ newPosition }));
     }
     
 
     pub fn rotateUVs(self: *Self, uvs: []f32, angleDegrees: f32, pivotU: f32, pivotV: f32) void {
-        _ = self;
+        _ = &self;
         const angleRad: f64 = std.math.degreesToRadians(@as(f64, @floatCast(angleDegrees)));
         const cosA: f64 = @cos(angleRad);
         const sinA: f64 = @sin(angleRad);

@@ -28,6 +28,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const ShippingAddressView = @import("views/generic/address/shipping/ShippingAddressView.zig").ShippingAddressView;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const EditValidationView = struct {
     const Self = @This();
@@ -45,23 +46,29 @@ pub const EditValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ShippingAddressView, "create1", .{ transformInfoInterface }).*;
-        this.initFields();
-        const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.cast(?*TransformInfoHttpInterface, Inheritance.receiver(this, "getTransformInfoInterface").getTransformInfoInterface());
-        this.value = Inheritance.upcast(@TypeOf(this.value), Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest().?, "getParameter", .{ StreetAddressData.ID }));
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
+        this.initFields();
+        const httpTransformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.upcast(?*TransformInfoHttpInterface, Inheritance.cast(?*TransformInfoHttpInterface, this.getTransformInfoInterface()));
+        this.value = Inheritance.upcast(@TypeOf(this.value), Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(httpTransformInfoInterface.?, "getPageContext").getPageContext().?, "getRequest").getRequest().?, "getParameter", .{ (jclinit_N66005: { Inheritance.clinit(StreetAddressData); break :jclinit_N66005 Inheritance.Declaring(StreetAddressData, "ID").ID; }) }));
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
-        if (Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getUserName").getUserName() != null) {
-            return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        if (!Object.isNull(Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getUserName").getUserName())) {
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66116: { Inheritance.clinit(Boolean); break :jclinit_N66116 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
         }
         const billingAddressesEntity: ?*ShippingAddressesEntity = Inheritance.callStatic(ShippingAddressesEntity, "create1", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getUserName").getUserName() });
         Inheritance.fieldPointer(self, "streetAddress").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "streetAddress").*), Inheritance.call(billingAddressesEntity.?, "get", .{ Inheritance.callStatic(Integer, "create1", .{ self.value }) }));
-        if (Inheritance.fieldPointer(self, "streetAddress").* == null) {
-            return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        if (Object.isNull(Inheritance.fieldPointer(self, "streetAddress").*)) {
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66292: { Inheritance.clinit(Boolean); break :jclinit_N66292 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
         }
         return Inheritance.upcast(?*Boolean, Inheritance.receiverOf(Inheritance.fieldPointer(self, "streetAddress").*.?, "isValid").isValid());
     }
@@ -73,15 +80,21 @@ pub const EditValidationView = struct {
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

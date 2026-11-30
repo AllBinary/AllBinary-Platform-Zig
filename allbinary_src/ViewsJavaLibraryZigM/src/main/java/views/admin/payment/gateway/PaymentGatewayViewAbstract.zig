@@ -38,23 +38,29 @@ pub const PaymentGatewayViewAbstract = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TransformInfoHttpComposite, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         _ = Inheritance.call(this, "getFormData", .{ Inheritance.cast(?*HttpServletRequest, Inheritance.receiverOf(Inheritance.receiver(this, "getPageContext").getPageContext().?, "getRequest").getRequest()) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getFormData(self: *Self, request: ?*HttpServletRequest) void {
         const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getStoreName").getStoreName());
-        const gatewayName: ?*String = Inheritance.upcast(?*String, Inheritance.call(request.?, "getParameter", .{ Object.toString(Object.of(PaymentGatewayData.NAME)) }));
+        const gatewayName: ?*String = Inheritance.upcast(?*String, Inheritance.call(request.?, "getParameter", .{ Object.toString(Object.of((jclinit_N66029: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N66029 Inheritance.Declaring(PaymentGatewayData, "NAME").NAME; }))) }));
         _ = Inheritance.call(self, "setPaymentGatewayPrimaryKey", .{ Inheritance.callStatic(PaymentGatewayPrimaryKey, "create2", .{ storeName, gatewayName }) });
     }
     
 
     pub fn getPaymentGatewayPrimaryKey(self: *Self) ?*PaymentGatewayPrimaryKey {
-        return self.paymentGatewayPrimaryKey;
+        return Inheritance.upcast(?*PaymentGatewayPrimaryKey, self.paymentGatewayPrimaryKey);
     }
     
 

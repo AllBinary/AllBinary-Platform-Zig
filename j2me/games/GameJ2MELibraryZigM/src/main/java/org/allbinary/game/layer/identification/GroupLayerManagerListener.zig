@@ -41,11 +41,19 @@ pub const GroupLayerManagerListener = struct {
     base: LayerManagerEventListener = undefined,
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
-    var SINGLETON: ?*GroupLayerManagerListener = undefined;
+    var SINGLETON: ?*GroupLayerManagerListener = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = GroupLayerManagerListener.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(LayerManagerEventListener);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -55,18 +63,26 @@ pub const GroupLayerManagerListener = struct {
     
 
     pub fn getInstance() ?*GroupLayerManagerListener {
-        return Inheritance.upcast(?*GroupLayerManagerListener, GroupLayerManagerListener.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*GroupLayerManagerListener, Inheritance.upcast(?*GroupLayerManagerListener, GroupLayerManagerListener.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = LayerManagerEventListener.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(LayerManagerEventHandler.getInstance().?, "addListener", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -76,7 +92,7 @@ pub const GroupLayerManagerListener = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            groupList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+            groupList = Inheritance.upcast(@TypeOf(groupList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             _ = groupList.?.clear();
             }
         }
@@ -102,13 +118,13 @@ pub const GroupLayerManagerListener = struct {
     
 
     pub fn getListById(self: *Self, groupId: i32) ?*BasicArrayList {
-        const groupList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(groupId)]);
-        return groupList;
+        const groupList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(groupId)]));
+        return Inheritance.upcast(?*BasicArrayList, groupList);
     }
     
 
     pub fn getGroupSizeById(self: *Self, groupId: i32) i32 {
-        const groupList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(groupId)]);
+        const groupList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(groupId)]));
         const size: i32 = groupList.?.size();
         return size;
     }
@@ -134,7 +150,7 @@ pub const GroupLayerManagerListener = struct {
     
 
     pub fn isIdInList(self: *Self, id: i32, excludeGroupList: ?*BasicArrayList) bool {
-        _ = self;
+        _ = &self;
         const size: i32 = excludeGroupList.?.size();
         var groupInterfaceArray: []?*Group = &.{};
         var groupInterface: ?*Group = null;
@@ -142,7 +158,7 @@ pub const GroupLayerManagerListener = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            groupInterfaceArray = Inheritance.cast([]?*Group, Inheritance.fieldPointer(excludeGroupList.?, "objectArray").*[@intCast(index)]);
+            groupInterfaceArray = Inheritance.upcast(@TypeOf(groupInterfaceArray), Inheritance.cast([]?*Group, Inheritance.fieldPointer(excludeGroupList.?, "objectArray").*[@intCast(index)]));
             const size2: i32 = @as(i32, @intCast(groupInterfaceArray.len));
             {
                 var index2: i32 = 0;
@@ -201,7 +217,7 @@ pub const GroupLayerManagerListener = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             id = Inheritance.number(i32, groupInterfaceArray[@intCast(index)].?.getGroupId());
-            groupList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(id)]);
+            groupList = Inheritance.upcast(@TypeOf(groupList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(id)]));
             if (Object.isNull(groupList)) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("id: ") }).?, "appendint", .{ id }))), self, String.literal("onCreateLayerManagerEvent") });
             }
@@ -225,7 +241,7 @@ pub const GroupLayerManagerListener = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             id = Inheritance.number(i32, groupInterfaceArray[@intCast(index)].?.getGroupId());
-            groupList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(id)]);
+            groupList = Inheritance.upcast(@TypeOf(groupList), Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(id)]));
             _ = Inheritance.call(groupList.?, "remove", .{ layerInterface });
             }
         }
@@ -241,7 +257,7 @@ pub const GroupLayerManagerListener = struct {
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
-            const groupList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+            const groupList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringBuffer.?, "append", .{ GROUP });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SPACE });

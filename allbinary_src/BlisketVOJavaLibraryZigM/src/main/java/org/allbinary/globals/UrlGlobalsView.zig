@@ -26,6 +26,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const URLGLOBALS = @import("org/allbinary/globals/URLGLOBALS.zig").URLGLOBALS;
 const UrlGlobalsData = @import("org/allbinary/globals/UrlGlobalsData.zig").UrlGlobalsData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UrlGlobalsView = struct {
     const Self = @This();
@@ -36,17 +37,23 @@ pub const UrlGlobalsView = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        _ = self;
+        _ = &self;
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ UrlGlobalsData.WEBAPPPATH, Inheritance.receiverOf(org.allbinary.?.globals.?.URLGLOBALS.?, "getWebappPath").getWebappPath() });
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, UrlGlobalsData.NAME, hashMap }));
-        return node;
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65851: { Inheritance.clinit(UrlGlobalsData); break :jclinit_N65851 Inheritance.Declaring(UrlGlobalsData, "WEBAPPPATH").WEBAPPPATH; }), URLGLOBALS.getWebappPath() });
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N65922: { Inheritance.clinit(UrlGlobalsData); break :jclinit_N65922 Inheritance.Declaring(UrlGlobalsData, "NAME").NAME; }), hashMap }));
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

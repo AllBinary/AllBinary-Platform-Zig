@@ -20,11 +20,18 @@ pub const GameAdStateFactory = struct {
     gameAdStateArray: []?*GameAdState = &.{},
     gameAdState: ?*GameAdState = null,
     // Implements GameAdStateFactoryInterface
-    var instance: ?*GameAdStateFactory = undefined;
+    var instance: ?*GameAdStateFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameAdStateFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -33,20 +40,28 @@ pub const GameAdStateFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameAdStateFactory {
-        return Inheritance.upcast(?*GameAdStateFactory, GameAdStateFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameAdStateFactory, Inheritance.upcast(?*GameAdStateFactory, GameAdStateFactory.instance));
     }
     
 
     pub fn getCurrentInstance(self: *Self) ?*GameAdState {
-        return self.gameAdState;
+        return Inheritance.upcast(?*GameAdState, self.gameAdState);
     }
     
 
@@ -59,7 +74,7 @@ pub const GameAdStateFactory = struct {
     
 
     pub fn isEnabled(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
 };

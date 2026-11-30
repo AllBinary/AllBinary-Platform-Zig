@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const File = @import("java/io/File.zig").File;
-// const List = @import("java/util/List.zig").List;
+const List = @import("java/util/List.zig").List;
 // const JAXBContext = @import("javax/xml/bind/JAXBContext.zig").JAXBContext;
 // const Marshaller = @import("javax/xml/bind/Marshaller.zig").Marshaller;
 // const XmlAccessType = @import("javax/xml/bind/annotation/XmlAccessType.zig").XmlAccessType;
@@ -36,6 +36,7 @@ const FileWrapperUtil = @import("org/allbinary/logic/io/file/FileWrapperUtil.zig
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const Document = @import("org/w3c/dom/Document.zig").Document;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //name="inputAutomationConfiguration", 
 pub const InputAutomationConfiguration = struct {
@@ -56,8 +57,14 @@ pub const InputAutomationConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -78,18 +85,18 @@ pub const InputAutomationConfiguration = struct {
     
 
     pub fn getInputAutomationModuleConfigurationList(self: *Self) ?*List {
-        return self.inputAutomationModuleConfigurationList;
+        return Inheritance.upcast(?*List, self.inputAutomationModuleConfigurationList);
     }
     
 
     // throws Exception
     pub fn save(self: *Self) void {
-        const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create());
+        const document: ?*Document = Inheritance.upcast(?*Document, DomDocumentHelper.create_Method());
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ InputAutomationConfiguration.FILENAME });
-        _ = Inheritance.call(FileUtil.getInstance().?, "copy", .{ Inheritance.callStatic(AbPath, "create2", .{ file.?.getAbsolutePath(), StringUtil.getInstance().?.EMPTY_STRING }), Inheritance.callStatic(AbPath, "create2", .{ String.plus(file.?.getAbsolutePath(), String.literal(".bak.xml")), StringUtil.getInstance().?.EMPTY_STRING }) });
-        const jaxbContext: ?*JAXBContext = Inheritance.upcast(?*JAXBContext, Inheritance.callStatic(JAXBContext, "newInstance", .{ InputAutomationConfiguration }));
+        _ = Inheritance.call(FileUtil.getInstance().?, "copy", .{ Inheritance.callStatic(AbPath, "create2", .{ file.?.getAbsolutePath(), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }), Inheritance.callStatic(AbPath, "create2", .{ String.plus(file.?.getAbsolutePath(), String.literal(".bak.xml")), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }) });
+        const jaxbContext: ?*JAXBContext = Inheritance.upcast(?*JAXBContext, Inheritance.callStatic(JAXBContext, "newInstance", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationConfiguration)))) }));
         const marshaller: ?*Marshaller = Inheritance.upcast(?*Marshaller, jaxbContext.?.createMarshaller());
-        _ = Inheritance.call(marshaller.?, "setProperty", .{ Marshaller.JAXB_FORMATTED_OUTPUT, true });
+        _ = Inheritance.call(marshaller.?, "setProperty", .{ (jclinit_N67047: { Inheritance.clinit(Marshaller); break :jclinit_N67047 Inheritance.Declaring(Marshaller, "JAXB_FORMATTED_OUTPUT").JAXB_FORMATTED_OUTPUT; }), true });
         _ = Inheritance.call(marshaller.?, "marshal", .{ self, document });
         _ = Inheritance.callStatic(DomDocumentFileHelper, "save", .{ Inheritance.callStatic(FileWrapperUtil, "wrapFile", .{ file }), document });
     }

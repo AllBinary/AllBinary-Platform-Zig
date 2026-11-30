@@ -30,8 +30,8 @@ pub const StoreFrontInventoryStatisticsInterface = struct {
     object: Object,
     base: TableMappingInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNumberFn: *const fn (pointer: *anyopaque) ?*Long,
-    getTotalFn: *const fn (pointer: *anyopaque) ?*Money,
+    getNumberFn: *const fn (interface_pointer: *anyopaque) ?*Long,
+    getTotalFn: *const fn (interface_pointer: *anyopaque) ?*Money,
 
     pub fn getNumber(self: *Self) ?*Long {
         return self.getNumberFn(self.pointer);
@@ -47,18 +47,19 @@ pub const StoreFrontInventoryStatisticsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getNumber(pointer: *anyopaque) ?*Long {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getNumber(interface_pointer: *anyopaque) ?*Long {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Long, Inheritance.receiver(implementation, "getNumber").getNumber());
             }
-            fn getTotal(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTotal(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getTotal").getTotal());
             }
         };

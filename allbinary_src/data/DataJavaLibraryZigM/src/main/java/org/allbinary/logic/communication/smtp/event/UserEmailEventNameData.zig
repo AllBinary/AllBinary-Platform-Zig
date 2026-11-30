@@ -21,38 +21,39 @@ const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 const OrderHistoryData = @import("org/allbinary/business/user/commerce/inventory/order/OrderHistoryData.zig").OrderHistoryData;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailEventNameData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.smtp.event.UserEmailEventNameData";
     eventNameId: i32 = 0,
     eventHandlerName: ?*String = null,
-    var userNameEvenNameHashMap: ?*HashMap = undefined;
+    var userNameEvenNameHashMap: ?*HashMap = null;
     var nextId: i32 = 0;
-    pub var INSTALLER: ?*UserEmailEventNameData = undefined;
-    pub var EXCEPTION: ?*UserEmailEventNameData = undefined;
-    pub var LOGGEDEXCEPTION: ?*UserEmailEventNameData = undefined;
-    pub var ERROR: ?*UserEmailEventNameData = undefined;
-    pub var OUTOFMEMORY: ?*UserEmailEventNameData = undefined;
-    pub var ADMINGENERATINGSTATICPAGES: ?*UserEmailEventNameData = undefined;
-    pub var STOREERROROCCURRED: ?*UserEmailEventNameData = undefined;
-    pub var STOREOUTOFMEMORY: ?*UserEmailEventNameData = undefined;
-    pub var STORECREATED: ?*UserEmailEventNameData = undefined;
-    pub var STOREOPENED: ?*UserEmailEventNameData = undefined;
-    pub var STORECLOSED: ?*UserEmailEventNameData = undefined;
-    pub var STOREGENERATINGSTATICPAGES: ?*UserEmailEventNameData = undefined;
-    pub var PRODUCTISOUT: ?*UserEmailEventNameData = undefined;
-    pub var PRODUCTISAVAILABLE: ?*UserEmailEventNameData = undefined;
-    pub var PRODUCTISOLD: ?*UserEmailEventNameData = undefined;
-    pub var PRODUCTISONSALE: ?*UserEmailEventNameData = undefined;
-    pub var PRODUCTSALEISOVER: ?*UserEmailEventNameData = undefined;
-    pub var ORDERPREPROCESSING: ?*UserEmailEventNameData = undefined;
-    pub var ORDERPROCESSING: ?*UserEmailEventNameData = undefined;
-    pub var ORDERCANCELLED: ?*UserEmailEventNameData = undefined;
-    pub var ORDERPARTIALLYSHIPPED: ?*UserEmailEventNameData = undefined;
-    pub var ORDERSHIPPED: ?*UserEmailEventNameData = undefined;
-    pub var QUOTEREQUEST: ?*UserEmailEventNameData = undefined;
-    pub var NEWPASSWORD: ?*UserEmailEventNameData = undefined;
+    pub var INSTALLER: ?*UserEmailEventNameData = null;
+    pub var EXCEPTION: ?*UserEmailEventNameData = null;
+    pub var LOGGEDEXCEPTION: ?*UserEmailEventNameData = null;
+    pub var ERROR: ?*UserEmailEventNameData = null;
+    pub var OUTOFMEMORY: ?*UserEmailEventNameData = null;
+    pub var ADMINGENERATINGSTATICPAGES: ?*UserEmailEventNameData = null;
+    pub var STOREERROROCCURRED: ?*UserEmailEventNameData = null;
+    pub var STOREOUTOFMEMORY: ?*UserEmailEventNameData = null;
+    pub var STORECREATED: ?*UserEmailEventNameData = null;
+    pub var STOREOPENED: ?*UserEmailEventNameData = null;
+    pub var STORECLOSED: ?*UserEmailEventNameData = null;
+    pub var STOREGENERATINGSTATICPAGES: ?*UserEmailEventNameData = null;
+    pub var PRODUCTISOUT: ?*UserEmailEventNameData = null;
+    pub var PRODUCTISAVAILABLE: ?*UserEmailEventNameData = null;
+    pub var PRODUCTISOLD: ?*UserEmailEventNameData = null;
+    pub var PRODUCTISONSALE: ?*UserEmailEventNameData = null;
+    pub var PRODUCTSALEISOVER: ?*UserEmailEventNameData = null;
+    pub var ORDERPREPROCESSING: ?*UserEmailEventNameData = null;
+    pub var ORDERPROCESSING: ?*UserEmailEventNameData = null;
+    pub var ORDERCANCELLED: ?*UserEmailEventNameData = null;
+    pub var ORDERPARTIALLYSHIPPED: ?*UserEmailEventNameData = null;
+    pub var ORDERSHIPPED: ?*UserEmailEventNameData = null;
+    pub var QUOTEREQUEST: ?*UserEmailEventNameData = null;
+    pub var NEWPASSWORD: ?*UserEmailEventNameData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
@@ -74,13 +75,20 @@ pub const UserEmailEventNameData = struct {
         PRODUCTISOLD = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ String.literal("Product Is Old") });
         PRODUCTISONSALE = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ String.literal("Product Is On Sale") });
         PRODUCTSALEISOVER = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ String.literal("Product Sale Is Over") });
-        ORDERPREPROCESSING = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ OrderHistoryData.PREPROCESSING });
-        ORDERPROCESSING = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ OrderHistoryData.PROCESSING });
-        ORDERCANCELLED = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ OrderHistoryData.CANCELLED });
-        ORDERPARTIALLYSHIPPED = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ OrderHistoryData.PARTIALLYSHIPPED });
-        ORDERSHIPPED = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ OrderHistoryData.SHIPPED });
+        ORDERPREPROCESSING = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ (jclinit_N67076: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67076 Inheritance.Declaring(OrderHistoryData, "PREPROCESSING").PREPROCESSING; }) });
+        ORDERPROCESSING = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ (jclinit_N67145: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67145 Inheritance.Declaring(OrderHistoryData, "PROCESSING").PROCESSING; }) });
+        ORDERCANCELLED = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ (jclinit_N67214: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67214 Inheritance.Declaring(OrderHistoryData, "CANCELLED").CANCELLED; }) });
+        ORDERPARTIALLYSHIPPED = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ (jclinit_N67283: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67283 Inheritance.Declaring(OrderHistoryData, "PARTIALLYSHIPPED").PARTIALLYSHIPPED; }) });
+        ORDERSHIPPED = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ (jclinit_N67352: { Inheritance.clinit(OrderHistoryData); break :jclinit_N67352 Inheritance.Declaring(OrderHistoryData, "SHIPPED").SHIPPED; }) });
         QUOTEREQUEST = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ String.literal("Quote Request") });
         NEWPASSWORD = Inheritance.callStatic(UserEmailEventNameData, "create1", .{ String.literal("New Password") });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -90,13 +98,20 @@ pub const UserEmailEventNameData = struct {
     
 
     pub fn create1(eventHandlerName: ?*String) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(eventHandlerName);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, eventHandlerName: ?*String) void {
+        _ = &this;
         this.initFields();
         this.eventHandlerName = eventHandlerName;
         _ = this.initNextId();
         _ = Inheritance.call(UserEmailEventNameData.userNameEvenNameHashMap.?, "put", .{ this.eventHandlerName, this });
-        return this;
     }
     
 
@@ -110,27 +125,28 @@ pub const UserEmailEventNameData = struct {
     
 
     pub fn isEvent(self: *Self, userEmailEventNameString: ?*String) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.call(UserEmailEventNameData.userNameEvenNameHashMap.?, "containsKey", .{ userEmailEventNameString });
     }
     
 
     // throws Exception
     pub fn getInstance(userEmailEventNameString: ?*String) ?*UserEmailEventNameData {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        const userEmailEventNameData: ?*UserEmailEventNameData = Inheritance.cast(?*UserEmailEventNameData, Inheritance.call(UserEmailEventNameData.userNameEvenNameHashMap.?, "get", .{ userEmailEventNameString }));
-        if (userEmailEventNameData == null) {
+        const userEmailEventNameData: ?*UserEmailEventNameData = Inheritance.upcast(?*UserEmailEventNameData, Inheritance.cast(?*UserEmailEventNameData, Inheritance.call(UserEmailEventNameData.userNameEvenNameHashMap.?, "get", .{ userEmailEventNameString })));
+        if (Object.isNull(userEmailEventNameData)) {
             std.debug.panic("{any}", .{error.Exception});
         } else {
-            return userEmailEventNameData;
+            return Inheritance.upcast(?*UserEmailEventNameData, userEmailEventNameData);
         }
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.eventHandlerName;
+        return Inheritance.upcast(?*String, self.eventHandlerName);
     }
 };
 

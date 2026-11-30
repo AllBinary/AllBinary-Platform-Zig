@@ -30,11 +30,18 @@ pub const GameKeyCompleteMotionGestureInputEventFactory = struct {
     pub const java_name = "org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEventFactory";
     logUtil: ?*LogUtil = null,
     eventList: ?*BasicArrayList = null,
-    var SINGLETON: ?*GameKeyCompleteMotionGestureInputEventFactory = undefined;
+    var SINGLETON: ?*GameKeyCompleteMotionGestureInputEventFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = GameKeyCompleteMotionGestureInputEventFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const GameKeyCompleteMotionGestureInputEventFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*GameKeyCompleteMotionGestureInputEventFactory {
-        return Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEventFactory, GameKeyCompleteMotionGestureInputEventFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEventFactory, Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEventFactory, GameKeyCompleteMotionGestureInputEventFactory.SINGLETON));
     }
     
 
@@ -65,7 +80,7 @@ pub const GameKeyCompleteMotionGestureInputEventFactory = struct {
         {
             var index: i32 = self.eventList.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.fieldPointer(self.eventList.?, "objectArray").*[@intCast(index)]);
+            const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.fieldPointer(self.eventList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "update").update();
             }
         }

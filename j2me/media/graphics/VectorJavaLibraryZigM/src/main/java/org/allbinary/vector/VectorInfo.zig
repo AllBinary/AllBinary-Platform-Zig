@@ -39,12 +39,18 @@ pub const VectorInfo = struct {
     pub fn create4(width: i32, height: i32, points: [][]i32, totalFrames: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(width, height, points, totalFrames);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, width: i32, height: i32, points: [][]i32, totalFrames: i32) void {
+        _ = &this;
         this.initFields();
         this.width = width;
         this.height = height;
         this.points = points;
         this.totalFrames = totalFrames;
-        return this;
     }
     
 

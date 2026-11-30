@@ -21,11 +21,12 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const Graphics2D = @import("java/awt/Graphics2D.zig").Graphics2D;
 // const AffineTransform = @import("java/awt/geom/AffineTransform.zig").AffineTransform;
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const ImageCache = @import("org/allbinary/image/ImageCache.zig").ImageCache;
 const ImageCreationUtil = @import("org/allbinary/media/image/ImageCreationUtil.zig").ImageCreationUtil;
 const ImageJ2SEUtil = @import("org/allbinary/media/image/ImageJ2SEUtil.zig").ImageJ2SEUtil;
 const ImageUtil = @import("org/allbinary/media/image/ImageUtil.zig").ImageUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageScaleUtil = struct {
     const Self = @This();
@@ -33,11 +34,18 @@ pub const ImageScaleUtil = struct {
     imageUtil: ?*ImageUtil = null,
     imageJ2SEUtil: ?*ImageJ2SEUtil = null,
     imageCreationUtil: ?*ImageCreationUtil = null,
-    var instance: ?*ImageScaleUtil = undefined;
+    var instance: ?*ImageScaleUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageScaleUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,15 +56,23 @@ pub const ImageScaleUtil = struct {
     
 
     pub fn getInstance() ?*ImageScaleUtil {
-        return Inheritance.upcast(?*ImageScaleUtil, ImageScaleUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageScaleUtil, Inheritance.upcast(?*ImageScaleUtil, ImageScaleUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -75,12 +91,12 @@ pub const ImageScaleUtil = struct {
         const scaleY: f32 = scaleNominatorY / scaleDenominatorY;
         var image: ?*Image = null;
         if (cached) {
-            image = Inheritance.upcast(@TypeOf(image), Inheritance.call(imageCache.?, "get", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name), @as(i32, @intFromFloat((@as(f32, @floatFromInt(width)) * scaleX))), @as(i32, @intFromFloat((@as(f32, @floatFromInt(height)) * scaleY))) }));
+            image = Inheritance.upcast(@TypeOf(image), Inheritance.call(imageCache.?, "get", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name), @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(width))) * scaleX))), @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(height))) * scaleY))) }));
         } else {
-            image = Inheritance.upcast(@TypeOf(image), Inheritance.call(imageCache.?, "get", .{ String.literal("createImage"), @as(i32, @intFromFloat((@as(f32, @floatFromInt(width)) * scaleX))), @as(i32, @intFromFloat((@as(f32, @floatFromInt(height)) * scaleY))) }));
+            image = Inheritance.upcast(@TypeOf(image), Inheritance.call(imageCache.?, "get", .{ String.literal("createImage"), @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(width))) * scaleX))), @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(height))) * scaleY))) }));
         }
         _ = Inheritance.call(self, "scale", .{ originalImage, image, scaleX, scaleY, true });
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
@@ -88,7 +104,7 @@ pub const ImageScaleUtil = struct {
     pub fn scale2(self: *Self, originalImage: ?*Image, originalImageArray: []?*Image, ximageToShowArray: []?*Image, unused: i32, scaleX: f32, scaleY: f32, maxScaleX: f32, maxScaleY: f32) void {
         _ = ximageToShowArray;
         _ = unused;
-        if (maxScaleX * originalImage.?.getWidth() > originalImageArray[@intCast(0)].?.getWidth() or maxScaleY * originalImage.?.getHeight() > originalImageArray[@intCast(0)].?.getHeight()) {
+        if (Inheritance.arithmetic(.greater, maxScaleX * Inheritance.number(f32, originalImage.?.getWidth()), originalImageArray[@intCast(0)].?.getWidth()) or Inheritance.arithmetic(.greater, maxScaleY * Inheritance.number(f32, originalImage.?.getHeight()), originalImageArray[@intCast(0)].?.getHeight())) {
             originalImageArray[@intCast(0)] = Inheritance.upcast(@TypeOf(originalImageArray[@intCast(0)]), Inheritance.call(self.imageCreationUtil.?, "createImage", .{ originalImage.?.getWidth(), originalImage.?.getHeight(), maxScaleX, maxScaleY }));
         }
         _ = Inheritance.call(self, "scale", .{ originalImage, originalImageArray[@intCast(0)], scaleX, scaleY, false });
@@ -101,7 +117,7 @@ pub const ImageScaleUtil = struct {
         const at: ?*AffineTransform = Inheritance.upcast(?*AffineTransform, Inheritance.callStatic(AffineTransform, "getScaleInstance", .{ scaleX, scaleY }));
         const g: ?*Graphics2D = Inheritance.upcast(?*Graphics2D, newBufferedImage.?.createGraphics());
         if (clear) {
-            _ = Inheritance.call(g.?, "setBackground", .{ self.imageJ2SEUtil.?.TRANSPARENT_COLOR });
+            _ = Inheritance.call(g.?, "setBackground", .{ Inheritance.fieldPointer(self.imageJ2SEUtil.?, "TRANSPARENT_COLOR").* });
             _ = Inheritance.call(g.?, "clearRect", .{ 0, 0, newBufferedImage.?.getWidth(), newBufferedImage.?.getHeight() });
         }
         _ = Inheritance.call(g.?, "drawRenderedImage", .{ bufferedImage, at });

@@ -37,15 +37,21 @@ pub const AllBinaryRendererBase3 = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn update(self: *Self, gl: ?*GL10) void {
         while (self.list.?.size() > 0) {
-            const openGLESImage: ?*OpenGLESImage = Inheritance.cast(?*OpenGLESImage, Inheritance.call(self.list.?, "removeAt", .{ 0 }));
+            const openGLESImage: ?*OpenGLESImage = Inheritance.upcast(?*OpenGLESImage, Inheritance.cast(?*OpenGLESImage, Inheritance.call(self.list.?, "removeAt", .{ 0 })));
             if (!Object.isNull(openGLESImage)) {
                 _ = Inheritance.call(openGLESImage.?, "set", .{ gl });
             }

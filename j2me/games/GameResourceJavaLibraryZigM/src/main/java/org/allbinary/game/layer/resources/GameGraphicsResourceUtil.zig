@@ -37,11 +37,18 @@ pub const GameGraphicsResourceUtil = struct {
     SPRITE: ?*String = null,
     QUARTER: ?*String = null,
     name: ?*String = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -53,16 +60,25 @@ pub const GameGraphicsResourceUtil = struct {
     
 
     pub fn getInstance() ?*GameGraphicsResourceUtil {
+        Self.jclinit();
         if (Object.same(GameGraphicsResourceUtil.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             GameGraphicsResourceUtil.instance = Inheritance.upcast(@TypeOf(GameGraphicsResourceUtil.instance), GameGraphicsResourceUtil.create());
         }
-        return Inheritance.cast(?*GameGraphicsResourceUtil, GameGraphicsResourceUtil.instance);
+        return Inheritance.upcast(?*GameGraphicsResourceUtil, Inheritance.upcast(?*GameGraphicsResourceUtil, Inheritance.cast(?*GameGraphicsResourceUtil, GameGraphicsResourceUtil.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             this.name = Inheritance.upcast(@TypeOf(this.name), this.getString());
@@ -70,7 +86,6 @@ pub const GameGraphicsResourceUtil = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
-        return this;
     }
     
 
@@ -107,19 +122,19 @@ pub const GameGraphicsResourceUtil = struct {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.QUARTER });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.SPRITE });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("None/Unknown Sub Image Resource Type Specified"); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("None/Unknown Sub Image Resource Type Specified") }; break :exception error.Exception; }});
             }
         } else if (Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed()) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CanvasStrings.getInstance().?, "OBJ_MODEL").* });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("None/Unknown Main Image Resource Type Specified"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("None/Unknown Main Image Resource Type Specified") }; break :exception error.Exception; }});
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

@@ -30,43 +30,59 @@ pub const TrueTypeFontUtil = struct {
     pub const java_name = "org.allbinary.emulator.device.TrueTypeFontUtil";
     base: TrueTypeFontUtilBase = undefined,
     fontImage: ?*OpenGLESImage = null,
-    var instance: ?*TrueTypeFontUtil = undefined;
+    var instance: ?*TrueTypeFontUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TrueTypeFontUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(TrueTypeFontUtilBase);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
-        this.fontImage = Inheritance.upcast(?*OpenGLESImage, OpenGLESImage.NULL_OPENGL_IMAGE);
+        this.fontImage = Inheritance.upcast(?*OpenGLESImage, (jclinit_N65828: { Inheritance.clinit(OpenGLESImage); break :jclinit_N65828 Inheritance.Declaring(OpenGLESImage, "NULL_OPENGL_IMAGE").NULL_OPENGL_IMAGE; }));
     }
     
 
     pub fn getInstance() ?*TrueTypeFontUtil {
-        return Inheritance.upcast(?*TrueTypeFontUtil, TrueTypeFontUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TrueTypeFontUtil, Inheritance.upcast(?*TrueTypeFontUtil, TrueTypeFontUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TrueTypeFontUtilBase, "create1", .{ 1 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ 1 });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getAsTextureSize(self: *Self, textureSize: i32) i32 {
         _ = textureSize;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getCellSize(self: *Self, cellSize: i32) i32 {
         _ = cellSize;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -76,13 +92,13 @@ pub const TrueTypeFontUtil = struct {
         _ = fontSize;
         _ = cellSize;
         _ = basicColor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn saveFontAtlasAsFile(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -91,7 +107,7 @@ pub const TrueTypeFontUtil = struct {
         _ = filename;
         _ = cellSize;
         _ = basicColor;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -99,7 +115,7 @@ pub const TrueTypeFontUtil = struct {
     pub fn getFontWidths(self: *Self, filename: ?*String, fontSize: i32) []i32 {
         _ = filename;
         _ = fontSize;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

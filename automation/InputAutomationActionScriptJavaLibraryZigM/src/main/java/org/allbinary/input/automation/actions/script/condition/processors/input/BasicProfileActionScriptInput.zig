@@ -19,8 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Iterator = @import("java/util/Iterator.zig").Iterator;
-// const Set = @import("java/util/Set.zig").Set;
+const Iterator = @import("java/util/Iterator.zig").Iterator;
+const Set = @import("java/util/Set.zig").Set;
 const DomNodeHelper = @import("org/allbinary/data/tree/dom/DomNodeHelper.zig").DomNodeHelper;
 const DomSearchHelper = @import("org/allbinary/data/tree/dom/DomSearchHelper.zig").DomSearchHelper;
 const ModDomHelper = @import("org/allbinary/data/tree/dom/ModDomHelper.zig").ModDomHelper;
@@ -37,6 +37,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const GenericProfileActionScriptInputData = @import("org/allbinary/input/automation/actions/script/condition/processors/input/GenericProfileActionScriptInputData.zig").GenericProfileActionScriptInputData;
 const ProfileActionScriptInputInterface = @import("org/allbinary/input/automation/actions/script/condition/processors/input/ProfileActionScriptInputInterface.zig").ProfileActionScriptInputInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicProfileActionScriptInput = struct {
     const Self = @This();
@@ -58,13 +59,20 @@ pub const BasicProfileActionScriptInput = struct {
     pub fn create2(label: ?*String, node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptProcessor, "create2", .{ label, node }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(label, node);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, label: ?*String, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ label, node });
         this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(this, "commonStrings").*.?.START, label), this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
-        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ GenericProfileActionScriptInputData.TYPE, node.?.getChildNodes() }));
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, label), this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
+        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66363: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N66363 Inheritance.Declaring(GenericProfileActionScriptInputData, "TYPE").TYPE; }), node.?.getChildNodes() }));
         const inputTypeString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ actionNode }));
-        const timeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ GenericProfileActionScriptInputData.DELAY, node.?.getChildNodes() }));
-        if (timeNode != null) {
+        const timeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ (jclinit_N66509: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N66509 Inheritance.Declaring(GenericProfileActionScriptInputData, "DELAY").DELAY; }), node.?.getChildNodes() }));
+        if (!Object.isNull(timeNode)) {
             const delayString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ timeNode }));
             _ = Inheritance.call(this, "setTime", .{ Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ delayString }).?, "intValue").intValue() });
         } else {
@@ -72,24 +80,29 @@ pub const BasicProfileActionScriptInput = struct {
         }
         _ = Inheritance.call(this, "setInputRobotInterface", .{ Inheritance.call(InputRobotFactory.getInstance().?, "get", .{ inputTypeString }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create1(label: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptProcessor, "create1", .{ label }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(label);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, label: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ label });
         this.initFields();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(this, "commonStrings").*.?.START, label), this, Inheritance.fieldPointer(this, "commonStrings").*.?.CONSTRUCTOR });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, label), this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         const inputRobotFactory: ?*InputRobotFactory = Inheritance.upcast(?*InputRobotFactory, InputRobotFactory.getInstance());
-        const hashtable: ?*ABHashtable = Inheritance.cast(?*ABHashtable, inputRobotFactory.?.get());
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.cast(?*ABHashtable, inputRobotFactory.?.get()));
         const set: ?*Set = Inheritance.upcast(?*Set, Inheritance.receiver(hashtable.?, "keySet").keySet());
         const iterator: ?*Iterator = Inheritance.upcast(?*Iterator, set.?.iterator());
         _ = Inheritance.call(this, "setInputRobotInterface", .{ Inheritance.call(inputRobotFactory.?, "get", .{ Inheritance.cast(?*String, iterator.?.next()) }) });
         _ = Inheritance.call(this, "setTime", .{ 0 });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -105,17 +118,17 @@ pub const BasicProfileActionScriptInput = struct {
 
     pub fn BasicProfileActionScriptInput_toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ GenericProfileActionScriptInputData.TYPE, Inheritance.receiverOf(self.getInputRobotInterface().?, "getName").getName() });
-        _ = Inheritance.call(hashMap.?, "put", .{ GenericProfileActionScriptInputData.DELAY, String.valueOf(self.getTime()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N67540: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N67540 Inheritance.Declaring(GenericProfileActionScriptInputData, "TYPE").TYPE; }), Inheritance.receiverOf(self.getInputRobotInterface().?, "getName").getName() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N67598: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N67598 Inheritance.Declaring(GenericProfileActionScriptInputData, "DELAY").DELAY; }), String.valueOf(self.getTime()) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, GenericProfileActionScriptInputData.NAME, self.BasicProfileActionScriptInput_toHashMap() }));
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, (jclinit_N67787: { Inheritance.clinit(GenericProfileActionScriptInputData); break :jclinit_N67787 Inheritance.Declaring(GenericProfileActionScriptInputData, "NAME").NAME; }), self.BasicProfileActionScriptInput_toHashMap() }));
+        return Inheritance.upcast(?*Node, node);
     }
     
 
@@ -125,21 +138,21 @@ pub const BasicProfileActionScriptInput = struct {
     
 
     pub fn getInputRobotInterface(self: *Self) ?*InputRobotInterface {
-        return self.inputRobotInterface;
+        return Inheritance.upcast(?*InputRobotInterface, self.inputRobotInterface);
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.base.toString() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Input Type: ") });
-        if (self.getInputRobotInterface() != null) {
+        if (!Object.isNull(self.getInputRobotInterface())) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(self.getInputRobotInterface().?, "getName").getName() });
         } else {
-            _ = Inheritance.call(stringBuffer.?, "append", .{ StringUtil.getInstance().?.NULL_STRING });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").* });
         }
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Time: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ @as(i64, @intCast(self.getTime())) });
+        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, self.getTime()) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

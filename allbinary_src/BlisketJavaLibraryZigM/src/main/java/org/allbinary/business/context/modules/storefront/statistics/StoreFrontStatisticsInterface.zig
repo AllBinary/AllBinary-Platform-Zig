@@ -30,10 +30,10 @@ pub const StoreFrontStatisticsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getAdvertisementsFn: *const fn (pointer: *anyopaque) ?*StoreFrontAdvertisementsStatisticsInterface,
-    getUsersFn: *const fn (pointer: *anyopaque) ?*StoreFrontUsersStatisticsInterface,
-    getInventoryFn: *const fn (pointer: *anyopaque) ?*StoreFrontInventoryStatisticsInterface,
-    getOrdersFn: *const fn (pointer: *anyopaque) ?*StoreFrontOrdersHistoryStatisticsInterface,
+    getAdvertisementsFn: *const fn (interface_pointer: *anyopaque) ?*StoreFrontAdvertisementsStatisticsInterface,
+    getUsersFn: *const fn (interface_pointer: *anyopaque) ?*StoreFrontUsersStatisticsInterface,
+    getInventoryFn: *const fn (interface_pointer: *anyopaque) ?*StoreFrontInventoryStatisticsInterface,
+    getOrdersFn: *const fn (interface_pointer: *anyopaque) ?*StoreFrontOrdersHistoryStatisticsInterface,
 
     pub fn getAdvertisements(self: *Self) ?*StoreFrontAdvertisementsStatisticsInterface {
         return self.getAdvertisementsFn(self.pointer);
@@ -57,26 +57,27 @@ pub const StoreFrontStatisticsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getAdvertisements(pointer: *anyopaque) ?*StoreFrontAdvertisementsStatisticsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAdvertisements(interface_pointer: *anyopaque) ?*StoreFrontAdvertisementsStatisticsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StoreFrontAdvertisementsStatisticsInterface, Inheritance.receiver(implementation, "getAdvertisements").getAdvertisements());
             }
-            fn getUsers(pointer: *anyopaque) ?*StoreFrontUsersStatisticsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUsers(interface_pointer: *anyopaque) ?*StoreFrontUsersStatisticsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StoreFrontUsersStatisticsInterface, Inheritance.receiver(implementation, "getUsers").getUsers());
             }
-            fn getInventory(pointer: *anyopaque) ?*StoreFrontInventoryStatisticsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getInventory(interface_pointer: *anyopaque) ?*StoreFrontInventoryStatisticsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StoreFrontInventoryStatisticsInterface, Inheritance.receiver(implementation, "getInventory").getInventory());
             }
-            fn getOrders(pointer: *anyopaque) ?*StoreFrontOrdersHistoryStatisticsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getOrders(interface_pointer: *anyopaque) ?*StoreFrontOrdersHistoryStatisticsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*StoreFrontOrdersHistoryStatisticsInterface, Inheritance.receiver(implementation, "getOrders").getOrders());
             }
         };

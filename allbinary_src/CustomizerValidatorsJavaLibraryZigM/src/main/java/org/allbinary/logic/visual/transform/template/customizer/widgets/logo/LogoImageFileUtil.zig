@@ -18,12 +18,13 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const ByteArrayInputStream = @import("java/io/ByteArrayInputStream.zig").ByteArrayInputStream;
+const ByteArrayInputStream = @import("java/io/ByteArrayInputStream.zig").ByteArrayInputStream;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const FileUtil = @import("org/allbinary/logic/io/file/FileUtil.zig").FileUtil;
 const Directory = @import("org/allbinary/logic/io/file/directory/Directory.zig").Directory;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const FileItem = @import("org/apache/commons/fileupload/FileItem.zig").FileItem;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LogoImageFileUtil = struct {
     const Self = @This();
@@ -42,20 +43,26 @@ pub const LogoImageFileUtil = struct {
     pub fn create2(imageAbPath: ?*AbPath, imageFile: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(imageAbPath, imageFile);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, imageAbPath: ?*AbPath, imageFile: ?*String) void {
+        _ = &this;
         this.initFields();
         this.fileName = imageFile;
         this.imageFileAbPath = imageAbPath;
-        return this;
     }
     
 
     // throws Exception
     pub fn saveFiles(self: *Self, fileItem: ?*FileItem) void {
-        if (self.fileName == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Image File Name Was Null"); break :exception error.Exception; }});
+        if (Object.isNull(self.fileName)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Image File Name Was Null") }; break :exception error.Exception; }});
         }
-        if (!Inheritance.call(self.directory.?, "create", .{ self.imageFileAbPath })) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Unable to save file to non creatable directory"); break :exception error.Exception; }});
+        if (!Inheritance.call(self.directory.?, "create_Method", .{ self.imageFileAbPath })) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Unable to save file to non creatable directory") }; break :exception error.Exception; }});
         }
         const originalImageFile: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ String.plus(Object.toString(Object.of(self.imageFileAbPath)), self.fileName) }));
         _ = originalImageFile.?.createNewFile();

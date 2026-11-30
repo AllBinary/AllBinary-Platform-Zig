@@ -36,6 +36,13 @@ pub const ImageColorResults = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setColorRange", .{ ColorRange.create() });
         _ = Inheritance.call(this.getColorRange().?, "setMaxRed", .{ -1 });
@@ -45,12 +52,11 @@ pub const ImageColorResults = struct {
         _ = Inheritance.call(this.getColorRange().?, "setMinGreen", .{ 256 });
         _ = Inheritance.call(this.getColorRange().?, "setMinBlue", .{ 256 });
         _ = Inheritance.call(this, "setColorAverage", .{ ColorAverage.create() });
-        return this;
     }
     
 
     pub fn getColorRange(self: *Self) ?*ColorRange {
-        return self.colorRange;
+        return Inheritance.upcast(?*ColorRange, self.colorRange);
     }
     
 
@@ -60,7 +66,7 @@ pub const ImageColorResults = struct {
     
 
     pub fn getColorAverage(self: *Self) ?*ColorAverage {
-        return self.colorAverage;
+        return Inheritance.upcast(?*ColorAverage, self.colorAverage);
     }
     
 

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Method = @import("java/lang/reflect/Method.zig").Method;
+const Method = @import("java/lang/reflect/Method.zig").Method;
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const JspTagException = @import("javax/servlet/jsp/JspTagException.zig").JspTagException;
 const BasicTextEmailHelperFactory = @import("admin/taghelpers/BasicTextEmailHelperFactory.zig").BasicTextEmailHelperFactory;
@@ -26,6 +26,9 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CustomTagSupport = @import("tags/CustomTagSupport.zig").CustomTagSupport;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicTextEmailTag = struct {
     const Self = @This();
@@ -45,10 +48,16 @@ pub const BasicTextEmailTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomTagSupport.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -68,16 +77,16 @@ pub const BasicTextEmailTag = struct {
             _ = Inheritance.call(propertiesHashMap.?, "put", .{ String.literal("Subject"), self.subject });
             _ = Inheritance.call(propertiesHashMap.?, "put", .{ String.literal("Body"), self.body });
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(BasicTextEmailHelperFactory.create(), "getInstance", .{ propertiesHashMap, Inheritance.fieldPointer(self, "pageContext").* }));
-            const method: ?*Method = Inheritance.upcast(?*Method, Inheritance.call(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getMethod", .{ String.literal("send"), null }));
+            const method: ?*Method = Inheritance.upcast(?*Method, @import("java/lang/Class.zig").Class.getMethodOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))), .{ String.literal("send"), null }));
             _ = Inheritance.call(method.?, "invoke", .{ anyType, null });
             return String.literal("Email Sent");
         }
         // catch (Exception e):
 //             const @"error": ?*String = String.literal("Failed to Send Email."); _ = @"error";
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("send()"), e });
+//             if (Inheritance.call((jclinit_N66521: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66521 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("send()"), e });
 //             }
-//             return @"error";
+//             return Inheritance.upcast(?*String, @"error");
     }
     
 
@@ -85,11 +94,11 @@ pub const BasicTextEmailTag = struct {
     pub fn doStartTag(self: *Self) i32 {
         { // try
             _ = Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "pageContext").*.?, "getOut").getOut().?, "print", .{ self.send() });
-            return SKIP_BODY;
+            return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

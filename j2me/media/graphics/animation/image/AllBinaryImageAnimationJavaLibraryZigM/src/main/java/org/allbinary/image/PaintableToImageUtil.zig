@@ -27,26 +27,41 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PaintableToImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.PaintableToImageUtil";
-    var instance: ?*PaintableToImageUtil = undefined;
+    var instance: ?*PaintableToImageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PaintableToImageUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getImage(paintableInterface: ?*PaintableInterface, width: i32, height: i32) ?*Image {
+        Self.jclinit();
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "get", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(PaintableToImageUtil.instance).?.class))).?))).name), width, height }));
         const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, image.?.getGraphics());
         _ = Inheritance.call(paintableInterface.?, "paint", .{ graphics });
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
 };
 

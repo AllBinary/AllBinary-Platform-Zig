@@ -16,11 +16,18 @@ pub const AnalogLocationInput = struct {
     rz: i32 = 0,
     rightTrigger: i32 = 0,
     leftTrigger: i32 = 0,
-    pub var NULL_ANALOG_LOCATION_INPUT: ?*AnalogLocationInput = undefined;
+    pub var NULL_ANALOG_LOCATION_INPUT: ?*AnalogLocationInput = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_ANALOG_LOCATION_INPUT = Inheritance.callStatic(AnalogLocationInput, "create1", .{ -1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -33,12 +40,19 @@ pub const AnalogLocationInput = struct {
     
 
     pub fn create1(playerId: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(playerId);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, playerId: i32) void {
+        _ = &this;
         this.initFields();
         this.playerId = playerId;
         this.customGPoint = Inheritance.callStatic(CustomGPoint, "create3", .{ 0, 0, 0 });
-        return this;
     }
     
 
@@ -48,7 +62,7 @@ pub const AnalogLocationInput = struct {
     
 
     pub fn getCustomGPoint(self: *Self) ?*CustomGPoint {
-        return self.customGPoint;
+        return Inheritance.upcast(?*CustomGPoint, self.customGPoint);
     }
     
 

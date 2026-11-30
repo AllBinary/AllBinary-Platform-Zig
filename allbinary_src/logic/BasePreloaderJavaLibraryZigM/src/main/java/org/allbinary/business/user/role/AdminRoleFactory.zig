@@ -36,11 +36,18 @@ pub const AdminRoleFactory = struct {
     adjusterManagementRoles: ?*BasicArrayList = null,
     shippingManagementRoles: ?*BasicArrayList = null,
     webManagementRoles: ?*BasicArrayList = null,
-    var instance: ?*AdminRoleFactory = undefined;
+    var instance: ?*AdminRoleFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AdminRoleFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -59,13 +66,22 @@ pub const AdminRoleFactory = struct {
     
 
     pub fn getInstance() ?*AdminRoleFactory {
-        return Inheritance.upcast(?*AdminRoleFactory, AdminRoleFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AdminRoleFactory, Inheritance.upcast(?*AdminRoleFactory, AdminRoleFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const basicUserRoleFactory: ?*BasicUserRoleFactory = Inheritance.upcast(?*BasicUserRoleFactory, BasicUserRoleFactory.getInstance());
         _ = Inheritance.call(this.adminRoles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "ADMINISTRATOR").* });
@@ -103,62 +119,61 @@ pub const AdminRoleFactory = struct {
         _ = Inheritance.call(this.webManagementRoles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "WEBMANAGER").* });
         _ = Inheritance.call(this.webManagementRoles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "WORKFLOWEDITOR").* });
         _ = Inheritance.call(this.webManagementRoles.?, "add", .{ Inheritance.fieldPointer(basicUserRoleFactory.?, "VIEWEDITOR").* });
-        return this;
     }
     
 
     pub fn getProductManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.productManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.productManagementRoles);
     }
     
 
     pub fn getAdminRoles(self: *Self) ?*BasicArrayList {
-        return self.adminRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.adminRoles);
     }
     
 
     pub fn getStoreAdminRoles(self: *Self) ?*BasicArrayList {
-        return self.storeAdminRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.storeAdminRoles);
     }
     
 
     pub fn getStoreManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.storeManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.storeManagementRoles);
     }
     
 
     pub fn getReviewManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.reviewManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.reviewManagementRoles);
     }
     
 
     pub fn getCustomerManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.customerManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.customerManagementRoles);
     }
     
 
     pub fn getWorkflowManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.workflowManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.workflowManagementRoles);
     }
     
 
     pub fn getWebManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.webManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.webManagementRoles);
     }
     
 
     pub fn getShippingManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.shippingManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.shippingManagementRoles);
     }
     
 
     pub fn getAdjusterManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.adjusterManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.adjusterManagementRoles);
     }
     
 
     pub fn getOrderManagementRoles(self: *Self) ?*BasicArrayList {
-        return self.orderManagementRoles;
+        return Inheritance.upcast(?*BasicArrayList, self.orderManagementRoles);
     }
 };
 

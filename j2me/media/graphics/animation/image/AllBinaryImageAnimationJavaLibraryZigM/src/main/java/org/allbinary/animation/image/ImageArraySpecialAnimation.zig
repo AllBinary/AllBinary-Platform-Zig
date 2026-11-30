@@ -47,11 +47,17 @@ pub const ImageArraySpecialAnimation = struct {
     pub fn create2(imageArray: []?*Image, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageArrayAnimation, "create2", .{ imageArray, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(imageArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, imageArray: []?*Image, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ imageArray, animationBehavior });
         this.initFields();
         _ = this.reset();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -97,7 +103,7 @@ pub const ImageArraySpecialAnimation = struct {
         var y = yParameter;
         x = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastHalfWidth").getLastHalfWidth(), (Inheritance.receiverOf(Inheritance.call(self, "getImage", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex() }).?, "getWidth").getWidth() >> @intCast(1)));
         y = 5;
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x, y });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
     }
 };
 

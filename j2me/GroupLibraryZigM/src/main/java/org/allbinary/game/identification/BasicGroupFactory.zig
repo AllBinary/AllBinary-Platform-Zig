@@ -34,20 +34,27 @@ pub const BasicGroupFactory = struct {
     ENEMY_ARRAY: []?*Group = &.{},
     ENEMY_ON_LEVEL_ARRAY: []?*Group = &.{},
     NONE_ARRAY: []?*Group = &.{},
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.NAME = String.literal("GROUP_NAME");
         this.NO_SUCH_GROUP = String.literal("No Such Group: ");
-        this.GOOD = Inheritance.callStatic(Group, "create2", .{ String.literal("Good Guys"), @as(i16, @intCast(0)) });
-        this.ENEMY = Inheritance.callStatic(Group, "create2", .{ String.literal("Bad Guys"), @as(i16, @intCast(1)) });
-        this.ENEMY_ON_LEVEL = Inheritance.callStatic(Group, "create2", .{ String.literal("Bad Guys on Level"), @as(i16, @intCast(2)) });
-        this.NONE = Inheritance.callStatic(Group, "create2", .{ String.literal("Not On A Team"), @as(i16, @intCast(3)) });
+        this.GOOD = Inheritance.callStatic(Group, "create2", .{ String.literal("Good Guys"), Inheritance.number(i16, 0) });
+        this.ENEMY = Inheritance.callStatic(Group, "create2", .{ String.literal("Bad Guys"), Inheritance.number(i16, 1) });
+        this.ENEMY_ON_LEVEL = Inheritance.callStatic(Group, "create2", .{ String.literal("Bad Guys on Level"), Inheritance.number(i16, 2) });
+        this.NONE = Inheritance.callStatic(Group, "create2", .{ String.literal("Not On A Team"), Inheritance.number(i16, 3) });
         this.GOOD_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.GOOD) })[0..];
         this.ENEMY_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.ENEMY) })[0..];
         this.ENEMY_ON_LEVEL_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.ENEMY), Inheritance.upcast(?*Group, this.ENEMY_ON_LEVEL) })[0..];
@@ -55,18 +62,26 @@ pub const BasicGroupFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*BasicGroupFactory {
+        Self.jclinit();
         if (Object.same(BasicGroupFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             BasicGroupFactory.instance = Inheritance.upcast(@TypeOf(BasicGroupFactory.instance), BasicGroupFactory.create());
         }
-        return Inheritance.cast(?*BasicGroupFactory, BasicGroupFactory.instance);
+        return Inheritance.upcast(?*BasicGroupFactory, Inheritance.upcast(?*BasicGroupFactory, Inheritance.cast(?*BasicGroupFactory, BasicGroupFactory.instance)));
     }
 };
 

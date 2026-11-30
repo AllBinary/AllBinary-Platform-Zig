@@ -32,31 +32,37 @@ pub const ExcludeFileExtensionsBooleanFileVisitor = struct {
     pub fn create1(filterStringBasicArrayList: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BooleanFileVisitor, "create1", .{ filterStringBasicArrayList }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(filterStringBasicArrayList);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, filterStringBasicArrayList: ?*BasicArrayList) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ filterStringBasicArrayList });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn visit(self: *Self, file: ?*AbFile) ?*Boolean {
         if (Inheritance.receiverOf(Inheritance.receiver(self, "getFilterStringBasicArrayList").getFilterStringBasicArrayList().?, "size").size() == 0) {
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N65769: { Inheritance.clinit(Boolean); break :jclinit_N65769 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
-        return Inheritance.upcast(?*Boolean, Inheritance.call(&self.base, "visit", .{ file }));
+        return Inheritance.upcast(?*Boolean, Inheritance.callSuper(&self.base, "visit", .{ file }));
     }
     
 
     pub fn visit2(self: *Self, file: ?*AbFile, fileNameString: ?*String) ?*Boolean {
-        _ = self;
+        _ = &self;
         const fileNameAndExtension: ?*String = Inheritance.upcast(?*String, file.?.getPath());
         if (fileNameAndExtension.?.length() > fileNameString.?.length()) {
             const startIndex: i32 = fileNameAndExtension.?.length() - fileNameString.?.length();
             const fileName: ?*String = Inheritance.upcast(?*String, Inheritance.call(fileNameAndExtension.?, "substring", .{ startIndex }));
             if (Inheritance.call(fileName.?, "compareTo", .{ fileNameString }) == 0) {
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66125: { Inheritance.clinit(Boolean); break :jclinit_N66125 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
         }
-        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66151: { Inheritance.clinit(Boolean); break :jclinit_N66151 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
     }
 };
 

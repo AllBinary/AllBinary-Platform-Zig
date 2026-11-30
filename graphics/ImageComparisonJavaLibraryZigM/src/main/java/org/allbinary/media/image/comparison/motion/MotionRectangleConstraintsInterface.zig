@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const MotionRectangleConstraintsInterface = struct {
@@ -28,14 +29,14 @@ pub const MotionRectangleConstraintsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getMaxMotionRectanglesFn: *const fn (pointer: *anyopaque) i32,
-    getMinDimensionFn: *const fn (pointer: *anyopaque) ?*Dimension,
-    getMinAreaFn: *const fn (pointer: *anyopaque) i32,
-    getMaxDimensionFn: *const fn (pointer: *anyopaque) ?*Dimension,
-    isTooSmallFn: *const fn (pointer: *anyopaque, rectangle: ?*Rectangle) bool,
-    isAreaTooSmallFn: *const fn (pointer: *anyopaque, rectangle: ?*Rectangle) bool,
-    isTooBigFn: *const fn (pointer: *anyopaque, rectangle: ?*Rectangle) bool,
-    isValidFn: *const fn (pointer: *anyopaque, frame: ?*Long, bufferedImage: ?*BufferedImage, rectangle: ?*Rectangle) bool,
+    getMaxMotionRectanglesFn: *const fn (interface_pointer: *anyopaque) i32,
+    getMinDimensionFn: *const fn (interface_pointer: *anyopaque) ?*Dimension,
+    getMinAreaFn: *const fn (interface_pointer: *anyopaque) i32,
+    getMaxDimensionFn: *const fn (interface_pointer: *anyopaque) ?*Dimension,
+    isTooSmallFn: *const fn (interface_pointer: *anyopaque, rectangle: ?*Rectangle) bool,
+    isAreaTooSmallFn: *const fn (interface_pointer: *anyopaque, rectangle: ?*Rectangle) bool,
+    isTooBigFn: *const fn (interface_pointer: *anyopaque, rectangle: ?*Rectangle) bool,
+    isValidFn: *const fn (interface_pointer: *anyopaque, frame: ?*Long, bufferedImage: ?*BufferedImage, rectangle: ?*Rectangle) bool,
 
     pub fn getMaxMotionRectangles(self: *Self) i32 {
         return self.getMaxMotionRectanglesFn(self.pointer);
@@ -75,43 +76,44 @@ pub const MotionRectangleConstraintsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getMaxMotionRectangles(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMaxMotionRectangles(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMaxMotionRectangles").getMaxMotionRectangles();
             }
-            fn getMinDimension(pointer: *anyopaque) ?*Dimension {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMinDimension(interface_pointer: *anyopaque) ?*Dimension {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Dimension, Inheritance.receiver(implementation, "getMinDimension").getMinDimension());
             }
-            fn getMinArea(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMinArea(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getMinArea").getMinArea();
             }
-            fn getMaxDimension(pointer: *anyopaque) ?*Dimension {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMaxDimension(interface_pointer: *anyopaque) ?*Dimension {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Dimension, Inheritance.receiver(implementation, "getMaxDimension").getMaxDimension());
             }
-            fn isTooSmall(pointer: *anyopaque, rectangle: ?*Rectangle) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isTooSmall").isTooSmall(rectangle);
+            fn isTooSmall(interface_pointer: *anyopaque, rectangle: ?*Rectangle) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isTooSmall", .{ rectangle });
             }
-            fn isAreaTooSmall(pointer: *anyopaque, rectangle: ?*Rectangle) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isAreaTooSmall").isAreaTooSmall(rectangle);
+            fn isAreaTooSmall(interface_pointer: *anyopaque, rectangle: ?*Rectangle) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isAreaTooSmall", .{ rectangle });
             }
-            fn isTooBig(pointer: *anyopaque, rectangle: ?*Rectangle) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isTooBig").isTooBig(rectangle);
+            fn isTooBig(interface_pointer: *anyopaque, rectangle: ?*Rectangle) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isTooBig", .{ rectangle });
             }
-            fn isValid(pointer: *anyopaque, frame: ?*Long, bufferedImage: ?*BufferedImage, rectangle: ?*Rectangle) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "isValid").isValid(frame, bufferedImage, rectangle);
+            fn isValid(interface_pointer: *anyopaque, frame: ?*Long, bufferedImage: ?*BufferedImage, rectangle: ?*Rectangle) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "isValid", .{ frame, bufferedImage, rectangle });
             }
         };
         const this = allocator.create(Self) catch unreachable;

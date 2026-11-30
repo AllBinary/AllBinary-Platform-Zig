@@ -38,16 +38,22 @@ pub const Aggression = struct {
     pub fn create3(ram: ?*Integer, projectile: ?*Integer, drops: ?*Integer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(ram, projectile, drops);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, ram: ?*Integer, projectile: ?*Integer, drops: ?*Integer) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setRam", .{ ram });
         _ = Inheritance.call(this, "setProjectile", .{ projectile });
         _ = Inheritance.call(this, "setDrops", .{ drops });
-        return this;
     }
     
 
     pub fn getRam(self: *Self) ?*Integer {
-        return self.ram;
+        return Inheritance.upcast(?*Integer, self.ram);
     }
     
 
@@ -57,7 +63,7 @@ pub const Aggression = struct {
     
 
     pub fn getProjectile(self: *Self) ?*Integer {
-        return self.projectile;
+        return Inheritance.upcast(?*Integer, self.projectile);
     }
     
 
@@ -67,7 +73,7 @@ pub const Aggression = struct {
     
 
     pub fn getDrops(self: *Self) ?*Integer {
-        return self.drops;
+        return Inheritance.upcast(?*Integer, self.drops);
     }
     
 

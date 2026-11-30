@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
+const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const LockedFeatureNotificationUtil = @import("org/allbinary/logic/system/security/licensing/LockedFeatureNotificationUtil.zig").LockedFeatureNotificationUtil;
 const LockedUtil = @import("org/allbinary/logic/system/security/licensing/LockedUtil.zig").LockedUtil;
@@ -40,6 +40,7 @@ const GameInputProcessorComposite = @import("org/allbinary/game/input/GameInputP
 const GameInputProcessorInterface = @import("org/allbinary/game/input/GameInputProcessorInterface.zig").GameInputProcessorInterface;
 const PlayerGameInput = @import("org/allbinary/game/input/PlayerGameInput.zig").PlayerGameInput;
 const PlayerGameInputCompositeInterface = @import("org/allbinary/game/input/PlayerGameInputCompositeInterface.zig").PlayerGameInputCompositeInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PreGameSelectionGameInputProcessor = struct {
     const Self = @This();
@@ -65,31 +66,21 @@ pub const PreGameSelectionGameInputProcessor = struct {
         
         
         
-        this.abRunnable = ABRunnable.create() // Java anonymous class body: implement it as a named type
-//         
-// 
-//         pub fn run(self: *Self) void {
-//             { // try
-//                 _ = Inheritance.call(self, "setRunning", .{ true });
-//                 _ = Inheritance.call(SecondaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
-//                 _ = Inheritance.call(self.gameCanvas.?, "setGameState", .{ self.nextGameState });
-//                 _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "removeListener", .{ self.getPlayerGameInput() });
-//                 _ = Inheritance.call(self, "setRunning", .{ false });
-//             }
-//             // catch (Exception e):
-// //                 _ = Inheritance.call(self, "setRunning", .{ false });
-// //                 const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
-// //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-// //                 _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.RUN, e });
-//         }
-;
+        this.abRunnable = Inheritance.upcast(?*ABRunnable, Inheritance.withOuter(Inheritance.callStatic(PreGameSelectionRunnable, "create1", .{ this }), this));
     }
     
 
     pub fn create4(gameCanvas: ?*AllBinaryGameCanvas, preGameSelectorPaintable: ?*PreGameSelectorPaintable, nextGameState: ?*GameState, lockedIndex: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(gameCanvas, preGameSelectorPaintable, nextGameState, lockedIndex);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, gameCanvas: ?*AllBinaryGameCanvas, preGameSelectorPaintable: ?*PreGameSelectorPaintable, nextGameState: ?*GameState, lockedIndex: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.gameCanvas = gameCanvas;
         this.preGameSelectorPaintable = preGameSelectorPaintable;
@@ -97,7 +88,6 @@ pub const PreGameSelectionGameInputProcessor = struct {
         this.playerGameInput = Inheritance.upcast(@TypeOf(this.playerGameInput), Inheritance.callStatic(GameInputProcessorComposite, "create2", .{ String.literal("Pre Game Selection"), this }));
         this.lockedIndex = lockedIndex;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -115,13 +105,13 @@ pub const PreGameSelectionGameInputProcessor = struct {
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(list.?, "get", .{ index }));
             const key: i32 = Inheritance.callStatic(GameKeyEventUtil, "getKey", .{ anyType });
-            if (key == Canvas.LEFT or key == Canvas.RIGHT or key == Canvas.UP or key == Canvas.DOWN) {
+            if (key == (jclinit_N67565: { Inheritance.clinit(Canvas); break :jclinit_N67565 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) or key == (jclinit_N67594: { Inheritance.clinit(Canvas); break :jclinit_N67594 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) or key == (jclinit_N67624: { Inheritance.clinit(Canvas); break :jclinit_N67624 Inheritance.Declaring(Canvas, "UP").UP; }) or key == (jclinit_N67654: { Inheritance.clinit(Canvas); break :jclinit_N67654 Inheritance.Declaring(Canvas, "DOWN").DOWN; })) {
                 if (self.inputTimeHelper.?.isTimeTNT()) {
                     _ = Inheritance.call(SecondaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
                     _ = Inheritance.call(Inheritance.receiverOf(self.getPreGameSelectorPaintable().?, "getPreGameSelectionForm").getPreGameSelectionForm().?, "processInputKey", .{ key });
                     break;
                 }
-            } else if (key == Canvas.KEY_NUM0) {
+            } else if (key == (jclinit_N67687: { Inheritance.clinit(Canvas); break :jclinit_N67687 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; })) {
                 const selectedIndex: i32 = Inheritance.receiverOf(Inheritance.receiver(self.preGameSelectorPaintable.?, "getPreGameSelectionForm").getPreGameSelectionForm().?, "getSelectedIndex").getSelectedIndex();
                 if (selectedIndex < self.lockedIndex or !Inheritance.receiverOf(LockedUtil.getInstance().?, "isLocked").isLocked()) {
                     if (!self.abRunnable.?.isRunning()) {
@@ -140,19 +130,19 @@ pub const PreGameSelectionGameInputProcessor = struct {
     
 
     pub fn getPreGameSelectorPaintable(self: *Self) ?*PreGameSelectorPaintable {
-        return self.preGameSelectorPaintable;
+        return Inheritance.upcast(?*PreGameSelectorPaintable, self.preGameSelectorPaintable);
     }
     
 
     // throws Exception
     pub fn processInput(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         _ = layerManager;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn initInputProcessors(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -162,7 +152,52 @@ pub const PreGameSelectionGameInputProcessor = struct {
     
 
     pub fn getPlayerGameInput(self: *Self) ?*PlayerGameInput {
-        return self.playerGameInput;
+        return Inheritance.upcast(?*PlayerGameInput, self.playerGameInput);
     }
+    pub const PreGameSelectionRunnable = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.PreGameSelectionRunnable";
+        base: ABRunnable = undefined,
+        jouter: ?*Self = null,
+        inputProcessor: ?*PreGameSelectionGameInputProcessor = null,
+
+    fn initFields(this: *Self1) void {
+        _ = this;
+            
+    }
+        
+
+        pub fn create1(inputProcessor: ?*PreGameSelectionGameInputProcessor) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            Inheritance.setDynamic(this);
+            this.jinit1(inputProcessor);
+            return this;
+        }
+
+        pub fn jinit1(this: *Self1, inputProcessor: ?*PreGameSelectionGameInputProcessor) void {
+            _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+            this.initFields();
+            this.inputProcessor = inputProcessor;
+            Inheritance.bindOverrides(this);
+        }
+        
+
+        pub fn run(self: *Self1) void {
+            { // try
+                _ = Inheritance.call(self, "setRunning", .{ true });
+                _ = Inheritance.call(SecondaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
+                _ = Inheritance.call(self.inputProcessor.?.gameCanvas.?, "setGameState", .{ self.inputProcessor.?.nextGameState });
+                _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "removeListener", .{ Inheritance.receiver(self.inputProcessor.?, "getPlayerGameInput").getPlayerGameInput() });
+                _ = Inheritance.call(self, "setRunning", .{ false });
+            }
+            // catch (Exception e):
+//                 _ = Inheritance.call(self, "setRunning", .{ false });
+//                 const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
+//                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
+//                 _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
+        }
+    };
 };
 

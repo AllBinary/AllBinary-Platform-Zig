@@ -63,7 +63,14 @@ pub const HighScoreTextBox = struct {
     pub fn create9(highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresHelper: ?*HighScoresHelperBaseInterface, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, cmdListener: ?*CommandListener, name: ?*String, highScore: ?*HighScore, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CustomTextBox, "create8", .{ cmdListener, String.literal("New High Score Enter Name:"), name, 12, TextField.ANY, Font.getDefaultFont(), backgrounBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit9(highScoresFactoryInterface, highScoresHelper, abeClientInformation, gameInfo, cmdListener, name, highScore, backgrounBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit9(this: *Self, highScoresFactoryInterface: ?*HighScoresFactoryInterface, highScoresHelper: ?*HighScoresHelperBaseInterface, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, cmdListener: ?*CommandListener, name: ?*String, highScore: ?*HighScore, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create8", .{ cmdListener, String.literal("New High Score Enter Name:"), name, 12, (jclinit_N66497: { Inheritance.clinit(TextField); break :jclinit_N66497 Inheritance.Declaring(TextField, "ANY").ANY; }), Font.getDefaultFont(), backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         this.highScoreUtil = Inheritance.callStatic(HighScoreUtil, "create7", .{ highScoresFactoryInterface, highScoresHelper, abeClientInformation, gameInfo, cmdListener, name, highScore });
         const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
@@ -72,14 +79,13 @@ pub const HighScoreTextBox = struct {
             _ = Inheritance.call(Inheritance.receiver(this, "getTextFieldItem").getTextFieldItem().?, "setString", .{ username });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
         _ = Inheritance.call(PostGameCommandFactory.getInstance().?, "addCommands", .{ self });
-        _ = Inheritance.call(self, "addCommand", .{ HighScoreUtil.SUBMIT_TEXTBOX_COMMAND });
+        _ = Inheritance.call(self, "addCommand", .{ (jclinit_N67136: { Inheritance.clinit(HighScoreUtil); break :jclinit_N67136 Inheritance.Declaring(HighScoreUtil, "SUBMIT_TEXTBOX_COMMAND").SUBMIT_TEXTBOX_COMMAND; }) });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
     }
     
@@ -97,7 +103,7 @@ pub const HighScoreTextBox = struct {
         self.paintable = self.pleaseWait;
         _ = Inheritance.call(Inheritance.fieldPointer(self, "repaintBehavior").*.?, "onChangeRepaint", .{ self });
         _ = Inheritance.receiver(&self.base, "close").close();
-        _ = Inheritance.call(self, "removeCommand", .{ HighScoreUtil.SUBMIT_TEXTBOX_COMMAND });
+        _ = Inheritance.call(self, "removeCommand", .{ (jclinit_N67460: { Inheritance.clinit(HighScoreUtil); break :jclinit_N67460 Inheritance.Declaring(HighScoreUtil, "SUBMIT_TEXTBOX_COMMAND").SUBMIT_TEXTBOX_COMMAND; }) });
         _ = self.update();
         if (self.submitted) {
             _ = self.highScoreUtil.?.saveHighScore();
@@ -117,7 +123,7 @@ pub const HighScoreTextBox = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
         _ = Inheritance.call(self.paintable.?, "paint", .{ graphics });
     }
     

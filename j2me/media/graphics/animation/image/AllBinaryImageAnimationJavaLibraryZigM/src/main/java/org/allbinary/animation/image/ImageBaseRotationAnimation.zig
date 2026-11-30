@@ -39,18 +39,24 @@ pub const ImageBaseRotationAnimation = struct {
 
     fn initFields(this: *Self) void {
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66295: { Inheritance.clinit(Anchor); break :jclinit_N66295 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create4(image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RotationAnimation, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(totalAngle, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(image, angleInfo, totalAngle, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(totalAngle, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
         this.initFields();
         this.image = image;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -62,12 +68,12 @@ pub const ImageBaseRotationAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
@@ -78,7 +84,7 @@ pub const ImageBaseRotationAnimation = struct {
     
 
     pub fn getImage(self: *Self) ?*Image {
-        return self.image;
+        return Inheritance.upcast(?*Image, self.image);
     }
     
 

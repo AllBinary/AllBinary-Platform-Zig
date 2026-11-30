@@ -24,6 +24,7 @@ const EntryData = @import("org/allbinary/business/entry/EntryData.zig").EntryDat
 const UserRoleData = @import("org/allbinary/business/user/role/UserRoleData.zig").UserRoleData;
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const TableTag = @import("admin/tags/TableTag.zig").TableTag;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserTag = struct {
     const Self = @This();
@@ -41,24 +42,30 @@ pub const UserTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TableTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(this, "setTagHelperFactory", .{ UserHelperFactory.create() });
         _ = Inheritance.call(this, "setTagRequestHelperFactory", .{ UserHelperFactory.create() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setRole(self: *Self, value: ?*String) void {
         self.role = value;
-        _ = Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "put", .{ UserRoleData.NAME, self.role });
+        _ = Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "put", .{ (jclinit_N65935: { Inheritance.clinit(UserRoleData); break :jclinit_N65935 Inheritance.Declaring(UserRoleData, "NAME").NAME; }), self.role });
     }
     
 
     pub fn setEnable(self: *Self, value: ?*String) void {
         self.enable = value;
-        _ = Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "put", .{ EntryData.getInstance().?.ENABLE, self.enable });
+        _ = Inheritance.call(Inheritance.receiver(self, "getPropertiesHashMap").getPropertiesHashMap().?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "ENABLE").*, self.enable });
     }
     
 
@@ -66,13 +73,13 @@ pub const UserTag = struct {
     pub fn doStartTag(self: *Self) i32 {
         { // try
             if (Inheritance.receiver(self, "isEnabled").isEnabled()) {
-                return self.base.doStartTag();
+                return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
             }
-            return SKIP_BODY;
+            return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

@@ -44,8 +44,14 @@ pub const NumberOnOwnGroupSequenceAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -72,16 +78,16 @@ pub const NumberOnOwnGroupSequenceAIFactory = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
         if (@as(i32, @intCast(artificialIntelligenceInterface.len)) - 1 > list.?.size()) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not enough AI properties."); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not enough AI properties.") }; break :exception error.Exception; }});
         }
         if (@as(i32, @intCast(artificialIntelligenceInterface.len)) - 1 < list.?.size()) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Too Many AI properties."); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Too Many AI properties.") }; break :exception error.Exception; }});
         }
         const numberOnSameTeam: []?*Integer = array_N66708: { const array_N66708_array = allocator.alloc(?*Integer, @intCast(list.?.size())) catch unreachable; @memset(array_N66708_array, null); break :array_N66708 array_N66708_array; };
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(numberOnSameTeam.len))) : (index += 1) {
-            numberOnSameTeam[@intCast(index)] = Inheritance.cast(?*Integer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            numberOnSameTeam[@intCast(index)] = Inheritance.upcast(@TypeOf(numberOnSameTeam[@intCast(index)]), Inheritance.cast(?*Integer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             }
         }
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(NumberOnOwnGroupSequenceAI, "create4", .{ numberOnSameTeam, artificialIntelligenceInterface, ownerLayerInterface, gameInput }));

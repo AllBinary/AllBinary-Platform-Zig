@@ -17,11 +17,19 @@ pub const BasicGeographicMapExtractedPathsCacheFactory = struct {
     base: BaseBasicArrayListCache = undefined,
     maxConcurrentPaths: i32 = 0,
     maxPaths: i32 = 0,
-    var instance: ?*BasicGeographicMapExtractedPathsCacheFactory = undefined;
+    var instance: ?*BasicGeographicMapExtractedPathsCacheFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BasicGeographicMapExtractedPathsCacheFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BaseBasicArrayListCache);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -31,17 +39,25 @@ pub const BasicGeographicMapExtractedPathsCacheFactory = struct {
     
 
     pub fn getInstance() ?*BasicGeographicMapExtractedPathsCacheFactory {
-        return Inheritance.upcast(?*BasicGeographicMapExtractedPathsCacheFactory, BasicGeographicMapExtractedPathsCacheFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BasicGeographicMapExtractedPathsCacheFactory, Inheritance.upcast(?*BasicGeographicMapExtractedPathsCacheFactory, BasicGeographicMapExtractedPathsCacheFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseBasicArrayListCache.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -61,7 +77,7 @@ pub const BasicGeographicMapExtractedPathsCacheFactory = struct {
 
     pub fn getPaths(self: *Self) ?*BasicArrayList {
         if (Inheritance.fieldPointer(self, "list").*.?.size() > 0) {
-            return Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "removeAt", .{ 0 }));
+            return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "removeAt", .{ 0 }))));
         } else {
             return Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ self.maxPaths }));
         }

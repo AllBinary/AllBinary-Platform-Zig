@@ -12,22 +12,37 @@ const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/Display
 pub const ScreenRelationalUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.ScreenRelationalUtil";
-    var instance: ?*ScreenRelationalUtil = undefined;
+    var instance: ?*ScreenRelationalUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ScreenRelationalUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ScreenRelationalUtil {
-        return Inheritance.upcast(?*ScreenRelationalUtil, ScreenRelationalUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ScreenRelationalUtil, Inheritance.upcast(?*ScreenRelationalUtil, ScreenRelationalUtil.instance));
     }
     
 
@@ -44,7 +59,7 @@ pub const ScreenRelationalUtil = struct {
     pub fn getScaleWHA(self: *Self, aWidth: i32, aHeight: i32, add: i32) f32 {
         _ = aHeight;
         _ = add;
-        _ = self;
+        _ = &self;
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         const last: []i32 = displayInfoSingleton.?.getLast();
         const width: f32 = @as(f32, @floatFromInt(last[@intCast(Inheritance.fieldPointer(displayInfoSingleton.?, "WIDTH").*)]));
@@ -53,18 +68,18 @@ pub const ScreenRelationalUtil = struct {
         if (largestSize < height) {
             largestSize = height;
         }
-        const scale: f32 = (largestSize) / @as(f32, @floatFromInt(aWidth));
+        const scale: f32 = (largestSize) / Inheritance.number(f32, @as(f32, @floatFromInt(aWidth)));
         return scale;
     }
     
 
     pub fn getScaledHeight(self: *Self, aWidth: i32, aHeight: i32) i32 {
-        return @as(i32, @intFromFloat((Inheritance.call(self, "getScaleWH", .{ aWidth, aHeight }) * @as(f32, @floatFromInt(aHeight)))));
+        return @as(i32, @intFromFloat((Inheritance.call(self, "getScaleWH", .{ aWidth, aHeight }) * Inheritance.number(f32, @as(f32, @floatFromInt(aHeight))))));
     }
     
 
     pub fn getScaledHeightAdd(self: *Self, aWidth: i32, aHeight: i32, add: i32) i32 {
-        return @as(i32, @intFromFloat((Inheritance.call(self, "getScaleWHA", .{ aWidth, aHeight, add }) * @as(f32, @floatFromInt(aHeight)))));
+        return @as(i32, @intFromFloat((Inheritance.call(self, "getScaleWHA", .{ aWidth, aHeight, add }) * Inheritance.number(f32, @as(f32, @floatFromInt(aHeight))))));
     }
 };
 

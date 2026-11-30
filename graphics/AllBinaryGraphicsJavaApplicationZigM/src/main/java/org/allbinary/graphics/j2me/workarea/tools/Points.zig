@@ -38,9 +38,15 @@ pub const Points = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.pointVector = Inheritance.upcast(@TypeOf(this.pointVector), BasicArrayListD.create());
-        return this;
     }
     
 
@@ -50,7 +56,7 @@ pub const Points = struct {
     
 
     pub fn getPoints(self: *Self) ?*BasicArrayList {
-        return self.pointVector;
+        return Inheritance.upcast(?*BasicArrayList, self.pointVector);
     }
     
 

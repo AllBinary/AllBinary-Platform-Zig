@@ -38,11 +38,19 @@ pub const CurrentlyPressedTouchButtonSingletonDebug = struct {
     RELEASED_AND_FIRED: ?*String = null,
     RELEASED_AND_FIRED_2: ?*String = null,
     RELEASED_AND_NOT_FIRED: ?*String = null,
-    var instanceC: ?*CurrentlyPressedTouchButtonSingletonDebug = undefined;
+    var instanceC: ?*CurrentlyPressedTouchButtonSingletonDebug = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = CurrentlyPressedTouchButtonSingletonDebug.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CurrentlyPressedTouchButtonSingleton);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,17 +66,25 @@ pub const CurrentlyPressedTouchButtonSingletonDebug = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CurrentlyPressedTouchButtonSingleton.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*CurrentlyPressedTouchButtonSingleton {
-        return Inheritance.upcast(?*CurrentlyPressedTouchButtonSingleton, CurrentlyPressedTouchButtonSingletonDebug.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*CurrentlyPressedTouchButtonSingleton, Inheritance.upcast(?*CurrentlyPressedTouchButtonSingleton, CurrentlyPressedTouchButtonSingletonDebug.instanceC));
     }
     
 
@@ -125,15 +141,15 @@ pub const CurrentlyPressedTouchButtonSingletonDebug = struct {
     
 
     pub fn removeAt(self: *Self, index: i32) ?*TouchButtonInput {
-        const touchButtonInput: ?*TouchButtonInput = Inheritance.upcast(?*TouchButtonInput, Inheritance.call(&self.base, "removeAt", .{ index }));
+        const touchButtonInput: ?*TouchButtonInput = Inheritance.upcast(?*TouchButtonInput, Inheritance.callSuper(&self.base, "removeAt", .{ index }));
         self.listString = Inheritance.upcast(@TypeOf(self.listString), Object.toString(Object.of(Inheritance.fieldPointer(self, "list").*)));
         self.string = Inheritance.upcast(@TypeOf(self.string), Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.listString }).?, "append", .{ self.appendText }))));
-        return touchButtonInput;
+        return Inheritance.upcast(?*TouchButtonInput, touchButtonInput);
     }
     
 
     pub fn remove(self: *Self, touchButtonInput: ?*TouchButtonInput) bool {
-        const isRemoved: bool = Inheritance.call(&self.base, "remove", .{ touchButtonInput });
+        const isRemoved: bool = Inheritance.callSuper(&self.base, "remove", .{ touchButtonInput });
         self.listString = Inheritance.upcast(@TypeOf(self.listString), Object.toString(Object.of(Inheritance.fieldPointer(self, "list").*)));
         self.string = Inheritance.upcast(@TypeOf(self.string), Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.listString }).?, "append", .{ self.appendText }))));
         return isRemoved;
@@ -141,14 +157,14 @@ pub const CurrentlyPressedTouchButtonSingletonDebug = struct {
     
 
     pub fn add(self: *Self, touchButtonInput: ?*TouchButtonInput) void {
-        _ = Inheritance.call(&self.base, "add", .{ touchButtonInput });
+        _ = Inheritance.callSuper(&self.base, "add", .{ touchButtonInput });
         self.listString = Inheritance.upcast(@TypeOf(self.listString), Object.toString(Object.of(Inheritance.fieldPointer(self, "list").*)));
         self.string = Inheritance.upcast(@TypeOf(self.string), Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.listString }).?, "append", .{ self.appendText }))));
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.string;
+        return Inheritance.upcast(?*String, self.string);
     }
 };
 

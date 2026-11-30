@@ -28,11 +28,18 @@ pub const SoundStrings = struct {
     INIT_SOUND: ?*String = null,
     STOPPING_SOUND: ?*String = null,
     CLOSING_SOUND: ?*String = null,
-    var instance: ?*SoundStrings = undefined;
+    var instance: ?*SoundStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SoundStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,15 +52,23 @@ pub const SoundStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*SoundStrings {
-        return Inheritance.upcast(?*SoundStrings, SoundStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SoundStrings, Inheritance.upcast(?*SoundStrings, SoundStrings.instance));
     }
 };
 

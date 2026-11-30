@@ -26,18 +26,18 @@ pub const PaymentInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setTypeFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setExpirationFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setNumberFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    getIdFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getTypeFn: *const fn (pointer: *anyopaque) ?*String,
-    getExpirationFn: *const fn (pointer: *anyopaque) ?*String,
-    getEncryptionFn: *const fn (pointer: *anyopaque) ?*String,
-    getNumberFn: *const fn (pointer: *anyopaque) ?*String,
-    getLastFourFn: *const fn (pointer: *anyopaque) ?*String,
-    isDefaultFn: *const fn (pointer: *anyopaque) bool,
+    setNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setTypeFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setExpirationFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setNumberFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    getIdFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getTypeFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getExpirationFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getEncryptionFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNumberFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLastFourFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    isDefaultFn: *const fn (interface_pointer: *anyopaque) bool,
 
     pub fn setName(self: *Self, value: ?*String) void {
         return self.setNameFn(self.pointer, value);
@@ -93,58 +93,59 @@ pub const PaymentInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setName").setName(value);
+            fn setName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setName", .{ value });
             }
-            fn setType(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setType").setType(value);
+            fn setType(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setType", .{ value });
             }
-            fn setExpiration(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setExpiration").setExpiration(value);
+            fn setExpiration(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setExpiration", .{ value });
             }
-            fn setNumber(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setNumber").setNumber(value);
+            fn setNumber(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setNumber", .{ value });
             }
-            fn getId(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getId(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getId").getId());
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn getType(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getType(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getType").getType());
             }
-            fn getExpiration(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getExpiration(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getExpiration").getExpiration());
             }
-            fn getEncryption(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getEncryption(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getEncryption").getEncryption());
             }
-            fn getNumber(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getNumber(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getNumber").getNumber());
             }
-            fn getLastFour(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLastFour(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLastFour").getLastFour());
             }
-            fn isDefault(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isDefault(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isDefault").isDefault();
             }
         };

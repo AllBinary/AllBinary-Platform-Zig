@@ -44,16 +44,22 @@ pub const InputAutomationModuleServiceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getService(self: *Self, bundle: ?*Bundle, registration: ?*ServiceRegistration) ?Object {
         _ = bundle;
         _ = registration;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("getService") });
-        return Inheritance.upcast(?Object, Inheritance.callStatic(InputAutomationModuleService, "create1", .{ self.getInputAutomationModuleInterfaceArray() }));
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("getService") });
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.callStatic(InputAutomationModuleService, "create1", .{ self.getInputAutomationModuleInterfaceArray() })));
     }
     
 
@@ -61,7 +67,7 @@ pub const InputAutomationModuleServiceFactory = struct {
         _ = bundle;
         _ = registration;
         _ = service;
-        _ = self;
+        _ = &self;
     }
     
 

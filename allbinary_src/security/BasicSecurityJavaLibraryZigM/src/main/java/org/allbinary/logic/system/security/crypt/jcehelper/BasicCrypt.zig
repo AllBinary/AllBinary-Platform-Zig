@@ -42,6 +42,13 @@ pub const BasicCrypt = struct {
     pub fn create1(keyAsString: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(keyAsString);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, keyAsString: ?*String) void {
+        _ = &this;
         this.initFields();
         var key: []i8 = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_BYTE_ARRAY").*;
         { // try
@@ -51,7 +58,6 @@ pub const BasicCrypt = struct {
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, String.literal("AbCrypt(alg,key)"), e });
         this.key = key;
-        return this;
     }
     
 

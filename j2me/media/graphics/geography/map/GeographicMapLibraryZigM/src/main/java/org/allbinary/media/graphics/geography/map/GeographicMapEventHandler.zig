@@ -24,17 +24,26 @@ const BasicEventHandler = @import("org/allbinary/logic/util/event/handler/BasicE
 const EventStrings = @import("org/allbinary/logic/util/event/EventStrings.zig").EventStrings;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GeographicMapEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.GeographicMapEventHandler";
     base: BasicEventHandler = undefined,
     list: ?*BasicArrayList = null,
-    var instance: ?*GeographicMapEventHandler = undefined;
+    var instance: ?*GeographicMapEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GeographicMapEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,17 +52,25 @@ pub const GeographicMapEventHandler = struct {
     
 
     pub fn getInstance() ?*GeographicMapEventHandler {
-        return Inheritance.upcast(?*GeographicMapEventHandler, GeographicMapEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GeographicMapEventHandler, Inheritance.upcast(?*GeographicMapEventHandler, GeographicMapEventHandler.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -66,13 +83,13 @@ pub const GeographicMapEventHandler = struct {
 
     pub fn removeAllListeners(self: *Self) void {
         _ = self.list.?.clear();
-        _ = self.base.removeAllListeners();
+        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
     }
     
 
     pub fn removeListener(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -81,11 +98,11 @@ pub const GeographicMapEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66510: { index -= 1; break :value_N66510 index; } >= 0) {
             { // try
-                const gameLayer: ?*AllBinaryGameLayer = Inheritance.cast(?*AllBinaryGameLayer, Inheritance.call(self.list.?, "get", .{ index }));
+                const gameLayer: ?*AllBinaryGameLayer = Inheritance.upcast(?*AllBinaryGameLayer, Inheritance.cast(?*AllBinaryGameLayer, Inheritance.call(self.list.?, "get", .{ index })));
                 _ = Inheritance.receiver(gameLayer.?, "move").move();
             }
             // catch (Exception e):
-//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, EventStrings.getInstance().?.FIRE_EVENT, e });
+//                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
     }

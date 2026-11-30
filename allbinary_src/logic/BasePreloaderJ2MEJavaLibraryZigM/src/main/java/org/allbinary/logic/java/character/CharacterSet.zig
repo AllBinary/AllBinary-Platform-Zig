@@ -28,12 +28,18 @@ pub const CharacterSet = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return String.literal("Default Character Set: Empty Implementation");
     }
 };

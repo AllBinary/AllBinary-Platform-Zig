@@ -31,6 +31,9 @@ const TransformInfoObjectConfig = @import("org/allbinary/logic/visual/transform/
 const TransformInfoObjectConfigData = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigData.zig").TransformInfoObjectConfigData;
 const TransformTemplateCustomizerUtil = @import("org/allbinary/logic/visual/transform/template/util/TransformTemplateCustomizerUtil.zig").TransformTemplateCustomizerUtil;
 const Document = @import("org/w3c/dom/Document.zig").Document;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const NoTemplateTransformInfoObjectConfig = struct {
     const Self = @This();
@@ -46,55 +49,73 @@ pub const NoTemplateTransformInfoObjectConfig = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TransformInfoObjectConfig, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create2(transformInfoInterface: ?*TransformInfoInterface, document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TransformInfoObjectConfig, "create2", .{ transformInfoInterface, document }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(transformInfoInterface, document);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, transformInfoInterface: ?*TransformInfoInterface, document: ?*Document) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ transformInfoInterface, document });
         this.initFields();
         _ = Inheritance.call(this, "setDocument", .{ Inheritance.call(this, "generate", .{ Inheritance.receiver(this, "toXmlDoc").toXmlDoc() }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create3(transformInfoInterface: ?*TransformInfoInterface, name: ?*String, @"type": ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TransformInfoObjectConfig, "create3", .{ transformInfoInterface, name, @"type" }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(transformInfoInterface, name, @"type");
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, transformInfoInterface: ?*TransformInfoInterface, name: ?*String, @"type": ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ transformInfoInterface, name, @"type" });
         this.initFields();
         _ = Inheritance.call(this, "setDocument", .{ Inheritance.call(this, "generate", .{ Inheritance.receiver(this, "toXmlDoc").toXmlDoc() }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn generate(self: *Self, objectConfigDocument: ?*Document) ?*Document {
         const docString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(XmlDocumentHelper, "toString", .{ objectConfigDocument }));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N66674: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66674 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Initial ObjectConfig: "), docString), self, String.literal("generate()") });
         }
         const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName());
         const viewName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName());
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        const VARKEY: ?*String = Inheritance.upcast(?*String, TransformInfoObjectConfigData.getInstance().?.VARKEY);
-        _ = Inheritance.call(hashMap.?, "put", .{ String.plus(VARKEY, StoreFrontData.getInstance().?.NAME), storeName });
-        _ = Inheritance.call(hashMap.?, "put", .{ String.plus(VARKEY, TransformInfoData.getInstance().?.OWNER), viewName });
+        const VARKEY: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(TransformInfoObjectConfigData.getInstance().?, "VARKEY").*);
+        _ = Inheritance.call(hashMap.?, "put", .{ String.plus(VARKEY, Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").*), storeName });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.plus(VARKEY, Inheritance.fieldPointer(TransformInfoData.getInstance().?, "OWNER").*), viewName });
         const pageName: ?*String = Inheritance.upcast(?*String, Inheritance.call(TransformTemplateCustomizerUtil.getInstance().?, "getPageNameHack", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getName").getName(), Inheritance.receiverOf(Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface().?, "getStoreName").getStoreName() }));
-        _ = Inheritance.call(hashMap.?, "put", .{ String.plus(VARKEY, TransformInfoData.getInstance().?.PARTIAL), pageName });
+        _ = Inheritance.call(hashMap.?, "put", .{ String.plus(VARKEY, Inheritance.fieldPointer(TransformInfoData.getInstance().?, "PARTIAL").*), pageName });
         const replace: ?*Replace = Inheritance.callStatic(Replace, "create1", .{ hashMap });
-        const newObjectConfigDocument: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ Inheritance.call(replace.?, "all", .{ docString }) }));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        const newObjectConfigDocument: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ Inheritance.call(replace.?, "all", .{ docString }) }));
+        if (Inheritance.call((jclinit_N67410: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67410 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Final ObjectConfig: "), Inheritance.callStatic(XmlDocumentHelper, "toString", .{ newObjectConfigDocument })), self, String.literal("generate()") });
         }
-        return newObjectConfigDocument;
+        return Inheritance.upcast(?*Document, newObjectConfigDocument);
     }
 };
 

@@ -33,6 +33,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const GeographicMapCellType = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellType.zig").GeographicMapCellType;
 const SimpleGeographicMapCellPositionFactory = @import("org/allbinary/media/graphics/geography/map/SimpleGeographicMapCellPositionFactory.zig").SimpleGeographicMapCellPositionFactory;
 const TopViewCharacterBehavior = @import("org/allbinary/game/behavior/topview/TopViewCharacterBehavior.zig").TopViewCharacterBehavior;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const NonPlayerTopViewCharacterBehavior = struct {
     const Self = @This();
@@ -43,16 +44,22 @@ pub const NonPlayerTopViewCharacterBehavior = struct {
 
     fn initFields(this: *Self) void {
         this.geographicMapBehavior = MultiGeographicMapBehavior.create();
-        this.CLIFF = Inheritance.callStatic(BasicTerrainInfo, "create1", .{ AngleFactory.getInstance().?.DOWN });
+        this.CLIFF = Inheritance.callStatic(BasicTerrainInfo, "create1", .{ Inheritance.fieldPointer(AngleFactory.getInstance().?, "DOWN").* });
     }
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TopViewCharacterBehavior.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -60,14 +67,14 @@ pub const NonPlayerTopViewCharacterBehavior = struct {
     pub fn terrainEvent(self: *Self, layer: ?*AllBinaryLayer, direction: ?*Direction, x: i32, y: i32, geographicMapInterfaceArray: []?*BasicGeographicMap, geographicMapCellTypeArray: []?*GeographicMapCellType, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
         _ = x;
         _ = y;
-        const maxColumns: i32 = Inheritance.receiverOf(geographicMapInterfaceArray[@intCast(0)].?.getAllBinaryTiledLayer().?, "getColumns").getColumns();
-        if (geographicMapCellPosition.?.getColumn() > 0 and geographicMapCellPosition.?.getColumn() < maxColumns) {
-            var nextTerrainGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-            const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, geographicMapInterfaceArray[@intCast(0)].?.getGeographicMapCellPositionFactory());
-            if (Object.same(direction, DirectionFactory.getInstance().?.LEFT)) {
-                nextTerrainGeographicMapCellPosition = Inheritance.upcast(@TypeOf(nextTerrainGeographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ geographicMapCellPosition.?.getColumn() - 1, geographicMapCellPosition.?.getRow() }));
-            } else if (Object.same(direction, DirectionFactory.getInstance().?.RIGHT)) {
-                nextTerrainGeographicMapCellPosition = Inheritance.upcast(@TypeOf(nextTerrainGeographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ geographicMapCellPosition.?.getColumn() + 1, geographicMapCellPosition.?.getRow() }));
+        const maxColumns: i32 = Inheritance.receiverOf(Inheritance.receiver(geographicMapInterfaceArray[@intCast(0)].?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getColumns").getColumns();
+        if (Inheritance.arithmetic(.greater, Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn(), 0) and Inheritance.arithmetic(.less, Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn(), maxColumns)) {
+            var nextTerrainGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66334: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66334 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+            const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterfaceArray[@intCast(0)].?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
+            if (Object.same(direction, Inheritance.fieldPointer(DirectionFactory.getInstance().?, "LEFT").*)) {
+                nextTerrainGeographicMapCellPosition = Inheritance.upcast(@TypeOf(nextTerrainGeographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn(), 1), Inheritance.receiver(geographicMapCellPosition.?, "getRow").getRow() }));
+            } else if (Object.same(direction, Inheritance.fieldPointer(DirectionFactory.getInstance().?, "RIGHT").*)) {
+                nextTerrainGeographicMapCellPosition = Inheritance.upcast(@TypeOf(nextTerrainGeographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn() + 1, Inheritance.receiver(geographicMapCellPosition.?, "getRow").getRow() }));
             }
             _ = Inheritance.call(self.geographicMapBehavior.?, "getCellTypeAt", .{ geographicMapInterfaceArray, geographicMapCellTypeArray, nextTerrainGeographicMapCellPosition });
             const hasSolidBlock: bool = Inheritance.call(self, "hasSolidBlock", .{ geographicMapInterfaceArray, geographicMapCellTypeArray });
@@ -81,7 +88,7 @@ pub const NonPlayerTopViewCharacterBehavior = struct {
 
     pub fn terrainMove(self: *Self, layer: ?*AllBinaryLayer, geographicMapInterfaceArray: []?*BasicGeographicMap, x: i32, y: i32) void {
         _ = geographicMapInterfaceArray;
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(layer.?, "moveDXY", .{ x, y });
     }
 };

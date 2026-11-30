@@ -46,12 +46,19 @@ pub const GameInfo = struct {
     NEW_LEVEL: ?*String = null,
     SET_CURRENT_LEVEL: ?*String = null,
     NEXT_GAME_LEVEL: ?*String = null,
-    pub var NONE: ?*GameInfo = undefined;
+    pub var NONE: ?*GameInfo = null;
     pub const LEVEL_NAME: ?*String = String.literal("LEVEL");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NONE = Inheritance.callStatic(GameInfo, "create5", .{ GameTypeFactory.getInstance().?.NONE, GameMode.NONE, Inheritance.fieldPointer(PlayerTypesFactory.getInstance().?, "PLAYER_TYPE_ONE").*, -1, -1 });
+        NONE = Inheritance.callStatic(GameInfo, "create5", .{ GameTypeFactory.getInstance().?.NONE, (jclinit_N65833: { Inheritance.clinit(GameMode); break :jclinit_N65833 Inheritance.Declaring(GameMode, "NONE").NONE; }), Inheritance.fieldPointer(PlayerTypesFactory.getInstance().?, "PLAYER_TYPE_ONE").*, -1, -1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -69,30 +76,37 @@ pub const GameInfo = struct {
     
 
     pub fn create5(gameType: ?*GameType, gameMode: ?*GameMode, playerType: ?*PlayerType, highestLevel: i32, currentLevel: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(gameType, gameMode, playerType, highestLevel, currentLevel);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, gameType: ?*GameType, gameMode: ?*GameMode, playerType: ?*PlayerType, highestLevel: i32, currentLevel: i32) void {
+        _ = &this;
         this.initFields();
         this.gameType = gameType;
         this.gameMode = gameMode;
         _ = Inheritance.call(this, "setHighestLevel", .{ highestLevel });
         this.currentLevel = currentLevel;
         this.playerType = playerType;
-        return this;
     }
     
 
     pub fn getGameType(self: *Self) ?*GameType {
-        return self.gameType;
+        return Inheritance.upcast(?*GameType, self.gameType);
     }
     
 
     pub fn getGameMode(self: *Self) ?*GameMode {
-        return self.gameMode;
+        return Inheritance.upcast(?*GameMode, self.gameMode);
     }
     
 
     pub fn getPlayerType(self: *Self) ?*PlayerType {
-        return self.playerType;
+        return Inheritance.upcast(?*PlayerType, self.playerType);
     }
     
 
@@ -148,7 +162,7 @@ pub const GameInfo = struct {
         _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "PLAYER_TYPE").*, Object.toString(Object.of(self.playerType)) });
         _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "HIGHEST_LEVEL").*, String.valueOf(self.getHighestLevel()) });
         _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "CURRENT_LEVEL").*, String.valueOf(self.currentLevel) });
-        return hashtable;
+        return Inheritance.upcast(?*ABHashtable, hashtable);
     }
     
 

@@ -38,6 +38,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const TimeDelayHelper = @import("org/allbinary/time/TimeDelayHelper.zig").TimeDelayHelper;
 const Long = @import("java/lang/Long.zig").Long;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SavedCaptureImagesWorker = struct {
     const Self = @This();
@@ -49,7 +50,7 @@ pub const SavedCaptureImagesWorker = struct {
     screenScavangerRobot: ?*ScreenScavangerRobot = null,
     savedCaptureGenericProfileDataWorkerType: ?*SavedCaptureGenericProfileDataWorkerType = null,
     // Implements CaptureWorkerInterface
-    var index: i64 = undefined;
+    var index: i64 = 0;
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
@@ -63,20 +64,26 @@ pub const SavedCaptureImagesWorker = struct {
     pub fn create1(savedCaptureGenericProfileDataWorkerType: ?*SavedCaptureGenericProfileDataWorkerType) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(savedCaptureGenericProfileDataWorkerType);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, savedCaptureGenericProfileDataWorkerType: ?*SavedCaptureGenericProfileDataWorkerType) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.savedCaptureGenericProfileDataWorkerType = savedCaptureGenericProfileDataWorkerType;
         this.screenScavangerRobot = ScreenScavangerRobot.create();
         SavedCaptureImagesWorker.index = Inheritance.upcast(@TypeOf(SavedCaptureImagesWorker.index), ProcessingFrameIndexFactory.next());
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setThread(self: *Self, thread: ?*Thread) void {
         _ = thread;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -98,7 +105,7 @@ pub const SavedCaptureImagesWorker = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ true });
             const timeHelper: ?*TimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1000 });
             while (self.isRunning()) {
@@ -107,9 +114,9 @@ pub const SavedCaptureImagesWorker = struct {
                 const filePathStringBuffer: ?*StringMaker = StringMaker.create();
                 _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.receiver(self.savedCaptureGenericProfileDataWorkerType.?, "getPath").getPath() });
                 _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.callStatic(LongUtil, "fillIn", .{ String.valueOf(frame.?) }) });
-                _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
+                _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
                 const filePath: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(filePathStringBuffer)));
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Loading Image File Path: "), filePath), self, self.commonStrings.?.RUN });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Loading Image File Path: "), filePath), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
                 const file: ?*File = Inheritance.callStatic(File, "create1", .{ filePath });
                 if (file.?.isFile()) {
                     const bufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.callStatic(ImageIO, "read", .{ file }));
@@ -118,15 +125,15 @@ pub const SavedCaptureImagesWorker = struct {
                     const capturedImageEvent: ?*CapturedImageWorkerResultsEvent = Inheritance.callStatic(CapturedImageWorkerResultsEvent, "create3", .{ self, frame, bufferedImage });
                     _ = Inheritance.call(self, "fireEvent", .{ capturedImageEvent });
                 } else {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Could Not Load File: "), filePath), self, self.commonStrings.?.RUN });
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Could Not Load File: "), filePath), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
                 }
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ CommonLabels.getInstance().?.ELAPSED + timeHelper.?.getElapsedTNT(), self, self.commonStrings.?.RUN });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "ELAPSED").*, timeHelper.?.getElapsedTNT()), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
                 _ = Inheritance.call(self, "setRunning", .{ false });
             }
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
     }
 };
 

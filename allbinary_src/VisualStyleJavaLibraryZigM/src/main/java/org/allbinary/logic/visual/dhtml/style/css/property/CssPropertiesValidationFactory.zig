@@ -27,6 +27,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const CssPropertyData = @import("org/allbinary/logic/visual/dhtml/style/css/property/CssPropertyData.zig").CssPropertyData;
 const CssPropertyValidationFactory = @import("org/allbinary/logic/visual/dhtml/style/css/property/CssPropertyValidationFactory.zig").CssPropertyValidationFactory;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CssPropertiesValidationFactory = struct {
     const Self = @This();
@@ -36,32 +37,38 @@ pub const CssPropertiesValidationFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
-    pub fn getInstance(nodeList: ?*NodeList) ?*BasicArrayList {
+    pub fn getInstance__NodeList(nodeList: ?*NodeList) ?*BasicArrayList {
         const propertiesVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         {
             var index: i32 = 0;
-            while (index < nodeList.?.getLength()) : (index += 1) {
+            while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (Inheritance.call(node.?.getNodeName().?, "compareTo", .{ CssPropertyData.getInstance().?.NAME }) == 0) {
-                const cssPropertyValidationInterface: ?*ValidationInterface = Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(CssPropertyValidationFactory, "getInstance", .{ node }));
+            if (Inheritance.call(node.?.getNodeName().?, "compareTo", .{ Inheritance.fieldPointer(CssPropertyData.getInstance().?, "NAME").* }) == 0) {
+                const cssPropertyValidationInterface: ?*ValidationInterface = Inheritance.upcast(?*ValidationInterface, Inheritance.cast(?*ValidationInterface, Inheritance.callStatic(CssPropertyValidationFactory, "getInstance", .{ node })));
                 _ = Inheritance.call(propertiesVector.?, "add", .{ cssPropertyValidationInterface });
             }
             }
         }
-        return propertiesVector;
+        return Inheritance.upcast(?*BasicArrayList, propertiesVector);
     }
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getInstance(hashMap: ?*HashMap) ?*BasicArrayList {
+    pub fn getInstance__HashMap(hashMap: ?*HashMap) ?*BasicArrayList {
         _ = hashMap;
         const styles: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        return styles;
+        return Inheritance.upcast(?*BasicArrayList, styles);
     }
 };
 

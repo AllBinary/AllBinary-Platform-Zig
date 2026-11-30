@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const InputAutomationModuleFactoryInterface = @import("org/allbinary/input/automation/module/InputAutomationModuleFactoryInterface.zig").InputAutomationModuleFactoryInterface;
 const InputAutomationModuleConfiguration = @import("org/allbinary/input/automation/module/configuration/InputAutomationModuleConfiguration.zig").InputAutomationModuleConfiguration;
 const InputAutomationConfigurationModuleChangeEvent = @import("org/allbinary/input/automation/configuration/InputAutomationConfigurationModuleChangeEvent.zig").InputAutomationConfigurationModuleChangeEvent;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationConfigurationUtil = struct {
     const Self = @This();
@@ -30,7 +31,13 @@ pub const InputAutomationConfigurationUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -38,7 +45,7 @@ pub const InputAutomationConfigurationUtil = struct {
     pub fn getChangeEvent(inputAutomationModuleInterface: ?*InputAutomationModuleFactoryInterface) ?*InputAutomationConfigurationModuleChangeEvent {
         const inputAutomationModuleConfiguration: ?*InputAutomationModuleConfiguration = Inheritance.callStatic(InputAutomationModuleConfiguration, "create1", .{ inputAutomationModuleInterface });
         const inputAutomationConfigurationModuleChangeEvent: ?*InputAutomationConfigurationModuleChangeEvent = Inheritance.callStatic(InputAutomationConfigurationModuleChangeEvent, "create1", .{ inputAutomationModuleConfiguration });
-        return inputAutomationConfigurationModuleChangeEvent;
+        return Inheritance.upcast(?*InputAutomationConfigurationModuleChangeEvent, inputAutomationConfigurationModuleChangeEvent);
     }
 };
 

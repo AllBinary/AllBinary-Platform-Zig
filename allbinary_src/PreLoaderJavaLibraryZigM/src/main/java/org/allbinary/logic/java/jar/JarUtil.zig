@@ -18,12 +18,13 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const IOException = @import("java/io/IOException.zig").IOException;
-// const URL = @import("java/net/URL.zig").URL;
-// const URLConnection = @import("java/net/URLConnection.zig").URLConnection;
+const IOException = @import("java/io/IOException.zig").IOException;
+const URL = @import("java/net/URL.zig").URL;
+const URLConnection = @import("java/net/URLConnection.zig").URLConnection;
 // const JarEntry = @import("java/util/jar/JarEntry.zig").JarEntry;
 // const JarInputStream = @import("java/util/jar/JarInputStream.zig").JarInputStream;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const JarUtil = struct {
     const Self = @This();
@@ -39,9 +40,15 @@ pub const JarUtil = struct {
     pub fn create1(jarURL: ?*URL) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(jarURL);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, jarURL: ?*URL) void {
+        _ = &this;
         this.initFields();
         this.jarURL = jarURL;
-        return this;
     }
     
 
@@ -52,7 +59,7 @@ pub const JarUtil = struct {
             const jis: ?*JarInputStream = Inheritance.callStatic(JarInputStream, "create1", .{ conn.?.getInputStream() });
             while (true) {
                 const entry: ?*JarEntry = Inheritance.upcast(?*JarEntry, jis.?.getNextJarEntry());
-                if (entry != null) {
+                if (!Object.isNull(entry)) {
                     if (!entry.?.isDirectory()) {
                         var offset: i32 = 0;
                         var i: i32 = 0;

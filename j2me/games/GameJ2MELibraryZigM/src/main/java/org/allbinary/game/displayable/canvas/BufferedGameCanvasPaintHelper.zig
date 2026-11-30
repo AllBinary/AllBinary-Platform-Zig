@@ -43,24 +43,30 @@ pub const BufferedGameCanvasPaintHelper = struct {
     const MAX_IMAGES: i32 = 4;
 
     fn initFields(this: *Self) void {
-        this.gameCanvas = Inheritance.upcast(?*Canvas, NullCanvas.NULL_CANVAS);
+        this.gameCanvas = Inheritance.upcast(?*Canvas, (jclinit_N65849: { Inheritance.clinit(NullCanvas); break :jclinit_N65849 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }));
         this.offScreenImage = array_N65941: { const array_N65941_array = allocator.alloc(?*Image, @intCast(BufferedGameCanvasPaintHelper.MAX_IMAGES)) catch unreachable; @memset(array_N65941_array, null); break :array_N65941 array_N65941_array; };
-        this.previousImage = Inheritance.upcast(?*Image, NullImage.NULL_IMAGE);
+        this.previousImage = Inheritance.upcast(?*Image, (jclinit_N66011: { Inheritance.clinit(NullImage); break :jclinit_N66011 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }));
         this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ BufferedGameCanvasPaintHelper.MAX_IMAGES }));
         this.drawCircularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstanceAt", .{ Inheritance.arithmetic(.subtract, BufferedGameCanvasPaintHelper.MAX_IMAGES, 1), BufferedGameCanvasPaintHelper.MAX_IMAGES }));
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66504: { Inheritance.clinit(Anchor); break :jclinit_N66504 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create1(gameCanvas: ?*AllBinaryGameCanvas) *Self {
-        _ = gameCanvas;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ProcessPaintable.create().*;
-        this.initFields();
-        std.debug.panic("{any}", .{exception: { _ = String.literal("No Longer Used"); break :exception error.Exception; }});
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(gameCanvas);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, gameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        _ = gameCanvas;
+        Inheritance.construct(&this.base, "create", .{});
+        this.initFields();
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Longer Used") }; break :exception error.Exception; }});
+        Inheritance.bindOverrides(this);
     }
     
 

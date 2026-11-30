@@ -35,21 +35,27 @@ pub const TopToBottomImageAnimation = struct {
 
     fn initFields(this: *Self) void {
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66461: { Inheritance.clinit(Anchor); break :jclinit_N66461 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create3(image: ?*Image, sequenceArray: []i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ImageSegmentAnimation, "create3", .{ image, sequenceArray, animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(image, sequenceArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, image: ?*Image, sequenceArray: []i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ image, sequenceArray, animationBehavior });
         this.initFields();
         this.currentHeight = 0;
         if (Inheritance.receiver(this, "getSequence").getSequence()[@intCast(0)] == -1) {
             _ = Inheritance.call(this, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(this, "getSize").getSize(), 1) });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -74,18 +80,18 @@ pub const TopToBottomImageAnimation = struct {
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        _ = Inheritance.call(&self.base, "setFrame", .{ index });
+        _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
         _ = self.update();
     }
     
 
     pub fn update(self: *Self) void {
-        self.currentHeight = (divide_N66384: { const left_N66384 = Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDrawHeight").getDrawHeight(), Inheritance.receiver(self, "getFrame").getFrame()); const right_N66384 = Inheritance.receiver(self, "getSize").getSize(); break :divide_N66384 if (comptime @typeInfo(@TypeOf(left_N66384)) == .int or @TypeOf(left_N66384) == comptime_int) @divTrunc(left_N66384, right_N66384) else left_N66384 / right_N66384; });
+        self.currentHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDrawHeight").getDrawHeight(), Inheritance.receiver(self, "getFrame").getFrame()), Inheritance.receiver(self, "getSize").getSize());
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(graphics.?, "drawRegion", .{ Inheritance.receiver(self, "getImage").getImage(), Inheritance.receiver(self, "getStartX").getStartX(), Inheritance.receiver(self, "getStartY").getStartY(), Inheritance.receiver(self, "getDrawWidth").getDrawWidth(), self.currentHeight, Sprite.TRANS_NONE, x, y, self.anchor });
+        _ = Inheritance.call(graphics.?, "drawRegion", .{ Inheritance.receiver(self, "getImage").getImage(), Inheritance.receiver(self, "getStartX").getStartX(), Inheritance.receiver(self, "getStartY").getStartY(), Inheritance.receiver(self, "getDrawWidth").getDrawWidth(), self.currentHeight, (jclinit_N66571: { Inheritance.clinit(Sprite); break :jclinit_N66571 Inheritance.Declaring(Sprite, "TRANS_NONE").TRANS_NONE; }), x, y, self.anchor });
     }
 };
 

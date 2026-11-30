@@ -27,28 +27,44 @@ pub const LeftTrackballInputToGameKeyEventAction = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.trackball.action.LeftTrackballInputToGameKeyEventAction";
     base: GameKeyCompleteMotionGestureInputEvent = undefined,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameKeyCompleteMotionGestureInputEvent);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*GameKeyCompleteMotionGestureInputEvent {
+        Self.jclinit();
         if (Object.same(LeftTrackballInputToGameKeyEventAction.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             LeftTrackballInputToGameKeyEventAction.instance = Inheritance.upcast(@TypeOf(LeftTrackballInputToGameKeyEventAction.instance), LeftTrackballInputToGameKeyEventAction.create());
         }
-        return Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, LeftTrackballInputToGameKeyEventAction.instance);
+        return Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, LeftTrackballInputToGameKeyEventAction.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameKeyCompleteMotionGestureInputEvent, "create3", .{ String.literal("Left Action"), Inheritance.fieldPointer(TrackballMotionGestureFactory.getInstance().?, "LEFT").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Left Action"), Inheritance.fieldPointer(TrackballMotionGestureFactory.getInstance().?, "LEFT").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+        Inheritance.bindOverrides(this);
     }
 };
 

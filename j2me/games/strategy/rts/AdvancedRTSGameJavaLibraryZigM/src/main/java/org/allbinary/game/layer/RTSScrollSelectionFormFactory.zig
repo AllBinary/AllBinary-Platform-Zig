@@ -28,6 +28,7 @@ const MultipleScrollSelectionHorizontalForm = @import("org/allbinary/graphics/fo
 const ScrollSelectionForm = @import("org/allbinary/graphics/form/ScrollSelectionForm.zig").ScrollSelectionForm;
 const CommonButtons = @import("org/allbinary/input/motion/button/CommonButtons.zig").CommonButtons;
 const TouchButtonLocationHelper = @import("org/allbinary/input/motion/button/TouchButtonLocationHelper.zig").TouchButtonLocationHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RTSScrollSelectionFormFactory = struct {
     const Self = @This();
@@ -36,7 +37,13 @@ pub const RTSScrollSelectionFormFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -45,10 +52,10 @@ pub const RTSScrollSelectionFormFactory = struct {
         const basicColorFactory: ?*BasicColorFactory = Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.getInstance());
         const touchButtonLocationHelper: ?*TouchButtonLocationHelper = TouchButtonLocationHelper.create();
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        const menuX: i32 = CommonButtons.getInstance().?.STANDARD_BUTTON_SIZE + touchButtonLocationHelper.?.getColumnsRemainderHalf();
-        const width: i32 = displayInfo.?.getLastWidth() - (menuX * 2);
-        const menuRectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(PointFactory.getInstance().?, "createXY", .{ menuX, 16 }), width, CommonButtons.getInstance().?.STANDARD_BUTTON_SIZE });
-        return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.callStatic(MultipleScrollSelectionHorizontalForm, "createForm", .{ formLabel, items, menuRectangle, FormTypeFactory.getInstance().?.HORIZONTAL_FORM, 0, basicColorFactory.?.BLACK, basicColorFactory.?.WHITE }));
+        const menuX: i32 = Inheritance.plus(Inheritance.fieldPointer(CommonButtons.getInstance().?, "STANDARD_BUTTON_SIZE").*, touchButtonLocationHelper.?.getColumnsRemainderHalf());
+        const width: i32 = Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), (menuX * 2));
+        const menuRectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(PointFactory.getInstance().?, "createXY", .{ menuX, 16 }), width, Inheritance.fieldPointer(CommonButtons.getInstance().?, "STANDARD_BUTTON_SIZE").* });
+        return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.callStatic(MultipleScrollSelectionHorizontalForm, "createForm", .{ formLabel, items, menuRectangle, Inheritance.fieldPointer(FormTypeFactory.getInstance().?, "HORIZONTAL_FORM").*, 0, Inheritance.fieldPointer(basicColorFactory.?, "BLACK").*, Inheritance.fieldPointer(basicColorFactory.?, "WHITE").* }));
     }
 };
 

@@ -51,22 +51,28 @@ pub const RotationAnimation = struct {
     pub fn create3(angleInfo: ?*AngleInfo, circularIndexUtil: ?*CircularIndexUtil, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(angleInfo, circularIndexUtil, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, angleInfo: ?*AngleInfo, circularIndexUtil: ?*CircularIndexUtil, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.angleInfo = angleInfo;
         this.circularIndexUtil = circularIndexUtil;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn nextRotationX(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn previousRotationX(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -81,12 +87,12 @@ pub const RotationAnimation = struct {
     
 
     pub fn nextRotationZ(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn previousRotationZ(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -129,7 +135,7 @@ pub const RotationAnimation = struct {
     
 
     pub fn getAngleInfoP(self: *Self) ?*AngleInfo {
-        return self.angleInfo;
+        return Inheritance.upcast(?*AngleInfo, self.angleInfo);
     }
     
 

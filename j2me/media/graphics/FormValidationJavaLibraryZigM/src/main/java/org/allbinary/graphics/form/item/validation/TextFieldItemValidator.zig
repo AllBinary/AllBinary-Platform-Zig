@@ -47,14 +47,20 @@ pub const TextFieldItemValidator = struct {
     pub fn create4(textFieldItem: ?*ABTextFieldItem, min: i32, max: i32, allowOnEmpty: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ValidatorBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(textFieldItem, min, max, allowOnEmpty);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, textFieldItem: ?*ABTextFieldItem, min: i32, max: i32, allowOnEmpty: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.textFieldItem = textFieldItem;
         this.min = min;
         this.max = max;
         this.allowOnEmpty = allowOnEmpty;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -71,7 +77,7 @@ pub const TextFieldItemValidator = struct {
                 result = Inheritance.upcast(@TypeOf(result), Inheritance.fieldPointer(booleanFactory.?, "FALSE").*);
             }
         }
-        return result;
+        return Inheritance.upcast(?*Boolean, result);
     }
     
 
@@ -89,7 +95,7 @@ pub const TextFieldItemValidator = struct {
                 _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ name }).?, "append", .{ String.literal(" is to long") }))) });
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
 };
 

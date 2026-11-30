@@ -30,11 +30,18 @@ pub const PATH_GLOBALS = struct {
     VIEWS_PATH: ?*String = null,
     LOG_PATH: ?*String = null,
     BACKUP_PATH: ?*String = null,
-    var instance: ?*PATH_GLOBALS = undefined;
+    var instance: ?*PATH_GLOBALS = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PATH_GLOBALS.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,13 +55,22 @@ pub const PATH_GLOBALS = struct {
     
 
     pub fn getInstance() ?*PATH_GLOBALS {
-        return Inheritance.upcast(?*PATH_GLOBALS, PATH_GLOBALS.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PATH_GLOBALS, Inheritance.upcast(?*PATH_GLOBALS, PATH_GLOBALS.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const abPathData: ?*AbPathData = Inheritance.upcast(?*AbPathData, AbPathData.getInstance());
@@ -81,7 +97,6 @@ pub const PATH_GLOBALS = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("views") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(abPathData.?, "SEPARATOR").* });
         this.VIEWS_PATH = Inheritance.upcast(@TypeOf(this.VIEWS_PATH), Object.toString(Object.of(stringBuffer)));
-        return this;
     }
 };
 

@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const ValidationInterface = struct {
@@ -29,10 +30,10 @@ pub const ValidationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    isValidFn: *const fn (pointer: *anyopaque) ?*Boolean,
-    toValidationInfoNodeFn: *const fn (pointer: *anyopaque, document: ?*Document) ?*Node,
-    toValidationInfoDocFn: *const fn (pointer: *anyopaque) ?*Document,
-    validationInfoFn: *const fn (pointer: *anyopaque) ?*String,
+    isValidFn: *const fn (interface_pointer: *anyopaque) ?*Boolean,
+    toValidationInfoNodeFn: *const fn (interface_pointer: *anyopaque, document: ?*Document) ?*Node,
+    toValidationInfoDocFn: *const fn (interface_pointer: *anyopaque) ?*Document,
+    validationInfoFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn isValid(self: *Self) ?*Boolean {
         return self.isValidFn(self.pointer);
@@ -56,26 +57,27 @@ pub const ValidationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn isValid(pointer: *anyopaque) ?*Boolean {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isValid(interface_pointer: *anyopaque) ?*Boolean {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Boolean, Inheritance.receiver(implementation, "isValid").isValid());
             }
-            fn toValidationInfoNode(pointer: *anyopaque, document: ?*Document) ?*Node {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Node, Inheritance.receiver(implementation, "toValidationInfoNode").toValidationInfoNode(document));
+            fn toValidationInfoNode(interface_pointer: *anyopaque, document: ?*Document) ?*Node {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Node, Inheritance.call(implementation, "toValidationInfoNode", .{ document }));
             }
-            fn toValidationInfoDoc(pointer: *anyopaque) ?*Document {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn toValidationInfoDoc(interface_pointer: *anyopaque) ?*Document {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Document, Inheritance.receiver(implementation, "toValidationInfoDoc").toValidationInfoDoc());
             }
-            fn validationInfo(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn validationInfo(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "validationInfo").validationInfo());
             }
         };

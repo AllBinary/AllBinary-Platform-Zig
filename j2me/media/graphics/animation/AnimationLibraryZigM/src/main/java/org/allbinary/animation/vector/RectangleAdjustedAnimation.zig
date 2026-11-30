@@ -45,7 +45,14 @@ pub const RectangleAdjustedAnimation = struct {
     pub fn create5(width: i32, height: i32, offsetX: i32, offsetY: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Animation.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit5(width, height, offsetX, offsetY, basicColor);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, width: i32, height: i32, offsetX: i32, offsetY: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.width = width;
         this.height = height;
@@ -53,12 +60,11 @@ pub const RectangleAdjustedAnimation = struct {
         this.offsetY = offsetY;
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -94,7 +100,7 @@ pub const RectangleAdjustedAnimation = struct {
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
     }
 };
 

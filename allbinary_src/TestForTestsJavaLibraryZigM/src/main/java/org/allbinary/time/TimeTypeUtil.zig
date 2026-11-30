@@ -7,18 +7,25 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const Calendar = @import("java/util/Calendar.zig").Calendar;
-// const TimeZone = @import("java/util/TimeZone.zig").TimeZone;
+const TimeZone = @import("java/util/TimeZone.zig").TimeZone;
 
 pub const TimeTypeUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeTypeUtil";
     NIGHT: ?*String = null,
     DAY: ?*String = null,
-    var instance: ?*TimeTypeUtil = undefined;
+    var instance: ?*TimeTypeUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TimeTypeUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -27,15 +34,23 @@ pub const TimeTypeUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*TimeTypeUtil {
-        return Inheritance.upcast(?*TimeTypeUtil, TimeTypeUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TimeTypeUtil, Inheritance.upcast(?*TimeTypeUtil, TimeTypeUtil.instance));
     }
     
 
@@ -46,9 +61,9 @@ pub const TimeTypeUtil = struct {
     
 
     pub fn getHourOfDay(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        return Inheritance.call(calendar.?, "get", .{ Calendar.HOUR_OF_DAY });
+        return Inheritance.call(calendar.?, "get", .{ (jclinit_N66002: { Inheritance.clinit(Calendar); break :jclinit_N66002 Inheritance.Declaring(Calendar, "HOUR_OF_DAY").HOUR_OF_DAY; }) });
     }
     
 
@@ -58,10 +73,10 @@ pub const TimeTypeUtil = struct {
     
 
     pub fn getHourOfDay1(self: *Self, timeInMillis: i64) i32 {
-        _ = self;
+        _ = &self;
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
         _ = Inheritance.call(calendar.?, "setTimeInMillis", .{ timeInMillis });
-        return Inheritance.call(calendar.?, "get", .{ Calendar.HOUR_OF_DAY });
+        return Inheritance.call(calendar.?, "get", .{ (jclinit_N66223: { Inheritance.clinit(Calendar); break :jclinit_N66223 Inheritance.Declaring(Calendar, "HOUR_OF_DAY").HOUR_OF_DAY; }) });
     }
     
 

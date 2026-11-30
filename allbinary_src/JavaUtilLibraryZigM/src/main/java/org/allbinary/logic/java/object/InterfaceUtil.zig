@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const InterfaceUtil = struct {
     const Self = @This();
@@ -29,13 +30,19 @@ pub const InterfaceUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn viewAll(myClass: ?*anyopaque, lineBreak: ?*String) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const interfaces: []?*anyopaque = myClass.?.getInterfaces();
+        const interfaces: []?*anyopaque = @import("java/lang/Class.zig").Class.getInterfaces(myClass);
         _ = Inheritance.call(stringBuffer.?, "append", .{ lineBreak });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Interfaces: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ lineBreak });
@@ -52,11 +59,11 @@ pub const InterfaceUtil = struct {
     
 
     pub fn getClass(interfaceName: ?*String, interfaces: []?*anyopaque) ?*anyopaque {
-        if (interfaceName != null and interfaces != null and @as(i32, @intCast(interfaces.len)) > 0) {
+        if (!Object.isNull(interfaceName) and !Object.isNull(interfaces) and @as(i32, @intCast(interfaces.len)) > 0) {
             {
                 var index: i32 = 0;
                 while (index < @as(i32, @intCast(interfaces.len))) : (index += 1) {
-                if (Inheritance.call(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(interfaces[@intCast(index)].?))).name).?, "indexOf", .{ interfaceName }) >= 0) {
+                if (Inheritance.arithmetic(.greater_equal, Inheritance.call(String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(interfaces[@intCast(index)].?))).name).?, "indexOf", .{ interfaceName }), 0)) {
                     return Inheritance.upcast(?*anyopaque, interfaces[@intCast(index)]);
                 }
                 }
@@ -66,8 +73,8 @@ pub const InterfaceUtil = struct {
     }
     
 
-    pub fn isImplemented(clazz: ?*anyopaque, anyType: ?Object) bool {
-        const classes: []?*anyopaque = Inheritance.receiverOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getInterfaces").getInterfaces();
+    pub fn isImplemented__Class_Any(clazz: ?*anyopaque, anyType: ?Object) bool {
+        const classes: []?*anyopaque = @import("java/lang/Class.zig").Class.getInterfaces(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))));
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(classes.len))) : (index += 1) {
@@ -81,8 +88,8 @@ pub const InterfaceUtil = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn isImplemented(className: ?*String, anyType: ?Object) bool {
-        const classes: []?*anyopaque = Inheritance.receiverOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getInterfaces").getInterfaces();
+    pub fn isImplemented__String_Any(className: ?*String, anyType: ?Object) bool {
+        const classes: []?*anyopaque = @import("java/lang/Class.zig").Class.getInterfaces(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))));
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(classes.len))) : (index += 1) {
@@ -97,7 +104,7 @@ pub const InterfaceUtil = struct {
 
     pub fn isImplementedView(clazz: ?*anyopaque, anyType: ?Object) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const classes: []?*anyopaque = Inheritance.receiverOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?, "getInterfaces").getInterfaces();
+        const classes: []?*anyopaque = @import("java/lang/Class.zig").Class.getInterfaces(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))));
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("isImplementedView: \n") });
         {
             var index: i32 = 0;
@@ -106,7 +113,7 @@ pub const InterfaceUtil = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" should be = ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(classes[@intCast(index)].?))).name) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(classes[@intCast(index)].?))).name) });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

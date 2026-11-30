@@ -30,6 +30,7 @@ const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathD
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const InitInfo = @import("org/allbinary/business/init/InitInfo.zig").InitInfo;
 const InitSql = @import("org/allbinary/business/init/InitSql.zig").InitSql;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InitInfoEntity = struct {
     const Self = @This();
@@ -63,27 +64,33 @@ pub const InitInfoEntity = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(InitSql, "create1", .{ UserDbInitInfo.create() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ UserDbInitInfo.create() });
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlStrings").*.?.CREATE_TABLE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlStrings").*.?, "CREATE_TABLE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.tableName });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlStrings").*.?.START });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlStrings").*.?, "START").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.NOTHING });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ InitInfo.getInstance().?.TESTING });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ InitInfo.getInstance().?.TESTHTMLPATH });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ InitInfo.getInstance().?.MAINPATH });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlTypeStrings").*.?.MAX_CHAR_COLUMN_NOT_NULL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlStrings").*.?.PRIMARY_KEY });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(InitInfo.getInstance().?, "TESTING").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(InitInfo.getInstance().?, "TESTHTMLPATH").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(InitInfo.getInstance().?, "MAINPATH").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlTypeStrings").*.?, "MAX_CHAR_COLUMN_NOT_NULL").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlStrings").*.?, "PRIMARY_KEY").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.NOTHING });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(this, "sqlStrings").*.?.END });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "sqlStrings").*.?, "END").* });
         this.tableData = Inheritance.upcast(@TypeOf(this.tableData), Object.toString(Object.of(stringBuffer)));
         _ = Inheritance.call(this, "setTable", .{ this.tableName });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -92,19 +99,19 @@ pub const InitInfoEntity = struct {
             const keyAndValue: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
             _ = Inheritance.call(keyAndValue.?, "put", .{ self.NOTHING, self.NOTHING });
             const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.call(self, "getRow", .{ keyAndValue }));
-            if (hashMap != null) {
+            if (!Object.isNull(hashMap)) {
                 _ = Inheritance.call(InitInfo.getInstance().?, "set", .{ hashMap });
                 return true;
             } else {
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
+                if (Inheritance.call((jclinit_N67222: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67222 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ self.NOT_IN_DB, self.NAME, self.METHOD_GET });
                 }
                 return false;
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self.NAME, self.METHOD_GET, e });
+//             if (Inheritance.call((jclinit_N67414: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67414 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self.NAME, self.METHOD_GET, e });
 //             }
 //             return false;
     }
@@ -115,18 +122,18 @@ pub const InitInfoEntity = struct {
             const keyAndValue: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
             _ = Inheritance.call(keyAndValue.?, "put", .{ self.NOTHING, self.NOTHING });
             const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.call(self, "getRow", .{ keyAndValue }));
-            if (hashMap != null) {
+            if (!Object.isNull(hashMap)) {
                 return true;
             } else {
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
+                if (Inheritance.call((jclinit_N67778: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67778 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ self.NOT_IN_DB, self.NAME, self.METHOD_IS });
                 }
                 return false;
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self.NAME, self.METHOD_IS, e });
+//             if (Inheritance.call((jclinit_N67934: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67934 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self.NAME, self.METHOD_IS, e });
 //             }
 //             return false;
     }
@@ -147,20 +154,20 @@ pub const InitInfoEntity = struct {
             _ = Inheritance.call(self, "insert", .{ values });
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self.NAME, self.METHOD_ADD, e });
+//             if (Inheritance.call((jclinit_N68461: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68461 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self.NAME, self.METHOD_ADD, e });
 //             }
     }
     
 
     pub fn createTable(self: *Self) ?*String {
-        if (Inheritance.call(&self.base, "createTable", .{ self.tableData })) {
+        if (Inheritance.callSuper(&self.base, "createTable", .{ self.tableData })) {
             return Inheritance.upcast(?*String, String.plus(self.tableName, self.CREATED_SUCCESS));
         } else {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.FAILED_TO_CREATE });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.tableData });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.EXTENSION_SEP });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").* });
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
     }

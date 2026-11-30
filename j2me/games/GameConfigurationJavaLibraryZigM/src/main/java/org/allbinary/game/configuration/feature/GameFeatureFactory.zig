@@ -40,11 +40,18 @@ pub const GameFeatureFactory = struct {
     TEST_DESTROYED_LAYER_PROCESSOR: ?*GameFeature = null,
     COLLISIONS_WITH_SOURCE: ?*GameFeature = null,
     COLLISIONS_FORCED_TWO_DIMENSIONAL: ?*GameFeature = null,
-    var instance: ?*GameFeatureFactory = undefined;
+    var instance: ?*GameFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -68,15 +75,23 @@ pub const GameFeatureFactory = struct {
     
 
     pub fn getInstance() ?*GameFeatureFactory {
-        return Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameFeatureFactory, Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

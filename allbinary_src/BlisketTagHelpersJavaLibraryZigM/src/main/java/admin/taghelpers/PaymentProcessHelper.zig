@@ -24,6 +24,7 @@ const TransformInfoHttpFactory = @import("org/allbinary/logic/visual/transform/i
 const TransformInfoHttpInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpInterface.zig").TransformInfoHttpInterface;
 const PaymentProcessorComponent = @import("views/admin/payment/PaymentProcessorComponent.zig").PaymentProcessorComponent;
 const TagHelper = @import("admin/taghelpers/TagHelper.zig").TagHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentProcessHelper = struct {
     const Self = @This();
@@ -40,12 +41,18 @@ pub const PaymentProcessHelper = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TagHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        const transformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.cast(?*TransformInfoHttpInterface, Inheritance.callStatic(TransformInfoHttpFactory, "getInstance", .{ propertiesHashMap, pageContext }));
+        const transformInfoInterface: ?*TransformInfoHttpInterface = Inheritance.upcast(?*TransformInfoHttpInterface, Inheritance.cast(?*TransformInfoHttpInterface, Inheritance.callStatic(TransformInfoHttpFactory, "getInstance", .{ propertiesHashMap, pageContext })));
         this.paymentProcessorComponent = Inheritance.callStatic(PaymentProcessorComponent, "create1", .{ transformInfoInterface });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

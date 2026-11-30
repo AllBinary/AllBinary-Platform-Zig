@@ -50,7 +50,7 @@ pub const HelpPaintable = struct {
         this.displayInfo = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         this.updateMyFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.myFontProcessor = this.updateMyFontProcessor;
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66078: { Inheritance.clinit(Anchor); break :jclinit_N66078 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         
         this.inputInfo = Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
         
@@ -61,15 +61,21 @@ pub const HelpPaintable = struct {
     
 
     pub fn create3(title: ?*String, backgroundBasicColor: ?*BasicColor, basicColor: ?*BasicColor) *Self {
-        _ = backgroundBasicColor;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit3(title, backgroundBasicColor, basicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, title: ?*String, backgroundBasicColor: ?*BasicColor, basicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = backgroundBasicColor;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.title = title;
         this.basicColor = basicColor;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

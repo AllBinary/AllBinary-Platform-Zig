@@ -38,11 +38,18 @@ pub const FileData = struct {
     MINIMAGEFILESIZE: i32 = 0,
     MAXDOWNLOADABLEFILESIZE: i32 = 0,
     MINDOWNLOADABLEFILESIZE: i32 = 0,
-    var instance: ?*FileData = undefined;
+    var instance: ?*FileData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FileData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -66,15 +73,23 @@ pub const FileData = struct {
     
 
     pub fn getInstance() ?*FileData {
-        return Inheritance.upcast(?*FileData, FileData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FileData, Inheritance.upcast(?*FileData, FileData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

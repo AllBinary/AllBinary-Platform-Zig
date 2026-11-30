@@ -35,7 +35,13 @@ pub const MotionInputMappingEventListener = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -47,7 +53,7 @@ pub const MotionInputMappingEventListener = struct {
 
     // throws Exception
     pub fn onInputMappingEvent(self: *Self, inputMappingEvent: ?*InputMappingEvent) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiverOf(GameKeyCompleteMotionGestureInputEventFactory.getInstance().?, "updateAll").updateAll();
         _ = Inheritance.call(BasicTouchInputFactory.getInstance().?, "updateAll", .{ Inheritance.receiver(inputMappingEvent.?, "getInputToGameKeyMapping").getInputToGameKeyMapping() });
     }

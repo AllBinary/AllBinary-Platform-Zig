@@ -27,11 +27,18 @@ pub const LogConfigTypeFactory = struct {
     NO_DESCRIPTION: ?*String = null,
     OS: ?*LogConfigType = null,
     FACTORYERROR: ?*LogConfigType = null,
-    var instance: ?*LogConfigTypeFactory = undefined;
+    var instance: ?*LogConfigTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogConfigTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,17 +49,25 @@ pub const LogConfigTypeFactory = struct {
     
 
     pub fn getInstance() ?*LogConfigTypeFactory {
-        return Inheritance.upcast(?*LogConfigTypeFactory, LogConfigTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogConfigTypeFactory, Inheritance.upcast(?*LogConfigTypeFactory, LogConfigTypeFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        _ = Inheritance.call(LogConfigTypes.LOGGING.?, "add", .{ this.OS });
-        _ = Inheritance.call(LogConfigTypes.LOGGING.?, "add", .{ this.FACTORYERROR });
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        _ = Inheritance.call((jclinit_N65891: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65891 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "add", .{ this.OS });
+        _ = Inheritance.call((jclinit_N65930: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65930 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "add", .{ this.FACTORYERROR });
     }
 };
 

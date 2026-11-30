@@ -32,16 +32,24 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DomHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.dom.DomHelper";
     logUtil: ?*LogUtil = null,
-    var instance: ?*DomHelper = undefined;
+    var instance: ?*DomHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DomHelper.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,25 +58,33 @@ pub const DomHelper = struct {
     
 
     pub fn getInstance() ?*DomHelper {
-        return Inheritance.upcast(?*DomHelper, DomHelper.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DomHelper, Inheritance.upcast(?*DomHelper, DomHelper.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn createDocument(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         { // try
             const factory: ?*DocumentBuilderFactory = Inheritance.upcast(?*DocumentBuilderFactory, DocumentBuilderFactory.newInstance());
             const builder: ?*DocumentBuilder = Inheritance.upcast(?*DocumentBuilder, factory.?.newDocumentBuilder());
             const document: ?*Document = Inheritance.upcast(?*Document, builder.?.newDocument());
-            return document;
+            return Inheritance.upcast(?*Document, document);
         }
         // catch (Exception e):
 //             return null;
@@ -77,12 +93,12 @@ pub const DomHelper = struct {
 
     // throws Exception
     pub fn createDocument1(self: *Self, xmlFile: ?*File) ?*Document {
-        _ = self;
+        _ = &self;
         { // try
             const factory: ?*DocumentBuilderFactory = Inheritance.upcast(?*DocumentBuilderFactory, DocumentBuilderFactory.newInstance());
             const builder: ?*DocumentBuilder = Inheritance.upcast(?*DocumentBuilder, factory.?.newDocumentBuilder());
             const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.call(builder.?, "parse", .{ xmlFile }));
-            return document;
+            return Inheritance.upcast(?*Document, document);
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
@@ -91,7 +107,7 @@ pub const DomHelper = struct {
 
     // throws Exception
     pub fn toString(self: *Self, document: ?*Document) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const domSource: ?*DOMSource = Inheritance.callStatic(DOMSource, "create1", .{ document });
             const byteArrayOutputStream: ?*ByteArrayOutputStream = ByteArrayOutputStream.create();
@@ -108,7 +124,7 @@ pub const DomHelper = struct {
 
     // throws Exception
     pub fn save(self: *Self, file: ?*File, document: ?*Document) void {
-        _ = self;
+        _ = &self;
         { // try
             const copyTransformerFactory: ?*TransformerFactory = Inheritance.upcast(?*TransformerFactory, TransformerFactory.newInstance());
             const copyTransformer: ?*Transformer = Inheritance.upcast(?*Transformer, copyTransformerFactory.?.newTransformer());
@@ -124,7 +140,7 @@ pub const DomHelper = struct {
 
     // throws Exception
     pub fn getChildNodeList(self: *Self, nodeName: ?*String, nodeList: ?*NodeList) ?*NodeList {
-        _ = self;
+        _ = &self;
         const numberOfNodes: i32 = nodeList.?.getLength();
         {
             var index: i32 = 0;
@@ -135,7 +151,7 @@ pub const DomHelper = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(nodeName, String.literal(" Node Not Found")); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(nodeName, String.literal(" Node Not Found")) }; break :exception error.Exception; }});
     }
     
 
@@ -148,35 +164,35 @@ pub const DomHelper = struct {
             var index: i32 = 0;
             while (index < numberOfChildren) : (index += 1) {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(childNodeList.?, "item", .{ index }));
-            if (!Object.same(node.?.getNodeType(), Node.TEXT_NODE)) {
+            if (!Object.same(node.?.getNodeType(), (jclinit_N67956: { Inheritance.clinit(Node); break :jclinit_N67956 Inheritance.Declaring(Node, "TEXT_NODE").TEXT_NODE; }))) {
                 _ = Inheritance.call(list.?, "add", .{ node });
             }
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
     
 
     // throws Exception
     pub fn getWithoutTextNodes(self: *Self, nodeList: ?*NodeList) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const numberOfChildren: i32 = nodeList.?.getLength();
         {
             var index: i32 = 0;
             while (index < numberOfChildren) : (index += 1) {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-            if (!Object.same(node.?.getNodeType(), Node.TEXT_NODE)) {
+            if (!Object.same(node.?.getNodeType(), (jclinit_N68331: { Inheritance.clinit(Node); break :jclinit_N68331 Inheritance.Declaring(Node, "TEXT_NODE").TEXT_NODE; }))) {
                 _ = Inheritance.call(list.?, "add", .{ node });
             }
             }
         }
-        return list;
+        return Inheritance.upcast(?*BasicArrayList, list);
     }
     
 
     // throws Exception
-    pub fn searchNodeList(self: *Self, nodeName: ?*String, nodeList: ?*NodeList) ?*Node {
+    pub fn searchNodeList__String_NodeList(self: *Self, nodeName: ?*String, nodeList: ?*NodeList) ?*Node {
         const numberOfNodes: i32 = nodeList.?.getLength();
         {
             var index: i32 = 0;
@@ -184,29 +200,29 @@ pub const DomHelper = struct {
             const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("NodeName: "), node.?.getNodeName()), self, String.literal("searchNodeList") });
             if (Inheritance.call(node.?.getNodeName().?, "compareTo", .{ nodeName }) == 0) {
-                return node;
+                return Inheritance.upcast(?*Node, node);
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(nodeName, String.literal(" Node Not Found in search")); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(nodeName, String.literal(" Node Not Found in search")) }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn searchNodeList(self: *Self, nodeName: ?*String, nodeList: ?*BasicArrayList) ?*Node {
+    pub fn searchNodeList__String_BasicArrayList(self: *Self, nodeName: ?*String, nodeList: ?*BasicArrayList) ?*Node {
         const numberOfNodes: i32 = nodeList.?.size();
         {
             var index: i32 = 0;
             while (index < numberOfNodes) : (index += 1) {
-            const node: ?*Node = Inheritance.cast(?*Node, Inheritance.call(nodeList.?, "get", .{ index }));
+            const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.cast(?*Node, Inheritance.call(nodeList.?, "get", .{ index })));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("NodeName: "), node.?.getNodeName()), self, String.literal("searchNodeList") });
             if (Inheritance.call(node.?.getNodeName().?, "compareTo", .{ nodeName }) == 0) {
-                return node;
+                return Inheritance.upcast(?*Node, node);
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(nodeName, String.literal(" Node Not Found in search")); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(nodeName, String.literal(" Node Not Found in search")) }; break :exception error.Exception; }});
     }
 };
 

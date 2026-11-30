@@ -25,6 +25,7 @@ const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/B
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const PathFindingInfo = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingInfo.zig").PathFindingInfo;
 const PathFindingNode = @import("org/allbinary/media/graphics/geography/pathfinding/PathFindingNode.zig").PathFindingNode;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RaceTrackStartPointUtil = struct {
     const Self = @This();
@@ -33,17 +34,23 @@ pub const RaceTrackStartPointUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn get(geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, index: i32) ?*GPoint {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, pathFindingInfo.?.getStartPathFindingNodeList());
-        const startPathFindingNode: ?*PathFindingNode = Inheritance.cast(?*PathFindingNode, Inheritance.call(list.?, "get", .{ index }));
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, startPathFindingNode.?.geographicMapCellPosition);
+        const startPathFindingNode: ?*PathFindingNode = Inheritance.upcast(?*PathFindingNode, Inheritance.cast(?*PathFindingNode, Inheritance.call(list.?, "get", .{ index })));
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.fieldPointer(startPathFindingNode.?, "geographicMapCellPosition").*);
         const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
-        return Inheritance.upcast(?*GPoint, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ point.?.getX(), point.?.getY() + Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getHalfCellHeight").getHalfCellHeight() }));
+        return Inheritance.upcast(?*GPoint, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ point.?.getX(), Inheritance.plus(point.?.getY(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getHalfCellHeight").getHalfCellHeight()) }));
     }
 };
 

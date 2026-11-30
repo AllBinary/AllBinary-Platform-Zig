@@ -27,6 +27,7 @@ const OSGIServiceInterface = @import("org/allbinary/osgi/OSGIServiceInterface.zi
 const OSGIServiceVisitorInterface = @import("org/allbinary/osgi/OSGIServiceVisitorInterface.zig").OSGIServiceVisitorInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const OSGIServiceUtil = @import("org/allbinary/osgi/service/OSGIServiceUtil.zig").OSGIServiceUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationServiceConsumer = struct {
     const Self = @This();
@@ -51,27 +52,33 @@ pub const InputAutomationServiceConsumer = struct {
     pub fn create3(registryName: ?*String, bundleContext: ?*BundleContext, osgiServiceVisitorInterface: ?*OSGIServiceVisitorInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(registryName, bundleContext, osgiServiceVisitorInterface);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, registryName: ?*String, bundleContext: ?*BundleContext, osgiServiceVisitorInterface: ?*OSGIServiceVisitorInterface) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setRegistryName", .{ registryName });
         _ = Inheritance.call(this, "setBundleContext", .{ bundleContext });
         _ = Inheritance.call(this, "setOsgiServiceVisitorInterface", .{ osgiServiceVisitorInterface });
-        return this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.PROCESS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.osgiServiceUtil.?, "getServicesObjectVector", .{ self.getBundleContext(), self.getServiceReferences() }));
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.literal("Processing "), vector.?.size()), String.literal(" Services")), self, self.commonStrings.?.PROCESS });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(String.literal("Processing "), vector.?.size()), String.literal(" Services")), self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
         const size: i32 = vector.?.size();
         var osgiServiceInterface: ?*OSGIServiceInterface = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            osgiServiceInterface = Inheritance.cast(?*OSGIServiceInterface, Inheritance.call(vector.?, "get", .{ index }));
+            osgiServiceInterface = Inheritance.upcast(@TypeOf(osgiServiceInterface), Inheritance.cast(?*OSGIServiceInterface, Inheritance.call(vector.?, "get", .{ index })));
             if (!Inheritance.call(self.getOsgiServiceVisitorInterface().?, "visit", .{ osgiServiceInterface })) {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Unable to process service: "), osgiServiceInterface); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Unable to process service: "), osgiServiceInterface) }; break :exception error.Exception; }});
             }
             }
         }
@@ -85,7 +92,7 @@ pub const InputAutomationServiceConsumer = struct {
     
 
     pub fn getBundleContext(self: *Self) ?*BundleContext {
-        return self.bundleContext;
+        return Inheritance.upcast(?*BundleContext, self.bundleContext);
     }
     
 
@@ -95,7 +102,7 @@ pub const InputAutomationServiceConsumer = struct {
     
 
     pub fn getRegistryName(self: *Self) ?*String {
-        return self.registryName;
+        return Inheritance.upcast(?*String, self.registryName);
     }
     
 
@@ -105,7 +112,7 @@ pub const InputAutomationServiceConsumer = struct {
     
 
     pub fn getOsgiServiceVisitorInterface(self: *Self) ?*OSGIServiceVisitorInterface {
-        return self.osgiServiceVisitorInterface;
+        return Inheritance.upcast(?*OSGIServiceVisitorInterface, self.osgiServiceVisitorInterface);
     }
     
 

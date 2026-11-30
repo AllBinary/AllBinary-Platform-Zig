@@ -33,57 +33,58 @@ pub const UserInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: TableMappingInterface,
+    base2: ValidationInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    setUserNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPrefixNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setFirstNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setLastNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setMiddleNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSuffixNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setCompanyFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPositionAtCompanyFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setMainEmailFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSecondaryEmailFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setHomePhoneFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setCellPhoneFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setWorkPhoneFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setOtherContactFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setElectronicContactFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setFaxFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setRoleFn: *const fn (pointer: *anyopaque, aRole: ?*UserRole) void,
-    setEncryptionFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setSecretFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPasswordFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPermissionsFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    enableFn: *const fn (pointer: *anyopaque) void,
-    setEnableFn: *const fn (pointer: *anyopaque, enable_: ?*String) void,
-    getUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getPrefixNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getFirstNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getLastNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getMiddleNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getSuffixNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getCompanyFn: *const fn (pointer: *anyopaque) ?*String,
-    getPositionAtCompanyFn: *const fn (pointer: *anyopaque) ?*String,
-    getMainEmailFn: *const fn (pointer: *anyopaque) ?*String,
-    getSecondaryEmailFn: *const fn (pointer: *anyopaque) ?*String,
-    getHomePhoneFn: *const fn (pointer: *anyopaque) ?*String,
-    getCellPhoneFn: *const fn (pointer: *anyopaque) ?*String,
-    getWorkPhoneFn: *const fn (pointer: *anyopaque) ?*String,
-    getOtherContactFn: *const fn (pointer: *anyopaque) ?*String,
-    getElectronicContactFn: *const fn (pointer: *anyopaque) ?*String,
-    getFaxFn: *const fn (pointer: *anyopaque) ?*String,
-    getRoleFn: *const fn (pointer: *anyopaque) ?*UserRole,
-    getEncryptionFn: *const fn (pointer: *anyopaque) ?*String,
-    getSecretFn: *const fn (pointer: *anyopaque) ?*String,
-    getPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    getPermissionsFn: *const fn (pointer: *anyopaque) ?*String,
-    getUserConfigurationInterfaceFn: *const fn (pointer: *anyopaque) ?*UserConfigurationInterface,
-    setUserConfigurationInterfaceFn: *const fn (pointer: *anyopaque, userConfigurationInterface: ?*UserConfigurationInterface) void,
-    toPasswordHashMapFn: *const fn (pointer: *anyopaque) ?*HashMap,
-    validateSessionFn: *const fn (pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void,
-    updateSessionFn: *const fn (pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void,
-    isSessionValidFn: *const fn (pointer: *anyopaque) ?*Boolean,
+    setUserNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPrefixNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setFirstNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setLastNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setMiddleNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSuffixNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setCompanyFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPositionAtCompanyFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setMainEmailFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSecondaryEmailFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setHomePhoneFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setCellPhoneFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setWorkPhoneFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setOtherContactFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setElectronicContactFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setFaxFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setRoleFn: *const fn (interface_pointer: *anyopaque, aRole: ?*UserRole) void,
+    setEncryptionFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setSecretFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPasswordFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPermissionsFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    enableFn: *const fn (interface_pointer: *anyopaque) void,
+    setEnableFn: *const fn (interface_pointer: *anyopaque, enable_: ?*String) void,
+    getUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPrefixNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFirstNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getLastNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getMiddleNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSuffixNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCompanyFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPositionAtCompanyFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getMainEmailFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSecondaryEmailFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getHomePhoneFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getCellPhoneFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getWorkPhoneFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getOtherContactFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getElectronicContactFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getFaxFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getRoleFn: *const fn (interface_pointer: *anyopaque) ?*UserRole,
+    getEncryptionFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getSecretFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPermissionsFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getUserConfigurationInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*UserConfigurationInterface,
+    setUserConfigurationInterfaceFn: *const fn (interface_pointer: *anyopaque, userConfigurationInterface: ?*UserConfigurationInterface) void,
+    toPasswordHashMapFn: *const fn (interface_pointer: *anyopaque) ?*HashMap,
+    validateSessionFn: *const fn (interface_pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void,
+    updateSessionFn: *const fn (interface_pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void,
+    isSessionValidFn: *const fn (interface_pointer: *anyopaque) ?*Boolean,
 
     pub fn setUserName(self: *Self, value: ?*String) void {
         return self.setUserNameFn(self.pointer, value);
@@ -291,215 +292,216 @@ pub const UserInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn setUserName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserName").setUserName(value);
+            fn setUserName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserName", .{ value });
             }
-            fn setPrefixName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPrefixName").setPrefixName(value);
+            fn setPrefixName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPrefixName", .{ value });
             }
-            fn setFirstName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setFirstName").setFirstName(value);
+            fn setFirstName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setFirstName", .{ value });
             }
-            fn setLastName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setLastName").setLastName(value);
+            fn setLastName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setLastName", .{ value });
             }
-            fn setMiddleName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMiddleName").setMiddleName(value);
+            fn setMiddleName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMiddleName", .{ value });
             }
-            fn setSuffixName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSuffixName").setSuffixName(value);
+            fn setSuffixName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSuffixName", .{ value });
             }
-            fn setCompany(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCompany").setCompany(value);
+            fn setCompany(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCompany", .{ value });
             }
-            fn setPositionAtCompany(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPositionAtCompany").setPositionAtCompany(value);
+            fn setPositionAtCompany(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPositionAtCompany", .{ value });
             }
-            fn setMainEmail(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMainEmail").setMainEmail(value);
+            fn setMainEmail(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMainEmail", .{ value });
             }
-            fn setSecondaryEmail(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSecondaryEmail").setSecondaryEmail(value);
+            fn setSecondaryEmail(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSecondaryEmail", .{ value });
             }
-            fn setHomePhone(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setHomePhone").setHomePhone(value);
+            fn setHomePhone(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setHomePhone", .{ value });
             }
-            fn setCellPhone(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setCellPhone").setCellPhone(value);
+            fn setCellPhone(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setCellPhone", .{ value });
             }
-            fn setWorkPhone(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setWorkPhone").setWorkPhone(value);
+            fn setWorkPhone(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setWorkPhone", .{ value });
             }
-            fn setOtherContact(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setOtherContact").setOtherContact(value);
+            fn setOtherContact(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setOtherContact", .{ value });
             }
-            fn setElectronicContact(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setElectronicContact").setElectronicContact(value);
+            fn setElectronicContact(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setElectronicContact", .{ value });
             }
-            fn setFax(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setFax").setFax(value);
+            fn setFax(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setFax", .{ value });
             }
-            fn setRole(pointer: *anyopaque, aRole: ?*UserRole) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRole").setRole(aRole);
+            fn setRole(interface_pointer: *anyopaque, aRole: ?*UserRole) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRole", .{ aRole });
             }
-            fn setEncryption(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setEncryption").setEncryption(value);
+            fn setEncryption(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setEncryption", .{ value });
             }
-            fn setSecret(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSecret").setSecret(value);
+            fn setSecret(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSecret", .{ value });
             }
-            fn setPassword(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPassword").setPassword(value);
+            fn setPassword(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPassword", .{ value });
             }
-            fn setPermissions(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPermissions").setPermissions(value);
+            fn setPermissions(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPermissions", .{ value });
             }
-            fn enable(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn enable(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "enable").enable();
             }
-            fn setEnable(pointer: *anyopaque, enable_: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setEnable").setEnable(enable_);
+            fn setEnable(interface_pointer: *anyopaque, enable_: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setEnable", .{ enable_ });
             }
-            fn getUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
             }
-            fn getPrefixName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPrefixName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPrefixName").getPrefixName());
             }
-            fn getFirstName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFirstName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFirstName").getFirstName());
             }
-            fn getLastName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getLastName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLastName").getLastName());
             }
-            fn getMiddleName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMiddleName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getMiddleName").getMiddleName());
             }
-            fn getSuffixName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSuffixName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSuffixName").getSuffixName());
             }
-            fn getCompany(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCompany(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCompany").getCompany());
             }
-            fn getPositionAtCompany(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPositionAtCompany(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPositionAtCompany").getPositionAtCompany());
             }
-            fn getMainEmail(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMainEmail(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getMainEmail").getMainEmail());
             }
-            fn getSecondaryEmail(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSecondaryEmail(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSecondaryEmail").getSecondaryEmail());
             }
-            fn getHomePhone(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHomePhone(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getHomePhone").getHomePhone());
             }
-            fn getCellPhone(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getCellPhone(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCellPhone").getCellPhone());
             }
-            fn getWorkPhone(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWorkPhone(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getWorkPhone").getWorkPhone());
             }
-            fn getOtherContact(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getOtherContact(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getOtherContact").getOtherContact());
             }
-            fn getElectronicContact(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getElectronicContact(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getElectronicContact").getElectronicContact());
             }
-            fn getFax(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFax(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getFax").getFax());
             }
-            fn getRole(pointer: *anyopaque) ?*UserRole {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRole(interface_pointer: *anyopaque) ?*UserRole {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*UserRole, Inheritance.receiver(implementation, "getRole").getRole());
             }
-            fn getEncryption(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getEncryption(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getEncryption").getEncryption());
             }
-            fn getSecret(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSecret(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSecret").getSecret());
             }
-            fn getPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPassword").getPassword());
             }
-            fn getPermissions(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPermissions(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPermissions").getPermissions());
             }
-            fn getUserConfigurationInterface(pointer: *anyopaque) ?*UserConfigurationInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserConfigurationInterface(interface_pointer: *anyopaque) ?*UserConfigurationInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*UserConfigurationInterface, Inheritance.receiver(implementation, "getUserConfigurationInterface").getUserConfigurationInterface());
             }
-            fn setUserConfigurationInterface(pointer: *anyopaque, userConfigurationInterface: ?*UserConfigurationInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserConfigurationInterface").setUserConfigurationInterface(userConfigurationInterface);
+            fn setUserConfigurationInterface(interface_pointer: *anyopaque, userConfigurationInterface: ?*UserConfigurationInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserConfigurationInterface", .{ userConfigurationInterface });
             }
-            fn toPasswordHashMap(pointer: *anyopaque) ?*HashMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn toPasswordHashMap(interface_pointer: *anyopaque) ?*HashMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HashMap, Inheritance.receiver(implementation, "toPasswordHashMap").toPasswordHashMap());
             }
-            fn validateSession(pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "validateSession").validateSession(weblisketSession);
+            fn validateSession(interface_pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "validateSession", .{ weblisketSession });
             }
-            fn updateSession(pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "updateSession").updateSession(weblisketSession);
+            fn updateSession(interface_pointer: *anyopaque, weblisketSession: ?*WeblisketSessionInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "updateSession", .{ weblisketSession });
             }
-            fn isSessionValid(pointer: *anyopaque) ?*Boolean {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isSessionValid(interface_pointer: *anyopaque) ?*Boolean {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Boolean, Inheritance.receiver(implementation, "isSessionValid").isSessionValid());
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = TableMappingInterface.of(object).?.*, .toStringFn = Methods.toString, .setUserNameFn = Methods.setUserName, .setPrefixNameFn = Methods.setPrefixName, .setFirstNameFn = Methods.setFirstName, .setLastNameFn = Methods.setLastName, .setMiddleNameFn = Methods.setMiddleName, .setSuffixNameFn = Methods.setSuffixName, .setCompanyFn = Methods.setCompany, .setPositionAtCompanyFn = Methods.setPositionAtCompany, .setMainEmailFn = Methods.setMainEmail, .setSecondaryEmailFn = Methods.setSecondaryEmail, .setHomePhoneFn = Methods.setHomePhone, .setCellPhoneFn = Methods.setCellPhone, .setWorkPhoneFn = Methods.setWorkPhone, .setOtherContactFn = Methods.setOtherContact, .setElectronicContactFn = Methods.setElectronicContact, .setFaxFn = Methods.setFax, .setRoleFn = Methods.setRole, .setEncryptionFn = Methods.setEncryption, .setSecretFn = Methods.setSecret, .setPasswordFn = Methods.setPassword, .setPermissionsFn = Methods.setPermissions, .enableFn = Methods.enable, .setEnableFn = Methods.setEnable, .getUserNameFn = Methods.getUserName, .getPrefixNameFn = Methods.getPrefixName, .getFirstNameFn = Methods.getFirstName, .getLastNameFn = Methods.getLastName, .getMiddleNameFn = Methods.getMiddleName, .getSuffixNameFn = Methods.getSuffixName, .getCompanyFn = Methods.getCompany, .getPositionAtCompanyFn = Methods.getPositionAtCompany, .getMainEmailFn = Methods.getMainEmail, .getSecondaryEmailFn = Methods.getSecondaryEmail, .getHomePhoneFn = Methods.getHomePhone, .getCellPhoneFn = Methods.getCellPhone, .getWorkPhoneFn = Methods.getWorkPhone, .getOtherContactFn = Methods.getOtherContact, .getElectronicContactFn = Methods.getElectronicContact, .getFaxFn = Methods.getFax, .getRoleFn = Methods.getRole, .getEncryptionFn = Methods.getEncryption, .getSecretFn = Methods.getSecret, .getPasswordFn = Methods.getPassword, .getPermissionsFn = Methods.getPermissions, .getUserConfigurationInterfaceFn = Methods.getUserConfigurationInterface, .setUserConfigurationInterfaceFn = Methods.setUserConfigurationInterface, .toPasswordHashMapFn = Methods.toPasswordHashMap, .validateSessionFn = Methods.validateSession, .updateSessionFn = Methods.updateSession, .isSessionValidFn = Methods.isSessionValid };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = TableMappingInterface.of(object).?.*, .base2 = ValidationInterface.of(object).?.*, .toStringFn = Methods.toString, .setUserNameFn = Methods.setUserName, .setPrefixNameFn = Methods.setPrefixName, .setFirstNameFn = Methods.setFirstName, .setLastNameFn = Methods.setLastName, .setMiddleNameFn = Methods.setMiddleName, .setSuffixNameFn = Methods.setSuffixName, .setCompanyFn = Methods.setCompany, .setPositionAtCompanyFn = Methods.setPositionAtCompany, .setMainEmailFn = Methods.setMainEmail, .setSecondaryEmailFn = Methods.setSecondaryEmail, .setHomePhoneFn = Methods.setHomePhone, .setCellPhoneFn = Methods.setCellPhone, .setWorkPhoneFn = Methods.setWorkPhone, .setOtherContactFn = Methods.setOtherContact, .setElectronicContactFn = Methods.setElectronicContact, .setFaxFn = Methods.setFax, .setRoleFn = Methods.setRole, .setEncryptionFn = Methods.setEncryption, .setSecretFn = Methods.setSecret, .setPasswordFn = Methods.setPassword, .setPermissionsFn = Methods.setPermissions, .enableFn = Methods.enable, .setEnableFn = Methods.setEnable, .getUserNameFn = Methods.getUserName, .getPrefixNameFn = Methods.getPrefixName, .getFirstNameFn = Methods.getFirstName, .getLastNameFn = Methods.getLastName, .getMiddleNameFn = Methods.getMiddleName, .getSuffixNameFn = Methods.getSuffixName, .getCompanyFn = Methods.getCompany, .getPositionAtCompanyFn = Methods.getPositionAtCompany, .getMainEmailFn = Methods.getMainEmail, .getSecondaryEmailFn = Methods.getSecondaryEmail, .getHomePhoneFn = Methods.getHomePhone, .getCellPhoneFn = Methods.getCellPhone, .getWorkPhoneFn = Methods.getWorkPhone, .getOtherContactFn = Methods.getOtherContact, .getElectronicContactFn = Methods.getElectronicContact, .getFaxFn = Methods.getFax, .getRoleFn = Methods.getRole, .getEncryptionFn = Methods.getEncryption, .getSecretFn = Methods.getSecret, .getPasswordFn = Methods.getPassword, .getPermissionsFn = Methods.getPermissions, .getUserConfigurationInterfaceFn = Methods.getUserConfigurationInterface, .setUserConfigurationInterfaceFn = Methods.setUserConfigurationInterface, .toPasswordHashMapFn = Methods.toPasswordHashMap, .validateSessionFn = Methods.validateSession, .updateSessionFn = Methods.updateSession, .isSessionValidFn = Methods.isSessionValid };
         return this;
     }
 };

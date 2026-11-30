@@ -27,8 +27,10 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
 const System = @import("java/lang/System.zig").System;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const Replace = struct {
     const Self = @This();
@@ -50,33 +52,51 @@ pub const Replace = struct {
     }
     
 
-    pub fn create2(key: ?*String, value: ?*String) *Self {
+    pub fn create2__String_String(key: ?*String, value: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2__String_String(key, value);
+        return this;
+    }
+
+    pub fn jinit2__String_String(this: *Self, key: ?*String, value: ?*String) void {
+        _ = &this;
         this.initFields();
         this.hashMap = Inheritance.upcast(@TypeOf(this.hashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(this.hashMap.?, "put", .{ @constCast(&[_]?*String{ key })[0..], @constCast(&[_]?*String{ value })[0..] });
-        return this;
+        _ = Inheritance.call(this.hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, key) })[0..], @constCast(&[_]?*String{ Inheritance.upcast(?*String, value) })[0..] });
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create2(keys: []?*String, values: []?*String) *Self {
+    pub fn create2__StringArray_StringArray(keys: []?*String, values: []?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2__StringArray_StringArray(keys, values);
+        return this;
+    }
+
+    pub fn jinit2__StringArray_StringArray(this: *Self, keys: []?*String, values: []?*String) void {
+        _ = &this;
         this.initFields();
         this.hashMap = Inheritance.upcast(@TypeOf(this.hashMap), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         _ = Inheritance.call(this.hashMap.?, "put", .{ keys, values });
-        return this;
     }
     
 
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
         this.hashMap = hashMap;
-        return this;
     }
     
 
@@ -96,8 +116,8 @@ pub const Replace = struct {
         {
             var index2: i32 = 0;
             while (index2 < size) : (index2 += 1) {
-            keys = Inheritance.cast([]?*String, keyArray[@intCast(index2)]);
-            values = Inheritance.cast([]?*String, Inheritance.call(self.hashMap.?, "get", .{ keys }));
+            keys = Inheritance.upcast(@TypeOf(keys), Inheritance.cast([]?*String, keyArray[@intCast(index2)]));
+            values = Inheritance.upcast(@TypeOf(values), Inheritance.cast([]?*String, Inheritance.call(self.hashMap.?, "get", .{ keys })));
             var foundTotal: i64 = 0;
             var index: i32 = 0;
             var nextKey: ?*String = null;
@@ -143,11 +163,11 @@ pub const Replace = struct {
             }
         }
         if (totalNumberOfReplaces > 0) {
-            if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.REPLACE })) {
+            if (Inheritance.call((jclinit_N68520: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68520 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "REPLACE").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Total Number Of Replaces: "), totalNumberOfReplaces), self, self.ALL });
             }
         }
-        return replace;
+        return Inheritance.upcast(?*String, replace);
     }
     
 
@@ -162,8 +182,8 @@ pub const Replace = struct {
         {
             var index2: i32 = 0;
             while (index2 < size) : (index2 += 1) {
-            key = Inheritance.cast(?*String, keyArray[@intCast(index2)]);
-            value = Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ key }));
+            key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*String, keyArray[@intCast(index2)]));
+            value = Inheritance.upcast(@TypeOf(value), Inheritance.cast(?*String, Inheritance.call(self.hashMap.?, "get", .{ key })));
             var index: i32 = 0;
             while (index < replace.?.length()) {
                 _ = Inheritance.call(newStringBuffer.?, "delete", .{ 0, newStringBuffer.?.length() });
@@ -184,10 +204,10 @@ pub const Replace = struct {
             }
             }
         }
-        if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.REPLACE })) {
+        if (Inheritance.call((jclinit_N69742: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69742 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "REPLACE").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Total Number Of Replaces: "), totalNumberOfReplaces), self, self.ALL });
         }
-        return replace;
+        return Inheritance.upcast(?*String, replace);
     }
     
 
@@ -203,7 +223,7 @@ pub const Replace = struct {
             _ = std.debug.print("{s}\n", .{String.text(String.plus(String.literal("Old String: "), testString))});
             testString = Inheritance.upcast(@TypeOf(testString), Inheritance.call(replace.?, "all", .{ testString }));
             _ = std.debug.print("{s}\n", .{String.text(String.plus(String.literal("New String: "), testString))});
-            const replaceCat: ?*Replace = Inheritance.callStatic(Replace, "create2", .{ String.literal("abcdefghijklmnopqrstuxwxyzabcdefghijklmnopqrstuxwxyz"), stringUtil.?.EMPTY_STRING });
+            const replaceCat: ?*Replace = Inheritance.callStatic(Replace, "create2", .{ String.literal("abcdefghijklmnopqrstuxwxyzabcdefghijklmnopqrstuxwxyz"), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").* });
             testString = Inheritance.upcast(@TypeOf(testString), Inheritance.call(replaceCat.?, "all", .{ testString }));
             _ = std.debug.print("{s}\n", .{String.text(String.plus(String.literal("New String: "), testString))});
         }

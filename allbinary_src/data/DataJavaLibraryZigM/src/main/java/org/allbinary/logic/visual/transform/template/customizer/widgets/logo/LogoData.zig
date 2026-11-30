@@ -26,11 +26,18 @@ pub const LogoData = struct {
     IMAGEPATH: ?*String = null,
     IMAGEFILENAME: ?*String = null,
     IMAGE: ?*String = null,
-    var instance: ?*LogoData = undefined;
+    var instance: ?*LogoData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogoData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const LogoData = struct {
     
 
     pub fn getInstance() ?*LogoData {
-        return Inheritance.upcast(?*LogoData, LogoData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogoData, Inheritance.upcast(?*LogoData, LogoData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

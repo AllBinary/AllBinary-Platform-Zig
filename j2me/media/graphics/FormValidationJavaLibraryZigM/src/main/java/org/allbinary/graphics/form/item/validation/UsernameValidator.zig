@@ -30,9 +30,15 @@ pub const UsernameValidator = struct {
     pub fn create4(textFieldItem: ?*ABTextFieldItem, min: i32, max: i32, allowOnEmpty: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TextFieldItemValidator, "create4", .{ textFieldItem, min, max, allowOnEmpty }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(textFieldItem, min, max, allowOnEmpty);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, textFieldItem: ?*ABTextFieldItem, min: i32, max: i32, allowOnEmpty: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ textFieldItem, min, max, allowOnEmpty });
+        Inheritance.bindOverrides(this);
     }
 };
 

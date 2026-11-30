@@ -26,7 +26,10 @@ const TransformInfoObjectConfigData = @import("org/allbinary/logic/visual/transf
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const NoTemplateTransformInfoObjectConfig = @import("views/business/context/modules/storefront/customizer/template/objectConfig/NoTemplateTransformInfoObjectConfig.zig").NoTemplateTransformInfoObjectConfig;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InsertTemplateCustomizerTransformInfoObjectConfig = struct {
     const Self = @This();
@@ -42,57 +45,75 @@ pub const InsertTemplateCustomizerTransformInfoObjectConfig = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(NoTemplateTransformInfoObjectConfig, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create2(transformInfoInterface: ?*TransformInfoInterface, document: ?*Document) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(NoTemplateTransformInfoObjectConfig, "create2", .{ transformInfoInterface, document }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(transformInfoInterface, document);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, transformInfoInterface: ?*TransformInfoInterface, document: ?*Document) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ transformInfoInterface, document });
         this.initFields();
         _ = Inheritance.call(this, "setDocument", .{ Inheritance.call(this, "generate", .{ Inheritance.receiver(this, "toXmlDoc").toXmlDoc() }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create3(transformInfoInterface: ?*TransformInfoInterface, name: ?*String, @"type": ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(NoTemplateTransformInfoObjectConfig, "create3", .{ transformInfoInterface, name, @"type" }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(transformInfoInterface, name, @"type");
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, transformInfoInterface: ?*TransformInfoInterface, name: ?*String, @"type": ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ transformInfoInterface, name, @"type" });
         this.initFields();
         _ = Inheritance.call(this, "setDocument", .{ Inheritance.call(this, "generate", .{ Inheritance.receiver(this, "toXmlDoc").toXmlDoc() }) });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn set(self: *Self, aParentViewName: ?*String) void {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N66415: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66415 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Setting: "), aParentViewName), self, String.literal("set()") });
         }
         const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.receiver(self, "toXmlDoc").toXmlDoc());
-        const parentComponentsNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ TransformInfosData.getInstance().?.NAME }));
-        if (parentComponentsNodeList != null and parentComponentsNodeList.?.getLength() > 0) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        const parentComponentsNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ Inheritance.fieldPointer(TransformInfosData.getInstance().?, "NAME").* }));
+        if (!Object.isNull(parentComponentsNodeList) and Inheritance.arithmetic(.greater, parentComponentsNodeList.?.getLength(), 0)) {
+            if (Inheritance.call((jclinit_N67085: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67085 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Replacing"), self, String.literal("set()") });
             }
             const componentNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.receiverOf(Inheritance.call(parentComponentsNodeList.?, "item", .{ 0 }).?, "getChildNodes").getChildNodes().?, "item", .{ 0 }));
-            if (componentNode != null) {
+            if (!Object.isNull(componentNode)) {
                 _ = Inheritance.call(document.?, "removeChild", .{ componentNode });
             }
             _ = Inheritance.call(Inheritance.call(parentComponentsNodeList.?, "item", .{ 0 }).?, "appendChild", .{ Inheritance.call(Inheritance.callStatic(TransformInfoDomNodeView, "create1", .{ aParentViewName }), "toXmlNode", .{ document }) });
         } else {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N66693: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66693 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Setting"), self, String.literal("set()") });
             }
-            const objectConfigNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.call(document.?, "getElementsByTagName", .{ TransformInfoObjectConfigData.getInstance().?.NAME }).?, "item", .{ 0 }));
-            const parentComponentsNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ TransformInfosData.getInstance().?.NAME }));
+            const objectConfigNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.call(document.?, "getElementsByTagName", .{ Inheritance.fieldPointer(TransformInfoObjectConfigData.getInstance().?, "NAME").* }).?, "item", .{ 0 }));
+            const parentComponentsNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(TransformInfosData.getInstance().?, "NAME").* }));
             _ = Inheritance.call(objectConfigNode.?, "appendChild", .{ parentComponentsNode });
             const transformInfoDomNodeView: ?*TransformInfoDomNodeView = Inheritance.callStatic(TransformInfoDomNodeView, "create1", .{ aParentViewName });
             _ = Inheritance.call(parentComponentsNode.?, "appendChild", .{ Inheritance.call(transformInfoDomNodeView.?, "toXmlNode", .{ document }) });

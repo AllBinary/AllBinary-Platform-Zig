@@ -28,12 +28,18 @@ pub const RectangleCollisionUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
-    pub fn isCollision(rectangle: ?*Rectangle, point: ?*GPoint) bool {
-        if (point.?.getX() > (@as(i32, @intCast(rectangle.?.x)) + rectangle.?.getWidth()) or point.?.getY() > (@as(i32, @intCast(rectangle.?.y)) + rectangle.?.getHeight()) or point.?.getX() < rectangle.?.x or point.?.getY() < rectangle.?.y) {
+    pub fn isCollision__Rectangle_GPoint(rectangle: ?*Rectangle, point: ?*GPoint) bool {
+        if (Inheritance.arithmetic(.greater, point.?.getX(), (Inheritance.number(i32, Inheritance.fieldPointer(rectangle.?, "x").*) + Inheritance.receiver(rectangle.?, "getWidth").getWidth())) or Inheritance.arithmetic(.greater, point.?.getY(), (Inheritance.number(i32, Inheritance.fieldPointer(rectangle.?, "y").*) + Inheritance.receiver(rectangle.?, "getHeight").getHeight())) or Inheritance.arithmetic(.less, point.?.getX(), Inheritance.fieldPointer(rectangle.?, "x").*) or Inheritance.arithmetic(.less, point.?.getY(), Inheritance.fieldPointer(rectangle.?, "y").*)) {
             return false;
         } else {
             return true;
@@ -42,8 +48,8 @@ pub const RectangleCollisionUtil = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn isCollision(rectangle1: ?*Rectangle, rectangle2: ?*Rectangle) bool {
-        return Inheritance.callStatic(RectangleCollisionUtil, "isCollision", .{ rectangle1.?.x, rectangle1.?.y, rectangle1.?.x + rectangle1.?.width, rectangle1.?.y + rectangle1.?.height, rectangle2.?.x, rectangle2.?.y, rectangle2.?.x + rectangle2.?.width, rectangle2.?.y + rectangle2.?.height });
+    pub fn isCollision__Rectangle_Rectangle(rectangle1: ?*Rectangle, rectangle2: ?*Rectangle) bool {
+        return Inheritance.callStatic(RectangleCollisionUtil, "isCollision", .{ Inheritance.fieldPointer(rectangle1.?, "x").*, Inheritance.fieldPointer(rectangle1.?, "y").*, Inheritance.plus(Inheritance.fieldPointer(rectangle1.?, "x").*, Inheritance.fieldPointer(rectangle1.?, "width").*), Inheritance.plus(Inheritance.fieldPointer(rectangle1.?, "y").*, Inheritance.fieldPointer(rectangle1.?, "height").*), Inheritance.fieldPointer(rectangle2.?, "x").*, Inheritance.fieldPointer(rectangle2.?, "y").*, Inheritance.plus(Inheritance.fieldPointer(rectangle2.?, "x").*, Inheritance.fieldPointer(rectangle2.?, "width").*), Inheritance.plus(Inheritance.fieldPointer(rectangle2.?, "y").*, Inheritance.fieldPointer(rectangle2.?, "height").*) });
     }
     
 

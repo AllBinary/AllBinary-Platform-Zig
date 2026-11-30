@@ -42,18 +42,24 @@ pub const AdvertisementProduct = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getType(self: *Self) ?*String {
-        return self.@"type";
+        return Inheritance.upcast(?*String, self.@"type");
     }
     
 
     pub fn getLink(self: *Self) ?*String {
-        return self.link;
+        return Inheritance.upcast(?*String, self.link);
     }
     
 
@@ -63,7 +69,7 @@ pub const AdvertisementProduct = struct {
     
 
     pub fn getTwoDimensionalConstraint(self: *Self) ?*TwoDimensionalConstraintInterface {
-        return self.constraint;
+        return Inheritance.upcast(?*TwoDimensionalConstraintInterface, self.constraint);
     }
 };
 

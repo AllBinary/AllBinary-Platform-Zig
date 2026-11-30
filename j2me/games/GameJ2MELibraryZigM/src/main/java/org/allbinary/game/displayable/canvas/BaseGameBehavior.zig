@@ -32,37 +32,53 @@ pub const BaseGameBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.BaseGameBehavior";
     base: DemoGameBehavior = undefined,
-    var instanceC: ?*BaseGameBehavior = undefined;
+    var instanceC: ?*BaseGameBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = BaseGameBehavior.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(DemoGameBehavior);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = DemoGameBehavior.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*DemoGameBehavior {
-        return Inheritance.upcast(?*DemoGameBehavior, BaseGameBehavior.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*DemoGameBehavior, Inheritance.upcast(?*DemoGameBehavior, BaseGameBehavior.instanceC));
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
         const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.receiverOf(GameAdStateFactory.getInstance().?, "getCurrentInstance").getCurrentInstance());
         _ = Inheritance.receiver(gameAdState.?, "playingAdState").playingAdState();
     }
     
 
     pub fn pause(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_AS_GAME_THREAD").* })) {
             const currentDisplayableFactory: ?*CurrentDisplayableFactory = Inheritance.upcast(?*CurrentDisplayableFactory, CurrentDisplayableFactory.getInstance());
@@ -72,7 +88,7 @@ pub const BaseGameBehavior = struct {
     
 
     pub fn unPause(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         if (Inheritance.call(Features.getInstance().?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_AS_GAME_THREAD").* })) {
             const currentDisplayableFactory: ?*CurrentDisplayableFactory = Inheritance.upcast(?*CurrentDisplayableFactory, CurrentDisplayableFactory.getInstance());
             _ = Inheritance.call(currentDisplayableFactory.?, "setRunnable", .{ Inheritance.fieldPointer(allBinaryGameCanvas.?, "gameRunnable").* });
@@ -83,55 +99,55 @@ pub const BaseGameBehavior = struct {
 
     // throws Exception
     pub fn updateTouch(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateTouch2").updateTouch2();
     }
     
 
     // throws Exception
     pub fn updateScreenButtonPaintable(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateScreenButtonPaintable2").updateScreenButtonPaintable2();
     }
     
 
     // throws Exception
     pub fn setGameState(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateGameState").updateGameState();
     }
     
 
     pub fn removeAllGameKeyInputListeners(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "removeAllGameKeyInputListeners2").removeAllGameKeyInputListeners2();
     }
     
 
     // throws Exception
     pub fn updateEndGameProcessor(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateEndGameProcessor2").updateEndGameProcessor2();
     }
     
 
     // throws Exception
     pub fn buildGame(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "buildGame2").buildGame2();
     }
     
 
     // throws Exception
     pub fn run(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.receiver(allBinaryGameCanvas.?, "run2").run2();
     }
     
 
     // throws Exception
     pub fn setHighScore(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, allBinaryGameCanvas: ?*AllBinaryGameCanvas, name: ?*String, score: i64, autoSubmit: bool, isLast: bool) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(allBinaryGameCanvas.?, "setHighScore2", .{ abeClientInformation, name, score, autoSubmit, isLast });
     }
 };

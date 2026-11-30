@@ -28,36 +28,52 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HardwareFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.HardwareFactory";
-    var instance: ?*HardwareFactory = undefined;
+    var instance: ?*HardwareFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HardwareFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*HardwareFactory {
-        return Inheritance.upcast(?*HardwareFactory, HardwareFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HardwareFactory, Inheritance.upcast(?*HardwareFactory, HardwareFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance1(os: ?*GenericOperatingSystem) ?*HardwareInterface {
+        Self.jclinit();
         { // try
             const operatingSystems: ?*OperatingSystems = Inheritance.upcast(?*OperatingSystems, OperatingSystems.getInstance());
             if (Inheritance.call(os.?.getName().?, "compareTo", .{ Inheritance.fieldPointer(operatingSystems.?, "LINUX").* }) == 0) {
-                return Inheritance.cast(?*HardwareInterface, LinuxHardware.create());
+                return Inheritance.upcast(?*HardwareInterface, Inheritance.upcast(?*HardwareInterface, Inheritance.cast(?*HardwareInterface, LinuxHardware.create())));
             } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(os.?.getName().?, "indexOf", .{ Inheritance.fieldPointer(operatingSystems.?, "WINDOWS").* }), 0)) {
-                return Inheritance.cast(?*HardwareInterface, WindowsHardware.create());
+                return Inheritance.upcast(?*HardwareInterface, Inheritance.upcast(?*HardwareInterface, Inheritance.cast(?*HardwareInterface, WindowsHardware.create())));
             }
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Hardware Imp for: "), os.?.getName()); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Hardware Imp for: "), os.?.getName()) }; break :exception error.Exception; }});
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});

@@ -19,12 +19,13 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const File = @import("java/io/File.zig").File;
-// const FileInputStream = @import("java/io/FileInputStream.zig").FileInputStream;
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const FileInputStream = @import("java/io/FileInputStream.zig").FileInputStream;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 //SWTToJ2ME
 pub const AbFileSystem = struct {
@@ -32,11 +33,18 @@ pub const AbFileSystem = struct {
     pub const java_name = "org.allbinary.logic.io.file.AbFileSystem";
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
-    var instance: ?*AbFileSystem = undefined;
+    var instance: ?*AbFileSystem = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AbFileSystem.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,33 +53,41 @@ pub const AbFileSystem = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AbFileSystem {
-        return Inheritance.upcast(?*AbFileSystem, AbFileSystem.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbFileSystem, Inheritance.upcast(?*AbFileSystem, AbFileSystem.instance));
     }
     
 
     pub fn isDirectoryOrFile(self: *Self, path: ?*String) bool {
-        _ = self;
+        _ = &self;
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ path });
         return file.?.isDirectory() or file.?.isFile();
     }
     
 
     pub fn isDirectory(self: *Self, path: ?*String) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(File, "create1", .{ path }).isDirectory();
     }
     
 
     pub fn getFilesAsStringArrayForPath(self: *Self, currentDirPath: ?*String) []?*String {
-        _ = self;
+        _ = &self;
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ currentDirPath });
         if (file.?.exists()) {
             return file.?.list();
@@ -88,7 +104,7 @@ pub const AbFileSystem = struct {
     
 
     pub fn readAsString2(self: *Self, fileName: ?*String, bytes: []i8) ?*String {
-        var closeable: ?Object = Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        var closeable: ?Object = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
         { // try
             const idFile: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.callStatic(FileInputStream, "create1", .{ fileName }));
             closeable = Inheritance.upcast(@TypeOf(closeable), idFile);
@@ -98,25 +114,25 @@ pub const AbFileSystem = struct {
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("readAsString"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("readAsString"), e });
         { // finally
             _ = Inheritance.call(self, "close", .{ closeable });
         }
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn close(self: *Self, closeable: ?Object) bool {
-        _ = self;
+        _ = &self;
         { // try
-            if (closeable != null) {
+            if (!Object.isNull(closeable)) {
                 const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, (Inheritance.cast(?*InputStream, closeable)));
                 _ = inputStream.?.close();
             }
             return true;
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.CLOSE, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "CLOSE").*, e });
 //             return false;
     }
 };

@@ -26,22 +26,37 @@ pub const DamageableBaseBehavior = struct {
     pub const java_name = "org.allbinary.game.combat.damage.DamageableBaseBehavior";
     pub const java_interfaces = .{ DamageableInterface };
     // Implements DamageableInterface
-    var instance: ?*DamageableBaseBehavior = undefined;
+    var instance: ?*DamageableBaseBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DamageableBaseBehavior.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*DamageableBaseBehavior {
-        return Inheritance.upcast(?*DamageableBaseBehavior, DamageableBaseBehavior.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DamageableBaseBehavior, Inheritance.upcast(?*DamageableBaseBehavior, DamageableBaseBehavior.instance));
     }
     
 
@@ -54,14 +69,14 @@ pub const DamageableBaseBehavior = struct {
     pub fn damage(self: *Self, damage_: i32, damageType: i32) void {
         _ = damage_;
         _ = damageType;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn getDamage(self: *Self, damageType: i32) i32 {
         _ = damageType;
-        _ = self;
+        _ = &self;
         return 6000;
     }
 };

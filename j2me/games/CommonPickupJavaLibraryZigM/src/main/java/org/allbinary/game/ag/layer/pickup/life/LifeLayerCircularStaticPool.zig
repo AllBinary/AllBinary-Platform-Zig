@@ -35,17 +35,23 @@ pub const LifeLayerCircularStaticPool = struct {
     pub fn create2(allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryLayerCircularPool.create().*;
-        _ = Inheritance.call(&this.base, "initAllBinaryLayerCircularPool", .{ allbinaryLayerFactoryInterface, total });
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(allbinaryLayerFactoryInterface, total);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        _ = Inheritance.callSuper(&this.base, "initAllBinaryLayerCircularPool", .{ allbinaryLayerFactoryInterface, total });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn visit(self: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
-        const lifeLayer: ?*LifeLayer = Inheritance.cast(?*LifeLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance());
-        const lifeInterfaceCompositeInterface: ?*LifeInterfaceCompositeInterface = Inheritance.cast(?*LifeInterfaceCompositeInterface, sourceLayerInterface);
+        const lifeLayer: ?*LifeLayer = Inheritance.upcast(?*LifeLayer, Inheritance.cast(?*LifeLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const lifeInterfaceCompositeInterface: ?*LifeInterfaceCompositeInterface = Inheritance.upcast(?*LifeInterfaceCompositeInterface, Inheritance.cast(?*LifeInterfaceCompositeInterface, sourceLayerInterface));
         const lifeInterface: ?*Life = Inheritance.upcast(?*Life, lifeInterfaceCompositeInterface.?.getLifeInterface());
         _ = Inheritance.call(lifeLayer.?, "visit", .{ lifeInterface });
     }

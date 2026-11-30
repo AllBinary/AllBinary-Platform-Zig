@@ -38,23 +38,29 @@ pub const ImageUnifierProperties = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        return Inheritance.receiverOf(self.getColumns().?, "intValue").intValue() * Inheritance.receiverOf(Inheritance.receiverOf(self.getImageUnifierCell().?, "getWidth").getWidth().?, "intValue").intValue();
+        return Inheritance.arithmetic(.multiply, Inheritance.receiverOf(self.getColumns().?, "intValue").intValue(), Inheritance.receiverOf(Inheritance.receiverOf(self.getImageUnifierCell().?, "getWidth").getWidth().?, "intValue").intValue());
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        return Inheritance.receiverOf(self.getRows().?, "intValue").intValue() * Inheritance.receiverOf(Inheritance.receiverOf(self.getImageUnifierCell().?, "getHeight").getHeight().?, "intValue").intValue();
+        return Inheritance.arithmetic(.multiply, Inheritance.receiverOf(self.getRows().?, "intValue").intValue(), Inheritance.receiverOf(Inheritance.receiverOf(self.getImageUnifierCell().?, "getHeight").getHeight().?, "intValue").intValue());
     }
     
 
     pub fn getRows(self: *Self) ?*Integer {
-        return self.rows;
+        return Inheritance.upcast(?*Integer, self.rows);
     }
     
 
@@ -64,7 +70,7 @@ pub const ImageUnifierProperties = struct {
     
 
     pub fn getColumns(self: *Self) ?*Integer {
-        return self.columns;
+        return Inheritance.upcast(?*Integer, self.columns);
     }
     
 
@@ -74,7 +80,7 @@ pub const ImageUnifierProperties = struct {
     
 
     pub fn getImageUnifierCell(self: *Self) ?*ImageUnifierCell {
-        return self.imageUnifierCell;
+        return Inheritance.upcast(?*ImageUnifierCell, self.imageUnifierCell);
     }
     
 

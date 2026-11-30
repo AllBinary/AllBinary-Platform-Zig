@@ -30,7 +30,10 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TransformDocumentInterface = @import("org/allbinary/logic/visual/transform/data/TransformDocumentInterface.zig").TransformDocumentInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformHttpRequestDocument = struct {
     const Self = @This();
@@ -53,13 +56,20 @@ pub const TransformHttpRequestDocument = struct {
     
 
     pub fn create2(pageContext: ?*PageContext, weblisketSession: ?*WeblisketSession) *Self {
-        _ = weblisketSession;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(pageContext, weblisketSession);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, pageContext: ?*PageContext, weblisketSession: ?*WeblisketSession) void {
+        _ = &this;
+        _ = weblisketSession;
         this.initFields();
         { // try
             const contentType: ?*String = Inheritance.upcast(?*String, Inheritance.call(AcceptableResponseGenerator.getInstance().?, "get", .{ Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()) }));
-            this.document = Inheritance.upcast(@TypeOf(this.document), DomDocumentHelper.create());
+            this.document = Inheritance.upcast(@TypeOf(this.document), DomDocumentHelper.create_Method());
             const contentTypeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ contentType }));
             const languageTypeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ TransformHttpRequestDocument.language }));
             const localTypeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ TransformHttpRequestDocument.local }));
@@ -67,26 +77,32 @@ pub const TransformHttpRequestDocument = struct {
             _ = Inheritance.call(languageTypeNode.?, "appendChild", .{ localTypeNode });
             _ = Inheritance.call(contentTypeNode.?, "appendChild", .{ languageTypeNode });
             _ = Inheritance.call(this.document.?, "appendChild", .{ contentTypeNode });
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-                _ = Inheritance.call(this.logUtil.?, "putF", .{ this.log(), this, this.commonStrings.?.CONSTRUCTOR });
+            if (Inheritance.call((jclinit_N66766: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66766 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+                _ = Inheritance.call(this.logUtil.?, "putF", .{ this.log(), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(this.logUtil.?, "put", .{ this.commonStrings.?.EXCEPTION, this, this.commonStrings.?.CONSTRUCTOR, e });
+//             if (Inheritance.call((jclinit_N66899: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66899 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(this.commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, e });
 //             }
 //             std.debug.panic("{any}", .{e});
-        return this;
     }
     
 
     pub fn create1(searchRequest: ?*SearchRequest) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(searchRequest);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, searchRequest: ?*SearchRequest) void {
+        _ = &this;
         this.initFields();
         { // try
             const contentType: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(searchRequest.?, "getContentType").getContentType());
-            this.document = Inheritance.upcast(@TypeOf(this.document), DomDocumentHelper.create());
+            this.document = Inheritance.upcast(@TypeOf(this.document), DomDocumentHelper.create_Method());
             const contentTypeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ contentType }));
             const languageTypeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ TransformHttpRequestDocument.language }));
             const localTypeNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(this.document.?, "createElement", .{ TransformHttpRequestDocument.local }));
@@ -96,28 +112,27 @@ pub const TransformHttpRequestDocument = struct {
             _ = Inheritance.call(this.document.?, "appendChild", .{ contentTypeNode });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(this.logUtil.?, "put", .{ this.commonStrings.?.EXCEPTION, this, this.commonStrings.?.CONSTRUCTOR, e });
+//             if (Inheritance.call((jclinit_N67534: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67534 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(this.commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, e });
 //             }
 //             std.debug.panic("{any}", .{e});
-        return this;
     }
     
 
     pub fn getBaseNode(self: *Self) ?*Node {
-        return self.baseNode;
+        return Inheritance.upcast(?*Node, self.baseNode);
     }
     
 
     pub fn getDoc(self: *Self) ?*Document {
-        return self.document;
+        return Inheritance.upcast(?*Document, self.document);
     }
     
 
     // throws Exception
     pub fn log(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        if (self.baseNode != null) {
+        if (!Object.isNull(self.baseNode)) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("BaseNode: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.baseNode.?.getNodeName() });
         } else {

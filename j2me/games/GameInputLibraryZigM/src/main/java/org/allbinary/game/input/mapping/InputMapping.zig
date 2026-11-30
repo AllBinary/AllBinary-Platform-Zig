@@ -50,8 +50,14 @@ pub const InputMapping = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -61,13 +67,13 @@ pub const InputMapping = struct {
     
 
     pub fn isDefaultNew(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getDefault(self: *Self) ?*InputToGameKeyMapping {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*InputToGameKeyMapping, InputToGameKeyMapping.getNullInstance());
     }
     
@@ -110,7 +116,7 @@ pub const InputMapping = struct {
     // throws Exception
     pub fn addMapping(self: *Self, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
         _ = inputToGameKeyMapping;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
@@ -133,14 +139,14 @@ pub const InputMapping = struct {
         if (Object.isNull(mappingInputCanBeNullList)) {
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             _ = Inheritance.call(self.hashtable.?, "put", .{ id, list });
-            return list;
+            return Inheritance.upcast(?*BasicArrayList, list);
         }
-        return Inheritance.cast(?*BasicArrayList, mappingInputCanBeNullList);
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, mappingInputCanBeNullList)));
     }
     
 
     pub fn getHashtable(self: *Self) ?*ABHashtable {
-        return self.hashtable;
+        return Inheritance.upcast(?*ABHashtable, self.hashtable);
     }
 };
 

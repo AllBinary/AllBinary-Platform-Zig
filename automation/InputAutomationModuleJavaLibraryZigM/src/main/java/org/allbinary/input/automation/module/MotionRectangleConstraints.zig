@@ -21,6 +21,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
 const MotionRectangleConstraintsInterface = @import("org/allbinary/media/image/comparison/motion/MotionRectangleConstraintsInterface.zig").MotionRectangleConstraintsInterface;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const MotionRectangleConstraints = struct {
     const Self = @This();
@@ -42,23 +44,29 @@ pub const MotionRectangleConstraints = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getMinDimension(self: *Self) ?*Dimension {
-        return self.minDimension;
+        return Inheritance.upcast(?*Dimension, self.minDimension);
     }
     
 
     pub fn getMaxDimension(self: *Self) ?*Dimension {
-        return self.maxDimension;
+        return Inheritance.upcast(?*Dimension, self.maxDimension);
     }
     
 
     pub fn isTooSmall(self: *Self, rectangle: ?*Rectangle) bool {
-        if (rectangle.?.width < self.getMinDimension().?.width or rectangle.?.height < self.getMinDimension().?.height) {
+        if (Inheritance.arithmetic(.less, Inheritance.fieldPointer(rectangle.?, "width").*, Inheritance.fieldPointer(self.getMinDimension().?, "width").*) or Inheritance.arithmetic(.less, Inheritance.fieldPointer(rectangle.?, "height").*, Inheritance.fieldPointer(self.getMinDimension().?, "height").*)) {
             return true;
         } else {
             return false;
@@ -67,7 +75,7 @@ pub const MotionRectangleConstraints = struct {
     
 
     pub fn isAreaTooSmall(self: *Self, rectangle: ?*Rectangle) bool {
-        if (rectangle.?.width * rectangle.?.height < self.getMinArea()) {
+        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(rectangle.?, "width").*, Inheritance.fieldPointer(rectangle.?, "height").*), self.getMinArea())) {
             return true;
         } else {
             return false;
@@ -76,7 +84,7 @@ pub const MotionRectangleConstraints = struct {
     
 
     pub fn isTooBig(self: *Self, rectangle: ?*Rectangle) bool {
-        if (rectangle.?.width > self.getMaxDimension().?.width or rectangle.?.height > self.getMaxDimension().?.height) {
+        if (Inheritance.arithmetic(.greater, Inheritance.fieldPointer(rectangle.?, "width").*, Inheritance.fieldPointer(self.getMaxDimension().?, "width").*) or Inheritance.arithmetic(.greater, Inheritance.fieldPointer(rectangle.?, "height").*, Inheritance.fieldPointer(self.getMaxDimension().?, "height").*)) {
             return true;
         } else {
             return false;
@@ -89,7 +97,7 @@ pub const MotionRectangleConstraints = struct {
         _ = frame;
         _ = bufferedImage;
         _ = rectangle;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     

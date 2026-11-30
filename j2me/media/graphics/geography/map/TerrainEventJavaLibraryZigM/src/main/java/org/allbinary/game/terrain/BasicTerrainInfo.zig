@@ -25,11 +25,18 @@ pub const BasicTerrainInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.terrain.BasicTerrainInfo";
     angle: ?*Angle = null,
-    pub var NULL_BASIC_TERRAIN_INFO: ?*BasicTerrainInfo = undefined;
+    pub var NULL_BASIC_TERRAIN_INFO: ?*BasicTerrainInfo = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_BASIC_TERRAIN_INFO = Inheritance.callStatic(BasicTerrainInfo, "create1", .{ Inheritance.fieldPointer(AngleFactory.getInstance().?, "NOT_ANGLE").* });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,16 +46,23 @@ pub const BasicTerrainInfo = struct {
     
 
     pub fn create1(angle: ?*Angle) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(angle);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, angle: ?*Angle) void {
+        _ = &this;
         this.initFields();
         this.angle = angle;
-        return this;
     }
     
 
     pub fn getAngle(self: *Self) ?*Angle {
-        return self.angle;
+        return Inheritance.upcast(?*Angle, self.angle);
     }
     
 

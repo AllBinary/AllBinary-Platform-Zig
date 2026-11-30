@@ -61,12 +61,18 @@ pub const VectorAnimation = struct {
     pub fn create3(currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(currentPoints, basicColor, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, currentPoints: [][][]i32, basicColor: ?*BasicColor, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "setPoints", .{ currentPoints });
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -75,7 +81,7 @@ pub const VectorAnimation = struct {
         if (Object.isNull(self.getBasicColorP()) or !Object.same(Inheritance.receiverOf(self.getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         if (changed) {
             _ = self.updateModifiers();
         }
@@ -87,7 +93,7 @@ pub const VectorAnimation = struct {
         if (Object.isNull(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "changeBasicColor", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "changeBasicColor", .{ basicColor });
         if (changed) {
             _ = self.updateModifiers();
         }
@@ -99,7 +105,7 @@ pub const VectorAnimation = struct {
         if (Inheritance.fieldPointer(self, "alphaP").* != alpha) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setAlpha", .{ alpha });
+        _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
         if (changed) {
             _ = self.updateModifiers();
         }
@@ -109,19 +115,19 @@ pub const VectorAnimation = struct {
     pub fn setScale(self: *Self, scaleX: f32, scaleY: f32) void {
         _ = scaleX;
         _ = scaleY;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setMaxScale(self: *Self, maxScaleX: f32, maxScaleY: f32) void {
         _ = maxScaleX;
         _ = maxScaleY;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn updateModifiers(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -138,12 +144,12 @@ pub const VectorAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

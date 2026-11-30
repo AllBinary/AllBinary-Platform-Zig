@@ -45,11 +45,17 @@ pub const EndGameProcessor = struct {
     pub fn create1(gameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(gameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, gameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.gameCanvas = gameCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -58,7 +64,7 @@ pub const EndGameProcessor = struct {
         if (Inheritance.receiver(self.gameCanvas.?, "isHighScoreSubmitted").isHighScoreSubmitted()) {
             if (Inheritance.call(Inheritance.receiver(self.gameCanvas.?, "getGameStateTimeHelper").getGameStateTimeHelper().?, "isElapsedTNT", .{ self.WAIT })) {
                 if (Object.same(Inheritance.receiver(self.gameCanvas.?, "getGameState").getGameState(), Inheritance.fieldPointer(self.gameStateFactory.?, "SHOW_END_RESULT_GAME_STATE").*)) {
-                    const highScoresBase: ?*HighScoresHelperBase = Inheritance.cast(?*HighScoresHelperBase, Inheritance.fieldPointer(self.gameCanvas.?, "highScoresHelper").*);
+                    const highScoresBase: ?*HighScoresHelperBase = Inheritance.upcast(?*HighScoresHelperBase, Inheritance.cast(?*HighScoresHelperBase, Inheritance.fieldPointer(self.gameCanvas.?, "highScoresHelper").*));
                     const highScores: ?*HighScores = Inheritance.upcast(?*HighScores, highScoresBase.?.getSelectedHighScores());
                     if (!Object.same(highScores, NullHighScoresSingletonFactory.getInstance())) {
                         _ = highScoresBase.?.selectHighScores();

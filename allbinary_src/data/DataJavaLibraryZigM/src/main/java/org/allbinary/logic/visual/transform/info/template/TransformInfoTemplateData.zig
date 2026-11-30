@@ -24,11 +24,18 @@ pub const TransformInfoTemplateData = struct {
     pub const java_name = "org.allbinary.logic.visual.transform.info.template.TransformInfoTemplateData";
     UNCRYPTED_EXTENSION: ?*String = null,
     ENCRYPTED_EXTENSION: ?*String = null,
-    var instance: ?*TransformInfoTemplateData = undefined;
+    var instance: ?*TransformInfoTemplateData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TransformInfoTemplateData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -38,15 +45,23 @@ pub const TransformInfoTemplateData = struct {
     
 
     pub fn getInstance() ?*TransformInfoTemplateData {
-        return Inheritance.upcast(?*TransformInfoTemplateData, TransformInfoTemplateData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TransformInfoTemplateData, Inheritance.upcast(?*TransformInfoTemplateData, TransformInfoTemplateData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

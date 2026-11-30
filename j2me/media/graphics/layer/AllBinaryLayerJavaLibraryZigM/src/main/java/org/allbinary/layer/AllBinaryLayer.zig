@@ -49,12 +49,20 @@ pub const AllBinaryLayer = struct {
     name: ?*String = null,
     viewPosition: ?*ViewPositionBase = null,
     // Implements LayerInterface
-    pub var NULL_ALLBINARY_LAYER: ?*AllBinaryLayer = undefined;
+    pub var NULL_ALLBINARY_LAYER: ?*AllBinaryLayer = null;
     const TYPE: ?*String = String.literal("Type: ");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_ALLBINARY_LAYER = Inheritance.callStatic(AllBinaryLayer, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, RectangleFactory.SINGLETON, ViewPositionBase.NULL_VIEW_POSITION });
+        NULL_ALLBINARY_LAYER = Inheritance.callStatic(AllBinaryLayer, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66060: { Inheritance.clinit(RectangleFactory); break :jclinit_N66060 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }), (jclinit_N66076: { Inheritance.clinit(ViewPositionBase); break :jclinit_N66076 Inheritance.Declaring(ViewPositionBase, "NULL_VIEW_POSITION").NULL_VIEW_POSITION; }) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Layer);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -62,14 +70,22 @@ pub const AllBinaryLayer = struct {
         this.halfWidth = 0;
         this.halfHeight = 0;
         
-        this.viewPosition = Inheritance.upcast(?*ViewPositionBase, ViewPositionBase.NULL_VIEW_POSITION);
+        this.viewPosition = Inheritance.upcast(?*ViewPositionBase, (jclinit_N66262: { Inheritance.clinit(ViewPositionBase); break :jclinit_N66262 Inheritance.Declaring(ViewPositionBase, "NULL_VIEW_POSITION").NULL_VIEW_POSITION; }));
     }
     
 
     pub fn create3(name: ?*String, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(Layer, "create2", .{ Inheritance.receiver(rectangle.?, "getWidth").getWidth(), Inheritance.receiver(rectangle.?, "getHeight").getHeight() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(name, rectangle, viewPosition);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, rectangle: ?*Rectangle, viewPosition: ?*ViewPositionBase) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ Inheritance.receiver(rectangle.?, "getWidth").getWidth(), Inheritance.receiver(rectangle.?, "getHeight").getHeight() });
         this.initFields();
         var localName: ?*String = null;
         localName = Inheritance.upcast(@TypeOf(localName), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ name }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* }).?, "append", .{ String.fromBytes(std.fmt.allocPrint(allocator, "{x}", .{@as(u32, @bitCast(@as(i32, Inheritance.call(TsUtil.getInstance().?, "hashCode", .{ this }))))}) catch unreachable) }))));
@@ -81,17 +97,16 @@ pub const AllBinaryLayer = struct {
         this.viewPosition = viewPosition;
         _ = Inheritance.call(this.viewPosition.?, "setAllbinaryLayer", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setPosition(self: *Self, x: i32, y: i32, z: i32) void {
-        _ = Inheritance.call(&self.base, "setPosition", .{ x, y, z });
+        _ = Inheritance.callSuper(&self.base, "setPosition", .{ x, y, z });
     }
     
 
     pub fn moveDXYZ(self: *Self, dx: i32, dy: i32, dz: i32) void {
-        _ = Inheritance.call(&self.base, "moveDXYZ", .{ dx, dy, dz });
+        _ = Inheritance.callSuper(&self.base, "moveDXYZ", .{ dx, dy, dz });
     }
     
 
@@ -121,7 +136,7 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn setVisible(self: *Self, visible: bool) void {
-        _ = Inheritance.call(&self.base, "setVisible", .{ visible });
+        _ = Inheritance.callSuper(&self.base, "setVisible", .{ visible });
     }
     
 
@@ -131,20 +146,20 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
     
 
     // throws Exception
     pub fn onChangeEvent(self: *Self, layerManagerEvent: ?*ViewPositionEvent) void {
         _ = layerManagerEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -164,7 +179,7 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -194,7 +209,7 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn getViewPosition(self: *Self) ?*ViewPositionBase {
-        return self.viewPosition;
+        return Inheritance.upcast(?*ViewPositionBase, self.viewPosition);
     }
     
 
@@ -204,49 +219,49 @@ pub const AllBinaryLayer = struct {
     
 
     pub fn getGroupInterface(self: *Self) []?*Group {
-        _ = self;
+        _ = &self;
         return Inheritance.fieldPointer(BasicGroupFactory.getInstance().?, "NONE_ARRAY").*;
     }
     
 
     pub fn implmentsTickableInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn implmentsGameInputInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn implmentsArtificialIntelligenceCompositeInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn implmentsCollidableInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn implementsThreedInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed();
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     
 
     pub fn getMultiPlayerType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return -1;
     }
     

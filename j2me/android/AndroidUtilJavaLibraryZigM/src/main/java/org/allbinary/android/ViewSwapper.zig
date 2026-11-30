@@ -6,9 +6,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Activity = @import("android/app/Activity.zig").Activity;
-const View = @import("android/view/View.zig").View;
-const ViewGroup = @import("android/view/ViewGroup.zig").ViewGroup;
+// const Activity = @import("android/app/Activity.zig").Activity;
+// const View = @import("android/view/View.zig").View;
+// const ViewGroup = @import("android/view/ViewGroup.zig").ViewGroup;
 
 pub const ViewSwapper = struct {
     const Self = @This();
@@ -18,11 +18,18 @@ pub const ViewSwapper = struct {
     currentMainViewId: i32 = 0,
     mainViewArray: []?*View = &.{},
     topViewArray: []?*View = &.{},
-    pub var NULL_VIEW_ARRAY: []?*View = undefined;
+    pub var NULL_VIEW_ARRAY: []?*View = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_VIEW_ARRAY = array_N65657: { const array_N65657_array = allocator.alloc(?*View, @intCast(0)) catch unreachable; @memset(array_N65657_array, null); break :array_N65657 array_N65657_array; };
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -35,12 +42,19 @@ pub const ViewSwapper = struct {
     
 
     pub fn create2(activity: ?*Activity, rootViewId: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(activity, rootViewId);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, activity: ?*Activity, rootViewId: i32) void {
+        _ = &this;
         this.initFields();
         this.activity = activity;
         this.rootViewId = rootViewId;
-        return this;
     }
     
 
@@ -55,7 +69,7 @@ pub const ViewSwapper = struct {
     
 
     pub fn setMainView(self: *Self, id: i32) void {
-        const viewGroup: ?*ViewGroup = Inheritance.cast(?*ViewGroup, Inheritance.call(self.activity.?, "findViewById", .{ self.rootViewId }));
+        const viewGroup: ?*ViewGroup = Inheritance.upcast(?*ViewGroup, Inheritance.cast(?*ViewGroup, Inheritance.call(self.activity.?, "findViewById", .{ self.rootViewId })));
         if (id != self.currentMainViewId) {
             {
                 var index: i32 = 0;

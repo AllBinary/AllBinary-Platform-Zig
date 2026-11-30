@@ -44,11 +44,19 @@ pub const PtsDamageFloaters = struct {
     circularIndexUtil: ?*CircularIndexUtil = null,
     primitiveLongUtil: ?*PrimitiveLongUtil = null,
     myRandomFactory: ?*MyRandomFactory = null,
-    var basicColorArrayIndexer: ?*BasicColorArrayIndexer = undefined;
+    var basicColorArrayIndexer: ?*BasicColorArrayIndexer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         basicColorArrayIndexer = Inheritance.callStatic(BasicColorArrayIndexer, "create1", .{ @constCast(&[_]?*BasicColor{ Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "YELLOW").*), Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLUE").*) })[0..] });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(DamageFloaters);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -64,9 +72,17 @@ pub const PtsDamageFloaters = struct {
     
 
     pub fn create1(layerInterface: ?*AllBinaryLayer) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = DamageFloaters.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(layerInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, layerInterface: ?*AllBinaryLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ 100000 }));
         this.layerInterface = layerInterface;
@@ -78,7 +94,6 @@ pub const PtsDamageFloaters = struct {
             }
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

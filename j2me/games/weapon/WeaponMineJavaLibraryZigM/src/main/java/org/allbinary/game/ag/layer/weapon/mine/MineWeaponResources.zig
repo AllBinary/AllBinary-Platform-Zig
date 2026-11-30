@@ -28,11 +28,19 @@ pub const MineWeaponResources = struct {
     DROP_TEXT_RESOURCE: ?*String = null,
     DROP_RESOURCE: ?*String = null,
     DROP_ICON_RESOURCE: ?*String = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicGameResources);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,17 +51,26 @@ pub const MineWeaponResources = struct {
     
 
     pub fn getInstance() ?*MineWeaponResources {
+        Self.jclinit();
         if (Object.same(MineWeaponResources.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             MineWeaponResources.instance = Inheritance.upcast(@TypeOf(MineWeaponResources.instance), MineWeaponResources.create());
         }
-        return Inheritance.cast(?*MineWeaponResources, MineWeaponResources.instance);
+        return Inheritance.upcast(?*MineWeaponResources, Inheritance.upcast(?*MineWeaponResources, Inheritance.cast(?*MineWeaponResources, MineWeaponResources.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicGameResources.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const ROOT: ?*String = String.literal("/mine");
         const SMALL: ?*String = String.literal("_20_by_20.png");
@@ -62,9 +79,8 @@ pub const MineWeaponResources = struct {
         const SIZE_FIVE: ?*String = SMALL;
         const SIZE_SIX: ?*String = SMALL;
         const SIZE: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, SMALL), Inheritance.upcast(?*String, MEDIUM), Inheritance.upcast(?*String, SIZE_FOUR), Inheritance.upcast(?*String, SIZE_FIVE), Inheritance.upcast(?*String, SIZE_SIX) })[0..];
-        _ = Inheritance.call(&this.base, "init", .{ ROOT, SIZE });
+        _ = Inheritance.callSuper(&this.base, "init", .{ ROOT, SIZE });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

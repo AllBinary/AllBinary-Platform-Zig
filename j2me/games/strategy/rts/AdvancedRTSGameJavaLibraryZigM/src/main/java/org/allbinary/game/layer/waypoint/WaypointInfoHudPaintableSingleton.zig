@@ -23,22 +23,37 @@ const WaypointInfoHudPaintable = @import("org/allbinary/game/layer/waypoint/Wayp
 pub const WaypointInfoHudPaintableSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.waypoint.WaypointInfoHudPaintableSingleton";
-    var instance: ?*WaypointInfoHudPaintable = undefined;
+    var instance: ?*WaypointInfoHudPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WaypointInfoHudPaintable.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*WaypointInfoHudPaintable {
-        return Inheritance.upcast(?*WaypointInfoHudPaintable, WaypointInfoHudPaintableSingleton.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WaypointInfoHudPaintable, Inheritance.upcast(?*WaypointInfoHudPaintable, WaypointInfoHudPaintableSingleton.instance));
     }
 };
 

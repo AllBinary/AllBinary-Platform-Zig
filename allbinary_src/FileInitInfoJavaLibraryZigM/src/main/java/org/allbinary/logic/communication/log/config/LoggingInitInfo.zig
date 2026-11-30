@@ -34,43 +34,60 @@ const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
 const LogConfig = @import("org/allbinary/logic/communication/log/config/LogConfig.zig").LogConfig;
 const LogConfigData = @import("org/allbinary/logic/communication/log/config/LogConfigData.zig").LogConfigData;
 const LogConfigsData = @import("org/allbinary/logic/communication/log/config/LogConfigsData.zig").LogConfigsData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LoggingInitInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.config.LoggingInitInfo";
     const INITFILENAME: ?*String = String.literal("logConfig.xml");
-    var PACKAGE: ?*String = undefined;
+    var PACKAGE: ?*String = null;
     var logConfigInfoList: ?*BasicArrayList = null;
     var hasRead: bool = false;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        PACKAGE = Inheritance.upcast(?*String, PATH_GLOBALS.getInstance().?.INIT_PATH);
+        PACKAGE = Inheritance.upcast(?*String, Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getDoc() ?*Document {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
-        const path: ?*String = Inheritance.upcast(?*String, URLGLOBALS.getWebappPath() + LoggingInitInfo.PACKAGE);
+        const path: ?*String = Inheritance.upcast(?*String, Inheritance.plus(URLGLOBALS.getWebappPath(), LoggingInitInfo.PACKAGE));
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ path, LoggingInitInfo.INITFILENAME });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
-        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ Inheritance.callStatic(AbFileLocalInputStream, "create1", .{ file }) }));
-        return document;
+        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ Inheritance.callStatic(AbFileLocalInputStream, "create1", .{ file }) }));
+        return Inheritance.upcast(?*Document, document);
     }
     
 
     // throws Exception
     pub fn write() void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -84,20 +101,21 @@ pub const LoggingInitInfo = struct {
 
     // throws Exception
     pub fn read() void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
         { // try
             const document: ?*Document = Inheritance.upcast(?*Document, LoggingInitInfo.getDoc());
-            const logConfigsNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ LogConfigsData.getInstance().?.NAME }));
+            const logConfigsNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ Inheritance.fieldPointer(LogConfigsData.getInstance().?, "NAME").* }));
             const logConfigsNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(logConfigsNodeList.?, "item", .{ 0 }));
-            const logConfigNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ LogConfigData.getInstance().?.NAME, logConfigsNode.?.getChildNodes() }));
+            const logConfigNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ Inheritance.fieldPointer(LogConfigData.getInstance().?, "NAME").*, logConfigsNode.?.getChildNodes() }));
             LoggingInitInfo.logConfigInfoList = Inheritance.upcast(@TypeOf(LoggingInitInfo.logConfigInfoList), BasicArrayListD.create());
             const size: i32 = logConfigNodeVector.?.size();
             {
                 var i: i32 = 0;
                 while (i < size) : (i += 1) {
-                const node: ?*Node = Inheritance.cast(?*Node, Inheritance.call(logConfigNodeVector.?, "get", .{ i }));
+                const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.cast(?*Node, Inheritance.call(logConfigNodeVector.?, "get", .{ i })));
                 const logConfigInfo: ?*LogConfig = Inheritance.callStatic(LogConfig, "create1", .{ node });
                 _ = Inheritance.call(LoggingInitInfo.logConfigInfoList.?, "add", .{ logConfigInfo });
                 }
@@ -109,6 +127,7 @@ pub const LoggingInitInfo = struct {
     
 
     pub fn setHasRead(value: bool) void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -118,21 +137,22 @@ pub const LoggingInitInfo = struct {
 
     // throws Exception
     pub fn updateIfNeeded() void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
         if (!LoggingInitInfo.hasRead) {
             _ = LoggingInitInfo.read();
             LoggingInitInfo.hasRead = true;
-            if (LoggingInitInfo.logConfigInfoList == null) {
-                std.debug.panic("{any}", .{exception: { _ = String.literal("Read Failed"); break :exception error.Exception; }});
+            if (Object.isNull(LoggingInitInfo.logConfigInfoList)) {
+                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Read Failed") }; break :exception error.Exception; }});
             }
         }
     }
     
 
     pub fn isValid(self: *Self) bool {
-        _ = self;
+        _ = &self;
         { // try
             return true;
         }
@@ -142,6 +162,7 @@ pub const LoggingInitInfo = struct {
     
 
     pub fn set(logConfigInfoVector: ?*BasicArrayList) void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -151,58 +172,61 @@ pub const LoggingInitInfo = struct {
 
     // throws Exception
     pub fn get() ?*BasicArrayList {
+        Self.jclinit();
         _ = LoggingInitInfo.updateIfNeeded();
-        return Inheritance.upcast(?*BasicArrayList, LoggingInitInfo.logConfigInfoList);
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, LoggingInitInfo.logConfigInfoList));
     }
     
 
     // throws Exception
     pub fn getTypeNameList() ?*BasicArrayList {
+        Self.jclinit();
         _ = LoggingInitInfo.updateIfNeeded();
         const allLogTypeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const size: i32 = Inheritance.receiverOf(LoggingInitInfo.logConfigInfoList.?, "size").size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const logConfigInfo: ?*LogConfig = Inheritance.cast(?*LogConfig, LoggingInitInfo.logConfigInfoList.?.objectArray[@intCast(index)]);
+            const logConfigInfo: ?*LogConfig = Inheritance.upcast(?*LogConfig, Inheritance.cast(?*LogConfig, Inheritance.fieldPointer(LoggingInitInfo.logConfigInfoList.?, "objectArray").*[@intCast(index)]));
             const logTypeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, logConfigInfo.?.getTypeVector());
             if (logConfigInfo.?.isEnabled()) {
                 _ = Inheritance.call(allLogTypeVector.?, "addAllList", .{ logTypeVector });
             }
             }
         }
-        return allLogTypeVector;
+        return Inheritance.upcast(?*BasicArrayList, allLogTypeVector);
     }
     
 
     // throws Exception
     pub fn getTypeList() ?*BasicArrayList {
+        Self.jclinit();
         _ = LoggingInitInfo.updateIfNeeded();
         const allLogTypeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const size: i32 = Inheritance.receiverOf(LoggingInitInfo.logConfigInfoList.?, "size").size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const logConfigInfo: ?*LogConfig = Inheritance.cast(?*LogConfig, LoggingInitInfo.logConfigInfoList.?.objectArray[@intCast(index)]);
+            const logConfigInfo: ?*LogConfig = Inheritance.upcast(?*LogConfig, Inheritance.cast(?*LogConfig, Inheritance.fieldPointer(LoggingInitInfo.logConfigInfoList.?, "objectArray").*[@intCast(index)]));
             const logTypeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, logConfigInfo.?.getTypeVector());
             if (logConfigInfo.?.isEnabled()) {
                 _ = Inheritance.call(allLogTypeVector.?, "addAllList", .{ logTypeVector });
             }
             }
         }
-        return allLogTypeVector;
+        return Inheritance.upcast(?*BasicArrayList, allLogTypeVector);
     }
     
 
     // throws Exception
     pub fn getNumberOfLogConfigs(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return Inheritance.receiverOf(LoggingInitInfo.logConfigInfoList.?, "size").size();
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         { // try
             const document: ?*Document = Inheritance.upcast(?*Document, LoggingInitInfo.getDoc());
             return Inheritance.upcast(?*String, Inheritance.callStatic(XmlDocumentHelper, "toString", .{ document }));

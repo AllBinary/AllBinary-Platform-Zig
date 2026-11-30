@@ -34,10 +34,16 @@ pub const IntegerDimension = struct {
     pub fn create2(width: i32, height: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(width, height);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, width: i32, height: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setWidth", .{ width });
         _ = Inheritance.call(this, "setHeight", .{ height });
-        return this;
     }
     
 

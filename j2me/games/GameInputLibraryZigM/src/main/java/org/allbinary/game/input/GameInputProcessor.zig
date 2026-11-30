@@ -26,23 +26,38 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameInputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.GameInputProcessor";
-    var instance: ?*GameInputProcessor = undefined;
+    var instance: ?*GameInputProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GameInputProcessor.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*GameInputProcessor {
-        return Inheritance.upcast(?*GameInputProcessor, GameInputProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GameInputProcessor, Inheritance.upcast(?*GameInputProcessor, GameInputProcessor.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -50,7 +65,7 @@ pub const GameInputProcessor = struct {
     pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = allbinaryLayerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -58,7 +73,7 @@ pub const GameInputProcessor = struct {
     pub fn processReleasedEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = allbinaryLayerManager;
         _ = gameKeyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -67,7 +82,7 @@ pub const GameInputProcessor = struct {
         _ = allbinaryLayerManager;
         _ = gameKeyEvent;
         _ = analogValue;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -75,7 +90,7 @@ pub const GameInputProcessor = struct {
     pub fn process(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, keyAsInteger: ?*Integer) void {
         _ = allbinaryLayerManager;
         _ = keyAsInteger;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -83,7 +98,7 @@ pub const GameInputProcessor = struct {
     pub fn processReleased(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, keyAsInteger: ?*Integer) void {
         _ = allbinaryLayerManager;
         _ = keyAsInteger;
-        _ = self;
+        _ = &self;
     }
 };
 

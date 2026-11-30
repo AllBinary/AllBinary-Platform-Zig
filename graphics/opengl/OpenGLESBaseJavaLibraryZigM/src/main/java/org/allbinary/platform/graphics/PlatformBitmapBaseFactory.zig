@@ -24,24 +24,38 @@ const PlatformBitmapBase = @import("org/allbinary/platform/graphics/PlatformBitm
 pub const PlatformBitmapBaseFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.platform.graphics.PlatformBitmapBaseFactory";
-    pub var NULL_PLATFORM_BITMAP_BASE_FACTORY: ?*PlatformBitmapBaseFactory = undefined;
+    pub var NULL_PLATFORM_BITMAP_BASE_FACTORY: ?*PlatformBitmapBaseFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_PLATFORM_BITMAP_BASE_FACTORY = PlatformBitmapBaseFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn createBitmap(self: *Self, image: ?*Image) ?*PlatformBitmapBase {
         _ = image;
-        _ = self;
-        return Inheritance.upcast(?*PlatformBitmapBase, PlatformBitmapBase.NULL_PLATFORM_BITMAP_BASE);
+        _ = &self;
+        return Inheritance.upcast(?*PlatformBitmapBase, Inheritance.upcast(?*PlatformBitmapBase, (jclinit_N65673: { Inheritance.clinit(PlatformBitmapBase); break :jclinit_N65673 Inheritance.Declaring(PlatformBitmapBase, "NULL_PLATFORM_BITMAP_BASE").NULL_PLATFORM_BITMAP_BASE; })));
     }
 };
 

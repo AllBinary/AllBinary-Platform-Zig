@@ -42,25 +42,31 @@ pub const PickUpShippingModule = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getCost(self: *Self, order: ?*OrderInterface) ?*Money {
         _ = order;
-        _ = self;
+        _ = &self;
         return Money.create();
     }
     
 
     pub fn getDescription(self: *Self) ?*String {
-        return self.description;
+        return Inheritance.upcast(?*String, self.description);
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

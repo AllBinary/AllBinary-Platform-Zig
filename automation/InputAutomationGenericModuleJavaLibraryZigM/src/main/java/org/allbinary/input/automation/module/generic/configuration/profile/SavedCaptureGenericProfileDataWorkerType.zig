@@ -27,11 +27,19 @@ pub const SavedCaptureGenericProfileDataWorkerType = struct {
     base: GenericProfileDataWorkerType = undefined,
     path: ?*String = null,
     lastFrame: i32 = 0,
-    pub var SAVED_CAPTURE: ?*SavedCaptureGenericProfileDataWorkerType = undefined;
+    pub var SAVED_CAPTURE: ?*SavedCaptureGenericProfileDataWorkerType = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        SAVED_CAPTURE = Inheritance.callStatic(SavedCaptureGenericProfileDataWorkerType, "create3", .{ String.plus(String.literal("Saved "), Inheritance.receiverOf(InputImageType.CAPTURE.?, "getName").getName()), String.literal("c:\\share\\captures\\2\\"), 100 });
+        SAVED_CAPTURE = Inheritance.callStatic(SavedCaptureGenericProfileDataWorkerType, "create3", .{ String.plus(String.literal("Saved "), Inheritance.receiverOf((jclinit_N65696: { Inheritance.clinit(InputImageType); break :jclinit_N65696 Inheritance.Declaring(InputImageType, "CAPTURE").CAPTURE; }).?, "getName").getName()), String.literal("c:\\share\\captures\\2\\"), 100 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GenericProfileDataWorkerType);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,19 +49,26 @@ pub const SavedCaptureGenericProfileDataWorkerType = struct {
     
 
     pub fn create3(name: ?*String, path: ?*String, lastFrame: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GenericProfileDataWorkerType, "create1", .{ name }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(name, path, lastFrame);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, name: ?*String, path: ?*String, lastFrame: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ name });
         this.initFields();
         _ = Inheritance.call(this, "setPath", .{ path });
         _ = Inheritance.call(this, "setLastFrame", .{ lastFrame });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getPath(self: *Self) ?*String {
-        return self.path;
+        return Inheritance.upcast(?*String, self.path);
     }
     
 

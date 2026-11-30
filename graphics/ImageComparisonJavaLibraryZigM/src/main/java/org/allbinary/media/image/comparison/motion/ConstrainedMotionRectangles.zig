@@ -27,6 +27,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const MotionRectangle = @import("org/allbinary/media/image/comparison/motion/MotionRectangle.zig").MotionRectangle;
 const MotionRectangleConstraintsInterface = @import("org/allbinary/media/image/comparison/motion/MotionRectangleConstraintsInterface.zig").MotionRectangleConstraintsInterface;
 const MotionRectangles = @import("org/allbinary/media/image/comparison/motion/MotionRectangles.zig").MotionRectangles;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ConstrainedMotionRectangles = struct {
     const Self = @This();
@@ -45,11 +46,17 @@ pub const ConstrainedMotionRectangles = struct {
     pub fn create2(motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface, motionRectangles: ?*MotionRectangles) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MotionRectangles, "create2", .{ ConstrainedMotionRectangles.NAME, motionRectangles.?.getImageComparisonResult() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(motionRectangleConstraintsInterface, motionRectangles);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, motionRectangleConstraintsInterface: ?*MotionRectangleConstraintsInterface, motionRectangles: ?*MotionRectangles) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ConstrainedMotionRectangles.NAME, motionRectangles.?.getImageComparisonResult() });
         this.initFields();
         _ = Inheritance.call(this, "setMotionRectangleConstraintsInterface", .{ motionRectangleConstraintsInterface });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -64,7 +71,7 @@ pub const ConstrainedMotionRectangles = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const motionRectangle: ?*MotionRectangle = Inheritance.cast(?*MotionRectangle, Inheritance.call(vector2.?, "get", .{ index }));
+            const motionRectangle: ?*MotionRectangle = Inheritance.upcast(?*MotionRectangle, Inheritance.cast(?*MotionRectangle, Inheritance.call(vector2.?, "get", .{ index })));
             const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, motionRectangle.?.getRectangle());
             const isTooSmall: bool = Inheritance.call(self.getMotionRectangleConstraintsInterface().?, "isTooSmall", .{ rectangle });
             if (isTooSmall) {
@@ -92,7 +99,7 @@ pub const ConstrainedMotionRectangles = struct {
     
 
     pub fn getMotionRectangleConstraintsInterface(self: *Self) ?*MotionRectangleConstraintsInterface {
-        return self.motionRectangleConstraintsInterface;
+        return Inheritance.upcast(?*MotionRectangleConstraintsInterface, self.motionRectangleConstraintsInterface);
     }
     
 

@@ -30,11 +30,18 @@ pub const DemoGameBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.DemoGameBehavior";
     logUtil: ?*LogUtil = null,
-    var instance: ?*DemoGameBehavior = undefined;
+    var instance: ?*DemoGameBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DemoGameBehavior.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,46 +49,54 @@ pub const DemoGameBehavior = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*DemoGameBehavior {
-        return Inheritance.upcast(?*DemoGameBehavior, DemoGameBehavior.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DemoGameBehavior, Inheritance.upcast(?*DemoGameBehavior, DemoGameBehavior.instance));
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn pause(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn unPause(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn updateTouch(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn updateScreenButtonPaintable(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(allBinaryGameCanvas.?, "setTouchPaintableP", .{ NullPaintable.getInstance() });
     }
     
@@ -89,27 +104,27 @@ pub const DemoGameBehavior = struct {
     // throws Exception
     pub fn setGameState(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn removeAllGameKeyInputListeners(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn updateEndGameProcessor(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn buildGame(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = allBinaryGameCanvas;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -129,7 +144,7 @@ pub const DemoGameBehavior = struct {
         _ = score;
         _ = autoSubmit;
         _ = isLast;
-        _ = self;
+        _ = &self;
     }
 };
 

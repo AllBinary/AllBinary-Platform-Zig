@@ -26,47 +26,53 @@ pub const ABTextFieldItem = struct {
     
 
     pub fn create10(canvas: ?*Canvas, visitor: ?*Visitor, label: ?*String, value: ?*String, maxSize: i32, layout: i32, altText: ?*String, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit10(canvas, visitor, label, value, maxSize, layout, altText, font, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit10(this: *Self, canvas: ?*Canvas, visitor: ?*Visitor, label: ?*String, value: ?*String, maxSize: i32, layout: i32, altText: ?*String, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
         _ = canvas;
         _ = visitor;
         _ = value;
         _ = maxSize;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = Inheritance.callStatic(ABTextItem, "create5", .{ label, layout, altText, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.construct(&this.base, "create5", .{ label, layout, altText, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         this.font = font;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getLabel(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn setLabel(self: *Self, label: ?*String) void {
         _ = label;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getString(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn setString(self: *Self, string: ?*String) void {
         _ = string;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setFocus(self: *Self, state: bool) void {
         _ = state;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -77,13 +83,13 @@ pub const ABTextFieldItem = struct {
 
     pub fn setBackgroundBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setForegroundBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
 };
 

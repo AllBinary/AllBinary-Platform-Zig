@@ -18,6 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoProperties = struct {
     const Self = @This();
@@ -43,6 +44,13 @@ pub const TransformInfoProperties = struct {
     pub fn create6(name: ?*String, label: ?*String, description: ?*String, objectFileName: ?*String, objectConfigFileName: ?*String, templateFileName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit6(name, label, description, objectFileName, objectConfigFileName, templateFileName);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, name: ?*String, label: ?*String, description: ?*String, objectFileName: ?*String, objectConfigFileName: ?*String, templateFileName: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.label = label;
@@ -50,7 +58,6 @@ pub const TransformInfoProperties = struct {
         this.objectFileName = objectFileName;
         this.templateFileName = templateFileName;
         this.objectConfigFileName = objectConfigFileName;
-        return this;
     }
     
 
@@ -80,32 +87,32 @@ pub const TransformInfoProperties = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getLabel(self: *Self) ?*String {
-        return self.label;
+        return Inheritance.upcast(?*String, self.label);
     }
     
 
     pub fn getDescription(self: *Self) ?*String {
-        return self.description;
+        return Inheritance.upcast(?*String, self.description);
     }
     
 
     pub fn getViewFile(self: *Self) ?*String {
-        return self.objectFileName;
+        return Inheritance.upcast(?*String, self.objectFileName);
     }
     
 
     pub fn getTemplateFile(self: *Self) ?*String {
-        return self.templateFileName;
+        return Inheritance.upcast(?*String, self.templateFileName);
     }
     
 
     pub fn getObjectConfigFile(self: *Self) ?*String {
-        return self.objectConfigFileName;
+        return Inheritance.upcast(?*String, self.objectConfigFileName);
     }
 };
 

@@ -25,6 +25,7 @@ const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInt
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const UserEmailConfigurationData = @import("org/allbinary/logic/communication/smtp/configuration/user/UserEmailConfigurationData.zig").UserEmailConfigurationData;
 const UserEmailConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/UserEmailConfigurationInterface.zig").UserEmailConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserEmailConfigurationMapping = struct {
     const Self = @This();
@@ -41,31 +42,37 @@ pub const UserEmailConfigurationMapping = struct {
     pub fn create1(userEmailConfigurationInterface: ?*UserEmailConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(userEmailConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, userEmailConfigurationInterface: ?*UserEmailConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.userEmailConfigurationInterface = userEmailConfigurationInterface;
-        return this;
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
-        _ = self;
+        _ = &self;
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, UserEmailConfigurationData.NAME);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, (jclinit_N65938: { Inheritance.clinit(UserEmailConfigurationData); break :jclinit_N65938 Inheritance.Declaring(UserEmailConfigurationData, "NAME").NAME; })));
     }
     
 
     // throws Exception
     pub fn toVector(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

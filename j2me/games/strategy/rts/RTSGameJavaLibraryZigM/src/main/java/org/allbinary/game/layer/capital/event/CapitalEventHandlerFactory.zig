@@ -24,18 +24,37 @@ const CapitalEventHandler = @import("org/allbinary/game/layer/capital/event/Capi
 pub const CapitalEventHandlerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.capital.event.CapitalEventHandlerFactory";
-    const capitalEventHandlerArray: []?*CapitalEventHandler = &.{};
+    var capitalEventHandlerArray: []?*CapitalEventHandler = &.{};
+
+    // Static fields with runtime initializers: call staticInit once at startup
+    pub fn staticInit() void {
+        capitalEventHandlerArray = array_N65654: { const array_N65654_array = allocator.alloc(?*CapitalEventHandler, @intCast(10)) catch unreachable; @memset(array_N65654_array, null); break :array_N65654 array_N65654_array; };
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+        staticInitializer();
+    }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // Java static initializer: call this once at startup
     pub fn staticInitializer() void {
-        CapitalEventHandlerFactory.capitalEventHandlerArray = Inheritance.upcast(@TypeOf(CapitalEventHandlerFactory.capitalEventHandlerArray), array_N65698: { const array_N65698_array = allocator.alloc(?*CapitalEventHandler, @intCast(10)) catch unreachable; @memset(array_N65698_array, null); break :array_N65698 array_N65698_array; });
         {
             var index: i32 = @as(i32, @intCast(CapitalEventHandlerFactory.capitalEventHandlerArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
@@ -46,11 +65,14 @@ pub const CapitalEventHandlerFactory = struct {
     
 
     pub fn getInstance(groupInterface: ?*Group) ?*CapitalEventHandler {
-        return Inheritance.upcast(?*CapitalEventHandler, CapitalEventHandlerFactory.capitalEventHandlerArray[@intCast(@as(i32, @intCast(groupInterface.?.getGroupId())))]);
+        Self.jclinit();
+        const groupId: i32 = Inheritance.number(i32, groupInterface.?.getGroupId());
+        return Inheritance.upcast(?*CapitalEventHandler, CapitalEventHandlerFactory.capitalEventHandlerArray[@intCast(groupId)]);
     }
     
 
     pub fn removeAll() void {
+        Self.jclinit();
         {
             var index: i32 = @as(i32, @intCast(CapitalEventHandlerFactory.capitalEventHandlerArray.len)) - 1;
             while (index >= 0) : (index -= 1) {

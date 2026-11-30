@@ -31,11 +31,18 @@ pub const BasicLayerProcessor = struct {
     pub const java_name = "org.allbinary.layer.BasicLayerProcessor";
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
-    pub var NULL_LAYER_PROCESSOR: ?*BasicLayerProcessor = undefined;
+    pub var NULL_LAYER_PROCESSOR: ?*BasicLayerProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_LAYER_PROCESSOR = BasicLayerProcessor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -45,10 +52,17 @@ pub const BasicLayerProcessor = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -62,13 +76,13 @@ pub const BasicLayerProcessor = struct {
     // throws Exception
     pub fn process(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

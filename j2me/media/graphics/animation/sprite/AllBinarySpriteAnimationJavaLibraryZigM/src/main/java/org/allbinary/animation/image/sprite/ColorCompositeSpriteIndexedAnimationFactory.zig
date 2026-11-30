@@ -47,11 +47,17 @@ pub const ColorCompositeSpriteIndexedAnimationFactory = struct {
     pub fn create5(image: ?*Image, basicColorArray: []?*BasicColor, width: i32, height: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BaseImageAnimationFactory, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(image, basicColorArray, width, height, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, image: ?*Image, basicColorArray: []?*BasicColor, width: i32, height: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create7", .{ image, PrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory });
         this.initFields();
         this.basicColorArray = basicColorArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

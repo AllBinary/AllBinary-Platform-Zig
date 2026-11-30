@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const NullServiceReference = struct {
     const Self = @This();
@@ -28,26 +29,32 @@ pub const NullServiceReference = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getProperty(self: *Self, key: ?*String) ?Object {
         _ = key;
-        _ = self;
-        return Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
     
 
     pub fn getPropertyKeys(self: *Self) []?*String {
-        _ = self;
+        _ = &self;
         return Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
     }
     
 
     pub fn compareTo(self: *Self, o: ?Object) i32 {
         _ = o;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

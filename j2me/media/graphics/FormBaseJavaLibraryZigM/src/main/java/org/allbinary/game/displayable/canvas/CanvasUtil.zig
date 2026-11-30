@@ -29,22 +29,28 @@ pub const CanvasUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getKeyName(key: i32) ?*String {
         const commonPhoneStrings: ?*CommonPhoneStrings = Inheritance.upcast(?*CommonPhoneStrings, CommonPhoneStrings.getInstance());
-        if (key == Canvas.UP) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "UP").*);
-        } else if (key == Canvas.DOWN) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "DOWN").*);
-        } else if (key == Canvas.RIGHT) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "RIGHT").*);
-        } else if (key == Canvas.LEFT) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "LEFT").*);
-        } else if (key == Canvas.FIRE) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "FIRE").*);
+        if (key == (jclinit_N65729: { Inheritance.clinit(Canvas); break :jclinit_N65729 Inheritance.Declaring(Canvas, "UP").UP; })) {
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "UP").*));
+        } else if (key == (jclinit_N65761: { Inheritance.clinit(Canvas); break :jclinit_N65761 Inheritance.Declaring(Canvas, "DOWN").DOWN; })) {
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "DOWN").*));
+        } else if (key == (jclinit_N65793: { Inheritance.clinit(Canvas); break :jclinit_N65793 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; })) {
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "RIGHT").*));
+        } else if (key == (jclinit_N65825: { Inheritance.clinit(Canvas); break :jclinit_N65825 Inheritance.Declaring(Canvas, "LEFT").LEFT; })) {
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "LEFT").*));
+        } else if (key == (jclinit_N65857: { Inheritance.clinit(Canvas); break :jclinit_N65857 Inheritance.Declaring(Canvas, "FIRE").FIRE; })) {
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(commonPhoneStrings.?, "FIRE").*));
         }
         return String.literal("UNKNOWN KEY");
     }

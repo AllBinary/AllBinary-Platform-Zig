@@ -37,11 +37,17 @@ pub const PaintableComposite = struct {
     pub fn create1(paintableArray: []?*PaintableInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(paintableArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, paintableArray: []?*PaintableInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.paintableArray = paintableArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

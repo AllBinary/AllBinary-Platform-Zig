@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const InputAutomationGenericModuleServiceFactory = @import("org/allbinary/input/automation/module/generic/InputAutomationGenericModuleServiceFactory.zig").InputAutomationGenericModuleServiceFactory;
 const InputAutomationModuleBundleActivator = @import("org/allbinary/input/automation/module/osgi/InputAutomationModuleBundleActivator.zig").InputAutomationModuleBundleActivator;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationGenericModuleBundleActivator = struct {
     const Self = @This();
@@ -30,9 +31,15 @@ pub const InputAutomationGenericModuleBundleActivator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InputAutomationModuleBundleActivator.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 

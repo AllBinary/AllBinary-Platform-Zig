@@ -25,6 +25,7 @@ const StoreFrontInterface = @import("org/allbinary/business/context/modules/stor
 const Order = @import("org/allbinary/business/user/commerce/inventory/order/Order.zig").Order;
 const OrderHistory = @import("org/allbinary/business/user/commerce/inventory/order/OrderHistory.zig").OrderHistory;
 const BasicDataTableInterface = @import("org/allbinary/data/tables/BasicDataTableInterface.zig").BasicDataTableInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const OrderHistoryEntityInterface = struct {
@@ -34,14 +35,14 @@ pub const OrderHistoryEntityInterface = struct {
     object: Object,
     base: BasicDataTableInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    insertFn: *const fn (pointer: *anyopaque, userName: ?*String, order: ?*Order) void,
-    setStatusFn: *const fn (pointer: *anyopaque, orderId: ?*String, status: ?*String) void,
-    setPaymentMethodFn: *const fn (pointer: *anyopaque, orderId: ?*String, status: ?*String) void,
-    getStoreOrdersFn: *const fn (pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList,
-    getOrdersFn: *const fn (pointer: *anyopaque, userName: ?*String) ?*BasicArrayList,
-    getOrdersFn: *const fn (pointer: *anyopaque, status: ?*String, fromDate: ?*String, toDate: ?*String) ?*BasicArrayList,
-    getOrderFn: *const fn (pointer: *anyopaque, id: ?*String) ?*OrderHistory,
-    updateFn: *const fn (pointer: *anyopaque, whereHashMap: ?*HashMap, orderHashMap: ?*HashMap) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, userName: ?*String, order: ?*Order) void,
+    setStatusFn: *const fn (interface_pointer: *anyopaque, orderId: ?*String, status: ?*String) void,
+    setPaymentMethodFn: *const fn (interface_pointer: *anyopaque, orderId: ?*String, status: ?*String) void,
+    getStoreOrdersFn: *const fn (interface_pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList,
+    getOrdersFn: *const fn (interface_pointer: *anyopaque, userName: ?*String) ?*BasicArrayList,
+    getOrders3Fn: *const fn (interface_pointer: *anyopaque, status: ?*String, fromDate: ?*String, toDate: ?*String) ?*BasicArrayList,
+    getOrderFn: *const fn (interface_pointer: *anyopaque, id: ?*String) ?*OrderHistory,
+    updateFn: *const fn (interface_pointer: *anyopaque, whereHashMap: ?*HashMap, orderHashMap: ?*HashMap) void,
 
     pub fn insert(self: *Self, userName: ?*String, order: ?*Order) void {
         return self.insertFn(self.pointer, userName, order);
@@ -63,8 +64,8 @@ pub const OrderHistoryEntityInterface = struct {
         return self.getOrdersFn(self.pointer, userName);
     }
 
-    pub fn getOrders(self: *Self, status: ?*String, fromDate: ?*String, toDate: ?*String) ?*BasicArrayList {
-        return self.getOrdersFn(self.pointer, status, fromDate, toDate);
+    pub fn getOrders3(self: *Self, status: ?*String, fromDate: ?*String, toDate: ?*String) ?*BasicArrayList {
+        return self.getOrders3Fn(self.pointer, status, fromDate, toDate);
     }
 
     pub fn getOrder(self: *Self, id: ?*String) ?*OrderHistory {
@@ -81,47 +82,48 @@ pub const OrderHistoryEntityInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn insert(pointer: *anyopaque, userName: ?*String, order: ?*Order) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(userName, order);
+            fn insert(interface_pointer: *anyopaque, userName: ?*String, order: ?*Order) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ userName, order });
             }
-            fn setStatus(pointer: *anyopaque, orderId: ?*String, status: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setStatus").setStatus(orderId, status);
+            fn setStatus(interface_pointer: *anyopaque, orderId: ?*String, status: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setStatus", .{ orderId, status });
             }
-            fn setPaymentMethod(pointer: *anyopaque, orderId: ?*String, status: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPaymentMethod").setPaymentMethod(orderId, status);
+            fn setPaymentMethod(interface_pointer: *anyopaque, orderId: ?*String, status: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPaymentMethod", .{ orderId, status });
             }
-            fn getStoreOrders(pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getStoreOrders").getStoreOrders(storeFrontInterface));
+            fn getStoreOrders(interface_pointer: *anyopaque, storeFrontInterface: ?*StoreFrontInterface) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getStoreOrders", .{ storeFrontInterface }));
             }
-            fn getOrders(pointer: *anyopaque, userName: ?*String) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getOrders").getOrders(userName));
+            fn getOrders(interface_pointer: *anyopaque, userName: ?*String) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getOrders", .{ userName }));
             }
-            fn getOrders(pointer: *anyopaque, status: ?*String, fromDate: ?*String, toDate: ?*String) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getOrders").getOrders(status, fromDate, toDate));
+            fn getOrders3(interface_pointer: *anyopaque, status: ?*String, fromDate: ?*String, toDate: ?*String) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getOrders", .{ status, fromDate, toDate }));
             }
-            fn getOrder(pointer: *anyopaque, id: ?*String) ?*OrderHistory {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*OrderHistory, Inheritance.receiver(implementation, "getOrder").getOrder(id));
+            fn getOrder(interface_pointer: *anyopaque, id: ?*String) ?*OrderHistory {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*OrderHistory, Inheritance.call(implementation, "getOrder", .{ id }));
             }
-            fn update(pointer: *anyopaque, whereHashMap: ?*HashMap, orderHashMap: ?*HashMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "update").update(whereHashMap, orderHashMap);
+            fn update(interface_pointer: *anyopaque, whereHashMap: ?*HashMap, orderHashMap: ?*HashMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "update", .{ whereHashMap, orderHashMap });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicDataTableInterface.of(object).?.*, .toStringFn = Methods.toString, .insertFn = Methods.insert, .setStatusFn = Methods.setStatus, .setPaymentMethodFn = Methods.setPaymentMethod, .getStoreOrdersFn = Methods.getStoreOrders, .getOrdersFn = Methods.getOrders, .getOrdersFn = Methods.getOrders, .getOrderFn = Methods.getOrder, .updateFn = Methods.update };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicDataTableInterface.of(object).?.*, .toStringFn = Methods.toString, .insertFn = Methods.insert, .setStatusFn = Methods.setStatus, .setPaymentMethodFn = Methods.setPaymentMethod, .getStoreOrdersFn = Methods.getStoreOrders, .getOrdersFn = Methods.getOrders, .getOrders3Fn = Methods.getOrders3, .getOrderFn = Methods.getOrder, .updateFn = Methods.update };
         return this;
     }
 };

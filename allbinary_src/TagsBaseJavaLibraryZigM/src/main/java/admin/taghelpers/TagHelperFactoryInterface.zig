@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const PageContext = @import("javax/servlet/jsp/PageContext.zig").PageContext;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const TagHelperFactoryInterface = struct {
@@ -29,7 +30,7 @@ pub const TagHelperFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInstanceFn: *const fn (pointer: *anyopaque, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object,
+    getInstanceFn: *const fn (interface_pointer: *anyopaque, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object,
 
     pub fn getInstance(self: *Self, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
         return self.getInstanceFn(self.pointer, hashMap, pageContext);
@@ -41,15 +42,16 @@ pub const TagHelperFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInstance(pointer: *anyopaque, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?Object, Inheritance.receiver(implementation, "getInstance").getInstance(hashMap, pageContext));
+            fn getInstance(interface_pointer: *anyopaque, hashMap: ?*HashMap, pageContext: ?*PageContext) ?Object {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?Object, Inheritance.call(implementation, "getInstance", .{ hashMap, pageContext }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

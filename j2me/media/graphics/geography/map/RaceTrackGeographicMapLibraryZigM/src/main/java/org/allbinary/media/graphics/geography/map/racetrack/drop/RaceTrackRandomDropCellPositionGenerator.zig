@@ -30,6 +30,7 @@ const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const RaceTrackDropCellPositionGenerator = @import("org/allbinary/media/graphics/geography/map/racetrack/drop/RaceTrackDropCellPositionGenerator.zig").RaceTrackDropCellPositionGenerator;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RaceTrackRandomDropCellPositionGenerator = struct {
     const Self = @This();
@@ -42,11 +43,19 @@ pub const RaceTrackRandomDropCellPositionGenerator = struct {
     columnArray: []i32 = &.{},
     cellWidth: i32 = 0,
     cellHeight: i32 = 0,
-    var SINGLETON: ?*RaceTrackRandomDropCellPositionGenerator = undefined;
+    var SINGLETON: ?*RaceTrackRandomDropCellPositionGenerator = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = RaceTrackRandomDropCellPositionGenerator.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(RaceTrackDropCellPositionGenerator);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,32 +70,40 @@ pub const RaceTrackRandomDropCellPositionGenerator = struct {
     
 
     pub fn getInstance() ?*RaceTrackRandomDropCellPositionGenerator {
-        return Inheritance.upcast(?*RaceTrackRandomDropCellPositionGenerator, RaceTrackRandomDropCellPositionGenerator.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*RaceTrackRandomDropCellPositionGenerator, Inheritance.upcast(?*RaceTrackRandomDropCellPositionGenerator, RaceTrackRandomDropCellPositionGenerator.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = RaceTrackDropCellPositionGenerator.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
-        _ = Inheritance.call(&self.base, "update", .{ allBinaryGameLayerManager, geographicMapInterface });
+        _ = Inheritance.callSuper(&self.base, "update", .{ allBinaryGameLayerManager, geographicMapInterface });
         const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        self.cellWidth = (divide_N66552: { const left_N66552 = Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth(); const right_N66552 = self.cellsPerRowOrColumn; break :divide_N66552 if (comptime @typeInfo(@TypeOf(left_N66552)) == .int or @TypeOf(left_N66552) == comptime_int) @divTrunc(left_N66552, right_N66552) else left_N66552 / right_N66552; });
-        self.cellHeight = (divide_N66604: { const left_N66604 = Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight(); const right_N66604 = self.cellsPerRowOrColumn; break :divide_N66604 if (comptime @typeInfo(@TypeOf(left_N66604)) == .int or @TypeOf(left_N66604) == comptime_int) @divTrunc(left_N66604, right_N66604) else left_N66604 / right_N66604; });
+        self.cellWidth = Inheritance.divide(Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth(), self.cellsPerRowOrColumn);
+        self.cellHeight = Inheritance.divide(Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight(), self.cellsPerRowOrColumn);
     }
     
 
     // throws Exception
     pub fn drop(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, index: i32) void {
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "get", .{ index }));
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "get", .{ index })));
         const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
         const randomCell: i32 = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ self.totalCells });
         const row: i32 = self.rowArray[@intCast(randomCell)];
@@ -95,7 +112,7 @@ pub const RaceTrackRandomDropCellPositionGenerator = struct {
         const y: i32 = point.?.getY() + (column * self.cellHeight);
         const pickedUpLayerInterfaceFactory: ?*PickedUpLayerInterfaceFactoryInterface = Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.receiverOf(DropLayerFactory.getInstance().?, "getRandomInstance").getRandomInstance());
         const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiverOf(Inheritance.fieldPointer(self, "raceTrackGeographicMap").*.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        const pickupLayer: ?*RaceTrackPickupLayer = Inheritance.cast(?*RaceTrackPickupLayer, Inheritance.call(PickupLayerCircularStaticPool.getInstance().?, "getInstanceXYZ", .{ pickedUpLayerInterfaceFactory, x, y, Inheritance.receiver(tiledLayer.?, "getZP").getZP() + 3 }));
+        const pickupLayer: ?*RaceTrackPickupLayer = Inheritance.upcast(?*RaceTrackPickupLayer, Inheritance.cast(?*RaceTrackPickupLayer, Inheritance.call(PickupLayerCircularStaticPool.getInstance().?, "getInstanceXYZ", .{ pickedUpLayerInterfaceFactory, x, y, Inheritance.receiver(tiledLayer.?, "getZP").getZP() + 3 })));
         _ = Inheritance.call(pickupLayer.?, "setTiledLayer", .{ tiledLayer });
         _ = Inheritance.call(allBinaryLayerManager.?, "append", .{ pickupLayer });
     }

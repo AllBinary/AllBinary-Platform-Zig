@@ -28,32 +28,47 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FileStreamFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.FileStreamFactory";
-    var SINGLETON: ?Object = undefined;
+    var SINGLETON: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*FileStreamFactory {
+        Self.jclinit();
         if (Object.same(FileStreamFactory.SINGLETON, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             FileStreamFactory.SINGLETON = Inheritance.upcast(@TypeOf(FileStreamFactory.SINGLETON), FileStreamFactory.create());
         }
-        return Inheritance.cast(?*FileStreamFactory, FileStreamFactory.SINGLETON);
+        return Inheritance.upcast(?*FileStreamFactory, Inheritance.upcast(?*FileStreamFactory, Inheritance.cast(?*FileStreamFactory, FileStreamFactory.SINGLETON)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getFileInputStreamInstance(self: *Self, path: ?*String, fileName: ?*String) ?*AbFileInputStream {
-        _ = self;
+        _ = &self;
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ path, fileName });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
         return Inheritance.upcast(?*AbFileInputStream, Inheritance.callStatic(AbFileInputStream, "createFromAbFile", .{ file }));
@@ -62,7 +77,7 @@ pub const FileStreamFactory = struct {
 
     // throws Exception
     pub fn getFileOutputStreamInstance(self: *Self, path: ?*String, fileName: ?*String) ?*AbFileOutputStream {
-        _ = self;
+        _ = &self;
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ path, fileName });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
         if (file.?.exists()) {
@@ -75,7 +90,7 @@ pub const FileStreamFactory = struct {
 
     // throws Exception
     pub fn delete(self: *Self, path: ?*String, fileName: ?*String) void {
-        _ = self;
+        _ = &self;
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ path, fileName });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
         _ = file.?.delete();

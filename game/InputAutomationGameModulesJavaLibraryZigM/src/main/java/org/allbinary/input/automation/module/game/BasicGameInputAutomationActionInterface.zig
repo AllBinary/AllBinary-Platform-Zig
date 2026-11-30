@@ -19,6 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const InputAutomationActionInterface = @import("org/allbinary/input/automation/module/InputAutomationActionInterface.zig").InputAutomationActionInterface;
+const Rectangle = InputAutomationActionInterface.Rectangle;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const BasicGameInputAutomationActionInterface = struct {
@@ -28,8 +30,8 @@ pub const BasicGameInputAutomationActionInterface = struct {
     object: Object,
     base: InputAutomationActionInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    attackFn: *const fn (pointer: *anyopaque, rectangle: ?*Rectangle) void,
-    targetFn: *const fn (pointer: *anyopaque, rectangle: ?*Rectangle) void,
+    attackFn: *const fn (interface_pointer: *anyopaque, rectangle: ?*Rectangle) void,
+    targetFn: *const fn (interface_pointer: *anyopaque, rectangle: ?*Rectangle) void,
 
     pub fn attack(self: *Self, rectangle: ?*Rectangle) void {
         return self.attackFn(self.pointer, rectangle);
@@ -45,19 +47,20 @@ pub const BasicGameInputAutomationActionInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn attack(pointer: *anyopaque, rectangle: ?*Rectangle) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "attack").attack(rectangle);
+            fn attack(interface_pointer: *anyopaque, rectangle: ?*Rectangle) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "attack", .{ rectangle });
             }
-            fn target(pointer: *anyopaque, rectangle: ?*Rectangle) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "target").target(rectangle);
+            fn target(interface_pointer: *anyopaque, rectangle: ?*Rectangle) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "target", .{ rectangle });
             }
         };
         const this = allocator.create(Self) catch unreachable;

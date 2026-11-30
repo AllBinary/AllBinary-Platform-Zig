@@ -27,8 +27,8 @@ pub const CategoryModifierTreeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    insertFn: *const fn (pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void,
-    deleteFn: *const fn (pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void,
+    insertFn: *const fn (interface_pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void,
+    deleteFn: *const fn (interface_pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void,
 
     pub fn insert(self: *Self, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void {
         return self.insertFn(self.pointer, parentCategoryInterface, newChildCategoryInterface);
@@ -44,19 +44,20 @@ pub const CategoryModifierTreeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn insert(pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "insert").insert(parentCategoryInterface, newChildCategoryInterface);
+            fn insert(interface_pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "insert", .{ parentCategoryInterface, newChildCategoryInterface });
             }
-            fn delete(pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "delete").delete(parentCategoryInterface, newChildCategoryInterface);
+            fn delete(interface_pointer: *anyopaque, parentCategoryInterface: ?*CategoryInterface, newChildCategoryInterface: ?*CategoryInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "delete", .{ parentCategoryInterface, newChildCategoryInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

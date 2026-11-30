@@ -25,6 +25,7 @@ const KeyboardActionScriptInputData = @import("org/allbinary/input/automation/ac
 const MouseActionScriptInput = @import("org/allbinary/input/automation/actions/script/condition/processors/input/MouseActionScriptInput.zig").MouseActionScriptInput;
 const MouseActionScriptInputData = @import("org/allbinary/input/automation/actions/script/condition/processors/input/MouseActionScriptInputData.zig").MouseActionScriptInputData;
 const ProfileActionScriptInputInterface = @import("org/allbinary/input/automation/actions/script/condition/processors/input/ProfileActionScriptInputInterface.zig").ProfileActionScriptInputInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ProfileActionScriptInputFactory = struct {
     const Self = @This();
@@ -34,21 +35,27 @@ pub const ProfileActionScriptInputFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(node: ?*Node) ?*ProfileActionScriptInputInterface {
         var profileActionScriptInputInterface: ?*ProfileActionScriptInputInterface = null;
-        if (Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ KeyboardActionScriptInputData.NAME, node.?.getChildNodes() }) != null) {
+        if (!Object.isNull(Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ (jclinit_N65748: { Inheritance.clinit(KeyboardActionScriptInputData); break :jclinit_N65748 Inheritance.Declaring(KeyboardActionScriptInputData, "NAME").NAME; }), node.?.getChildNodes() }))) {
             profileActionScriptInputInterface = Inheritance.upcast(@TypeOf(profileActionScriptInputInterface), Inheritance.callStatic(KeyboardActionScriptInput, "create1", .{ node }));
-        } else if (Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ MouseActionScriptInputData.NAME, node.?.getChildNodes() }) != null) {
+        } else if (!Object.isNull(Inheritance.callStatic(DomSearchHelper, "getNodeNoThrow", .{ (jclinit_N65810: { Inheritance.clinit(MouseActionScriptInputData); break :jclinit_N65810 Inheritance.Declaring(MouseActionScriptInputData, "NAME").NAME; }), node.?.getChildNodes() }))) {
             profileActionScriptInputInterface = Inheritance.upcast(@TypeOf(profileActionScriptInputInterface), Inheritance.callStatic(MouseActionScriptInput, "create1", .{ node }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Such ActionScript Input"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such ActionScript Input") }; break :exception error.Exception; }});
         }
-        return profileActionScriptInputInterface;
+        return Inheritance.upcast(?*ProfileActionScriptInputInterface, profileActionScriptInputInterface);
     }
 };
 

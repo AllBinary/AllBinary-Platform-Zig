@@ -25,27 +25,42 @@ const CommandListener = @import("javax/microedition/lcdui/CommandListener.zig").
 pub const AboutCommandProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.AboutCommandProcessor";
-    var instance: ?*AboutCommandProcessor = undefined;
+    var instance: ?*AboutCommandProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AboutCommandProcessor.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AboutCommandProcessor {
-        return Inheritance.upcast(?*AboutCommandProcessor, AboutCommandProcessor.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AboutCommandProcessor, Inheritance.upcast(?*AboutCommandProcessor, AboutCommandProcessor.instance));
     }
     
 
     pub fn process(self: *Self, midletCommandListener: ?*CommandListener, command: ?*Command, canvas: ?*Canvas) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(midletCommandListener.?, "commandAction", .{ command, canvas });
     }
 };

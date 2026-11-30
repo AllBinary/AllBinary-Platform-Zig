@@ -41,11 +41,18 @@ pub const AnimationFactorySpriteScaleUtil = struct {
     openGLUtil: ?*OpenGLUtil = null,
     j2seMath: ?*J2SEMath = null,
     openGLESImageExclusionUtil: ?*OpenGLESImageExclusionUtil = null,
-    var instance: ?*AnimationFactorySpriteScaleUtil = undefined;
+    var instance: ?*AnimationFactorySpriteScaleUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AnimationFactorySpriteScaleUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -57,15 +64,23 @@ pub const AnimationFactorySpriteScaleUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AnimationFactorySpriteScaleUtil {
-        return Inheritance.upcast(?*AnimationFactorySpriteScaleUtil, AnimationFactorySpriteScaleUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*AnimationFactorySpriteScaleUtil, Inheritance.upcast(?*AnimationFactorySpriteScaleUtil, AnimationFactorySpriteScaleUtil.instance));
     }
     
 
@@ -82,14 +97,14 @@ pub const AnimationFactorySpriteScaleUtil = struct {
                 sprite = Inheritance.upcast(@TypeOf(sprite), Inheritance.call(spriteFactory.?, "createSprite", .{ scaledImage, width, height }));
             } else {
                 if (Inheritance.call(self.openGLESImageExclusionUtil.?, "isCustomScaling", .{ image })) {
-                    const width2: i32 = Inheritance.call(self.j2seMath.?, "round", .{ @as(f32, @floatFromInt((scaleWidth))) - 0.5 });
-                    const height2: i32 = Inheritance.call(self.j2seMath.?, "round", .{ @as(f32, @floatFromInt((scaleHeight))) - 0.5 });
+                    const width2: i32 = Inheritance.call(self.j2seMath.?, "round", .{ Inheritance.number(f32, @as(f32, @floatFromInt((scaleWidth)))) - 0.5 });
+                    const height2: i32 = Inheritance.call(self.j2seMath.?, "round", .{ Inheritance.number(f32, @as(f32, @floatFromInt((scaleHeight)))) - 0.5 });
                     const multiplesOf16Width: i32 = @divTrunc(width2, 16);
                     const by16Width: i32 = multiplesOf16Width * 16;
-                    scaleX = (@as(f32, @floatFromInt(by16Width))) / @as(f32, @floatFromInt(width));
+                    scaleX = (@as(f32, @floatFromInt(by16Width))) / Inheritance.number(f32, @as(f32, @floatFromInt(width)));
                     const multiplesOf16Height: i32 = @divTrunc(height2, 16);
                     const by16Height: i32 = multiplesOf16Height * 16;
-                    scaleY = (@as(f32, @floatFromInt(by16Height))) / @as(f32, @floatFromInt(height));
+                    scaleY = (@as(f32, @floatFromInt(by16Height))) / Inheritance.number(f32, @as(f32, @floatFromInt(height)));
                     if (scaleWidth < width) {
                         scaleX = scaleX * 2.35;
                     }
@@ -98,13 +113,13 @@ pub const AnimationFactorySpriteScaleUtil = struct {
                     }
                 }
                 scaledImage = Inheritance.upcast(@TypeOf(scaledImage), Inheritance.call(self.imageScaleUtil.?, "createImage2", .{ self.imageCache, image, scaleX, 1.0, scaleY, 1.0, true }));
-                sprite = Inheritance.upcast(@TypeOf(sprite), Inheritance.call(spriteFactory.?, "createSprite", .{ scaledImage, @as(i32, @intFromFloat((@as(f32, @floatFromInt(width)) * scaleX))), @as(i32, @intFromFloat((@as(f32, @floatFromInt(height)) * scaleY))) }));
+                sprite = Inheritance.upcast(@TypeOf(sprite), Inheritance.call(spriteFactory.?, "createSprite", .{ scaledImage, @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(width))) * scaleX))), @as(i32, @intFromFloat((Inheritance.number(f32, @as(f32, @floatFromInt(height))) * scaleY))) }));
             }
         } else {
             scaledImage = Inheritance.upcast(@TypeOf(scaledImage), Inheritance.call(self.openGLUtil.?, "addImage", .{ image }));
             sprite = Inheritance.upcast(@TypeOf(sprite), Inheritance.call(spriteFactory.?, "createSprite", .{ scaledImage, width, height }));
         }
-        return sprite;
+        return Inheritance.upcast(?*Sprite, sprite);
     }
 };
 

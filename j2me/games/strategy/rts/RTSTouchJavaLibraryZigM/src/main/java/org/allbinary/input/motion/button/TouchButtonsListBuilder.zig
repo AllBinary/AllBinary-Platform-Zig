@@ -35,10 +35,16 @@ pub const TouchButtonsListBuilder = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseTouchInput.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -48,7 +54,7 @@ pub const TouchButtonsListBuilder = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            baseTouchInput = Inheritance.cast(?*BaseTouchInput, Inheritance.call(self.baseTouchInputList.?, "get", .{ index }));
+            baseTouchInput = Inheritance.upcast(@TypeOf(baseTouchInput), Inheritance.cast(?*BaseTouchInput, Inheritance.call(self.baseTouchInputList.?, "get", .{ index })));
             _ = Inheritance.call(list.?, "addAllList", .{ baseTouchInput.?.getList() });
             }
         }

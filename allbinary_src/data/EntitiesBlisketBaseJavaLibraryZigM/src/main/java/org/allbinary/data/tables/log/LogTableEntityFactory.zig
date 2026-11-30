@@ -20,17 +20,27 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const LogTableEntity = @import("org/allbinary/data/tables/log/LogTableEntity.zig").LogTableEntity;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LogTableEntityFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.tables.log.LogTableEntityFactory";
     logUtil: ?*LogUtil = null,
-    var instance: ?*LogTableEntityFactory = undefined;
+    var instance: ?*LogTableEntityFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LogTableEntityFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,27 +49,35 @@ pub const LogTableEntityFactory = struct {
     
 
     pub fn getInstance() ?*LogTableEntityFactory {
-        return Inheritance.upcast(?*LogTableEntityFactory, LogTableEntityFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LogTableEntityFactory, Inheritance.upcast(?*LogTableEntityFactory, LogTableEntityFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getLogTableEntityInstance(self: *Self) ?*LogTableEntity {
-        _ = self;
+        _ = &self;
         { // try
             return LogTableEntity.create();
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.ENTITYFACTORYERROR })) {
+//             if (Inheritance.call((jclinit_N65976: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65976 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "ENTITYFACTORYERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.GET_INSTANCE, e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
 //             return null;
     }

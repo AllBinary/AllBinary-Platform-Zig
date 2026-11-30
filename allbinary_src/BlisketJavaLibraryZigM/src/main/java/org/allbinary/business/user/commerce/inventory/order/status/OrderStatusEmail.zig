@@ -35,6 +35,9 @@ const EmailInfo = @import("org/allbinary/logic/communication/smtp/info/EmailInfo
 const StoreEmailInfo = @import("org/allbinary/logic/communication/smtp/info/StoreEmailInfo.zig").StoreEmailInfo;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OrderStatusEmail = struct {
     const Self = @This();
@@ -59,13 +62,19 @@ pub const OrderStatusEmail = struct {
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, orderHistory: ?*OrderHistory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, orderHistory);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, orderHistory: ?*OrderHistory) void {
+        _ = &this;
         this.initFields();
         this.abeClientInformation = abeClientInformation;
         this.orderHistory = orderHistory;
         const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(orderHistory.?, "getStoreName").getStoreName());
         this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ storeName }));
         this.user = Inheritance.upcast(@TypeOf(this.user), Inheritance.call(UserEntityFactory.getInstance().?, "getUser", .{ Inheritance.receiver(orderHistory.?, "getUserName").getUserName() }));
-        return this;
     }
     
 
@@ -79,13 +88,13 @@ pub const OrderStatusEmail = struct {
     // throws Exception
     pub fn notifyStoreAdmin(self: *Self) void {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+            if (Inheritance.call((jclinit_N66991: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66991 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Order Email"), self, String.literal("emailStoreAdmin") });
             }
             const adminEmailSubject: ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.literal("Order "), Inheritance.receiver(self.orderHistory.?, "getStatus").getStatus()), String.literal(" Attempt")));
             const adminEmailTextBody: ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.plus(String.literal("Order attempt: "), Inheritance.receiver(self.orderHistory.?, "getId").getId()), String.literal(" Preprocessing by: ")), Inheritance.receiver(self.user.?, "getUserName").getUserName()));
-            const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody }));
-            const storeAdminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ self.storeFrontInterface, adminEmailSubject, adminEmailTextBody }));
+            const adminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(AdminEmailInfo, "create2", .{ adminEmailSubject, adminEmailTextBody })));
+            const storeAdminBasicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ self.storeFrontInterface, adminEmailSubject, adminEmailTextBody })));
             const storeAdminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ storeAdminBasicEmailInfo });
             const adminEmailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ adminBasicEmailInfo });
             const userEmailEventNameData: ?*UserEmailEventNameData = Inheritance.upcast(?*UserEmailEventNameData, Inheritance.callStatic(UserEmailEventNameData, "getInstance", .{ Inheritance.receiver(self.orderHistory.?, "getStatus").getStatus() }));
@@ -95,8 +104,8 @@ pub const OrderStatusEmail = struct {
             _ = Inheritance.call(adminUserEmailEventHandler.?, "receiveEmailInfo", .{ userEmailEventNameData, adminEmailInfo });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("emailAdmin"), e });
+//             if (Inheritance.call((jclinit_N67809: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67809 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("emailAdmin"), e });
 //             }
     }
     
@@ -104,20 +113,20 @@ pub const OrderStatusEmail = struct {
     // throws Exception
     pub fn notifyUser(self: *Self) void {
         { // try
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+            if (Inheritance.call((jclinit_N67997: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67997 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Email User"), self, String.literal("notifyUser()") });
             }
             const subject: ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.literal("Order "), Inheritance.receiver(self.orderHistory.?, "getStatus").getStatus()), String.literal(" Attempt")));
             const textBody: ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.plus(String.literal("Order attempt: "), Inheritance.receiver(self.orderHistory.?, "getId").getId()), String.literal(" Preprocessing by: ")), Inheritance.receiver(self.user.?, "getUserName").getUserName()));
-            const basicEmailInfo: ?*BasicEmailInfo = Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ self.storeFrontInterface, subject, textBody }));
+            const basicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, Inheritance.cast(?*BasicEmailInfo, Inheritance.callStatic(StoreEmailInfo, "create3", .{ self.storeFrontInterface, subject, textBody })));
             const emailInfo: ?*EmailInfo = Inheritance.callStatic(EmailInfo, "create1", .{ basicEmailInfo });
             const userEmailEventNameData: ?*UserEmailEventNameData = Inheritance.upcast(?*UserEmailEventNameData, Inheritance.callStatic(UserEmailEventNameData, "getInstance", .{ Inheritance.receiver(self.orderHistory.?, "getStatus").getStatus() }));
             const userEmailEventHandler: ?*UserEmailEventHandler = Inheritance.upcast(?*UserEmailEventHandler, Inheritance.call(UserEmailEventHandlerSingletons.getInstance().?, "getInstance", .{ self.abeClientInformation, userEmailEventNameData, self.user }));
             _ = Inheritance.call(userEmailEventHandler.?, "receiveEmailInfo", .{ userEmailEventNameData, emailInfo });
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("notifyUser"), e });
+//             if (Inheritance.call((jclinit_N68579: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68579 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("notifyUser"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

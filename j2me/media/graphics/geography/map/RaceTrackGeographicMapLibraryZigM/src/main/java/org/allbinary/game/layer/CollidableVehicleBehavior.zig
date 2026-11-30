@@ -29,6 +29,7 @@ const CollidableCompositeLayer = @import("org/allbinary/game/layer/CollidableCom
 const VehicleFrictionProperties = @import("org/allbinary/game/layer/VehicleFrictionProperties.zig").VehicleFrictionProperties;
 const VehicleProperties = @import("org/allbinary/game/layer/VehicleProperties.zig").VehicleProperties;
 const VehiclePropertiesCompositeInterface = @import("org/allbinary/game/layer/VehiclePropertiesCompositeInterface.zig").VehiclePropertiesCompositeInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CollidableVehicleBehavior = struct {
     const Self = @This();
@@ -48,10 +49,16 @@ pub const CollidableVehicleBehavior = struct {
     pub fn create1(collidable: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CollidableDestroyableDamageableBehavior, "create1", .{ collidable }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(collidable);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, collidable: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ collidable });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -59,11 +66,11 @@ pub const CollidableVehicleBehavior = struct {
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) void {
         const collisionTypeFactory: ?*CollisionTypeFactory = Inheritance.upcast(?*CollisionTypeFactory, CollisionTypeFactory.getInstance());
         const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface().?, "getCollisionTypeWith", .{ ownerLayer }));
-        if (Object.same(collisionType, collisionTypeFactory.?.PICKUP)) {
+        if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "PICKUP").*)) {
             const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, (Inheritance.cast(?*CollidableDestroyableDamageableLayer, ownerLayer)));
             _ = Inheritance.call(Inheritance.receiver(collidableDestroyableDamageableLayer.?, "getPickupBehavior").getPickupBehavior().?, "doPickupLayer", .{ Inheritance.cast(?*PickedUpLayerInterface, collidableInterfaceCompositeInterface) });
-        } else if (Object.same(collisionType, collisionTypeFactory.?.COLLISION)) {
-            _ = Inheritance.call(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });
+        } else if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "COLLISION").*)) {
+            _ = Inheritance.callSuper(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });
         } else {
             _ = Inheritance.call(self, "collideVehicle", .{ ownerLayer, Inheritance.cast(?*VehiclePropertiesCompositeInterface, collidableInterfaceCompositeInterface) });
         }
@@ -81,8 +88,8 @@ pub const CollidableVehicleBehavior = struct {
         const ownerVehicleLayerInterface: ?*VehiclePropertiesCompositeInterface = Inheritance.upcast(?*VehiclePropertiesCompositeInterface, (Inheritance.cast(?*VehiclePropertiesCompositeInterface, ownerLayer)));
         const ownerVehicleProperties: ?*VehicleProperties = Inheritance.upcast(?*VehicleProperties, ownerVehicleLayerInterface.?.getVehicleProperties());
         const vehicleProperties: ?*VehicleProperties = Inheritance.upcast(?*VehicleProperties, vehiclePropertiesCompositeInterface.?.getVehicleProperties());
-        const impactVelocityX: i64 = Inheritance.receiverOf(Inheritance.receiverOf(ownerVehicleProperties.?.getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled() - Inheritance.receiverOf(Inheritance.receiverOf(vehicleProperties.?.getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled();
-        const impactVelocityY: i64 = Inheritance.receiverOf(Inheritance.receiverOf(ownerVehicleProperties.?.getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled() - Inheritance.receiverOf(Inheritance.receiverOf(vehicleProperties.?.getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled();
+        const impactVelocityX: i64 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiverOf(ownerVehicleProperties.?.getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled(), Inheritance.receiverOf(Inheritance.receiverOf(vehicleProperties.?.getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled());
+        const impactVelocityY: i64 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiverOf(ownerVehicleProperties.?.getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled(), Inheritance.receiverOf(Inheritance.receiverOf(vehicleProperties.?.getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled());
         if (impactVelocityX != 0) {
             self.halfImpactVelocityX = (impactVelocityX >> @intCast(1));
             _ = Inheritance.call(Inheritance.receiverOf(ownerVehicleProperties.?.getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "addlong", .{ self.halfImpactVelocityX });
@@ -102,7 +109,7 @@ pub const CollidableVehicleBehavior = struct {
     
 
     pub fn collideFriction(self: *Self, vehiclePropertiesCompositeInterface: ?*VehiclePropertiesCompositeInterface) void {
-        _ = self;
+        _ = &self;
         const vehicleFrictionProperties: ?*VehicleFrictionProperties = Inheritance.upcast(?*VehicleFrictionProperties, Inheritance.receiverOf(vehiclePropertiesCompositeInterface.?.getVehicleProperties().?, "getVehicleFrictionProperties").getVehicleFrictionProperties());
         _ = Inheritance.call(Inheritance.receiverOf(vehiclePropertiesCompositeInterface.?.getVehicleProperties().?, "getVehicleFrictionProperties").getVehicleFrictionProperties().?, "friction", .{ Inheritance.receiverOf(vehiclePropertiesCompositeInterface.?.getVehicleProperties().?, "getVelocityProperties").getVelocityProperties(), Inheritance.receiver(vehicleFrictionProperties.?, "getCrashFrictionNominator").getCrashFrictionNominator() });
     }

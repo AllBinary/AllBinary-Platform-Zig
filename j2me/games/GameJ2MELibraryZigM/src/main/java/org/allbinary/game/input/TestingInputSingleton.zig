@@ -42,111 +42,67 @@ pub const TestingInputSingleton = struct {
     pub const java_interfaces = .{ GameInputInterface };
     base: AllBinaryGameLayer = undefined,
     inputProcessorArray: []?*GameInputProcessor = &.{},
-    paintable: ?*PaintableInterface = null,
+    testInputPaintable: ?*PaintableInterface = null,
     // Implements GameInputInterface
-    var instance: ?*TestingInputSingleton = undefined;
+    var instance: ?*TestingInputSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TestingInputSingleton.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryGameLayer);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.inputProcessorArray = array_N66033: { const array_N66033_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66033_array, null); break :array_N66033 array_N66033_array; };
-        this.paintable = Inheritance.upcast(?*PaintableInterface, NullPaintable.getInstance());
+        this.testInputPaintable = Inheritance.upcast(?*PaintableInterface, NullPaintable.getInstance());
     }
     
 
     pub fn getInstance() ?*TestingInputSingleton {
-        return Inheritance.upcast(?*TestingInputSingleton, TestingInputSingleton.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TestingInputSingleton, Inheritance.upcast(?*TestingInputSingleton, TestingInputSingleton.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryGameLayer, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, RectangleFactory.SINGLETON, ViewPosition.getInstanceD() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66134: { Inheritance.clinit(RectangleFactory); break :jclinit_N66134 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }), ViewPosition.getInstanceD() });
         this.initFields();
         _ = Inheritance.callStatic(GameInputProcessorUtil, "init", .{ this.inputProcessorArray });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn initInputProcessors(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn initInputProcessorsForTestInput(self: *Self, aTestInputInterface: ?*TestInputInterface) void {
         const testInputInterface: ?*TestInputInterface = aTestInputInterface;
-        self.paintable = Inheritance.upcast(@TypeOf(self.paintable), testInputInterface);
-        self.inputProcessorArray[@intCast(Canvas.UP)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Canvas.UP)]), GameInputProcessor.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             // throws Exception
-//             pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
-//                 _ = allbinaryLayerManager;
-//                 _ = gameKeyEvent;
-//                 _ = self;
-//                 _ = Inheritance.receiver(testInputInterface.?, "up").up();
-//             }
-);
-        self.inputProcessorArray[@intCast(Canvas.DOWN)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Canvas.DOWN)]), GameInputProcessor.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             // throws Exception
-//             pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
-//                 _ = allbinaryLayerManager;
-//                 _ = gameKeyEvent;
-//                 _ = self;
-//                 _ = Inheritance.receiver(testInputInterface.?, "down").down();
-//             }
-);
-        self.inputProcessorArray[@intCast(Canvas.LEFT)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Canvas.LEFT)]), GameInputProcessor.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             // throws Exception
-//             pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
-//                 _ = allbinaryLayerManager;
-//                 _ = gameKeyEvent;
-//                 _ = self;
-//                 _ = Inheritance.receiver(testInputInterface.?, "left").left();
-//             }
-);
-        self.inputProcessorArray[@intCast(Canvas.RIGHT)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Canvas.RIGHT)]), GameInputProcessor.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             // throws Exception
-//             pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
-//                 _ = allbinaryLayerManager;
-//                 _ = gameKeyEvent;
-//                 _ = self;
-//                 _ = Inheritance.receiver(testInputInterface.?, "right").right();
-//             }
-);
-        self.inputProcessorArray[@intCast(Canvas.KEY_NUM7)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Canvas.KEY_NUM7)]), GameInputProcessor.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             // throws Exception
-//             pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
-//                 _ = allbinaryLayerManager;
-//                 _ = gameKeyEvent;
-//                 _ = self;
-//                 _ = Inheritance.receiver(testInputInterface.?, "strafeLeft").strafeLeft();
-//             }
-);
-        self.inputProcessorArray[@intCast(Canvas.KEY_NUM9)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Canvas.KEY_NUM9)]), GameInputProcessor.create() // Java anonymous class body: implement it as a named type
-//             
-// 
-//             // throws Exception
-//             pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
-//                 _ = allbinaryLayerManager;
-//                 _ = gameKeyEvent;
-//                 _ = self;
-//                 _ = Inheritance.receiver(testInputInterface.?, "strafeRight").strafeRight();
-//             }
-);
+        self.testInputPaintable = Inheritance.upcast(@TypeOf(self.testInputPaintable), testInputInterface);
+        self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "UP").UP)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "UP").UP)]), Inheritance.upcast(?*GameInputProcessor, Anonymous1.create(self, testInputInterface)));
+        self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "DOWN").DOWN)]), Inheritance.upcast(?*GameInputProcessor, Anonymous2.create(self, testInputInterface)));
+        self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "LEFT").LEFT)]), Inheritance.upcast(?*GameInputProcessor, Anonymous3.create(self, testInputInterface)));
+        self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "RIGHT").RIGHT)]), Inheritance.upcast(?*GameInputProcessor, Anonymous4.create(self, testInputInterface)));
+        self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM7").KEY_NUM7)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM7").KEY_NUM7)]), Inheritance.upcast(?*GameInputProcessor, Anonymous5.create(self, testInputInterface)));
+        self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9)] = Inheritance.upcast(@TypeOf(self.inputProcessorArray[@intCast(Inheritance.Declaring(Canvas, "KEY_NUM9").KEY_NUM9)]), Inheritance.upcast(?*GameInputProcessor, Anonymous6.create(self, testInputInterface)));
         _ = Inheritance.callStatic(GameInputProcessorUtil, "init", .{ self.inputProcessorArray });
     }
     
@@ -164,7 +120,7 @@ pub const TestingInputSingleton = struct {
             while (index < size) : (index += 1) {
             gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), (Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)])));
             key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
-            _ = Inheritance.call(self.inputProcessorArray[@intCast(key)].?, "processEvent", .{ allbinaryLayerManager, GameKeyEvent.NONE });
+            _ = Inheritance.call(self.inputProcessorArray[@intCast(key)].?, "processEvent", .{ allbinaryLayerManager, (jclinit_N67584: { Inheritance.clinit(GameKeyEvent); break :jclinit_N67584 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
             }
         }
     }
@@ -181,13 +137,211 @@ pub const TestingInputSingleton = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(self.paintable.?, "paint", .{ graphics });
+        _ = Inheritance.call(self.testInputPaintable.?, "paint", .{ graphics });
     }
     
 
     pub fn implmentsGameInputInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
+
+    // Java anonymous class body: new GameInputProcessor() { ... }
+    pub const Anonymous1 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.TestingInputSingleton$1";
+        base: GameInputProcessor = undefined,
+        jouter: ?*Self = null,
+        jcapture_testInputInterface: ?*TestInputInterface = undefined,
+
+        pub fn create(jouter: ?*Self, jcapture_testInputInterface: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            this.jcapture_testInputInterface = jcapture_testInputInterface;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            // throws Exception
+            pub fn processEvent(jself: *Self1, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                const testInputInterface = jself.jcapture_testInputInterface; _ = &testInputInterface;
+                _ = allbinaryLayerManager;
+                _ = gameKeyEvent;
+                _ = &self;
+                _ = Inheritance.receiver(testInputInterface.?, "up").up();
+            }
+    };
+
+    // Java anonymous class body: new GameInputProcessor() { ... }
+    pub const Anonymous2 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.TestingInputSingleton$2";
+        base: GameInputProcessor = undefined,
+        jouter: ?*Self = null,
+        jcapture_testInputInterface: ?*TestInputInterface = undefined,
+
+        pub fn create(jouter: ?*Self, jcapture_testInputInterface: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            this.jcapture_testInputInterface = jcapture_testInputInterface;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            // throws Exception
+            pub fn processEvent(jself: *Self1, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                const testInputInterface = jself.jcapture_testInputInterface; _ = &testInputInterface;
+                _ = allbinaryLayerManager;
+                _ = gameKeyEvent;
+                _ = &self;
+                _ = Inheritance.receiver(testInputInterface.?, "down").down();
+            }
+    };
+
+    // Java anonymous class body: new GameInputProcessor() { ... }
+    pub const Anonymous3 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.TestingInputSingleton$3";
+        base: GameInputProcessor = undefined,
+        jouter: ?*Self = null,
+        jcapture_testInputInterface: ?*TestInputInterface = undefined,
+
+        pub fn create(jouter: ?*Self, jcapture_testInputInterface: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            this.jcapture_testInputInterface = jcapture_testInputInterface;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            // throws Exception
+            pub fn processEvent(jself: *Self1, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                const testInputInterface = jself.jcapture_testInputInterface; _ = &testInputInterface;
+                _ = allbinaryLayerManager;
+                _ = gameKeyEvent;
+                _ = &self;
+                _ = Inheritance.receiver(testInputInterface.?, "left").left();
+            }
+    };
+
+    // Java anonymous class body: new GameInputProcessor() { ... }
+    pub const Anonymous4 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.TestingInputSingleton$4";
+        base: GameInputProcessor = undefined,
+        jouter: ?*Self = null,
+        jcapture_testInputInterface: ?*TestInputInterface = undefined,
+
+        pub fn create(jouter: ?*Self, jcapture_testInputInterface: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            this.jcapture_testInputInterface = jcapture_testInputInterface;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            // throws Exception
+            pub fn processEvent(jself: *Self1, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                const testInputInterface = jself.jcapture_testInputInterface; _ = &testInputInterface;
+                _ = allbinaryLayerManager;
+                _ = gameKeyEvent;
+                _ = &self;
+                _ = Inheritance.receiver(testInputInterface.?, "right").right();
+            }
+    };
+
+    // Java anonymous class body: new GameInputProcessor() { ... }
+    pub const Anonymous5 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.TestingInputSingleton$5";
+        base: GameInputProcessor = undefined,
+        jouter: ?*Self = null,
+        jcapture_testInputInterface: ?*TestInputInterface = undefined,
+
+        pub fn create(jouter: ?*Self, jcapture_testInputInterface: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            this.jcapture_testInputInterface = jcapture_testInputInterface;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            // throws Exception
+            pub fn processEvent(jself: *Self1, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                const testInputInterface = jself.jcapture_testInputInterface; _ = &testInputInterface;
+                _ = allbinaryLayerManager;
+                _ = gameKeyEvent;
+                _ = &self;
+                _ = Inheritance.receiver(testInputInterface.?, "strafeLeft").strafeLeft();
+            }
+    };
+
+    // Java anonymous class body: new GameInputProcessor() { ... }
+    pub const Anonymous6 = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.input.TestingInputSingleton$6";
+        base: GameInputProcessor = undefined,
+        jouter: ?*Self = null,
+        jcapture_testInputInterface: ?*TestInputInterface = undefined,
+
+        pub fn create(jouter: ?*Self, jcapture_testInputInterface: anytype) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            this.jouter = jouter;
+            this.jcapture_testInputInterface = jcapture_testInputInterface;
+            Inheritance.setDynamic(this);
+            Inheritance.construct(&this.base, "create", .{ });
+            Inheritance.bindOverrides(this);
+            return this;
+        }
+            
+
+            // throws Exception
+            pub fn processEvent(jself: *Self1, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
+                const self = jself.jouter.?;
+                _ = &self;
+                _ = &jself;
+                const testInputInterface = jself.jcapture_testInputInterface; _ = &testInputInterface;
+                _ = allbinaryLayerManager;
+                _ = gameKeyEvent;
+                _ = &self;
+                _ = Inheritance.receiver(testInputInterface.?, "strafeRight").strafeRight();
+            }
+    };
 };
 

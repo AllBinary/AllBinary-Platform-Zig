@@ -57,6 +57,7 @@ pub fn build(b: *std.Build) void {
         \\}
         \\
         \\fn refAllDeclsRecursive(comptime T: type) void {
+        \\    @setEvalBranchQuota(100000000);
         \\    inline for (comptime std.meta.declarations(T)) |decl_name| {
         \\        if (@TypeOf(@field(T, decl_name)) == type) {
         \\            switch (@typeInfo(@field(T, decl_name))) {

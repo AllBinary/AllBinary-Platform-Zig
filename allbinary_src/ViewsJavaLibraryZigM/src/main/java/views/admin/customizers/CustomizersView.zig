@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Arrays = @import("java/util/Arrays.zig").Arrays;
+const Arrays = @import("java/util/Arrays.zig").Arrays;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const TransformInfoEntityBuilder = @import("org/allbinary/data/tables/transform/info/TransformInfoEntityBuilder.zig").TransformInfoEntityBuilder;
@@ -39,6 +39,9 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const HttpStoreComponentView = @import("views/business/context/modules/storefront/HttpStoreComponentView.zig").HttpStoreComponentView;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomizersView = struct {
     const Self = @This();
@@ -59,24 +62,30 @@ pub const CustomizersView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HttpStoreComponentView, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         this.customizersVector = Inheritance.upcast(@TypeOf(this.customizersVector), Inheritance.call(TransformInfoEntityBuilder.getInstance().?, "getNames", .{ Inheritance.receiverOf(Inheritance.receiver(this, "getWeblisketSession").getWeblisketSession().?, "getStoreName").getStoreName() }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
         { // try
-            const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ TransformTemplateCustomizersData.NAME }));
+            const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N66744: { Inheritance.clinit(TransformTemplateCustomizersData); break :jclinit_N66744 Inheritance.Declaring(TransformTemplateCustomizersData, "NAME").NAME; }) }));
             const unsortedCustomizerViewVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const size: i32 = self.customizersVector.?.size();
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                const viewName: ?*String = Inheritance.cast(?*String, Inheritance.call(self.customizersVector.?, "get", .{ index }));
-                if (Inheritance.call(viewName.?, "indexOf", .{ CustomizerTransformInfoData.NAME }) > 0 and Inheritance.call(viewName.?, "indexOf", .{ GLOBALS2.EDIT }) > 0 and Inheritance.call(viewName.?, "indexOf", .{ BodyData.getInstance().?.VIEWNAMEKEY }) > 0 and Inheritance.call(viewName.?, "indexOf", .{ TitleData.getInstance().?.VIEWNAMEKEY }) > 0) {
+                const viewName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.customizersVector.?, "get", .{ index })));
+                if (Inheritance.arithmetic(.greater, Inheritance.call(viewName.?, "indexOf", .{ (jclinit_N66993: { Inheritance.clinit(CustomizerTransformInfoData); break :jclinit_N66993 Inheritance.Declaring(CustomizerTransformInfoData, "NAME").NAME; }) }), 0) and Inheritance.arithmetic(.greater, Inheritance.call(viewName.?, "indexOf", .{ (jclinit_N67037: { Inheritance.clinit(GLOBALS2); break :jclinit_N67037 Inheritance.Declaring(GLOBALS2, "EDIT").EDIT; }) }), 0) and Inheritance.arithmetic(.greater, Inheritance.call(viewName.?, "indexOf", .{ Inheritance.fieldPointer(BodyData.getInstance().?, "VIEWNAMEKEY").* }), 0) and Inheritance.arithmetic(.greater, Inheritance.call(viewName.?, "indexOf", .{ Inheritance.fieldPointer(TitleData.getInstance().?, "VIEWNAMEKEY").* }), 0)) {
                     _ = Inheritance.call(unsortedCustomizerViewVector.?, "add", .{ viewName });
                 }
                 }
@@ -86,16 +95,16 @@ pub const CustomizersView = struct {
             {
                 var index: i32 = 0;
                 while (index < @as(i32, @intCast(objectArray.len))) : (index += 1) {
-                const viewName: ?*String = Inheritance.cast(?*String, objectArray[@intCast(index)]);
-                const viewNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, TransformTemplateCustomizerData.NAME, viewName, Inheritance.call(TransformTemplateCustomizerUtil.getInstance().?, "getPageNameHack", .{ viewName, Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getStoreName").getStoreName() }) }));
+                const viewName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, objectArray[@intCast(index)]));
+                const viewNameNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N67512: { Inheritance.clinit(TransformTemplateCustomizerData); break :jclinit_N67512 Inheritance.Declaring(TransformTemplateCustomizerData, "NAME").NAME; }), viewName, Inheritance.call(TransformTemplateCustomizerUtil.getInstance().?, "getPageNameHack", .{ viewName, Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getStoreName").getStoreName() }) }));
                 _ = Inheritance.call(node.?, "appendChild", .{ viewNameNode });
                 }
             }
-            return node;
+            return Inheritance.upcast(?*Node, node);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.XSLLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.FAILURE, self, String.literal("toXmlNode"), e });
+//             if (Inheritance.call((jclinit_N67751: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67751 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "XSLLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "FAILURE").*, self, String.literal("toXmlNode"), e });
 //             }
 //             return null;
     }
@@ -110,11 +119,11 @@ pub const CustomizersView = struct {
     pub fn view(self: *Self) ?*String {
         { // try
             _ = self.addDomNodeInterfaces();
-            return Inheritance.upcast(?*String, self.base.view());
+            return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("view()"), e });
+//             if (Inheritance.call((jclinit_N68067: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68067 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("view()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

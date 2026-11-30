@@ -40,11 +40,19 @@ pub const CollidableCompositeLayer = struct {
     base: AllBinaryGameLayer = undefined,
     collidableInferface: ?*CollidableBaseBehavior = null,
     // Implements CollidableInterfaceCompositeInterface
-    var NULL_COLLIDABLE_COMPOSITE_LAYER: ?Object = undefined;
+    var NULL_COLLIDABLE_COMPOSITE_LAYER: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_COLLIDABLE_COMPOSITE_LAYER = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinaryGameLayer);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -53,23 +61,31 @@ pub const CollidableCompositeLayer = struct {
     
 
     pub fn getNullInstance() ?*CollidableCompositeLayer {
+        Self.jclinit();
         if (Object.same(CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
-            CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER = Inheritance.upcast(@TypeOf(CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER), Inheritance.callStatic(CollidableCompositeLayer, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, RectangleFactory.SINGLETON, ViewPositionBase.NULL_VIEW_POSITION, CollidableNeverCollideBehaviorFactory.getInstance() }));
+            CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER = Inheritance.upcast(@TypeOf(CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER), Inheritance.callStatic(CollidableCompositeLayer, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66178: { Inheritance.clinit(RectangleFactory); break :jclinit_N66178 Inheritance.Declaring(RectangleFactory, "SINGLETON").SINGLETON; }), (jclinit_N66194: { Inheritance.clinit(ViewPositionBase); break :jclinit_N66194 Inheritance.Declaring(ViewPositionBase, "NULL_VIEW_POSITION").NULL_VIEW_POSITION; }), CollidableNeverCollideBehaviorFactory.getInstance() }));
         }
-        return Inheritance.cast(?*CollidableCompositeLayer, CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER);
+        return Inheritance.upcast(?*CollidableCompositeLayer, Inheritance.upcast(?*CollidableCompositeLayer, Inheritance.cast(?*CollidableCompositeLayer, CollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER)));
     }
     
 
     pub fn create4(name: ?*String, layerInfo: ?*Rectangle, viewPosition: ?*ViewPositionBase, collidableBaseBehaviorFactory: ?*CollidableBaseBehaviorFactory) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryGameLayer, "create3", .{ name, layerInfo, viewPosition }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(name, layerInfo, viewPosition, collidableBaseBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, name: ?*String, layerInfo: ?*Rectangle, viewPosition: ?*ViewPositionBase, collidableBaseBehaviorFactory: ?*CollidableBaseBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ name, layerInfo, viewPosition });
         this.initFields();
         if (!Object.same(collidableBaseBehaviorFactory, CollidableNeverCollideBehaviorFactory.getInstance())) {
             _ = Inheritance.call(this, "setCollidableInferface", .{ collidableBaseBehaviorFactory.?.createBehavior() });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -80,7 +96,7 @@ pub const CollidableCompositeLayer = struct {
     
 
     pub fn getCollidableInferface(self: *Self) ?*CollidableBaseBehavior {
-        return self.collidableInferface;
+        return Inheritance.upcast(?*CollidableBaseBehavior, self.collidableInferface);
     }
     
 
@@ -90,14 +106,14 @@ pub const CollidableCompositeLayer = struct {
     
 
     pub fn implmentsCollidableInterface(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn toStringAppend(self: *Self, stringBuffer: ?*StringMaker) void {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
-        _ = Inheritance.call(&self.base, "toStringAppend", .{ stringBuffer });
+        _ = Inheritance.callSuper(&self.base, "toStringAppend", .{ stringBuffer });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getCollidableInferface())) });
     }

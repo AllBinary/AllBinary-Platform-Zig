@@ -28,6 +28,7 @@ const Rectangle = @import("org/allbinary/graphics/Rectangle.zig").Rectangle;
 const RemoteInfo = @import("org/allbinary/game/multiplayer/layer/RemoteInfo.zig").RemoteInfo;
 const GeologicalResourceInfoHudPaintable = @import("org/allbinary/game/layer/geological/resources/GeologicalResourceInfoHudPaintable.zig").GeologicalResourceInfoHudPaintable;
 const GeologicalResourceInfoHudPaintableSingleton = @import("org/allbinary/game/layer/geological/resources/GeologicalResourceInfoHudPaintableSingleton.zig").GeologicalResourceInfoHudPaintableSingleton;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ResourceWaypointLayer = struct {
     const Self = @This();
@@ -38,9 +39,15 @@ pub const ResourceWaypointLayer = struct {
     pub fn create10(remoteInfo: ?*RemoteInfo, parentLayer: ?*PathFindingLayerInterface, groupInterface: []?*Group, rootName: ?*String, name: ?*String, animationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface: ?*ProceduralAnimationInterfaceFactoryInterface, rectangle: ?*Rectangle, x: i32, y: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(WaypointLayer, "create10", .{ remoteInfo, parentLayer, groupInterface, rootName, name, animationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface, rectangle, x, y }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit10(remoteInfo, parentLayer, groupInterface, rootName, name, animationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface, rectangle, x, y);
         return this;
+    }
+
+    pub fn jinit10(this: *Self, remoteInfo: ?*RemoteInfo, parentLayer: ?*PathFindingLayerInterface, groupInterface: []?*Group, rootName: ?*String, name: ?*String, animationInterfaceFactoryInterface: ?*AnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface: ?*ProceduralAnimationInterfaceFactoryInterface, rectangle: ?*Rectangle, x: i32, y: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create10", .{ remoteInfo, parentLayer, groupInterface, rootName, name, animationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface, rectangle, x, y });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -48,14 +55,14 @@ pub const ResourceWaypointLayer = struct {
         const rtsLayerHudPaintable: ?*GeologicalResourceInfoHudPaintable = Inheritance.upcast(?*GeologicalResourceInfoHudPaintable, GeologicalResourceInfoHudPaintableSingleton.getInstance());
         _ = Inheritance.call(rtsLayerHudPaintable.?, "setBasicColorP", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*.?, "getForegroundBasicColor").getForegroundBasicColor() });
         _ = Inheritance.call(rtsLayerHudPaintable.?, "setRtsLayer", .{ self });
-        return Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable);
+        return Inheritance.upcast(?*SelectionHudPaintable, Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable));
     }
     
 
     pub fn getHudPaintable(self: *Self) ?*SelectionHudPaintable {
-        _ = self;
+        _ = &self;
         const rtsLayerHudPaintable: ?*GeologicalResourceInfoHudPaintable = Inheritance.upcast(?*GeologicalResourceInfoHudPaintable, GeologicalResourceInfoHudPaintableSingleton.getInstance());
-        return Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable);
+        return Inheritance.upcast(?*SelectionHudPaintable, Inheritance.upcast(?*SelectionHudPaintable, rtsLayerHudPaintable));
     }
 };
 

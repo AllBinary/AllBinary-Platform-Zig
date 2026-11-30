@@ -29,6 +29,7 @@ const AbPathData = @import("org/allbinary/logic/io/path/AbPathData.zig").AbPathD
 const Replace = @import("org/allbinary/logic/string/regex/replace/Replace.zig").Replace;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const BasicPaymentTypeUtil = @import("org/allbinary/business/user/commerce/money/payment/types/BasicPaymentTypeUtil.zig").BasicPaymentTypeUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicPaymentType = struct {
     const Self = @This();
@@ -49,28 +50,40 @@ pub const BasicPaymentType = struct {
     pub fn create1(paymentMethod: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(paymentMethod);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, paymentMethod: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "init", .{ paymentMethod });
-        return this;
     }
     
 
     pub fn create3(paymentMethod: ?*String, paymentGatewayInterfaceFactoryInterface: ?*PaymentGatewayInterfaceFactoryInterface, paymentGatewayDomNodeFactoryInterface: ?*PaymentGatewayDomNodeFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(paymentMethod, paymentGatewayInterfaceFactoryInterface, paymentGatewayDomNodeFactoryInterface);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, paymentMethod: ?*String, paymentGatewayInterfaceFactoryInterface: ?*PaymentGatewayInterfaceFactoryInterface, paymentGatewayDomNodeFactoryInterface: ?*PaymentGatewayDomNodeFactoryInterface) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "init", .{ paymentMethod });
         this.paymentGatewayInterfaceFactoryInterface = paymentGatewayInterfaceFactoryInterface;
         this.paymentGatewayDomNodeFactoryInterface = paymentGatewayDomNodeFactoryInterface;
-        return this;
     }
     
 
     pub fn init(self: *Self, paymentMethod: ?*String) void {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         const UNDERSCORE: ?*String = String.literal("_");
-        _ = Inheritance.call(hashMap.?, "put", .{ CommonSeps.getInstance().?.SPACE, UNDERSCORE });
-        _ = Inheritance.call(hashMap.?, "put", .{ AbPathData.getInstance().?.EXTENSION_SEP, UNDERSCORE });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*, UNDERSCORE });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").*, UNDERSCORE });
         _ = Inheritance.call(hashMap.?, "put", .{ String.literal("-"), UNDERSCORE });
         const replace: ?*Replace = Inheritance.callStatic(Replace, "create1", .{ hashMap });
         self.name = Inheritance.upcast(@TypeOf(self.name), Inheritance.call(replace.?, "all", .{ paymentMethod }));
@@ -80,35 +93,35 @@ pub const BasicPaymentType = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getValue(self: *Self) ?*String {
-        return self.value;
+        return Inheritance.upcast(?*String, self.value);
     }
     
 
     // throws Exception
     pub fn getPaymentGatewayInterfaceFactoryInterface(self: *Self) ?*PaymentGatewayInterfaceFactoryInterface {
-        if (self.paymentGatewayInterfaceFactoryInterface == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("PaymentGatewayInterfaceFactoryInterface is Null"); break :exception error.Exception; }});
+        if (Object.isNull(self.paymentGatewayInterfaceFactoryInterface)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PaymentGatewayInterfaceFactoryInterface is Null") }; break :exception error.Exception; }});
         }
-        return self.paymentGatewayInterfaceFactoryInterface;
+        return Inheritance.upcast(?*PaymentGatewayInterfaceFactoryInterface, self.paymentGatewayInterfaceFactoryInterface);
     }
     
 
     // throws Exception
     pub fn getPaymentGatewayDomNodeFactoryInterface(self: *Self) ?*PaymentGatewayDomNodeFactoryInterface {
-        if (self.paymentGatewayDomNodeFactoryInterface == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("PaymentGatewayDomNodeFactoryInterface is Null"); break :exception error.Exception; }});
+        if (Object.isNull(self.paymentGatewayDomNodeFactoryInterface)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PaymentGatewayDomNodeFactoryInterface is Null") }; break :exception error.Exception; }});
         }
-        return self.paymentGatewayDomNodeFactoryInterface;
+        return Inheritance.upcast(?*PaymentGatewayDomNodeFactoryInterface, self.paymentGatewayDomNodeFactoryInterface);
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.getName());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.getName()));
     }
     
 
@@ -116,20 +129,20 @@ pub const BasicPaymentType = struct {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(vector.?, "add", .{ self.name });
         _ = Inheritance.call(vector.?, "add", .{ self.value });
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of(PaymentGatewayData.NAME)), self.name });
-        _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of(PaymentGatewayData.VALUE)), self.value });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of((jclinit_N67330: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N67330 Inheritance.Declaring(PaymentGatewayData, "NAME").NAME; }))), self.name });
+        _ = Inheritance.call(hashMap.?, "put", .{ Object.toString(Object.of((jclinit_N67388: { Inheritance.clinit(PaymentGatewayData); break :jclinit_N67388 Inheritance.Declaring(PaymentGatewayData, "VALUE").VALUE; }))), self.value });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

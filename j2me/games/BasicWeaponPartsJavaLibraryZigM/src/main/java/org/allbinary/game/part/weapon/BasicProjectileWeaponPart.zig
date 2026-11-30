@@ -43,24 +43,30 @@ pub const BasicProjectileWeaponPart = struct {
     
 
     pub fn createBasicProjectileWeaponPart(animationInterface: ?*Animation, weaponLayerCircularStaticPool: ?*WeaponLayerCircularPool) ?*BasicProjectileWeaponPart {
-        return Inheritance.callStatic(BasicProjectileWeaponPart, "create6", .{ animationInterface, AllBinaryLayer.NULL_ALLBINARY_LAYER, weaponLayerCircularStaticPool, WeaponProperties.NULL_WEAPON_PROPERTIES, NoScoreable.getInstance(), RelativeRelationship.NULL_RELATIVE_RELATIONSHIP });
+        return Inheritance.callStatic(BasicProjectileWeaponPart, "create6", .{ animationInterface, (jclinit_N65896: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65896 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }), weaponLayerCircularStaticPool, (jclinit_N65920: { Inheritance.clinit(WeaponProperties); break :jclinit_N65920 Inheritance.Declaring(WeaponProperties, "NULL_WEAPON_PROPERTIES").NULL_WEAPON_PROPERTIES; }), NoScoreable.getInstance(), (jclinit_N65952: { Inheritance.clinit(RelativeRelationship); break :jclinit_N65952 Inheritance.Declaring(RelativeRelationship, "NULL_RELATIVE_RELATIONSHIP").NULL_RELATIVE_RELATIONSHIP; }) });
     }
     
 
     pub fn create6(animationInterface: ?*Animation, sourceLayerInterface: ?*AllBinaryLayer, weaponLayerCircularStaticPool: ?*WeaponLayerCircularPool, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface, relativeRelationship: ?*RelativeRelationship) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicWeaponPart, "create5", .{ animationInterface, sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(animationInterface, sourceLayerInterface, weaponLayerCircularStaticPool, weaponProperties, scoreableInterface, relativeRelationship);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, animationInterface: ?*Animation, sourceLayerInterface: ?*AllBinaryLayer, weaponLayerCircularStaticPool: ?*WeaponLayerCircularPool, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface, relativeRelationship: ?*RelativeRelationship) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create5", .{ animationInterface, sourceLayerInterface, weaponProperties, scoreableInterface, relativeRelationship });
         this.initFields();
         this.weaponLayerCircularStaticPool = weaponLayerCircularStaticPool;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn processScore(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, angle: i16, otherAngle: i16, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface) void {
-        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getZ(), @as(i32, @intCast(angle)), @as(i32, @intCast(otherAngle)), weaponProperties, scoreableInterface }));
+        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getZ(), Inheritance.number(i32, angle), Inheritance.number(i32, otherAngle), weaponProperties, scoreableInterface }));
         _ = Inheritance.call(allbinaryLayerManager.?, "append", .{ weaponLayer });
     }
 };

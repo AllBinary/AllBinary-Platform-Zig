@@ -23,6 +23,10 @@ const EmailServerConfigurationInterface = @import("org/allbinary/logic/communica
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const BasicEmailInfo = struct {
     const Self = @This();
@@ -43,29 +47,35 @@ pub const BasicEmailInfo = struct {
     pub fn create2(subject: ?*String, textBody: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(subject, textBody);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, subject: ?*String, textBody: ?*String) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N66001: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66001 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         }
         this.subject = subject;
         this.textBody = textBody;
-        return this;
     }
     
 
     pub fn getSubject(self: *Self) ?*String {
-        return self.subject;
+        return Inheritance.upcast(?*String, self.subject);
     }
     
 
     pub fn getTextBody(self: *Self) ?*String {
-        return self.textBody;
+        return Inheritance.upcast(?*String, self.textBody);
     }
     
 
     pub fn getEmailServerConfigurationInterface(self: *Self) ?*EmailServerConfigurationInterface {
-        return self.emailServerConfigurationInterface;
+        return Inheritance.upcast(?*EmailServerConfigurationInterface, self.emailServerConfigurationInterface);
     }
     
 
@@ -77,7 +87,7 @@ pub const BasicEmailInfo = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getEmailServerConfigurationInterface())) });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Subject: \n") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.getSubject() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nText Body: \n") });
@@ -88,7 +98,7 @@ pub const BasicEmailInfo = struct {
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

@@ -47,7 +47,7 @@ pub const HighScoresCanvasLevelChangeInputProcessor = struct {
         this.displayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         this.INSTRUCTIONS = String.literal("(Right = Next Track, Left = Previous Track)");
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66118: { Inheritance.clinit(Anchor); break :jclinit_N66118 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.fontHeight = 0;
     }
     
@@ -55,10 +55,16 @@ pub const HighScoresCanvasLevelChangeInputProcessor = struct {
     pub fn create1(highScoresCanvas: ?*HighScoresCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HighScoresCanvasInputProcessor, "create1", .{ highScoresCanvas }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(highScoresCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, highScoresCanvas: ?*HighScoresCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ highScoresCanvas });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -90,9 +96,9 @@ pub const HighScoresCanvasLevelChangeInputProcessor = struct {
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
             const key: i32 = Inheritance.callStatic(GameKeyEventUtil, "getKey", .{ anyType });
-            if (key == Canvas.RIGHT) {
+            if (key == (jclinit_N66814: { Inheritance.clinit(Canvas); break :jclinit_N66814 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; })) {
                 _ = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getHighScoresCanvas").getHighScoresCanvas().?, "getGameInfo").getGameInfo().?, "nextGameLevel").nextGameLevel();
-            } else if (key == Canvas.LEFT) {
+            } else if (key == (jclinit_N66846: { Inheritance.clinit(Canvas); break :jclinit_N66846 Inheritance.Declaring(Canvas, "LEFT").LEFT; })) {
                 _ = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getHighScoresCanvas").getHighScoresCanvas().?, "getGameInfo").getGameInfo().?, "previousGameLevel").previousGameLevel();
             }
             _ = Inheritance.receiverOf(Inheritance.receiver(self, "getHighScoresCanvas").getHighScoresCanvas().?, "executeUpdate").executeUpdate();

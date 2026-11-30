@@ -34,6 +34,9 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoPropertiesDocument = struct {
     const Self = @This();
@@ -50,20 +53,26 @@ pub const TransformInfoPropertiesDocument = struct {
     pub fn create1(filePath: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(filePath);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, filePath: ?*String) void {
+        _ = &this;
         this.initFields();
         const xmlFile: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ filePath }));
         this.document = Inheritance.upcast(@TypeOf(this.document), Inheritance.callStatic(DomDocumentFileHelper, "createDocument", .{ xmlFile }));
-        return this;
     }
     
 
     pub fn toTransformInfoPropertiesHashMap(self: *Self) ?*HashMap {
         { // try
             const transformInfoPropertiesHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-            const transformInfosNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.call(self.document.?, "getElementsByTagName", .{ TransformInfosData.getInstance().?.NAME }).?, "item", .{ 0 }));
+            const transformInfosNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(Inheritance.call(self.document.?, "getElementsByTagName", .{ Inheritance.fieldPointer(TransformInfosData.getInstance().?, "NAME").* }).?, "item", .{ 0 }));
             const transformInfosChildNodeList: ?*NodeList = Inheritance.upcast(?*NodeList, transformInfosNode.?.getChildNodes());
-            const transformInfoNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ TransformInfoData.getInstance().?.NAME, transformInfosChildNodeList }));
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            const transformInfoNodeVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(DomSearchHelper, "getAllNodes", .{ Inheritance.fieldPointer(TransformInfoData.getInstance().?, "NAME").*, transformInfosChildNodeList }));
+            if (Inheritance.call((jclinit_N66758: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66758 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Size: "), transformInfoNodeVector.?.size()), self, String.literal("toTransformInfoPropertiesHashMap()") });
             }
             const size: i32 = transformInfoNodeVector.?.size();
@@ -72,17 +81,17 @@ pub const TransformInfoPropertiesDocument = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                node = Inheritance.cast(?*Node, Inheritance.call(transformInfoNodeVector.?, "get", .{ index }));
+                node = Inheritance.upcast(@TypeOf(node), Inheritance.cast(?*Node, Inheritance.call(transformInfoNodeVector.?, "get", .{ index })));
                 transformInfoProperties = Inheritance.upcast(@TypeOf(transformInfoProperties), Inheritance.call(TransformInfoPropertiesFactory.getInstance().?, "getInstance", .{ node }));
                 _ = Inheritance.call(transformInfoPropertiesHashMap.?, "put", .{ transformInfoProperties.?.getName(), transformInfoProperties });
                 }
             }
-            return transformInfoPropertiesHashMap;
+            return Inheritance.upcast(?*HashMap, transformInfoPropertiesHashMap);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N67235: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67235 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, String.literal("toTransformInfoPropertiesHashMap()"), e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("toTransformInfoPropertiesHashMap()"), e });
 //             }
 //             return null;
     }

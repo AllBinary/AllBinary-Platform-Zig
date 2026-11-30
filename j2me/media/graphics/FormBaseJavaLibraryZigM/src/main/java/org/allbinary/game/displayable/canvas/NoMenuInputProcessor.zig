@@ -28,25 +28,41 @@ pub const NoMenuInputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.NoMenuInputProcessor";
     base: BasicMenuInputProcessor = undefined,
-    var SINGLETON: ?*NoMenuInputProcessor = undefined;
+    var SINGLETON: ?*NoMenuInputProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NoMenuInputProcessor.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicMenuInputProcessor);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*NoMenuInputProcessor {
-        return Inheritance.upcast(?*NoMenuInputProcessor, NoMenuInputProcessor.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoMenuInputProcessor, Inheritance.upcast(?*NoMenuInputProcessor, NoMenuInputProcessor.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicMenuInputProcessor, "create3", .{ Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance(), -1, NullCanvas.NULL_CANVAS }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance(), -1, (jclinit_N65879: { Inheritance.clinit(NullCanvas); break :jclinit_N65879 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -68,7 +84,7 @@ pub const NoMenuInputProcessor = struct {
 
     pub fn onMotionGestureEvent(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
         _ = motionGestureEvent;
-        _ = self;
+        _ = &self;
     }
 };
 

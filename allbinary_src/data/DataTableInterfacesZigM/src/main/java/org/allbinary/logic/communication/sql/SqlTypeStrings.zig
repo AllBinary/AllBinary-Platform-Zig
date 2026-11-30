@@ -43,11 +43,18 @@ pub const SqlTypeStrings = struct {
     LONG_BLOB: ?*String = null,
     BLOB: ?*String = null,
     BLOB_NOT_NULL: ?*String = null,
-    var instance: ?*SqlTypeStrings = undefined;
+    var instance: ?*SqlTypeStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SqlTypeStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -62,13 +69,13 @@ pub const SqlTypeStrings = struct {
         this.SIX_SIZE = String.literal("(6)");
         this.ELEVEN_SIZE = String.literal("(11)");
         this.TWELVE_SIZE = String.literal("(12)");
-        this.ONE_KB_CHAR_COLUMN = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ String.literal("(1024)") }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
-        this.MAX_CHAR_COLUMN = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.MAX_SIZE }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
-        this.MAX_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.MAX_SIZE }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
-        this.SIXTY_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.SIXTY_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
-        this.ONE_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.ONE_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
-        this.SIX_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.SIX_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
-        this.TWELVE_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.TWELVE_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ CommonSeps.getInstance().?.COMMA_SEP }))));
+        this.ONE_KB_CHAR_COLUMN = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ String.literal("(1024)") }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
+        this.MAX_CHAR_COLUMN = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.MAX_SIZE }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
+        this.MAX_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.MAX_SIZE }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.NOT_NULL }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
+        this.SIXTY_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.SIXTY_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
+        this.ONE_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.ONE_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
+        this.SIX_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.SIX_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
+        this.TWELVE_CHAR_COLUMN_NOT_NULL = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ this.CHAR_COLUMN }).?, "append", .{ this.TWELVE_SIZE }).?, "append", .{ this.NOT_NULL }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").* }))));
         this.TWO_INT_NOT_NULL = String.literal(" INT(2) NOT NULL, ");
         this.THREE_INT_NOT_NULL = String.literal(" INT(3) NOT NULL, ");
         this.FOUR_INT_NOT_NULL = String.literal(" INT(4) NOT NULL, ");
@@ -85,15 +92,23 @@ pub const SqlTypeStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*SqlTypeStrings {
-        return Inheritance.upcast(?*SqlTypeStrings, SqlTypeStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SqlTypeStrings, Inheritance.upcast(?*SqlTypeStrings, SqlTypeStrings.instance));
     }
 };
 

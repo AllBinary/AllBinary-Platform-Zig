@@ -37,11 +37,17 @@ pub const ImmutableBasicArrayList = struct {
     pub fn create2(name: ?*String, size: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicArrayListS, "create1", .{ size }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(name, size);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, size: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ size });
         this.initFields();
         this.name = name;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -60,7 +66,7 @@ pub const ImmutableBasicArrayList = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

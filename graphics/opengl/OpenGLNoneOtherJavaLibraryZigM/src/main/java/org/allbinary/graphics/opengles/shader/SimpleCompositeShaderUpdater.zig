@@ -29,9 +29,15 @@ pub const SimpleCompositeShaderUpdater = struct {
     pub fn create4(uniformBlockArray: []?*String, uniformArray: []?*String, attributeArray: []?*String, attributeHandleArray: []i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ uniformBlockArray, uniformArray, attributeArray, attributeHandleArray }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit4(uniformBlockArray, uniformArray, attributeArray, attributeHandleArray);
         return this;
+    }
+
+    pub fn jinit4(this: *Self, uniformBlockArray: []?*String, uniformArray: []?*String, attributeArray: []?*String, attributeHandleArray: []i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ uniformBlockArray, uniformArray, attributeArray, attributeHandleArray });
+        Inheritance.bindOverrides(this);
     }
 };
 

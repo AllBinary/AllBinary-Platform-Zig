@@ -27,6 +27,8 @@ const RectangleCollisionUtil = @import("org/allbinary/collision/RectangleCollisi
 const GPoint = @import("org/allbinary/graphics/GPoint.zig").GPoint;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const ImageComparatorConstraintsInterface = @import("org/allbinary/media/image/comparison/ImageComparatorConstraintsInterface.zig").ImageComparatorConstraintsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const ImageComparatorConstraints = struct {
     const Self = @This();
@@ -48,15 +50,21 @@ pub const ImageComparatorConstraints = struct {
     pub fn create1(doImageComparisonEveryNthFrame: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(doImageComparisonEveryNthFrame);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, doImageComparisonEveryNthFrame: i32) void {
+        _ = &this;
         this.initFields();
         this.doImageComparisonEveryNthFrame = doImageComparisonEveryNthFrame;
         _ = Inheritance.call(this, "setAvoidVector", .{ BasicArrayListD.create() });
-        return this;
     }
     
 
     pub fn getAvoidVector(self: *Self) ?*BasicArrayList {
-        return self.avoidVector;
+        return Inheritance.upcast(?*BasicArrayList, self.avoidVector);
     }
     
 
@@ -64,19 +72,19 @@ pub const ImageComparatorConstraints = struct {
         _ = frame;
         _ = point;
         _ = color;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
-    pub fn isCollisionWithAvoidRectangles(self: *Self, rectangle: ?*Rectangle) bool {
+    pub fn isCollisionWithAvoidRectangles__Rectangle(self: *Self, rectangle: ?*Rectangle) bool {
         var isCollsionWithAvoidRectangles: bool = false;
         const avoidVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getAvoidVector());
         const size: i32 = avoidVector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const avoidRectangle: ?*Rectangle = Inheritance.cast(?*Rectangle, Inheritance.call(avoidVector.?, "get", .{ index }));
+            const avoidRectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, Inheritance.call(avoidVector.?, "get", .{ index })));
             if (Inheritance.callStatic(RectangleCollisionUtil, "isCollision", .{ avoidRectangle, rectangle })) {
                 isCollsionWithAvoidRectangles = true;
             }
@@ -87,14 +95,14 @@ pub const ImageComparatorConstraints = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn isCollisionWithAvoidRectangles(self: *Self, point: ?*GPoint) bool {
+    pub fn isCollisionWithAvoidRectangles__GPoint(self: *Self, point: ?*GPoint) bool {
         var isCollsionWithAvoidRectangles: bool = false;
         const avoidVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getAvoidVector());
         const size: i32 = avoidVector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const avoidRectangle: ?*Rectangle = Inheritance.cast(?*Rectangle, Inheritance.call(avoidVector.?, "get", .{ index }));
+            const avoidRectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, Inheritance.call(avoidVector.?, "get", .{ index })));
             if (Inheritance.callStatic(RectangleCollisionUtil, "isCollision", .{ avoidRectangle, point })) {
                 isCollsionWithAvoidRectangles = true;
                 break;
@@ -134,7 +142,7 @@ pub const ImageComparatorConstraints = struct {
     // throws Exception
     pub fn isImageValid(self: *Self, bufferedImage: ?*BufferedImage) bool {
         _ = bufferedImage;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
@@ -145,7 +153,7 @@ pub const ImageComparatorConstraints = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const avoidRectangle: ?*Rectangle = Inheritance.cast(?*Rectangle, Inheritance.call(avoidVector.?, "get", .{ index }));
+            const avoidRectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, Inheritance.call(avoidVector.?, "get", .{ index })));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Avoid Rectangle: "), avoidRectangle), self, String.literal("log") });
             }
         }

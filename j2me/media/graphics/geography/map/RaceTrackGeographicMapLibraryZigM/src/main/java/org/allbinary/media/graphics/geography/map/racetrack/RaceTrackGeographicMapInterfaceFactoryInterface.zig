@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const RaceTrackGeographicMap = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackGeographicMap.zig").RaceTrackGeographicMap;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const RaceTrackGeographicMapInterfaceFactoryInterface = struct {
@@ -28,8 +29,8 @@ pub const RaceTrackGeographicMapInterfaceFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getLevelInstanceFn: *const fn (pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap,
-    getTrackInstanceFn: *const fn (pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap,
+    getLevelInstanceFn: *const fn (interface_pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap,
+    getTrackInstanceFn: *const fn (interface_pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap,
 
     pub fn getLevelInstance(self: *Self, id: ?*Integer) ?*RaceTrackGeographicMap {
         return self.getLevelInstanceFn(self.pointer, id);
@@ -45,19 +46,20 @@ pub const RaceTrackGeographicMapInterfaceFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getLevelInstance(pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*RaceTrackGeographicMap, Inheritance.receiver(implementation, "getLevelInstance").getLevelInstance(id));
+            fn getLevelInstance(interface_pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*RaceTrackGeographicMap, Inheritance.call(implementation, "getLevelInstance", .{ id }));
             }
-            fn getTrackInstance(pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*RaceTrackGeographicMap, Inheritance.receiver(implementation, "getTrackInstance").getTrackInstance(id));
+            fn getTrackInstance(interface_pointer: *anyopaque, id: ?*Integer) ?*RaceTrackGeographicMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*RaceTrackGeographicMap, Inheritance.call(implementation, "getTrackInstance", .{ id }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

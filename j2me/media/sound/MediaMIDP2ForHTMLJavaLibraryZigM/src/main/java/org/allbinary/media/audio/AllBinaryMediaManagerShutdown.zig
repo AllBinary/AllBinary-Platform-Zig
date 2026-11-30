@@ -22,29 +22,45 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const AllBinaryMediaManager = @import("org/allbinary/media/audio/AllBinaryMediaManager.zig").AllBinaryMediaManager;
 const SoundsFactoryInterface = @import("org/allbinary/media/audio/SoundsFactoryInterface.zig").SoundsFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryMediaManagerShutdown = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.AllBinaryMediaManagerShutdown";
-    var instance: ?*AllBinaryMediaManagerShutdown = undefined;
+    var instance: ?*AllBinaryMediaManagerShutdown = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = AllBinaryMediaManagerShutdown.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn shutdown(soundsFactoryInterface: ?*SoundsFactoryInterface) void {
+        Self.jclinit();
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        _ = Inheritance.call(logUtil.?, "putF", .{ commonStrings.?.START, AllBinaryMediaManagerShutdown.instance, String.literal("shutdown") });
+        _ = Inheritance.call(logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, AllBinaryMediaManagerShutdown.instance, String.literal("shutdown") });
         _ = Inheritance.callStatic(AllBinaryMediaManager, "shutdown", .{ soundsFactoryInterface });
     }
 };

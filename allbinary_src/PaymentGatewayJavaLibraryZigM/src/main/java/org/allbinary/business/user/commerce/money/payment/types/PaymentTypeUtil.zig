@@ -39,7 +39,10 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const PaymentType = @import("org/allbinary/business/user/commerce/money/payment/types/PaymentType.zig").PaymentType;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentTypeUtil = struct {
     const Self = @This();
@@ -50,11 +53,19 @@ pub const PaymentTypeUtil = struct {
     SHIPPINGMETHODSFILENAME: ?*String = null,
     defaultName: ?*String = null,
     paymentTypeVector: ?*BasicArrayList = null,
-    var instance: ?*PaymentTypeUtil = undefined;
+    var instance: ?*PaymentTypeUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PaymentTypeUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+        staticInitializer();
     }
 
     fn initFields(this: *Self) void {
@@ -73,16 +84,25 @@ pub const PaymentTypeUtil = struct {
     
 
     pub fn getInstance() ?*PaymentTypeUtil {
-        return Inheritance.upcast(?*PaymentTypeUtil, PaymentTypeUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PaymentTypeUtil, Inheritance.upcast(?*PaymentTypeUtil, PaymentTypeUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const sep: ?*String = Inheritance.upcast(?*String, AbPathData.getInstance().?.SEPARATOR);
+        const sep: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").*);
         _ = Inheritance.call(stringBuffer.?, "append", .{ sep });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("generic") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ sep });
@@ -97,7 +117,6 @@ pub const PaymentTypeUtil = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("gateway") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ sep });
         this.PAYMENTGATEWAYFILEPATHSTRING = Inheritance.upcast(@TypeOf(this.PAYMENTGATEWAYFILEPATHSTRING), Object.toString(Object.of(stringBuffer)));
-        return this;
     }
     
 
@@ -112,39 +131,39 @@ pub const PaymentTypeUtil = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const paymentType: ?*PaymentType = Inheritance.cast(?*PaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i }));
+            const paymentType: ?*PaymentType = Inheritance.upcast(?*PaymentType, Inheritance.cast(?*PaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i })));
             if (Inheritance.call(Inheritance.receiverOf(paymentType.?.getBasicPaymentType().?, "getName").getName().?, "compareTo", .{ paymentTypeString }) == 0) {
-                return paymentType;
+                return Inheritance.upcast(?*PaymentType, paymentType);
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Unknown PaymentType: "), paymentTypeString); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Unknown PaymentType: "), paymentTypeString) }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn initDefault(self: *Self, storeName: ?*String) void {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PAYMENT })) {
+        if (Inheritance.call((jclinit_N67720: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67720 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PAYMENT").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("initDefault Payment: "), self.defaultName), self, String.literal("initDefault") });
         }
         if (Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ self.defaultName })) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getMainPath() });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ storeName });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.PAYMENTGATEWAYFILEPATHSTRING });
-            const abPath: ?*AbPath = Inheritance.cast(?*AbPath, Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), self.SHIPPINGMETHODSFILENAME }));
-            const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoObjectConfigData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoObjectConfigData.getInstance().?.ENCRYPTED_EXTENSION }), "get", .{ abPath }));
-            const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ data }));
-            const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ PaymentGatewaysData.NAME }));
+            const abPath: ?*AbPath = Inheritance.upcast(?*AbPath, Inheritance.cast(?*AbPath, Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), self.SHIPPINGMETHODSFILENAME })));
+            const data: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoObjectConfigData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoObjectConfigData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "get", .{ abPath }));
+            const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ data }));
+            const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, Inheritance.call(document.?, "getElementsByTagName", .{ (jclinit_N68380: { Inheritance.clinit(PaymentGatewaysData); break :jclinit_N68380 Inheritance.Declaring(PaymentGatewaysData, "NAME").NAME; }) }));
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-                const defaultPaymentGatewayNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ EntryData.getInstance().?.DEFAULT, node.?.getChildNodes() }));
+                const defaultPaymentGatewayNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "DEFAULT").*, node.?.getChildNodes() }));
                 const defaultPaymentGatewayNodeValue: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ defaultPaymentGatewayNode }));
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PAYMENT })) {
+                if (Inheritance.call((jclinit_N68634: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68634 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PAYMENT").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("DefaultPaymentGatewayNodeValue: "), defaultPaymentGatewayNodeValue), self, String.literal("initDefault") });
                 }
                 if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ defaultPaymentGatewayNodeValue })) {
@@ -158,14 +177,14 @@ pub const PaymentTypeUtil = struct {
 
     // throws Exception
     pub fn getDefault(self: *Self, storeName: ?*String) ?*PaymentType {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PAYMENT })) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("getDefault") });
+        if (Inheritance.call((jclinit_N68958: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68958 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PAYMENT").* })) {
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("getDefault") });
         }
         _ = Inheritance.call(self, "initDefault", .{ storeName });
         if (!Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ self.defaultName })) {
             return Inheritance.upcast(?*PaymentType, Inheritance.call(self, "get", .{ self.defaultName }));
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Default: "), self.defaultName); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Default: "), self.defaultName) }; break :exception error.Exception; }});
     }
     
 
@@ -180,13 +199,13 @@ pub const PaymentTypeUtil = struct {
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
-            const paymentType: ?*PaymentType = Inheritance.cast(?*PaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i }));
+            const paymentType: ?*PaymentType = Inheritance.upcast(?*PaymentType, Inheritance.cast(?*PaymentType, Inheritance.call(self.paymentTypeVector.?, "get", .{ i })));
             if (!Inheritance.call(a_PaymentTypeVector.?, "contains", .{ paymentType })) {
                 _ = Inheritance.call(diff.?, "add", .{ paymentType });
             }
             }
         }
-        return diff;
+        return Inheritance.upcast(?*BasicArrayList, diff);
     }
 };
 

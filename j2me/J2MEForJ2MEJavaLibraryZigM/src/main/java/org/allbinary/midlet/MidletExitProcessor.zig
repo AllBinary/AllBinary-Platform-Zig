@@ -37,17 +37,23 @@ pub const MidletExitProcessor = struct {
     pub fn create1(midlet: ?*MIDlet) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(midlet);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, midlet: ?*MIDlet) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.midlet = midlet;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

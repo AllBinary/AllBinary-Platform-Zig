@@ -6,8 +6,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const LoadTextures = @import("org/allbinary/device/LoadTextures.zig").LoadTextures;
 const OpenGLESGraphics = @import("org/allbinary/device/OpenGLESGraphics.zig").OpenGLESGraphics;
 const ProgressCanvas = @import("org/allbinary/graphics/canvas/transition/progress/ProgressCanvas.zig").ProgressCanvas;
@@ -29,6 +29,7 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 const OpenGLCapabilities = @import("org/allbinary/graphics/opengles/OpenGLCapabilities.zig").OpenGLCapabilities;
 const OpenGLLogUtil = @import("org/allbinary/graphics/opengles/OpenGLLogUtil.zig").OpenGLLogUtil;
 const Runnable = @import("java/lang/Runnable.zig").Runnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OpenGLUtil = struct {
     const Self = @This();
@@ -45,11 +46,18 @@ pub const OpenGLUtil = struct {
     runnableList: ?*BasicArrayList = null,
     created: bool = false,
     surfaceCreatedAndInitialized: bool = false,
-    var instance: ?*OpenGLUtil = undefined;
+    var instance: ?*OpenGLUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -68,15 +76,23 @@ pub const OpenGLUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*OpenGLUtil {
-        return Inheritance.upcast(?*OpenGLUtil, OpenGLUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLUtil, Inheritance.upcast(?*OpenGLUtil, OpenGLUtil.instance));
     }
     
 
@@ -85,22 +101,22 @@ pub const OpenGLUtil = struct {
         { // try
             if (!self.created) {
                 self.created = true;
-                _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(CommonLabels.getInstance().?.START_LABEL, Object.toString(Object.of(OpenGLCapabilities.getInstance()))), self, self.renderStrings.?.ON_SURFACE_CREATED });
+                _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").*, Object.toString(Object.of(OpenGLCapabilities.getInstance()))), self, Inheritance.fieldPointer(self.renderStrings.?, "ON_SURFACE_CREATED").* });
             }
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.renderStrings.?.ON_SURFACE_CREATED, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.renderStrings.?, "ON_SURFACE_CREATED").*, e });
     }
     
 
     pub fn onSurfaceCreated2(self: *Self, gl: ?*GL10, loadTextures: ?*LoadTextures) void {
-        _ = self;
+        _ = &self;
         { // try
             _ = Inheritance.call(loadTextures.?, "load", .{ gl });
             _ = Inheritance.call(OpenGLLogUtil.getInstance().?, "logError", .{ gl });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.renderStrings.?.ON_SURFACE_CREATED, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.renderStrings.?, "ON_SURFACE_CREATED").*, e });
     }
     
 
@@ -127,9 +143,9 @@ pub const OpenGLUtil = struct {
                 defer monitor_N67866.exit();
                 _ = Inheritance.call(self.list.?, "add", .{ encapsulateImage });
             }
-            return encapsulateImage;
+            return Inheritance.upcast(?*Image, encapsulateImage);
         }
-        return image;
+        return Inheritance.upcast(?*Image, image);
     }
     
 
@@ -148,7 +164,7 @@ pub const OpenGLUtil = struct {
             defer monitor_N68088.exit();
             if (!Inheritance.call(self.runnableList.?, "contains", .{ runnable })) {
                 _ = Inheritance.call(self.runnableList.?, "add", .{ runnable });
-                _ = Inheritance.call(self.displayInfoSingleton.?, "add", .{ self.canvasStrings.?.SCALED_IMAGES });
+                _ = Inheritance.call(self.displayInfoSingleton.?, "add", .{ Inheritance.fieldPointer(self.canvasStrings.?, "SCALED_IMAGES").* });
             }
         }
     }
@@ -163,7 +179,7 @@ pub const OpenGLUtil = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                runnable = Inheritance.cast(?*Runnable, Inheritance.call(self.runnableList.?, "get", .{ index }));
+                runnable = Inheritance.upcast(@TypeOf(runnable), Inheritance.cast(?*Runnable, Inheritance.call(self.runnableList.?, "get", .{ index })));
                 _ = runnable.?.run();
                 }
             }
@@ -179,7 +195,7 @@ pub const OpenGLUtil = struct {
         {
             var index2: i32 = 0;
             while (index2 < size) : (index2 += 1) {
-            image = Inheritance.cast(?*OpenGLESImage, Inheritance.call(self.list.?, "get", .{ index2 }));
+            image = Inheritance.upcast(@TypeOf(image), Inheritance.cast(?*OpenGLESImage, Inheritance.call(self.list.?, "get", .{ index2 })));
             _ = Inheritance.call(image.?, "set", .{ gl });
             }
         }

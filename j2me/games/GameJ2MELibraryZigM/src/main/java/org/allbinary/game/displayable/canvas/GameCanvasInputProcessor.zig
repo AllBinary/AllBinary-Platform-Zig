@@ -67,12 +67,18 @@ pub const GameCanvasInputProcessor = struct {
     pub fn create1(allBinaryGameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = InputProcessor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(allBinaryGameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.allBinaryGameCanvas = allBinaryGameCanvas;
         _ = Inheritance.call(this.inputToGameKeyMapping.?, "init", .{ this.allBinaryGameCanvas });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -105,7 +111,7 @@ pub const GameCanvasInputProcessor = struct {
         { // try
             const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.call(self.inputToGameKeyMapping.?, "getInstanceForCanvas", .{ canvas, keyCode }));
             if (!Object.same(gameKey, self.NONE)) {
-                const gameKeyEventSourceInterface: ?*GameKeyEventSourceInterface = Inheritance.cast(?*GameKeyEventSourceInterface, canvas);
+                const gameKeyEventSourceInterface: ?*GameKeyEventSourceInterface = Inheritance.upcast(?*GameKeyEventSourceInterface, Inheritance.cast(?*GameKeyEventSourceInterface, canvas));
                 const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.call(self.gameKeyEventFactory.?, "getInstanceForInput", .{ gameKeyEventSourceInterface, gameKey }));
                 _ = Inheritance.call(self.upGameKeyEventHandler.?, "fireEvent", .{ gameKeyEvent });
                 _ = Inheritance.call(Inheritance.call(self.upGameKeyEventHandler.?, "getInstanceForDevice", .{ deviceId }).?, "fireEvent", .{ gameKeyEvent });

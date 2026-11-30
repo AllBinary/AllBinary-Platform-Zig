@@ -38,11 +38,17 @@ pub const PaintableLayerComposite = struct {
     pub fn create1(paintableArray: []?*Layer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(paintableArray);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, paintableArray: []?*Layer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.paintableArray = paintableArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -61,7 +67,7 @@ pub const PaintableLayerComposite = struct {
         {
             var index: i32 = @as(i32, @intCast(self.paintableArray.len));
             while (value_N66140: { index -= 1; break :value_N66140 index; } >= 0) {
-            paintableInterface = Inheritance.cast(?*PaintableInterface, self.paintableArray[@intCast(index)]);
+            paintableInterface = Inheritance.upcast(@TypeOf(paintableInterface), Inheritance.cast(?*PaintableInterface, self.paintableArray[@intCast(index)]));
             _ = Inheritance.call(paintableInterface.?, "paintThreed", .{ graphics });
             }
         }

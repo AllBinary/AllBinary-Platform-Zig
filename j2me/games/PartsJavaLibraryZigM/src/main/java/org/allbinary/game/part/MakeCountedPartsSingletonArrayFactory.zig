@@ -35,11 +35,18 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
     pub const java_name = "org.allbinary.game.part.MakeCountedPartsSingletonArrayFactory";
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
-    var instance: ?*MakeCountedPartsSingletonArrayFactory = undefined;
+    var instance: ?*MakeCountedPartsSingletonArrayFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MakeCountedPartsSingletonArrayFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,15 +55,23 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*MakeCountedPartsSingletonArrayFactory {
-        return Inheritance.upcast(?*MakeCountedPartsSingletonArrayFactory, MakeCountedPartsSingletonArrayFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MakeCountedPartsSingletonArrayFactory, Inheritance.upcast(?*MakeCountedPartsSingletonArrayFactory, MakeCountedPartsSingletonArrayFactory.instance));
     }
     
 
@@ -75,7 +90,7 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            layerInterfaceFactoryInterface = Inheritance.cast(?*CountedPickedUpLayerInterfaceFactory, Inheritance.fieldPointer(countedBasicArrayList.?, "objectArray").*[@intCast(index)]);
+            layerInterfaceFactoryInterface = Inheritance.upcast(@TypeOf(layerInterfaceFactoryInterface), Inheritance.cast(?*CountedPickedUpLayerInterfaceFactory, Inheritance.fieldPointer(countedBasicArrayList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self.list.?, "add", .{ Inheritance.callStatic(CountedLayerInterfaceFactoryPart, "create2", .{ 0, layerInterfaceFactoryInterface }) });
             }
         }
@@ -91,7 +106,7 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
         {
             var index: i32 = 0;
             while (index < newSize) : (index += 1) {
-            newPartInterfaceArray[@intCast(index)] = Inheritance.cast(?*PartInterface, Inheritance.call(self.list.?, "get", .{ index }));
+            newPartInterfaceArray[@intCast(index)] = Inheritance.upcast(@TypeOf(newPartInterfaceArray[@intCast(index)]), Inheritance.cast(?*PartInterface, Inheritance.call(self.list.?, "get", .{ index })));
             }
         }
         return newPartInterfaceArray;

@@ -25,6 +25,7 @@ const CategoryPropertiesInterface = @import("org/allbinary/business/category/pro
 const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInterface.zig").TableMappingInterface;
 const ValidationInterface = @import("org/allbinary/logic/control/validate/ValidationInterface.zig").ValidationInterface;
 const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const CategoryInterface = struct {
@@ -33,21 +34,22 @@ pub const CategoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: TableMappingInterface,
+    base2: ValidationInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getChildNodesFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    addChildPropertyFn: *const fn (pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) bool,
-    addChildFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool,
-    removeChildFn: *const fn (pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool,
-    isLeafFn: *const fn (pointer: *anyopaque) bool,
-    getPropertiesFn: *const fn (pointer: *anyopaque) ?*CategoryPropertiesInterface,
-    setPropertiesFn: *const fn (pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) void,
-    getHierarchyFn: *const fn (pointer: *anyopaque) ?*CategoryHierarchyInterface,
-    setHierarchyFn: *const fn (pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) void,
-    getPathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    getFilePathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    getWebAppPathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    getRootFilePathFn: *const fn (pointer: *anyopaque) ?*AbPath,
-    logFn: *const fn (pointer: *anyopaque) void,
+    getChildNodesFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    addChildPropertyFn: *const fn (interface_pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) bool,
+    addChildFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool,
+    removeChildFn: *const fn (interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool,
+    isLeafFn: *const fn (interface_pointer: *anyopaque) bool,
+    getPropertiesFn: *const fn (interface_pointer: *anyopaque) ?*CategoryPropertiesInterface,
+    setPropertiesFn: *const fn (interface_pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) void,
+    getHierarchyFn: *const fn (interface_pointer: *anyopaque) ?*CategoryHierarchyInterface,
+    setHierarchyFn: *const fn (interface_pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) void,
+    getPathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    getFilePathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    getWebAppPathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    getRootFilePathFn: *const fn (interface_pointer: *anyopaque) ?*AbPath,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn getChildNodes(self: *Self) ?*BasicArrayList {
         return self.getChildNodesFn(self.pointer);
@@ -111,71 +113,72 @@ pub const CategoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getChildNodes(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getChildNodes(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getChildNodes").getChildNodes());
             }
-            fn addChildProperty(pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addChildProperty").addChildProperty(categoryPropertiesInterface);
+            fn addChildProperty(interface_pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addChildProperty", .{ categoryPropertiesInterface });
             }
-            fn addChild(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addChild").addChild(categoryInterface);
+            fn addChild(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addChild", .{ categoryInterface });
             }
-            fn removeChild(pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "removeChild").removeChild(categoryInterface);
+            fn removeChild(interface_pointer: *anyopaque, categoryInterface: ?*CategoryInterface) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "removeChild", .{ categoryInterface });
             }
-            fn isLeaf(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isLeaf(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isLeaf").isLeaf();
             }
-            fn getProperties(pointer: *anyopaque) ?*CategoryPropertiesInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getProperties(interface_pointer: *anyopaque) ?*CategoryPropertiesInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CategoryPropertiesInterface, Inheritance.receiver(implementation, "getProperties").getProperties());
             }
-            fn setProperties(pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setProperties").setProperties(categoryPropertiesInterface);
+            fn setProperties(interface_pointer: *anyopaque, categoryPropertiesInterface: ?*CategoryPropertiesInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setProperties", .{ categoryPropertiesInterface });
             }
-            fn getHierarchy(pointer: *anyopaque) ?*CategoryHierarchyInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHierarchy(interface_pointer: *anyopaque) ?*CategoryHierarchyInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*CategoryHierarchyInterface, Inheritance.receiver(implementation, "getHierarchy").getHierarchy());
             }
-            fn setHierarchy(pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setHierarchy").setHierarchy(categoryHierarchyInterface);
+            fn setHierarchy(interface_pointer: *anyopaque, categoryHierarchyInterface: ?*CategoryHierarchyInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setHierarchy", .{ categoryHierarchyInterface });
             }
-            fn getPath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getPath").getPath());
             }
-            fn getFilePath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFilePath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getFilePath").getFilePath());
             }
-            fn getWebAppPath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWebAppPath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getWebAppPath").getWebAppPath());
             }
-            fn getRootFilePath(pointer: *anyopaque) ?*AbPath {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRootFilePath(interface_pointer: *anyopaque) ?*AbPath {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AbPath, Inheritance.receiver(implementation, "getRootFilePath").getRootFilePath());
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = TableMappingInterface.of(object).?.*, .toStringFn = Methods.toString, .getChildNodesFn = Methods.getChildNodes, .addChildPropertyFn = Methods.addChildProperty, .addChildFn = Methods.addChild, .removeChildFn = Methods.removeChild, .isLeafFn = Methods.isLeaf, .getPropertiesFn = Methods.getProperties, .setPropertiesFn = Methods.setProperties, .getHierarchyFn = Methods.getHierarchy, .setHierarchyFn = Methods.setHierarchy, .getPathFn = Methods.getPath, .getFilePathFn = Methods.getFilePath, .getWebAppPathFn = Methods.getWebAppPath, .getRootFilePathFn = Methods.getRootFilePath, .logFn = Methods.log };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = TableMappingInterface.of(object).?.*, .base2 = ValidationInterface.of(object).?.*, .toStringFn = Methods.toString, .getChildNodesFn = Methods.getChildNodes, .addChildPropertyFn = Methods.addChildProperty, .addChildFn = Methods.addChild, .removeChildFn = Methods.removeChild, .isLeafFn = Methods.isLeaf, .getPropertiesFn = Methods.getProperties, .setPropertiesFn = Methods.setProperties, .getHierarchyFn = Methods.getHierarchy, .setHierarchyFn = Methods.setHierarchy, .getPathFn = Methods.getPath, .getFilePathFn = Methods.getFilePath, .getWebAppPathFn = Methods.getWebAppPath, .getRootFilePathFn = Methods.getRootFilePath, .logFn = Methods.log };
         return this;
     }
 };

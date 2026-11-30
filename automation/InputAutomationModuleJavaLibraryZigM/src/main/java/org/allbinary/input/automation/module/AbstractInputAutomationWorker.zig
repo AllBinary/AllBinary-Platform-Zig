@@ -28,6 +28,8 @@ const RunnableInterface = @import("org/allbinary/thread/RunnableInterface.zig").
 const TimeDelayHelper = @import("org/allbinary/time/TimeDelayHelper.zig").TimeDelayHelper;
 const InputAutomationActionInterface = @import("org/allbinary/input/automation/module/InputAutomationActionInterface.zig").InputAutomationActionInterface;
 const Thread = @import("java/lang/Thread.zig").Thread;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const AbstractInputAutomationWorker = struct {
     const Self = @This();
@@ -57,18 +59,24 @@ pub const AbstractInputAutomationWorker = struct {
     
 
     pub fn create1(inputAutomationActionInterface: ?*InputAutomationActionInterface) *Self {
-        _ = inputAutomationActionInterface;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit1(inputAutomationActionInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, inputAutomationActionInterface: ?*InputAutomationActionInterface) void {
+        _ = &this;
+        _ = inputAutomationActionInterface;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn setThread(self: *Self, thread: ?*Thread) void {
         _ = thread;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -92,7 +100,7 @@ pub const AbstractInputAutomationWorker = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        if (self.captureThread != null and (self.captureThread.?.isAlive() or Inheritance.receiverOf(self.getCaptureWorker().?, "isRunning").isRunning() or Inheritance.receiverOf(self.getMotionRectanglesWorker().?, "isRunning").isRunning() or Inheritance.receiverOf(self.getImageComparisonWorker().?, "isRunning").isRunning())) {
+        if (!Object.isNull(self.captureThread) and (self.captureThread.?.isAlive() or Inheritance.receiverOf(self.getCaptureWorker().?, "isRunning").isRunning() or Inheritance.receiverOf(self.getMotionRectanglesWorker().?, "isRunning").isRunning() or Inheritance.receiverOf(self.getImageComparisonWorker().?, "isRunning").isRunning())) {
             return true;
         }
         return false;
@@ -118,7 +126,7 @@ pub const AbstractInputAutomationWorker = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         while (self.isAnyDataWorkerRunning()) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Waiting"), self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Waiting"), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(250), .awake) catch {});
         }
     }
@@ -132,33 +140,33 @@ pub const AbstractInputAutomationWorker = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self, "setRunning", .{ true });
             const timeHelper: ?*TimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 1000 });
             while (self.isRunning()) {
                 _ = timeHelper.?.setStartTimeTNT();
                 _ = self.process();
                 self.index += 1;
-                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(CommonLabels.getInstance().?.ELAPSED + timeHelper.?.getElapsedTNT(), String.literal(" Index: ")), self.index), self, self.commonStrings.?.RUN });
+                _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.plus(Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "ELAPSED").*, timeHelper.?.getElapsedTNT()), String.literal(" Index: ")), self.index), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             }
             _ = self.stopDataWorkers();
             _ = self.waitForDataWorkers();
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.END, self, self.commonStrings.?.RUN });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
     }
     
 
     pub fn getInputAutomationActionInterface(self: *Self) ?*InputAutomationActionInterface {
-        return self.inputAutomationActionInterface;
+        return Inheritance.upcast(?*InputAutomationActionInterface, self.inputAutomationActionInterface);
     }
     
 
@@ -168,7 +176,7 @@ pub const AbstractInputAutomationWorker = struct {
     
 
     pub fn getCaptureWorker(self: *Self) ?*CaptureWorkerInterface {
-        return self.captureWorkerInterface;
+        return Inheritance.upcast(?*CaptureWorkerInterface, self.captureWorkerInterface);
     }
     
 
@@ -178,7 +186,7 @@ pub const AbstractInputAutomationWorker = struct {
     
 
     pub fn getImageComparisonWorker(self: *Self) ?*ImageComparisonWorker {
-        return self.imageComparisonWorker;
+        return Inheritance.upcast(?*ImageComparisonWorker, self.imageComparisonWorker);
     }
     
 
@@ -188,7 +196,7 @@ pub const AbstractInputAutomationWorker = struct {
     
 
     pub fn getMotionRectanglesWorker(self: *Self) ?*MotionRectanglesWorker {
-        return self.motionRectanglesWorker;
+        return Inheritance.upcast(?*MotionRectanglesWorker, self.motionRectanglesWorker);
     }
     
 

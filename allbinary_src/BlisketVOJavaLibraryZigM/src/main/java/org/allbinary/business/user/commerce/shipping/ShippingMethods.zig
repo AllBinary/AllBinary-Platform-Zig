@@ -25,8 +25,11 @@ const ShippingInterface = @import("org/allbinary/business/user/commerce/shipping
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const ShippingMethodsFactory = @import("org/allbinary/business/user/commerce/shipping/ShippingMethodsFactory.zig").ShippingMethodsFactory;
 const ShippingMethodsInterface = @import("org/allbinary/business/user/commerce/shipping/ShippingMethodsInterface.zig").ShippingMethodsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ShippingMethods = struct {
     const Self = @This();
@@ -49,15 +52,21 @@ pub const ShippingMethods = struct {
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, storeFrontInterface: ?*StoreFrontInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, storeFrontInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, storeFrontInterface: ?*StoreFrontInterface) void {
+        _ = &this;
         this.initFields();
         this.defaultShippingMethodInterface = Inheritance.upcast(@TypeOf(this.defaultShippingMethodInterface), Inheritance.callStatic(ShippingMethodsFactory, "create2", .{ abeClientInformation, storeFrontInterface }).getDefaultInstance());
         this.shippingVector = Inheritance.upcast(@TypeOf(this.shippingVector), Inheritance.callStatic(ShippingMethodsFactory, "create2", .{ abeClientInformation, storeFrontInterface }).getInstance());
-        return this;
     }
     
 
     pub fn get(self: *Self) ?*BasicArrayList {
-        return self.shippingVector;
+        return Inheritance.upcast(?*BasicArrayList, self.shippingVector);
     }
     
 
@@ -68,23 +77,23 @@ pub const ShippingMethods = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            shipping = Inheritance.cast(?*ShippingInterface, Inheritance.call(self.shippingVector.?, "get", .{ index }));
+            shipping = Inheritance.upcast(@TypeOf(shipping), Inheritance.cast(?*ShippingInterface, Inheritance.call(self.shippingVector.?, "get", .{ index })));
             if (Inheritance.call(name.?, "compareTo", .{ shipping.?.getName() }) == 0) {
-                return shipping;
+                return Inheritance.upcast(?*ShippingInterface, shipping);
             }
             }
         }
         const @"error": ?*String = Inheritance.upcast(?*String, String.plus(String.literal("Error Finding Shipping: "), name));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SHIPPINGERROR })) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.EXCEPTION, self, String.literal("getShippingInterface(String name)") });
+        if (Inheritance.call((jclinit_N66667: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66667 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SHIPPINGERROR").* })) {
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("getShippingInterface(String name)") });
         }
-        std.debug.panic("{any}", .{exception: { _ = @"error"; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ @"error" }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn getDefault(self: *Self) ?*ShippingInterface {
-        return self.defaultShippingMethodInterface;
+        return Inheritance.upcast(?*ShippingInterface, self.defaultShippingMethodInterface);
     }
 };
 

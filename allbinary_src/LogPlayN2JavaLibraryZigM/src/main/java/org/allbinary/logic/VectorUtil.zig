@@ -24,36 +24,51 @@ const JsType = @import("jsinterop/annotations/JsType.zig").JsType;
 pub const VectorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.VectorUtil";
-    var instance: ?*VectorUtil = undefined;
+    var instance: ?*VectorUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = VectorUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*VectorUtil {
-        return Inheritance.upcast(?*VectorUtil, VectorUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*VectorUtil, Inheritance.upcast(?*VectorUtil, VectorUtil.instance));
     }
     
 
     pub fn getSize(self: *Self, anyType: ?Object) i32 {
-        _ = self;
-        const vector: ?*Vector = Inheritance.cast(?*Vector, anyType);
+        _ = &self;
+        const vector: ?*Vector = Inheritance.upcast(?*Vector, Inheritance.cast(?*Vector, anyType));
         return vector.?.size();
     }
     
 
     pub fn elementAt(self: *Self, anyType: ?Object, index: i32) ?Object {
-        _ = self;
-        const vector: ?*Vector = Inheritance.cast(?*Vector, anyType);
-        return Inheritance.upcast(?Object, Inheritance.call(vector.?, "elementAt", .{ index }));
+        _ = &self;
+        const vector: ?*Vector = Inheritance.upcast(?*Vector, Inheritance.cast(?*Vector, anyType));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(vector.?, "elementAt", .{ index })));
     }
 };
 

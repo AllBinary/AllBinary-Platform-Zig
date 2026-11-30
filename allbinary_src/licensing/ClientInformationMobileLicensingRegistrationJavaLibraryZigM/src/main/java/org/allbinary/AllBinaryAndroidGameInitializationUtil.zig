@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const LicenseInitInfoUtil = @import("org/allbinary/business/init/LicenseInitInfoUtil.zig").LicenseInitInfoUtil;
 const ResourceUtil = @import("org/allbinary/data/resource/ResourceUtil.zig").ResourceUtil;
 const PartnerIdentifierFileUtil = @import("org/allbinary/logic/system/security/licensing/PartnerIdentifierFileUtil.zig").PartnerIdentifierFileUtil;
+const AndroidResources = @import("org/allbinary/AndroidResources.zig").AndroidResources;
 const Integer = @import("java/lang/Integer.zig").Integer;
 
 pub const AllBinaryAndroidGameInitializationUtil = struct {
@@ -30,7 +31,13 @@ pub const AllBinaryAndroidGameInitializationUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -38,8 +45,9 @@ pub const AllBinaryAndroidGameInitializationUtil = struct {
         const resourceUtil: ?*ResourceUtil = Inheritance.upcast(?*ResourceUtil, ResourceUtil.getInstance());
         const androidResources: ?*AndroidResources = Inheritance.upcast(?*AndroidResources, AndroidResources.getInstance());
         const licenseInitInfoUtil: ?*LicenseInitInfoUtil = Inheritance.upcast(?*LicenseInitInfoUtil, LicenseInitInfoUtil.getInstance());
-        _ = Inheritance.call(resourceUtil.?, "addResource", .{ licenseInitInfoUtil.?.INITFILENAME, Inheritance.callStatic(Integer, "valueOf", .{ androidResources.?.raw.?.licenseinitdata }) });
-        _ = Inheritance.call(resourceUtil.?, "addResource", .{ PartnerIdentifierFileUtil.getInstance().?.FILE_NAME, Inheritance.callStatic(Integer, "valueOf", .{ androidResources.?.raw.?.partner }) });
+        _ = Inheritance.call(resourceUtil.?, "addResource", .{ Inheritance.fieldPointer(licenseInitInfoUtil.?, "INITFILENAME").*, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "licenseinitdata").* }) });
+        _ = Inheritance.call(resourceUtil.?, "addResource", .{ Inheritance.fieldPointer(PartnerIdentifierFileUtil.getInstance().?, "FILE_NAME").*, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "partner").* }) });
+        _ = Inheritance.call(resourceUtil.?, "addResource", .{ Inheritance.fieldPointer(licenseInitInfoUtil.?, "ABOUT").*, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(androidResources.?, "raw").*.?, "about").* }) });
     }
 };
 

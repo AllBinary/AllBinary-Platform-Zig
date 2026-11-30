@@ -25,6 +25,7 @@ const GraphicsAnalysisUtil = @import("org/allbinary/input/automation/module/game
 const MeteredGameObjectInterface = @import("org/allbinary/input/automation/module/game/MeteredGameObjectInterface.zig").MeteredGameObjectInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Double = @import("java/lang/Double.zig").Double;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MeteredGameObject = struct {
     const Self = @This();
@@ -59,6 +60,13 @@ pub const MeteredGameObject = struct {
     pub fn create4(bufferedImage: []?*BufferedImage, minX: ?*Integer, maxX: ?*Integer, y: ?*Integer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(bufferedImage, minX, maxX, y);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, bufferedImage: []?*BufferedImage, minX: ?*Integer, maxX: ?*Integer, y: ?*Integer) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setRatios", .{ array_N66036: { const array_N66036_array = allocator.alloc(?*Double, @intCast(@as(i32, @intCast(bufferedImage.len)))) catch unreachable; @memset(array_N66036_array, null); break :array_N66036 array_N66036_array; } });
         _ = Inheritance.call(this, "setMinX", .{ minX });
@@ -72,17 +80,16 @@ pub const MeteredGameObject = struct {
             this.getRatios()[@intCast(index)] = Inheritance.upcast(@TypeOf(this.getRatios()[@intCast(index)]), Inheritance.callStatic(Double, "create1", .{ nominator / this.getSize() }));
             }
         }
-        if (Inheritance.receiverOf(this.getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue() > 0.93) {
+        if (Inheritance.number(f32, Inheritance.receiverOf(this.getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue()) > 0.93) {
             _ = Inheritance.call(this, "setGood", .{ true });
         } else {
             _ = Inheritance.call(this, "setGood", .{ false });
         }
-        if (Inheritance.receiverOf(this.getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue() < Inheritance.receiverOf(this.getRatios()[@intCast(0)].?, "doubleValue").doubleValue()) {
+        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(this.getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue(), Inheritance.receiverOf(this.getRatios()[@intCast(0)].?, "doubleValue").doubleValue())) {
             _ = Inheritance.call(this, "setDropping", .{ true });
         } else {
             _ = Inheritance.call(this, "setDropping", .{ false });
         }
-        return this;
     }
     
 
@@ -114,21 +121,21 @@ pub const MeteredGameObject = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.RATIOS_LABEL });
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(self.getRatios().len))) : (index += 1) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getRatios()[@intCast(index)])) });
             if (index < @as(i32, @intCast(self.getRatios().len)) - 1) {
-                _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.COMMA_SEP });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA_SEP").* });
             }
             }
         }
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.IS_GOOD_LABEL });
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isGood() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.IS_DROPPPING_LABEL });
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isDropping() });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
@@ -141,7 +148,7 @@ pub const MeteredGameObject = struct {
     
 
     pub fn getMinX(self: *Self) ?*Integer {
-        return self.minX;
+        return Inheritance.upcast(?*Integer, self.minX);
     }
     
 
@@ -151,7 +158,7 @@ pub const MeteredGameObject = struct {
     
 
     pub fn getMaxX(self: *Self) ?*Integer {
-        return self.maxX;
+        return Inheritance.upcast(?*Integer, self.maxX);
     }
     
 
@@ -161,7 +168,7 @@ pub const MeteredGameObject = struct {
     
 
     pub fn getY(self: *Self) ?*Integer {
-        return self.y;
+        return Inheritance.upcast(?*Integer, self.y);
     }
     
 
@@ -171,7 +178,7 @@ pub const MeteredGameObject = struct {
     
 
     pub fn getSize(self: *Self) ?*Integer {
-        return self.size;
+        return Inheritance.upcast(?*Integer, self.size);
     }
     
 

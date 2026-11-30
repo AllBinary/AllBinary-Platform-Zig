@@ -23,6 +23,7 @@ const CommonLabels = @import("org/allbinary/string/CommonLabels.zig").CommonLabe
 pub const UnitWaypointStrings = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.unit.UnitWaypointStrings";
+    PATHING: ?*String = null,
     WANDERING: ?*String = null,
     THINKING: ?*String = null,
     THINKING_ABOUT_TARGET: ?*String = null,
@@ -36,14 +37,26 @@ pub const UnitWaypointStrings = struct {
     ALREADY_THERE_SHORT: ?*String = null,
     ALREADY_THERE: ?*String = null,
     NEXT_PATH_NODE: ?*String = null,
-    var instance: ?*UnitWaypointStrings = undefined;
+    _ALL_VISITED_SHORT: ?*String = null,
+    _ALREADY_THERE_SHORT: ?*String = null,
+    VISITED_MOST_OF_THE_PATH: ?*String = null,
+    RETURNING_AS_WAYPOINT_PATH_LIST: ?*String = null,
+    var instance: ?*UnitWaypointStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = UnitWaypointStrings.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
+        this.PATHING = String.literal("Pathing");
         this.WANDERING = String.literal("Order?");
         this.THINKING = String.literal("Thinking");
         this.THINKING_ABOUT_TARGET = String.literal("Hmmm");
@@ -56,19 +69,31 @@ pub const UnitWaypointStrings = struct {
         this.ALL_VISITED = String.literal("All Visited");
         this.ALREADY_THERE_SHORT = String.literal("Again?");
         this.ALREADY_THERE = String.literal("Already There");
-        this.NEXT_PATH_NODE = Inheritance.upcast(?*String, String.plus(CommonLabels.getInstance().?.NEXT, String.literal(" Path Node")));
+        this.NEXT_PATH_NODE = Inheritance.upcast(?*String, String.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "NEXT").*, String.literal(" Path Node")));
+        this._ALL_VISITED_SHORT = String.literal(" Arrived");
+        this._ALREADY_THERE_SHORT = String.literal(" Again?");
+        this.VISITED_MOST_OF_THE_PATH = String.literal(" visited most of the path");
+        this.RETURNING_AS_WAYPOINT_PATH_LIST = String.literal(" returning as waypointPathsList was runningWaypointPathList");
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*UnitWaypointStrings {
-        return Inheritance.upcast(?*UnitWaypointStrings, UnitWaypointStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*UnitWaypointStrings, Inheritance.upcast(?*UnitWaypointStrings, UnitWaypointStrings.instance));
     }
 };
 

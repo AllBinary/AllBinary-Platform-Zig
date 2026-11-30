@@ -29,11 +29,18 @@ pub const DestroyEventCircularStaticPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.destroy.event.DestroyEventCircularStaticPool";
     EVENT_POOL: ?*AllBinaryEventCircularPool = null,
-    var instance: ?*DestroyEventCircularStaticPool = undefined;
+    var instance: ?*DestroyEventCircularStaticPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DestroyEventCircularStaticPool.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,15 +49,23 @@ pub const DestroyEventCircularStaticPool = struct {
     
 
     pub fn getInstance() ?*DestroyEventCircularStaticPool {
-        return Inheritance.upcast(?*DestroyEventCircularStaticPool, DestroyEventCircularStaticPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DestroyEventCircularStaticPool, Inheritance.upcast(?*DestroyEventCircularStaticPool, DestroyEventCircularStaticPool.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -61,9 +76,9 @@ pub const DestroyEventCircularStaticPool = struct {
 
     // throws Exception
     pub fn getInstanceForLayer(self: *Self, layerInterface: ?*AllBinaryLayer) ?*DestroyedEvent {
-        const destroyedEvent: ?*DestroyedEvent = Inheritance.cast(?*DestroyedEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance());
+        const destroyedEvent: ?*DestroyedEvent = Inheritance.upcast(?*DestroyedEvent, Inheritance.cast(?*DestroyedEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(destroyedEvent.?, "setLayerInterfaceForCircularStaticPool", .{ layerInterface });
-        return destroyedEvent;
+        return Inheritance.upcast(?*DestroyedEvent, destroyedEvent);
     }
 };
 

@@ -19,6 +19,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const RTSLayerEvent = @import("org/allbinary/game/layer/RTSLayerEvent.zig").RTSLayerEvent;
 const EventListenerInterface = @import("org/allbinary/logic/util/event/EventListenerInterface.zig").EventListenerInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const WaypointEventListenerInterface = struct {
@@ -28,7 +29,7 @@ pub const WaypointEventListenerInterface = struct {
     object: Object,
     base: EventListenerInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    onWaypointEventFn: *const fn (pointer: *anyopaque, event: ?*RTSLayerEvent) void,
+    onWaypointEventFn: *const fn (interface_pointer: *anyopaque, event: ?*RTSLayerEvent) void,
 
     pub fn onWaypointEvent(self: *Self, event: ?*RTSLayerEvent) void {
         return self.onWaypointEventFn(self.pointer, event);
@@ -40,15 +41,16 @@ pub const WaypointEventListenerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn onWaypointEvent(pointer: *anyopaque, event: ?*RTSLayerEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onWaypointEvent").onWaypointEvent(event);
+            fn onWaypointEvent(interface_pointer: *anyopaque, event: ?*RTSLayerEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onWaypointEvent", .{ event });
             }
         };
         const this = allocator.create(Self) catch unreachable;

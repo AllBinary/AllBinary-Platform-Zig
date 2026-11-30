@@ -26,34 +26,49 @@ pub const LockedUtil = struct {
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockedUtil";
     pub const java_interfaces = .{ LockedUtilInterface };
     // Implements LockedUtilInterface
-    var instance: ?*LockedUtil = undefined;
+    var instance: ?*LockedUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LockedUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*LockedUtil {
-        return Inheritance.upcast(?*LockedUtil, LockedUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LockedUtil, Inheritance.upcast(?*LockedUtil, LockedUtil.instance));
     }
     
 
     pub fn isLocked(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn isLockedFeature(self: *Self, lockableFeatrue: ?*LockableFeature) bool {
         _ = lockableFeatrue;
-        _ = self;
+        _ = &self;
         return false;
     }
 };

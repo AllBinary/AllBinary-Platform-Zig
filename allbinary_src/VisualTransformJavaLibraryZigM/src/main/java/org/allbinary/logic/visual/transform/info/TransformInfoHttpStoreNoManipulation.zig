@@ -22,6 +22,7 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 // const PageContext = @import("javax/servlet/jsp/PageContext.zig").PageContext;
 const TransformInfoObjectConfigNoManipulationFactory = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigNoManipulationFactory.zig").TransformInfoObjectConfigNoManipulationFactory;
 const TransformInfoHttpStore = @import("org/allbinary/logic/visual/transform/info/TransformInfoHttpStore.zig").TransformInfoHttpStore;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoHttpStoreNoManipulation = struct {
     const Self = @This();
@@ -32,9 +33,15 @@ pub const TransformInfoHttpStoreNoManipulation = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(TransformInfoHttpStore, "create2", .{ propertiesHashMap, pageContext }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ propertiesHashMap, pageContext });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -48,8 +55,8 @@ pub const TransformInfoHttpStoreNoManipulation = struct {
     // throws Exception
     pub fn setObjectConfig(self: *Self, value: ?*String) void {
         _ = value;
-        _ = self;
-        std.debug.panic("{any}", .{exception: { _ = String.literal("Should not set from config"); break :exception error.Exception; }});
+        _ = &self;
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Should not set from config") }; break :exception error.Exception; }});
     }
 };
 

@@ -47,47 +47,53 @@ pub const CompoundIndexedAnimation = struct {
     pub fn create2(animationInterfaceArray: []?*Animation, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(animationInterfaceArray, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, animationInterfaceArray: []?*Animation, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.animationInterfaceArray = animationInterfaceArray;
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @as(i32, @intCast(this.animationInterfaceArray.len)) }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]);
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
         _ = Inheritance.call(indexedAnimation.?, "setFrame", .{ index });
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]);
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
         return Inheritance.receiver(indexedAnimation.?, "getFrame").getFrame();
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]);
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
         return Inheritance.receiver(indexedAnimation.?, "getSize").getSize();
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]);
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
         _ = Inheritance.receiver(indexedAnimation.?, "previousFrame").previousFrame();
     }
     
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     
@@ -109,7 +115,7 @@ pub const CompoundIndexedAnimation = struct {
     
 
     pub fn getCurrentAnimation(self: *Self) ?*IndexedAnimation {
-        return Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]);
+        return Inheritance.upcast(?*IndexedAnimation, Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())])));
     }
     
 

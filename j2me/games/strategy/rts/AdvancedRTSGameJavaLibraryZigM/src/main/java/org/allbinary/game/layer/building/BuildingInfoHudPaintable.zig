@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const NumberStringHud = @import("org/allbinary/game/ag/layer/hud/basic/NumberStringHud.zig").NumberStringHud;
 const NumberStringHudFactory = @import("org/allbinary/game/ag/layer/hud/basic/NumberStringHudFactory.zig").NumberStringHudFactory;
 const SelectionHudPaintable = @import("org/allbinary/game/layer/SelectionHudPaintable.zig").SelectionHudPaintable;
@@ -32,6 +32,7 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 const MyFontProcessor = @import("org/allbinary/graphics/font/MyFontProcessor.zig").MyFontProcessor;
 const MathUtil = @import("org/allbinary/logic/math/MathUtil.zig").MathUtil;
 const BuildingLayer = @import("org/allbinary/game/layer/building/BuildingLayer.zig").BuildingLayer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BuildingInfoHudPaintable = struct {
     const Self = @This();
@@ -45,11 +46,19 @@ pub const BuildingInfoHudPaintable = struct {
     maxHealthHud: ?*NumberStringHud = null,
     rtsLayer: ?*PathFindingLayerInterface = null,
     currentHealth: i32 = 0,
-    var instance: ?*BuildingInfoHudPaintable = undefined;
+    var instance: ?*BuildingInfoHudPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = BuildingInfoHudPaintable.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(SelectionHudPaintable);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -59,155 +68,66 @@ pub const BuildingInfoHudPaintable = struct {
         
         
         
-        this.rtsLayer = Inheritance.upcast(?*PathFindingLayerInterface, NullPathFindingLayer.NULL_PATH_FINDING_LAYER);
+        this.rtsLayer = Inheritance.upcast(?*PathFindingLayerInterface, (jclinit_N66365: { Inheritance.clinit(NullPathFindingLayer); break :jclinit_N66365 Inheritance.Declaring(NullPathFindingLayer, "NULL_PATH_FINDING_LAYER").NULL_PATH_FINDING_LAYER; }));
         this.currentHealth = 0;
     }
     
 
     pub fn getInstance() ?*BuildingInfoHudPaintable {
-        return Inheritance.upcast(?*BuildingInfoHudPaintable, BuildingInfoHudPaintable.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*BuildingInfoHudPaintable, Inheritance.upcast(?*BuildingInfoHudPaintable, BuildingInfoHudPaintable.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = SelectionHudPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const numberStringHudFactory: ?*NumberStringHudFactory = Inheritance.upcast(?*NumberStringHudFactory, NumberStringHudFactory.getInstance());
-        var productivityHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, numberStringHudFactory.?.NULL_NUMBER_STRING_HUD);
-        var efficiencyHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, numberStringHudFactory.?.NULL_NUMBER_STRING_HUD);
-        var healthHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, numberStringHudFactory.?.NULL_NUMBER_STRING_HUD);
-        var maxHealthHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, numberStringHudFactory.?.NULL_NUMBER_STRING_HUD);
+        var productivityHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, Inheritance.fieldPointer(numberStringHudFactory.?, "NULL_NUMBER_STRING_HUD").*);
+        var efficiencyHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, Inheritance.fieldPointer(numberStringHudFactory.?, "NULL_NUMBER_STRING_HUD").*);
+        var healthHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, Inheritance.fieldPointer(numberStringHudFactory.?, "NULL_NUMBER_STRING_HUD").*);
+        var maxHealthHud: ?*NumberStringHud = Inheritance.upcast(?*NumberStringHud, Inheritance.fieldPointer(numberStringHudFactory.?, "NULL_NUMBER_STRING_HUD").*);
         { // try
-            var index: i32 = 0;
             const basicHudFactory: ?*BasicHudFactory = Inheritance.upcast(?*BasicHudFactory, BasicHudFactory.getInstance());
             const basicColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.receiver(this, "getBasicColorP").getBasicColorP());
             const textX: i32 = Inheritance.fieldPointer(this, "textX").*;
             const y: i32 = Inheritance.fieldPointer(this, "y").*;
-            const firstIndex: i32 = index;
-            const ProductivityNumberStringHud = struct {
-                const Self = @This();
-                pub const java_name = "org.allbinary.game.layer.building.ProductivityNumberStringHud";
-                base: NumberStringHud = undefined,
-                
-
-                pub fn create() *Self {
-                    const this = allocator.create(Self) catch unreachable;
-                    this.* = .{};
-                    this.base = Inheritance.callStatic(SelectionHudPaintable, "create6", .{ String.literal("Productivity:"), 999, Inheritance.fieldPointer(this, "basicHudFactory").*.?.ABSOLUTE, Inheritance.fieldPointer(this, "basicHudFactory").*.?.HORIZONTAL, 0, Inheritance.fieldPointer(this, "basicColor").* }).*;
-                    Inheritance.bindOverrides(this);
-                    return this;
-                }
-                
-
-                pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-                    const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-                    Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.fieldPointer(self, "textX").*);
-                    Inheritance.fieldPointer(self, "updateMaxHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxHeight").*), Inheritance.fieldPointer(self, "y").* + ((Inheritance.fieldPointer(self, "firstIndex").* + 1) * font.?.getHeight()));
-                    _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
-                }
-            };
-            productivityHud = Inheritance.upcast(@TypeOf(productivityHud), ProductivityNumberStringHud.create());
-            index += 1;
-            const secondIndex: i32 = index;
-            const EfficiencyNumberStringHud = struct {
-                const Self = @This();
-                pub const java_name = "org.allbinary.game.layer.building.EfficiencyNumberStringHud";
-                base: NumberStringHud = undefined,
-                
-
-                pub fn create() *Self {
-                    const this = allocator.create(Self) catch unreachable;
-                    this.* = .{};
-                    this.base = Inheritance.callStatic(SelectionHudPaintable, "create6", .{ String.literal("Efficiency:"), 999, Inheritance.fieldPointer(this, "basicHudFactory").*.?.ABSOLUTE, Inheritance.fieldPointer(this, "basicHudFactory").*.?.HORIZONTAL, 0, Inheritance.fieldPointer(this, "basicColor").* }).*;
-                    Inheritance.bindOverrides(this);
-                    return this;
-                }
-                
-
-                pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-                    _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
-                    const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-                    Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.fieldPointer(self, "textX").*);
-                    Inheritance.fieldPointer(self, "updateMaxHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxHeight").*), Inheritance.fieldPointer(self, "y").* + ((Inheritance.fieldPointer(self, "secondIndex").* + 1) * font.?.getHeight()));
-                }
-            };
-            efficiencyHud = Inheritance.upcast(@TypeOf(efficiencyHud), EfficiencyNumberStringHud.create());
-            index += 1;
-            const HEALTH: ?*String = this.HEALTH;
-            const thirdIndex: i32 = index;
-            const HealthNumberStringHud = struct {
-                const Self = @This();
-                pub const java_name = "org.allbinary.game.layer.building.HealthNumberStringHud";
-                base: NumberStringHud = undefined,
-                
-
-                pub fn create() *Self {
-                    const this = allocator.create(Self) catch unreachable;
-                    this.* = .{};
-                    this.base = Inheritance.callStatic(SelectionHudPaintable, "create6", .{ this.HEALTH, 99999, Inheritance.fieldPointer(this, "basicHudFactory").*.?.ABSOLUTE, Inheritance.fieldPointer(this, "basicHudFactory").*.?.HORIZONTAL, 0, Inheritance.fieldPointer(this, "basicColor").* }).*;
-                    Inheritance.bindOverrides(this);
-                    return this;
-                }
-                
-
-                pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-                    const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-                    Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.fieldPointer(self, "textX").*);
-                    Inheritance.fieldPointer(self, "updateMaxHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxHeight").*), Inheritance.fieldPointer(self, "y").* + ((Inheritance.fieldPointer(self, "thirdIndex").* + 1) * font.?.getHeight()));
-                    _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
-                }
-            };
-            const totalLength: i32 = HEALTH.?.length() + 1;
-            healthHud = Inheritance.upcast(@TypeOf(healthHud), HealthNumberStringHud.create());
-            const fourthIndex: i32 = index;
-            const MaxHealthNumberStringHud = struct {
-                const Self = @This();
-                pub const java_name = "org.allbinary.game.layer.building.MaxHealthNumberStringHud";
-                base: NumberStringHud = undefined,
-                
-
-                pub fn create() *Self {
-                    const this = allocator.create(Self) catch unreachable;
-                    this.* = .{};
-                    this.base = Inheritance.callStatic(SelectionHudPaintable, "create6", .{ String.literal("/ "), 99999, Inheritance.fieldPointer(this, "basicHudFactory").*.?.ABSOLUTE, Inheritance.fieldPointer(this, "basicHudFactory").*.?.HORIZONTAL, 0, Inheritance.fieldPointer(this, "basicColor").* }).*;
-                    Inheritance.bindOverrides(this);
-                    return this;
-                }
-                
-
-                pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-                    _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
-                    const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-                    Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.fieldPointer(self, "textX").* + (Inheritance.fieldPointer(self, "totalLength").* * font.?.getHeight()));
-                    Inheritance.fieldPointer(self, "updateMaxHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxHeight").*), Inheritance.fieldPointer(self, "y").* + ((Inheritance.fieldPointer(self, "fourthIndex").* + 1) * font.?.getHeight()));
-                }
-            };
-            maxHealthHud = Inheritance.upcast(@TypeOf(maxHealthHud), MaxHealthNumberStringHud.create());
+            productivityHud = Inheritance.upcast(@TypeOf(productivityHud), Inheritance.callStatic(BuildingNumberHud, "create9", .{ String.literal("Productivity:"), 999, basicHudFactory, basicColor, textX, y, 1, 0, true }));
+            efficiencyHud = Inheritance.upcast(@TypeOf(efficiencyHud), Inheritance.callStatic(BuildingNumberHud, "create9", .{ String.literal("Efficiency:"), 999, basicHudFactory, basicColor, textX, y, 2, 0, false }));
+            healthHud = Inheritance.upcast(@TypeOf(healthHud), Inheritance.callStatic(BuildingNumberHud, "create9", .{ this.HEALTH, 99999, basicHudFactory, basicColor, textX, y, 3, 0, true }));
+            maxHealthHud = Inheritance.upcast(@TypeOf(maxHealthHud), Inheritance.callStatic(BuildingNumberHud, "create9", .{ String.literal("/ "), 99999, basicHudFactory, basicColor, textX, y, 3, this.HEALTH.?.length() + 1, false }));
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(this.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, this, commonStrings.?.CONSTRUCTOR, e });
+//             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
         this.productivityHud = productivityHud;
         this.efficiencyHud = efficiencyHud;
         this.healthHud = healthHud;
         this.maxHealthHud = maxHealthHud;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         const totalLength: i32 = self.HEALTH.?.length() + Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ self.currentHealth });
-        _ = Inheritance.call(self.maxHealthHud.?, "setX", .{ Inheritance.fieldPointer(self, "textX").* + Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, totalLength }) });
+        _ = Inheritance.call(self.maxHealthHud.?, "setX", .{ Inheritance.plus(Inheritance.fieldPointer(self, "textX").*, Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, totalLength })) });
         Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), MyFontProcessor.getInstance());
     }
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         _ = Inheritance.call(self.productivityHud.?, "setBasicColorP", .{ basicColor });
         _ = Inheritance.call(self.efficiencyHud.?, "setBasicColorP", .{ basicColor });
         _ = Inheritance.call(self.healthHud.?, "setBasicColorP", .{ basicColor });
@@ -216,7 +136,7 @@ pub const BuildingInfoHudPaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
         _ = Inheritance.call(self.productivityHud.?, "paint", .{ graphics });
         _ = Inheritance.call(self.efficiencyHud.?, "paint", .{ graphics });
@@ -227,11 +147,11 @@ pub const BuildingInfoHudPaintable = struct {
     
 
     pub fn updateSelectionInfo(self: *Self) void {
-        const buildingLayer: ?*BuildingLayer = Inheritance.cast(?*BuildingLayer, self.rtsLayer);
+        const buildingLayer: ?*BuildingLayer = Inheritance.upcast(?*BuildingLayer, Inheritance.cast(?*BuildingLayer, self.rtsLayer));
         _ = Inheritance.call(self, "setName", .{ Inheritance.receiver(buildingLayer.?, "getName").getName() });
         _ = Inheritance.call(self, "setAnimationInterface", .{ Inheritance.receiver(buildingLayer.?, "getVerticleBuildAnimationInterface").getVerticleBuildAnimationInterface() });
         _ = Inheritance.call(self.productivityHud.?, "set", .{ Inheritance.receiver(buildingLayer.?, "getProductivity").getProductivity() });
-        _ = Inheritance.call(self.efficiencyHud.?, "set", .{ (divide_N70037: { const left_N70037 = Inheritance.receiver(buildingLayer.?, "getEfficiency").getEfficiency(); const right_N70037 = 100; break :divide_N70037 if (comptime @typeInfo(@TypeOf(left_N70037)) == .int or @TypeOf(left_N70037) == comptime_int) @divTrunc(left_N70037, right_N70037) else left_N70037 / right_N70037; }) });
+        _ = Inheritance.call(self.efficiencyHud.?, "set", .{ Inheritance.divide(Inheritance.receiver(buildingLayer.?, "getEfficiency").getEfficiency(), 100) });
         self.currentHealth = Inheritance.receiverOf(Inheritance.receiver(buildingLayer.?, "getHealthInterface").getHealthInterface().?, "getHealth").getHealth();
         _ = Inheritance.call(self.healthHud.?, "set", .{ self.currentHealth });
         Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), Inheritance.fieldPointer(self, "updateMyFontProcessor").*);
@@ -242,5 +162,58 @@ pub const BuildingInfoHudPaintable = struct {
     pub fn setRtsLayer(self: *Self, rtsLayer: ?*PathFindingLayerInterface) void {
         self.rtsLayer = rtsLayer;
     }
+    pub const BuildingNumberHud = struct {
+        const Self1 = @This();
+        pub const java_name = "org.allbinary.game.layer.building.BuildingNumberHud";
+        base: NumberStringHud = undefined,
+        baseTextX: i32 = 0,
+        baseY: i32 = 0,
+        row: i32 = 0,
+        prefixLength: i32 = 0,
+        positionBeforeMeasurement: bool = false,
+
+    fn initFields(this: *Self1) void {
+        _ = this;
+            
+            
+            
+            
+            
+    }
+        
+
+        pub fn create9(label: ?*String, maximum: i32, basicHudFactory: ?*BasicHudFactory, basicColor: ?*BasicColor, baseTextX: i32, baseY: i32, row: i32, prefixLength: i32, positionBeforeMeasurement: bool) *Self1 {
+            const this = allocator.create(Self1) catch unreachable;
+            this.* = .{};
+            Inheritance.setDynamic(this);
+            this.jinit9(label, maximum, basicHudFactory, basicColor, baseTextX, baseY, row, prefixLength, positionBeforeMeasurement);
+            return this;
+        }
+
+        pub fn jinit9(this: *Self1, label: ?*String, maximum: i32, basicHudFactory: ?*BasicHudFactory, basicColor: ?*BasicColor, baseTextX: i32, baseY: i32, row: i32, prefixLength: i32, positionBeforeMeasurement: bool) void {
+            _ = &this;
+            Inheritance.construct(&this.base, "create6", .{ label, maximum, Inheritance.fieldPointer(basicHudFactory.?, "ABSOLUTE").*, Inheritance.fieldPointer(basicHudFactory.?, "HORIZONTAL").*, 0, basicColor });
+            this.initFields();
+            this.baseTextX = baseTextX;
+            this.baseY = baseY;
+            this.row = row;
+            this.prefixLength = prefixLength;
+            this.positionBeforeMeasurement = positionBeforeMeasurement;
+            Inheritance.bindOverrides(this);
+        }
+        
+
+        pub fn updateMeasurement(self: *Self1, graphics: ?*Graphics) void {
+            if (!self.positionBeforeMeasurement) {
+                _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
+            }
+            const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+            Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), self.baseTextX + Inheritance.arithmetic(.multiply, self.prefixLength, font.?.getHeight()));
+            Inheritance.fieldPointer(self, "updateMaxHeight").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxHeight").*), self.baseY + Inheritance.arithmetic(.multiply, self.row, font.?.getHeight()));
+            if (self.positionBeforeMeasurement) {
+                _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
+            }
+        }
+    };
 };
 

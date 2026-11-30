@@ -24,6 +24,7 @@ const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const HitPointGameObjectInterface = @import("org/allbinary/input/automation/module/game/HitPointGameObjectInterface.zig").HitPointGameObjectInterface;
 const MeteredGameObject = @import("org/allbinary/input/automation/module/game/MeteredGameObject.zig").MeteredGameObject;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const HitPointGameObject = struct {
     const Self = @This();
@@ -49,25 +50,31 @@ pub const HitPointGameObject = struct {
     pub fn create4(bufferedImage: []?*BufferedImage, minX: ?*Integer, maxX: ?*Integer, y: ?*Integer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MeteredGameObject, "create4", .{ bufferedImage, minX, maxX, y }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(bufferedImage, minX, maxX, y);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, bufferedImage: []?*BufferedImage, minX: ?*Integer, maxX: ?*Integer, y: ?*Integer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ bufferedImage, minX, maxX, y });
         this.initFields();
-        if (Inheritance.receiverOf(Inheritance.receiver(this, "getRatios").getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue() < 1.0) {
+        if (Inheritance.number(f32, Inheritance.receiverOf(Inheritance.receiver(this, "getRatios").getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue()) < 1.0) {
             _ = Inheritance.call(this, "setDamaged", .{ true });
         } else {
             _ = Inheritance.call(this, "setDamaged", .{ false });
         }
-        if (Inheritance.receiverOf(Inheritance.receiver(this, "getRatios").getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue() > 0.25) {
+        if (Inheritance.number(f32, Inheritance.receiverOf(Inheritance.receiver(this, "getRatios").getRatios()[@intCast(@as(i32, @intCast(bufferedImage.len)) - 1)].?, "doubleValue").doubleValue()) > 0.25) {
             this.closeDeath = false;
         } else {
             this.closeDeath = true;
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn isMoreThan(self: *Self, aFloat: f32) bool {
-        if (Inheritance.receiverOf(Inheritance.receiver(self, "getRatios").getRatios()[@intCast(@as(i32, @intCast(Inheritance.receiver(self, "getRatios").getRatios().len)) - 1)].?, "doubleValue").doubleValue() > aFloat) {
+        if (Inheritance.number(f32, Inheritance.receiverOf(Inheritance.receiver(self, "getRatios").getRatios()[@intCast(@as(i32, @intCast(Inheritance.receiver(self, "getRatios").getRatios().len)) - 1)].?, "doubleValue").doubleValue()) > aFloat) {
             return true;
         } else {
             return false;
@@ -99,11 +106,11 @@ pub const HitPointGameObject = struct {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.HP_LABEL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.base.toString() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.IS_DAMAGED_LABEL });
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isDamaged() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.IS_CLOSE_DEATH_LABEL });
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isCloseDeath() });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

@@ -25,6 +25,7 @@ const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInt
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const FtpConfigurationData = @import("org/allbinary/logic/communication/ftp/configuration/FtpConfigurationData.zig").FtpConfigurationData;
 const FtpConfigurationInterface = @import("org/allbinary/logic/communication/ftp/configuration/FtpConfigurationInterface.zig").FtpConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FtpConfigurationMapping = struct {
     const Self = @This();
@@ -41,26 +42,32 @@ pub const FtpConfigurationMapping = struct {
     pub fn create1(ftpConfigurationInterface: ?*FtpConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(ftpConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, ftpConfigurationInterface: ?*FtpConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.ftpConfigurationInterface = ftpConfigurationInterface;
-        return this;
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ FtpConfigurationData.SERVER, self.ftpConfigurationInterface.?.getServer() });
-        _ = Inheritance.call(hashMap.?, "put", .{ FtpConfigurationData.USERNAME, self.ftpConfigurationInterface.?.getUserName() });
-        _ = Inheritance.call(hashMap.?, "put", .{ FtpConfigurationData.PASSWORD, self.ftpConfigurationInterface.?.getPassword() });
-        _ = Inheritance.call(hashMap.?, "put", .{ FtpConfigurationData.PATH, self.ftpConfigurationInterface.?.getPath() });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65908: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N65908 Inheritance.Declaring(FtpConfigurationData, "SERVER").SERVER; }), self.ftpConfigurationInterface.?.getServer() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65966: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N65966 Inheritance.Declaring(FtpConfigurationData, "USERNAME").USERNAME; }), self.ftpConfigurationInterface.?.getUserName() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66024: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66024 Inheritance.Declaring(FtpConfigurationData, "PASSWORD").PASSWORD; }), self.ftpConfigurationInterface.?.getPassword() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66082: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66082 Inheritance.Declaring(FtpConfigurationData, "PATH").PATH; }), self.ftpConfigurationInterface.?.getPath() });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, FtpConfigurationData.NAME);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, (jclinit_N66165: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66165 Inheritance.Declaring(FtpConfigurationData, "NAME").NAME; })));
     }
     
 
@@ -71,7 +78,7 @@ pub const FtpConfigurationMapping = struct {
         _ = Inheritance.call(vector.?, "add", .{ self.ftpConfigurationInterface.?.getUserName() });
         _ = Inheritance.call(vector.?, "add", .{ self.ftpConfigurationInterface.?.getPassword() });
         _ = Inheritance.call(vector.?, "add", .{ self.ftpConfigurationInterface.?.getPath() });
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

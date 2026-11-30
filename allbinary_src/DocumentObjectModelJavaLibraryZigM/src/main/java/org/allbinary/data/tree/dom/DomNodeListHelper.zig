@@ -31,7 +31,13 @@ pub const DomNodeListHelper = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -44,7 +50,7 @@ pub const DomNodeListHelper = struct {
             _ = Inheritance.call(vector.?, "add", .{ Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ Inheritance.call(nodeList.?, "item", .{ index }) }) });
             }
         }
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

@@ -24,22 +24,37 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 pub const ImageModifierUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageModifierUtil";
-    var instance: ?*ImageModifierUtil = undefined;
+    var instance: ?*ImageModifierUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageModifierUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstanceOrCreate() ?*ImageModifierUtil {
-        return Inheritance.upcast(?*ImageModifierUtil, ImageModifierUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageModifierUtil, Inheritance.upcast(?*ImageModifierUtil, ImageModifierUtil.instance));
     }
     
 
@@ -48,7 +63,7 @@ pub const ImageModifierUtil = struct {
         _ = image;
         _ = imageIndex;
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -57,7 +72,7 @@ pub const ImageModifierUtil = struct {
         _ = image;
         _ = imageIndex;
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -66,12 +81,12 @@ pub const ImageModifierUtil = struct {
         _ = image;
         _ = imageIndex;
         _ = alphaInt;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getImageArray(self: *Self, originalImageArray: []?*Image) []?*Image {
-        _ = self;
+        _ = &self;
         return originalImageArray;
     }
     
@@ -80,12 +95,12 @@ pub const ImageModifierUtil = struct {
         _ = imageArray;
         _ = index;
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

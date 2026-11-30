@@ -44,11 +44,18 @@ pub const LicenseInitInfoUtil = struct {
     ABOUT: ?*String = null,
     PRIVACY_POLICY: ?*String = null,
     filePath: ?*String = null,
-    var instance: ?*LicenseInitInfoUtil = undefined;
+    var instance: ?*LicenseInitInfoUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = LicenseInitInfoUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -61,15 +68,23 @@ pub const LicenseInitInfoUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*LicenseInitInfoUtil {
-        return Inheritance.upcast(?*LicenseInitInfoUtil, LicenseInitInfoUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*LicenseInitInfoUtil, Inheritance.upcast(?*LicenseInitInfoUtil, LicenseInitInfoUtil.instance));
     }
     
 
@@ -153,9 +168,9 @@ pub const LicenseInitInfoUtil = struct {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(NEXT_FILE, Inheritance.call(initInfo.?, "getServer", .{ index })), self, METHOD_NAME });
                     }
                 }
-                return initInfo;
+                return Inheritance.upcast(?*LicenseInitInfo, initInfo);
             } else {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Could Not Load License InitInfo: "), self.INITFILENAME); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Could Not Load License InitInfo: "), self.INITFILENAME) }; break :exception error.Exception; }});
             }
         }
         // catch (Exception e):
@@ -164,12 +179,12 @@ pub const LicenseInitInfoUtil = struct {
 //             }
 //             // catch (Exception e2):
 // //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("LicenseInitInfo Read Retry: "), self.INITFILENAME), self, String.literal("readAgain()"), e2 });
-//             std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("LicenseInitInfo Read Error: "), self.INITFILENAME); break :exception error.Exception; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("LicenseInitInfo Read Error: "), self.INITFILENAME) }; break :exception error.Exception; }});
     }
     
 
     pub fn getFilePath(self: *Self) ?*String {
-        return self.filePath;
+        return Inheritance.upcast(?*String, self.filePath);
     }
 };
 

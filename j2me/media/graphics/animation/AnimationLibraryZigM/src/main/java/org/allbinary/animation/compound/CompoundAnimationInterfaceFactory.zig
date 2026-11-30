@@ -43,10 +43,16 @@ pub const CompoundAnimationInterfaceFactory = struct {
     pub fn create2(basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(basicAnimationInterfaceFactoryInterfaceArray, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         this.basicAnimationInterfaceFactoryInterfaceArrayP = basicAnimationInterfaceFactoryInterfaceArray;
         this.animationBehaviorFactory = animationBehaviorFactory;
-        return this;
     }
     
 
@@ -66,14 +72,14 @@ pub const CompoundAnimationInterfaceFactory = struct {
 
     pub fn createArray(self: *Self, size: i32) []?*Animation {
         _ = size;
-        _ = self;
+        _ = &self;
         return Inheritance.fieldPointer(NullAnimationFactory.getFactoryInstance().?, "EMPTY_ARRAY").*;
     }
     
 
     pub fn createAnimation(self: *Self, animationInterfaceArray: []?*Animation) ?*Animation {
         _ = animationInterfaceArray;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
     }
     

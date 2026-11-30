@@ -26,25 +26,41 @@ pub const HighScoreCommandsFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoreCommandsFactory";
     base: HighScoreCommandsBaseFactory = undefined,
-    var instance: ?*HighScoreCommandsFactory = undefined;
+    var instance: ?*HighScoreCommandsFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HighScoreCommandsFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(HighScoreCommandsBaseFactory);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*HighScoreCommandsFactory {
-        return Inheritance.upcast(?*HighScoreCommandsFactory, HighScoreCommandsFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HighScoreCommandsFactory, Inheritance.upcast(?*HighScoreCommandsFactory, HighScoreCommandsFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HighScoreCommandsBaseFactory, "create1", .{ @constCast(&[_]?*Command{ Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "PERSONAL").*), Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "WORLD").*) })[0..] }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ @constCast(&[_]?*Command{ Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "PERSONAL").*), Inheritance.upcast(?*Command, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "WORLD").*) })[0..] });
+        Inheritance.bindOverrides(this);
     }
 };
 

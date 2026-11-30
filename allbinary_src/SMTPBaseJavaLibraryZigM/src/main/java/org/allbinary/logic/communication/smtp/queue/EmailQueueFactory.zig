@@ -24,23 +24,38 @@ const EmailQueueInterface = @import("org/allbinary/logic/communication/smtp/queu
 pub const EmailQueueFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.smtp.queue.EmailQueueFactory";
-    var emailQueueInterface: ?*EmailQueueInterface = undefined;
+    var emailQueueInterface: ?*EmailQueueInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        emailQueueInterface = Inheritance.cast(?*EmailQueueInterface, BasicEmailQueue.getInstance());
+        emailQueueInterface = Inheritance.upcast(?*EmailQueueInterface, Inheritance.cast(?*EmailQueueInterface, BasicEmailQueue.getInstance()));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*EmailQueueInterface {
-        return Inheritance.upcast(?*EmailQueueInterface, EmailQueueFactory.emailQueueInterface);
+        Self.jclinit();
+        return Inheritance.upcast(?*EmailQueueInterface, Inheritance.upcast(?*EmailQueueInterface, EmailQueueFactory.emailQueueInterface));
     }
 };
 

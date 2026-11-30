@@ -32,11 +32,18 @@ pub const CellPositionFactory = struct {
     cellPositionArray: [][]?*CellPosition = &.{},
     columns: i32 = 0,
     rows: i32 = 0,
-    var SINGLETON: ?*CellPositionFactory = undefined;
+    var SINGLETON: ?*CellPositionFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = CellPositionFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,15 +56,23 @@ pub const CellPositionFactory = struct {
     
 
     pub fn getInstance() ?*CellPositionFactory {
-        return Inheritance.upcast(?*CellPositionFactory, CellPositionFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*CellPositionFactory, Inheritance.upcast(?*CellPositionFactory, CellPositionFactory.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -93,7 +108,7 @@ pub const CellPositionFactory = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("columns: ") }).?, "appendint", .{ self.getColumns() }).?, "append", .{ String.literal(" rows: ") }).?, "appendint", .{ self.getRows() }).?, "append", .{ String.literal(" col: ") }).?, "appendint", .{ i_column }).?, "append", .{ String.literal(" row: ") }).?, "appendint", .{ i_row }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
-//             return self.NONE;
+//             return Inheritance.upcast(?*CellPosition, self.NONE);
     }
     
 
@@ -103,7 +118,7 @@ pub const CellPositionFactory = struct {
             cellPositionCanBeNull = Inheritance.callStatic(CellPosition, "create4", .{ i_column, i_row, self.columns, self.rows });
             self.cellPositionArray[@intCast(i_column)][@intCast(i_row)] = Inheritance.upcast(@TypeOf(self.cellPositionArray[@intCast(i_column)][@intCast(i_row)]), cellPositionCanBeNull);
         }
-        return cellPositionCanBeNull;
+        return Inheritance.upcast(?*CellPosition, cellPositionCanBeNull);
     }
     
 

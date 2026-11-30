@@ -41,9 +41,15 @@ pub const BasicGraphicsPipeline = struct {
     pub fn create1(points: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(points);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, points: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         this.pointBasicArrayList = points;
-        return this;
     }
     
 
@@ -53,7 +59,7 @@ pub const BasicGraphicsPipeline = struct {
     
 
     pub fn createMatrix(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -66,7 +72,7 @@ pub const BasicGraphicsPipeline = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            secondPoint = Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]);
+            secondPoint = Inheritance.upcast(@TypeOf(secondPoint), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]));
             if (secondPoint.?.getX() != 1000) {
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ Inheritance.call(pointFactory.?, "createXY", .{ secondPoint.?.getX() + x, secondPoint.?.getY() + y }) });
             } else {
@@ -99,14 +105,14 @@ pub const BasicGraphicsPipeline = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            secondPoint = Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]);
+            secondPoint = Inheritance.upcast(@TypeOf(secondPoint), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]));
             if (secondPoint.?.getX() != 1000) {
                 sin = Inheritance.call(self.noDecimalTrigTable.?, "sin", .{ angle });
                 cos = Inheritance.call(self.noDecimalTrigTable.?, "cos", .{ angle });
                 y = Inheritance.arithmetic(.multiply, secondPoint.?.getY(), sin);
                 secondX = Inheritance.arithmetic(.subtract, (Inheritance.arithmetic(.multiply, secondPoint.?.getX(), cos)), y);
                 secondY = Inheritance.plus((Inheritance.arithmetic(.multiply, secondPoint.?.getX(), sin)), (Inheritance.arithmetic(.multiply, secondPoint.?.getY(), cos)));
-                point = Inheritance.upcast(@TypeOf(point), Inheritance.call(pointFactory.?, "createXY", .{ @divTrunc(@as(i32, @intCast(secondX)), 10000), @divTrunc(@as(i32, @intCast(secondY)), 10000) }));
+                point = Inheritance.upcast(@TypeOf(point), Inheritance.call(pointFactory.?, "createXY", .{ @divTrunc(Inheritance.number(i32, secondX), 10000), @divTrunc(Inheritance.number(i32, secondY), 10000) }));
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ point });
             } else {
                 _ = Inheritance.call(newBasicArrayList.?, "add", .{ secondPoint });
@@ -129,7 +135,7 @@ pub const BasicGraphicsPipeline = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            secondPoint = Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]);
+            secondPoint = Inheritance.upcast(@TypeOf(secondPoint), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(self.pointBasicArrayList.?, "objectArray").*[@intCast(index)]));
             if (secondPoint.?.getX() != 1000) {
                 newX = 0;
                 if (Inheritance.arithmetic(.greater, secondPoint.?.getX(), halfWidth)) {
@@ -149,7 +155,7 @@ pub const BasicGraphicsPipeline = struct {
     
 
     pub fn getMatrix(self: *Self) ?*BasicArrayList {
-        return self.pointBasicArrayList;
+        return Inheritance.upcast(?*BasicArrayList, self.pointBasicArrayList);
     }
 };
 

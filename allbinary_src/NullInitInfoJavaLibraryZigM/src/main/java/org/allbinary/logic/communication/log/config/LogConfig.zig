@@ -26,11 +26,12 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const LogConfigData = @import("org/allbinary/logic/communication/log/config/LogConfigData.zig").LogConfigData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LogConfig = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.config.LogConfig";
-    isEnabled: bool = false,
+    isEnabled_Field: bool = false,
     name: ?*String = null,
     description: ?*String = null,
     path: ?*String = null,
@@ -49,61 +50,73 @@ pub const LogConfig = struct {
     pub fn create4(aName: ?*String, aDescription: ?*String, aPath: ?*String, aFileName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(aName, aDescription, aPath, aFileName);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, aName: ?*String, aDescription: ?*String, aPath: ?*String, aFileName: ?*String) void {
+        _ = &this;
         this.initFields();
-        this.isEnabled = false;
+        this.isEnabled_Field = false;
         this.name = aName;
         this.description = aDescription;
         this.path = aPath;
         this.fileName = aFileName;
-        return this;
     }
     
 
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        const enabledValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ EntryData.getInstance().?.ENABLE, node.?.getChildNodes() }));
-        const isEnabledString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ enabledValueNode }));
-        this.isEnabled = Inheritance.call(BooleanUtil.getInstance().?, "getFromString", .{ isEnabledString });
-        const logConfigData: ?*LogConfigData = Inheritance.upcast(?*LogConfigData, LogConfigData.getInstance());
-        const nameValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ logConfigData.?.NAME, node.?.getChildNodes() }));
-        this.name = Inheritance.upcast(@TypeOf(this.name), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ nameValueNode }));
-        const descriptionValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ logConfigData.?.DESCRIPTION, node.?.getChildNodes() }));
-        this.description = Inheritance.upcast(@TypeOf(this.description), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ descriptionValueNode }));
-        const fileValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ logConfigData.?.FILE, node.?.getChildNodes() }));
-        this.fileName = Inheritance.upcast(@TypeOf(this.fileName), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ fileValueNode }));
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        this.initFields();
+        const enabledValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "ENABLE").*, node.?.getChildNodes() }));
+        const isEnabledString: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ enabledValueNode }));
+        this.isEnabled_Field = Inheritance.call(BooleanUtil.getInstance().?, "getFromString", .{ isEnabledString });
+        const logConfigData: ?*LogConfigData = Inheritance.upcast(?*LogConfigData, LogConfigData.getInstance());
+        const nameValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(logConfigData.?, "NAME").*, node.?.getChildNodes() }));
+        this.name = Inheritance.upcast(@TypeOf(this.name), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ nameValueNode }));
+        const descriptionValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(logConfigData.?, "DESCRIPTION").*, node.?.getChildNodes() }));
+        this.description = Inheritance.upcast(@TypeOf(this.description), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ descriptionValueNode }));
+        const fileValueNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ Inheritance.fieldPointer(logConfigData.?, "FILE").*, node.?.getChildNodes() }));
+        this.fileName = Inheritance.upcast(@TypeOf(this.fileName), Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ fileValueNode }));
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn isEnabled(self: *Self) bool {
-        return self.isEnabled;
+        return self.isEnabled_Field;
     }
     
 
     pub fn enable(self: *Self) void {
-        self.isEnabled = true;
+        self.isEnabled_Field = true;
     }
     
 
     pub fn disable(self: *Self) void {
-        self.isEnabled = false;
+        self.isEnabled_Field = false;
     }
     
 
     pub fn getDescription(self: *Self) ?*String {
-        return self.description;
+        return Inheritance.upcast(?*String, self.description);
     }
     
 
     pub fn getFileName(self: *Self) ?*String {
-        return self.fileName;
+        return Inheritance.upcast(?*String, self.fileName);
     }
     
 
@@ -129,9 +142,9 @@ pub const LogConfig = struct {
 
     // throws Exception
     pub fn getTypeVector(self: *Self) ?*BasicArrayList {
-        _ = self;
+        _ = &self;
         const logKeyVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        return logKeyVector;
+        return Inheritance.upcast(?*BasicArrayList, logKeyVector);
     }
 };
 

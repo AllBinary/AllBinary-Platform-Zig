@@ -31,7 +31,13 @@ pub const FilePathUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -41,10 +47,10 @@ pub const FilePathUtil = struct {
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
         const filePathData: ?*FilePathData = Inheritance.upcast(?*FilePathData, FilePathData.getInstance());
         if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ path })) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(filePathData.?, "PATH_START").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(filePathData.?, "PATH_START").*));
         }
         path = Inheritance.upcast(@TypeOf(path), Inheritance.call(path.?, "replace", .{ Inheritance.fieldPointer(abPathData.?, "SEPARATORCHAR").*, Inheritance.fieldPointer(filePathData.?, "SEPARATORCHAR").* }));
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
 };
 

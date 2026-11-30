@@ -34,9 +34,15 @@ pub const BasicArrayListPool = struct {
     pub fn create1(cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbstractArrayListPool, "create1", .{ cacheableInterfaceFactoryInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(cacheableInterfaceFactoryInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ cacheableInterfaceFactoryInterface });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -49,7 +55,7 @@ pub const BasicArrayListPool = struct {
     pub fn remove(self: *Self, key: ?Object) ?*CacheableInterface {
         const size: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "buffers").*.?, "size").size();
         if (size > 0) {
-            return Inheritance.cast(?*CacheableInterface, Inheritance.call(Inheritance.fieldPointer(self, "buffers").*.?, "removeAt", .{ size - 1 }));
+            return Inheritance.upcast(?*CacheableInterface, Inheritance.upcast(?*CacheableInterface, Inheritance.cast(?*CacheableInterface, Inheritance.call(Inheritance.fieldPointer(self, "buffers").*.?, "removeAt", .{ size - 1 }))));
         } else {
             return Inheritance.upcast(?*CacheableInterface, Inheritance.call(Inheritance.fieldPointer(self, "cacheableInterfaceFactoryInterface").*.?, "getInstance", .{ key }));
         }
@@ -61,7 +67,7 @@ pub const BasicArrayListPool = struct {
         {
             var index: i32 = usedList.?.size();
             while (value_N66094: { index -= 1; break :value_N66094 index; } >= 0) {
-            const anyType: ?*CacheableInterface = Inheritance.cast(?*CacheableInterface, Inheritance.fieldPointer(usedList.?, "objectArray").*[@intCast(index)]);
+            const anyType: ?*CacheableInterface = Inheritance.upcast(?*CacheableInterface, Inheritance.cast(?*CacheableInterface, Inheritance.fieldPointer(usedList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self, "add", .{ anyType });
             }
         }
@@ -74,7 +80,7 @@ pub const BasicArrayListPool = struct {
         {
             var index: i32 = usedList.?.size();
             while (value_N66401: { index -= 1; break :value_N66401 index; } >= 0) {
-            const list: ?*BasicArrayListCacheable = Inheritance.cast(?*BasicArrayListCacheable, Inheritance.fieldPointer(usedList.?, "objectArray").*[@intCast(index)]);
+            const list: ?*BasicArrayListCacheable = Inheritance.upcast(?*BasicArrayListCacheable, Inheritance.cast(?*BasicArrayListCacheable, Inheritance.fieldPointer(usedList.?, "objectArray").*[@intCast(index)]));
             if (Inheritance.receiver(list.?, "size").size() == 0) {
                 _ = Inheritance.call(usedList.?, "removeAt", .{ index });
                 _ = Inheritance.call(self, "add", .{ list });

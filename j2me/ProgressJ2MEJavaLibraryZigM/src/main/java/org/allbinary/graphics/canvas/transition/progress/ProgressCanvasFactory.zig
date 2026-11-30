@@ -28,29 +28,45 @@ const ProgressCanvas = @import("org/allbinary/graphics/canvas/transition/progres
 pub const ProgressCanvasFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory";
-    var PROGRESS_FORM_SCREEN: ?Object = undefined;
+    var PROGRESS_FORM_SCREEN: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         PROGRESS_FORM_SCREEN = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ProgressCanvas {
+        Self.jclinit();
         if (Object.same(ProgressCanvasFactory.PROGRESS_FORM_SCREEN, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             ProgressCanvasFactory.PROGRESS_FORM_SCREEN = Inheritance.upcast(@TypeOf(ProgressCanvasFactory.PROGRESS_FORM_SCREEN), Inheritance.callStatic(ProgressCanvas, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
         }
-        return Inheritance.cast(?*ProgressCanvas, ProgressCanvasFactory.PROGRESS_FORM_SCREEN);
+        return Inheritance.upcast(?*ProgressCanvas, Inheritance.upcast(?*ProgressCanvas, Inheritance.cast(?*ProgressCanvas, ProgressCanvasFactory.PROGRESS_FORM_SCREEN)));
     }
     
 
     pub fn getLazyInstance() ?*PaintableInterface {
+        Self.jclinit();
         return Inheritance.upcast(?*PaintableInterface, NullPaintable.getInstance());
     }
 };

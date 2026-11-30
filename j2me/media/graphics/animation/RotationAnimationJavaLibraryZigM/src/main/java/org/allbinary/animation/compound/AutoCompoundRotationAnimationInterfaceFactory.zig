@@ -34,14 +34,20 @@ pub const AutoCompoundRotationAnimationInterfaceFactory = struct {
     pub fn create2(basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CompoundAnimationInterfaceFactory, "create2", .{ basicAnimationInterfaceFactoryInterfaceArray, animationBehaviorFactory }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(basicAnimationInterfaceFactoryInterfaceArray, animationBehaviorFactory);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, basicAnimationInterfaceFactoryInterfaceArray: []?*AnimationInterfaceFactoryInterface, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ basicAnimationInterfaceFactoryInterfaceArray, animationBehaviorFactory });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn createArray(self: *Self, size: i32) []?*Animation {
-        _ = self;
+        _ = &self;
         return array_N65807: { const array_N65807_array = allocator.alloc(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65807_array, null); break :array_N65807 array_N65807_array; };
     }
     

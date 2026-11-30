@@ -31,53 +31,68 @@ const Player = @import("javax/microedition/media/Player.zig").Player;
 pub const MIDPUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.MIDPUtil";
-    var instance: ?*MIDPUtil = undefined;
+    var instance: ?*MIDPUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = MIDPUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*MIDPUtil {
-        return Inheritance.upcast(?*MIDPUtil, MIDPUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*MIDPUtil, Inheritance.upcast(?*MIDPUtil, MIDPUtil.instance));
     }
     
 
     pub fn createImageWH(self: *Self, width: i32, height: i32) ?*Image {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImage", .{ width, height }));
     }
     
 
     pub fn createImageFromByteArray(self: *Self, imageData: []i8, imageOffset: i32, imageLength: i32) ?*Image {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImage", .{ imageData, imageOffset, imageLength }));
     }
     
 
     // throws IOException
     pub fn createImageFromInputStream(self: *Self, inputStream: ?*InputStream) ?*Image {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Image, Inheritance.callStatic(Image, "createImage", .{ inputStream }));
     }
     
 
     // throws IOException, MediaException
     pub fn createPlayerFromInputStream(self: *Self, inputStream: ?*InputStream, @"type": ?*String) ?*Player {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*Player, Inheritance.callStatic(Manager, "createPlayer", .{ inputStream, @"type" }));
     }
     
 
     pub fn appendItem(self: *Self, form: ?*Form, item: ?*Item) i32 {
-        _ = self;
+        _ = &self;
         return Inheritance.call(form.?, "append", .{ item });
     }
 };

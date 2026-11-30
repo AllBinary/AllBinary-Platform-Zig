@@ -35,10 +35,16 @@ pub const PlayerType = struct {
     pub fn create2(name: ?*String, value: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, value);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, value: i32) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.id = value;
-        return this;
     }
     
 
@@ -48,7 +54,7 @@ pub const PlayerType = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 

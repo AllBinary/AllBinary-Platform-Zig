@@ -31,11 +31,19 @@ pub const AllBinaryOrientationSensor = struct {
     base: AllBinarySensor = undefined,
     sensorDataFloatArray: []f32 = &.{},
     listener: ?*CompleteMotionGestureInputEventListenerInterface = null,
-    pub var NULL_ALLBINARY_ORIENTATION_SENSOR: ?*AllBinaryOrientationSensor = undefined;
+    pub var NULL_ALLBINARY_ORIENTATION_SENSOR: ?*AllBinaryOrientationSensor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_ALLBINARY_ORIENTATION_SENSOR = AllBinaryOrientationSensor.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(AllBinarySensor);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,18 +58,25 @@ pub const AllBinaryOrientationSensor = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinarySensor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getOrientation(self: *Self) ?*Orientation {
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
 };
 

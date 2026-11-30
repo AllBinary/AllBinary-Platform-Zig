@@ -28,11 +28,18 @@ pub const Driver = struct {
     turnSpeed: ?*Integer = null,
     trackPathSelectionSkill: ?*Integer = null,
     aggression: ?*Aggression = null,
-    pub var NULL_DRIVER: ?*Driver = undefined;
+    pub var NULL_DRIVER: ?*Driver = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_DRIVER = Inheritance.callStatic(Driver, "create3", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }), Inheritance.callStatic(Aggression, "create3", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }), Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 0 }) }) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,18 +50,25 @@ pub const Driver = struct {
     
 
     pub fn create3(turnSpeed: ?*Integer, trackPathSelectionSkill: ?*Integer, aggression: ?*Aggression) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(turnSpeed, trackPathSelectionSkill, aggression);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, turnSpeed: ?*Integer, trackPathSelectionSkill: ?*Integer, aggression: ?*Aggression) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setTurnSpeed", .{ turnSpeed });
         _ = Inheritance.call(this, "setTrackPathSelectionSkill", .{ trackPathSelectionSkill });
         this.aggression = aggression;
-        return this;
     }
     
 
     pub fn getTurnSpeed(self: *Self) ?*Integer {
-        return self.turnSpeed;
+        return Inheritance.upcast(?*Integer, self.turnSpeed);
     }
     
 
@@ -64,7 +78,7 @@ pub const Driver = struct {
     
 
     pub fn getTrackPathSelectionSkill(self: *Self) ?*Integer {
-        return self.trackPathSelectionSkill;
+        return Inheritance.upcast(?*Integer, self.trackPathSelectionSkill);
     }
     
 
@@ -74,7 +88,7 @@ pub const Driver = struct {
     
 
     pub fn getAggression(self: *Self) ?*Aggression {
-        return self.aggression;
+        return Inheritance.upcast(?*Aggression, self.aggression);
     }
     
 

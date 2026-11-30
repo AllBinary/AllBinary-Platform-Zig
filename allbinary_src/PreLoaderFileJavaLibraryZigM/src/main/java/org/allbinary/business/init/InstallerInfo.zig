@@ -30,24 +30,34 @@ const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const DatabaseEncoder = @import("org/allbinary/logic/system/security/crypt/DatabaseEncoder.zig").DatabaseEncoder;
 const WeakCrypt = @import("org/allbinary/logic/system/security/crypt/WeakCrypt.zig").WeakCrypt;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InstallerInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.init.InstallerInfo";
     logUtil: ?*LogUtil = null,
-    var instance: ?*InstallerInfo = undefined;
+    var instance: ?*InstallerInfo = null;
     const INITFILENAME: ?*String = String.literal("installerdata.dat");
-    var PACKAGE: ?*String = undefined;
-    var userName: ?*String = undefined;
-    var password: ?*String = undefined;
+    var PACKAGE: ?*String = null;
+    var userName: ?*String = null;
+    var password: ?*String = null;
     var hasRead: bool = false;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InstallerInfo.create();
-        PACKAGE = Inheritance.upcast(?*String, PATH_GLOBALS.getInstance().?.INIT_PATH);
-        userName = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
-        password = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        PACKAGE = Inheritance.upcast(?*String, Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").*);
+        userName = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        password = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -56,10 +66,17 @@ pub const InstallerInfo = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -68,7 +85,7 @@ pub const InstallerInfo = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ URLGLOBALS.getMainPath() + InstallerInfo.PACKAGE, InstallerInfo.INITFILENAME });
+        const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.plus(URLGLOBALS.getMainPath(), InstallerInfo.PACKAGE), InstallerInfo.INITFILENAME });
         { // try
             const newFile: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
             _ = newFile.?.createNewFile();
@@ -80,7 +97,7 @@ pub const InstallerInfo = struct {
             InstallerInfo.hasRead = false;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N66986: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66986 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Failed"), self, String.literal("write") });
 //             }
 //             std.debug.panic("{any}", .{e});
@@ -92,7 +109,7 @@ pub const InstallerInfo = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ URLGLOBALS.getMainPath() + InstallerInfo.PACKAGE, InstallerInfo.INITFILENAME });
+        const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Inheritance.plus(URLGLOBALS.getMainPath(), InstallerInfo.PACKAGE), InstallerInfo.INITFILENAME });
         { // try
             const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
             if (file.?.isFile()) {
@@ -103,19 +120,20 @@ pub const InstallerInfo = struct {
                 _ = Inheritance.call(self, "setUserName", .{ Inheritance.call(Inheritance.callStatic(WeakCrypt, "create1", .{ 1 }), "decrypt", .{ decryptedUserName }) });
                 _ = Inheritance.call(self, "setPassword", .{ Inheritance.call(Inheritance.callStatic(WeakCrypt, "create1", .{ 2 }), "decrypt", .{ decryptedPassword }) });
             } else {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADER })) {
+                if (Inheritance.call((jclinit_N67340: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67340 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Not a File - Failed Loading: "), Object.toString(Object.of(FILEABPATH))), self, String.literal("read") });
                 }
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N67848: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67848 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Failed"), self, String.literal("read") });
 //             }
     }
     
 
     pub fn setHasRead(value: bool) void {
+        Self.jclinit();
         // Java synchronized method
         const javaMonitor = Object.classMonitor(Self).enter();
         defer javaMonitor.exit();
@@ -124,13 +142,13 @@ pub const InstallerInfo = struct {
     
 
     pub fn setUserName(self: *Self, userName_: ?*String) void {
-        _ = self;
+        _ = &self;
         InstallerInfo.userName = Inheritance.upcast(@TypeOf(InstallerInfo.userName), userName_);
     }
     
 
     pub fn setPassword(self: *Self, password_: ?*String) void {
-        _ = self;
+        _ = &self;
         InstallerInfo.password = Inheritance.upcast(@TypeOf(InstallerInfo.password), password_);
     }
     
@@ -143,8 +161,8 @@ pub const InstallerInfo = struct {
         if (!InstallerInfo.hasRead) {
             InstallerInfo.hasRead = true;
             _ = self.read();
-            if (InstallerInfo.userName == null or InstallerInfo.password == null) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADER })) {
+            if (Object.isNull(InstallerInfo.userName) or Object.isNull(InstallerInfo.password)) {
+                if (Inheritance.call((jclinit_N68381: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68381 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Failed"), self, String.literal("updateIfNeeded") });
                 }
             }
@@ -155,21 +173,21 @@ pub const InstallerInfo = struct {
     // throws Exception
     pub fn getUserName(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return Inheritance.upcast(?*String, InstallerInfo.userName);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, InstallerInfo.userName));
     }
     
 
     // throws Exception
     pub fn getPassword(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return Inheritance.upcast(?*String, InstallerInfo.password);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, InstallerInfo.password));
     }
     
 
     // throws Exception
     pub fn isValid(self: *Self, userName_: ?*String, password_: ?*String) bool {
         _ = self.updateIfNeeded();
-        if (self.userName != null and Inheritance.call(self.userName.?, "compareTo", .{ userName_ }) == 0 and self.password != null and Inheritance.call(self.password.?, "compareTo", .{ password_ }) == 0) {
+        if (!Object.isNull(InstallerInfo.userName) and Inheritance.call(InstallerInfo.userName.?, "compareTo", .{ userName_ }) == 0 and !Object.isNull(InstallerInfo.password) and Inheritance.call(InstallerInfo.password.?, "compareTo", .{ password_ }) == 0) {
             return true;
         }
         return false;

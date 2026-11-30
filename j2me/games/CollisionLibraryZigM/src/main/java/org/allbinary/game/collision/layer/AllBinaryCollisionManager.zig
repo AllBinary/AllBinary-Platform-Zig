@@ -27,23 +27,38 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryCollisionManager = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.layer.AllBinaryCollisionManager";
-    var allBinaryCollisionManager: ?*AllBinaryCollisionManager = undefined;
+    var allBinaryCollisionManager: ?*AllBinaryCollisionManager = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         allBinaryCollisionManager = AllBinaryCollisionManager.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*AllBinaryCollisionManager {
-        return Inheritance.upcast(?*AllBinaryCollisionManager, AllBinaryCollisionManager.allBinaryCollisionManager);
+        Self.jclinit();
+        return Inheritance.upcast(?*AllBinaryCollisionManager, Inheritance.upcast(?*AllBinaryCollisionManager, AllBinaryCollisionManager.allBinaryCollisionManager));
     }
     
 
@@ -53,7 +68,7 @@ pub const AllBinaryCollisionManager = struct {
         {
             var index: i32 = startIndex + 1;
             while (index < size) : (index += 1) {
-            const collidableInterfaceCompositeInterface2: ?*CollidableInterfaceCompositeInterface = Inheritance.cast(?*CollidableInterfaceCompositeInterface, Inheritance.call(layerManager.?, "getLayerAt", .{ index }));
+            const collidableInterfaceCompositeInterface2: ?*CollidableInterfaceCompositeInterface = Inheritance.upcast(?*CollidableInterfaceCompositeInterface, Inheritance.cast(?*CollidableInterfaceCompositeInterface, Inheritance.call(layerManager.?, "getLayerAt", .{ index })));
             _ = Inheritance.call(self, "collide", .{ layerManager, collidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2 });
             }
         }
@@ -63,7 +78,7 @@ pub const AllBinaryCollisionManager = struct {
     // throws Exception
     pub fn collide(self: *Self, layerManager: ?*LayerManager, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2: ?*CollidableInterfaceCompositeInterface) void {
         _ = layerManager;
-        _ = self;
+        _ = &self;
         const collidableBase2: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, collidableInterfaceCompositeInterface2.?.getCollidableInferface());
         const collidableBase: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, collidableInterfaceCompositeInterface.?.getCollidableInferface());
         if (Inheritance.call(collidableBase2.?, "isCollidable", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface) })) {

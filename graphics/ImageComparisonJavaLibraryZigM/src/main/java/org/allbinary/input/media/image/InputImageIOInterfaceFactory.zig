@@ -23,6 +23,7 @@ const ComparisonImageInputOutput = @import("org/allbinary/media/image/comparison
 const MotionRectanglesImageInputOutput = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesImageInputOutput.zig").MotionRectanglesImageInputOutput;
 const ImageIOInterface = @import("org/allbinary/media/image/io/ImageIOInterface.zig").ImageIOInterface;
 const InputImageType = @import("org/allbinary/input/media/image/InputImageType.zig").InputImageType;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputImageIOInterfaceFactory = struct {
     const Self = @This();
@@ -32,20 +33,26 @@ pub const InputImageIOInterfaceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(imageType: ?*InputImageType) ?*ImageIOInterface {
-        if (Object.same(imageType, InputImageType.CAPTURE)) {
+        if (Object.same(imageType, (jclinit_N65779: { Inheritance.clinit(InputImageType); break :jclinit_N65779 Inheritance.Declaring(InputImageType, "CAPTURE").CAPTURE; }))) {
             return Inheritance.upcast(?*ImageIOInterface, CapturedImageInputOutput.create());
-        } else if (Object.same(imageType, InputImageType.COMPARISON)) {
+        } else if (Object.same(imageType, (jclinit_N65811: { Inheritance.clinit(InputImageType); break :jclinit_N65811 Inheritance.Declaring(InputImageType, "COMPARISON").COMPARISON; }))) {
             return Inheritance.upcast(?*ImageIOInterface, ComparisonImageInputOutput.create());
-        } else if (Object.same(imageType, InputImageType.MOTION)) {
+        } else if (Object.same(imageType, (jclinit_N65843: { Inheritance.clinit(InputImageType); break :jclinit_N65843 Inheritance.Declaring(InputImageType, "MOTION").MOTION; }))) {
             return Inheritance.upcast(?*ImageIOInterface, MotionRectanglesImageInputOutput.create());
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No ImageIOInterface for: "), Object.toString(Object.of(imageType))); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No ImageIOInterface for: "), Object.toString(Object.of(imageType))) }; break :exception error.Exception; }});
         }
     }
 };

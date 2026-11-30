@@ -22,6 +22,7 @@ const CustomMapGenerator = @import("org/allbinary/media/graphics/geography/map/r
 const CustomMapGeneratorBase = @import("org/allbinary/media/graphics/geography/map/racetrack/CustomMapGeneratorBase.zig").CustomMapGeneratorBase;
 const CustomMapGeneratorBaseFactory = @import("org/allbinary/media/graphics/geography/map/racetrack/CustomMapGeneratorBaseFactory.zig").CustomMapGeneratorBaseFactory;
 const RaceTrackGeographicMap = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackGeographicMap.zig").RaceTrackGeographicMap;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CustomMapGeneratorFactory = struct {
     const Self = @This();
@@ -31,15 +32,21 @@ pub const CustomMapGeneratorFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CustomMapGeneratorBaseFactory.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
-    pub fn create(self: *Self, raceTrackGeographicMap: ?*RaceTrackGeographicMap) ?*CustomMapGeneratorBase {
-        _ = self;
+    pub fn create_Method(self: *Self, raceTrackGeographicMap: ?*RaceTrackGeographicMap) ?*CustomMapGeneratorBase {
+        _ = &self;
         return Inheritance.upcast(?*CustomMapGeneratorBase, Inheritance.callStatic(CustomMapGenerator, "create1", .{ raceTrackGeographicMap }));
     }
 };

@@ -23,34 +23,49 @@ const PathFindingLayerInterface = @import("org/allbinary/game/layer/PathFindingL
 pub const WaypointRunnableLogHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.waypoint.WaypointRunnableLogHelper";
-    var instance: ?*WaypointRunnableLogHelper = undefined;
+    var instance: ?*WaypointRunnableLogHelper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = WaypointRunnableLogHelper.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*WaypointRunnableLogHelper {
-        return Inheritance.upcast(?*WaypointRunnableLogHelper, WaypointRunnableLogHelper.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*WaypointRunnableLogHelper, Inheritance.upcast(?*WaypointRunnableLogHelper, WaypointRunnableLogHelper.instance));
     }
     
 
     pub fn start(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
         _ = pathFindingLayerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn end(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
         _ = pathFindingLayerInterface;
-        _ = self;
+        _ = &self;
     }
 };
 

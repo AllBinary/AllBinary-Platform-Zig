@@ -18,27 +18,42 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 
 pub const OpenGLESImageDraw = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLESImageDraw";
-    var instance: ?*OpenGLESImageDraw = undefined;
+    var instance: ?*OpenGLESImageDraw = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLESImageDraw.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*OpenGLESImageDraw {
-        return Inheritance.upcast(?*OpenGLESImageDraw, OpenGLESImageDraw.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLESImageDraw, Inheritance.upcast(?*OpenGLESImageDraw, OpenGLESImageDraw.instance));
     }
     
 
@@ -52,7 +67,7 @@ pub const OpenGLESImageDraw = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -61,7 +76,7 @@ pub const OpenGLESImageDraw = struct {
         _ = x;
         _ = y;
         _ = z;
-        _ = self;
+        _ = &self;
     }
 };
 

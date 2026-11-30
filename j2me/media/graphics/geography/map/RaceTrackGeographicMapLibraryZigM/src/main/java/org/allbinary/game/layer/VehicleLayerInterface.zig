@@ -25,6 +25,7 @@ const BasicDecimal = @import("org/allbinary/logic/math/BasicDecimal.zig").BasicD
 const GeographicMapCellHistory = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellHistory.zig").GeographicMapCellHistory;
 const GeographicMapCellPositionTracking = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionTracking.zig").GeographicMapCellPositionTracking;
 const VehiclePropertiesCompositeInterface = @import("org/allbinary/game/layer/VehiclePropertiesCompositeInterface.zig").VehiclePropertiesCompositeInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const VehicleLayerInterface = struct {
@@ -33,19 +34,20 @@ pub const VehicleLayerInterface = struct {
     pointer: *anyopaque,
     object: Object,
     base: LayerInterface,
+    base2: VehiclePropertiesCompositeInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getGameKeyEventListFn: *const fn (pointer: *anyopaque) ?*BasicArrayList,
-    getSpeedBasicDecimalFn: *const fn (pointer: *anyopaque) ?*BasicDecimal,
-    isReadyForExplosionFn: *const fn (pointer: *anyopaque) bool,
-    getRotationAnimationInterfaceFn: *const fn (pointer: *anyopaque) ?*RotationAnimation,
-    setRotationAnimationInterfaceFn: *const fn (pointer: *anyopaque, animationInterface: ?*RotationAnimation) void,
-    isDestroyedFn: *const fn (pointer: *anyopaque) bool,
-    isFinishFn: *const fn (pointer: *anyopaque) bool,
-    getFinalPositionFn: *const fn (pointer: *anyopaque) i32,
-    handleFinishFn: *const fn (pointer: *anyopaque) void,
-    getGeographicMapCellPositionTrackingFn: *const fn (pointer: *anyopaque) ?*GeographicMapCellPositionTracking,
-    getGeographicMapCellHistoryArrayFn: *const fn (pointer: *anyopaque) []?*GeographicMapCellHistory,
-    setGeographicMapCellHistoryArrayFn: *const fn (pointer: *anyopaque, geographicMapCellHistory: []?*GeographicMapCellHistory) void,
+    getGameKeyEventListFn: *const fn (interface_pointer: *anyopaque) ?*BasicArrayList,
+    getSpeedBasicDecimalFn: *const fn (interface_pointer: *anyopaque) ?*BasicDecimal,
+    isReadyForExplosionFn: *const fn (interface_pointer: *anyopaque) bool,
+    getRotationAnimationInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*RotationAnimation,
+    setRotationAnimationInterfaceFn: *const fn (interface_pointer: *anyopaque, animationInterface: ?*RotationAnimation) void,
+    isDestroyedFn: *const fn (interface_pointer: *anyopaque) bool,
+    isFinishFn: *const fn (interface_pointer: *anyopaque) bool,
+    getFinalPositionFn: *const fn (interface_pointer: *anyopaque) i32,
+    handleFinishFn: *const fn (interface_pointer: *anyopaque) void,
+    getGeographicMapCellPositionTrackingFn: *const fn (interface_pointer: *anyopaque) ?*GeographicMapCellPositionTracking,
+    getGeographicMapCellHistoryArrayFn: *const fn (interface_pointer: *anyopaque) []?*GeographicMapCellHistory,
+    setGeographicMapCellHistoryArrayFn: *const fn (interface_pointer: *anyopaque, geographicMapCellHistory: []?*GeographicMapCellHistory) void,
 
     pub fn getGameKeyEventList(self: *Self) ?*BasicArrayList {
         return self.getGameKeyEventListFn(self.pointer);
@@ -101,63 +103,64 @@ pub const VehicleLayerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getGameKeyEventList(pointer: *anyopaque) ?*BasicArrayList {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGameKeyEventList(interface_pointer: *anyopaque) ?*BasicArrayList {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getGameKeyEventList").getGameKeyEventList());
             }
-            fn getSpeedBasicDecimal(pointer: *anyopaque) ?*BasicDecimal {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSpeedBasicDecimal(interface_pointer: *anyopaque) ?*BasicDecimal {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicDecimal, Inheritance.receiver(implementation, "getSpeedBasicDecimal").getSpeedBasicDecimal());
             }
-            fn isReadyForExplosion(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isReadyForExplosion(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isReadyForExplosion").isReadyForExplosion();
             }
-            fn getRotationAnimationInterface(pointer: *anyopaque) ?*RotationAnimation {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getRotationAnimationInterface(interface_pointer: *anyopaque) ?*RotationAnimation {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*RotationAnimation, Inheritance.receiver(implementation, "getRotationAnimationInterface").getRotationAnimationInterface());
             }
-            fn setRotationAnimationInterface(pointer: *anyopaque, animationInterface: ?*RotationAnimation) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setRotationAnimationInterface").setRotationAnimationInterface(animationInterface);
+            fn setRotationAnimationInterface(interface_pointer: *anyopaque, animationInterface: ?*RotationAnimation) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setRotationAnimationInterface", .{ animationInterface });
             }
-            fn isDestroyed(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isDestroyed(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isDestroyed").isDestroyed();
             }
-            fn isFinish(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isFinish(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isFinish").isFinish();
             }
-            fn getFinalPosition(pointer: *anyopaque) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getFinalPosition(interface_pointer: *anyopaque) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getFinalPosition").getFinalPosition();
             }
-            fn handleFinish(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn handleFinish(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "handleFinish").handleFinish();
             }
-            fn getGeographicMapCellPositionTracking(pointer: *anyopaque) ?*GeographicMapCellPositionTracking {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGeographicMapCellPositionTracking(interface_pointer: *anyopaque) ?*GeographicMapCellPositionTracking {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GeographicMapCellPositionTracking, Inheritance.receiver(implementation, "getGeographicMapCellPositionTracking").getGeographicMapCellPositionTracking());
             }
-            fn getGeographicMapCellHistoryArray(pointer: *anyopaque) []?*GeographicMapCellHistory {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGeographicMapCellHistoryArray(interface_pointer: *anyopaque) []?*GeographicMapCellHistory {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getGeographicMapCellHistoryArray").getGeographicMapCellHistoryArray();
             }
-            fn setGeographicMapCellHistoryArray(pointer: *anyopaque, geographicMapCellHistory: []?*GeographicMapCellHistory) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setGeographicMapCellHistoryArray").setGeographicMapCellHistoryArray(geographicMapCellHistory);
+            fn setGeographicMapCellHistoryArray(interface_pointer: *anyopaque, geographicMapCellHistory: []?*GeographicMapCellHistory) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setGeographicMapCellHistoryArray", .{ geographicMapCellHistory });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getGameKeyEventListFn = Methods.getGameKeyEventList, .getSpeedBasicDecimalFn = Methods.getSpeedBasicDecimal, .isReadyForExplosionFn = Methods.isReadyForExplosion, .getRotationAnimationInterfaceFn = Methods.getRotationAnimationInterface, .setRotationAnimationInterfaceFn = Methods.setRotationAnimationInterface, .isDestroyedFn = Methods.isDestroyed, .isFinishFn = Methods.isFinish, .getFinalPositionFn = Methods.getFinalPosition, .handleFinishFn = Methods.handleFinish, .getGeographicMapCellPositionTrackingFn = Methods.getGeographicMapCellPositionTracking, .getGeographicMapCellHistoryArrayFn = Methods.getGeographicMapCellHistoryArray, .setGeographicMapCellHistoryArrayFn = Methods.setGeographicMapCellHistoryArray };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LayerInterface.of(object).?.*, .base2 = VehiclePropertiesCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getGameKeyEventListFn = Methods.getGameKeyEventList, .getSpeedBasicDecimalFn = Methods.getSpeedBasicDecimal, .isReadyForExplosionFn = Methods.isReadyForExplosion, .getRotationAnimationInterfaceFn = Methods.getRotationAnimationInterface, .setRotationAnimationInterfaceFn = Methods.setRotationAnimationInterface, .isDestroyedFn = Methods.isDestroyed, .isFinishFn = Methods.isFinish, .getFinalPositionFn = Methods.getFinalPosition, .handleFinishFn = Methods.handleFinish, .getGeographicMapCellPositionTrackingFn = Methods.getGeographicMapCellPositionTracking, .getGeographicMapCellHistoryArrayFn = Methods.getGeographicMapCellHistoryArray, .setGeographicMapCellHistoryArrayFn = Methods.setGeographicMapCellHistoryArray };
         return this;
     }
 };

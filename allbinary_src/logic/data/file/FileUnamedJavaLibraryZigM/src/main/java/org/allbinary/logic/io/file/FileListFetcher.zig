@@ -27,16 +27,24 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FileListFetcher = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.FileListFetcher";
     subDirectory: ?*SubDirectory = null,
-    var instance: ?*FileListFetcher = undefined;
+    var instance: ?*FileListFetcher = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FileListFetcher.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,22 +52,30 @@ pub const FileListFetcher = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*FileListFetcher {
-        return Inheritance.upcast(?*FileListFetcher, FileListFetcher.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FileListFetcher, Inheritance.upcast(?*FileListFetcher, FileListFetcher.instance));
     }
     
 
     pub fn getFiles(self: *Self, path: ?*String) ?*BasicArrayList {
         { // try
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});
@@ -68,7 +84,7 @@ pub const FileListFetcher = struct {
     }
     
 
-    pub fn getFiles2(self: *Self, path: ?*String, includeExtensions: []?*String) ?*BasicArrayList {
+    pub fn getFiles2__String_StringArray(self: *Self, path: ?*String, includeExtensions: []?*String) ?*BasicArrayList {
         { // try
             const includeExtensionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const size: i32 = @as(i32, @intCast(includeExtensions.len));
@@ -80,7 +96,7 @@ pub const FileListFetcher = struct {
             }
             const visitorFileFilter: ?*VisitorFileFilter = Inheritance.callStatic(VisitorFileFilter, "create1", .{ Inheritance.callStatic(DirectoryOrIncludeFileExtensionBooleanFileVisitor, "create1", .{ includeExtensionBasicArrayList }) });
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ visitorFileFilter, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});
@@ -90,13 +106,13 @@ pub const FileListFetcher = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getFiles2(self: *Self, path: ?*String, includeExtension: ?*String) ?*BasicArrayList {
+    pub fn getFiles2__String_String(self: *Self, path: ?*String, includeExtension: ?*String) ?*BasicArrayList {
         { // try
             const includeExtensionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             _ = Inheritance.call(includeExtensionBasicArrayList.?, "add", .{ includeExtension });
             const visitorFileFilter: ?*VisitorFileFilter = Inheritance.callStatic(VisitorFileFilter, "create1", .{ Inheritance.callStatic(DirectoryOrIncludeFileExtensionBooleanFileVisitor, "create1", .{ includeExtensionBasicArrayList }) });
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ visitorFileFilter, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});
@@ -111,7 +127,7 @@ pub const FileListFetcher = struct {
             _ = Inheritance.call(includeExtensionBasicArrayList.?, "add", .{ includeExtension });
             const visitorFileFilter: ?*VisitorFileFilter = Inheritance.callStatic(VisitorFileFilter, "create1", .{ Inheritance.callStatic(DirectoryOrIncludeFileExtensionBooleanFileVisitor, "create2", .{ includeExtensionBasicArrayList, pathIncludes }) });
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ visitorFileFilter, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});
@@ -120,7 +136,7 @@ pub const FileListFetcher = struct {
     }
     
 
-    pub fn getTrackedFiles(self: *Self, path: ?*String, includeExtensions: []?*String) ?*BasicArrayList {
+    pub fn getTrackedFiles__String_StringArray(self: *Self, path: ?*String, includeExtensions: []?*String) ?*BasicArrayList {
         { // try
             const includeExtensionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             const size: i32 = @as(i32, @intCast(includeExtensions.len));
@@ -132,7 +148,7 @@ pub const FileListFetcher = struct {
             }
             const visitorFileFilter: ?*VisitorFileFilter = Inheritance.callStatic(VisitorFileFilter, "create1", .{ Inheritance.callStatic(DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor, "create1", .{ includeExtensionBasicArrayList }) });
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ visitorFileFilter, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});
@@ -142,13 +158,13 @@ pub const FileListFetcher = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn getTrackedFiles(self: *Self, path: ?*String, includeExtension: ?*String) ?*BasicArrayList {
+    pub fn getTrackedFiles__String_String(self: *Self, path: ?*String, includeExtension: ?*String) ?*BasicArrayList {
         { // try
             const includeExtensionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
             _ = Inheritance.call(includeExtensionBasicArrayList.?, "add", .{ includeExtension });
             const visitorFileFilter: ?*VisitorFileFilter = Inheritance.callStatic(VisitorFileFilter, "create1", .{ Inheritance.callStatic(DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor, "create1", .{ includeExtensionBasicArrayList }) });
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ visitorFileFilter, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});
@@ -161,7 +177,7 @@ pub const FileListFetcher = struct {
         { // try
             const visitorFileFilter: ?*VisitorFileFilter = Inheritance.callStatic(VisitorFileFilter, "create1", .{ DirectoryBooleanFileVisitor.create() });
             const files: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.subDirectory.?, "search", .{ visitorFileFilter, Inheritance.callStatic(AbFile, "createAbFile", .{ path }) }));
-            return files;
+            return Inheritance.upcast(?*BasicArrayList, files);
         }
         // catch (Exception e):
 //             _ = std.debug.print("{any}\n", .{e});

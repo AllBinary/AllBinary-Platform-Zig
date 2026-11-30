@@ -28,11 +28,18 @@ pub const PointFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.PointFactory";
     ZERO_ZERO: ?*GPoint = null,
-    var instance: ?*PointFactory = undefined;
+    var instance: ?*PointFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PointFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,31 +48,39 @@ pub const PointFactory = struct {
     
 
     pub fn getInstance() ?*PointFactory {
-        return Inheritance.upcast(?*PointFactory, PointFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PointFactory, Inheritance.upcast(?*PointFactory, PointFactory.instance));
     }
     
 
     pub fn init(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn createXY(self: *Self, x: i32, y: i32) ?*GPoint {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(GPoint, "create3", .{ x, y, 0 });
     }
     
 
     pub fn createXYZ(self: *Self, x: i32, y: i32, z: i32) ?*GPoint {
-        _ = self;
+        _ = &self;
         return Inheritance.callStatic(GPoint, "create3", .{ x, y, z });
     }
 };

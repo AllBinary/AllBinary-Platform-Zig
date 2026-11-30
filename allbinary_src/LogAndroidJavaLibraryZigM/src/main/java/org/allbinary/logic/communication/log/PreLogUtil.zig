@@ -31,34 +31,40 @@ pub const PreLogUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn put(specialMessage: ?*String, anyType: ?Object, functionName: ?*String) void {
-        _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ specialMessage, anyType, functionName, NullUtil.getInstance().?.NULL_OBJECT });
+        _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ specialMessage, anyType, functionName, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
     
 
     pub fn putOE(specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) void {
         var className: ?*String = Inheritance.upcast(?*String, PreLogUtil.LABEL);
         const actualClassName: ?*String = Inheritance.upcast(?*String, String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(anyType).?.class))).?))).name));
-        if (actualClassName != null) {
+        if (!Object.isNull(actualClassName)) {
             className = actualClassName;
         }
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(LogFormatUtil.getInstance().?, "get", .{ className, functionName, specialMessage, exception }));
-        _ = Inheritance.call(android.util.?.Log.?, "i", .{ PreLogUtil.LABEL, message });
+        _ = Inheritance.call(Inheritance.fieldPointer((jclinit_N66159: { Inheritance.clinit(android); break :jclinit_N66159 android.util; }).?, "Log").*.?, "i", .{ PreLogUtil.LABEL, message });
     }
     
 
     pub fn putS(specialMessage: ?*String, className: ?*String, functionName: ?*String) void {
-        _ = Inheritance.callStatic(PreLogUtil, "putSE", .{ specialMessage, className, functionName, NullUtil.getInstance().?.NULL_OBJECT });
+        _ = Inheritance.callStatic(PreLogUtil, "putSE", .{ specialMessage, className, functionName, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
     }
     
 
     pub fn putSE(specialMessage: ?*String, className: ?*String, functionName: ?*String, exception: ?Object) void {
         const message: ?*String = Inheritance.upcast(?*String, Inheritance.call(LogFormatUtil.getInstance().?, "get", .{ className, functionName, specialMessage, exception }));
-        _ = Inheritance.call(android.util.?.Log.?, "i", .{ className, message });
+        _ = Inheritance.call(Inheritance.fieldPointer((jclinit_N66630: { Inheritance.clinit(android); break :jclinit_N66630 android.util; }).?, "Log").*.?, "i", .{ className, message });
     }
 };
 

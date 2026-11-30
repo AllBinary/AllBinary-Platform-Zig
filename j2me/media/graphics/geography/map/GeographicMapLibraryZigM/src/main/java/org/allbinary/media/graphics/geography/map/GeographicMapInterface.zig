@@ -26,6 +26,7 @@ const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geograph
 const GeographicMapCellPositionFactoryInterface = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPositionFactoryInterface.zig").GeographicMapCellPositionFactoryInterface;
 const GeographicMapCellType = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellType.zig").GeographicMapCellType;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const GeographicMapInterface = struct {
@@ -34,20 +35,20 @@ pub const GeographicMapInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getIdFn: *const fn (pointer: *anyopaque) ?*Integer,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    resetFn: *const fn (pointer: *anyopaque) void,
-    getAllBinaryTiledLayerFn: *const fn (pointer: *anyopaque) ?*AllBinaryTiledLayer,
-    getCellPositionsAtFn: *const fn (pointer: *anyopaque, layer: ?*Layer, currentCellPositionArray: [][]?*GeographicMapCellPosition, cellPositionArray: [][]?*GeographicMapCellPosition) bool,
-    getCellPositionAtXYFn: *const fn (pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition,
-    getCellPositionAtXYNoThrowFn: *const fn (pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition,
-    getCellTypeFromMapCellTypeIntFn: *const fn (pointer: *anyopaque, cellTypeId: i32) i32,
-    getCellTypeAtXYFn: *const fn (pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellType,
-    getCellTypeAtFn: *const fn (pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellType,
-    getGeographicMapCellPositionFactoryFn: *const fn (pointer: *anyopaque) ?*BasicGeographicMapCellPositionFactory,
-    getGeographicMapCellPositionFactoryInterfaceFn: *const fn (pointer: *anyopaque) ?*GeographicMapCellPositionFactoryInterface,
-    getForegroundBasicColorFn: *const fn (pointer: *anyopaque) ?*BasicColor,
-    getBackgroundBasicColorFn: *const fn (pointer: *anyopaque) ?*BasicColor,
+    getIdFn: *const fn (interface_pointer: *anyopaque) ?*Integer,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    resetFn: *const fn (interface_pointer: *anyopaque) void,
+    getAllBinaryTiledLayerFn: *const fn (interface_pointer: *anyopaque) ?*AllBinaryTiledLayer,
+    getCellPositionsAtFn: *const fn (interface_pointer: *anyopaque, layer: ?*Layer, currentCellPositionArray: [][]?*GeographicMapCellPosition, cellPositionArray: [][]?*GeographicMapCellPosition) bool,
+    getCellPositionAtXYFn: *const fn (interface_pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition,
+    getCellPositionAtXYNoThrowFn: *const fn (interface_pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition,
+    getCellTypeFromMapCellTypeIntFn: *const fn (interface_pointer: *anyopaque, cellTypeId: i32) i32,
+    getCellTypeAtXYFn: *const fn (interface_pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellType,
+    getCellTypeAtFn: *const fn (interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellType,
+    getGeographicMapCellPositionFactoryFn: *const fn (interface_pointer: *anyopaque) ?*BasicGeographicMapCellPositionFactory,
+    getGeographicMapCellPositionFactoryInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*GeographicMapCellPositionFactoryInterface,
+    getForegroundBasicColorFn: *const fn (interface_pointer: *anyopaque) ?*BasicColor,
+    getBackgroundBasicColorFn: *const fn (interface_pointer: *anyopaque) ?*BasicColor,
 
     pub fn getId(self: *Self) ?*Integer {
         return self.getIdFn(self.pointer);
@@ -111,66 +112,67 @@ pub const GeographicMapInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getId(pointer: *anyopaque) ?*Integer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getId(interface_pointer: *anyopaque) ?*Integer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Integer, Inheritance.receiver(implementation, "getId").getId());
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn reset(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn reset(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "reset").reset();
             }
-            fn getAllBinaryTiledLayer(pointer: *anyopaque) ?*AllBinaryTiledLayer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getAllBinaryTiledLayer(interface_pointer: *anyopaque) ?*AllBinaryTiledLayer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(implementation, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
             }
-            fn getCellPositionsAt(pointer: *anyopaque, layer: ?*Layer, currentCellPositionArray: [][]?*GeographicMapCellPosition, cellPositionArray: [][]?*GeographicMapCellPosition) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "getCellPositionsAt").getCellPositionsAt(layer, currentCellPositionArray, cellPositionArray);
+            fn getCellPositionsAt(interface_pointer: *anyopaque, layer: ?*Layer, currentCellPositionArray: [][]?*GeographicMapCellPosition, cellPositionArray: [][]?*GeographicMapCellPosition) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "getCellPositionsAt", .{ layer, currentCellPositionArray, cellPositionArray });
             }
-            fn getCellPositionAtXY(pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(implementation, "getCellPositionAtXY").getCellPositionAtXY(x, y));
+            fn getCellPositionAtXY(interface_pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(implementation, "getCellPositionAtXY", .{ x, y }));
             }
-            fn getCellPositionAtXYNoThrow(pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(implementation, "getCellPositionAtXYNoThrow").getCellPositionAtXYNoThrow(x, y));
+            fn getCellPositionAtXYNoThrow(interface_pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellPosition {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(implementation, "getCellPositionAtXYNoThrow", .{ x, y }));
             }
-            fn getCellTypeFromMapCellTypeInt(pointer: *anyopaque, cellTypeId: i32) i32 {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "getCellTypeFromMapCellTypeInt").getCellTypeFromMapCellTypeInt(cellTypeId);
+            fn getCellTypeFromMapCellTypeInt(interface_pointer: *anyopaque, cellTypeId: i32) i32 {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "getCellTypeFromMapCellTypeInt", .{ cellTypeId });
             }
-            fn getCellTypeAtXY(pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellType {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*GeographicMapCellType, Inheritance.receiver(implementation, "getCellTypeAtXY").getCellTypeAtXY(x, y));
+            fn getCellTypeAtXY(interface_pointer: *anyopaque, x: i32, y: i32) ?*GeographicMapCellType {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*GeographicMapCellType, Inheritance.call(implementation, "getCellTypeAtXY", .{ x, y }));
             }
-            fn getCellTypeAt(pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellType {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*GeographicMapCellType, Inheritance.receiver(implementation, "getCellTypeAt").getCellTypeAt(geographicMapCellPosition));
+            fn getCellTypeAt(interface_pointer: *anyopaque, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellType {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*GeographicMapCellType, Inheritance.call(implementation, "getCellTypeAt", .{ geographicMapCellPosition }));
             }
-            fn getGeographicMapCellPositionFactory(pointer: *anyopaque) ?*BasicGeographicMapCellPositionFactory {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGeographicMapCellPositionFactory(interface_pointer: *anyopaque) ?*BasicGeographicMapCellPositionFactory {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(implementation, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
             }
-            fn getGeographicMapCellPositionFactoryInterface(pointer: *anyopaque) ?*GeographicMapCellPositionFactoryInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGeographicMapCellPositionFactoryInterface(interface_pointer: *anyopaque) ?*GeographicMapCellPositionFactoryInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*GeographicMapCellPositionFactoryInterface, Inheritance.receiver(implementation, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface());
             }
-            fn getForegroundBasicColor(pointer: *anyopaque) ?*BasicColor {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getForegroundBasicColor(interface_pointer: *anyopaque) ?*BasicColor {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicColor, Inheritance.receiver(implementation, "getForegroundBasicColor").getForegroundBasicColor());
             }
-            fn getBackgroundBasicColor(pointer: *anyopaque) ?*BasicColor {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getBackgroundBasicColor(interface_pointer: *anyopaque) ?*BasicColor {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*BasicColor, Inheritance.receiver(implementation, "getBackgroundBasicColor").getBackgroundBasicColor());
             }
         };

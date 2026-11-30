@@ -24,34 +24,49 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ResizableListenerHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.ResizableListenerHandler";
-    var instance: ?*ResizableListenerHandler = undefined;
+    var instance: ?*ResizableListenerHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ResizableListenerHandler.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ResizableListenerHandler {
-        return Inheritance.upcast(?*ResizableListenerHandler, ResizableListenerHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ResizableListenerHandler, Inheritance.upcast(?*ResizableListenerHandler, ResizableListenerHandler.instance));
     }
     
 
     pub fn setListener(self: *Self, resizableListenerInterface: ?*ResizableListenerInterface) void {
         _ = resizableListenerInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn fire(self: *Self, isFullScreen: bool) void {
         _ = isFullScreen;
-        _ = self;
+        _ = &self;
     }
     
 

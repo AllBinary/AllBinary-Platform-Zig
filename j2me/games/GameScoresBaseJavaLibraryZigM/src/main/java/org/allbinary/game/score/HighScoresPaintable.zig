@@ -54,7 +54,7 @@ pub const HighScoresPaintable = struct {
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.basicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*);
         this.highScores = Inheritance.upcast(?*HighScores, NullHighScoresSingletonFactory.getInstance());
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66235: { Inheritance.clinit(Anchor); break :jclinit_N66235 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.charHeight = 0;
     }
     
@@ -62,10 +62,16 @@ pub const HighScoresPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -77,7 +83,7 @@ pub const HighScoresPaintable = struct {
     
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
-        const colorChangeEvent: ?*ColorChangeEvent = Inheritance.cast(?*ColorChangeEvent, eventObject);
+        const colorChangeEvent: ?*ColorChangeEvent = Inheritance.upcast(?*ColorChangeEvent, Inheritance.cast(?*ColorChangeEvent, eventObject));
         self.basicColor = Inheritance.upcast(@TypeOf(self.basicColor), Inheritance.receiver(colorChangeEvent.?, "getBasicColorP").getBasicColorP());
     }
     
@@ -102,7 +108,7 @@ pub const HighScoresPaintable = struct {
         var vectorIndex: i32 = 0;
         var highScore: ?*HighScore = null;
         while (vectorIndex < size and charHeight * index < height - (charHeight * 2)) {
-            highScore = Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(vectorIndex)]);
+            highScore = Inheritance.upcast(@TypeOf(highScore), Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(vectorIndex)]));
             const nextScoreWidth: i32 = Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ highScore.?.getScoreString() });
             if (nextScoreWidth > largestSecondColumnWidth) {
                 largestSecondColumnWidth = nextScoreWidth;
@@ -111,7 +117,7 @@ pub const HighScoresPaintable = struct {
         }
         vectorIndex = 0;
         while (vectorIndex < size and charHeight * index < height - (charHeight * 2)) {
-            highScore = Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(vectorIndex)]);
+            highScore = Inheritance.upcast(@TypeOf(highScore), Inheritance.cast(?*HighScore, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(vectorIndex)]));
             _ = Inheritance.call(graphics.?, "drawString", .{ highScore.?.getName(), 10, charHeight * index, self.anchor });
             _ = Inheritance.call(graphics.?, "drawString", .{ highScore.?.getScoreString(), width - 10 - largestSecondColumnWidth, charHeight * index, self.anchor });
             index += 1;
@@ -126,7 +132,7 @@ pub const HighScoresPaintable = struct {
     
 
     pub fn getBasicColorP(self: *Self) ?*BasicColor {
-        return self.basicColor;
+        return Inheritance.upcast(?*BasicColor, self.basicColor);
     }
     
 

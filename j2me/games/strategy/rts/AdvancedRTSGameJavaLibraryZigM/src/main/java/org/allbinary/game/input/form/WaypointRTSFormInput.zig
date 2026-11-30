@@ -58,6 +58,7 @@ const DropCellPositionHistory = @import("org/allbinary/media/graphics/geography/
 const RaceTrackGeographicMapCellTypeFactory = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackGeographicMapCellTypeFactory.zig").RaceTrackGeographicMapCellTypeFactory;
 const PrimaryWaypointHelper = @import("org/allbinary/game/input/form/PrimaryWaypointHelper.zig").PrimaryWaypointHelper;
 const RTSFormInput = @import("org/allbinary/game/input/form/RTSFormInput.zig").RTSFormInput;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WaypointRTSFormInput = struct {
     const Self = @This();
@@ -74,7 +75,7 @@ pub const WaypointRTSFormInput = struct {
     stickyAssociatedRtsLayer: ?*PathFindingLayerInterface = null,
 
     fn initFields(this: *Self) void {
-        this.WAYPOINT_EVENT = Inheritance.callStatic(RTSLayerEvent, "create1", .{ NullRTSLayer.NULL_RTS_LAYER });
+        this.WAYPOINT_EVENT = Inheritance.callStatic(RTSLayerEvent, "create1", .{ (jclinit_N66885: { Inheritance.clinit(NullRTSLayer); break :jclinit_N66885 Inheritance.Declaring(NullRTSLayer, "NULL_RTS_LAYER").NULL_RTS_LAYER; }) });
         
         
         
@@ -82,33 +83,39 @@ pub const WaypointRTSFormInput = struct {
         
         
         
-        this.stickyAssociatedRtsLayer = Inheritance.upcast(?*PathFindingLayerInterface, NullPathFindingLayer.NULL_PATH_FINDING_LAYER);
+        this.stickyAssociatedRtsLayer = Inheritance.upcast(?*PathFindingLayerInterface, (jclinit_N67163: { Inheritance.clinit(NullPathFindingLayer); break :jclinit_N67163 Inheritance.Declaring(NullPathFindingLayer, "NULL_PATH_FINDING_LAYER").NULL_PATH_FINDING_LAYER; }));
     }
     
 
     pub fn create2(groupInterface: []?*Group, isPrimaryWaypointCreator: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RTSFormInput, "create1", .{ groupInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(groupInterface, isPrimaryWaypointCreator);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, groupInterface: []?*Group, isPrimaryWaypointCreator: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ groupInterface });
         this.initFields();
         this.isPrimaryWaypointCreator = isPrimaryWaypointCreator;
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         const basicColorFactory: ?*BasicColorFactory = Inheritance.upcast(?*BasicColorFactory, BasicColorFactory.getInstance());
-        this.dragToSpotGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.DRAG_TO_SPOT, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
-        this.spotTakenGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.SPOT_TAKEN, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
-        this.buildingCollisionGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.BUILDING_COLLISION, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
-        this.roadCollisionGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.ROAD_COLLISION, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
-        this.newWaypointGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.NEW_WAYPOINT, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
-        this.noMoneyGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, RTSGameStrings.getInstance().?.NO_MONEY, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), basicColorFactory.?.WHITE, BooleanFactory.getInstance().?.FALSE });
+        this.dragToSpotGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "DRAG_TO_SPOT").*, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
+        this.spotTakenGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "SPOT_TAKEN").*, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
+        this.buildingCollisionGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "BUILDING_COLLISION").*, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
+        this.roadCollisionGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "ROAD_COLLISION").*, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
+        this.newWaypointGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "NEW_WAYPOINT").*, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
+        this.noMoneyGameNotificationEvent = Inheritance.callStatic(GameNotificationEvent, "create5", .{ this, Inheritance.fieldPointer(RTSGameStrings.getInstance().?, "NO_MONEY").*, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.fieldPointer(basicColorFactory.?, "WHITE").*, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
-        _ = Inheritance.call(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager);
+        _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
         _ = Inheritance.call(self.dragToSpotGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
         _ = Inheritance.call(self.spotTakenGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
@@ -121,14 +128,14 @@ pub const WaypointRTSFormInput = struct {
 
     // throws Exception
     pub fn processAtPoint(self: *Self, associatedRtsLayer: ?*CollidableDestroyableDamageableLayer, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerManager: ?*AllBinaryLayerManager, point: ?*GPoint) void {
-        _ = Inheritance.call(&self.base, "process", .{ layerManager });
+        _ = Inheritance.callSuper(&self.base, "process", .{ layerManager });
         if (Inheritance.receiver(self, "isStickyItemSelected").isStickyItemSelected() or Object.same(associatedRtsLayer, CollidableDestroyableDamageableLayer.getNullInstance())) {
             if (Inheritance.receiver(self, "isStickyItemSelected").isStickyItemSelected() and Object.same(associatedRtsLayer, CollidableDestroyableDamageableLayer.getNullInstance())) {
-                const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, layerManager);
+                const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, layerManager));
                 const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
                 const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-                const x: i32 = point.?.getX() + Inheritance.receiver(allBinaryTiledLayer.?, "getXP").getXP();
-                const y: i32 = point.?.getY() + Inheritance.receiver(allBinaryTiledLayer.?, "getYP").getYP();
+                const x: i32 = Inheritance.plus(point.?.getX(), Inheritance.receiver(allBinaryTiledLayer.?, "getXP").getXP());
+                const y: i32 = Inheritance.plus(point.?.getY(), Inheritance.receiver(allBinaryTiledLayer.?, "getYP").getYP());
                 const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ x, y }));
                 _ = Inheritance.call(self, "processCellPosition", .{ rtsPlayerLayerInterface, layerManager, geographicMapCellPosition });
             } else {
@@ -151,11 +158,11 @@ pub const WaypointRTSFormInput = struct {
             Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]), Inheritance.call(self, "getInstance", .{ layerManager, Inheritance.receiver(self, "getSelectedStickyItem").getSelectedStickyItem(), geographicMapCellPosition }));
         } else {
             const cellPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
-            const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]);
+            const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]));
             _ = Inheritance.call(rtsLayer.?, "setPosition", .{ cellPoint.?.getX(), cellPoint.?.getY(), Inheritance.receiver(rtsLayer.?, "getZP").getZP() });
-            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, rtsLayer.?.allBinaryGameLayerManagerP);
+            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(rtsLayer.?, "allBinaryGameLayerManagerP").*));
             const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-            _ = Inheritance.call(rtsLayer.?.geographicMapCellPositionAreaBase.?, "update", .{ geographicMapInterface });
+            _ = Inheritance.call(Inheritance.fieldPointer(rtsLayer.?, "geographicMapCellPositionAreaBase").*.?, "update", .{ geographicMapInterface });
         }
         _ = Inheritance.call(self, "attemptBuild", .{ rtsPlayerLayerInterface, layerManager, Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]), itemIndex });
     }
@@ -169,19 +176,19 @@ pub const WaypointRTSFormInput = struct {
         _ = Inheritance.call(self, "setSelectedStickyItem", .{ item });
         _ = Inheritance.call(self, "setSelectedStickyItemIndex", .{ index });
         _ = Inheritance.call(self, "setStickyItemSelected", .{ true });
-        self.stickyAssociatedRtsLayer = Inheritance.cast(?*RTSLayer, associatedRtsLayer);
-        _ = Inheritance.call(Inheritance.receiver(self, "getHashtable").getHashtable().?, "put", .{ Layer.ID, associatedRtsLayer });
+        self.stickyAssociatedRtsLayer = Inheritance.upcast(@TypeOf(self.stickyAssociatedRtsLayer), Inheritance.cast(?*RTSLayer, associatedRtsLayer));
+        _ = Inheritance.call(Inheritance.receiver(self, "getHashtable").getHashtable().?, "put", .{ (jclinit_N70370: { Inheritance.clinit(Layer); break :jclinit_N70370 Inheritance.Declaring(Layer, "ID").ID; }), associatedRtsLayer });
     }
     
 
     // throws Exception
     pub fn attemptBuild(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerManager: ?*AllBinaryLayerManager, layerInterface: ?*RTSLayer, itemIndex: i32) bool {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.plus(String.literal("Layer: "), layerInterface), self, String.literal("attemptBuild") });
-        if (layerInterface == null) {
+        if (Object.isNull(layerInterface)) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ String.literal("Layer was null"), self, String.literal("attemptBuild"), error.Exception });
             return false;
         }
-        const geographicMapCellPositionArea: ?*GeographicMapCellPositionAreaBase = Inheritance.upcast(?*GeographicMapCellPositionAreaBase, layerInterface.?.geographicMapCellPositionAreaBase);
+        const geographicMapCellPositionArea: ?*GeographicMapCellPositionAreaBase = Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.fieldPointer(layerInterface.?, "geographicMapCellPositionAreaBase").*);
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellPositionArea.?.getOccupyingGeographicMapCellPositionList());
         if (Inheritance.call(DropCellPositionHistory.getInstance().?, "anyCellPositionWithDrop", .{ list }) or Inheritance.call(WaypointCellPositionHistory.getInstance().?, "anyCellPositionWithDrop", .{ list })) {
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
@@ -190,9 +197,9 @@ pub const WaypointRTSFormInput = struct {
             }
             return false;
         }
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.cast(?*GeographicMapCompositeInterface, layerManager);
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, layerManager));
         const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
+        const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
         var geographicMapCellType: ?*GeographicMapCellType = null;
         {
             var index: i32 = list.?.size();
@@ -215,22 +222,22 @@ pub const WaypointRTSFormInput = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" for: $") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ cost });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" with ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(capital.?.getTotalMoney())) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, capital.?.getTotalMoney()) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("attemptBuild") });
-        if (cost <= capital.?.getTotalMoney()) {
+        if (Inheritance.arithmetic(.less_equal, cost, capital.?.getTotalMoney())) {
             _ = Inheritance.call(layerInterface.?, "construct", .{ rtsPlayerLayerInterface });
             Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]), CollidableDestroyableDamageableLayer.getNullInstance());
             _ = Inheritance.call(capital.?, "removeMoney", .{ cost });
             _ = Inheritance.call(WaypointCellPositionHistory.getInstance().?, "addList", .{ list, layerInterface });
             const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.receiver(layerInterface.?, "getXP").getXP(), Inheritance.receiver(layerInterface.?, "getYP").getYP() }));
-            const waypointLayer: ?*WaypointLayer = Inheritance.cast(?*WaypointLayer, layerInterface);
+            const waypointLayer: ?*WaypointLayer = Inheritance.upcast(?*WaypointLayer, Inheritance.cast(?*WaypointLayer, layerInterface));
             _ = Inheritance.call(self, "addWayPoint", .{ waypointLayer });
-            const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.cast(?*RTSPlayerGameInput, Inheritance.receiver(rtsPlayerLayerInterface.?, "getPlayerGameInput").getPlayerGameInput());
+            const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, Inheritance.cast(?*RTSPlayerGameInput, Inheritance.receiver(rtsPlayerLayerInterface.?, "getPlayerGameInput").getPlayerGameInput()));
             _ = Inheritance.call(rtsPlayerGameInput.?, "setSelectedRTSLayer", .{ layerInterface, geographicMapCellPosition });
-            const advancedRTSPlayerLayerInterface: ?*AdvancedRTSPlayerLayerInterface = Inheritance.cast(?*AdvancedRTSPlayerLayerInterface, rtsPlayerLayerInterface);
+            const advancedRTSPlayerLayerInterface: ?*AdvancedRTSPlayerLayerInterface = Inheritance.upcast(?*AdvancedRTSPlayerLayerInterface, Inheritance.cast(?*AdvancedRTSPlayerLayerInterface, rtsPlayerLayerInterface));
             _ = Inheritance.call(Inheritance.receiver(advancedRTSPlayerLayerInterface.?, "getAdvancedPlayerOwnedRTSLayers").getAdvancedPlayerOwnedRTSLayers().?, "addWaypoint", .{ layerInterface });
             _ = Inheritance.call(layerManager.?, "append", .{ layerInterface });
-            const waypointAvancedRTSGameLayer: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, waypointLayer);
+            const waypointAvancedRTSGameLayer: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, waypointLayer));
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(waypointAvancedRTSGameLayer.?, "getWaypointBehavior").getWaypointBehavior().?, "getWaypoint").getWaypoint().?, "getSound").getSound() });
             if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
                 _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.newWaypointGameNotificationEvent });
@@ -248,7 +255,7 @@ pub const WaypointRTSFormInput = struct {
 
     // throws Exception
     pub fn addWayPoint(self: *Self, layerInterface: ?*WaypointLayer) void {
-        const stickyAssociatedAdvandedRtsLayer: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, self.stickyAssociatedRtsLayer);
+        const stickyAssociatedAdvandedRtsLayer: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, self.stickyAssociatedRtsLayer));
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(Inheritance.receiver(stickyAssociatedAdvandedRtsLayer.?, "getWaypointBehavior").getWaypointBehavior().?, "getOwnedWaypointList").getOwnedWaypointList());
         _ = Inheritance.call(RTSLayerUtil.getInstance().?, "destroyAndClear", .{ list });
         _ = Inheritance.call(list.?, "add", .{ layerInterface });

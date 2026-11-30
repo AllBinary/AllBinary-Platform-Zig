@@ -19,8 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Map = @import("java/util/Map.zig").Map;
-// const Set = @import("java/util/Set.zig").Set;
+const Map = @import("java/util/Map.zig").Map;
+const Set = @import("java/util/Set.zig").Set;
 const HistoryDbInitInfo = @import("org/allbinary/business/init/db/HistoryDbInitInfo.zig").HistoryDbInitInfo;
 const InventoryDbInitInfo = @import("org/allbinary/business/init/db/InventoryDbInitInfo.zig").InventoryDbInitInfo;
 const LogDbInitInfo = @import("org/allbinary/business/init/db/LogDbInitInfo.zig").LogDbInitInfo;
@@ -31,7 +31,11 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const InitializerData = @import("org/allbinary/business/installer/InitializerData.zig").InitializerData;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const Initializer = struct {
     const Self = @This();
@@ -117,9 +121,16 @@ pub const Initializer = struct {
     }
     
 
-    pub fn create1(map: ?*Map) *Self {
+    pub fn create1__Map(map: ?*Map) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__Map(map);
+        return this;
+    }
+
+    pub fn jinit1__Map(this: *Self, map: ?*Map) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
@@ -129,7 +140,7 @@ pub const Initializer = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const key: ?*String = Inheritance.cast(?*String, keyArray[@intCast(index)]);
+            const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, keyArray[@intCast(index)]));
             const values: []?*String = Inheritance.cast([]?*String, Inheritance.call(map.?, "get", .{ key }));
             _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.callStatic(String, "create1", .{ key }), Inheritance.callStatic(String, "create1", .{ values[@intCast(0)] }) });
             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
@@ -141,58 +152,63 @@ pub const Initializer = struct {
             }
         }
         _ = Inheritance.call(this, "getFormData", .{ hashMap });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(initHashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(initHashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(initHashMap);
+        return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, initHashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "getFormData", .{ initHashMap });
-        return this;
     }
     
 
     pub fn getFormData(self: *Self, hashMap: ?*HashMap) void {
         { // try
             const initializerData: ?*InitializerData = Inheritance.upcast(?*InitializerData, InitializerData.getInstance());
-            self.userJdbcDriver = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERJDBCDRIVER }));
-            self.userName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERNAME }));
-            self.userUserName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERUSERNAME }));
-            self.userPassword = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERPASSWORD }));
-            self.userSchema = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERSCHEMA }));
-            self.userServer = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERSERVER }));
-            self.userPort = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.CUSTOMERPORT }));
-            self.historyJdbcDriver = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYJDBCDRIVER }));
-            self.historyName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYNAME }));
-            self.historyUserName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYUSERNAME }));
-            self.historyPassword = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYPASSWORD }));
-            self.historySchema = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYSCHEMA }));
-            self.historyServer = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYSERVER }));
-            self.historyPort = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.HISTORYPORT }));
-            self.logJdbcDriver = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGJDBCDRIVER }));
-            self.logName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGNAME }));
-            self.logUserName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGUSERNAME }));
-            self.logPassword = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGPASSWORD }));
-            self.logSchema = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGSCHEMA }));
-            self.logServer = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGSERVER }));
-            self.logPort = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.LOGPORT }));
-            self.inventoryJdbcDriver = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYJDBCDRIVER }));
-            self.inventoryName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYNAME }));
-            self.inventoryUserName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYUSERNAME }));
-            self.inventoryPassword = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYPASSWORD }));
-            self.inventorySchema = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYSCHEMA }));
-            self.inventoryServer = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYSERVER }));
-            self.inventoryPort = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.INVENTORYPORT }));
-            self.staticPagesJdbcDriver = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESJDBCDRIVER }));
-            self.staticPagesName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESNAME }));
-            self.staticPagesUserName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESUSERNAME }));
-            self.staticPagesPassword = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESPASSWORD }));
-            self.staticPagesSchema = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESSCHEMA }));
-            self.staticPagesServer = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESSERVER }));
-            self.staticPagesPort = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.STATICPAGESPORT }));
+            self.userJdbcDriver = Inheritance.upcast(@TypeOf(self.userJdbcDriver), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERJDBCDRIVER").* })));
+            self.userName = Inheritance.upcast(@TypeOf(self.userName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERNAME").* })));
+            self.userUserName = Inheritance.upcast(@TypeOf(self.userUserName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERUSERNAME").* })));
+            self.userPassword = Inheritance.upcast(@TypeOf(self.userPassword), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERPASSWORD").* })));
+            self.userSchema = Inheritance.upcast(@TypeOf(self.userSchema), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERSCHEMA").* })));
+            self.userServer = Inheritance.upcast(@TypeOf(self.userServer), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERSERVER").* })));
+            self.userPort = Inheritance.upcast(@TypeOf(self.userPort), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "CUSTOMERPORT").* })));
+            self.historyJdbcDriver = Inheritance.upcast(@TypeOf(self.historyJdbcDriver), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYJDBCDRIVER").* })));
+            self.historyName = Inheritance.upcast(@TypeOf(self.historyName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYNAME").* })));
+            self.historyUserName = Inheritance.upcast(@TypeOf(self.historyUserName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYUSERNAME").* })));
+            self.historyPassword = Inheritance.upcast(@TypeOf(self.historyPassword), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYPASSWORD").* })));
+            self.historySchema = Inheritance.upcast(@TypeOf(self.historySchema), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYSCHEMA").* })));
+            self.historyServer = Inheritance.upcast(@TypeOf(self.historyServer), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYSERVER").* })));
+            self.historyPort = Inheritance.upcast(@TypeOf(self.historyPort), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "HISTORYPORT").* })));
+            self.logJdbcDriver = Inheritance.upcast(@TypeOf(self.logJdbcDriver), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGJDBCDRIVER").* })));
+            self.logName = Inheritance.upcast(@TypeOf(self.logName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGNAME").* })));
+            self.logUserName = Inheritance.upcast(@TypeOf(self.logUserName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGUSERNAME").* })));
+            self.logPassword = Inheritance.upcast(@TypeOf(self.logPassword), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGPASSWORD").* })));
+            self.logSchema = Inheritance.upcast(@TypeOf(self.logSchema), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGSCHEMA").* })));
+            self.logServer = Inheritance.upcast(@TypeOf(self.logServer), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGSERVER").* })));
+            self.logPort = Inheritance.upcast(@TypeOf(self.logPort), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "LOGPORT").* })));
+            self.inventoryJdbcDriver = Inheritance.upcast(@TypeOf(self.inventoryJdbcDriver), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYJDBCDRIVER").* })));
+            self.inventoryName = Inheritance.upcast(@TypeOf(self.inventoryName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYNAME").* })));
+            self.inventoryUserName = Inheritance.upcast(@TypeOf(self.inventoryUserName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYUSERNAME").* })));
+            self.inventoryPassword = Inheritance.upcast(@TypeOf(self.inventoryPassword), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYPASSWORD").* })));
+            self.inventorySchema = Inheritance.upcast(@TypeOf(self.inventorySchema), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYSCHEMA").* })));
+            self.inventoryServer = Inheritance.upcast(@TypeOf(self.inventoryServer), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYSERVER").* })));
+            self.inventoryPort = Inheritance.upcast(@TypeOf(self.inventoryPort), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "INVENTORYPORT").* })));
+            self.staticPagesJdbcDriver = Inheritance.upcast(@TypeOf(self.staticPagesJdbcDriver), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESJDBCDRIVER").* })));
+            self.staticPagesName = Inheritance.upcast(@TypeOf(self.staticPagesName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESNAME").* })));
+            self.staticPagesUserName = Inheritance.upcast(@TypeOf(self.staticPagesUserName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESUSERNAME").* })));
+            self.staticPagesPassword = Inheritance.upcast(@TypeOf(self.staticPagesPassword), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESPASSWORD").* })));
+            self.staticPagesSchema = Inheritance.upcast(@TypeOf(self.staticPagesSchema), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESSCHEMA").* })));
+            self.staticPagesServer = Inheritance.upcast(@TypeOf(self.staticPagesServer), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESSERVER").* })));
+            self.staticPagesPort = Inheritance.upcast(@TypeOf(self.staticPagesPort), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "STATICPAGESPORT").* })));
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Unable to get form data"), self, String.literal("getFormData()"), e });
@@ -200,15 +216,15 @@ pub const Initializer = struct {
     
 
     pub fn isJdbcDriverValid(self: *Self, jdbcDriverClassPathString: ?*String) bool {
-        _ = self;
+        _ = &self;
         { // try
             _ = Inheritance.receiverOf(Inheritance.callStatic(Class, "forName", .{ jdbcDriverClassPathString }).?, "newInstance").newInstance();
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N70797: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70797 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.IS_VALID, e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "IS_VALID").*, e });
 //             }
 //             return false;
     }
@@ -282,7 +298,7 @@ pub const Initializer = struct {
     
 
     pub fn getJdbcDriverValidationInfo(self: *Self, jdbcDriver: ?*String) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("The JDBC driver (") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ jdbcDriver });
@@ -292,7 +308,7 @@ pub const Initializer = struct {
     
 
     pub fn getJdbcDriverSolutionInfo(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("The following describes the possible problems and solutions regarding the Jdbc Driver error(s):<p/>") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("1. A JDBC driver you specified is not in your classpath.<br/>") });

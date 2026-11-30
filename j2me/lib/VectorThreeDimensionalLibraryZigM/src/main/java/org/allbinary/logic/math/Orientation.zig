@@ -27,13 +27,20 @@ pub const Orientation = struct {
     yaw: ?*BasicDecimal = null,
     pitch: ?*BasicDecimal = null,
     roll: ?*BasicDecimal = null,
-    pub var NONE: ?*Orientation = undefined;
-    var SINGLETON: ?*Orientation = undefined;
+    pub var NONE: ?*Orientation = null;
+    var SINGLETON: ?*Orientation = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NONE = Inheritance.callStatic(Orientation, "create3", .{ 0, 0, 0 });
         SINGLETON = Inheritance.callStatic(Orientation, "create3", .{ 0, 0, 0 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,21 +51,29 @@ pub const Orientation = struct {
     
 
     pub fn getInstance(yaw: i32, pitch: i32, roll: i32) ?*Orientation {
+        Self.jclinit();
         _ = Inheritance.call(Orientation.SINGLETON.?.yaw.?, "setint", .{ yaw });
         _ = Inheritance.call(Orientation.SINGLETON.?.pitch.?, "setint", .{ pitch });
         _ = Inheritance.call(Orientation.SINGLETON.?.roll.?, "setint", .{ roll });
-        return Inheritance.upcast(?*Orientation, Orientation.SINGLETON);
+        return Inheritance.upcast(?*Orientation, Inheritance.upcast(?*Orientation, Orientation.SINGLETON));
     }
     
 
     pub fn create3(yaw: i32, pitch: i32, roll: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(yaw, pitch, roll);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, yaw: i32, pitch: i32, roll: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this.yaw.?, "setint", .{ yaw });
         _ = Inheritance.call(this.pitch.?, "setint", .{ pitch });
         _ = Inheritance.call(this.roll.?, "setint", .{ roll });
-        return this;
     }
     
 

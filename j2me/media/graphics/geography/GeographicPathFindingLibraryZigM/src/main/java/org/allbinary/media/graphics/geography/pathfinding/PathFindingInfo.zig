@@ -34,15 +34,22 @@ pub const PathFindingInfo = struct {
     endPathFindingNodeList: ?*BasicArrayList = null,
     pathFindingNodeCostInfoFactoryInterface: ?*PathFindingNodeCostInfoFactoryBase = null,
     // Implements PathFindingInfoInterface
-    pub var NULL_PATH_FINDING_INFO: ?*PathFindingInfo = undefined;
+    pub var NULL_PATH_FINDING_INFO: ?*PathFindingInfo = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_PATH_FINDING_INFO = Inheritance.callStatic(PathFindingInfo, "create3", .{ PathFindingNodeCostInfoFactoryBase.NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance(), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+        NULL_PATH_FINDING_INFO = Inheritance.callStatic(PathFindingInfo, "create3", .{ (jclinit_N65690: { Inheritance.clinit(PathFindingNodeCostInfoFactoryBase); break :jclinit_N65690 Inheritance.Declaring(PathFindingNodeCostInfoFactoryBase, "NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE").NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE; }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance(), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
-        this.pathFinder = Inheritance.upcast(?*GeographicPathFinderBase, GeographicPathFinderBase.NULL_GEOGRAPHIC_PATH_FINDER_BASE);
+        this.pathFinder = Inheritance.upcast(?*GeographicPathFinderBase, (jclinit_N65786: { Inheritance.clinit(GeographicPathFinderBase); break :jclinit_N65786 Inheritance.Declaring(GeographicPathFinderBase, "NULL_GEOGRAPHIC_PATH_FINDER_BASE").NULL_GEOGRAPHIC_PATH_FINDER_BASE; }));
         
         
         
@@ -50,28 +57,35 @@ pub const PathFindingInfo = struct {
     
 
     pub fn create3(pathFindingNodeCostInfoFactoryInterface: ?*PathFindingNodeCostInfoFactoryBase, startPathFindingNodeList: ?*BasicArrayList, endPathFindingNodeList: ?*BasicArrayList) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(pathFindingNodeCostInfoFactoryInterface, startPathFindingNodeList, endPathFindingNodeList);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, pathFindingNodeCostInfoFactoryInterface: ?*PathFindingNodeCostInfoFactoryBase, startPathFindingNodeList: ?*BasicArrayList, endPathFindingNodeList: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         this.pathFindingNodeCostInfoFactoryInterface = pathFindingNodeCostInfoFactoryInterface;
         this.startPathFindingNodeList = startPathFindingNodeList;
         this.endPathFindingNodeList = endPathFindingNodeList;
-        return this;
     }
     
 
     pub fn getStartPathFindingNodeList(self: *Self) ?*BasicArrayList {
-        return self.startPathFindingNodeList;
+        return Inheritance.upcast(?*BasicArrayList, self.startPathFindingNodeList);
     }
     
 
     pub fn getEndPathFindingNodeList(self: *Self) ?*BasicArrayList {
-        return self.endPathFindingNodeList;
+        return Inheritance.upcast(?*BasicArrayList, self.endPathFindingNodeList);
     }
     
 
     pub fn getPathFinder(self: *Self) ?*GeographicPathFinderBase {
-        return self.pathFinder;
+        return Inheritance.upcast(?*GeographicPathFinderBase, self.pathFinder);
     }
     
 
@@ -91,7 +105,7 @@ pub const PathFindingInfo = struct {
     
 
     pub fn getPathFindingNodeCostInfoFactoryInterface(self: *Self) ?*PathFindingNodeCostInfoFactoryBase {
-        return self.pathFindingNodeCostInfoFactoryInterface;
+        return Inheritance.upcast(?*PathFindingNodeCostInfoFactoryBase, self.pathFindingNodeCostInfoFactoryInterface);
     }
 };
 

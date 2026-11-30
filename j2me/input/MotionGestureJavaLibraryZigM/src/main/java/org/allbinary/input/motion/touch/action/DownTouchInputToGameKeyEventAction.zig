@@ -27,28 +27,44 @@ pub const DownTouchInputToGameKeyEventAction = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.touch.action.DownTouchInputToGameKeyEventAction";
     base: GameKeyCompleteMotionGestureInputEvent = undefined,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameKeyCompleteMotionGestureInputEvent);
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*GameKeyCompleteMotionGestureInputEvent {
+        Self.jclinit();
         if (Object.same(DownTouchInputToGameKeyEventAction.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             DownTouchInputToGameKeyEventAction.instance = Inheritance.upcast(@TypeOf(DownTouchInputToGameKeyEventAction.instance), DownTouchInputToGameKeyEventAction.create());
         }
-        return Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, DownTouchInputToGameKeyEventAction.instance);
+        return Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, DownTouchInputToGameKeyEventAction.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameKeyCompleteMotionGestureInputEvent, "create3", .{ String.literal("Down Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "DOWN").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Down Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "DOWN").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+        Inheritance.bindOverrides(this);
     }
 };
 

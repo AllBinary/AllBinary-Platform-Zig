@@ -50,17 +50,23 @@ pub const InputPersistance = struct {
     pub fn create1(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicPersitance, "create1", .{ name }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ name });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn loadAll(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
         const recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
-        const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ NullRecordFilter.NULL_RECORD_FILTER, NullRecordComparator.NULL_RECORD_COMPARATOR, true }));
+        const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ (jclinit_N66248: { Inheritance.clinit(NullRecordFilter); break :jclinit_N66248 Inheritance.Declaring(NullRecordFilter, "NULL_RECORD_FILTER").NULL_RECORD_FILTER; }), (jclinit_N66264: { Inheritance.clinit(NullRecordComparator); break :jclinit_N66264 Inheritance.Declaring(NullRecordComparator, "NULL_RECORD_COMPARATOR").NULL_RECORD_COMPARATOR; }), true }));
         var hashtable: ?*ABHashtable = null;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
@@ -89,12 +95,12 @@ pub const InputPersistance = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            gameActionInput = Inheritance.cast(?*Input, inputObjectArray[@intCast(index)]);
-            list = Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ inputObjectArray[@intCast(index)] }));
+            gameActionInput = Inheritance.upcast(@TypeOf(gameActionInput), Inheritance.cast(?*Input, inputObjectArray[@intCast(index)]));
+            list = Inheritance.upcast(@TypeOf(list), Inheritance.cast(?*BasicArrayList, Inheritance.call(hashtable.?, "get", .{ inputObjectArray[@intCast(index)] })));
             {
                 var index2: i32 = 0;
                 while (index2 < list.?.size()) : (index2 += 1) {
-                input = Inheritance.cast(?*Input, Inheritance.call(list.?, "get", .{ index2 }));
+                input = Inheritance.upcast(@TypeOf(input), Inheritance.cast(?*Input, Inheritance.call(list.?, "get", .{ index2 })));
                 }
             }
             }

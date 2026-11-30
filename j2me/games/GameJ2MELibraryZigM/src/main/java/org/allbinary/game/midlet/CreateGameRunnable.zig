@@ -54,11 +54,17 @@ pub const CreateGameRunnable = struct {
     pub fn create2(demoGameMidlet: ?*DemoGameMidlet, hashtable: ?*ABHashtable) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(demoGameMidlet, hashtable);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, demoGameMidlet: ?*DemoGameMidlet, hashtable: ?*ABHashtable) void {
+        _ = &this;
         this.initFields();
         this.demoGameMidlet = demoGameMidlet;
         this.hashtable = hashtable;
         this.startGameMidletEvent = Inheritance.callStatic(DemoGameMidletEvent, "create2", .{ this, Inheritance.fieldPointer(DemoGameMidletStateFactory.getInstance().?, "START_GAME").* });
-        return this;
     }
     
 

@@ -27,6 +27,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const UserData = @import("org/allbinary/business/user/UserData.zig").UserData;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UserDomNode = struct {
     const Self = @This();
@@ -43,33 +44,39 @@ pub const UserDomNode = struct {
     pub fn create1(dataMappingInterface: ?*TableMappingInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(dataMappingInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, dataMappingInterface: ?*TableMappingInterface) void {
+        _ = &this;
         this.initFields();
         this.dataMappingInterface = dataMappingInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, self.dataMappingInterface.?.toHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ EntryData.getInstance().?.LASTMODIFIED, EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ EntryData.getInstance().?.ENCRYPTION, EMPTY_STRING });
-        _ = Inheritance.call(hashMap.?, "put", .{ UserData.PASSWORD, EMPTY_STRING });
-        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, UserData.NAME, hashMap }));
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").*, EMPTY_STRING });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "ENCRYPTION").*, EMPTY_STRING });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66166: { Inheritance.clinit(UserData); break :jclinit_N66166 Inheritance.Declaring(UserData, "PASSWORD").PASSWORD; }), EMPTY_STRING });
+        return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNameValueNodes", .{ document, (jclinit_N66221: { Inheritance.clinit(UserData); break :jclinit_N66221 Inheritance.Declaring(UserData, "NAME").NAME; }), hashMap }));
     }
     
 
     // throws Exception
     pub fn toXmlDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     // throws Exception
     pub fn view(self: *Self) ?*String {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

@@ -19,8 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Map = @import("java/util/Map.zig").Map;
-// const Set = @import("java/util/Set.zig").Set;
+const Map = @import("java/util/Map.zig").Map;
+const Set = @import("java/util/Set.zig").Set;
 const DatabaseConnectionInfoInterface = @import("org/allbinary/business/init/db/DatabaseConnectionInfoInterface.zig").DatabaseConnectionInfoInterface;
 const DbConnectionInfo = @import("org/allbinary/business/init/db/DbConnectionInfo.zig").DbConnectionInfo;
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
@@ -30,8 +30,12 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const DynamicInitDb = @import("org/allbinary/business/installer/DynamicInitDb.zig").DynamicInitDb;
 const InitializerData = @import("org/allbinary/business/installer/InitializerData.zig").InitializerData;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const InitializerDatabase = struct {
     const Self = @This();
@@ -61,9 +65,16 @@ pub const InitializerDatabase = struct {
     }
     
 
-    pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, map: ?*Map) *Self {
+    pub fn create2__AbeClientInformationInterface_Map(abeClientInformation: ?*AbeClientInformationInterface, map: ?*Map) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2__AbeClientInformationInterface_Map(abeClientInformation, map);
+        return this;
+    }
+
+    pub fn jinit2__AbeClientInformationInterface_Map(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, map: ?*Map) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
@@ -73,7 +84,7 @@ pub const InitializerDatabase = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const key: ?*String = Inheritance.cast(?*String, keyArray[@intCast(index)]);
+            const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, keyArray[@intCast(index)]));
             const values: []?*String = Inheritance.cast([]?*String, Inheritance.call(map.?, "get", .{ key }));
             _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.callStatic(String, "create1", .{ key }), Inheritance.callStatic(String, "create1", .{ values[@intCast(0)] }) });
             _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
@@ -85,31 +96,36 @@ pub const InitializerDatabase = struct {
             }
         }
         _ = Inheritance.call(this, "getFormData", .{ abeClientInformation, hashMap });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, initHashMap: ?*HashMap) *Self {
+    pub fn create2__AbeClientInformationInterface_HashMap(abeClientInformation: ?*AbeClientInformationInterface, initHashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2__AbeClientInformationInterface_HashMap(abeClientInformation, initHashMap);
+        return this;
+    }
+
+    pub fn jinit2__AbeClientInformationInterface_HashMap(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, initHashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "getFormData", .{ abeClientInformation, initHashMap });
-        return this;
     }
     
 
     pub fn getFormData(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, hashMap: ?*HashMap) void {
         { // try
             const initializerData: ?*InitializerData = Inheritance.upcast(?*InitializerData, InitializerData.getInstance());
-            _ = Inheritance.call(self, "setAdminDbUserName", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.DBUSER })) });
-            _ = Inheritance.call(self, "setAdminDbPassword", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.DBPASSWORD })) });
-            _ = Inheritance.call(self, "setAdminJdbcDriver", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.ADMINJDBCDRIVER })) });
-            _ = Inheritance.call(self, "setAdminSchema", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.ADMINSCHEMA })) });
-            _ = Inheritance.call(self, "setAdminServer", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.ADMINSERVER })) });
-            _ = Inheritance.call(self, "setAdminPort", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ initializerData.?.ADMINPORT })) });
+            _ = Inheritance.call(self, "setAdminDbUserName", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "DBUSER").* })) });
+            _ = Inheritance.call(self, "setAdminDbPassword", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "DBPASSWORD").* })) });
+            _ = Inheritance.call(self, "setAdminJdbcDriver", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "ADMINJDBCDRIVER").* })) });
+            _ = Inheritance.call(self, "setAdminSchema", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "ADMINSCHEMA").* })) });
+            _ = Inheritance.call(self, "setAdminServer", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "ADMINSERVER").* })) });
+            _ = Inheritance.call(self, "setAdminPort", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(initializerData.?, "ADMINPORT").* })) });
             const dbConnectionInfo: ?*DbConnectionInfo = DbConnectionInfo.create();
-            const adminDbName: ?*String = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+            const adminDbName: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
             _ = Inheritance.call(dbConnectionInfo.?, "setJdbcDriver", .{ self.getAdminJdbcDriver() });
             _ = Inheritance.call(dbConnectionInfo.?, "setName", .{ adminDbName });
             _ = Inheritance.call(dbConnectionInfo.?, "setUserName", .{ self.getAdminDbUserName() });
@@ -125,15 +141,15 @@ pub const InitializerDatabase = struct {
     
 
     pub fn isJdbcDriverValid(self: *Self, jdbcDriverClassPathString: ?*String) bool {
-        _ = self;
+        _ = &self;
         { // try
             _ = Inheritance.receiverOf(Inheritance.callStatic(Class, "forName", .{ jdbcDriverClassPathString }).?, "newInstance").newInstance();
             return true;
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N68474: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68474 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.IS_VALID, e });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "IS_VALID").*, e });
 //             }
 //             return false;
     }
@@ -156,7 +172,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getJdbcDriverValidationInfo(self: *Self, jdbcDriver: ?*String) ?*String {
-        _ = self;
+        _ = &self;
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("The JDBC driver (") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ jdbcDriver });
@@ -221,7 +237,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getAdminDbUserName(self: *Self) ?*String {
-        return self.adminDbUserName;
+        return Inheritance.upcast(?*String, self.adminDbUserName);
     }
     
 
@@ -231,7 +247,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getAdminDbPassword(self: *Self) ?*String {
-        return self.adminDbPassword;
+        return Inheritance.upcast(?*String, self.adminDbPassword);
     }
     
 
@@ -241,7 +257,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getAdminJdbcDriver(self: *Self) ?*String {
-        return self.adminJdbcDriver;
+        return Inheritance.upcast(?*String, self.adminJdbcDriver);
     }
     
 
@@ -251,7 +267,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getAdminSchema(self: *Self) ?*String {
-        return self.adminSchema;
+        return Inheritance.upcast(?*String, self.adminSchema);
     }
     
 
@@ -261,7 +277,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getAdminServer(self: *Self) ?*String {
-        return self.adminServer;
+        return Inheritance.upcast(?*String, self.adminServer);
     }
     
 
@@ -271,7 +287,7 @@ pub const InitializerDatabase = struct {
     
 
     pub fn getAdminPort(self: *Self) ?*String {
-        return self.adminPort;
+        return Inheritance.upcast(?*String, self.adminPort);
     }
     
 

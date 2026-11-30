@@ -23,11 +23,18 @@ pub const TagStrings = struct {
     const Self = @This();
     pub const java_name = "tags.TagStrings";
     DO_START_TAG: ?*String = null,
-    var instance: ?*TagStrings = undefined;
+    var instance: ?*TagStrings = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TagStrings.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -35,15 +42,23 @@ pub const TagStrings = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*TagStrings {
-        return Inheritance.upcast(?*TagStrings, TagStrings.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TagStrings, Inheritance.upcast(?*TagStrings, TagStrings.instance));
     }
 };
 

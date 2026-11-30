@@ -26,11 +26,18 @@ pub const HtmlMetaAttributeDataFactory = struct {
     NAME: ?*HtmlMetaAttributeData = null,
     HTTP_EQUIV: ?*HtmlMetaAttributeData = null,
     CONTENT: ?*HtmlMetaAttributeData = null,
-    var instance: ?*HtmlMetaAttributeDataFactory = undefined;
+    var instance: ?*HtmlMetaAttributeDataFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = HtmlMetaAttributeDataFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -41,15 +48,23 @@ pub const HtmlMetaAttributeDataFactory = struct {
     
 
     pub fn getInstance() ?*HtmlMetaAttributeDataFactory {
-        return Inheritance.upcast(?*HtmlMetaAttributeDataFactory, HtmlMetaAttributeDataFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*HtmlMetaAttributeDataFactory, Inheritance.upcast(?*HtmlMetaAttributeDataFactory, HtmlMetaAttributeDataFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

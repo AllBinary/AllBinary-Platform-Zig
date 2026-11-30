@@ -49,6 +49,13 @@ pub const GenericOperatingSystem = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const systemProperties: ?*SystemProperties = Inheritance.upcast(?*SystemProperties, SystemProperties.getInstance());
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
@@ -68,44 +75,43 @@ pub const GenericOperatingSystem = struct {
         } else {
             this.osVersion = Inheritance.upcast(@TypeOf(this.osVersion), systemProperties.?.getVersion());
         }
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.osName;
+        return Inheritance.upcast(?*String, self.osName);
     }
     
 
     pub fn getVersion(self: *Self) ?*String {
-        return self.osVersion;
+        return Inheritance.upcast(?*String, self.osVersion);
     }
     
 
     pub fn getArch(self: *Self) ?*String {
-        return self.osArch;
+        return Inheritance.upcast(?*String, self.osArch);
     }
     
 
     pub fn getCharacterSet(self: *Self) ?*CharacterSet {
-        return self.characterSet;
+        return Inheritance.upcast(?*CharacterSet, self.characterSet);
     }
     
 
     pub fn isOverScan(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getOverScanXPercent(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 100;
     }
     
 
     pub fn getOverScanYPercent(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 100;
     }
     
@@ -116,7 +122,7 @@ pub const GenericOperatingSystem = struct {
     
 
     pub fn isAutoHide(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     

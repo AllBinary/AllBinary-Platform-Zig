@@ -57,7 +57,7 @@ pub const AboutPaintable = struct {
         this.aboutBeginWidth = 0;
         
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66392: { Inheritance.clinit(Anchor); break :jclinit_N66392 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
@@ -69,14 +69,20 @@ pub const AboutPaintable = struct {
     pub fn create2(info: []?*String, developers: []?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(info, developers);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, info: []?*String, developers: []?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.info = info;
         this.infoBeginWidth = Inheritance.upcast(@TypeOf(this.infoBeginWidth), array_N66473: { const array_N66473_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.info.len)))) catch unreachable; @memset(array_N66473_array, 0); break :array_N66473 array_N66473_array; });
         this.developers = developers;
         this.developersBeginWidth = Inheritance.upcast(@TypeOf(this.developersBeginWidth), array_N66555: { const array_N66555_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.developers.len)))) catch unreachable; @memset(array_N66555_array, 0); break :array_N66555 array_N66555_array; });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -37,21 +37,27 @@ pub const Monitor = struct {
     pub fn create1(data: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(data);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, data: ?*String) void {
+        _ = &this;
         this.initFields();
         this.data = data;
-        return this;
     }
     
 
     pub fn compareTo(self: *Self, componentInterface: ?*HardwareComponentInterface) bool {
         _ = componentInterface;
-        _ = self;
+        _ = &self;
         return true;
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.data;
+        return Inheritance.upcast(?*String, self.data);
     }
 };
 

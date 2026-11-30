@@ -61,13 +61,19 @@ pub const TouchButtonRecognizer = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         if (Inheritance.receiverOf(TouchScreenFactory.getInstance().?, "isMultiTouch").isMultiTouch()) {
             this.releaseHelper = Inheritance.upcast(@TypeOf(this.releaseHelper), Inheritance.callStatic(MultitouchReleaseHelper, "create1", .{ this }));
         } else {
             this.releaseHelper = Inheritance.callStatic(ReleaseHelper, "create1", .{ this });
         }
-        return this;
     }
     
 
@@ -99,7 +105,7 @@ pub const TouchButtonRecognizer = struct {
             {
                 var index: i32 = list.?.size() - 1;
                 while (index >= 0) : (index -= 1) {
-                touchButton = Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+                touchButton = Inheritance.upcast(@TypeOf(touchButton), Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
                 rectangle = Inheritance.upcast(@TypeOf(rectangle), Inheritance.receiver(touchButton.?, "getRectangle").getRectangle());
                 point = Inheritance.upcast(@TypeOf(point), Inheritance.receiver(rectangle.?, "getPoint").getPoint());
                 if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ point.?.getX(), point.?.getY(), Inheritance.receiver(rectangle.?, "getMaxX").getMaxX(), Inheritance.receiver(rectangle.?, "getMaxY").getMaxY(), x, y })) {
@@ -128,7 +134,7 @@ pub const TouchButtonRecognizer = struct {
         {
             var index: i32 = list.?.size() - 1;
             while (index >= 0) : (index -= 1) {
-            touchButton = Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
+            touchButton = Inheritance.upcast(@TypeOf(touchButton), Inheritance.cast(?*TouchButton, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             rectangle = Inheritance.upcast(@TypeOf(rectangle), Inheritance.receiver(touchButton.?, "getRectangle").getRectangle());
             point = Inheritance.upcast(@TypeOf(point), Inheritance.receiver(rectangle.?, "getPoint").getPoint());
             if (Inheritance.call(self.rectangleCollisionUtil.?, "isInside", .{ point.?.getX(), point.?.getY(), Inheritance.receiver(rectangle.?, "getMaxX").getMaxX(), Inheritance.receiver(rectangle.?, "getMaxY").getMaxY(), x, y })) {

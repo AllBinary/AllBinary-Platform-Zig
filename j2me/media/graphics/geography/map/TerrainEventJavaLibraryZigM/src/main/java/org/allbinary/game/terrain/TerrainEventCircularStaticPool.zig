@@ -28,11 +28,18 @@ pub const TerrainEventCircularStaticPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.terrain.TerrainEventCircularStaticPool";
     EVENT_POOL: ?*AllBinaryEventCircularPool = null,
-    var instance: ?*TerrainEventCircularStaticPool = undefined;
+    var instance: ?*TerrainEventCircularStaticPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TerrainEventCircularStaticPool.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const TerrainEventCircularStaticPool = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*TerrainEventCircularStaticPool {
-        return Inheritance.upcast(?*TerrainEventCircularStaticPool, TerrainEventCircularStaticPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TerrainEventCircularStaticPool, Inheritance.upcast(?*TerrainEventCircularStaticPool, TerrainEventCircularStaticPool.instance));
     }
     
 
@@ -62,9 +77,9 @@ pub const TerrainEventCircularStaticPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const trackingEvent: ?*TerrainEvent = Inheritance.cast(?*TerrainEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance());
+        const trackingEvent: ?*TerrainEvent = Inheritance.upcast(?*TerrainEvent, Inheritance.cast(?*TerrainEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance()));
         _ = Inheritance.call(trackingEvent.?, "setBasicTerrainInfoForCircularStaticPool", .{ basicTerrainInfo });
-        return trackingEvent;
+        return Inheritance.upcast(?*TerrainEvent, trackingEvent);
     }
 };
 

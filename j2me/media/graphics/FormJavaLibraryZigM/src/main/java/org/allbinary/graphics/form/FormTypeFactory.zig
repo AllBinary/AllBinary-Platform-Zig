@@ -30,11 +30,18 @@ pub const FormTypeFactory = struct {
     TEMP_HORIZONTAL_FORM: ?*FormType = null,
     HORIZONTAL_FORM: ?*FormType = null,
     VERTICAL_CENTER_FORM: ?*FormType = null,
-    var instance: ?*FormTypeFactory = undefined;
+    var instance: ?*FormTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FormTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const FormTypeFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*FormTypeFactory {
-        return Inheritance.upcast(?*FormTypeFactory, FormTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FormTypeFactory, Inheritance.upcast(?*FormTypeFactory, FormTypeFactory.instance));
     }
     
 
@@ -66,7 +81,7 @@ pub const FormTypeFactory = struct {
         } else {
             formType = self.HORIZONTAL_FORM;
         }
-        return formType;
+        return Inheritance.upcast(?*FormType, formType);
     }
 };
 

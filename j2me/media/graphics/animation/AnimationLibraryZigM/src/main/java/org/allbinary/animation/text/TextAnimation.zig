@@ -51,7 +51,7 @@ pub const TextAnimation = struct {
         this.updateMyFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.myFontProcessor = this.updateMyFontProcessor;
         this.textArrayP = Inheritance.fieldPointer(StringUtil.getInstance().?, "ONE_EMPTY_STRING_ARRAY").*;
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66131: { Inheritance.clinit(Anchor); break :jclinit_N66131 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.fontHeight = 0;
         this.offsetY = 0;
         this.textChangeListener = Inheritance.upcast(?*TextChangeListener, TextChangeListener.getInstance());
@@ -61,18 +61,24 @@ pub const TextAnimation = struct {
     pub fn create2(text: ?*String, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(text, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, text: ?*String, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         _ = Inheritance.call(this, "setText", .{ text });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         self.fontHeight = font.?.getHeight();
-        const adjustedFontHeight: i32 = @as(i32, @intFromFloat(-(@as(f64, @floatFromInt(self.fontHeight)) * 2.00)));
+        const adjustedFontHeight: i32 = @as(i32, @intFromFloat(-(Inheritance.number(f64, @as(f64, @floatFromInt(self.fontHeight))) * 2.00)));
         self.offsetY = (if (Inheritance.receiverOf(SWTJOGLProcessor.getInstance().?, "isJOGL").isJOGL()) adjustedFontHeight else 0);
         _ = self.textChangeListener.?.onMeasure();
         self.textChangeListener = Inheritance.upcast(@TypeOf(self.textChangeListener), TextChangeListener.getInstance());
@@ -82,7 +88,7 @@ pub const TextAnimation = struct {
 
     // throws Exception
     pub fn nextFrame(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -136,7 +142,7 @@ pub const TextAnimation = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                textArray[@intCast(index)] = Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ index }));
+                textArray[@intCast(index)] = Inheritance.upcast(@TypeOf(textArray[@intCast(index)]), Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ index })));
                 }
             }
             self.textArrayP = textArray;

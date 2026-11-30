@@ -24,8 +24,12 @@ const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const JPopupMenu = DefaultMutableTreeNode.JPopupMenu;
+const JMenuItem = DefaultMutableTreeNode.JMenuItem;
 const ProfileActionScriptItemInterface = @import("org/allbinary/input/automation/actions/script/ProfileActionScriptItemInterface.zig").ProfileActionScriptItemInterface;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeException;
 
 pub const ProfileActionScriptItem = struct {
     const Self = @This();
@@ -58,27 +62,39 @@ pub const ProfileActionScriptItem = struct {
     
 
     pub fn create2(label: ?*String, node: ?*Node) *Self {
-        _ = node;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DefaultMutableTreeNode, "create1", .{ label }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(label, node);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, label: ?*String, node: ?*Node) void {
+        _ = &this;
+        _ = node;
+        Inheritance.construct(&this.base, "create1", .{ label });
         this.initFields();
         _ = this.init();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Label: "), label), this, this.commonStrings.?.CONSTRUCTOR });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Label: "), label), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create1(label: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DefaultMutableTreeNode, "create1", .{ label }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(label);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, label: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ label });
         this.initFields();
         _ = this.init();
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Label: "), label), this, this.commonStrings.?.CONSTRUCTOR });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Label: "), label), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -96,18 +112,18 @@ pub const ProfileActionScriptItem = struct {
     // throws Exception
     pub fn process(self: *Self, frame: ?*Long) void {
         _ = frame;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getJPopupMenu(self: *Self) ?*JPopupMenu {
-        return self.jPopupMenu;
+        return Inheritance.upcast(?*JPopupMenu, self.jPopupMenu);
     }
     
 
     pub fn showDialog(self: *Self) void {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     

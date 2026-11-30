@@ -42,11 +42,17 @@ pub const HighScoreRunnable = struct {
     pub fn create1(highScoresCanvas: ?*HighScoresCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ARunnable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(highScoresCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, highScoresCanvas: ?*HighScoresCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.highScoresCanvas = highScoresCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

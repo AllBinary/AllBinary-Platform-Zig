@@ -27,6 +27,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const AbEmail = @import("org/allbinary/logic/communication/smtp/AbEmail.zig").AbEmail;
 const Email = @import("org/allbinary/logic/communication/smtp/Email.zig").Email;
 const EmailInterface = @import("org/allbinary/logic/communication/smtp/EmailInterface.zig").EmailInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasicEmail = struct {
     const Self = @This();
@@ -44,15 +45,21 @@ pub const BasicEmail = struct {
     pub fn create2(emailInfo: ?*EmailInfo, to: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(emailInfo, to);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, emailInfo: ?*EmailInfo, to: ?*String) void {
+        _ = &this;
         this.initFields();
         const basicEmailInfo: ?*BasicEmailInfo = Inheritance.upcast(?*BasicEmailInfo, emailInfo.?.getBasicEmailInfo());
         this.email = Inheritance.callStatic(AbEmail, "create7", .{ Inheritance.receiverOf(basicEmailInfo.?.getEmailServerConfigurationInterface().?, "getSmtpServer").getSmtpServer(), Inheritance.receiverOf(basicEmailInfo.?.getEmailServerConfigurationInterface().?, "getAccountName").getAccountName(), to, basicEmailInfo.?.getSubject(), basicEmailInfo.?.getTextBody(), emailInfo.?.getHtmlAttachment(), emailInfo.?.getContentBase() });
-        return this;
     }
     
 
     pub fn getEmail(self: *Self) ?*Email {
-        return Inheritance.cast(?*Email, self.email.?.getEmail());
+        return Inheritance.upcast(?*Email, Inheritance.upcast(?*Email, Inheritance.cast(?*Email, self.email.?.getEmail())));
     }
     
 

@@ -23,6 +23,7 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInterface.zig").TableMappingInterface;
 const PaymentGatewayInterface = @import("org/allbinary/business/user/commerce/money/payment/gateway/PaymentGatewayInterface.zig").PaymentGatewayInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentGatewayMapping = struct {
     const Self = @This();
@@ -39,9 +40,15 @@ pub const PaymentGatewayMapping = struct {
     pub fn create1(paymentGatewayInterface: ?*PaymentGatewayInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(paymentGatewayInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, paymentGatewayInterface: ?*PaymentGatewayInterface) void {
+        _ = &this;
         this.initFields();
         this.paymentGatewayInterface = paymentGatewayInterface;
-        return this;
     }
     
 
@@ -58,7 +65,7 @@ pub const PaymentGatewayMapping = struct {
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.cast(?Object, Inheritance.receiver(self.paymentGatewayInterface.?, "getKey").getKey());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.cast(?Object, Inheritance.receiver(self.paymentGatewayInterface.?, "getKey").getKey())));
     }
 };
 

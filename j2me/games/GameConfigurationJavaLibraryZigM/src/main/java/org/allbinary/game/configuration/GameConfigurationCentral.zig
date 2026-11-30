@@ -53,11 +53,18 @@ pub const GameConfigurationCentral = struct {
     MAX_GAME_OBJECTS: ?*GameConfiguration = null,
     MAX_LAYERS: ?*GameConfiguration = null,
     gameControlFidelity: i32 = 0,
-    var SINGLETON: ?Object = undefined;
+    var SINGLETON: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -82,16 +89,25 @@ pub const GameConfigurationCentral = struct {
     
 
     pub fn getInstance() ?*GameConfigurationCentral {
+        Self.jclinit();
         if (Object.same(GameConfigurationCentral.SINGLETON, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             GameConfigurationCentral.SINGLETON = Inheritance.upcast(@TypeOf(GameConfigurationCentral.SINGLETON), GameConfigurationCentral.create());
         }
-        return Inheritance.cast(?*GameConfigurationCentral, GameConfigurationCentral.SINGLETON);
+        return Inheritance.upcast(?*GameConfigurationCentral, Inheritance.upcast(?*GameConfigurationCentral, Inheritance.cast(?*GameConfigurationCentral, GameConfigurationCentral.SINGLETON)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         this.SCALE = Inheritance.callStatic(GameConfiguration, "create4", .{ String.literal("Scale"), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 2 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 3 }) });
@@ -109,7 +125,6 @@ pub const GameConfigurationCentral = struct {
         this.SOUND_VOLUME = Inheritance.callStatic(GameConfiguration, "create4", .{ String.literal("Sound Volume"), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 6 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 0 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 10 }) });
         this.MAX_GAME_OBJECTS = Inheritance.callStatic(GameConfiguration, "create4", .{ String.literal("Max Game Objects"), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 20 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 1 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 50 }) });
         this.MAX_LAYERS = Inheritance.callStatic(GameConfiguration, "create4", .{ String.literal("Max Layers"), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 20 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 1 }), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ 50 }) });
-        return this;
     }
     
 
@@ -123,8 +138,8 @@ pub const GameConfigurationCentral = struct {
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(keyValuePersistance.?, "getIds").getIds());
             if (list.?.size() > 0) {
                 const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(keyValuePersistance.?, "get", .{ 0 }));
-                const anyType: ?Object = Inheritance.cast(?Object, self.SCALE.?.getName());
-                const value: ?*String = Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ anyType }));
+                const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.cast(?Object, self.SCALE.?.getName()));
+                const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashtable.?, "get", .{ anyType })));
                 _ = Inheritance.call(self.SCALE.?, "setValue", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ value }).?, "intValue").intValue() }) });
             } else {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("No Game Configuration To Load"), self, Inheritance.fieldPointer(commonStrings.?, "LOAD").* });

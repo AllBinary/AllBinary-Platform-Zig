@@ -49,11 +49,17 @@ pub const GPoint = struct {
     pub fn create3(x: i32, y: i32, z: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(x, y, z);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, x: i32, y: i32, z: i32) void {
+        _ = &this;
         this.initFields();
         this.x = x;
         this.y = y;
         this.z = z;
-        return this;
     }
     
 

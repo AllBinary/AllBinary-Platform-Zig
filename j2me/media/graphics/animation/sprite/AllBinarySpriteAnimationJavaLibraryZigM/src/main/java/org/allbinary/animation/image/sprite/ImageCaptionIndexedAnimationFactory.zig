@@ -68,7 +68,7 @@ pub const ImageCaptionIndexedAnimationFactory = struct {
         
         
         
-        this.scaleProperties = Inheritance.upcast(?*ScaleProperties, ScaleProperties.instance);
+        this.scaleProperties = Inheritance.upcast(?*ScaleProperties, (jclinit_N66401: { Inheritance.clinit(ScaleProperties); break :jclinit_N66401 ScaleProperties.instance; }));
         
     }
     
@@ -76,6 +76,13 @@ pub const ImageCaptionIndexedAnimationFactory = struct {
     pub fn create11(captionImage: ?*Image, spriteMovieImage: ?*Image, soundInterface: ?*Sound, frameWidth: i32, frameHeight: i32, captionDx: i32, captionDy: i32, dx: i32, dy: i32, time: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit11(captionImage, spriteMovieImage, soundInterface, frameWidth, frameHeight, captionDx, captionDy, dx, dy, time, animationBehaviorFactory);
+        return this;
+    }
+
+    pub fn jinit11(this: *Self, captionImage: ?*Image, spriteMovieImage: ?*Image, soundInterface: ?*Sound, frameWidth: i32, frameHeight: i32, captionDx: i32, captionDy: i32, dx: i32, dy: i32, time: i32, animationBehaviorFactory: ?*AnimationBehaviorFactory) void {
+        _ = &this;
         this.initFields();
         if (Object.same(animationBehaviorFactory, AnimationBehaviorFactory.getInstance())) {
             _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ String.literal("Using default AnimationBehaviorFactory with IndexedAnimationFactory"), this });
@@ -91,7 +98,6 @@ pub const ImageCaptionIndexedAnimationFactory = struct {
         this.time = time;
         this.soundInterface = soundInterface;
         this.animationBehaviorFactory = animationBehaviorFactory;
-        return this;
     }
     
 
@@ -104,7 +110,7 @@ pub const ImageCaptionIndexedAnimationFactory = struct {
         const movieIndexedAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.callStatic(SpriteIndexedAnimation, "create4", .{ sprite, self.spriteMovieImage, Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, self.animationBehaviorFactory.?.getOrCreateInstance() }));
         const player: ?*Player = Inheritance.upcast(?*Player, self.soundInterface.?.getPlayerP());
         if (Object.isNull(player)) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Sound Was not Initialized"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Sound Was not Initialized") }; break :exception error.Exception; }});
         }
         return Inheritance.upcast(?*Animation, Inheritance.callStatic(CaptionIndexedAnimation, "create9", .{ animationInterface, movieIndexedAnimationInterface, player, self.captionDx, self.captionDy, self.dx, self.dy, self.time, self.animationBehaviorFactory.?.getOrCreateInstance() }));
     }

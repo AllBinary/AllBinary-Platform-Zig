@@ -27,6 +27,7 @@ const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const AllBinaryPreloaderActivator = struct {
     const Self = @This();
@@ -46,38 +47,44 @@ pub const AllBinaryPreloaderActivator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getBundleContext() ?*BundleContext {
-        return Inheritance.upcast(?*BundleContext, AllBinaryPreloaderActivator.context);
+        return Inheritance.upcast(?*BundleContext, Inheritance.upcast(?*BundleContext, AllBinaryPreloaderActivator.context));
     }
     
 
     // throws Exception
     pub fn start(self: *Self, context_: ?*BundleContext) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("start") });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("start") });
             AllBinaryPreloaderActivator.context = Inheritance.upcast(@TypeOf(AllBinaryPreloaderActivator.context), context_);
             _ = self.registerAsService();
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, String.literal("start"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("start"), e });
 //             std.debug.panic("{any}", .{e});
     }
     
 
     // throws Exception
     pub fn registerAsService(self: *Self) void {
-        _ = self;
+        _ = &self;
         const properties: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
         const serviceRegistration: ?*ServiceRegistration = Inheritance.upcast(?*ServiceRegistration, Inheritance.call(AllBinaryPreloaderActivator.context.?, "registerService", .{ AllBinaryPreloaderActivator.CRYPT_REGISTRY_NAME, CryptServiceFactory.create(), properties }));
         var serviceReference: ?*ServiceReference = Inheritance.upcast(?*ServiceReference, serviceRegistration.?.getReference());
         serviceReference = Inheritance.upcast(@TypeOf(serviceReference), Inheritance.call(AllBinaryPreloaderActivator.context.?, "getServiceReference", .{ AllBinaryPreloaderActivator.CRYPT_REGISTRY_NAME }));
-        if (serviceReference == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Such Service Reference"); break :exception error.Exception; }});
+        if (Object.isNull(serviceReference)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such Service Reference") }; break :exception error.Exception; }});
         }
     }
     
@@ -85,7 +92,7 @@ pub const AllBinaryPreloaderActivator = struct {
     // throws Exception
     pub fn stop(self: *Self, context_: ?*BundleContext) void {
         _ = context_;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("stop") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("stop") });
     }
 };
 

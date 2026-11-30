@@ -46,7 +46,13 @@ pub const AllBinaryMediaManager = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -86,14 +92,14 @@ pub const AllBinaryMediaManager = struct {
     // throws Exception
     pub fn createPlayer(resource: ?*String) ?*Player {
         if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "SOUND").* })) {
-            if (Inheritance.call(TsUtil.getInstance().?, "compareTo", .{ resource, Manager.TONE_DEVICE_LOCATOR }) == 0) {
+            if (Inheritance.call(TsUtil.getInstance().?, "compareTo", .{ resource, (jclinit_N66733: { Inheritance.clinit(Manager); break :jclinit_N66733 Inheritance.Declaring(Manager, "TONE_DEVICE_LOCATOR").TONE_DEVICE_LOCATOR; }) }) == 0) {
                 return Inheritance.upcast(?*Player, Inheritance.callStatic(Manager, "createPlayer", .{ resource }));
             } else {
                 const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(ResourceUtil.getInstance().?, "getResourceAsStream", .{ resource }));
                 return Inheritance.upcast(?*Player, Inheritance.call(MIDPUtil.getInstance().?, "createPlayerFromInputStream", .{ inputStream, Inheritance.receiverOf(Inheritance.fieldPointer(AudioContentTypeDataFactory.getInstance().?, "MIME_AUDIO_WAV").*.?, "getName").getName() }));
             }
         } else {
-            return Inheritance.upcast(?*Player, NoPlayer.NO_PLAYER);
+            return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, (jclinit_N66669: { Inheritance.clinit(NoPlayer); break :jclinit_N66669 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; })));
         }
     }
     

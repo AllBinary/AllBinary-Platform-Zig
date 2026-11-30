@@ -23,11 +23,18 @@ pub const PageData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.page.PageData";
     NAME: ?*String = null,
-    var instance: ?*PageData = undefined;
+    var instance: ?*PageData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PageData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const PageData = struct {
     
 
     pub fn getInstance() ?*PageData {
-        return Inheritance.upcast(?*PageData, PageData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PageData, Inheritance.upcast(?*PageData, PageData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

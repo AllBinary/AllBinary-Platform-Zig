@@ -45,6 +45,7 @@ const ColorAtActionScriptConditionInterface = @import("org/allbinary/input/autom
 const ColorAtActionScriptConditionJPanel = @import("org/allbinary/input/automation/actions/script/condition/ColorAtActionScriptConditionJPanel.zig").ColorAtActionScriptConditionJPanel;
 const Integer = @import("java/lang/Integer.zig").Integer;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ColorAtActionScriptCondition = struct {
     const Self = @This();
@@ -62,68 +63,80 @@ pub const ColorAtActionScriptCondition = struct {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.colorAtActionScriptConditionJPanel = null;
         
-        this.colorRangeInterface = Inheritance.cast(?*ColorRangeInterface, ColorRange.create());
+        this.colorRangeInterface = Inheritance.upcast(?*ColorRangeInterface, Inheritance.cast(?*ColorRangeInterface, ColorRange.create()));
     }
     
 
     pub fn create1(node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptCondition, "create2", .{ ColorAtActionScriptCondition.NAME, node }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(node);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ColorAtActionScriptCondition.NAME, node });
         this.initFields();
         this.point = Inheritance.callStatic(Point, "create2", .{ 0, 0 });
-        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ ColorAtActionScriptConditionData.NAME, node.?.getChildNodes() }));
-        if (actionNode != null) {
+        const actionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66557: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N66557 Inheritance.Declaring(ColorAtActionScriptConditionData, "NAME").NAME; }), node.?.getChildNodes() }));
+        if (!Object.isNull(actionNode)) {
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, actionNode.?.getChildNodes());
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 const childNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.LOCATION_X }) == 0) {
+                if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66798: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N66798 Inheritance.Declaring(ColorAtActionScriptConditionData, "LOCATION_X").LOCATION_X; }) }) == 0) {
                     const locationX: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
-                    this.point.?.x = Inheritance.upcast(@TypeOf(this.point.?.x), Inheritance.callStatic(Integer, "valueOf", .{ locationX }));
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.LOCATION_Y }) == 0) {
+                    Inheritance.fieldPointer(this.point.?, "x").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.point.?, "x").*), Inheritance.callStatic(Integer, "valueOf", .{ locationX }));
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66853: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N66853 Inheritance.Declaring(ColorAtActionScriptConditionData, "LOCATION_Y").LOCATION_Y; }) }) == 0) {
                     const locationY: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
-                    this.point.?.y = Inheritance.upcast(@TypeOf(this.point.?.y), Inheritance.callStatic(Integer, "valueOf", .{ locationY }));
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.MIN_RED }) == 0) {
+                    Inheritance.fieldPointer(this.point.?, "y").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this.point.?, "y").*), Inheritance.callStatic(Integer, "valueOf", .{ locationY }));
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66908: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N66908 Inheritance.Declaring(ColorAtActionScriptConditionData, "MIN_RED").MIN_RED; }) }) == 0) {
                     const string: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this.getColorRangeInterface().?, "setMinRed", .{ Inheritance.callStatic(Integer, "valueOf", .{ string }) });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.MAX_RED }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N66963: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N66963 Inheritance.Declaring(ColorAtActionScriptConditionData, "MAX_RED").MAX_RED; }) }) == 0) {
                     const string: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this.getColorRangeInterface().?, "setMaxRed", .{ Inheritance.callStatic(Integer, "valueOf", .{ string }) });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.MIN_GREEN }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N67018: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N67018 Inheritance.Declaring(ColorAtActionScriptConditionData, "MIN_GREEN").MIN_GREEN; }) }) == 0) {
                     const string: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this.getColorRangeInterface().?, "setMinGreen", .{ Inheritance.callStatic(Integer, "valueOf", .{ string }) });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.MAX_GREEN }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N67073: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N67073 Inheritance.Declaring(ColorAtActionScriptConditionData, "MAX_GREEN").MAX_GREEN; }) }) == 0) {
                     const string: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this.getColorRangeInterface().?, "setMaxGreen", .{ Inheritance.callStatic(Integer, "valueOf", .{ string }) });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.MIN_BLUE }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N67128: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N67128 Inheritance.Declaring(ColorAtActionScriptConditionData, "MIN_BLUE").MIN_BLUE; }) }) == 0) {
                     const string: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this.getColorRangeInterface().?, "setMinBlue", .{ Inheritance.callStatic(Integer, "valueOf", .{ string }) });
-                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ ColorAtActionScriptConditionData.MAX_BLUE }) == 0) {
+                } else if (Inheritance.call(childNode.?.getNodeName().?, "compareTo", .{ (jclinit_N67183: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N67183 Inheritance.Declaring(ColorAtActionScriptConditionData, "MAX_BLUE").MAX_BLUE; }) }) == 0) {
                     const string: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(DomNodeHelper, "getTextNodeValue", .{ childNode }));
                     _ = Inheritance.call(this.getColorRangeInterface().?, "setMaxBlue", .{ Inheritance.callStatic(Integer, "valueOf", .{ string }) });
                 }
                 }
             }
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Color At Action Script Condition Node Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Color At Action Script Condition Node Null") }; break :exception error.Exception; }});
         }
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicProfileActionScriptCondition, "create1", .{ ColorAtActionScriptCondition.NAME }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ ColorAtActionScriptCondition.NAME });
         this.initFields();
         this.point = Inheritance.callStatic(Point, "create2", .{ 0, 0 });
         _ = this.init();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -133,7 +146,7 @@ pub const ColorAtActionScriptCondition = struct {
     
 
     pub fn getPoint(self: *Self) ?*Point {
-        return self.point;
+        return Inheritance.upcast(?*Point, self.point);
     }
     
 
@@ -149,50 +162,50 @@ pub const ColorAtActionScriptCondition = struct {
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.LOCATION_X, String.valueOf(self.getPoint().?.x) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.LOCATION_Y, String.valueOf(self.getPoint().?.y) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.MIN_RED, String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMinRed").getMinRed()) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.MAX_RED, String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMaxRed").getMaxRed()) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.MIN_GREEN, String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMinGreen").getMinGreen()) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.MAX_GREEN, String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMaxGreen").getMaxGreen()) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.MIN_BLUE, String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMinBlue").getMinBlue()) });
-        _ = Inheritance.call(hashMap.?, "put", .{ ColorAtActionScriptConditionData.MAX_BLUE, String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMaxBlue").getMaxBlue()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N68694: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N68694 Inheritance.Declaring(ColorAtActionScriptConditionData, "LOCATION_X").LOCATION_X; }), String.valueOf(Inheritance.fieldPointer(self.getPoint().?, "x").*) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N68771: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N68771 Inheritance.Declaring(ColorAtActionScriptConditionData, "LOCATION_Y").LOCATION_Y; }), String.valueOf(Inheritance.fieldPointer(self.getPoint().?, "y").*) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N68848: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N68848 Inheritance.Declaring(ColorAtActionScriptConditionData, "MIN_RED").MIN_RED; }), String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMinRed").getMinRed()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N68925: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N68925 Inheritance.Declaring(ColorAtActionScriptConditionData, "MAX_RED").MAX_RED; }), String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMaxRed").getMaxRed()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N69002: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N69002 Inheritance.Declaring(ColorAtActionScriptConditionData, "MIN_GREEN").MIN_GREEN; }), String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMinGreen").getMinGreen()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N69079: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N69079 Inheritance.Declaring(ColorAtActionScriptConditionData, "MAX_GREEN").MAX_GREEN; }), String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMaxGreen").getMaxGreen()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N69156: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N69156 Inheritance.Declaring(ColorAtActionScriptConditionData, "MIN_BLUE").MIN_BLUE; }), String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMinBlue").getMinBlue()) });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N69233: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N69233 Inheritance.Declaring(ColorAtActionScriptConditionData, "MAX_BLUE").MAX_BLUE; }), String.valueOf(Inheritance.receiverOf(self.getColorRangeInterface().?, "getMaxBlue").getMaxBlue()) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(&self.base, "toXmlNode", .{ document }));
-        _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, ColorAtActionScriptConditionData.NAME, self.toHashMap() }) });
-        return node;
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.callSuper(&self.base, "toXmlNode", .{ document }));
+        _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, (jclinit_N69484: { Inheritance.clinit(ColorAtActionScriptConditionData); break :jclinit_N69484 Inheritance.Declaring(ColorAtActionScriptConditionData, "NAME").NAME; }), self.toHashMap() }) });
+        return Inheritance.upcast(?*Node, node);
     }
     
 
     // throws Exception
     pub fn shouldProcess(self: *Self, frame: i64) bool {
-        const capturedBufferedImageCacheable: ?*BufferedImageFrameCacheable = Inheritance.cast(?*BufferedImageFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, CapturedBufferedImagesCacheSingleton.getInstance())).?, "get", .{ Inheritance.callStatic(Long, "valueOf", .{ frame }) }));
+        const capturedBufferedImageCacheable: ?*BufferedImageFrameCacheable = Inheritance.upcast(?*BufferedImageFrameCacheable, Inheritance.cast(?*BufferedImageFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, CapturedBufferedImagesCacheSingleton.getInstance())).?, "get", .{ Inheritance.callStatic(Long, "valueOf", .{ frame }) })));
         const bufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, capturedBufferedImageCacheable.?.getBufferedImage());
         const automaticCacheInterface: ?*AutomaticCacheInterface = Inheritance.upcast(?*AutomaticCacheInterface, ColorCacheFactory.getInstance());
-        const colorInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.call(bufferedImage.?, "getRGB", .{ self.getPoint().?.x, self.getPoint().?.y }) }));
-        const colorCacheable: ?*ColorCacheable = Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger }));
+        const colorInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.call(bufferedImage.?, "getRGB", .{ Inheritance.fieldPointer(self.getPoint().?, "x").*, Inheritance.fieldPointer(self.getPoint().?, "y").* }) }));
+        const colorCacheable: ?*ColorCacheable = Inheritance.upcast(?*ColorCacheable, Inheritance.cast(?*ColorCacheable, Inheritance.call(automaticCacheInterface.?, "get", .{ colorInteger })));
         const color: ?*Color = Inheritance.upcast(?*Color, colorCacheable.?.getColor());
         if (Inheritance.call(self.colorRangeInterface.?, "isInRange", .{ color })) {
-            return Inheritance.call(&self.base, "shouldProcess", .{ frame });
+            return Inheritance.callSuper(&self.base, "shouldProcess", .{ frame });
         }
         return false;
     }
     
 
     pub fn log(self: *Self) void {
-        const message: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("getPoint(): ") }).?, "append", .{ Object.toString(Object.of(self.getPoint())) }).?, "append", .{ CommonSeps.getInstance().?.NEW_LINE }).?, "append", .{ Object.toString(Object.of(self.getColorRangeInterface())) }))));
+        const message: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("getPoint(): ") }).?, "append", .{ Object.toString(Object.of(self.getPoint())) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* }).?, "append", .{ Object.toString(Object.of(self.getColorRangeInterface())) }))));
         _ = Inheritance.call(self.logUtil.?, "putF", .{ message, self, String.literal("log") });
     }
     
 
     pub fn getColorRangeInterface(self: *Self) ?*ColorRangeInterface {
-        return self.colorRangeInterface;
+        return Inheritance.upcast(?*ColorRangeInterface, self.colorRangeInterface);
     }
     
 

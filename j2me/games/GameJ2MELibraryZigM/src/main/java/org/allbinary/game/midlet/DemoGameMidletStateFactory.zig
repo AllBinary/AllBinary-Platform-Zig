@@ -27,11 +27,18 @@ pub const DemoGameMidletStateFactory = struct {
     START_DEMO: ?*DemoGameMidletState = null,
     START_GAME: ?*DemoGameMidletState = null,
     START_INPUT_MAPPING: ?*DemoGameMidletState = null,
-    var STATE: ?*DemoGameMidletStateFactory = undefined;
+    var STATE: ?*DemoGameMidletStateFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         STATE = DemoGameMidletStateFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,15 +50,23 @@ pub const DemoGameMidletStateFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*DemoGameMidletStateFactory {
-        return Inheritance.upcast(?*DemoGameMidletStateFactory, DemoGameMidletStateFactory.STATE);
+        Self.jclinit();
+        return Inheritance.upcast(?*DemoGameMidletStateFactory, Inheritance.upcast(?*DemoGameMidletStateFactory, DemoGameMidletStateFactory.STATE));
     }
 };
 

@@ -31,29 +31,44 @@ pub const OperatingSystemFactory = struct {
     pub const java_name = "org.allbinary.logic.system.os.OperatingSystemFactory";
     logUtil: ?*LogUtil = null,
     genericOperatingSystem: ?*GenericOperatingSystem = null,
-    var instance: ?*OperatingSystemFactory = undefined;
+    var instance: ?*OperatingSystemFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OperatingSystemFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.genericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, NoOperatingSystem.NO_OPERATING_SYSTEM);
+        this.genericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, (jclinit_N65851: { Inheritance.clinit(NoOperatingSystem); break :jclinit_N65851 Inheritance.Declaring(NoOperatingSystem, "NO_OPERATING_SYSTEM").NO_OPERATING_SYSTEM; }));
     }
     
 
     pub fn getInstance() ?*OperatingSystemFactory {
-        return Inheritance.upcast(?*OperatingSystemFactory, OperatingSystemFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OperatingSystemFactory, Inheritance.upcast(?*OperatingSystemFactory, OperatingSystemFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -69,7 +84,7 @@ pub const OperatingSystemFactory = struct {
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
-        return self.genericOperatingSystem;
+        return Inheritance.upcast(?*GenericOperatingSystem, self.genericOperatingSystem);
     }
 };
 

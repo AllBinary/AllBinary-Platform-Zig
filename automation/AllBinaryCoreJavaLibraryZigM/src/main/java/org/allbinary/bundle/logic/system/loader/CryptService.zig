@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const ByteArrayInputStream = @import("java/io/ByteArrayInputStream.zig").ByteArrayInputStream;
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
+const ByteArrayInputStream = @import("java/io/ByteArrayInputStream.zig").ByteArrayInputStream;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
 const Globals = @import("org/allbinary/globals/Globals.zig").Globals;
 const URLGLOBALS = @import("org/allbinary/globals/URLGLOBALS.zig").URLGLOBALS;
 const BasicTextJDialog = @import("org/allbinary/gui/dialog/BasicTextJDialog.zig").BasicTextJDialog;
@@ -33,6 +33,7 @@ const AbeLicenseInterfaceFactory = @import("org/allbinary/logic/system/security/
 const AbeNoLicense = @import("org/allbinary/logic/system/security/licensing/AbeNoLicense.zig").AbeNoLicense;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CryptService = struct {
     const Self = @This();
@@ -51,10 +52,16 @@ pub const CryptService = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        _ = Inheritance.call(Globals.getInstance().?, "init", .{ Inheritance.receiverOf(@as(?*anyopaque, @ptrCast(@constCast(Object.of(this).?.class))).?, "getClassLoader").getClassLoader(), String.literal("./") });
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Set Globals: "), URLGLOBALS.getWebappPath()), this, this.commonStrings.?.CONSTRUCTOR });
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
+        _ = Inheritance.call(Globals.getInstance().?, "init", .{ @import("java/lang/ClassLoader.zig").ClassLoader.of(@as(?*anyopaque, @ptrCast(@constCast(Object.of(this).?.class)))), String.literal("./") });
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Set Globals: "), URLGLOBALS.getWebappPath()), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
     }
     
 
@@ -74,7 +81,7 @@ pub const CryptService = struct {
 
     pub fn showLicenseDialog(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, e: ?anyerror) void {
         { // try
-            _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.INIT, e });
+            _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").*, e });
             const basicTextJDialog: ?*BasicTextJDialog = Inheritance.callStatic(BasicTextJDialog, "create1", .{ String.fromBytes(@errorName(e.?)) });
             { // try
                 const abeLicenseInterface: ?*AbeLicenseInterface = Inheritance.upcast(?*AbeLicenseInterface, Inheritance.call(AbeLicenseInterfaceFactory.getInstance().?, "getLicenseInstance", .{ abeClientInformation }));
@@ -85,12 +92,12 @@ pub const CryptService = struct {
                 }
             }
             // catch (LicensingException e2):
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.INIT, e2 });
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").*, e2 });
             _ = Inheritance.call(basicTextJDialog.?, "addCloseListener", .{ ExitCloseListener.create() });
             _ = Inheritance.call(basicTextJDialog.?, "setVisible", .{ true });
         }
         // catch (Exception e3):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.EXCEPTION, self, self.commonStrings.?.INIT, e3 });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").*, e3 });
     }
 };
 

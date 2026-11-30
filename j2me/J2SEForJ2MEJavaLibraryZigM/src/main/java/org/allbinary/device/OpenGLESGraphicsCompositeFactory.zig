@@ -24,11 +24,18 @@ pub const OpenGLESGraphicsCompositeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.OpenGLESGraphicsCompositeFactory";
     openGLESGraphicsFactory: ?*OpenGLESGraphicsFactory = null,
-    var instance: ?*OpenGLESGraphicsCompositeFactory = undefined;
+    var instance: ?*OpenGLESGraphicsCompositeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLESGraphicsCompositeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -36,15 +43,23 @@ pub const OpenGLESGraphicsCompositeFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*OpenGLESGraphicsCompositeFactory {
-        return Inheritance.upcast(?*OpenGLESGraphicsCompositeFactory, OpenGLESGraphicsCompositeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLESGraphicsCompositeFactory, Inheritance.upcast(?*OpenGLESGraphicsCompositeFactory, OpenGLESGraphicsCompositeFactory.instance));
     }
     
 
@@ -54,7 +69,7 @@ pub const OpenGLESGraphicsCompositeFactory = struct {
     
 
     pub fn get(self: *Self) ?*OpenGLESGraphicsFactory {
-        return self.openGLESGraphicsFactory;
+        return Inheritance.upcast(?*OpenGLESGraphicsFactory, self.openGLESGraphicsFactory);
     }
 };
 

@@ -26,14 +26,14 @@ pub const DisplayInBrowserContraintsInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    isMountableFn: *const fn (pointer: *anyopaque) bool,
-    isFrameableFn: *const fn (pointer: *anyopaque) bool,
-    isQuickFrameableFn: *const fn (pointer: *anyopaque) bool,
-    setMountableFn: *const fn (pointer: *anyopaque, canBeMounted: bool) void,
-    setFrameableFn: *const fn (pointer: *anyopaque, canBeFramed: bool) void,
-    setQuickFrameableFn: *const fn (pointer: *anyopaque, canBeQuickFramed: bool) void,
-    setMountedLinkFn: *const fn (pointer: *anyopaque, mountedLink: ?*String) void,
-    getMountedLinkFn: *const fn (pointer: *anyopaque) ?*String,
+    isMountableFn: *const fn (interface_pointer: *anyopaque) bool,
+    isFrameableFn: *const fn (interface_pointer: *anyopaque) bool,
+    isQuickFrameableFn: *const fn (interface_pointer: *anyopaque) bool,
+    setMountableFn: *const fn (interface_pointer: *anyopaque, canBeMounted: bool) void,
+    setFrameableFn: *const fn (interface_pointer: *anyopaque, canBeFramed: bool) void,
+    setQuickFrameableFn: *const fn (interface_pointer: *anyopaque, canBeQuickFramed: bool) void,
+    setMountedLinkFn: *const fn (interface_pointer: *anyopaque, mountedLink: ?*String) void,
+    getMountedLinkFn: *const fn (interface_pointer: *anyopaque) ?*String,
 
     pub fn isMountable(self: *Self) bool {
         return self.isMountableFn(self.pointer);
@@ -73,42 +73,43 @@ pub const DisplayInBrowserContraintsInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn isMountable(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isMountable(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isMountable").isMountable();
             }
-            fn isFrameable(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isFrameable(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isFrameable").isFrameable();
             }
-            fn isQuickFrameable(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isQuickFrameable(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isQuickFrameable").isQuickFrameable();
             }
-            fn setMountable(pointer: *anyopaque, canBeMounted: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMountable").setMountable(canBeMounted);
+            fn setMountable(interface_pointer: *anyopaque, canBeMounted: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMountable", .{ canBeMounted });
             }
-            fn setFrameable(pointer: *anyopaque, canBeFramed: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setFrameable").setFrameable(canBeFramed);
+            fn setFrameable(interface_pointer: *anyopaque, canBeFramed: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setFrameable", .{ canBeFramed });
             }
-            fn setQuickFrameable(pointer: *anyopaque, canBeQuickFramed: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setQuickFrameable").setQuickFrameable(canBeQuickFramed);
+            fn setQuickFrameable(interface_pointer: *anyopaque, canBeQuickFramed: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setQuickFrameable", .{ canBeQuickFramed });
             }
-            fn setMountedLink(pointer: *anyopaque, mountedLink: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setMountedLink").setMountedLink(mountedLink);
+            fn setMountedLink(interface_pointer: *anyopaque, mountedLink: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setMountedLink", .{ mountedLink });
             }
-            fn getMountedLink(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getMountedLink(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getMountedLink").getMountedLink());
             }
         };

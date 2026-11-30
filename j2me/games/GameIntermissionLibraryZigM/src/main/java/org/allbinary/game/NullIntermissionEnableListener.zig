@@ -25,29 +25,44 @@ pub const NullIntermissionEnableListener = struct {
     pub const java_name = "org.allbinary.game.NullIntermissionEnableListener";
     pub const java_interfaces = .{ IntermissionEnableListenerInterface };
     // Implements IntermissionEnableListenerInterface
-    var SINGLETON: ?*IntermissionEnableListenerInterface = undefined;
+    var SINGLETON: ?*IntermissionEnableListenerInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.upcast(?*IntermissionEnableListenerInterface, NullIntermissionEnableListener.create());
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*IntermissionEnableListenerInterface {
-        return Inheritance.upcast(?*IntermissionEnableListenerInterface, NullIntermissionEnableListener.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*IntermissionEnableListenerInterface, Inheritance.upcast(?*IntermissionEnableListenerInterface, NullIntermissionEnableListener.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn notifyIntermission(self: *Self, enable: bool) void {
         _ = enable;
-        _ = self;
+        _ = &self;
     }
 };
 

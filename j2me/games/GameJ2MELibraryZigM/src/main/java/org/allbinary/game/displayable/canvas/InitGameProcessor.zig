@@ -40,11 +40,17 @@ pub const InitGameProcessor = struct {
     pub fn create1(gameCanvas: ?*AllBinaryGameCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(gameCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, gameCanvas: ?*AllBinaryGameCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.gameCanvas = gameCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

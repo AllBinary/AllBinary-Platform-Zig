@@ -20,7 +20,10 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicEmailInfo = @import("org/allbinary/logic/communication/smtp/info/BasicEmailInfo.zig").BasicEmailInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const EmailInfo = struct {
     const Self = @This();
@@ -41,28 +44,40 @@ pub const EmailInfo = struct {
     pub fn create1(basicEmailInfo: ?*BasicEmailInfo) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(basicEmailInfo);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, basicEmailInfo: ?*BasicEmailInfo) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N65901: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65901 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         }
         _ = Inheritance.call(this, "init", .{ basicEmailInfo, null, null });
-        return this;
     }
     
 
     pub fn create3(basicEmailInfo: ?*BasicEmailInfo, htmlAttachment: ?*String, contentBase: ?*String) *Self {
-        _ = htmlAttachment;
-        _ = contentBase;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(basicEmailInfo, htmlAttachment, contentBase);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, basicEmailInfo: ?*BasicEmailInfo, htmlAttachment: ?*String, contentBase: ?*String) void {
+        _ = &this;
+        _ = htmlAttachment;
+        _ = contentBase;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N66159: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66159 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ commonStrings.?.START, this, commonStrings.?.CONSTRUCTOR });
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "START").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         }
         _ = Inheritance.call(this, "init", .{ basicEmailInfo, null, null });
-        return this;
     }
     
 
@@ -74,17 +89,17 @@ pub const EmailInfo = struct {
     
 
     pub fn getBasicEmailInfo(self: *Self) ?*BasicEmailInfo {
-        return self.basicEmailInfo;
+        return Inheritance.upcast(?*BasicEmailInfo, self.basicEmailInfo);
     }
     
 
     pub fn getHtmlAttachment(self: *Self) ?*String {
-        return self.htmlAttachment;
+        return Inheritance.upcast(?*String, self.htmlAttachment);
     }
     
 
     pub fn getContentBase(self: *Self) ?*String {
-        return self.contentBase;
+        return Inheritance.upcast(?*String, self.contentBase);
     }
     
 

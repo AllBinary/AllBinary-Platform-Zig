@@ -43,13 +43,16 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicArrayListD;
 const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").BasicArrayListUtil;
 const UnitLayer = @import("org/allbinary/game/layer/unit/UnitLayer.zig").UnitLayer;
+const UnitWaypointStrings = @import("org/allbinary/game/layer/unit/UnitWaypointStrings.zig").UnitWaypointStrings;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const UnitWaypointBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.unit.UnitWaypointBehavior";
     base: WaypointBehaviorBase = undefined,
     commonSeps: ?*CommonSeps = null,
+    unitWaypointStrings: ?*UnitWaypointStrings = null,
     longWeaponRange: i32 = 0,
     sensorAction: ?*SensorAction = null,
     completeTimeDelayHelper: ?*TimeDelayHelper = null,
@@ -68,16 +71,16 @@ pub const UnitWaypointBehavior = struct {
     trackingWaypoint: bool = false,
     repeatedToLong: ?*TimeDelayHelper = null,
     // Implements WaypointEventListenerInterface
-    const PATHING: ?*String = String.literal("Pathing");
 
     fn initFields(this: *Self) void {
         this.commonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
+        this.unitWaypointStrings = Inheritance.upcast(?*UnitWaypointStrings, UnitWaypointStrings.getInstance());
         this.longWeaponRange = 0;
-        this.sensorAction = Inheritance.upcast(?*SensorAction, SensorActionFactory.getInstance().?.ATTACK);
+        this.sensorAction = Inheritance.upcast(?*SensorAction, Inheritance.fieldPointer(SensorActionFactory.getInstance().?, "ATTACK").*);
         
         
-        this.lastPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        this.currentPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+        this.lastPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66637: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66637 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        this.currentPathGeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66683: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66683 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
         
         
         
@@ -95,7 +98,14 @@ pub const UnitWaypointBehavior = struct {
     pub fn create2(associatedAdvancedRTSGameLayer: ?*UnitLayer, fakeWaypoint: ?*CollidableDestroyableDamageableLayer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = WaypointBehaviorBase.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(associatedAdvancedRTSGameLayer, fakeWaypoint);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, associatedAdvancedRTSGameLayer: ?*UnitLayer, fakeWaypoint: ?*CollidableDestroyableDamageableLayer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.associatedAdvancedRTSGameLayer = associatedAdvancedRTSGameLayer;
         this.completeTimeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 30000 });
@@ -105,7 +115,6 @@ pub const UnitWaypointBehavior = struct {
         this.currentGeographicMapCellHistoryP = GeographicMapCellHistory.create();
         this.FAKE_WAYPOINT_LAYER = fakeWaypoint;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -116,14 +125,14 @@ pub const UnitWaypointBehavior = struct {
 
     pub fn onEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         _ = eventObject;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ EventStrings.getInstance().?.PERFORMANCE_MESSAGE, self });
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(EventStrings.getInstance().?, "PERFORMANCE_MESSAGE").*, self });
     }
     
 
     // throws Exception
     pub fn onWaypointEvent(self: *Self, event: ?*RTSLayerEvent) void {
-        const advancedRTSGameLayer: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.receiver(event.?, "getRtsLayer").getRtsLayer());
-        _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "onWaypointEvent", .{ self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer });
+        const advancedRTSGameLayer: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, Inheritance.receiver(event.?, "getRtsLayer").getRtsLayer()));
+        _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "onWaypointEvent", .{ self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer });
         if (Inheritance.receiver(self.associatedAdvancedRTSGameLayer.?, "isSelected").isSelected()) {
             _ = Inheritance.call(self, "addWaypointFromUser", .{ advancedRTSGameLayer });
         } else if (Inheritance.receiver(advancedRTSGameLayer.?, "shouldAddWaypointFromBuilding").shouldAddWaypointFromBuilding()) {
@@ -135,7 +144,7 @@ pub const UnitWaypointBehavior = struct {
     // throws Exception
     pub fn addWaypointFromUser(self: *Self, advancedRTSGameLayer: ?*AdvancedRTSGameLayer) void {
         _ = advancedRTSGameLayer;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -143,19 +152,19 @@ pub const UnitWaypointBehavior = struct {
     pub fn addWaypointFromBuilding(self: *Self, advancedRTSGameLayer: ?*AdvancedRTSGameLayer) void {
         if (Object.same(advancedRTSGameLayer, Inheritance.receiverOf(PrimaryWaypointHelper.getInstance().?, "getWaypointLayer").getWaypointLayer()) or Object.same(Inheritance.receiver(advancedRTSGameLayer.?, "getParentLayer").getParentLayer(), Inheritance.receiver(self.associatedAdvancedRTSGameLayer.?, "getParentLayer").getParentLayer())) {
             if (!Inheritance.call(self.targetList.?, "contains", .{ advancedRTSGameLayer })) {
-                _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "addWaypointFromBuilding", .{ self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "addWaypointFromBuilding", .{ self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer });
                 if (Inheritance.receiver(advancedRTSGameLayer.?, "isDestroyed").isDestroyed()) {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Trying to add a dead: "), advancedRTSGameLayer); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Trying to add a dead: "), advancedRTSGameLayer) }; break :exception error.Exception; }});
                 }
                 _ = Inheritance.call(self.targetList.?, "add", .{ advancedRTSGameLayer });
-                _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "addWaypointFromBuildingList", .{ self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer, self.targetList });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "addWaypointFromBuildingList", .{ self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer, self.targetList });
             }
         }
     }
     
 
     pub fn isWaypointListEmptyOrOnlyTargets(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
@@ -163,12 +172,12 @@ pub const UnitWaypointBehavior = struct {
     // throws Exception
     pub fn insertWaypoint(self: *Self, index: i32, rtsLayer: ?*CollidableDestroyableDamageableLayer) bool {
         if (Inheritance.call(self, "canInsertWaypoint", .{ index, rtsLayer })) {
-            _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "insertWaypoint", .{ self.associatedAdvancedRTSGameLayer, index, rtsLayer, Inheritance.receiver(self, "getName").getName() });
+            _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "insertWaypoint", .{ self.associatedAdvancedRTSGameLayer, index, rtsLayer, Inheritance.receiver(self, "getName").getName() });
             if (Inheritance.receiver(rtsLayer.?, "isDestroyed").isDestroyed()) {
-                std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Trying to add a dead: "), rtsLayer); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Trying to add a dead: "), rtsLayer) }; break :exception error.Exception; }});
             }
             _ = Inheritance.call(self.targetList.?, "addAt", .{ index, rtsLayer });
-            _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "insertWaypointList", .{ self.associatedAdvancedRTSGameLayer, index, rtsLayer, Inheritance.receiver(self, "getName").getName(), self.targetList });
+            _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "insertWaypointList", .{ self.associatedAdvancedRTSGameLayer, index, rtsLayer, Inheritance.receiver(self, "getName").getName(), self.targetList });
             return true;
         }
         return false;
@@ -188,9 +197,9 @@ pub const UnitWaypointBehavior = struct {
     // throws Exception
     pub fn setRandomGeographicMapCellHistory(self: *Self, pathsList: ?*BasicArrayList) void {
         const size: i32 = pathsList.?.size();
-        _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "setRandomGeographicMapCellHistoryList", .{ self.associatedAdvancedRTSGameLayer, pathsList });
+        _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "setRandomGeographicMapCellHistoryList", .{ self.associatedAdvancedRTSGameLayer, pathsList });
         if (size > 0) {
-            const geographicMapCellPositionBasicArrayList: ?*BasicArrayList = Inheritance.cast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getRandom", .{ pathsList }));
+            const geographicMapCellPositionBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getRandom", .{ pathsList })));
             _ = Inheritance.call(self, "setGeographicMapCellHistoryPath", .{ geographicMapCellPositionBasicArrayList });
         }
     }
@@ -198,9 +207,9 @@ pub const UnitWaypointBehavior = struct {
 
     // throws Exception
     pub fn setGeographicMapCellHistoryPath(self: *Self, geographicMapCellPositionBasicArrayList: ?*BasicArrayList) void {
-        self.lastPathGeographicMapCellPosition = Inheritance.upcast(@TypeOf(self.lastPathGeographicMapCellPosition), SimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        if (self.associatedAdvancedRTSGameLayer.?.showMoreCaptionStates) {
-            _ = Inheritance.call(Inheritance.receiver(self.associatedAdvancedRTSGameLayer.?, "getCaptionAnimationHelper").getCaptionAnimationHelper().?, "update", .{ UnitWaypointBehavior.PATHING, BasicColorFactory.getInstance().?.GREEN });
+        self.lastPathGeographicMapCellPosition = Inheritance.upcast(@TypeOf(self.lastPathGeographicMapCellPosition), (jclinit_N69245: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N69245 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
+        if (Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "showMoreCaptionStates").*) {
+            _ = Inheritance.call(Inheritance.receiver(self.associatedAdvancedRTSGameLayer.?, "getCaptionAnimationHelper").getCaptionAnimationHelper().?, "update", .{ Inheritance.fieldPointer(self.unitWaypointStrings.?, "PATHING").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREEN").* });
         }
         _ = self.currentGeographicMapCellHistoryP.?.init();
         _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?, "init", .{ self.currentGeographicMapCellHistoryP, geographicMapCellPositionBasicArrayList });
@@ -224,17 +233,17 @@ pub const UnitWaypointBehavior = struct {
     pub fn addBuildingChase(self: *Self, allbinaryLayer: ?*AllBinaryLayer, cellPosition: ?*GeographicMapCellPosition) void {
         _ = allbinaryLayer;
         _ = cellPosition;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn moveAwayFromBuilding(self: *Self, buildingLayer: ?*BuildingLayer) void {
         const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(self.associatedAdvancedRTSGameLayer.?, "getCurrentGeographicMapCellPosition").getCurrentGeographicMapCellPosition());
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(buildingLayer.?.geographicMapCellPositionAreaBase.?, "getOccupyingGeographicMapCellPositionList").getOccupyingGeographicMapCellPositionList());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(Inheritance.fieldPointer(buildingLayer.?, "geographicMapCellPositionAreaBase").*.?, "getOccupyingGeographicMapCellPositionList").getOccupyingGeographicMapCellPositionList());
         if (Inheritance.call(list.?, "contains", .{ geographicMapCellPosition })) {
             if (Inheritance.call(self, "insertWaypoint", .{ 0, self.FAKE_WAYPOINT_LAYER })) {
-                _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "moveAwayFromBuilding", .{ self.associatedAdvancedRTSGameLayer });
+                _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "moveAwayFromBuilding", .{ self.associatedAdvancedRTSGameLayer });
                 _ = Inheritance.call(self, "setCurrentTargetLayerInterface", .{ Inheritance.cast(?*CollidableDestroyableDamageableLayer, self.FAKE_WAYPOINT_LAYER) });
                 const pathsList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(buildingLayer.?, "getMoveOutOfBuildAreaPath", .{ geographicMapCellPosition }));
                 _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?, "setClosestGeographicMapCellHistory", .{ pathsList });
@@ -244,8 +253,8 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn needToMove(self: *Self) bool {
-        _ = Inheritance.call(self.associatedAdvancedRTSGameLayer.?.waypointLogHelperP.?, "needToMove", .{ self.associatedAdvancedRTSGameLayer, self });
-        if (self.isTrackingWaypoint() or Object.same(self.sensorAction, SensorActionFactory.getInstance().?.EVADE) or (!Object.same(self.currentTargetLayerInterfaceP, CollidableDestroyableDamageableLayer.getNullInstance()) and self.getCurrentTargetDistance() >= self.longWeaponRange + Inheritance.receiver(self.currentTargetLayerInterfaceP.?, "getHalfHeight").getHalfHeight())) {
+        _ = Inheritance.call(Inheritance.fieldPointer(self.associatedAdvancedRTSGameLayer.?, "waypointLogHelperP").*.?, "needToMove", .{ self.associatedAdvancedRTSGameLayer, self });
+        if (self.isTrackingWaypoint() or Object.same(self.sensorAction, Inheritance.fieldPointer(SensorActionFactory.getInstance().?, "EVADE").*) or (!Object.same(self.currentTargetLayerInterfaceP, CollidableDestroyableDamageableLayer.getNullInstance()) and Inheritance.arithmetic(.greater_equal, self.getCurrentTargetDistance(), self.longWeaponRange + Inheritance.receiver(self.currentTargetLayerInterfaceP.?, "getHalfHeight").getHalfHeight()))) {
             _ = self.repeatedToLong.?.setStartTimeTNT();
             return true;
         }
@@ -262,14 +271,14 @@ pub const UnitWaypointBehavior = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("isTrackingWaypoint: ") });
         _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isTrackingWaypoint() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" sensorAction: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.sensorAction.?.name });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.sensorAction.?, "name").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" getCurrentTargetLayerInterface: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.currentTargetLayerInterfaceP }) });
         if (!Object.same(self.currentTargetLayerInterfaceP, CollidableDestroyableDamageableLayer.getNullInstance())) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Target Range: ") });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getCurrentTargetDistance() });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" >= ") });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(self.longWeaponRange + Inheritance.receiver(self.currentTargetLayerInterfaceP.?, "getHalfHeight").getHalfHeight())) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, self.longWeaponRange + Inheritance.receiver(self.currentTargetLayerInterfaceP.?, "getHalfHeight").getHalfHeight()) });
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
@@ -291,7 +300,7 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getWaypointPathsList(self: *Self) ?*BasicArrayList {
-        return self.waypointPathsListP;
+        return Inheritance.upcast(?*BasicArrayList, self.waypointPathsListP);
     }
     
 
@@ -311,7 +320,7 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getPossibleTargetList(self: *Self) ?*BasicArrayList {
-        return self.possibleTargetList;
+        return Inheritance.upcast(?*BasicArrayList, self.possibleTargetList);
     }
     
 
@@ -321,7 +330,7 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getLastPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.lastPathGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.lastPathGeographicMapCellPosition);
     }
     
 
@@ -331,7 +340,7 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getCurrentPathGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        return self.currentPathGeographicMapCellPosition;
+        return Inheritance.upcast(?*GeographicMapCellPosition, self.currentPathGeographicMapCellPosition);
     }
     
 
@@ -341,7 +350,7 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getSensorAction(self: *Self) ?*SensorAction {
-        return self.sensorAction;
+        return Inheritance.upcast(?*SensorAction, self.sensorAction);
     }
     
 
@@ -351,7 +360,7 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getCurrentTargetLayerInterface(self: *Self) ?*CollidableDestroyableDamageableLayer {
-        return self.currentTargetLayerInterfaceP;
+        return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, self.currentTargetLayerInterfaceP);
     }
     
 
@@ -366,12 +375,12 @@ pub const UnitWaypointBehavior = struct {
     
 
     pub fn getCompleteTimeDelayHelper(self: *Self) ?*TimeDelayHelper {
-        return self.completeTimeDelayHelper;
+        return Inheritance.upcast(?*TimeDelayHelper, self.completeTimeDelayHelper);
     }
     
 
     pub fn getCurrentGeographicMapCellHistory(self: *Self) ?*GeographicMapCellHistory {
-        return self.currentGeographicMapCellHistoryP;
+        return Inheritance.upcast(?*GeographicMapCellHistory, self.currentGeographicMapCellHistoryP);
     }
     
 

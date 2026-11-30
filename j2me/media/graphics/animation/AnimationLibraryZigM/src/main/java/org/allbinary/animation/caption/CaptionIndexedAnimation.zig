@@ -63,7 +63,14 @@ pub const CaptionIndexedAnimation = struct {
     pub fn create9(animationInterface: ?*Animation, movieIndexedAnimationInterface: ?*IndexedAnimation, player: ?*Player, captionDx: i32, captionDy: i32, dx: i32, dy: i32, time: i32, animationBehavior: ?*AnimationBehavior) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit9(animationInterface, movieIndexedAnimationInterface, player, captionDx, captionDy, dx, dy, time, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit9(this: *Self, animationInterface: ?*Animation, movieIndexedAnimationInterface: ?*IndexedAnimation, player: ?*Player, captionDx: i32, captionDy: i32, dx: i32, dy: i32, time: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.animationInterface = animationInterface;
         this.movieIndexedAnimationInterface = movieIndexedAnimationInterface;
@@ -78,7 +85,6 @@ pub const CaptionIndexedAnimation = struct {
         this.player = player;
         _ = Inheritance.receiver(this.player.?, "start").start();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -124,12 +130,12 @@ pub const CaptionIndexedAnimation = struct {
 
     pub fn setSequence(self: *Self, sequence: []i32) void {
         _ = sequence;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getSequence(self: *Self) []i32 {
-        _ = self;
+        _ = &self;
         return PrimitiveIntUtil.getArrayInstance();
     }
     

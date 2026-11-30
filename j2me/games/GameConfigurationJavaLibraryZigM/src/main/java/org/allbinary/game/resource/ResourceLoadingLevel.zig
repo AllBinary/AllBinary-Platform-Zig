@@ -35,10 +35,16 @@ pub const ResourceLoadingLevel = struct {
     pub fn create2(name: ?*String, level: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, level);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, level: i32) void {
+        _ = &this;
         this.initFields();
         this.name = name;
         this.level = level;
-        return this;
     }
     
 
@@ -48,7 +54,7 @@ pub const ResourceLoadingLevel = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

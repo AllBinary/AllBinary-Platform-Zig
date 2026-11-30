@@ -29,9 +29,15 @@ pub const StringMaker = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.charArray = Inheritance.upcast(@TypeOf(this.charArray), array_N65726: { const array_N65726_array = allocator.alloc(u16, @intCast(20)) catch unreachable; @memset(array_N65726_array, 0); break :array_N65726 array_N65726_array; });
-        return this;
     }
     
 
@@ -128,7 +134,7 @@ pub const StringMaker = struct {
     
 
     pub fn min(self: *Self, value: i32, value2: i32) i32 {
-        _ = self;
+        _ = &self;
         return (if ((value <= value2)) value else value2);
     }
     

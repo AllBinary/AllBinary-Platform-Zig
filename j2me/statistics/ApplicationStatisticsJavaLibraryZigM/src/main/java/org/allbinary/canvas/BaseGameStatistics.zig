@@ -68,8 +68,14 @@ pub const BaseGameStatistics = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -82,12 +88,12 @@ pub const BaseGameStatistics = struct {
 
     pub fn add(self: *Self, string: ?*String) void {
         _ = string;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -104,7 +110,7 @@ pub const BaseGameStatistics = struct {
     pub fn getRefreshRate(self: *Self) i16 {
         const elapsed: i64 = Inheritance.call(self.timeDelayHelper.?, "getElapsed", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* });
         if (elapsed > 1) {
-            const time: i16 = @as(i16, @intCast((@divTrunc(self.totalRefreshes, (elapsed >> @intCast(self.DEFAULT_SCALE_FACTOR))))));
+            const time: i16 = Inheritance.number(i16, (@divTrunc(self.totalRefreshes, (elapsed >> @intCast(self.DEFAULT_SCALE_FACTOR)))));
             return time;
         } else {
             return 0;
@@ -113,7 +119,7 @@ pub const BaseGameStatistics = struct {
     
 
     pub fn getTimeDelayHelper(self: *Self) ?*TimeDelayHelper {
-        return self.timeDelayHelper;
+        return Inheritance.upcast(?*TimeDelayHelper, self.timeDelayHelper);
     }
     
 
@@ -121,7 +127,7 @@ pub const BaseGameStatistics = struct {
         var totalTime: i64 = Inheritance.call(self.timeDelayHelper.?, "getElapsed", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* });
         totalTime = (totalTime >> @intCast(self.DEFAULT_SCALE_FACTOR));
         if (totalTime > 0 and Inheritance.call(self.updateDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-            const framesPerSec: i32 = @as(i32, @intCast((@divTrunc(self.totalFrames, totalTime))));
+            const framesPerSec: i32 = Inheritance.number(i32, (@divTrunc(self.totalFrames, totalTime)));
             if (framesPerSec < 10) {
                 self.CHAR_ARRAY[@intCast(1)][@intCast(0)] = Inheritance.upcast(@TypeOf(self.CHAR_ARRAY[@intCast(1)][@intCast(0)]), self.SPACE_CHAR);
                 self.CHAR_ARRAY[@intCast(1)][@intCast(1)] = Inheritance.upcast(@TypeOf(self.CHAR_ARRAY[@intCast(1)][@intCast(1)]), Inheritance.fieldPointer(self.primitiveLongSingleton.?, "NUMBER_CHAR_ARRAY").*[@intCast(framesPerSec)]);
@@ -134,7 +140,7 @@ pub const BaseGameStatistics = struct {
                 self.CHAR_ARRAY[@intCast(1)][@intCast(0)] = Inheritance.upcast(@TypeOf(self.CHAR_ARRAY[@intCast(1)][@intCast(0)]), self.PLUS_CHAR);
                 self.CHAR_ARRAY[@intCast(1)][@intCast(1)] = Inheritance.upcast(@TypeOf(self.CHAR_ARRAY[@intCast(1)][@intCast(1)]), self.PLUS_CHAR);
             }
-            const refreshesPerSec: i32 = @as(i32, @intCast((@divTrunc(self.totalRefreshes, totalTime))));
+            const refreshesPerSec: i32 = Inheritance.number(i32, (@divTrunc(self.totalRefreshes, totalTime)));
             if (refreshesPerSec < 10) {
                 self.CHAR_ARRAY[@intCast(3)][@intCast(0)] = Inheritance.upcast(@TypeOf(self.CHAR_ARRAY[@intCast(3)][@intCast(0)]), self.X_CHAR);
                 self.CHAR_ARRAY[@intCast(3)][@intCast(1)] = Inheritance.upcast(@TypeOf(self.CHAR_ARRAY[@intCast(3)][@intCast(1)]), Inheritance.fieldPointer(self.primitiveLongSingleton.?, "NUMBER_CHAR_ARRAY").*[@intCast(refreshesPerSec)]);
@@ -198,7 +204,7 @@ pub const BaseGameStatistics = struct {
         if (totalTime > 0) {
             return Inheritance.upcast(?*String, Inheritance.call(self, "toStringAt", .{ totalTime }));
         } else {
-            return self.NOT;
+            return Inheritance.upcast(?*String, self.NOT);
         }
     }
 };

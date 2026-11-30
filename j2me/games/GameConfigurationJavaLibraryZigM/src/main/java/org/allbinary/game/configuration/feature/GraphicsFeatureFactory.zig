@@ -33,11 +33,18 @@ pub const GraphicsFeatureFactory = struct {
     SPRITE_FULL_GRAPHICS: ?*GraphicsFeature = null,
     VECTOR_GRAPHICS: ?*GraphicsFeature = null,
     VECTOR_TO_IMAGE_GRAPHICS: ?*GraphicsFeature = null,
-    var instance: ?*GraphicsFeatureFactory = undefined;
+    var instance: ?*GraphicsFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = GraphicsFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,15 +61,23 @@ pub const GraphicsFeatureFactory = struct {
     
 
     pub fn getInstance() ?*GraphicsFeatureFactory {
-        return Inheritance.upcast(?*GraphicsFeatureFactory, GraphicsFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*GraphicsFeatureFactory, Inheritance.upcast(?*GraphicsFeatureFactory, GraphicsFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

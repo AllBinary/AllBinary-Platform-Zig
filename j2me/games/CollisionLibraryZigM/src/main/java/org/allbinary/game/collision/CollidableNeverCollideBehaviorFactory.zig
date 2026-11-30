@@ -27,11 +27,19 @@ pub const CollidableNeverCollideBehaviorFactory = struct {
     pub const java_name = "org.allbinary.game.collision.CollidableNeverCollideBehaviorFactory";
     base: CollidableBaseBehaviorFactory = undefined,
     instance: ?*CollidableNeverCollideBehavior = null,
-    var instanceC: ?*CollidableNeverCollideBehaviorFactory = undefined;
+    var instanceC: ?*CollidableNeverCollideBehaviorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = CollidableNeverCollideBehaviorFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(CollidableBaseBehaviorFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,22 +47,30 @@ pub const CollidableNeverCollideBehaviorFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = CollidableBaseBehaviorFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getInstance() ?*CollidableNeverCollideBehaviorFactory {
-        return Inheritance.upcast(?*CollidableNeverCollideBehaviorFactory, CollidableNeverCollideBehaviorFactory.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*CollidableNeverCollideBehaviorFactory, Inheritance.upcast(?*CollidableNeverCollideBehaviorFactory, CollidableNeverCollideBehaviorFactory.instanceC));
     }
     
 
     pub fn createBehavior(self: *Self) ?*CollidableBaseBehavior {
-        return Inheritance.upcast(?*CollidableBaseBehavior, self.instance);
+        return Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.upcast(?*CollidableBaseBehavior, self.instance));
     }
 };
 

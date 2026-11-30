@@ -45,8 +45,14 @@ pub const ResourceRelativeRelationshipFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -63,7 +69,7 @@ pub const ResourceRelativeRelationshipFactory = struct {
         if (Object.isNull(listCanBeNull)) {
             return Inheritance.upcast(?*BasicArrayList, self.basicArrayListUtil.?.getImmutableInstance());
         }
-        return Inheritance.cast(?*BasicArrayList, listCanBeNull);
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, listCanBeNull)));
     }
     
 
@@ -80,13 +86,13 @@ pub const ResourceRelativeRelationshipFactory = struct {
 
     pub fn isLoadingLevel(self: *Self, level: i32) bool {
         _ = level;
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn isFeature(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     

@@ -19,6 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
+const Class = @import("java/lang/Class.zig").Class;
 
 pub const ParamsUtil = struct {
     const Self = @This();
@@ -28,12 +29,18 @@ pub const ParamsUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn viewParams(params: []?*anyopaque) ?*String {
-        if (params != null) {
+        if (!Object.isNull(params)) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             {
                 var index: i32 = 0;

@@ -29,7 +29,7 @@ pub const CapturedImageWorkerResultsListener = struct {
     object: Object,
     base: BasicEventListenerInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    onCaptureEventFn: *const fn (pointer: *anyopaque, capturedimageworkerresultsevent: ?*CapturedImageWorkerResultsEvent) void,
+    onCaptureEventFn: *const fn (interface_pointer: *anyopaque, capturedimageworkerresultsevent: ?*CapturedImageWorkerResultsEvent) void,
 
     pub fn onCaptureEvent(self: *Self, capturedimageworkerresultsevent: ?*CapturedImageWorkerResultsEvent) void {
         return self.onCaptureEventFn(self.pointer, capturedimageworkerresultsevent);
@@ -41,15 +41,16 @@ pub const CapturedImageWorkerResultsListener = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn onCaptureEvent(pointer: *anyopaque, capturedimageworkerresultsevent: ?*CapturedImageWorkerResultsEvent) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "onCaptureEvent").onCaptureEvent(capturedimageworkerresultsevent);
+            fn onCaptureEvent(interface_pointer: *anyopaque, capturedimageworkerresultsevent: ?*CapturedImageWorkerResultsEvent) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "onCaptureEvent", .{ capturedimageworkerresultsevent });
             }
         };
         const this = allocator.create(Self) catch unreachable;

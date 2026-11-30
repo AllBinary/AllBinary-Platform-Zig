@@ -31,8 +31,11 @@ const BasicItemData = @import("org/allbinary/business/user/commerce/inventory/it
 const InventoryEntityFactory = @import("org/allbinary/data/tables/user/commerce/inventory/item/InventoryEntityFactory.zig").InventoryEntityFactory;
 const WeblisketSession = @import("org/allbinary/logic/communication/http/request/session/WeblisketSession.zig").WeblisketSession;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TagHelper = @import("admin/taghelpers/TagHelper.zig").TagHelper;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BasketRequestHelper = struct {
     const Self = @This();
@@ -66,13 +69,20 @@ pub const BasketRequestHelper = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TagHelper.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.propertiesHashMap = propertiesHashMap;
         this.pageContext = pageContext;
-        this.request = Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest());
-        const storeName: ?*String = Inheritance.cast(?*String, Inheritance.call(propertiesHashMap.?, "get", .{ StoreFrontData.getInstance().?.NAME }));
-        if (storeName != null) {
+        this.request = Inheritance.upcast(@TypeOf(this.request), Inheritance.cast(?*HttpServletRequest, pageContext.?.getRequest()));
+        const storeName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(propertiesHashMap.?, "get", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* })));
+        if (!Object.isNull(storeName)) {
             this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), Inheritance.callStatic(StoreFrontFactory, "getInstance", .{ storeName }));
         } else {
             this.storeFrontInterface = Inheritance.upcast(@TypeOf(this.storeFrontInterface), StoreFront.create());
@@ -80,73 +90,72 @@ pub const BasketRequestHelper = struct {
         this.weblisketSession = Inheritance.callStatic(WeblisketSession, "create2", .{ propertiesHashMap, pageContext });
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getFormData(self: *Self) void {
-        self.id = Inheritance.upcast(@TypeOf(self.id), Inheritance.call(self.request.?, "getParameter", .{ self.basicItemData.?.ID }));
-        self.num = Inheritance.upcast(@TypeOf(self.num), Inheritance.call(self.request.?, "getParameter", .{ BasketData.ITEMTOTALINBASKET }));
+        self.id = Inheritance.upcast(@TypeOf(self.id), Inheritance.call(self.request.?, "getParameter", .{ Inheritance.fieldPointer(self.basicItemData.?, "ID").* }));
+        self.num = Inheritance.upcast(@TypeOf(self.num), Inheritance.call(self.request.?, "getParameter", .{ (jclinit_N67061: { Inheritance.clinit(BasketData); break :jclinit_N67061 Inheritance.Declaring(BasketData, "ITEMTOTALINBASKET").ITEMTOTALINBASKET; }) }));
     }
     
 
     pub fn addItemToBasket(self: *Self) ?*Boolean {
         { // try
-            if (self.id != null and self.num != null) {
+            if (!Object.isNull(self.id) and !Object.isNull(self.num)) {
                 const basket: ?*BasketInterface = Inheritance.upcast(?*BasketInterface, Inheritance.receiverOf(self.weblisketSession.?.getOrder().?, "getBasket").getBasket());
-                if (Inheritance.call(Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance().?, "getItem", .{ self.id }) == null) {
-                    return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+                if (Object.isNull(Inheritance.call(Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance().?, "getItem", .{ self.id }))) {
+                    return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67284: { Inheritance.clinit(Boolean); break :jclinit_N67284 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
                 }
                 _ = Inheritance.call(basket.?, "addItem", .{ self.id, self.num });
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N67359: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67359 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Successfully added item to Basket"), self, String.literal("addItemToBasket()") });
             }
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67451: { Inheritance.clinit(Boolean); break :jclinit_N67451 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("addItemToBasket()"), e });
+//             if (Inheritance.call((jclinit_N67490: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67490 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("addItemToBasket()"), e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67605: { Inheritance.clinit(Boolean); break :jclinit_N67605 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn removeItemFromBasket(self: *Self) ?*Boolean {
         { // try
-            if (self.id != null) {
+            if (!Object.isNull(self.id)) {
                 const basket: ?*BasketInterface = Inheritance.upcast(?*BasketInterface, Inheritance.receiverOf(self.weblisketSession.?.getOrder().?, "getBasket").getBasket());
                 _ = Inheritance.call(basket.?, "removeItem", .{ self.id });
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N67810: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67810 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Successfully removed item from Basket"), self, String.literal("removeItemFromBasket()") });
             }
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N67902: { Inheritance.clinit(Boolean); break :jclinit_N67902 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("removeItemFromBasket()"), e });
+//             if (Inheritance.call((jclinit_N67941: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67941 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("removeItemFromBasket()"), e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68056: { Inheritance.clinit(Boolean); break :jclinit_N68056 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn adjustBasket(self: *Self) ?*Boolean {
         { // try
             const basket: ?*BasketInterface = Inheritance.upcast(?*BasketInterface, Inheritance.receiverOf(self.weblisketSession.?.getOrder().?, "getBasket").getBasket());
-            if (self.id != null and self.num != null) {
+            if (!Object.isNull(self.id) and !Object.isNull(self.num)) {
                 _ = Inheritance.call(basket.?, "adjustItem", .{ self.id, self.num });
             }
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGS })) {
+            if (Inheritance.call((jclinit_N68293: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68293 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGS").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Successfull Adjusted Basket"), self, String.literal("adjustBasket()") });
             }
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68389: { Inheritance.clinit(Boolean); break :jclinit_N68389 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.SQLTAGSERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("adjustBasket()"), e });
+//             if (Inheritance.call((jclinit_N68428: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68428 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "SQLTAGSERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("adjustBasket()"), e });
 //             }
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N68543: { Inheritance.clinit(Boolean); break :jclinit_N68543 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
 };
 

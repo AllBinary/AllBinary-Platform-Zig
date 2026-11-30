@@ -26,6 +26,7 @@ const CommonLabels = @import("org/allbinary/string/CommonLabels.zig").CommonLabe
 const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 const RegistrationConfiguration = @import("org/allbinary/logic/system/security/licensing/registration/RegistrationConfiguration.zig").RegistrationConfiguration;
 const XmlRpcRemoteLicenseRegistrationClient = @import("org/allbinary/logic/system/security/licensing/registration/XmlRpcRemoteLicenseRegistrationClient.zig").XmlRpcRemoteLicenseRegistrationClient;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LicenseRegistrationUtil = struct {
     const Self = @This();
@@ -35,7 +36,13 @@ pub const LicenseRegistrationUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -45,12 +52,12 @@ pub const LicenseRegistrationUtil = struct {
         defer javaMonitor.exit();
         { // try
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(CommonLabels.getInstance().?.START_LABEL, String.literal("License Registration")), String.literal("LicenseRegistrationUtil"), commonStrings.?.PROCESS });
+            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").*, String.literal("License Registration")), String.literal("LicenseRegistrationUtil"), Inheritance.fieldPointer(commonStrings.?, "PROCESS").* });
             const registrationConfiguration: ?*RegistrationConfiguration = Inheritance.upcast(?*RegistrationConfiguration, RegistrationConfiguration.getInstance());
             _ = Inheritance.call(registrationConfiguration.?, "setRegistrationCode", .{ registrationId });
             _ = registrationConfiguration.?.write();
             const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, abeClientInformation.?.toHashtable());
-            _ = Inheritance.call(hashtable.?, "put", .{ RegistrationConfiguration.getInstance().?.NAME, registrationId });
+            _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(RegistrationConfiguration.getInstance().?, "NAME").*, registrationId });
             _ = Inheritance.call(hashtable.?, "put", .{ String.literal("message"), Inheritance.receiverOf(SpecialMessageUtil.getInstance().?, "get").get() });
             _ = Inheritance.call(Inheritance.callStatic(XmlRpcRemoteLicenseRegistrationClient, "create1", .{ abeClientInformation }), "get", .{ hashtable });
         }

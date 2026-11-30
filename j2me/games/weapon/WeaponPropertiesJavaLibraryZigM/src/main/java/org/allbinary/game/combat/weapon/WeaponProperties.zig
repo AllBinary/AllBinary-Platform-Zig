@@ -34,7 +34,7 @@ pub const WeaponProperties = struct {
     speed: ?*BasicDecimal = null,
     MAX: i64 = 0,
     ZERO: i16 = 0,
-    pub var NULL_WEAPON_PROPERTIES: ?*WeaponProperties = undefined;
+    pub var NULL_WEAPON_PROPERTIES: ?*WeaponProperties = null;
     var messageSent: bool = false;
     const DAMAGE: ?*String = String.literal("Damage: ");
     const RANGE: ?*String = String.literal("Range: ");
@@ -42,22 +42,38 @@ pub const WeaponProperties = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_WEAPON_PROPERTIES = Inheritance.callStatic(WeaponProperties, "create5", .{ 0, 0, 0, 0, @as(i16, @intCast(0)) });
+        NULL_WEAPON_PROPERTIES = Inheritance.callStatic(WeaponProperties, "create5", .{ 0, 0, 0, 0, Inheritance.number(i16, 0) });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(SimpleWeaponProperties);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
         this.reloadTime = 0;
         this.targetingTime = 0;
-        this.speed = Inheritance.upcast(?*BasicDecimal, BasicDecimal.ZERO_BIGDECIMAL);
+        this.speed = Inheritance.upcast(?*BasicDecimal, (jclinit_N65900: { Inheritance.clinit(BasicDecimal); break :jclinit_N65900 Inheritance.Declaring(BasicDecimal, "ZERO_BIGDECIMAL").ZERO_BIGDECIMAL; }));
         this.MAX = 10240;
         this.ZERO = 0;
     }
     
 
     pub fn create5(reloadTime: i64, targetingTime: i64, speed: i64, damage: i32, dissipation: i16) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = SimpleWeaponProperties.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit5(reloadTime, targetingTime, speed, damage, dissipation);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, reloadTime: i64, targetingTime: i64, speed: i64, damage: i32, dissipation: i16) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         if (speed < this.MAX and speed != 0 and !WeaponProperties.messageSent) {
             const MESSAGE: ?*String = String.literal("Danger Danger Danger: Speed probably to slow if using 1 degree calculations as velocity for a single axis could be below 1024: ");
@@ -73,11 +89,10 @@ pub const WeaponProperties = struct {
         if (dissipation != this.ZERO) {
             const unscaledDamage: i64 = Inheritance.arithmetic(.multiply, this.speed.?.getUnscaled(), damage);
             const scaledDissipation: i32 = Inheritance.arithmetic(.multiply, dissipation, this.speed.?.getScaledFactorValue());
-            const value: i64 = (@divTrunc(unscaledDamage, @as(i64, @intCast(scaledDissipation))));
-            _ = Inheritance.call(this, "setRange", .{ @divTrunc(@as(i32, @intCast((value * 9))), 10) });
+            const value: i64 = (@divTrunc(unscaledDamage, Inheritance.number(i64, scaledDissipation)));
+            _ = Inheritance.call(this, "setRange", .{ @divTrunc(Inheritance.number(i32, (value * 9)), 10) });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -102,7 +117,7 @@ pub const WeaponProperties = struct {
     
 
     pub fn getSpeed(self: *Self) ?*BasicDecimal {
-        return self.speed;
+        return Inheritance.upcast(?*BasicDecimal, self.speed);
     }
     
 
@@ -112,7 +127,7 @@ pub const WeaponProperties = struct {
     
 
     pub fn getDamageI(self: *Self, range: i32) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getDamage").getDamage(), ((divide_N67217: { const left_N67217 = (Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDissipation").getDissipation(), range)); const right_N67217 = self.speed.?.getScaled(); break :divide_N67217 if (comptime @typeInfo(@TypeOf(left_N67217)) == .int or @TypeOf(left_N67217) == comptime_int) @divTrunc(left_N67217, right_N67217) else left_N67217 / right_N67217; })));
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getDamage").getDamage(), (Inheritance.divide((Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDissipation").getDissipation(), range)), self.speed.?.getScaled())));
     }
     
 

@@ -29,11 +29,18 @@ pub const InputFeatureFactory = struct {
     MULTI_KEY_PRESS: ?*InputFeature = null,
     SINGLE_KEY_REPEAT_PRESS: ?*InputFeature = null,
     SINGLE_KEY_PRESS: ?*InputFeature = null,
-    var instance: ?*InputFeatureFactory = undefined;
+    var instance: ?*InputFeatureFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InputFeatureFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const InputFeatureFactory = struct {
     
 
     pub fn getInstance() ?*InputFeatureFactory {
-        return Inheritance.upcast(?*InputFeatureFactory, InputFeatureFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputFeatureFactory, Inheritance.upcast(?*InputFeatureFactory, InputFeatureFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 

@@ -28,11 +28,18 @@ pub const AllBinaryEventObject = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.event.AllBinaryEventObject";
     source: ?Object = null,
-    pub var NULL_EVENT: ?*AllBinaryEventObject = undefined;
+    pub var NULL_EVENT: ?*AllBinaryEventObject = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_EVENT = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -42,16 +49,23 @@ pub const AllBinaryEventObject = struct {
     
 
     pub fn create1(anyType: ?Object) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(anyType);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, anyType: ?Object) void {
+        _ = &this;
         this.initFields();
         this.source = anyType;
-        return this;
     }
     
 
     pub fn getSource(self: *Self) ?Object {
-        return self.source;
+        return Inheritance.upcast(?Object, self.source);
     }
     
 

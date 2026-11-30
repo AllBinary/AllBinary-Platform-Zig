@@ -30,11 +30,18 @@ pub const RelativeRelationship = struct {
     x: i32 = 0,
     y: i32 = 0,
     z: i32 = 0,
-    pub var NULL_RELATIVE_RELATIONSHIP: ?*RelativeRelationship = undefined;
+    pub var NULL_RELATIVE_RELATIONSHIP: ?*RelativeRelationship = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_RELATIVE_RELATIONSHIP = Inheritance.callStatic(RelativeRelationship, "create2", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,14 +54,21 @@ pub const RelativeRelationship = struct {
     
 
     pub fn create2(point: ?*GPoint, typesAllowedList: ?*BasicArrayList) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(point, typesAllowedList);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, point: ?*GPoint, typesAllowedList: ?*BasicArrayList) void {
+        _ = &this;
         this.initFields();
         this.x = point.?.getX();
         this.y = point.?.getY();
         this.z = point.?.getZ();
         this.typesAllowedList = typesAllowedList;
-        return this;
     }
     
 
@@ -74,7 +88,7 @@ pub const RelativeRelationship = struct {
     
 
     pub fn getTypesAllowedList(self: *Self) ?*BasicArrayList {
-        return self.typesAllowedList;
+        return Inheritance.upcast(?*BasicArrayList, self.typesAllowedList);
     }
     
 

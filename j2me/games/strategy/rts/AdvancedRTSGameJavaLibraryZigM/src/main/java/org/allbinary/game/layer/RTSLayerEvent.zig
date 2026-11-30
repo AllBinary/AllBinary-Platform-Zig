@@ -29,17 +29,23 @@ pub const RTSLayerEvent = struct {
     rtsLayer: ?*PathFindingLayerInterface = null,
 
     fn initFields(this: *Self) void {
-        this.rtsLayer = Inheritance.upcast(?*PathFindingLayerInterface, NullPathFindingLayer.NULL_PATH_FINDING_LAYER);
+        this.rtsLayer = Inheritance.upcast(?*PathFindingLayerInterface, (jclinit_N65674: { Inheritance.clinit(NullPathFindingLayer); break :jclinit_N65674 Inheritance.Declaring(NullPathFindingLayer, "NULL_PATH_FINDING_LAYER").NULL_PATH_FINDING_LAYER; }));
     }
     
 
     pub fn create1(rtsLayer: ?*PathFindingLayerInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ rtsLayer }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(rtsLayer);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, rtsLayer: ?*PathFindingLayerInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ rtsLayer });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -53,7 +59,7 @@ pub const RTSLayerEvent = struct {
     
 
     pub fn getRtsLayer(self: *Self) ?*PathFindingLayerInterface {
-        return self.rtsLayer;
+        return Inheritance.upcast(?*PathFindingLayerInterface, self.rtsLayer);
     }
     
 

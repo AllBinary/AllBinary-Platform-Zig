@@ -38,7 +38,13 @@ pub const DatabaseEncoder = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -60,7 +66,7 @@ pub const DatabaseEncoder = struct {
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, String.literal("DatabaseEncoder"), String.literal("decode"), e });
-//             return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+//             return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
@@ -74,7 +80,7 @@ pub const DatabaseEncoder = struct {
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
-                byteOfData = Inheritance.cast(?*String, Inheritance.fieldPointer(vector.?, "objectArray").*[@intCast(index)]);
+                byteOfData = Inheritance.upcast(@TypeOf(byteOfData), Inheritance.cast(?*String, Inheritance.fieldPointer(vector.?, "objectArray").*[@intCast(index)]));
                 decode_[@intCast(index)] = (std.fmt.parseInt(i8, byteOfData.?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
                 }
             }

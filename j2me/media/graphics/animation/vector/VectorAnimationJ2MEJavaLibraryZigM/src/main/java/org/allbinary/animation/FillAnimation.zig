@@ -28,17 +28,23 @@ pub const FillAnimation = struct {
     
 
     pub fn create4(pixelBuffer: []i32, width: i32, height: i32, animationBehavior: ?*AnimationBehavior) *Self {
-        _ = width;
-        _ = height;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IndexedAnimation, "create1", .{ animationBehavior }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(pixelBuffer, width, height, animationBehavior);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, pixelBuffer: []i32, width: i32, height: i32, animationBehavior: ?*AnimationBehavior) void {
+        _ = &this;
+        _ = width;
+        _ = height;
+        Inheritance.construct(&this.base, "create1", .{ animationBehavior });
         this.initFields();
         this.width = 100;
         this.height = 100;
         this.pixelBuffer = pixelBuffer;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -47,7 +53,7 @@ pub const FillAnimation = struct {
         if (Object.isNull(Inheritance.receiver(self, "getBasicColorP").getBasicColorP()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getBasicColorP").getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setBasicColorP", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         if (changed) {
             _ = self.updateModifiers();
         }
@@ -59,7 +65,7 @@ pub const FillAnimation = struct {
         if (Object.isNull(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor().?, "intValue").intValue(), basicColor.?.intValue())) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "changeBasicColor", .{ basicColor });
+        _ = Inheritance.callSuper(&self.base, "changeBasicColor", .{ basicColor });
         if (changed) {
             _ = self.updateModifiers();
         }
@@ -71,7 +77,7 @@ pub const FillAnimation = struct {
         if (Inheritance.fieldPointer(self, "alphaP").* != alpha) {
             changed = true;
         }
-        _ = Inheritance.call(&self.base, "setAlpha", .{ alpha });
+        _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
         if (changed) {
             _ = self.updateModifiers();
         }
@@ -81,19 +87,19 @@ pub const FillAnimation = struct {
     pub fn setScale(self: *Self, scaleX: f32, scaleY: f32) void {
         _ = scaleX;
         _ = scaleY;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setMaxScale(self: *Self, maxScaleX: f32, maxScaleY: f32) void {
         _ = maxScaleX;
         _ = maxScaleY;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn updateModifiers(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 

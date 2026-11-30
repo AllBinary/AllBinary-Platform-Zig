@@ -67,8 +67,14 @@ pub const FeaturedResourceFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -78,7 +84,7 @@ pub const FeaturedResourceFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const featureInterface: ?*GameFeatureControlledInterface = Inheritance.cast(?*GameFeatureControlledInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+            const featureInterface: ?*GameFeatureControlledInterface = Inheritance.upcast(?*GameFeatureControlledInterface, Inheritance.cast(?*GameFeatureControlledInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             const isLoadingLevel: bool = Inheritance.call(featureInterface.?, "isLoadingLevel", .{ level });
             const isFeature: bool = featureInterface.?.isFeature();
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.GAME_FEATURE_CONTROLLED }).?, "append", .{ Object.toString(Object.of(featureInterface)) }).?, "append", .{ self.IS_LOADING_LEVEL_LABEL }).?, "append", .{ Inheritance.call(ResourceLoadingLevelFactory.getInstance().?, "getLevelString", .{ level }) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON_SEP").* }).?, "appendboolean", .{ isLoadingLevel }).?, "append", .{ self.IS_FEATURE }).?, "appendboolean", .{ isFeature }))), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
@@ -122,7 +128,7 @@ pub const FeaturedResourceFactory = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return self.list;
+        return Inheritance.upcast(?*BasicArrayList, self.list);
     }
 };
 

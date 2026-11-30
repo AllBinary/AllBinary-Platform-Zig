@@ -54,11 +54,18 @@ pub const HighScoreNamePersistanceSingleton = struct {
     RECORD_ID: ?*String = null,
     name: ?*String = null,
     nameBasicArrayList: ?*BasicArrayList = null,
-    var SINGLETON: ?*HighScoreNamePersistanceSingleton = undefined;
+    var SINGLETON: ?*HighScoreNamePersistanceSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = HighScoreNamePersistanceSingleton.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -72,15 +79,23 @@ pub const HighScoreNamePersistanceSingleton = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*HighScoreNamePersistanceSingleton {
-        return Inheritance.upcast(?*HighScoreNamePersistanceSingleton, HighScoreNamePersistanceSingleton.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*HighScoreNamePersistanceSingleton, Inheritance.upcast(?*HighScoreNamePersistanceSingleton, HighScoreNamePersistanceSingleton.SINGLETON));
     }
     
 
@@ -95,7 +110,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const integer: ?*Integer = Inheritance.cast(?*Integer, Inheritance.fieldPointer(self.nameBasicArrayList.?, "objectArray").*[@intCast(index)]);
+            const integer: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.fieldPointer(self.nameBasicArrayList.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self, "delete", .{ abeClientInformation, gameInfo, integer.?.intValue() });
             }
         }
@@ -111,7 +126,7 @@ pub const HighScoreNamePersistanceSingleton = struct {
     // throws Exception
     pub fn delete(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, deleteId: i32) void {
         _ = gameInfo;
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N67200: { Inheritance.clinit(NullRecordStore); break :jclinit_N67200 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Deleting: ") }).?, "appendint", .{ deleteId }))), self, Inheritance.fieldPointer(self.commonStrings.?, "delete").* });
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
@@ -129,18 +144,18 @@ pub const HighScoreNamePersistanceSingleton = struct {
     
 
     pub fn getIds(self: *Self) ?*BasicArrayList {
-        return self.nameBasicArrayList;
+        return Inheritance.upcast(?*BasicArrayList, self.nameBasicArrayList);
     }
     
 
     pub fn load(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo) ?*String {
         _ = gameInfo;
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N67747: { Inheritance.clinit(NullRecordStore); break :jclinit_N67747 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             if (Object.same(self.name, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*)) {
                 const LOADING_ID: ?*String = String.literal("Loading id: ");
                 recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));
-                const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ NullRecordFilter.NULL_RECORD_FILTER, NullRecordComparator.NULL_RECORD_COMPARATOR, true }));
+                const recordEnum: ?*RecordEnumeration = Inheritance.upcast(?*RecordEnumeration, Inheritance.call(recordStore.?, "enumerateRecords", .{ (jclinit_N68190: { Inheritance.clinit(NullRecordFilter); break :jclinit_N68190 Inheritance.Declaring(NullRecordFilter, "NULL_RECORD_FILTER").NULL_RECORD_FILTER; }), (jclinit_N68206: { Inheritance.clinit(NullRecordComparator); break :jclinit_N68206 Inheritance.Declaring(NullRecordComparator, "NULL_RECORD_COMPARATOR").NULL_RECORD_COMPARATOR; }), true }));
                 const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
                 var recordAsBytes: []i8 = &.{};
                 var byteArrayInputStream: ?*ByteArrayInputStream = null;
@@ -171,13 +186,13 @@ pub const HighScoreNamePersistanceSingleton = struct {
             // catch (RecordStoreException e):
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(self.commonStrings.?, "LOAD").*, e });
         }
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn save(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, gameInfo: ?*GameInfo, name: ?*String) void {
         _ = gameInfo;
-        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, NullRecordStore.NULL_RECORD_STORE);
+        var recordStore: ?*RecordStore = Inheritance.upcast(?*RecordStore, (jclinit_N69156: { Inheritance.clinit(NullRecordStore); break :jclinit_N69156 Inheritance.Declaring(NullRecordStore, "NULL_RECORD_STORE").NULL_RECORD_STORE; }));
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Saving: ") }).?, "append", .{ name }))), self, Inheritance.fieldPointer(self.commonStrings.?, "SAVE").* });
             recordStore = Inheritance.upcast(@TypeOf(recordStore), Inheritance.callStatic(RecordStore, "openRecordStore", .{ Inheritance.call(self, "getRecordId", .{ abeClientInformation }), true }));

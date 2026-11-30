@@ -30,6 +30,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const NullXmlRpcHandler = @import("org/apache/xmlrpc/NullXmlRpcHandler.zig").NullXmlRpcHandler;
 const XmlRpcClient = @import("org/apache/xmlrpc/XmlRpcClient.zig").XmlRpcClient;
 const XmlRpcHandler = @import("org/apache/xmlrpc/XmlRpcHandler.zig").XmlRpcHandler;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const XmlRpcAbeClient = struct {
     const Self = @This();
@@ -63,16 +64,16 @@ pub const XmlRpcAbeClient = struct {
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         
         
-        this.client = Inheritance.upcast(?*XmlRpcHandler, NullXmlRpcHandler.NULL_XML_RPC_HANDLER);
+        this.client = Inheritance.upcast(?*XmlRpcHandler, (jclinit_N66116: { Inheritance.clinit(NullXmlRpcHandler); break :jclinit_N66116 Inheritance.Declaring(NullXmlRpcHandler, "NULL_XML_RPC_HANDLER").NULL_XML_RPC_HANDLER; }));
         
         this.start = 0;
         this.maxServers = 0;
         
         this.START_SERVER = String.literal("Start With Server #");
         this.TRYING = String.literal("Trying Server #");
-        this.SEP = Inheritance.upcast(?*String, CommonLabels.getInstance().?.COLON_SEP);
+        this.SEP = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").*);
         this.CLIENT_INFO = String.literal("Client Info: \n");
-        this.RESULT = Inheritance.upcast(?*String, CommonLabels.getInstance().?.RESULT_ + CommonSeps.getInstance().?.NEW_LINE);
+        this.RESULT = Inheritance.upcast(?*String, Inheritance.plus(Inheritance.fieldPointer(CommonLabels.getInstance().?, "RESULT_").*, Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").*));
         this.INVALID = String.literal("License data is Invalid Trying Other Servers");
         this.EXCEPTION_IN_CLIENT = String.literal("Exception in client");
         this.SERVER_REPORTED_ERROR = String.literal("Server reported error");
@@ -87,11 +88,18 @@ pub const XmlRpcAbeClient = struct {
     pub fn create2(clientInfo: ?*AbeClientInformationInterface, remoteMethod: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(clientInfo, remoteMethod);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, clientInfo: ?*AbeClientInformationInterface, remoteMethod: ?*String) void {
+        _ = &this;
         this.initFields();
         this.remoteMethod = remoteMethod;
         this.clientInfo = clientInfo;
-        if (clientInfo.?.getNumberOfLicenseServers() > 1) {
-            this.maxServers = clientInfo.?.getNumberOfLicenseServers() - 2;
+        if (Inheritance.arithmetic(.greater, clientInfo.?.getNumberOfLicenseServers(), 1)) {
+            this.maxServers = Inheritance.arithmetic(.subtract, clientInfo.?.getNumberOfLicenseServers(), 2);
             this.start = Inheritance.call(this.myRandomFactory.?, "getAbsoluteNextInt", .{ this.maxServers }) + 1;
         } else if (clientInfo.?.getNumberOfLicenseServers() == 1) {
             this.maxServers = 0;
@@ -104,16 +112,15 @@ pub const XmlRpcAbeClient = struct {
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ this.getServer() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ this.SEP });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(clientInfo.?, "getLicenseServer", .{ this.getServer() }) });
-        _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), this, this.commonStrings.?.CONSTRUCTOR });
-        return this;
+        _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
     }
     
 
     // throws Exception
     pub fn get(self: *Self, anyType: ?Object) ?Object {
         _ = anyType;
-        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ self.commonStrings.?.NOT_IMPLEMENTED, self });
-        return Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*, self });
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
     
 
@@ -125,26 +132,26 @@ pub const XmlRpcAbeClient = struct {
             _ = Inheritance.call(self, "setServer", .{ 0 });
         }
         if (self.getServer() != self.getStart() and !self.isIsDone()) {
-            return Inheritance.upcast(?Object, Inheritance.call(self, "get", .{ anyType }));
+            return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(self, "get", .{ anyType })));
         } else {
             _ = Inheritance.call(self, "setIsDone", .{ true });
         }
-        std.debug.panic("{any}", .{exception: { _ = String.literal("Tried All Servers But Still Failed"); break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Tried All Servers But Still Failed") }; break :exception error.Exception; }});
     }
     
 
     pub fn getClientInfo(self: *Self) ?*AbeClientInformationInterface {
-        return self.clientInfo;
+        return Inheritance.upcast(?*AbeClientInformationInterface, self.clientInfo);
     }
     
 
     pub fn getClient(self: *Self) ?*XmlRpcHandler {
-        return self.client;
+        return Inheritance.upcast(?*XmlRpcHandler, self.client);
     }
     
 
     pub fn setClient(self: *Self, client: ?*XmlRpcClient) void {
-        self.client = client;
+        self.client = Inheritance.upcast(@TypeOf(self.client), client);
     }
     
 
@@ -189,7 +196,7 @@ pub const XmlRpcAbeClient = struct {
     
 
     pub fn getRemoteMethod(self: *Self) ?*String {
-        return self.remoteMethod;
+        return Inheritance.upcast(?*String, self.remoteMethod);
     }
 };
 

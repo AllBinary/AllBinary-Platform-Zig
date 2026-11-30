@@ -18,41 +18,57 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const GameFeatureImageCacheFactory = @import("org/allbinary/image/GameFeatureImageCacheFactory.zig").GameFeatureImageCacheFactory;
 const ImageScaleUtil = @import("org/allbinary/media/image/ImageScaleUtil.zig").ImageScaleUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageJ2MEScaleUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageJ2MEScaleUtil";
-    var instance: ?*ImageJ2MEScaleUtil = undefined;
+    var instance: ?*ImageJ2MEScaleUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageJ2MEScaleUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*ImageJ2MEScaleUtil {
-        return Inheritance.upcast(?*ImageJ2MEScaleUtil, ImageJ2MEScaleUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageJ2MEScaleUtil, Inheritance.upcast(?*ImageJ2MEScaleUtil, ImageJ2MEScaleUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn scaleArray(self: *Self, images: []?*Image, width: i32, height: i32) []?*Image {
-        _ = self;
+        _ = &self;
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(images.len))) : (index += 1) {
             const image: ?*Image = Inheritance.upcast(?*Image, images[@intCast(index)]);
-            images[@intCast(index)] = Inheritance.upcast(@TypeOf(images[@intCast(index)]), Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ GameFeatureImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(width)) / 2.0, @as(f32, @floatCast(image.?.getWidth())), @as(f32, @floatFromInt(height)), @as(f32, @floatCast(image.?.getHeight())), false }));
+            images[@intCast(index)] = Inheritance.upcast(@TypeOf(images[@intCast(index)]), Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ GameFeatureImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(width)) / 2.0, Inheritance.number(f32, image.?.getWidth()), @as(f32, @floatFromInt(height)), Inheritance.number(f32, image.?.getHeight()), false }));
             }
         }
         return images;
@@ -61,8 +77,8 @@ pub const ImageJ2MEScaleUtil = struct {
 
     // throws Exception
     pub fn scale(self: *Self, image: ?*Image, width: i32, height: i32) ?*Image {
-        _ = self;
-        return Inheritance.upcast(?*Image, Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ GameFeatureImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(width)), @as(f32, @floatCast(image.?.getWidth())), @as(f32, @floatFromInt(height)), @as(f32, @floatCast(image.?.getHeight())), false }));
+        _ = &self;
+        return Inheritance.upcast(?*Image, Inheritance.call(ImageScaleUtil.getInstance().?, "createImage2", .{ GameFeatureImageCacheFactory.getInstance(), image, @as(f32, @floatFromInt(width)), Inheritance.number(f32, image.?.getWidth()), @as(f32, @floatFromInt(height)), Inheritance.number(f32, image.?.getHeight()), false }));
     }
 };
 

@@ -60,8 +60,8 @@ pub const ScrollSelectionForm = struct {
     formTypeItemIndexDx: ?*ItemIndexDx = null,
     paintable: ?*ItemPaintable = null,
     adjustedExtraBorder: i32 = 0,
-    var NULL_SCROLL_SELECTION_FORM: ?Object = undefined;
-    var NULL_SCROLL_SELECTION_HORIZONTAL_FORM: ?Object = undefined;
+    var NULL_SCROLL_SELECTION_FORM: ?Object = null;
+    var NULL_SCROLL_SELECTION_HORIZONTAL_FORM: ?Object = null;
     const INSIDE_FORM: ?*String = String.literal(" inside form");
     const IS_IN_FORM: ?*String = String.literal("isInForm");
     const GET_SELECTED_INDEX: ?*String = String.literal("getSelectedIndexForPoint");
@@ -70,6 +70,14 @@ pub const ScrollSelectionForm = struct {
     pub fn staticInit() void {
         NULL_SCROLL_SELECTION_FORM = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
         NULL_SCROLL_SELECTION_HORIZONTAL_FORM = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(PaintableForm);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -85,6 +93,7 @@ pub const ScrollSelectionForm = struct {
     
 
     pub fn createForm(title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) ?*PaintableForm {
+        Self.jclinit();
         { // try
             if (Object.same(formPaintableFactory, ItemPaintableFactory.getInstance())) {
                 return Inheritance.upcast(?*PaintableForm, Inheritance.callStatic(ScrollSelectionForm, "create7", .{ title, items, formPaintableFactory, border, -3, backgroundBasicColor, foregroundBasicColor }));
@@ -104,25 +113,35 @@ pub const ScrollSelectionForm = struct {
     
 
     pub fn getNullScrollSelectionForm() ?*ScrollSelectionForm {
+        Self.jclinit();
         if (Object.same(ScrollSelectionForm.NULL_SCROLL_SELECTION_FORM, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             ScrollSelectionForm.NULL_SCROLL_SELECTION_FORM = Inheritance.upcast(@TypeOf(ScrollSelectionForm.NULL_SCROLL_SELECTION_FORM), Inheritance.callStatic(ScrollSelectionForm, "createForm", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, array_N66925: { const array_N66925_array = allocator.alloc(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N66925_array, null); break :array_N66925 array_N66925_array; }, ItemPaintableFactory.getInstance(), 0, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
         }
-        return Inheritance.cast(?*ScrollSelectionForm, ScrollSelectionForm.NULL_SCROLL_SELECTION_FORM);
+        return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.upcast(?*ScrollSelectionForm, Inheritance.cast(?*ScrollSelectionForm, ScrollSelectionForm.NULL_SCROLL_SELECTION_FORM)));
     }
     
 
     pub fn getNullScrollSelectionFormHorizontal() ?*ScrollSelectionForm {
+        Self.jclinit();
         if (Object.same(ScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             ScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM = Inheritance.upcast(@TypeOf(ScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM), Inheritance.callStatic(ScrollSelectionForm, "createForm", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, array_N67264: { const array_N67264_array = allocator.alloc(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N67264_array, null); break :array_N67264 array_N67264_array; }, ItemPaintableFactory.getInstance(), 0, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
         }
-        return Inheritance.cast(?*ScrollSelectionForm, ScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM);
+        return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.upcast(?*ScrollSelectionForm, Inheritance.cast(?*ScrollSelectionForm, ScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM)));
     }
     
 
     pub fn create7(title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, adjustedExtraBorder: i32, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PaintableForm, "create4", .{ title, items, backgroundBasicColor, foregroundBasicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(title, items, formPaintableFactory, border, adjustedExtraBorder, backgroundBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, title: ?*String, items: []?*ABCustomItem, formPaintableFactory: ?*ItemPaintableFactory, border: i32, adjustedExtraBorder: i32, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ title, items, backgroundBasicColor, foregroundBasicColor });
         this.initFields();
         this.adjustedExtraBorder = adjustedExtraBorder;
         this.buttonBasicColor = foregroundBasicColor;
@@ -130,13 +149,12 @@ pub const ScrollSelectionForm = struct {
         this.halfBorder = (border >> @intCast(1));
         this.paintable = Inheritance.upcast(@TypeOf(this.paintable), Inheritance.call(formPaintableFactory.?, "getInstanceItemPaintable", .{ this }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn init(self: *Self, rectangle: ?*Rectangle, formType: ?*FormType) void {
-        _ = Inheritance.call(&self.base, "init", .{ rectangle, formType });
+        _ = Inheritance.callSuper(&self.base, "init", .{ rectangle, formType });
         const formTypeFactory: ?*FormTypeFactory = Inheritance.upcast(?*FormTypeFactory, FormTypeFactory.getInstance());
         if (Object.same(formType, Inheritance.fieldPointer(formTypeFactory.?, "HORIZONTAL_FORM").*)) {
             self.scrollSelectionFormFormTypeItemIndexPaintable = Inheritance.upcast(@TypeOf(self.scrollSelectionFormFormTypeItemIndexPaintable), Inheritance.callStatic(ScrollSelectionFormHorizontalPaintable, "create1", .{ self }));
@@ -149,7 +167,7 @@ pub const ScrollSelectionForm = struct {
             self.formTypeItemIndexDx = Inheritance.upcast(@TypeOf(self.formTypeItemIndexDx), Inheritance.callStatic(ScrollSelectionFormTempHorizontalDx, "create1", .{ self }));
         } else if (Object.same(formType, Inheritance.fieldPointer(formTypeFactory.?, "NULL_FORM_TYPE").*)) {
         } else {
-            std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(formTypeFactory.?, "UNK").*; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(formTypeFactory.?, "UNK").* }; break :exception error.Exception; }});
         }
     }
     
@@ -178,7 +196,7 @@ pub const ScrollSelectionForm = struct {
         _ = item;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -206,7 +224,7 @@ pub const ScrollSelectionForm = struct {
     
 
     pub fn append(self: *Self, item: ?*ABCustomItem) i32 {
-        return Inheritance.call(&self.base, "append", .{ item });
+        return Inheritance.callSuper(&self.base, "append", .{ item });
     }
     
 
@@ -228,7 +246,7 @@ pub const ScrollSelectionForm = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            nextItem = Inheritance.cast(?*ABCustomItem, Inheritance.call(self, "get", .{ index }));
+            nextItem = Inheritance.upcast(@TypeOf(nextItem), Inheritance.cast(?*ABCustomItem, Inheritance.call(self, "get", .{ index })));
             if (Object.same(nextItem, item)) {
                 return index;
             }
@@ -239,7 +257,7 @@ pub const ScrollSelectionForm = struct {
     
 
     pub fn getStartIndex(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -292,7 +310,7 @@ pub const ScrollSelectionForm = struct {
                 }
             } else if (Object.same(Inheritance.fieldPointer(self, "formType").*, Inheritance.fieldPointer(formTypeFactory.?, "NULL_FORM_TYPE").*)) {
             } else {
-                std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(formTypeFactory.?, "UNK").*; break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(formTypeFactory.?, "UNK").* }; break :exception error.Exception; }});
             }
             }
         }
@@ -308,20 +326,20 @@ pub const ScrollSelectionForm = struct {
         }
         var index: i32 = Inheritance.receiver(self, "getSelectedIndex").getSelectedIndex();
         if (Object.same(Inheritance.fieldPointer(self, "formType").*, Inheritance.fieldPointer(formTypeFactory.?, "HORIZONTAL_FORM").*) or Object.same(Inheritance.fieldPointer(self, "formType").*, Inheritance.fieldPointer(formTypeFactory.?, "TEMP_HORIZONTAL_FORM").*)) {
-            if (gameKeyCode == Canvas.RIGHT) {
+            if (gameKeyCode == (jclinit_N72847: { Inheritance.clinit(Canvas); break :jclinit_N72847 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; })) {
                 index += 1;
-            } else if (gameKeyCode == Canvas.LEFT) {
+            } else if (gameKeyCode == (jclinit_N72879: { Inheritance.clinit(Canvas); break :jclinit_N72879 Inheritance.Declaring(Canvas, "LEFT").LEFT; })) {
                 index -= 1;
             }
         } else if (Object.same(Inheritance.fieldPointer(self, "formType").*, Inheritance.fieldPointer(formTypeFactory.?, "VERTICAL_CENTER_FORM").*)) {
-            if (gameKeyCode == Canvas.DOWN) {
+            if (gameKeyCode == (jclinit_N72725: { Inheritance.clinit(Canvas); break :jclinit_N72725 Inheritance.Declaring(Canvas, "DOWN").DOWN; })) {
                 index += 1;
-            } else if (gameKeyCode == Canvas.UP) {
+            } else if (gameKeyCode == (jclinit_N72757: { Inheritance.clinit(Canvas); break :jclinit_N72757 Inheritance.Declaring(Canvas, "UP").UP; })) {
                 index -= 1;
             }
         } else if (Object.same(Inheritance.fieldPointer(self, "formType").*, Inheritance.fieldPointer(formTypeFactory.?, "NULL_FORM_TYPE").*)) {
         } else {
-            std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(formTypeFactory.?, "UNK").*; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(formTypeFactory.?, "UNK").* }; break :exception error.Exception; }});
         }
         const max: i32 = Inheritance.receiver(self, "size").size() - 1;
         if (index < 0) {
@@ -366,7 +384,7 @@ pub const ScrollSelectionForm = struct {
 
     pub fn getDiffX(self: *Self, item: ?*ABCustomItem) i32 {
         _ = item;
-        _ = self;
+        _ = &self;
         return 0;
     }
     
@@ -387,7 +405,7 @@ pub const ScrollSelectionForm = struct {
     
 
     pub fn getButtonBasicColor(self: *Self) ?*BasicColor {
-        return self.buttonBasicColor;
+        return Inheritance.upcast(?*BasicColor, self.buttonBasicColor);
     }
 };
 

@@ -27,10 +27,10 @@ pub const TwoDimensionalConstraintInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getHeightFn: *const fn (pointer: *anyopaque) ?*SizeConstraintInterface,
-    getWidthFn: *const fn (pointer: *anyopaque) ?*SizeConstraintInterface,
-    setHeightFn: *const fn (pointer: *anyopaque, heightSizeConstraintInterface: ?*SizeConstraintInterface) void,
-    setWidthFn: *const fn (pointer: *anyopaque, widthSizeConstraintInterface: ?*SizeConstraintInterface) void,
+    getHeightFn: *const fn (interface_pointer: *anyopaque) ?*SizeConstraintInterface,
+    getWidthFn: *const fn (interface_pointer: *anyopaque) ?*SizeConstraintInterface,
+    setHeightFn: *const fn (interface_pointer: *anyopaque, heightSizeConstraintInterface: ?*SizeConstraintInterface) void,
+    setWidthFn: *const fn (interface_pointer: *anyopaque, widthSizeConstraintInterface: ?*SizeConstraintInterface) void,
 
     pub fn getHeight(self: *Self) ?*SizeConstraintInterface {
         return self.getHeightFn(self.pointer);
@@ -54,27 +54,28 @@ pub const TwoDimensionalConstraintInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getHeight(pointer: *anyopaque) ?*SizeConstraintInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getHeight(interface_pointer: *anyopaque) ?*SizeConstraintInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*SizeConstraintInterface, Inheritance.receiver(implementation, "getHeight").getHeight());
             }
-            fn getWidth(pointer: *anyopaque) ?*SizeConstraintInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getWidth(interface_pointer: *anyopaque) ?*SizeConstraintInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*SizeConstraintInterface, Inheritance.receiver(implementation, "getWidth").getWidth());
             }
-            fn setHeight(pointer: *anyopaque, heightSizeConstraintInterface: ?*SizeConstraintInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setHeight").setHeight(heightSizeConstraintInterface);
+            fn setHeight(interface_pointer: *anyopaque, heightSizeConstraintInterface: ?*SizeConstraintInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setHeight", .{ heightSizeConstraintInterface });
             }
-            fn setWidth(pointer: *anyopaque, widthSizeConstraintInterface: ?*SizeConstraintInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setWidth").setWidth(widthSizeConstraintInterface);
+            fn setWidth(interface_pointer: *anyopaque, widthSizeConstraintInterface: ?*SizeConstraintInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setWidth", .{ widthSizeConstraintInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

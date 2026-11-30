@@ -25,7 +25,10 @@ const PaymentGatewayEntityInterface = @import("org/allbinary/data/tables/user/co
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const PaymentGatewayViewAbstract = @import("views/admin/payment/gateway/PaymentGatewayViewAbstract.zig").PaymentGatewayViewAbstract;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const PaymentGatewaysView = @import("views/admin/payment/gateways/PaymentGatewaysView.zig").PaymentGatewaysView;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SelectExistingView = struct {
     const Self = @This();
@@ -41,10 +44,16 @@ pub const SelectExistingView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PaymentGatewayViewAbstract, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -56,8 +65,8 @@ pub const SelectExistingView = struct {
             return Inheritance.upcast(?*String, Inheritance.receiver(Inheritance.callStatic(PaymentGatewaysView, "create2", .{ Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface(), existingGateways }), "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("view"), e });
+//             if (Inheritance.call((jclinit_N66249: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66249 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("view"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

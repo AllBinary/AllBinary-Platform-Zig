@@ -21,6 +21,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const UserEmailEventConfigurationData = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationData.zig").UserEmailEventConfigurationData;
 const UserEmailEventConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/user/event/UserEmailEventConfigurationInterface.zig").UserEmailEventConfigurationInterface;
 
@@ -43,31 +45,43 @@ pub const UserEmailEventConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
-        _ = Inheritance.call(this, "setName", .{ StringUtil.getInstance().?.EMPTY_STRING });
-        _ = Inheritance.call(this, "setEventListenerClassPath", .{ StringUtil.getInstance().?.EMPTY_STRING });
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        _ = Inheritance.call(this, "setName", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+        _ = Inheritance.call(this, "setEventListenerClassPath", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+        if (Inheritance.call((jclinit_N66005: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66005 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.literal("New"), this, String.literal(" Constructor") });
         }
-        return this;
     }
     
 
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
-        _ = Inheritance.call(this, "setName", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ UserEmailEventConfigurationData.NAME })) });
-        _ = Inheritance.call(this, "setEventListenerClassPath", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ UserEmailEventConfigurationData.LISTENER_CLASSPATH })) });
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        _ = Inheritance.call(this, "setName", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N66151: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66151 Inheritance.Declaring(UserEmailEventConfigurationData, "NAME").NAME; }) })) });
+        _ = Inheritance.call(this, "setEventListenerClassPath", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N66216: { Inheritance.clinit(UserEmailEventConfigurationData); break :jclinit_N66216 Inheritance.Declaring(UserEmailEventConfigurationData, "LISTENER_CLASSPATH").LISTENER_CLASSPATH; }) })) });
+        if (Inheritance.call((jclinit_N66256: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66256 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Log: "), this.log()), this, String.literal(" Constructor") });
         }
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
@@ -77,7 +91,7 @@ pub const UserEmailEventConfiguration = struct {
     
 
     pub fn getEventListenerClassPath(self: *Self) ?*String {
-        return self.eventListenerClassPath;
+        return Inheritance.upcast(?*String, self.eventListenerClassPath);
     }
     
 

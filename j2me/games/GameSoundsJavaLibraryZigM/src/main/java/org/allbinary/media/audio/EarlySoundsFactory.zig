@@ -28,25 +28,40 @@ pub const EarlySoundsFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.EarlySoundsFactory";
     base: BaseSoundsFactory = undefined,
-    var instance: ?*EarlySoundsFactory = undefined;
+    var instance: ?*EarlySoundsFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = EarlySoundsFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BaseSoundsFactory);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BaseSoundsFactory.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getSoundInterfaceArray(self: *Self) []?*Sound {
-        _ = self;
+        _ = &self;
         const soundInterfaceArray: []?*Sound = array_N65660: { const array_N65660_array = allocator.alloc(?*Sound, @intCast(2)) catch unreachable; @memset(array_N65660_array, null); break :array_N65660 array_N65660_array; };
         var index: i32 = 0;
         soundInterfaceArray[@intCast(value_N65741: { const value_N65741_value = index; index += 1; break :value_N65741 value_N65741_value; })] = Inheritance.upcast(@TypeOf(soundInterfaceArray[@intCast(value_N65741: { const value_N65741_value = index; index += 1; break :value_N65741 value_N65741_value; })]), SelectSound.getInstance());
@@ -56,7 +71,8 @@ pub const EarlySoundsFactory = struct {
     
 
     pub fn getInstance() ?*EarlySoundsFactory {
-        return Inheritance.upcast(?*EarlySoundsFactory, EarlySoundsFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*EarlySoundsFactory, Inheritance.upcast(?*EarlySoundsFactory, EarlySoundsFactory.instance));
     }
 };
 

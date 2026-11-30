@@ -21,6 +21,9 @@ const Inheritance = @import("zig/Inheritance.zig");
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const EmailEvent = @import("org/allbinary/logic/communication/smtp/event/EmailEvent.zig").EmailEvent;
 const UserEmailEventListenerInterface = @import("org/allbinary/logic/communication/smtp/event/UserEmailEventListenerInterface.zig").UserEmailEventListenerInterface;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const LogUserEmailEventListenerModule = struct {
     const Self = @This();
@@ -36,14 +39,20 @@ pub const LogUserEmailEventListenerModule = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn onEmailSendRequest(self: *Self, userEmailInfoEvent: ?*EmailEvent) void {
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.EMAILLOGGING })) {
+        if (Inheritance.call((jclinit_N65905: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65905 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "EMAILLOGGING").* })) {
             const message: ?*String = Inheritance.upcast(?*String, String.plus(String.literal("Logging EmailEvent - Temporary Listener for debugging.\n\n"), Object.toString(Object.of(userEmailInfoEvent))));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ message, self, String.literal("onEmailSendRequest") });
         }

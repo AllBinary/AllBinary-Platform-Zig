@@ -30,18 +30,30 @@ pub const HistoryDbInitInfo = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DbInitInfo, "create2", .{ HistoryDbInitInfo.INITFILE, true }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ HistoryDbInitInfo.INITFILE, true });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn create1(read: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DbInitInfo, "create2", .{ HistoryDbInitInfo.INITFILE, read }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(read);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, read: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ HistoryDbInitInfo.INITFILE, read });
+        Inheritance.bindOverrides(this);
     }
 };
 

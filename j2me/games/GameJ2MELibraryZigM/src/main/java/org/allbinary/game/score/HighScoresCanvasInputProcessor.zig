@@ -40,21 +40,27 @@ pub const HighScoresCanvasInputProcessor = struct {
     pub fn create1(highScoresCanvas: ?*HighScoresCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PlayerGameInput, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(highScoresCanvas);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, highScoresCanvas: ?*HighScoresCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 });
         this.initFields();
         this.highScoresCanvas = highScoresCanvas;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn open(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn close(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -62,7 +68,7 @@ pub const HighScoresCanvasInputProcessor = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(&self.base, "onPressGameKeyEvent", .{ gameKeyEvent });
+        _ = Inheritance.callSuper(&self.base, "onPressGameKeyEvent", .{ gameKeyEvent });
         _ = Inheritance.receiver(self, "update").update();
     }
     
@@ -71,7 +77,7 @@ pub const HighScoresCanvasInputProcessor = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(&self.base, "onDownGameKeyEvent", .{ gameKeyEvent });
+        _ = Inheritance.callSuper(&self.base, "onDownGameKeyEvent", .{ gameKeyEvent });
         _ = Inheritance.receiver(self, "update").update();
     }
     
@@ -80,19 +86,19 @@ pub const HighScoresCanvasInputProcessor = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(&self.base, "onUpGameKeyEvent", .{ gameKeyEvent });
+        _ = Inheritance.callSuper(&self.base, "onUpGameKeyEvent", .{ gameKeyEvent });
         _ = Inheritance.receiver(self, "update").update();
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getHighScoresCanvas(self: *Self) ?*HighScoresCanvas {
-        return self.highScoresCanvas;
+        return Inheritance.upcast(?*HighScoresCanvas, self.highScoresCanvas);
     }
 };
 

@@ -58,7 +58,14 @@ pub const NumberStringHud = struct {
     pub fn create6(prependString: ?*String, max: i32, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, bufferZone, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit6(prependString, max, location, direction, bufferZone, basicColor);
+        return this;
+    }
+
+    pub fn jinit6(this: *Self, prependString: ?*String, max: i32, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, bufferZone, basicColor });
         this.initFields();
         this.prependString = prependString;
         this.PREPEND_STRING = Inheritance.upcast(@TypeOf(this.PREPEND_STRING), prependString.?.toCharArray());
@@ -67,17 +74,16 @@ pub const NumberStringHud = struct {
         this.max = max;
         this.value = 0;
         if (direction == 0) {
-            std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "DIRECTION_EXCEPTION").*; break :exception error.RuntimeException; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "DIRECTION_EXCEPTION").* }; break :exception error.RuntimeException; }});
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
         self.offset = Inheritance.plus(Inheritance.call(font.?, "stringWidth", .{ self.prependString }), Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }));
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
@@ -107,7 +113,7 @@ pub const NumberStringHud = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paintDX", .{ graphics, self.PREPEND_STRING, 0, @as(i32, @intCast(self.PREPEND_STRING.len)), self.valueString, 0, self.valueTotalDigits, self.offset });
+        _ = Inheritance.callSuper(&self.base, "paintDX", .{ graphics, self.PREPEND_STRING, 0, @as(i32, @intCast(self.PREPEND_STRING.len)), self.valueString, 0, self.valueTotalDigits, self.offset });
     }
     
 
@@ -125,7 +131,7 @@ pub const NumberStringHud = struct {
 
     pub fn paintThreed(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -59,44 +59,59 @@ pub const UserRoleFactory = struct {
     WORKFLOWEDITOR: ?*UserRole = null,
     WIZARD: ?*UserRole = null,
     VIEWEDITOR: ?*UserRole = null,
-    var instance: ?*UserRoleFactory = undefined;
+    var instance: ?*UserRoleFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = UserRoleFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.basicUserRoleFactory = Inheritance.upcast(?*BasicUserRoleFactory, BasicUserRoleFactory.getInstance());
-        this.INSTALLER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.INSTALLER, null }));
-        this.ADMINISTRATOR = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.ADMINISTRATOR, AdminUserFactory.create() }));
-        this.CUSTOMER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.CUSTOMER, UserFactory.create() }));
-        this.SUBSCRIBERCUSTOMER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.SUBSCRIBERCUSTOMER, SubscriberUserFactory.create() }));
-        this.WHOLESALECUSTOMER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.WHOLESALECUSTOMER, WholesaleUserFactory.create() }));
-        this.STOREMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.STOREMANAGER, StoreAdminUserFactory.create() }));
-        this.PRODUCTMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.PRODUCTMANAGER, ProductStoreAdminUserFactory.create() }));
-        this.CUSTOMERMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.CUSTOMERMANAGER, CustomerStoreAdminUserFactory.create() }));
-        this.PAYMENTMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.PAYMENTMANAGER, PaymentStoreAdminUserFactory.create() }));
-        this.ORDERMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.ORDERMANAGER, OrderStoreAdminUserFactory.create() }));
-        this.WEBMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.WEBMANAGER, WebStoreAdminUserFactory.create() }));
-        this.REVIEWER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.REVIEWER, ReviewOrderStoreAdminUserFactory.create() }));
-        this.SHIPPING = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.SHIPPING, ShipOrderStoreAdminUserFactory.create() }));
-        this.ADJUSTER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.ADJUSTER, AdjustOrderStoreAdminUserFactory.create() }));
-        this.WORKFLOWEDITOR = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.WORKFLOWEDITOR, WorkflowEditorWebStoreAdminUserFactory.create() }));
-        this.WIZARD = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.WIZARD, WizardWebStoreAdminUserFactory.create() }));
-        this.VIEWEDITOR = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ this.basicUserRoleFactory.?.VIEWEDITOR, ViewEditorWebStoreAdminUserFactory.create() }));
+        this.INSTALLER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "INSTALLER").*, null }));
+        this.ADMINISTRATOR = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "ADMINISTRATOR").*, AdminUserFactory.create() }));
+        this.CUSTOMER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "CUSTOMER").*, UserFactory.create() }));
+        this.SUBSCRIBERCUSTOMER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "SUBSCRIBERCUSTOMER").*, SubscriberUserFactory.create() }));
+        this.WHOLESALECUSTOMER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "WHOLESALECUSTOMER").*, WholesaleUserFactory.create() }));
+        this.STOREMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "STOREMANAGER").*, StoreAdminUserFactory.create() }));
+        this.PRODUCTMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "PRODUCTMANAGER").*, ProductStoreAdminUserFactory.create() }));
+        this.CUSTOMERMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "CUSTOMERMANAGER").*, CustomerStoreAdminUserFactory.create() }));
+        this.PAYMENTMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "PAYMENTMANAGER").*, PaymentStoreAdminUserFactory.create() }));
+        this.ORDERMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "ORDERMANAGER").*, OrderStoreAdminUserFactory.create() }));
+        this.WEBMANAGER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "WEBMANAGER").*, WebStoreAdminUserFactory.create() }));
+        this.REVIEWER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "REVIEWER").*, ReviewOrderStoreAdminUserFactory.create() }));
+        this.SHIPPING = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "SHIPPING").*, ShipOrderStoreAdminUserFactory.create() }));
+        this.ADJUSTER = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "ADJUSTER").*, AdjustOrderStoreAdminUserFactory.create() }));
+        this.WORKFLOWEDITOR = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "WORKFLOWEDITOR").*, WorkflowEditorWebStoreAdminUserFactory.create() }));
+        this.WIZARD = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "WIZARD").*, WizardWebStoreAdminUserFactory.create() }));
+        this.VIEWEDITOR = Inheritance.upcast(?*UserRole, Inheritance.callStatic(UserRoleB, "create2", .{ Inheritance.fieldPointer(this.basicUserRoleFactory.?, "VIEWEDITOR").*, ViewEditorWebStoreAdminUserFactory.create() }));
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*UserRoleFactory {
-        return Inheritance.upcast(?*UserRoleFactory, UserRoleFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*UserRoleFactory, Inheritance.upcast(?*UserRoleFactory, UserRoleFactory.instance));
     }
 };
 

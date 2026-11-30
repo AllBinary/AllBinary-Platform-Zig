@@ -30,12 +30,18 @@ pub const CenterStaticViewPositionFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, z: i32) ?*ViewPositionBase {
-        _ = self;
+        _ = &self;
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         return Inheritance.upcast(?*ViewPositionBase, Inheritance.callStatic(StaticViewPosition, "create3", .{ (displayInfoSingleton.?.getLastWidth() >> @intCast(1)), (displayInfoSingleton.?.getLastHeight() >> @intCast(1)), z }));
     }

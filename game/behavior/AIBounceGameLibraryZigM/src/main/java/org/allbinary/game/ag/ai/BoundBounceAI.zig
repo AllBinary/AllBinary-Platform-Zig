@@ -46,12 +46,18 @@ pub const BoundBounceAI = struct {
     pub fn create4(ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput, layerBounds: ?*LayerBounds, boundsVisitorInterface: ?*BoundsVisitorInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicAI, "create2", .{ ownerLayerInterface, gameInput }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(ownerLayerInterface, gameInput, layerBounds, boundsVisitorInterface);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput, layerBounds: ?*LayerBounds, boundsVisitorInterface: ?*BoundsVisitorInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.layerBounds = layerBounds;
         this.boundsVisitorInterface = boundsVisitorInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -38,15 +38,21 @@ pub const BufferedLineReader = struct {
     pub fn create1(file: ?*AbFile) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*AbFile) void {
+        _ = &this;
         this.initFields();
         this.tmpIn = Inheritance.callStatic(BufferedReader, "create1", .{ Inheritance.callStatic(FileReader, "create1", .{ Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }) }) });
-        return this;
     }
     
 
     pub fn readUpToLines(self: *Self, readAheadIndex: i64) void {
         _ = readAheadIndex;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -63,13 +69,13 @@ pub const BufferedLineReader = struct {
     
 
     pub fn getSize(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn getCurrent(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
 };

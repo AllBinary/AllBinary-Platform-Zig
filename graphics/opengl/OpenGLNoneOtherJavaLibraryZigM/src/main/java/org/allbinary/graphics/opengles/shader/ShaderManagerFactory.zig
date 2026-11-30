@@ -23,27 +23,42 @@ const ShaderManager = @import("org/allbinary/graphics/opengles/shader/ShaderMana
 pub const ShaderManagerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.ShaderManagerFactory";
-    var instance: ?*ShaderManagerFactory = undefined;
+    var instance: ?*ShaderManagerFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ShaderManagerFactory.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ShaderManagerFactory {
-        return Inheritance.upcast(?*ShaderManagerFactory, ShaderManagerFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ShaderManagerFactory, Inheritance.upcast(?*ShaderManagerFactory, ShaderManagerFactory.instance));
     }
     
 
     pub fn create_Method(self: *Self) ?*ShaderManager {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*ShaderManager, ShaderManager.getInstance());
     }
 };

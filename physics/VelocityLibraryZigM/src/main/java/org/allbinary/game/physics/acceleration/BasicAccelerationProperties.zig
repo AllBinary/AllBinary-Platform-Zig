@@ -34,10 +34,16 @@ pub const BasicAccelerationProperties = struct {
     pub fn create2(forward: i32, reverse: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(forward, reverse);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, forward: i32, reverse: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setForward", .{ forward });
         _ = Inheritance.call(this, "setReverse", .{ reverse });
-        return this;
     }
     
 

@@ -33,12 +33,18 @@ pub const TimedVectorAnimationFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, points: [][][]i32, basicColor: ?*BasicColor) ?*VectorAnimation {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*VectorAnimation, Inheritance.callStatic(TimedVectorAnimation, "create3", .{ points, basicColor, AnimationBehavior.getInstance() }));
     }
 };

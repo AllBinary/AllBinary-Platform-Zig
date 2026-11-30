@@ -40,9 +40,15 @@ pub const AllBinaryLayerFactory = struct {
     pub fn create1(rectangle: ?*Rectangle) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(rectangle);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, rectangle: ?*Rectangle) void {
+        _ = &this;
         this.initFields();
         this.rectangle = rectangle;
-        return this;
     }
     
 

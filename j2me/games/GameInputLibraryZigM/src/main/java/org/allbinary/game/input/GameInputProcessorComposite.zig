@@ -44,12 +44,18 @@ pub const GameInputProcessorComposite = struct {
     pub fn create2(name: ?*String, gameInputProcessorInterface: ?*GameInputProcessorInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PlayerGameInput, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(name, gameInputProcessorInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, gameInputProcessorInterface: ?*GameInputProcessorInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ BasicArrayListD.create(), BasicArrayListD.create(), -1 });
         this.initFields();
         this.name = name;
         this.gameInputProcessorInterface = gameInputProcessorInterface;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

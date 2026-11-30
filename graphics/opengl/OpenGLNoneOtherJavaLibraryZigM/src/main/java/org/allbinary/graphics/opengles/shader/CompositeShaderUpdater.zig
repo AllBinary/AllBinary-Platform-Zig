@@ -30,11 +30,19 @@ pub const CompositeShaderUpdater = struct {
     pub const java_name = "org.allbinary.graphics.opengles.shader.CompositeShaderUpdater";
     base: ShaderUpdater = undefined,
     commonSeps: ?*CommonSeps = null,
-    var instanceC: ?*CompositeShaderUpdater = undefined;
+    var instanceC: ?*CompositeShaderUpdater = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").* });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ShaderUpdater);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -43,21 +51,29 @@ pub const CompositeShaderUpdater = struct {
     
 
     pub fn getInstance() ?*CompositeShaderUpdater {
-        return Inheritance.upcast(?*CompositeShaderUpdater, CompositeShaderUpdater.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*CompositeShaderUpdater, Inheritance.upcast(?*CompositeShaderUpdater, CompositeShaderUpdater.instanceC));
     }
     
 
     pub fn create4(uniformBlockArray: []?*String, uniformArray: []?*String, attributeArray: []?*String, attributeHandleArray: []i32) *Self {
+        Self.jclinit();
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(uniformBlockArray, uniformArray, attributeArray, attributeHandleArray);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, uniformBlockArray: []?*String, uniformArray: []?*String, attributeArray: []?*String, attributeHandleArray: []i32) void {
+        _ = &this;
         _ = uniformBlockArray;
         _ = uniformArray;
         _ = attributeArray;
         _ = attributeHandleArray;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = ShaderUpdater.create().*;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -65,13 +81,13 @@ pub const CompositeShaderUpdater = struct {
         _ = gl;
         _ = eglConfig;
         _ = programHandle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSurfaceDestroyed(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
 };
 

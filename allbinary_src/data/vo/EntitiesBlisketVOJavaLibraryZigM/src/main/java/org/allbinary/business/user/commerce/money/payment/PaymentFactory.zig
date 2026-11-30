@@ -21,8 +21,11 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const ServletRequest = @import("javax/servlet/ServletRequest.zig").ServletRequest;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const Payment = @import("org/allbinary/business/user/commerce/money/payment/Payment.zig").Payment;
 const PaymentInterface = @import("org/allbinary/business/user/commerce/money/payment/PaymentInterface.zig").PaymentInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PaymentFactory = struct {
     const Self = @This();
@@ -32,19 +35,25 @@ pub const PaymentFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(request: ?*ServletRequest) ?*PaymentInterface {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
         { // try
-            return Inheritance.cast(?*PaymentInterface, Inheritance.callStatic(Payment, "create1", .{ request }));
+            return Inheritance.upcast(?*PaymentInterface, Inheritance.upcast(?*PaymentInterface, Inheritance.cast(?*PaymentInterface, Inheritance.callStatic(Payment, "create1", .{ request }))));
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.FACTORYERROR })) {
-//                 _ = Inheritance.call(logUtil.?, "put", .{ commonStrings.?.EXCEPTION, String.literal("PaymentFactory"), commonStrings.?.GET_INSTANCE, e });
+//             if (Inheritance.call((jclinit_N65971: { Inheritance.clinit(LogConfigTypes); break :jclinit_N65971 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
+//                 _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, String.literal("PaymentFactory"), Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             }
 //             return null;
     }

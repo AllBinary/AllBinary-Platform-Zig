@@ -40,26 +40,41 @@ pub const GameNotificationHud = struct {
     METHOD_NAME: ?*String = null,
     lastGameNotificationEvent: ?*GameNotificationEvent = null,
     // Implements GameNotificationListenerInterface
-    pub var NULL_GAME_NOTIFICATION: ?*GameNotificationHud = undefined;
+    pub var NULL_GAME_NOTIFICATION: ?*GameNotificationHud = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_GAME_NOTIFICATION = Inheritance.callStatic(GameNotificationHud, "create4", .{ Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "TOPCENTER").*, Inheritance.fieldPointer(BasicHudFactory.getInstance().?, "HORIZONTAL").*, 0, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").* });
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicHud);
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.METHOD_NAME = String.literal("onGameNotificationEvent");
-        this.lastGameNotificationEvent = Inheritance.upcast(?*GameNotificationEvent, GameNotification.NULL_GAME_NOTIFICATION_EVENT);
+        this.lastGameNotificationEvent = Inheritance.upcast(?*GameNotificationEvent, (jclinit_N66409: { Inheritance.clinit(GameNotification); break :jclinit_N66409 Inheritance.Declaring(GameNotification, "NULL_GAME_NOTIFICATION_EVENT").NULL_GAME_NOTIFICATION_EVENT; }));
     }
     
 
     pub fn create4(location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicHud, "create4", .{ location, direction, bufferZone, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(location, direction, bufferZone, basicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, location: i32, direction: i32, bufferZone: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ location, direction, bufferZone, basicColor });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -84,24 +99,24 @@ pub const GameNotificationHud = struct {
         _ = seconds;
         _ = basicColor;
         _ = permanent;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn processTick(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

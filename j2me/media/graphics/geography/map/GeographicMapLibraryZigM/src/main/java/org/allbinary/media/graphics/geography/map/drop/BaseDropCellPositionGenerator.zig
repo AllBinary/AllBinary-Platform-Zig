@@ -23,6 +23,7 @@ const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager
 const GeographicMapCellPosition = @import("org/allbinary/media/graphics/geography/map/GeographicMapCellPosition.zig").GeographicMapCellPosition;
 const BasicGeographicMap = @import("org/allbinary/media/graphics/geography/map/BasicGeographicMap.zig").BasicGeographicMap;
 const DropCellPositionGeneratorInterface = @import("org/allbinary/media/graphics/geography/map/drop/DropCellPositionGeneratorInterface.zig").DropCellPositionGeneratorInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const BaseDropCellPositionGenerator = struct {
     const Self = @This();
@@ -33,7 +34,13 @@ pub const BaseDropCellPositionGenerator = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -46,14 +53,14 @@ pub const BaseDropCellPositionGenerator = struct {
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
         _ = allBinaryGameLayerManager;
         _ = geographicMapInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn isDropAllowedAt(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) bool {
         _ = geographicMapCellPosition;
-        _ = self;
+        _ = &self;
         return true;
     }
     
@@ -61,7 +68,7 @@ pub const BaseDropCellPositionGenerator = struct {
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = self;
+        _ = &self;
     }
 };
 

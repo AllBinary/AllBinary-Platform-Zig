@@ -21,9 +21,10 @@ const Inheritance = @import("zig/Inheritance.zig");
 const TransistionTypes = @import("org/allbinary/animation/transition/TransistionTypes.zig").TransistionTypes;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
-const Activity = @import("android/app/Activity.zig").Activity;
+// const Activity = @import("android/app/Activity.zig").Activity;
 const ProgressCanvas = @import("org/allbinary/graphics/canvas/transition/progress/ProgressCanvas.zig").ProgressCanvas;
 const ProgressRunnable = @import("org/allbinary/graphics/canvas/transition/progress/ProgressRunnable.zig").ProgressRunnable;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ShowTitleProgressBarRunnable = struct {
     const Self = @This();
@@ -34,17 +35,23 @@ pub const ShowTitleProgressBarRunnable = struct {
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.FADE_IN_HALF = @constCast(&[_]i32{ TransistionTypes.getInstance().?.FADE_IN_TO_HALF_ALPHA, TransistionTypes.getInstance().?.FADE_IN_FROM_HALF_ALPHA })[0..];
+        this.FADE_IN_HALF = @constCast(&[_]i32{ Inheritance.fieldPointer(TransistionTypes.getInstance().?, "FADE_IN_TO_HALF_ALPHA").*, Inheritance.fieldPointer(TransistionTypes.getInstance().?, "FADE_IN_FROM_HALF_ALPHA").* })[0..];
     }
     
 
     pub fn create2(midletActivity: ?*Activity, progressCanvas: ?*ProgressCanvas) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ProgressRunnable, "create2", .{ midletActivity, progressCanvas }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(midletActivity, progressCanvas);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, midletActivity: ?*Activity, progressCanvas: ?*ProgressCanvas) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ midletActivity, progressCanvas });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -54,7 +61,7 @@ pub const ShowTitleProgressBarRunnable = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, self, commonStrings.?.RUN, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
     }
 };
 

@@ -18,7 +18,6 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Enumeration = @import("java/util/Enumeration.zig").Enumeration;
 const GraphicsStrings = @import("org/allbinary/graphics/GraphicsStrings.zig").GraphicsStrings;
 const PrimitiveIntUtil = @import("org/allbinary/logic/math/PrimitiveIntUtil.zig").PrimitiveIntUtil;
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
@@ -33,6 +32,8 @@ const ShapeType = @import("org/allbinary/animation/ShapeType.zig").ShapeType;
 const ShapeTypeFactory = @import("org/allbinary/animation/ShapeTypeFactory.zig").ShapeTypeFactory;
 const System = @import("java/lang/System.zig").System;
 const Double = @import("java/lang/Double.zig").Double;
+const Exception = @import("java/lang/Exception.zig").Exception;
+const Number = @import("java/lang/Number.zig").Number;
 
 pub const SVGAsJSONSimpleLoader = struct {
     const Self = @This();
@@ -56,11 +57,18 @@ pub const SVGAsJSONSimpleLoader = struct {
     EMPTY_POINTS: [][]i32 = &.{},
     SHAPE_SEPARATOR: []i32 = &.{},
     CIRCLE_SEGMENTS: i32 = 0,
-    var instance: ?*SVGAsJSONSimpleLoader = undefined;
+    var instance: ?*SVGAsJSONSimpleLoader = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SVGAsJSONSimpleLoader.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -74,8 +82,8 @@ pub const SVGAsJSONSimpleLoader = struct {
         this.KEY_CX = String.literal("cx");
         this.KEY_CY = String.literal("cy");
         this.KEY_R = String.literal("r");
-        this.KEY_X = Inheritance.upcast(?*String, PositionStrings.getInstance().?.X);
-        this.KEY_Y = Inheritance.upcast(?*String, PositionStrings.getInstance().?.Y);
+        this.KEY_X = Inheritance.upcast(?*String, Inheritance.fieldPointer(PositionStrings.getInstance().?, "X").*);
+        this.KEY_Y = Inheritance.upcast(?*String, Inheritance.fieldPointer(PositionStrings.getInstance().?, "Y").*);
         this.ERROR_PARSE_SVG_JSON = String.literal("Unable to parse SVG JSON");
         this.ERROR_MISSING_KEY_PREFIX = String.literal("Missing key: ");
         this.ERROR_INVALID_NUMBER_PREFIX = String.literal("Invalid number for key: ");
@@ -86,51 +94,63 @@ pub const SVGAsJSONSimpleLoader = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*SVGAsJSONSimpleLoader {
-        return Inheritance.upcast(?*SVGAsJSONSimpleLoader, SVGAsJSONSimpleLoader.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SVGAsJSONSimpleLoader, Inheritance.upcast(?*SVGAsJSONSimpleLoader, SVGAsJSONSimpleLoader.instance));
     }
     
 
     // throws Exception
     pub fn load(self: *Self, svgAsJson: ?*String) [][]i32 {
-        if (svgAsJson == null) {
+        if (Object.isNull(svgAsJson)) {
             return self.EMPTY_POINTS;
         }
         { // try
             const root: ?*JSONObject = Inheritance.callStatic(JSONObject, "create1", .{ svgAsJson });
             const svgValue: ?Object = Inheritance.upcast(?Object, Inheritance.call(root.?, "opt", .{ self.KEY_SVG }));
-            const svg: ?*JSONObject = Inheritance.upcast(?*JSONObject, (if (svgValue == null) root else Inheritance.call(self, "asObject", .{ svgValue, self.KEY_SVG })));
+            const svg: ?*JSONObject = Inheritance.upcast(?*JSONObject, (if (Object.isNull(svgValue)) Inheritance.toObject(root) else Inheritance.toObject(Inheritance.call(self, "asObject", .{ svgValue, self.KEY_SVG }))));
             const pointVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-            const keys: ?*Enumeration = Inheritance.upcast(?*Enumeration, svg.?.keys());
-            while (keys.?.hasMoreElements()) {
-                const key: ?*String = Inheritance.cast(?*String, keys.?.nextElement());
+            const objectArray: []?Object = svg.?.keysAsArray();
+            const size: i32 = @as(i32, @intCast(objectArray.len));
+            {
+                var index: i32 = 0;
+                while (index < size) : (index += 1) {
+                const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, objectArray[@intCast(index)]));
                 const value: ?Object = Inheritance.upcast(?Object, Inheritance.call(svg.?, "opt", .{ key }));
-                if (Object.equals(Object.of(self.shapeTypeFactory.?.KEY_LINE), key)) {
-                    _ = Inheritance.call(self, "addShapes", .{ pointVector, value, self.shapeTypeFactory.?.LINE });
+                if (Object.equals(Object.of(Inheritance.fieldPointer(self.shapeTypeFactory.?, "KEY_LINE").*), key)) {
+                    _ = Inheritance.call(self, "addShapes", .{ pointVector, value, Inheritance.fieldPointer(self.shapeTypeFactory.?, "LINE").* });
                 } else if (Object.equals(Object.of(self.shapeTypeFactory), key)) {
-                    _ = Inheritance.call(self, "addShapes", .{ pointVector, value, self.shapeTypeFactory.?.CIRCLE });
-                } else if (Object.equals(Object.of(self.shapeTypeFactory.?.KEY_RECT), key) or Object.equals(Object.of(self.shapeTypeFactory.?.KEY_RECTANGLE), key)) {
-                    _ = Inheritance.call(self, "addShapes", .{ pointVector, value, self.shapeTypeFactory.?.RECTANGLE });
+                    _ = Inheritance.call(self, "addShapes", .{ pointVector, value, Inheritance.fieldPointer(self.shapeTypeFactory.?, "CIRCLE").* });
+                } else if (Object.equals(Object.of(Inheritance.fieldPointer(self.shapeTypeFactory.?, "KEY_RECT").*), key) or Object.equals(Object.of(Inheritance.fieldPointer(self.shapeTypeFactory.?, "KEY_RECTANGLE").*), key)) {
+                    _ = Inheritance.call(self, "addShapes", .{ pointVector, value, Inheritance.fieldPointer(self.shapeTypeFactory.?, "RECTANGLE").* });
+                }
                 }
             }
             return Inheritance.call(self, "toPoints", .{ pointVector });
         }
         // catch (JSONException e):
-//             std.debug.panic("{any}", .{exception: { _ = self.ERROR_PARSE_SVG_JSON; _ = e; break :exception error.IllegalArgumentException; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ self.ERROR_PARSE_SVG_JSON, e }; break :exception error.IllegalArgumentException; }});
     }
     
 
     // throws Exception
     pub fn addShapes(self: *Self, pointVector: ?*BasicArrayList, value: ?Object, shapeType: ?*ShapeType) void {
         if (Object.instanceOf(Object.of(value), JSONArray)) {
-            const array: ?*JSONArray = Inheritance.cast(?*JSONArray, value);
+            const array: ?*JSONArray = Inheritance.upcast(?*JSONArray, Inheritance.cast(?*JSONArray, value));
             const size: i32 = array.?.length();
             {
                 var index: i32 = 0;
@@ -147,9 +167,9 @@ pub const SVGAsJSONSimpleLoader = struct {
     // throws Exception
     pub fn addShape(self: *Self, pointVector: ?*BasicArrayList, value: ?Object, shapeType: ?*ShapeType) void {
         const shape: ?*JSONObject = Inheritance.upcast(?*JSONObject, Inheritance.call(self, "asObject", .{ value, shapeType.?.getName() }));
-        if (Object.same(shapeType, self.shapeTypeFactory.?.LINE)) {
+        if (Object.same(shapeType, Inheritance.fieldPointer(self.shapeTypeFactory.?, "LINE").*)) {
             _ = Inheritance.call(self, "addLine", .{ pointVector, shape });
-        } else if (Object.same(shapeType, self.shapeTypeFactory.?.CIRCLE)) {
+        } else if (Object.same(shapeType, Inheritance.fieldPointer(self.shapeTypeFactory.?, "CIRCLE").*)) {
             _ = Inheritance.call(self, "addCircle", .{ pointVector, shape });
         } else {
             _ = Inheritance.call(self, "addRectangle", .{ pointVector, shape });
@@ -173,9 +193,9 @@ pub const SVGAsJSONSimpleLoader = struct {
         {
             var index: i32 = 0;
             while (index <= self.CIRCLE_SEGMENTS) : (index += 1) {
-            const angle: f64 = (divide_N69101: { const left_N69101 = (Math.PI * 2.0 * index); const right_N69101 = self.CIRCLE_SEGMENTS; break :divide_N69101 if (comptime @typeInfo(@TypeOf(left_N69101)) == .int or @TypeOf(left_N69101) == comptime_int) @divTrunc(left_N69101, right_N69101) else left_N69101 / right_N69101; });
-            const x: i32 = @as(i32, @intCast(@round(cx + (@cos(angle) * radius))));
-            const y: i32 = @as(i32, @intCast(@round(cy + (@sin(angle) * radius))));
+            const angle: f64 = Inheritance.divide((Inheritance.arithmetic(.multiply, Inheritance.number(f64, @as(f64, std.math.pi)) * 2.0, index)), self.CIRCLE_SEGMENTS);
+            const x: i32 = Inheritance.number(i32, @round(cx + (Inheritance.arithmetic(.multiply, @cos(angle), radius))));
+            const y: i32 = Inheritance.number(i32, @round(cy + (Inheritance.arithmetic(.multiply, @sin(angle), radius))));
             _ = Inheritance.call(self, "addPoint", .{ pointVector, x, y });
             }
         }
@@ -187,8 +207,8 @@ pub const SVGAsJSONSimpleLoader = struct {
     pub fn addRectangle(self: *Self, pointVector: ?*BasicArrayList, rectangle: ?*JSONObject) void {
         const x: i32 = Inheritance.call(self, "readInt", .{ rectangle, self.KEY_X, 0 });
         const y: i32 = Inheritance.call(self, "readInt", .{ rectangle, self.KEY_Y, 0 });
-        const width: i32 = Inheritance.call(self, "readInt", .{ rectangle, self.graphicsStrings.?.WIDTH });
-        const height: i32 = Inheritance.call(self, "readInt", .{ rectangle, self.graphicsStrings.?.HEIGHT });
+        const width: i32 = Inheritance.call(self, "readInt", .{ rectangle, Inheritance.fieldPointer(self.graphicsStrings.?, "WIDTH").* });
+        const height: i32 = Inheritance.call(self, "readInt", .{ rectangle, Inheritance.fieldPointer(self.graphicsStrings.?, "HEIGHT").* });
         _ = Inheritance.call(self, "addPoint", .{ pointVector, x, y });
         _ = Inheritance.call(self, "addPoint", .{ pointVector, x + width, y });
         _ = Inheritance.call(self, "addPoint", .{ pointVector, x + width, y + height });
@@ -199,7 +219,7 @@ pub const SVGAsJSONSimpleLoader = struct {
     
 
     pub fn addPoint(self: *Self, pointVector: ?*BasicArrayList, x: i32, y: i32) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(pointVector.?, "add", .{ @constCast(&[_]i32{ x, y })[0..] });
     }
     
@@ -212,8 +232,8 @@ pub const SVGAsJSONSimpleLoader = struct {
     // throws Exception
     pub fn readInt(self: *Self, anyType: ?*JSONObject, key: ?*String) i32 {
         const value: ?Object = Inheritance.upcast(?Object, Inheritance.call(anyType.?, "get", .{ key }));
-        if (value == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(self.ERROR_MISSING_KEY_PREFIX, key); break :exception error.IllegalArgumentException; }});
+        if (Object.isNull(value)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(self.ERROR_MISSING_KEY_PREFIX, key) }; break :exception error.IllegalArgumentException; }});
         }
         return Inheritance.call(self, "toInt", .{ value, key });
     }
@@ -234,20 +254,20 @@ pub const SVGAsJSONSimpleLoader = struct {
 
     pub fn toInt(self: *Self, value: ?Object, key: ?*String) i32 {
         if (Object.instanceOf(Object.of(value), Number)) {
-            return @as(i32, @intCast(@round(Inheritance.receiverOf((Inheritance.cast(?*Number, value)).?, "doubleValue").doubleValue())));
+            return Inheritance.number(i32, @round(Inheritance.receiverOf((Inheritance.cast(?*Number, value)).?, "doubleValue").doubleValue()));
         }
         if (Object.instanceOf(Object.of(value), String)) {
-            return @as(i32, @intCast(@round((std.fmt.parseFloat(f64, Inheritance.cast(?*String, value).?.bytes) catch @panic("java.lang.NumberFormatException")))));
+            return Inheritance.number(i32, @round((std.fmt.parseFloat(f64, Inheritance.cast(?*String, value).?.bytes) catch @panic("java.lang.NumberFormatException"))));
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(self.ERROR_INVALID_NUMBER_PREFIX, key); break :exception error.IllegalArgumentException; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(self.ERROR_INVALID_NUMBER_PREFIX, key) }; break :exception error.IllegalArgumentException; }});
     }
     
 
     pub fn asObject(self: *Self, value: ?Object, name: ?*String) ?*JSONObject {
         if (Object.instanceOf(Object.of(value), JSONObject)) {
-            return Inheritance.cast(?*JSONObject, value);
+            return Inheritance.upcast(?*JSONObject, Inheritance.upcast(?*JSONObject, Inheritance.cast(?*JSONObject, value)));
         }
-        std.debug.panic("{any}", .{exception: { _ = String.plus(self.ERROR_EXPECTED_OBJECT_PREFIX, name); break :exception error.IllegalArgumentException; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ String.plus(self.ERROR_EXPECTED_OBJECT_PREFIX, name) }; break :exception error.IllegalArgumentException; }});
     }
     
 
@@ -255,7 +275,7 @@ pub const SVGAsJSONSimpleLoader = struct {
         if (pointVector.?.size() == 0) {
             return self.EMPTY_POINTS;
         }
-        const points: [][]i32 = array_N71644: { const array_N71644_array = allocator.alloc([]i32, @intCast(pointVector.?.size())) catch unreachable; for (array_N71644_array) |*array_N71644_row| { array_N71644_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N71644_row.*, 0); } break :array_N71644 array_N71644_array; };
+        const points: [][]i32 = array_N71726: { const array_N71726_array = allocator.alloc([]i32, @intCast(pointVector.?.size())) catch unreachable; for (array_N71726_array) |*array_N71726_row| { array_N71726_row.* = allocator.alloc(i32, @intCast(2)) catch unreachable; @memset(array_N71726_row.*, 0); } break :array_N71726 array_N71726_array; };
         {
             var index: i32 = 0;
             while (index < pointVector.?.size()) : (index += 1) {
@@ -270,6 +290,7 @@ pub const SVGAsJSONSimpleLoader = struct {
     // throws Exception
     pub fn main(args: []?*String) void {
         _ = args;
+        Self.jclinit();
         const svgAsJson: ?*String = Inheritance.upcast(?*String, String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.plus(String.literal("{\"svg\": {\n"), String.literal("    \"rect\": {\n")), String.literal("        \"width\": 20,\n")), String.literal("        \"fill\": \"#008c00\",\n")), String.literal("        \"height\": 20\n")), String.literal("    },\n")), String.literal("    \"xmlns\": \"http://www.w3.org/2000/svg\",\n")), String.literal("    \"width\": 20,\n")), String.literal("    \"height\": 20\n")), String.literal("}}\n")));
         const points: [][]i32 = Inheritance.call(SVGAsJSONSimpleLoader.getInstance().?, "load", .{ svgAsJson });
         const stringBuilder: ?*StringMaker = StringMaker.create();
@@ -281,8 +302,8 @@ pub const SVGAsJSONSimpleLoader = struct {
             {
                 var index2: i32 = 0;
                 while (index2 < size2) : (index2 += 1) {
-                _ = Inheritance.call(stringBuilder.?, "appendint", .{ @as(i32, @intCast(points[@intCast(index)][@intCast(index2)])) });
-                _ = Inheritance.call(stringBuilder.?, "append", .{ CommonSeps.getInstance().?.COMMA });
+                _ = Inheritance.call(stringBuilder.?, "appendint", .{ Inheritance.number(i32, points[@intCast(index)][@intCast(index2)]) });
+                _ = Inheritance.call(stringBuilder.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA").* });
                 }
             }
             }

@@ -32,7 +32,7 @@ pub const TimeDelayHelper = struct {
     delay: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.startTime = @as(i64, @intCast(-1));
+        this.startTime = Inheritance.number(i64, -1);
         this.elapsedTimeAtPause = @as(i64, std.math.minInt(i64));
         
     }
@@ -41,16 +41,22 @@ pub const TimeDelayHelper = struct {
     pub fn create1(delay: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(delay);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, delay: i32) void {
+        _ = &this;
         this.initFields();
         this.delay = delay;
         _ = this.setStartTimeTNT();
-        return this;
     }
     
 
     pub fn isTimeTNT(self: *Self) bool {
         const currentTime: i64 = std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds();
-        if (currentTime - self.startTime > @as(i64, @intCast(self.delay))) {
+        if (currentTime - self.startTime > Inheritance.number(i64, self.delay)) {
             self.startTime = currentTime;
             return true;
         }
@@ -60,7 +66,7 @@ pub const TimeDelayHelper = struct {
 
     pub fn isTimeSinceTNT(self: *Self, delay: i32) bool {
         const currentTime: i64 = std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds();
-        if (currentTime - self.startTime > @as(i64, @intCast(delay))) {
+        if (currentTime - self.startTime > Inheritance.number(i64, delay)) {
             self.startTime = currentTime;
             return true;
         }
@@ -69,7 +75,7 @@ pub const TimeDelayHelper = struct {
     
 
     pub fn isTime(self: *Self, currentTime: i64) bool {
-        if (currentTime - self.startTime > @as(i64, @intCast(self.delay))) {
+        if (currentTime - self.startTime > Inheritance.number(i64, self.delay)) {
             self.startTime = currentTime;
             return true;
         }
@@ -78,7 +84,7 @@ pub const TimeDelayHelper = struct {
     
 
     pub fn isTimeWithoutReset(self: *Self, currentTime: i64) bool {
-        if (currentTime - self.startTime > @as(i64, @intCast(self.delay))) {
+        if (currentTime - self.startTime > Inheritance.number(i64, self.delay)) {
             return true;
         }
         return false;
@@ -87,7 +93,7 @@ pub const TimeDelayHelper = struct {
 
     pub fn isTimeSince(self: *Self, delay: i32, currentTime: i64) bool {
         _ = delay;
-        if (currentTime - self.startTime > @as(i64, @intCast(self.delay))) {
+        if (currentTime - self.startTime > Inheritance.number(i64, self.delay)) {
             self.startTime = currentTime;
             return true;
         }
@@ -162,7 +168,7 @@ pub const TimeDelayHelper = struct {
             const elapsedAsString: ?*String = Inheritance.upcast(?*String, String.valueOf(elapsed));
             return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(commonLabels.?, "START").* }).?, "appendlong", .{ self.startTime }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "CURRENT").* }).?, "appendlong", .{ currentTime }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "ELAPSED").* }).?, "append", .{ elapsedAsString }))));
         } else {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
     }
     
@@ -175,7 +181,7 @@ pub const TimeDelayHelper = struct {
             const elapsedAsString: ?*String = Inheritance.upcast(?*String, String.valueOf(elapsed));
             return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(commonLabels.?, "START").* }).?, "appendlong", .{ self.startTime }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "CURRENT").* }).?, "appendlong", .{ currentTime }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "ELAPSED").* }).?, "append", .{ elapsedAsString }))));
         } else {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
     }
 };

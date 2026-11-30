@@ -17,11 +17,19 @@ pub const NullDisplayable = struct {
     pub const java_name = "org.allbinary.game.displayable.canvas.NullDisplayable";
     base: Canvas = undefined,
     baseGameStatistics: ?*BaseGameStatistics = null,
-    var SINGLETON: ?*NullDisplayable = undefined;
+    var SINGLETON: ?*NullDisplayable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NullDisplayable.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Canvas);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -30,17 +38,25 @@ pub const NullDisplayable = struct {
     
 
     pub fn getInstance() ?*NullDisplayable {
-        return Inheritance.upcast(?*NullDisplayable, NullDisplayable.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullDisplayable, Inheritance.upcast(?*NullDisplayable, NullDisplayable.SINGLETON));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Canvas.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

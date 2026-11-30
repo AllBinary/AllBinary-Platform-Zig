@@ -35,10 +35,16 @@ pub const HtmlMetaAttributeData = struct {
     pub fn create2(id: i32, value: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(id, value);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, id: i32, value: ?*String) void {
+        _ = &this;
         this.initFields();
         this.name = value;
         this.id = id;
-        return this;
     }
     
 
@@ -52,7 +58,7 @@ pub const HtmlMetaAttributeData = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

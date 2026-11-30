@@ -39,20 +39,26 @@ pub const MotionRectanglesResultsFrameCacheable = struct {
     pub fn create2(motionRectangles: ?*MotionRectangles, frame: ?*Long) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(motionRectangles, frame);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, motionRectangles: ?*MotionRectangles, frame: ?*Long) void {
+        _ = &this;
         this.initFields();
         this.frame = frame;
         _ = Inheritance.call(this, "setMotionRectangles", .{ motionRectangles });
-        return this;
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, self.frame);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.frame));
     }
     
 
     pub fn getMotionRectangles(self: *Self) ?*MotionRectangles {
-        return self.motionRectangles;
+        return Inheritance.upcast(?*MotionRectangles, self.motionRectangles);
     }
     
 

@@ -29,32 +29,48 @@ pub const InputMappingEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.mapping.event.InputMappingEventHandler";
     base: BasicEventHandler = undefined,
-    var gameKeyEventHandler: ?*InputMappingEventHandler = undefined;
+    var gameKeyEventHandler: ?*InputMappingEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         gameKeyEventHandler = InputMappingEventHandler.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*InputMappingEventHandler {
-        return Inheritance.upcast(?*InputMappingEventHandler, InputMappingEventHandler.gameKeyEventHandler);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputMappingEventHandler, Inheritance.upcast(?*InputMappingEventHandler, InputMappingEventHandler.gameKeyEventHandler));
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
-        const inputMappingEventListenerInterface: ?*InputMappingEventListenerInterface = Inheritance.cast(?*InputMappingEventListenerInterface, eventListenerInterface);
+        _ = &self;
+        const inputMappingEventListenerInterface: ?*InputMappingEventListenerInterface = Inheritance.upcast(?*InputMappingEventListenerInterface, Inheritance.cast(?*InputMappingEventListenerInterface, eventListenerInterface));
         _ = Inheritance.call(inputMappingEventListenerInterface.?, "onInputMappingEvent", .{ Inheritance.cast(?*InputMappingEvent, eventObject) });
     }
 };

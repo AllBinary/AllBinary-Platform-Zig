@@ -27,7 +27,7 @@ pub const TrackListenerInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    finishedFn: *const fn (pointer: *anyopaque, layerInterface: ?*AllBinaryLayer) void,
+    finishedFn: *const fn (interface_pointer: *anyopaque, layerInterface: ?*AllBinaryLayer) void,
 
     pub fn finished(self: *Self, layerInterface: ?*AllBinaryLayer) void {
         return self.finishedFn(self.pointer, layerInterface);
@@ -39,15 +39,16 @@ pub const TrackListenerInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn finished(pointer: *anyopaque, layerInterface: ?*AllBinaryLayer) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "finished").finished(layerInterface);
+            fn finished(interface_pointer: *anyopaque, layerInterface: ?*AllBinaryLayer) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "finished", .{ layerInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

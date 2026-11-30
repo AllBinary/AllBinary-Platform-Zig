@@ -23,23 +23,38 @@ const ProcessPaintable = @import("org/allbinary/graphics/paint/ProcessPaintable.
 pub const ProcessPaintableSingletonFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.paint.ProcessPaintableSingletonFactory";
-    var SINGLETON: ?*ProcessPaintable = undefined;
+    var SINGLETON: ?*ProcessPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = ProcessPaintable.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ProcessPaintable {
-        return Inheritance.upcast(?*ProcessPaintable, ProcessPaintableSingletonFactory.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*ProcessPaintable, Inheritance.upcast(?*ProcessPaintable, ProcessPaintableSingletonFactory.SINGLETON));
     }
 };
 

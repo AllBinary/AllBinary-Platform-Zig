@@ -21,24 +21,32 @@ const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
 // const ColorModel = @import("java/awt/image/ColorModel.zig").ColorModel;
 // const WritableRaster = @import("java/awt/image/WritableRaster.zig").WritableRaster;
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const Anchor = @import("org/allbinary/graphics/Anchor.zig").Anchor;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const PreLogUtil = @import("org/allbinary/logic/communication/log/PreLogUtil.zig").PreLogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const ImageCreationUtil = @import("org/allbinary/media/image/ImageCreationUtil.zig").ImageCreationUtil;
 const ImageUtil = @import("org/allbinary/media/image/ImageUtil.zig").ImageUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageModifierUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageModifierUtil";
     imageUtil: ?*ImageUtil = null,
     colorArray: []i32 = &.{},
-    var instance: ?*ImageModifierUtil = undefined;
+    var instance: ?*ImageModifierUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageModifierUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -47,21 +55,29 @@ pub const ImageModifierUtil = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstanceOrCreate() ?*ImageModifierUtil {
-        return Inheritance.upcast(?*ImageModifierUtil, ImageModifierUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageModifierUtil, Inheritance.upcast(?*ImageModifierUtil, ImageModifierUtil.instance));
     }
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         _ = basicColor;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -69,9 +85,9 @@ pub const ImageModifierUtil = struct {
         _ = unusedOriginalImage;
         _ = imageIndex;
         const newBufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.call(self.imageUtil.?, "getBufferedImage", .{ image }));
-        const r: i16 = basicColor.?.red;
-        const g: i16 = basicColor.?.green;
-        const b: i16 = basicColor.?.blue;
+        const r: i16 = Inheritance.fieldPointer(basicColor.?, "red").*;
+        const g: i16 = Inheritance.fieldPointer(basicColor.?, "green").*;
+        const b: i16 = Inheritance.fieldPointer(basicColor.?, "blue").*;
         const width: i32 = image.?.getWidth();
         const height: i32 = image.?.getHeight();
         var colorModel: ?*ColorModel = null;
@@ -93,7 +109,7 @@ pub const ImageModifierUtil = struct {
                 gx = Inheritance.call(colorModel.?, "getGreen", .{ dataElements });
                 bx = Inheritance.call(colorModel.?, "getBlue", .{ dataElements });
                 if (rx != 0 or gx != 0 or bx != 0) {
-                    _ = Inheritance.call(newBufferedImage.?, "setRGB", .{ index, index2, (ax << @intCast(24)) | (r << @intCast(16)) | (g << @intCast(8)) | @as(i32, @intCast((b))) });
+                    _ = Inheritance.call(newBufferedImage.?, "setRGB", .{ index, index2, (ax << @intCast(24)) | (r << @intCast(16)) | (g << @intCast(8)) | Inheritance.number(i32, (b)) });
                 }
                 }
             }
@@ -107,9 +123,9 @@ pub const ImageModifierUtil = struct {
         _ = imageIndex;
         const newBufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.call(self.imageUtil.?, "getBufferedImage", .{ image }));
         const MAX: f32 = 255.0;
-        const r: f32 = (@as(f32, @floatCast(basicColor.?.red))) / MAX;
-        const g: f32 = (@as(f32, @floatCast(basicColor.?.green))) / MAX;
-        const b: f32 = (@as(f32, @floatCast(basicColor.?.blue))) / MAX;
+        const r: f32 = (Inheritance.number(f32, Inheritance.fieldPointer(basicColor.?, "red").*)) / MAX;
+        const g: f32 = (Inheritance.number(f32, Inheritance.fieldPointer(basicColor.?, "green").*)) / MAX;
+        const b: f32 = (Inheritance.number(f32, Inheritance.fieldPointer(basicColor.?, "blue").*)) / MAX;
         const width: i32 = image.?.getWidth();
         const height: i32 = image.?.getHeight();
         var colorModel: ?*ColorModel = null;
@@ -130,9 +146,9 @@ pub const ImageModifierUtil = struct {
                 rx = Inheritance.call(colorModel.?, "getRed", .{ dataElements });
                 gx = Inheritance.call(colorModel.?, "getGreen", .{ dataElements });
                 bx = Inheritance.call(colorModel.?, "getBlue", .{ dataElements });
-                rx = @as(i32, @intFromFloat(rx * r));
-                gx = @as(i32, @intFromFloat(gx * g));
-                bx = @as(i32, @intFromFloat(bx * b));
+                rx = @as(i32, @intFromFloat(@as(f32, @floatFromInt(rx)) * r));
+                gx = @as(i32, @intFromFloat(@as(f32, @floatFromInt(gx)) * g));
+                bx = @as(i32, @intFromFloat(@as(f32, @floatFromInt(bx)) * b));
                 _ = Inheritance.call(newBufferedImage.?, "setRGB", .{ index, index2, (ax << @intCast(24)) | (rx << @intCast(16)) | (gx << @intCast(8)) | (bx) });
                 }
             }
@@ -144,7 +160,7 @@ pub const ImageModifierUtil = struct {
     pub fn setAlpha(self: *Self, unusedOriginalImage: ?*Image, image: ?*Image, imageIndex: i32, alphaInt: i32) void {
         _ = unusedOriginalImage;
         _ = imageIndex;
-        const alpha: i8 = @as(i8, @intCast(alphaInt));
+        const alpha: i8 = Inheritance.number(i8, alphaInt);
         const newBufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, Inheritance.call(self.imageUtil.?, "getBufferedImage", .{ image }));
         const width: i32 = image.?.getWidth();
         const height: i32 = image.?.getHeight();
@@ -156,7 +172,7 @@ pub const ImageModifierUtil = struct {
                 var index2: i32 = 0;
                 while (index2 < height) : (index2 += 1) {
                 _ = Inheritance.call(raster.?, "getPixel", .{ index, index2, self.colorArray });
-                self.colorArray[@intCast(0)] = @as(i32, @intCast(alpha)) & self.colorArray[@intCast(0)];
+                self.colorArray[@intCast(0)] = Inheritance.number(i32, alpha) & self.colorArray[@intCast(0)];
                 _ = Inheritance.call(raster.?, "setPixel", .{ index, index2, self.colorArray });
                 }
             }
@@ -166,7 +182,7 @@ pub const ImageModifierUtil = struct {
     
 
     pub fn getImageArray(self: *Self, originalImageArray: []?*Image) []?*Image {
-        _ = self;
+        _ = &self;
         { // try
             const newImageArray: []?*Image = array_N69267: { const array_N69267_array = allocator.alloc(?*Image, @intCast(@as(i32, @intCast(originalImageArray.len)))) catch unreachable; @memset(array_N69267_array, null); break :array_N69267 array_N69267_array; };
             const size: i32 = @as(i32, @intCast(newImageArray.len));
@@ -176,7 +192,7 @@ pub const ImageModifierUtil = struct {
                 while (index < size) : (index += 1) {
                 originalImage = Inheritance.upcast(@TypeOf(originalImage), originalImageArray[@intCast(index)]);
                 const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(ImageCreationUtil.getInstance().?, "createImageWH", .{ originalImage.?.getWidth(), originalImage.?.getHeight() }));
-                _ = Inheritance.call(image.?.getGraphics().?, "drawImage", .{ originalImage, 0, 0, Anchor.TOP_LEFT });
+                _ = Inheritance.call(image.?.getGraphics().?, "drawImage", .{ originalImage, 0, 0, (jclinit_N69578: { Inheritance.clinit(Anchor); break :jclinit_N69578 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; }) });
                 newImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(newImageArray[@intCast(index)]), image);
                 }
             }
@@ -184,7 +200,7 @@ pub const ImageModifierUtil = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ commonStrings.?.EXCEPTION, self, String.literal("getImageArray"), e });
+//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("getImageArray"), e });
 //             return originalImageArray;
     }
     
@@ -193,12 +209,12 @@ pub const ImageModifierUtil = struct {
         _ = imageArray;
         _ = index;
         _ = image;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

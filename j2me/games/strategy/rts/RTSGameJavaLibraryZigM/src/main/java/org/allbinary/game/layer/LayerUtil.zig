@@ -32,7 +32,13 @@ pub const LayerUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -42,14 +48,14 @@ pub const LayerUtil = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ LayerUtil.HASHTABLE });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ hashtable }) });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ positionStrings.?.X_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(positionStrings.?, "X_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ x });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ positionStrings.?.Y_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(positionStrings.?, "Y_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ y });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.SPACE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ positionStrings.?.Z_LABEL });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(positionStrings.?, "Z_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ z });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }

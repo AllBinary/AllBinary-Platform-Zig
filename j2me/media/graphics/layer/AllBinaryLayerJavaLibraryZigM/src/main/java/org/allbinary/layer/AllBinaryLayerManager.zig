@@ -46,10 +46,16 @@ pub const AllBinaryLayerManager = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(LayerManager, "create1", .{ LayerManagerNoDebug.getInstance() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ LayerManagerNoDebug.getInstance() });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -78,7 +84,7 @@ pub const AllBinaryLayerManager = struct {
     pub fn append(self: *Self, layerInterface: ?*AllBinaryLayer) void {
         if (!Inheritance.call(self, "contains", .{ layerInterface })) {
             _ = Inheritance.call(self, "appendProcessors", .{ layerInterface });
-            _ = Inheritance.call(&self.base, "append", .{ layerInterface });
+            _ = Inheritance.callSuper(&self.base, "append", .{ layerInterface });
         }
     }
     
@@ -87,7 +93,7 @@ pub const AllBinaryLayerManager = struct {
     pub fn appendAt(self: *Self, layerInterface: ?*AllBinaryLayer, index: i32) void {
         if (!Inheritance.call(self, "contains", .{ layerInterface })) {
             _ = Inheritance.call(self, "appendProcessors", .{ layerInterface });
-            _ = Inheritance.call(&self.base, "appendAt", .{ layerInterface, index });
+            _ = Inheritance.callSuper(&self.base, "appendAt", .{ layerInterface, index });
         }
     }
     
@@ -124,7 +130,7 @@ pub const AllBinaryLayerManager = struct {
             _ = Inheritance.call(layerProcessorInterface.?.getLayerManager().?, "remove", .{ layerInterface });
             }
         }
-        _ = Inheritance.call(&self.base, "remove", .{ layerInterface });
+        _ = Inheritance.callSuper(&self.base, "remove", .{ layerInterface });
     }
     
 

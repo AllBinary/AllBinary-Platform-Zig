@@ -26,6 +26,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const DomNodeInterface = @import("org/allbinary/data/tree/dom/DomNodeInterface.zig").DomNodeInterface;
 const FileTableMapping = @import("org/allbinary/data/tree/dom/FileTableMapping.zig").FileTableMapping;
 const ModDomHelper = @import("org/allbinary/data/tree/dom/ModDomHelper.zig").ModDomHelper;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const FileDomDataModel = struct {
     const Self = @This();
@@ -43,15 +44,21 @@ pub const FileDomDataModel = struct {
     pub fn create1(file: ?*AbFile) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*AbFile) void {
+        _ = &this;
         this.initFields();
         this.file = file;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const tableMappingInterface: ?*TableMappingInterface = Inheritance.cast(?*TableMappingInterface, Inheritance.callStatic(FileTableMapping, "create1", .{ self.file }));
+        const tableMappingInterface: ?*TableMappingInterface = Inheritance.upcast(?*TableMappingInterface, Inheritance.cast(?*TableMappingInterface, Inheritance.callStatic(FileTableMapping, "create1", .{ self.file })));
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, tableMappingInterface.?.toHashMap());
         return Inheritance.upcast(?*Node, Inheritance.callStatic(ModDomHelper, "createNodeWithValueNodes", .{ document, String.literal("file"), hashMap }));
     }

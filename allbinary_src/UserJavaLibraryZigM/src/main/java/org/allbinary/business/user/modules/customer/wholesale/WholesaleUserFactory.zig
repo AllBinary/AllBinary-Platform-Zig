@@ -22,6 +22,7 @@ const HashMap = @import("java/util/HashMap.zig").HashMap;
 const UserFactoryInterface = @import("org/allbinary/business/user/UserFactoryInterface.zig").UserFactoryInterface;
 const UserInterface = @import("org/allbinary/business/user/UserInterface.zig").UserInterface;
 const WholesaleUser = @import("org/allbinary/business/user/modules/customer/wholesale/WholesaleUser.zig").WholesaleUser;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const WholesaleUserFactory = struct {
     const Self = @This();
@@ -32,20 +33,26 @@ pub const WholesaleUserFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*UserInterface {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*UserInterface, WholesaleUser.create());
     }
     
 
     // throws Exception
     pub fn getInstance1(self: *Self, hashMap: ?*HashMap) ?*UserInterface {
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*UserInterface, Inheritance.callStatic(WholesaleUser, "create1", .{ hashMap }));
     }
 };

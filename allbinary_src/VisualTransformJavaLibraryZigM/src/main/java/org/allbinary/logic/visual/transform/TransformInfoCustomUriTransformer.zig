@@ -26,6 +26,7 @@ const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/inf
 const TransformInfoObjectConfigAndManipulatorFactory = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigAndManipulatorFactory.zig").TransformInfoObjectConfigAndManipulatorFactory;
 const TransformInfoObjectConfigInterface = @import("org/allbinary/logic/visual/transform/info/objectConfig/TransformInfoObjectConfigInterface.zig").TransformInfoObjectConfigInterface;
 const BasicTransformer = @import("org/allbinary/logic/visual/transform/BasicTransformer.zig").BasicTransformer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoCustomUriTransformer = struct {
     const Self = @This();
@@ -36,11 +37,17 @@ pub const TransformInfoCustomUriTransformer = struct {
     pub fn create2(abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicTransformer, "create2", .{ abeClientInformation, transformInfoInterface }).*;
-        const transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface = Inheritance.cast(?*TransformInfoObjectConfigInterface, Inheritance.call(TransformInfoObjectConfigAndManipulatorFactory.getInstance().?, "getInstance", .{ abeClientInformation, transformInfoInterface }));
+        Inheritance.setDynamic(this);
+        this.jinit2(abeClientInformation, transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ abeClientInformation, transformInfoInterface });
+        const transformInfoObjectConfigInterface: ?*TransformInfoObjectConfigInterface = Inheritance.upcast(?*TransformInfoObjectConfigInterface, Inheritance.cast(?*TransformInfoObjectConfigInterface, Inheritance.call(TransformInfoObjectConfigAndManipulatorFactory.getInstance().?, "getInstance", .{ abeClientInformation, transformInfoInterface })));
         _ = Inheritance.call(this, "setURIResolver", .{ Inheritance.cast(?*URIResolver, Inheritance.callStatic(CustomUriResolver, "create2", .{ Inheritance.receiver(transformInfoObjectConfigInterface.?, "getImportUriPath").getImportUriPath(), Inheritance.cast(?*BasicUriResolver, Inheritance.receiver(this, "getURIResolver").getURIResolver()) })) });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

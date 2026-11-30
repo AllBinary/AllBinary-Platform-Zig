@@ -24,42 +24,57 @@ const LockableFeature = @import("org/allbinary/logic/system/security/licensing/L
 pub const InApplicationPurchaseFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory";
-    var instance: ?*InApplicationPurchaseFactory = undefined;
+    var instance: ?*InApplicationPurchaseFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InApplicationPurchaseFactory.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*InApplicationPurchaseFactory {
-        return Inheritance.upcast(?*InApplicationPurchaseFactory, InApplicationPurchaseFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InApplicationPurchaseFactory, Inheritance.upcast(?*InApplicationPurchaseFactory, InApplicationPurchaseFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn init(self: *Self, anyType: ?Object, stateObject: ?Object) void {
         _ = anyType;
         _ = stateObject;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onCreate(self: *Self, anyType: ?Object, stateObject: ?Object) void {
         _ = anyType;
         _ = stateObject;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onStart(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
@@ -67,53 +82,53 @@ pub const InApplicationPurchaseFactory = struct {
         _ = requestCode;
         _ = resultCode;
         _ = data;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSaveState(self: *Self, anyType: ?Object) void {
         _ = anyType;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onStop(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onDestroy(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn purchase(self: *Self, lockableFeature: ?*LockableFeature) void {
         _ = lockableFeature;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isPurchased(self: *Self, lockableFeature: ?*LockableFeature) bool {
         _ = lockableFeature;
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn add(self: *Self, lockableFeature: ?*LockableFeature) void {
         _ = lockableFeature;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getUserName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn isEnabled(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
 };

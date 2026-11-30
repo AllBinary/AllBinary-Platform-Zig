@@ -37,30 +37,36 @@ pub const TileLayerPositionIntoViewPosition = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ViewPosition, "create3", .{ 0, 0, 0 }).*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ 0, 0, 0 });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getX(self: *Self) i32 {
-        return self.base.getX() - self.tiledLayer.?.getXP();
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getX").getX(), self.tiledLayer.?.getXP());
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return self.base.getY() - self.tiledLayer.?.getYP();
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getY").getY(), self.tiledLayer.?.getYP());
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return self.base.getZ() - self.tiledLayer.?.getZP();
+        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getZ").getZ(), self.tiledLayer.?.getZP());
     }
     
 
     pub fn setTiledLayer(self: *Self, tiledLayer: ?*AllBinaryTiledLayer) void {
-        self.tiledLayer = tiledLayer;
+        self.tiledLayer = Inheritance.upcast(@TypeOf(self.tiledLayer), tiledLayer);
     }
 };
 

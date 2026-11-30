@@ -21,6 +21,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const OrderHistory = @import("org/allbinary/business/user/commerce/inventory/order/OrderHistory.zig").OrderHistory;
 const TenderType = @import("org/allbinary/business/user/commerce/money/payment/types/TenderType.zig").TenderType;
 const PaymentTransactionInterface = @import("org/allbinary/business/user/commerce/money/payment/gateway/transaction/PaymentTransactionInterface.zig").PaymentTransactionInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const PaymentTransactionInterfaceFactoryInterface = struct {
@@ -29,13 +30,13 @@ pub const PaymentTransactionInterfaceFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInstanceFn: *const fn (pointer: *anyopaque, orderHistory: ?*OrderHistory) ?*PaymentTransactionInterface,
-    getSaleTransactionFn: *const fn (pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
-    getCreditTransactionFn: *const fn (pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
-    getAuthorizationTransactionFn: *const fn (pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
-    getCaptureDelayedTransactionFn: *const fn (pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
-    getVoidTransactionFn: *const fn (pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
-    getInquiryTransactionFn: *const fn (pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
+    getInstanceFn: *const fn (interface_pointer: *anyopaque, orderHistory: ?*OrderHistory) ?*PaymentTransactionInterface,
+    getSaleTransactionFn: *const fn (interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
+    getCreditTransactionFn: *const fn (interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
+    getAuthorizationTransactionFn: *const fn (interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
+    getCaptureDelayedTransactionFn: *const fn (interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
+    getVoidTransactionFn: *const fn (interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
+    getInquiryTransactionFn: *const fn (interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface,
 
     pub fn getInstance(self: *Self, orderHistory: ?*OrderHistory) ?*PaymentTransactionInterface {
         return self.getInstanceFn(self.pointer, orderHistory);
@@ -71,39 +72,40 @@ pub const PaymentTransactionInterfaceFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInstance(pointer: *anyopaque, orderHistory: ?*OrderHistory) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getInstance").getInstance(orderHistory));
+            fn getInstance(interface_pointer: *anyopaque, orderHistory: ?*OrderHistory) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getInstance", .{ orderHistory }));
             }
-            fn getSaleTransaction(pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getSaleTransaction").getSaleTransaction(tenderType));
+            fn getSaleTransaction(interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getSaleTransaction", .{ tenderType }));
             }
-            fn getCreditTransaction(pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getCreditTransaction").getCreditTransaction(tenderType));
+            fn getCreditTransaction(interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getCreditTransaction", .{ tenderType }));
             }
-            fn getAuthorizationTransaction(pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getAuthorizationTransaction").getAuthorizationTransaction(tenderType));
+            fn getAuthorizationTransaction(interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getAuthorizationTransaction", .{ tenderType }));
             }
-            fn getCaptureDelayedTransaction(pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getCaptureDelayedTransaction").getCaptureDelayedTransaction(tenderType));
+            fn getCaptureDelayedTransaction(interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getCaptureDelayedTransaction", .{ tenderType }));
             }
-            fn getVoidTransaction(pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getVoidTransaction").getVoidTransaction(tenderType));
+            fn getVoidTransaction(interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getVoidTransaction", .{ tenderType }));
             }
-            fn getInquiryTransaction(pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.receiver(implementation, "getInquiryTransaction").getInquiryTransaction(tenderType));
+            fn getInquiryTransaction(interface_pointer: *anyopaque, tenderType: ?*TenderType) ?*PaymentTransactionInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*PaymentTransactionInterface, Inheritance.call(implementation, "getInquiryTransaction", .{ tenderType }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

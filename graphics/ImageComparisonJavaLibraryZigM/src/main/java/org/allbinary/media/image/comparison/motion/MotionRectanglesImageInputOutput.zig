@@ -43,6 +43,7 @@ const MotionRectangle = @import("org/allbinary/media/image/comparison/motion/Mot
 const MotionRectangles = @import("org/allbinary/media/image/comparison/motion/MotionRectangles.zig").MotionRectangles;
 const MotionRectanglesResultsFrameCacheable = @import("org/allbinary/media/image/comparison/motion/MotionRectanglesResultsFrameCacheable.zig").MotionRectanglesResultsFrameCacheable;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MotionRectanglesImageInputOutput = struct {
     const Self = @This();
@@ -60,26 +61,32 @@ pub const MotionRectanglesImageInputOutput = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn save(self: *Self, frame: ?*Long) void {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        var motionRectanglesResultsFrameCacheable: ?*MotionRectanglesResultsFrameCacheable = Inheritance.cast(?*MotionRectanglesResultsFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, AllMotionRectanglesResultsCacheSingleton.getInstance())).?, "get", .{ frame }));
-        if (motionRectanglesResultsFrameCacheable != null) {
+        var motionRectanglesResultsFrameCacheable: ?*MotionRectanglesResultsFrameCacheable = Inheritance.upcast(?*MotionRectanglesResultsFrameCacheable, Inheritance.cast(?*MotionRectanglesResultsFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, AllMotionRectanglesResultsCacheSingleton.getInstance())).?, "get", .{ frame })));
+        if (!Object.isNull(motionRectanglesResultsFrameCacheable)) {
             var motionRectangles: ?*MotionRectangles = Inheritance.upcast(?*MotionRectangles, motionRectanglesResultsFrameCacheable.?.getMotionRectangles());
             _ = Inheritance.call(self, "save", .{ motionRectangles, frame });
-            motionRectanglesResultsFrameCacheable = Inheritance.cast(?*MotionRectanglesResultsFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, ConsolidatedMotionRectanglesResultsCacheSingleton.getInstance())).?, "get", .{ frame }));
+            motionRectanglesResultsFrameCacheable = Inheritance.upcast(@TypeOf(motionRectanglesResultsFrameCacheable), Inheritance.cast(?*MotionRectanglesResultsFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, ConsolidatedMotionRectanglesResultsCacheSingleton.getInstance())).?, "get", .{ frame })));
             motionRectangles = Inheritance.upcast(@TypeOf(motionRectangles), motionRectanglesResultsFrameCacheable.?.getMotionRectangles());
             _ = Inheritance.call(self, "save", .{ motionRectangles, frame });
-            motionRectanglesResultsFrameCacheable = Inheritance.cast(?*MotionRectanglesResultsFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, ConstrainedMotionRectanglesResultsCacheSingleton.getInstance())).?, "get", .{ frame }));
+            motionRectanglesResultsFrameCacheable = Inheritance.upcast(@TypeOf(motionRectanglesResultsFrameCacheable), Inheritance.cast(?*MotionRectanglesResultsFrameCacheable, Inheritance.call((Inheritance.cast(?*AutomaticCacheInterface, ConstrainedMotionRectanglesResultsCacheSingleton.getInstance())).?, "get", .{ frame })));
             motionRectangles = Inheritance.upcast(@TypeOf(motionRectangles), motionRectanglesResultsFrameCacheable.?.getMotionRectangles());
             _ = Inheritance.call(self, "save", .{ motionRectangles, frame });
         } else {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("No Motion Rectangle Results for Frame: "), frame), self, commonStrings.?.SAVE });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("No Motion Rectangle Results for Frame: "), frame), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
         }
     }
     
@@ -88,33 +95,33 @@ pub const MotionRectanglesImageInputOutput = struct {
     pub fn save2(self: *Self, motionRectangles: ?*MotionRectangles, frame: ?*Long) void {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         const filePathStringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ ImageOutputData.SAVE_PATH });
+        _ = Inheritance.call(filePathStringBuffer.?, "append", .{ (jclinit_N67087: { Inheritance.clinit(ImageOutputData); break :jclinit_N67087 Inheritance.Declaring(ImageOutputData, "SAVE_PATH").SAVE_PATH; }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ Inheritance.callStatic(LongUtil, "fillIn", .{ String.valueOf(frame.?) }) });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ String.literal("_") });
         _ = Inheritance.call(filePathStringBuffer.?, "append", .{ motionRectangles.?.getName() });
         const filePathStringBuffer1: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ Object.toString(Object.of(filePathStringBuffer)) });
         _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ String.literal("_1") });
-        _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
+        _ = Inheritance.call(filePathStringBuffer1.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
         const filePathStringBuffer2: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ Object.toString(Object.of(filePathStringBuffer)) });
         _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ String.literal("_2") });
-        _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
+        _ = Inheritance.call(filePathStringBuffer2.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
         const filePathStringBuffer3: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(filePathStringBuffer3.?, "append", .{ Object.toString(Object.of(filePathStringBuffer)) });
-        _ = Inheritance.call(filePathStringBuffer3.?, "append", .{ Inheritance.receiverOf(MediaDataFactory.getInstance().?.JPG.?, "getExtension").getExtension() });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Motion Image File Path 1: "), Object.toString(Object.of(filePathStringBuffer1))), self, commonStrings.?.SAVE });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Motion Image File Path 2: "), Object.toString(Object.of(filePathStringBuffer2))), self, commonStrings.?.SAVE });
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Motion Image File Path 2: "), Object.toString(Object.of(filePathStringBuffer3))), self, commonStrings.?.SAVE });
+        _ = Inheritance.call(filePathStringBuffer3.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(MediaDataFactory.getInstance().?, "JPG").*.?, "getExtension").getExtension() });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Motion Image File Path 1: "), Object.toString(Object.of(filePathStringBuffer1))), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Motion Image File Path 2: "), Object.toString(Object.of(filePathStringBuffer2))), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Motion Image File Path 2: "), Object.toString(Object.of(filePathStringBuffer3))), self, Inheritance.fieldPointer(commonStrings.?, "SAVE").* });
         const bufferedImageCacheables: []?*BufferedImageCacheable = array_N67904: { const array_N67904_array = allocator.alloc(?*BufferedImageCacheable, @intCast(self.NUMBER_OF_IMAGES)) catch unreachable; @memset(array_N67904_array, null); break :array_N67904 array_N67904_array; };
         const imageComparisonInfo: ?*ImageComparisonResult = Inheritance.upcast(?*ImageComparisonResult, motionRectangles.?.getImageComparisonResult());
         const originalBufferedImage: ?*BufferedImage = Inheritance.upcast(?*BufferedImage, imageComparisonInfo.?.getBufferedImages()[@intCast(0)]);
-        const bufferedImageInfo: ?*BufferedImageInfo = Inheritance.upcast(?*BufferedImageInfo, Inheritance.callStatic(BufferedImageInfoFactory, "getInstance", .{ imageComparisonInfo.?.imageWidth, imageComparisonInfo.?.imageHeight, originalBufferedImage.?.getType() }));
+        const bufferedImageInfo: ?*BufferedImageInfo = Inheritance.upcast(?*BufferedImageInfo, Inheritance.callStatic(BufferedImageInfoFactory, "getInstance", .{ Inheritance.fieldPointer(imageComparisonInfo.?, "imageWidth").*, Inheritance.fieldPointer(imageComparisonInfo.?, "imageHeight").*, originalBufferedImage.?.getType() }));
         const poolInterface: ?*PoolInterface = Inheritance.upcast(?*PoolInterface, BufferedImagePoolSingleton.getInstance());
         {
             var index: i32 = 0;
             while (index < self.NUMBER_OF_IMAGES) : (index += 1) {
-            bufferedImageCacheables[@intCast(index)] = Inheritance.cast(?*BufferedImageCacheable, Inheritance.call(poolInterface.?, "remove", .{ bufferedImageInfo }));
+            bufferedImageCacheables[@intCast(index)] = Inheritance.upcast(@TypeOf(bufferedImageCacheables[@intCast(index)]), Inheritance.cast(?*BufferedImageCacheable, Inheritance.call(poolInterface.?, "remove", .{ bufferedImageInfo })));
             }
         }
         _ = Inheritance.call(bufferedImageCacheables[@intCast(0)].?.getBufferedImage().?, "setData", .{ Inheritance.receiverOf(imageComparisonInfo.?.getBufferedImages()[@intCast(1)].?, "getData").getData() });
@@ -134,13 +141,13 @@ pub const MotionRectanglesImageInputOutput = struct {
         {
             var index2: i32 = 0;
             while (index2 < size) : (index2 += 1) {
-            const motionRectangle: ?*MotionRectangle = Inheritance.cast(?*MotionRectangle, Inheritance.call(rectangelList.?, "get", .{ index2 }));
+            const motionRectangle: ?*MotionRectangle = Inheritance.upcast(?*MotionRectangle, Inheritance.cast(?*MotionRectangle, Inheritance.call(rectangelList.?, "get", .{ index2 })));
             const rectangle: ?*Rectangle = Inheritance.upcast(?*Rectangle, motionRectangle.?.getRectangle());
             {
                 var index: i32 = 0;
                 while (index < self.NUMBER_OF_IMAGES) : (index += 1) {
-                _ = Inheritance.call(bufferedImageGraphicsArray[@intCast(index)].?, "setColor", .{ Color.ORANGE });
-                _ = Inheritance.call(bufferedImageGraphicsArray[@intCast(index)].?, "drawRect", .{ rectangle.?.x, rectangle.?.y, rectangle.?.width, rectangle.?.height });
+                _ = Inheritance.call(bufferedImageGraphicsArray[@intCast(index)].?, "setColor", .{ (jclinit_N68982: { Inheritance.clinit(Color); break :jclinit_N68982 Inheritance.Declaring(Color, "ORANGE").ORANGE; }) });
+                _ = Inheritance.call(bufferedImageGraphicsArray[@intCast(index)].?, "drawRect", .{ Inheritance.fieldPointer(rectangle.?, "x").*, Inheritance.fieldPointer(rectangle.?, "y").*, Inheritance.fieldPointer(rectangle.?, "width").*, Inheritance.fieldPointer(rectangle.?, "height").* });
                 }
             }
             }

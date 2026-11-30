@@ -44,40 +44,52 @@ pub const FtpConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.ftpServer = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ FtpConfigurationData.SERVER }));
-        this.ftpPath = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ FtpConfigurationData.PATH }));
-        this.ftpUserName = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ FtpConfigurationData.USERNAME }));
-        this.ftpPassword = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ FtpConfigurationData.PASSWORD }));
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        this.initFields();
+        this.ftpServer = Inheritance.upcast(@TypeOf(this.ftpServer), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N65808: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N65808 Inheritance.Declaring(FtpConfigurationData, "SERVER").SERVER; }) })));
+        this.ftpPath = Inheritance.upcast(@TypeOf(this.ftpPath), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N65875: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N65875 Inheritance.Declaring(FtpConfigurationData, "PATH").PATH; }) })));
+        this.ftpUserName = Inheritance.upcast(@TypeOf(this.ftpUserName), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N65942: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N65942 Inheritance.Declaring(FtpConfigurationData, "USERNAME").USERNAME; }) })));
+        this.ftpPassword = Inheritance.upcast(@TypeOf(this.ftpPassword), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ (jclinit_N66009: { Inheritance.clinit(FtpConfigurationData); break :jclinit_N66009 Inheritance.Declaring(FtpConfigurationData, "PASSWORD").PASSWORD; }) })));
     }
     
 
     pub fn getServer(self: *Self) ?*String {
-        return self.ftpServer;
+        return Inheritance.upcast(?*String, self.ftpServer);
     }
     
 
     pub fn getPath(self: *Self) ?*String {
-        return self.ftpPath;
+        return Inheritance.upcast(?*String, self.ftpPath);
     }
     
 
     pub fn getUserName(self: *Self) ?*String {
-        return self.ftpUserName;
+        return Inheritance.upcast(?*String, self.ftpUserName);
     }
     
 
     pub fn getPassword(self: *Self) ?*String {
-        return self.ftpPassword;
+        return Inheritance.upcast(?*String, self.ftpPassword);
     }
     
 

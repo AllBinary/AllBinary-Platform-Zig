@@ -10,21 +10,29 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const Resource = struct {
     const Self = @This();
     pub const java_name = "org.eclipse.swt.graphics.Resource";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn dispose(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isDisposed(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
 };

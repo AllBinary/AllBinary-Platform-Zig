@@ -44,18 +44,24 @@ pub const SelectAdvancedRTSLayerVisitor = struct {
     pub fn create1(selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Visitor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(selectedRTSLayersPlayerGameInput);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, selectedRTSLayersPlayerGameInput: ?*SelectedRTSLayersPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.selectedRTSLayersPlayerGameInput = selectedRTSLayersPlayerGameInput;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
-        const selectedLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.cast(?*CollidableDestroyableDamageableLayer, anyType);
+        const selectedLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, anyType));
         if (!Object.same(selectedLayer, CollidableDestroyableDamageableLayer.getNullInstance()) and Object.same(Inheritance.receiver(selectedLayer.?, "getType").getType(), BuildingLayer.getStaticType())) {
-            const rtsGameLayer: ?*AdvancedRTSGameLayer = Inheritance.cast(?*AdvancedRTSGameLayer, selectedLayer);
+            const rtsGameLayer: ?*AdvancedRTSGameLayer = Inheritance.upcast(?*AdvancedRTSGameLayer, Inheritance.cast(?*AdvancedRTSGameLayer, selectedLayer));
             const assignWaypointsUtil: ?*AssignWaypointsUtil = Inheritance.upcast(?*AssignWaypointsUtil, AssignWaypointsUtil.getInstance());
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self.selectedRTSLayersPlayerGameInput.?, "getSelectedBasicArrayList").getSelectedBasicArrayList());
             var currentRTSLayer: ?*RTSLayer = null;
@@ -63,16 +69,16 @@ pub const SelectAdvancedRTSLayerVisitor = struct {
             {
                 var index: i32 = list.?.size() - 1;
                 while (index >= 0) : (index -= 1) {
-                currentRTSLayer = Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ index }));
+                currentRTSLayer = Inheritance.upcast(@TypeOf(currentRTSLayer), Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ index })));
                 if (Object.same(Inheritance.receiver(currentRTSLayer.?, "getType").getType(), UnitLayer.getStaticType())) {
-                    unitLayer = Inheritance.cast(?*UnitLayer, currentRTSLayer);
+                    unitLayer = Inheritance.upcast(@TypeOf(unitLayer), Inheritance.cast(?*UnitLayer, currentRTSLayer));
                     _ = Inheritance.call(unitLayer.?, "setParentLayer", .{ rtsGameLayer });
                     _ = Inheritance.call(assignWaypointsUtil.?, "set", .{ unitLayer, rtsGameLayer });
                 }
                 }
             }
         }
-        return Inheritance.upcast(?Object, NullUtil.getInstance().?.NULL_OBJECT);
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*));
     }
 };
 

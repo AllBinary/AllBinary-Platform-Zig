@@ -31,35 +31,51 @@ pub const ImageArrayRotationAnimationPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.ImageArrayRotationAnimationPool";
     base: BasicArrayListResetablePool = undefined,
-    var IMAGE_ROTATION_ANIMATION_POOL: ?*PoolInterface = undefined;
+    var IMAGE_ROTATION_ANIMATION_POOL: ?*PoolInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         IMAGE_ROTATION_ANIMATION_POOL = Inheritance.upcast(?*PoolInterface, Inheritance.callStatic(ImageArrayRotationAnimationPool, "create1", .{ ImageArrayRotationAnimationCacheableInterfaceFactory.create() }));
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicArrayListResetablePool);
+        staticInit();
+    }
     
 
     pub fn create1(cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(BasicArrayListResetablePool, "create1", .{ cacheableInterfaceFactoryInterface }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(cacheableInterfaceFactoryInterface);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, cacheableInterfaceFactoryInterface: ?*CacheableInterfaceFactoryInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ cacheableInterfaceFactoryInterface });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*PoolInterface {
-        return Inheritance.upcast(?*PoolInterface, ImageArrayRotationAnimationPool.IMAGE_ROTATION_ANIMATION_POOL);
+        Self.jclinit();
+        return Inheritance.upcast(?*PoolInterface, Inheritance.upcast(?*PoolInterface, ImageArrayRotationAnimationPool.IMAGE_ROTATION_ANIMATION_POOL));
     }
     
 
     // throws Exception
     pub fn remove(self: *Self, key: ?Object) ?*CacheableInterface {
-        const cacheableInterface: ?*CacheableInterface = Inheritance.upcast(?*CacheableInterface, Inheritance.call(&self.base, "remove", .{ key }));
-        const allBinaryImageRotationAnimationInfo: ?*ImageArrayRotationAnimationInfo = Inheritance.cast(?*ImageArrayRotationAnimationInfo, key);
+        const cacheableInterface: ?*CacheableInterface = Inheritance.upcast(?*CacheableInterface, Inheritance.callSuper(&self.base, "remove", .{ key }));
+        const allBinaryImageRotationAnimationInfo: ?*ImageArrayRotationAnimationInfo = Inheritance.upcast(?*ImageArrayRotationAnimationInfo, Inheritance.cast(?*ImageArrayRotationAnimationInfo, key));
         const imageArrayRotationAnimationCacheable: ?*ImageArrayRotationAnimationCacheable = Inheritance.upcast(?*ImageArrayRotationAnimationCacheable, (Inheritance.cast(?*ImageArrayRotationAnimationCacheable, cacheableInterface)));
         _ = Inheritance.call(imageArrayRotationAnimationCacheable.?, "setImageArray", .{ allBinaryImageRotationAnimationInfo.?.getImageArray() });
-        return cacheableInterface;
+        return Inheritance.upcast(?*CacheableInterface, cacheableInterface);
     }
 };
 

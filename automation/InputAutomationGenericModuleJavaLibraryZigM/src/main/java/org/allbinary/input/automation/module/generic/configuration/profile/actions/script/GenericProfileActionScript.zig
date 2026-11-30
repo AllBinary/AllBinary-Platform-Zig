@@ -34,6 +34,7 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const NodeList = @import("org/w3c/dom/NodeList.zig").NodeList;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GenericProfileActionScript = struct {
     const Self = @This();
@@ -57,51 +58,63 @@ pub const GenericProfileActionScript = struct {
     pub fn create2(genericProfileActionJPanel: ?*GenericProfileActionJPanel, node: ?*Node) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DefaultMutableTreeNode, "create1", .{ GenericProfileActionScript.NAME }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(genericProfileActionJPanel, node);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, genericProfileActionJPanel: ?*GenericProfileActionJPanel, node: ?*Node) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ GenericProfileActionScript.NAME });
         this.initFields();
         this.genericProfileActionJPanel = genericProfileActionJPanel;
         _ = Inheritance.call(this, "setProfileActionConditionInterfaceVector", .{ BasicArrayListD.create() });
-        const actionScriptNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ GenericProfileActionData.SCRIPT, node.?.getChildNodes() }));
-        if (actionScriptNode != null) {
+        const actionScriptNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.callStatic(DomSearchHelper, "getNode", .{ (jclinit_N66477: { Inheritance.clinit(GenericProfileActionData); break :jclinit_N66477 Inheritance.Declaring(GenericProfileActionData, "SCRIPT").SCRIPT; }), node.?.getChildNodes() }));
+        if (!Object.isNull(actionScriptNode)) {
             const nodeList: ?*NodeList = Inheritance.upcast(?*NodeList, actionScriptNode.?.getChildNodes());
             {
                 var index: i32 = 0;
-                while (index < nodeList.?.getLength()) : (index += 1) {
+                while (Inheritance.arithmetic(.less, index, nodeList.?.getLength())) : (index += 1) {
                 const actionConditionNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(nodeList.?, "item", .{ index }));
-                if (Object.same(actionConditionNode.?.getNodeType(), Node.ELEMENT_NODE)) {
+                if (Object.same(actionConditionNode.?.getNodeType(), (jclinit_N66709: { Inheritance.clinit(Node); break :jclinit_N66709 Inheritance.Declaring(Node, "ELEMENT_NODE").ELEMENT_NODE; }))) {
                     _ = Inheritance.call(this, "addCondition", .{ Inheritance.callStatic(ProfileActionScriptConditionFactory, "getInstance", .{ actionConditionNode }) });
                 }
                 }
             }
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Profile Action Script Node Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Profile Action Script Node Null") }; break :exception error.Exception; }});
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create1(genericProfileActionJPanel: ?*GenericProfileActionJPanel) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = DefaultMutableTreeNode.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(genericProfileActionJPanel);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, genericProfileActionJPanel: ?*GenericProfileActionJPanel) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.genericProfileActionJPanel = genericProfileActionJPanel;
         _ = Inheritance.call(this, "setProfileActionConditionInterfaceVector", .{ BasicArrayListD.create() });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn addCondition(self: *Self, profileActionScriptNodeInterface: ?*ProfileActionScriptNodeInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("addCondition") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("addCondition") });
         _ = Inheritance.call(self.getProfileActionConditionInterfaceVector().?, "add", .{ profileActionScriptNodeInterface });
         _ = Inheritance.call(self, "add", .{ profileActionScriptNodeInterface });
     }
     
 
     pub fn removeCondition(self: *Self, profileActionScriptNodeInterface: ?*ProfileActionScriptNodeInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, String.literal("removeCondition") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("removeCondition") });
         _ = Inheritance.call(self.getProfileActionConditionInterfaceVector().?, "remove", .{ profileActionScriptNodeInterface });
         _ = Inheritance.call(self, "remove", .{ profileActionScriptNodeInterface });
     }
@@ -110,12 +123,12 @@ pub const GenericProfileActionScript = struct {
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("HashMap: "), Object.toString(Object.of(hashMap))), self, String.literal("toHashMap()") });
-        return hashMap;
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     pub fn getProfileActionConditionInterfaceVector(self: *Self) ?*BasicArrayList {
-        return self.profileActionConditionInterfaceVector;
+        return Inheritance.upcast(?*BasicArrayList, self.profileActionConditionInterfaceVector);
     }
     
 
@@ -126,17 +139,17 @@ pub const GenericProfileActionScript = struct {
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ GenericProfileActionData.SCRIPT }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ (jclinit_N67648: { Inheritance.clinit(GenericProfileActionData); break :jclinit_N67648 Inheritance.Declaring(GenericProfileActionData, "SCRIPT").SCRIPT; }) }));
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getProfileActionConditionInterfaceVector());
         const size: i32 = vector.?.size();
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const profileActionConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(vector.?, "get", .{ index }));
+            const profileActionConditionInterface: ?*ProfileActionScriptConditionInterface = Inheritance.upcast(?*ProfileActionScriptConditionInterface, Inheritance.cast(?*ProfileActionScriptConditionInterface, Inheritance.call(vector.?, "get", .{ index })));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(profileActionConditionInterface.?, "toXmlNode", .{ document }) });
             }
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

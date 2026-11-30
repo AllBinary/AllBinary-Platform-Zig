@@ -24,6 +24,8 @@ const WeblisketSession = @import("org/allbinary/logic/communication/http/request
 const WeblisketSessionInterface = @import("org/allbinary/logic/communication/http/request/session/WeblisketSessionInterface.zig").WeblisketSessionInterface;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 
 pub const AbContext = struct {
     const Self = @This();
@@ -44,13 +46,19 @@ pub const AbContext = struct {
     pub fn create2(propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(propertiesHashMap, pageContext);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, propertiesHashMap: ?*HashMap, pageContext: ?*PageContext) void {
+        _ = &this;
         this.initFields();
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
-            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Properties HashMap: "), Object.toString(Object.of(propertiesHashMap))), this, this.commonStrings.?.CONSTRUCTOR });
+        if (Inheritance.call((jclinit_N66046: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66046 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
+            _ = Inheritance.call(this.logUtil.?, "putF", .{ String.plus(String.literal("Properties HashMap: "), Object.toString(Object.of(propertiesHashMap))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         }
         this.propertiesHashMap = propertiesHashMap;
         this.pageContext = pageContext;
-        return this;
     }
     
 
@@ -60,12 +68,12 @@ pub const AbContext = struct {
     
 
     pub fn getPageContext(self: *Self) ?*PageContext {
-        return self.pageContext;
+        return Inheritance.upcast(?*PageContext, self.pageContext);
     }
     
 
     pub fn getPropertiesHashMap(self: *Self) ?*HashMap {
-        return self.propertiesHashMap;
+        return Inheritance.upcast(?*HashMap, self.propertiesHashMap);
     }
 };
 

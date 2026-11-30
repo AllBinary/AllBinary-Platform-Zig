@@ -33,13 +33,19 @@ pub const HorizontalRotationManeuverAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
         _ = hashtable;
-        _ = self;
+        _ = &self;
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(HorizontaRotationManeuverAI, "create2", .{ ownerLayerInterface, gameInput }));
     }
 };

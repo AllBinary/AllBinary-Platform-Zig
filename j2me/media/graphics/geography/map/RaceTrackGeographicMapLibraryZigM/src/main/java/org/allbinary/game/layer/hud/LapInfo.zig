@@ -25,11 +25,18 @@ pub const LapInfo = struct {
     pub const java_name = "org.allbinary.game.layer.hud.LapInfo";
     numberOfLaps: i32 = 0,
     totalLaps: i32 = 0,
-    pub var NULL_LAP_INFO: ?*LapInfo = undefined;
+    pub var NULL_LAP_INFO: ?*LapInfo = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_LAP_INFO = Inheritance.callStatic(LapInfo, "create1", .{ -1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,12 +47,19 @@ pub const LapInfo = struct {
     
 
     pub fn create1(totalLaps: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(totalLaps);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, totalLaps: i32) void {
+        _ = &this;
         this.initFields();
         this.totalLaps = totalLaps;
         this.numberOfLaps = 1;
-        return this;
     }
     
 

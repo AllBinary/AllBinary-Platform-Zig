@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const EGLConfig = @import("javax/microedition/khronos/egl/EGLConfig.zig").EGLConfig;
-// const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
+const EGLConfig = @import("javax/microedition/khronos/egl/EGLConfig.zig").EGLConfig;
+const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
@@ -38,11 +38,19 @@ pub const CompositeShaderUpdater = struct {
     uniformArray: []?*String = &.{},
     attributeHandleArray: []i32 = &.{},
     attributeArray: []?*String = &.{},
-    var instanceC: ?*CompositeShaderUpdater = undefined;
+    var instanceC: ?*CompositeShaderUpdater = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), NullUtil.getInstance().?.NULL_INT_ARRAY });
+        instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").* });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ShaderUpdater);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -58,14 +66,23 @@ pub const CompositeShaderUpdater = struct {
     
 
     pub fn getInstance() ?*CompositeShaderUpdater {
-        return Inheritance.upcast(?*CompositeShaderUpdater, CompositeShaderUpdater.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*CompositeShaderUpdater, Inheritance.upcast(?*CompositeShaderUpdater, CompositeShaderUpdater.instanceC));
     }
     
 
     pub fn create4(uniformBlockArray: []?*String, uniformArray: []?*String, attributeArray: []?*String, attributeHandleArray: []i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ShaderUpdater.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(uniformBlockArray, uniformArray, attributeArray, attributeHandleArray);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, uniformBlockArray: []?*String, uniformArray: []?*String, attributeArray: []?*String, attributeHandleArray: []i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.uniformBlockArray = uniformBlockArray;
         this.uniformBlockHandleArray = Inheritance.upcast(@TypeOf(this.uniformBlockHandleArray), array_N66326: { const array_N66326_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.uniformBlockArray.len)))) catch unreachable; @memset(array_N66326_array, 0); break :array_N66326 array_N66326_array; });
@@ -74,7 +91,6 @@ pub const CompositeShaderUpdater = struct {
         this.attributeArray = attributeArray;
         this.attributeHandleArray = attributeHandleArray;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -82,13 +98,13 @@ pub const CompositeShaderUpdater = struct {
         _ = gl;
         _ = eglConfig;
         _ = programHandle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn onSurfaceDestroyed(self: *Self, gl: ?*GL10) void {
         _ = gl;
-        _ = self;
+        _ = &self;
     }
 };
 

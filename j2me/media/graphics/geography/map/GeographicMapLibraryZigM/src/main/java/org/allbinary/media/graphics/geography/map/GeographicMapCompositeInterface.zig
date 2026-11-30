@@ -28,9 +28,9 @@ pub const GeographicMapCompositeInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    geographicMapCellTypeArrayFn: *const fn (pointer: *anyopaque) []?*GeographicMapCellType,
-    getGeographicMapInterfaceFn: *const fn (pointer: *anyopaque) []?*BasicGeographicMap,
-    setGeographicMapInterfaceFn: *const fn (pointer: *anyopaque, geographicMapInterface: []?*BasicGeographicMap) void,
+    geographicMapCellTypeArrayFn: *const fn (interface_pointer: *anyopaque) []?*GeographicMapCellType,
+    getGeographicMapInterfaceFn: *const fn (interface_pointer: *anyopaque) []?*BasicGeographicMap,
+    setGeographicMapInterfaceFn: *const fn (interface_pointer: *anyopaque, geographicMapInterface: []?*BasicGeographicMap) void,
 
     pub fn geographicMapCellTypeArray(self: *Self) []?*GeographicMapCellType {
         return self.geographicMapCellTypeArrayFn(self.pointer);
@@ -50,23 +50,24 @@ pub const GeographicMapCompositeInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn geographicMapCellTypeArray(pointer: *anyopaque) []?*GeographicMapCellType {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn geographicMapCellTypeArray(interface_pointer: *anyopaque) []?*GeographicMapCellType {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "geographicMapCellTypeArray").geographicMapCellTypeArray();
             }
-            fn getGeographicMapInterface(pointer: *anyopaque) []?*BasicGeographicMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getGeographicMapInterface(interface_pointer: *anyopaque) []?*BasicGeographicMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "getGeographicMapInterface").getGeographicMapInterface();
             }
-            fn setGeographicMapInterface(pointer: *anyopaque, geographicMapInterface: []?*BasicGeographicMap) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setGeographicMapInterface").setGeographicMapInterface(geographicMapInterface);
+            fn setGeographicMapInterface(interface_pointer: *anyopaque, geographicMapInterface: []?*BasicGeographicMap) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setGeographicMapInterface", .{ geographicMapInterface });
             }
         };
         const this = allocator.create(Self) catch unreachable;

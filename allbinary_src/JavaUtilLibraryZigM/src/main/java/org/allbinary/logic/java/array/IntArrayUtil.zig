@@ -28,11 +28,17 @@ pub const IntArrayUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
-    pub fn toString(array: []i32) ?*String {
+    pub fn toString__intArray(array: []i32) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         {
             var index: i32 = 0;
@@ -48,7 +54,7 @@ pub const IntArrayUtil = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn toString(array: [][]i32) ?*String {
+    pub fn toString__intArrayArray(array: [][]i32) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         {
             var index: i32 = 0;
@@ -57,7 +63,7 @@ pub const IntArrayUtil = struct {
             {
                 var index2: i32 = 0;
                 while (index2 < @as(i32, @intCast(array[@intCast(index)].len))) : (index2 += 1) {
-                _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(array[@intCast(index)][@intCast(index2)])) });
+                _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, array[@intCast(index)][@intCast(index2)]) });
                 if (index2 < @as(i32, @intCast(array[@intCast(index)].len)) - 1) {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(", ") });
                 }
@@ -74,7 +80,7 @@ pub const IntArrayUtil = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn toString(array: [][][]i32) ?*String {
+    pub fn toString__intArrayArrayArray(array: [][][]i32) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         {
             var index: i32 = 0;
@@ -87,7 +93,7 @@ pub const IntArrayUtil = struct {
                 {
                     var index3: i32 = 0;
                     while (index3 < @as(i32, @intCast(array[@intCast(index)][@intCast(index2)].len))) : (index3 += 1) {
-                    _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(array[@intCast(index)][@intCast(index2)][@intCast(index3)])) });
+                    _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, array[@intCast(index)][@intCast(index2)][@intCast(index3)]) });
                     if (index3 < @as(i32, @intCast(array[@intCast(index)][@intCast(index2)].len)) - 1) {
                         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(", ") });
                     }

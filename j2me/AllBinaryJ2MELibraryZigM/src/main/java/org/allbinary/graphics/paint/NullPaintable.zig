@@ -24,25 +24,41 @@ pub const NullPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.paint.NullPaintable";
     base: Paintable = undefined,
-    var SINGLETON: ?*NullPaintable = undefined;
+    var SINGLETON: ?*NullPaintable = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = NullPaintable.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Paintable);
+        staticInit();
+    }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Paintable.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*Paintable {
-        return Inheritance.upcast(?*Paintable, NullPaintable.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*Paintable, Inheritance.upcast(?*Paintable, NullPaintable.SINGLETON));
     }
 };
 

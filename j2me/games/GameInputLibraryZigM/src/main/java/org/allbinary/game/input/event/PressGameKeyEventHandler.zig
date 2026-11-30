@@ -35,11 +35,19 @@ pub const PressGameKeyEventHandler = struct {
     pub const java_name = "org.allbinary.game.input.event.PressGameKeyEventHandler";
     base: BasicEventHandler = undefined,
     list: ?*BasicArrayList = null,
-    var instance: ?*PressGameKeyEventHandler = undefined;
+    var instance: ?*PressGameKeyEventHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PressGameKeyEventHandler.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(BasicEventHandler);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,17 +56,25 @@ pub const PressGameKeyEventHandler = struct {
     
 
     pub fn getInstance() ?*PressGameKeyEventHandler {
-        return Inheritance.upcast(?*PressGameKeyEventHandler, PressGameKeyEventHandler.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PressGameKeyEventHandler, Inheritance.upcast(?*PressGameKeyEventHandler, PressGameKeyEventHandler.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = BasicEventHandler.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -77,7 +93,7 @@ pub const PressGameKeyEventHandler = struct {
 
     pub fn removeListener(self: *Self, eventListenerInterface: ?*EventListenerInterface) void {
         _ = Inheritance.call(self.list.?, "remove", .{ eventListenerInterface });
-        _ = Inheritance.call(&self.base, "removeListener", .{ eventListenerInterface });
+        _ = Inheritance.callSuper(&self.base, "removeListener", .{ eventListenerInterface });
     }
     
 
@@ -87,20 +103,20 @@ pub const PressGameKeyEventHandler = struct {
             var index: i32 = self.list.?.size();
             while (value_N66603: { index -= 1; break :value_N66603 index; } >= 0) {
             { // try
-                const playerGameInput: ?*PlayerGameInput = Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+                const playerGameInput: ?*PlayerGameInput = Inheritance.upcast(?*PlayerGameInput, Inheritance.cast(?*PlayerGameInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
                 _ = Inheritance.call(playerGameInput.?, "onPressGameKeyEvent", .{ Inheritance.cast(?*GameKeyEvent, eventObject) });
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });
             }
         }
-        _ = Inheritance.call(&self.base, "fireEvent", .{ eventObject });
+        _ = Inheritance.callSuper(&self.base, "fireEvent", .{ eventObject });
     }
     
 
     // throws Exception
     pub fn process(self: *Self, eventObject: ?*AllBinaryEventObject, eventListenerInterface: ?*EventListenerInterface) void {
-        _ = self;
+        _ = &self;
         const pressGameKeyEventListenerInterface: ?*PressGameKeyEventListenerInterface = Inheritance.upcast(?*PressGameKeyEventListenerInterface, (Inheritance.cast(?*PressGameKeyEventListenerInterface, eventListenerInterface)));
         _ = Inheritance.call(pressGameKeyEventListenerInterface.?, "onPressGameKeyEvent", .{ Inheritance.cast(?*GameKeyEvent, eventObject) });
     }

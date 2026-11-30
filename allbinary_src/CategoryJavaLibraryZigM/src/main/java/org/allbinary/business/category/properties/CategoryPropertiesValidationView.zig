@@ -23,9 +23,12 @@ const ValidationInterface = @import("org/allbinary/logic/control/validate/Valida
 const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").StringMaker;
 const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const CategoryPropertiesInterface = @import("org/allbinary/business/category/properties/CategoryPropertiesInterface.zig").CategoryPropertiesInterface;
 const CategoryPropertiesView = @import("org/allbinary/business/category/properties/CategoryPropertiesView.zig").CategoryPropertiesView;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CategoryPropertiesValidationView = struct {
     const Self = @This();
@@ -42,10 +45,16 @@ pub const CategoryPropertiesValidationView = struct {
     pub fn create1(categoryPropertiesInterface: ?*CategoryPropertiesInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CategoryPropertiesView, "create1", .{ categoryPropertiesInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(categoryPropertiesInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, categoryPropertiesInterface: ?*CategoryPropertiesInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ categoryPropertiesInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -63,7 +72,7 @@ pub const CategoryPropertiesValidationView = struct {
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N66161: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66161 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.literal("Failed to generate validation info error"), self, String.literal("validationInfo()"), e });
 //             }
 //             return String.literal("Error Validating Data");
@@ -72,7 +81,7 @@ pub const CategoryPropertiesValidationView = struct {
 
     // throws Exception
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -80,7 +89,7 @@ pub const CategoryPropertiesValidationView = struct {
     // throws Exception
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
 };

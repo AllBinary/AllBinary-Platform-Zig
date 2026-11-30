@@ -20,6 +20,7 @@ const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 // const BufferedImage = @import("java/awt/image/BufferedImage.zig").BufferedImage;
 const File = @import("java/io/File.zig").File;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ImageProcessorInput = struct {
     const Self = @This();
@@ -37,11 +38,17 @@ pub const ImageProcessorInput = struct {
     pub fn create2(files: []?*File, bufferedImageArray: []?*BufferedImage) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(files, bufferedImageArray);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, files: []?*File, bufferedImageArray: []?*BufferedImage) void {
+        _ = &this;
         
         this.initFields();
         this.bufferedImageArray = bufferedImageArray;
         this.files = files;
-        return this;
     }
     
 

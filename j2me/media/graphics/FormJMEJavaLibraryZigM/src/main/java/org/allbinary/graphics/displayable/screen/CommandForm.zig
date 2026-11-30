@@ -46,11 +46,19 @@ pub const CommandForm = struct {
     commandStack: ?*ABStack = null,
     // Implements MyCommandInterface
     // Implements MenuListener
-    var NULL_COMMAND_FORM: ?Object = undefined;
+    var NULL_COMMAND_FORM: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_COMMAND_FORM = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(Form);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -62,20 +70,29 @@ pub const CommandForm = struct {
     
 
     pub fn getNullCommandForm() ?*CommandForm {
+        Self.jclinit();
         if (Object.same(CommandForm.NULL_COMMAND_FORM, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
-            CommandForm.NULL_COMMAND_FORM = Inheritance.upcast(@TypeOf(CommandForm.NULL_COMMAND_FORM), Inheritance.callStatic(CommandForm, "create4", .{ NullCommandListener.NULL_COMMAND_LISTENER, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
+            CommandForm.NULL_COMMAND_FORM = Inheritance.upcast(@TypeOf(CommandForm.NULL_COMMAND_FORM), Inheritance.callStatic(CommandForm, "create4", .{ (jclinit_N66193: { Inheritance.clinit(NullCommandListener); break :jclinit_N66193 Inheritance.Declaring(NullCommandListener, "NULL_COMMAND_LISTENER").NULL_COMMAND_LISTENER; }), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "BLACK").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* }));
         }
-        return Inheritance.cast(?*CommandForm, CommandForm.NULL_COMMAND_FORM);
+        return Inheritance.upcast(?*CommandForm, Inheritance.upcast(?*CommandForm, Inheritance.cast(?*CommandForm, CommandForm.NULL_COMMAND_FORM)));
     }
     
 
     pub fn create4(commandListener: ?*CommandListener, formTitle: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
+        Self.jclinit();
+        const this = allocator.create(Self) catch unreachable;
+        this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit4(commandListener, formTitle, backgrounBasicColor, foregroundBasicColor);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, commandListener: ?*CommandListener, formTitle: ?*String, backgrounBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
         _ = commandListener;
         _ = backgrounBasicColor;
         _ = foregroundBasicColor;
-        const this = allocator.create(Self) catch unreachable;
-        this.* = .{};
-        this.base = Inheritance.callStatic(Form, "create1", .{ formTitle }).*;
+        Inheritance.construct(&this.base, "create1", .{ formTitle });
         this.initFields();
         this.commandStack = Inheritance.upcast(@TypeOf(this.commandStack), Inheritance.receiverOf(StdUtil.getInstance().?, "createStack").createStack());
         { // try
@@ -84,13 +101,12 @@ pub const CommandForm = struct {
         // catch (Exception e):
 //             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(this.commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, e });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         _ = cmdListener;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -112,14 +128,14 @@ pub const CommandForm = struct {
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn addCommand(self: *Self, command: ?*Command) void {
         _ = Inheritance.call(self.commandStack.?, "push", .{ command });
-        _ = Inheritance.call(&self.base, "addCommand", .{ command });
+        _ = Inheritance.callSuper(&self.base, "addCommand", .{ command });
     }
     
 
@@ -128,7 +144,7 @@ pub const CommandForm = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            _ = Inheritance.call(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.receiver(self.commandStack.?, "pop").pop()) });
+            _ = Inheritance.callSuper(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.receiver(self.commandStack.?, "pop").pop()) });
             }
         }
     }

@@ -9,6 +9,7 @@ const Inheritance = @import("zig/Inheritance.zig");
 const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLayer.zig").AllBinaryTiledLayer;
 const RaceTrackData = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackData.zig").RaceTrackData;
 const RaceTrackInfo = @import("org/allbinary/media/graphics/geography/map/racetrack/RaceTrackInfo.zig").RaceTrackInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 // Java interface: an implementation is a pointer and a table of functions
 pub const AllBinaryTiledLayerFactoryInterface = struct {
@@ -17,8 +18,8 @@ pub const AllBinaryTiledLayerFactoryInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getInstanceFn: *const fn (pointer: *anyopaque, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer,
-    getMiniInstanceFn: *const fn (pointer: *anyopaque, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer,
+    getInstanceFn: *const fn (interface_pointer: *anyopaque, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer,
+    getMiniInstanceFn: *const fn (interface_pointer: *anyopaque, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer,
 
     pub fn getInstance(self: *Self, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer {
         return self.getInstanceFn(self.pointer, raceTrackInfo, raceTrackData);
@@ -34,19 +35,20 @@ pub const AllBinaryTiledLayerFactoryInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getInstance(pointer: *anyopaque, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(implementation, "getInstance").getInstance(raceTrackInfo, raceTrackData));
+            fn getInstance(interface_pointer: *anyopaque, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(implementation, "getInstance", .{ raceTrackInfo, raceTrackData }));
             }
-            fn getMiniInstance(pointer: *anyopaque, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(implementation, "getMiniInstance").getMiniInstance(raceTrackData));
+            fn getMiniInstance(interface_pointer: *anyopaque, raceTrackData: ?*RaceTrackData) ?*AllBinaryTiledLayer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(implementation, "getMiniInstance", .{ raceTrackData }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

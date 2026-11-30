@@ -26,6 +26,7 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const InputRobotInterface = @import("org/allbinary/input/automation/robot/InputRobotInterface.zig").InputRobotInterface;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputRobot = struct {
     const Self = @This();
@@ -45,46 +46,52 @@ pub const InputRobot = struct {
     pub fn create1(graphicsDevice: ?*GraphicsDevice) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(graphicsDevice);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, graphicsDevice: ?*GraphicsDevice) void {
+        _ = &this;
         this.initFields();
         this.robot = Inheritance.callStatic(Robot, "create1", .{ graphicsDevice });
-        return this;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, InputRobot.NAME);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, InputRobot.NAME));
     }
     
 
     pub fn getHelpSet(self: *Self) ?*HelpSet {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getMousePoint(self: *Self) ?*Point {
-        _ = self;
+        _ = &self;
         const point: ?*Point = Inheritance.upcast(?*Point, Inheritance.receiverOf(MouseInfo.getPointerInfo().?, "getLocation").getLocation());
-        return point;
+        return Inheritance.upcast(?*Point, point);
     }
     
 
     // throws Exception
     pub fn mouseMoveToTarget3(self: *Self, rectangle: ?*Rectangle, x: ?*Integer, y: ?*Integer) void {
         const point: ?*Point = Inheritance.upcast(?*Point, Inheritance.callStatic(PointHelper, "getCenterPoint", .{ rectangle }));
-        _ = Inheritance.call(self.robot.?, "mouseMove", .{ point.?.x + x, point.?.y + y });
-        const message: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Moved Mouse To: x: ") }).?, "appendint", .{ @as(i32, @intCast(point.?.x)) }).?, "append", .{ String.literal(" y: ") }).?, "appendint", .{ @as(i32, @intCast(point.?.y)) }).?, "append", .{ String.literal(" in the middle of: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ rectangle }) }))));
+        _ = Inheritance.call(self.robot.?, "mouseMove", .{ Inheritance.fieldPointer(point.?, "x").* + x, Inheritance.fieldPointer(point.?, "y").* + y });
+        const message: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Moved Mouse To: x: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.fieldPointer(point.?, "x").*) }).?, "append", .{ String.literal(" y: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.fieldPointer(point.?, "y").*) }).?, "append", .{ String.literal(" in the middle of: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ rectangle }) }))));
         _ = Inheritance.call(self.logUtil.?, "putF", .{ message, self, String.literal("moveMouseToTarget") });
     }
     
 
     pub fn mouseMove(self: *Self, point: ?*Point) void {
-        _ = Inheritance.call(self, "mouseMove", .{ point.?.x, point.?.y });
+        _ = Inheritance.call(self, "mouseMove", .{ Inheritance.fieldPointer(point.?, "x").*, Inheritance.fieldPointer(point.?, "y").* });
     }
     
 
-    pub fn mouseMove2(self: *Self, x: i32, y: i32) void {
+    pub fn mouseMove2__int_int(self: *Self, x: i32, y: i32) void {
         _ = Inheritance.call(self.robot.?, "mouseMove", .{ x, y });
         const message: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Moved Mouse To: x: ") }).?, "appendint", .{ x }).?, "append", .{ String.literal(" y: ") }).?, "appendint", .{ y }))));
         _ = Inheritance.call(self.logUtil.?, "putF", .{ message, self, String.literal("moveMouse") });
@@ -133,7 +140,7 @@ pub const InputRobot = struct {
     
 
     // Java overloaded method with the same parameter count: Zig needs a different name
-    pub fn mouseMove2(self: *Self, x: ?*Integer, y: ?*Integer) void {
+    pub fn mouseMove2__Integer_Integer(self: *Self, x: ?*Integer, y: ?*Integer) void {
         _ = Inheritance.call(self.robot.?, "mouseMove", .{ x, y });
     }
     
@@ -174,12 +181,12 @@ pub const InputRobot = struct {
     
 
     pub fn on(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn off(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
 };
 

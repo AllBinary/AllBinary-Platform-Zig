@@ -25,8 +25,11 @@ const PaymentGatewayEntityFactory = @import("org/allbinary/data/tables/user/comm
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const StringValidationUtil = @import("org/allbinary/logic/string/StringValidationUtil.zig").StringValidationUtil;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const PaymentGatewayComponent = @import("views/admin/payment/gateway/PaymentGatewayComponent.zig").PaymentGatewayComponent;
 const PaymentGatewayViewAbstract = @import("views/admin/payment/gateway/PaymentGatewayViewAbstract.zig").PaymentGatewayViewAbstract;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GatewayView = struct {
     const Self = @This();
@@ -42,15 +45,21 @@ pub const GatewayView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(PaymentGatewayViewAbstract, "create1", .{ transformInfoInterface }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ transformInfoInterface });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getFormData(self: *Self, request: ?*HttpServletRequest) void {
-        _ = Inheritance.call(&self.base, "getFormData", .{ request });
+        _ = Inheritance.callSuper(&self.base, "getFormData", .{ request });
         if (Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getPaymentGatewayPrimaryKey").getPaymentGatewayPrimaryKey().?, "getName").getName() })) {
             _ = Inheritance.call(Inheritance.receiver(self, "getPaymentGatewayPrimaryKey").getPaymentGatewayPrimaryKey().?, "setName", .{ Inheritance.receiverOf(Inheritance.receiver(self, "getWeblisketSession").getWeblisketSession().?, "getPaymentMethod").getPaymentMethod() });
         }
@@ -64,8 +73,8 @@ pub const GatewayView = struct {
             return Inheritance.upcast(?*String, Inheritance.receiver(Inheritance.callStatic(PaymentGatewayComponent, "create2", .{ Inheritance.receiver(self, "getTransformInfoInterface").getTransformInfoInterface(), paymentGatewayInterface }), "view").view());
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.EXCEPTION, self, String.literal("edit()"), e });
+//             if (Inheritance.call((jclinit_N66462: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66462 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("edit()"), e });
 //             }
 //             std.debug.panic("{any}", .{e});
     }

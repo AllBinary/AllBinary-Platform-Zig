@@ -47,9 +47,15 @@ pub const CommandTextItemArrayFactory = struct {
     pub fn create1(visitorInterface: ?*Visitor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(visitorInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, visitorInterface: ?*Visitor) void {
+        _ = &this;
         this.initFields();
         this.visitorInterface = visitorInterface;
-        return this;
     }
     
 
@@ -68,11 +74,11 @@ pub const CommandTextItemArrayFactory = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            command = Inheritance.cast(?*Command, Inheritance.call(vectorUtil.?, "elementAt", .{ vector, index }));
+            command = Inheritance.upcast(@TypeOf(command), Inheritance.cast(?*Command, Inheritance.call(vectorUtil.?, "elementAt", .{ vector, index })));
             if (Inheritance.arithmetic(.less, command.?.getPriority(), priorityLimit)) {
-                const aBoolean: ?*Boolean = Inheritance.cast(?*Boolean, Inheritance.call(self.visitorInterface.?, "visit", .{ command }));
+                const aBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(self.visitorInterface.?, "visit", .{ command })));
                 if (aBoolean.?.booleanValue()) {
-                    textItem = Inheritance.callStatic(CommandTextItem, "create5", .{ command, ImageItem.LAYOUT_DEFAULT, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, backgroundBasicColor, foregroundBasicColor });
+                    textItem = Inheritance.callStatic(CommandTextItem, "create5", .{ command, (jclinit_N66787: { Inheritance.clinit(ImageItem); break :jclinit_N66787 Inheritance.Declaring(ImageItem, "LAYOUT_DEFAULT").LAYOUT_DEFAULT; }), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, backgroundBasicColor, foregroundBasicColor });
                     _ = Inheritance.call(self.list.?, "add", .{ textItem });
                 }
             }
@@ -83,7 +89,7 @@ pub const CommandTextItemArrayFactory = struct {
         {
             var index: i32 = 0;
             while (index < size2) : (index += 1) {
-            textItemArray[@intCast(index)] = Inheritance.cast(?*ABCustomItem, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+            textItemArray[@intCast(index)] = Inheritance.upcast(@TypeOf(textItemArray[@intCast(index)]), Inheritance.cast(?*ABCustomItem, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             }
         }
         return textItemArray;

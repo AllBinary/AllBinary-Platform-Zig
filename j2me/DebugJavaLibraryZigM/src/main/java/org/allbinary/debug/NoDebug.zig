@@ -25,49 +25,64 @@ pub const NoDebug = struct {
     pub const java_name = "org.allbinary.debug.NoDebug";
     pub const java_interfaces = .{ DebugInterface };
     // Implements DebugInterface
-    var SINGLETON: ?*DebugInterface = undefined;
+    var SINGLETON: ?*DebugInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = Inheritance.upcast(?*DebugInterface, NoDebug.create());
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*DebugInterface {
-        return Inheritance.upcast(?*DebugInterface, NoDebug.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*DebugInterface, Inheritance.upcast(?*DebugInterface, NoDebug.SINGLETON));
     }
     
 
     pub fn start(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn stop(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getMaxTime(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 10000;
     }
     
 
     pub fn getStartTime(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 0;
     }
     
 
     pub fn isRunning(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
 };

@@ -31,11 +31,18 @@ pub const AbeNoLicense = struct {
     pub const java_interfaces = .{ AbeLicenseInterface };
     serverVector: ?*BasicArrayList = null,
     // Implements AbeLicenseInterface
-    var abeNoLicense: ?*AbeNoLicense = undefined;
+    var abeNoLicense: ?*AbeNoLicense = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         abeNoLicense = AbeNoLicense.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,57 +51,65 @@ pub const AbeNoLicense = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*AbeNoLicense {
-        return Inheritance.upcast(?*AbeNoLicense, AbeNoLicense.abeNoLicense);
+        Self.jclinit();
+        return Inheritance.upcast(?*AbeNoLicense, Inheritance.upcast(?*AbeNoLicense, AbeNoLicense.abeNoLicense));
     }
     
 
     pub fn hasKey(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getKey(self: *Self, keyName: ?*String) ?*String {
         _ = keyName;
-        _ = self;
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn getLicenseId(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn getSpecial(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
     }
     
 
     pub fn getServers(self: *Self) ?*BasicArrayList {
-        return self.serverVector;
+        return Inheritance.upcast(?*BasicArrayList, self.serverVector);
     }
     
 
     pub fn isValid(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
     
 
     pub fn getLicenseType(self: *Self) ?*LicenseType {
-        _ = self;
-        return Inheritance.upcast(?*LicenseType, LicenseTypeFactory.getInstance().?.UNKNOWN);
+        _ = &self;
+        return Inheritance.upcast(?*LicenseType, Inheritance.upcast(?*LicenseType, Inheritance.fieldPointer(LicenseTypeFactory.getInstance().?, "UNKNOWN").*));
     }
 };
 

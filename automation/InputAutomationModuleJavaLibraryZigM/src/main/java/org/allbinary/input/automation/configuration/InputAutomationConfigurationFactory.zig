@@ -19,8 +19,8 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const File = @import("java/io/File.zig").File;
-// const FileInputStream = @import("java/io/FileInputStream.zig").FileInputStream;
-// const List = @import("java/util/List.zig").List;
+const FileInputStream = @import("java/io/FileInputStream.zig").FileInputStream;
+const List = @import("java/util/List.zig").List;
 // const JAXBContext = @import("javax/xml/bind/JAXBContext.zig").JAXBContext;
 // const JAXBElement = @import("javax/xml/bind/JAXBElement.zig").JAXBElement;
 // const Unmarshaller = @import("javax/xml/bind/Unmarshaller.zig").Unmarshaller;
@@ -30,17 +30,25 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const AbeClientInformationInterface = @import("org/allbinary/logic/system/security/licensing/AbeClientInformationInterface.zig").AbeClientInformationInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const InputAutomationConfiguration = @import("org/allbinary/input/automation/configuration/InputAutomationConfiguration.zig").InputAutomationConfiguration;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InputAutomationConfigurationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.automation.configuration.InputAutomationConfigurationFactory";
     logUtil: ?*LogUtil = null,
     inputAutomationConfiguration: ?*InputAutomationConfiguration = null,
-    var instance: ?*InputAutomationConfigurationFactory = undefined;
+    var instance: ?*InputAutomationConfigurationFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = InputAutomationConfigurationFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -50,15 +58,23 @@ pub const InputAutomationConfigurationFactory = struct {
     
 
     pub fn getInstance() ?*InputAutomationConfigurationFactory {
-        return Inheritance.upcast(?*InputAutomationConfigurationFactory, InputAutomationConfigurationFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*InputAutomationConfigurationFactory, Inheritance.upcast(?*InputAutomationConfigurationFactory, InputAutomationConfigurationFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -69,15 +85,15 @@ pub const InputAutomationConfigurationFactory = struct {
         const INPUT_AUTOMATION_CONFIGURATION: ?*String = String.literal("InputAutomationConfiguration");
         const file: ?*File = Inheritance.upcast(?*File, InputAutomationConfiguration.getFile());
         if (file.?.isFile()) {
-            _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("LoadingConfiguration"), INPUT_AUTOMATION_CONFIGURATION, commonStrings.?.INIT });
-            const jaxbContext: ?*JAXBContext = Inheritance.upcast(?*JAXBContext, Inheritance.callStatic(JAXBContext, "newInstance", .{ InputAutomationConfiguration }));
+            _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("LoadingConfiguration"), INPUT_AUTOMATION_CONFIGURATION, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
+            const jaxbContext: ?*JAXBContext = Inheritance.upcast(?*JAXBContext, Inheritance.callStatic(JAXBContext, "newInstance", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationConfiguration)))) }));
             const unmarshaller: ?*Unmarshaller = Inheritance.upcast(?*Unmarshaller, jaxbContext.?.createUnmarshaller());
-            const root: ?*JAXBElement = Inheritance.upcast(?*JAXBElement, Inheritance.call(unmarshaller.?, "unmarshal", .{ Inheritance.callStatic(StreamSource, "create1", .{ Inheritance.callStatic(FileInputStream, "create1", .{ file }) }), InputAutomationConfiguration }));
-            self.inputAutomationConfiguration = Inheritance.cast(?*InputAutomationConfiguration, root.?.getValue());
+            const root: ?*JAXBElement = Inheritance.upcast(?*JAXBElement, Inheritance.call(unmarshaller.?, "unmarshal", .{ Inheritance.callStatic(StreamSource, "create1", .{ Inheritance.callStatic(FileInputStream, "create1", .{ file }) }), @as(?*anyopaque, @ptrCast(@constCast(Object.classOf(InputAutomationConfiguration)))) }));
+            self.inputAutomationConfiguration = Inheritance.upcast(@TypeOf(self.inputAutomationConfiguration), Inheritance.cast(?*InputAutomationConfiguration, root.?.getValue()));
             const inputAutomationModuleConfigurationList: ?*List = Inheritance.upcast(?*List, self.inputAutomationConfiguration.?.getInputAutomationModuleConfigurationList());
-            _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.literal("isInstalled: "), self.inputAutomationConfiguration.?.isInstalled()), String.literal(" inputAutomationModuleConfigurationList: ")), inputAutomationModuleConfigurationList), INPUT_AUTOMATION_CONFIGURATION, commonStrings.?.INIT });
-            if (inputAutomationModuleConfigurationList != null) {
-                const size: i32 = inputAutomationModuleConfigurationList.?.size();
+            _ = Inheritance.call(logUtil.?, "putF", .{ String.plus(String.plus(String.plus(String.literal("isInstalled: "), self.inputAutomationConfiguration.?.isInstalled()), String.literal(" inputAutomationModuleConfigurationList: ")), inputAutomationModuleConfigurationList), INPUT_AUTOMATION_CONFIGURATION, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
+            if (!Object.isNull(inputAutomationModuleConfigurationList)) {
+                const size: i32 = Inheritance.receiver(inputAutomationModuleConfigurationList.?, "size").size();
                 var inputAutomationModuleConfiguration: ?*InputAutomationModuleConfiguration = null;
                 {
                     var index: i32 = 0;
@@ -87,9 +103,9 @@ pub const InputAutomationConfigurationFactory = struct {
                     }
                 }
             }
-            _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("LoadedConfiguration"), INPUT_AUTOMATION_CONFIGURATION, commonStrings.?.INIT });
+            _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("LoadedConfiguration"), INPUT_AUTOMATION_CONFIGURATION, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
         } else {
-            _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("New Configuration"), INPUT_AUTOMATION_CONFIGURATION, commonStrings.?.INIT });
+            _ = Inheritance.call(logUtil.?, "putF", .{ String.literal("New Configuration"), INPUT_AUTOMATION_CONFIGURATION, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
             self.inputAutomationConfiguration = InputAutomationConfiguration.create();
         }
     }

@@ -15,9 +15,9 @@ pub const Bundle = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getSymbolicNameFn: *const fn (pointer: *anyopaque) ?*String,
-    startFn: *const fn (pointer: *anyopaque) void,
-    startFn: *const fn (pointer: *anyopaque, options: i32) void,
+    getSymbolicNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    startFn: *const fn (interface_pointer: *anyopaque) void,
+    start1Fn: *const fn (interface_pointer: *anyopaque, options: i32) void,
 
     pub fn getSymbolicName(self: *Self) ?*String {
         return self.getSymbolicNameFn(self.pointer);
@@ -27,8 +27,8 @@ pub const Bundle = struct {
         return self.startFn(self.pointer);
     }
 
-    pub fn start(self: *Self, options: i32) void {
-        return self.startFn(self.pointer, options);
+    pub fn start1(self: *Self, options: i32) void {
+        return self.start1Fn(self.pointer, options);
     }
 
     pub fn toString(self: *Self) ?*String {
@@ -37,27 +37,28 @@ pub const Bundle = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getSymbolicName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSymbolicName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSymbolicName").getSymbolicName());
             }
-            fn start(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn start(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "start").start();
             }
-            fn start(pointer: *anyopaque, options: i32) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "start").start(options);
+            fn start1(interface_pointer: *anyopaque, options: i32) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "start", .{ options });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getSymbolicNameFn = Methods.getSymbolicName, .startFn = Methods.start, .startFn = Methods.start };
+        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getSymbolicNameFn = Methods.getSymbolicName, .startFn = Methods.start, .start1Fn = Methods.start1 };
         return this;
     }
 };

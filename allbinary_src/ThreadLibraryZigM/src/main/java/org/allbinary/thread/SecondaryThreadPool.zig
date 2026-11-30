@@ -30,31 +30,47 @@ pub const SecondaryThreadPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.SecondaryThreadPool";
     base: ThreadPool = undefined,
-    var instance: ?*ThreadPool = undefined;
+    var instance: ?*ThreadPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Inheritance.upcast(?*ThreadPool, Inheritance.callStatic(SecondaryThreadPool, "create3", .{ String.literal("Secondary"), 1, ThreadPool.NORMAL_PRIORITY }));
+        instance = Inheritance.upcast(?*ThreadPool, Inheritance.callStatic(SecondaryThreadPool, "create3", .{ String.literal("Secondary"), 1, (jclinit_N65732: { Inheritance.clinit(ThreadPool); break :jclinit_N65732 Inheritance.Declaring(ThreadPool, "NORMAL_PRIORITY").NORMAL_PRIORITY; }) }));
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ThreadPool);
+        staticInit();
     }
     
 
     pub fn getInstance() ?*ThreadPool {
-        return Inheritance.upcast(?*ThreadPool, SecondaryThreadPool.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ThreadPool, Inheritance.upcast(?*ThreadPool, SecondaryThreadPool.instance));
     }
     
 
     pub fn create3(poolName: ?*String, numThreads: i32, priority: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(ThreadPool, "create3", .{ poolName, numThreads, priority }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(poolName, numThreads, priority);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, poolName: ?*String, numThreads: i32, priority: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ poolName, numThreads, priority });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn runTask(self: *Self, task: ?*Runnable) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ task }) }).?, "appendlong", .{ Inheritance.number(i64, std.Io.Timestamp.now(std.Io.Threaded.global_single_threaded.io(), .real).toMilliseconds()) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "threadPoolStrings").*.?, "ADD_TASK").* });
-        _ = Inheritance.call(&self.base, "runTask", .{ task });
+        _ = Inheritance.callSuper(&self.base, "runTask", .{ task });
     }
     
 

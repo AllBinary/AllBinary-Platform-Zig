@@ -27,22 +27,37 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FullScreenUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.FullScreenUtil";
-    var instance: ?*FullScreenUtil = undefined;
+    var instance: ?*FullScreenUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = FullScreenUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*FullScreenUtil {
-        return Inheritance.upcast(?*FullScreenUtil, FullScreenUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*FullScreenUtil, Inheritance.upcast(?*FullScreenUtil, FullScreenUtil.instance));
     }
     
 
@@ -56,12 +71,12 @@ pub const FullScreenUtil = struct {
 
     pub fn init(self: *Self, fullScreenInterface: ?*Canvas) void {
         _ = fullScreenInterface;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isScreenChange(self: *Self, isFullScreen: bool) bool {
-        _ = self;
+        _ = &self;
         const mainFeatureFactory: ?*MainFeatureFactory = Inheritance.upcast(?*MainFeatureFactory, MainFeatureFactory.getInstance());
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(mainFeatureFactory.?, "FULL_SCREEN").* }) != isFullScreen) {

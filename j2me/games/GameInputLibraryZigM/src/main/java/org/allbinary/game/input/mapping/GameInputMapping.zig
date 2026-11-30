@@ -29,17 +29,23 @@ pub const GameInputMapping = struct {
 
     fn initFields(this: *Self) void {
         this.name = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
-        this.gameKey = Inheritance.upcast(?*GameKey, GameKey.NULL_GAME_KEY);
+        this.gameKey = Inheritance.upcast(?*GameKey, (jclinit_N65717: { Inheritance.clinit(GameKey); break :jclinit_N65717 Inheritance.Declaring(GameKey, "NULL_GAME_KEY").NULL_GAME_KEY; }));
     }
     
 
     pub fn create2(name: ?*String, gameKey: ?*GameKey) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(name, gameKey);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, name: ?*String, gameKey: ?*GameKey) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
         _ = Inheritance.call(this, "setGameKey", .{ gameKey });
-        return this;
     }
     
 
@@ -49,7 +55,7 @@ pub const GameInputMapping = struct {
     
 
     pub fn getGameKey(self: *Self) ?*GameKey {
-        return self.gameKey;
+        return Inheritance.upcast(?*GameKey, self.gameKey);
     }
     
 
@@ -59,7 +65,7 @@ pub const GameInputMapping = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
 };
 

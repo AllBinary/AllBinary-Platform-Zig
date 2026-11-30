@@ -39,14 +39,22 @@ pub const GameInputMappingInstructionsCanvas = struct {
     instructions: []?*String = &.{},
     colorFillPaintable: ?*ColorFillBasePaintable = null,
     anchor: i32 = 0,
-    pub var DISPLAY: ?*Command = undefined;
-    pub var CLOSE: ?*Command = undefined;
+    pub var DISPLAY: ?*Command = null;
+    pub var CLOSE: ?*Command = null;
     pub const NAME: ?*String = String.literal("GameInputMappingInstructionsCanvas");
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        DISPLAY = Inheritance.callStatic(Command, "create4", .{ String.literal("Help"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 1 });
-        CLOSE = Inheritance.callStatic(Command, "create4", .{ String.literal("Close"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Command.SCREEN, 1 });
+        DISPLAY = Inheritance.callStatic(Command, "create4", .{ String.literal("Help"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N65913: { Inheritance.clinit(Command); break :jclinit_N65913 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 1 });
+        CLOSE = Inheritance.callStatic(Command, "create4", .{ String.literal("Close"), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, (jclinit_N66014: { Inheritance.clinit(Command); break :jclinit_N66014 Inheritance.Declaring(Command, "SCREEN").SCREEN; }), 1 });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GameCommandCanvas);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,19 +62,26 @@ pub const GameInputMappingInstructionsCanvas = struct {
         this.TITLE = String.literal("Input Instructions");
         this.instructions = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal("Add Input Mapping:")), Inheritance.upcast(?*String, String.literal("1. Select the desired action by generating a currently defined input for a given action.")), Inheritance.upcast(?*String, String.literal("(Example: Press the '1' key to select the Fire action)")), Inheritance.upcast(?*String, String.literal("2. Make the newly desired input for the selected action.")), Inheritance.upcast(?*String, String.literal("(Example: Press 'f' to add it to the selected action)")), Inheritance.upcast(?*String, String.literal("Note: If the input is already mapped to another action then it will not be added. You")), Inheritance.upcast(?*String, String.literal("will need to deleted from the other action before adding it to another.")), Inheritance.upcast(?*String, String.literal("Warning: Not all keys map for a given platform and show as Unknown.")), Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*), Inheritance.upcast(?*String, String.literal("Remove Input Mapping:")), Inheritance.upcast(?*String, String.literal("1. Select the desired action by generating a currently defined input for a given action.")), Inheritance.upcast(?*String, String.literal("(Example: Press the key '1' to select the Fire action)")), Inheritance.upcast(?*String, String.literal("2. Select a mapped input for the selected action.")), Inheritance.upcast(?*String, String.literal("(Example: Press the key '1' to select the '1' key input for the selected Fire action)")), Inheritance.upcast(?*String, String.literal("3. Press the Delete Key.")) })[0..];
         
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66356: { Inheritance.clinit(Anchor); break :jclinit_N66356 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
     }
     
 
     pub fn create2(commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(GameCommandCanvas, "create4", .{ commandListener, GameInputMappingInstructionsCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(commandListener, allBinaryGameLayerManager);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, commandListener: ?*CommandListener, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ commandListener, GameInputMappingInstructionsCanvas.NAME, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), false }));
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -85,7 +100,7 @@ pub const GameInputMappingInstructionsCanvas = struct {
         _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.fieldPointer(self, "foregroundColor").* });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.TITLE, halfWidth - beginWidth, Inheritance.fieldPointer(self, "fontHeight").*, self.anchor });
         _ = Inheritance.call(self.drawStringUtil.?, "drawCenterStrings", .{ graphics, self.instructions, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth").getLastWidth(), Inheritance.fieldPointer(self, "fontHeight").*, halfWidth, Inheritance.arithmetic(.multiply, 3, Inheritance.fieldPointer(self, "fontHeight").*) });
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
     }
 };
 

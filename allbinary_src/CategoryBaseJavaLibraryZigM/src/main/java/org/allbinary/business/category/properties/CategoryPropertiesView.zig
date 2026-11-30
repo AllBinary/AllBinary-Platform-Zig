@@ -24,6 +24,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Element = @import("org/w3c/dom/Element.zig").Element;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const CategoryPropertiesInterface = @import("org/allbinary/business/category/properties/CategoryPropertiesInterface.zig").CategoryPropertiesInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const CategoryPropertiesView = struct {
     const Self = @This();
@@ -40,18 +41,24 @@ pub const CategoryPropertiesView = struct {
     pub fn create1(categoryPropertiesInterface: ?*CategoryPropertiesInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(categoryPropertiesInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, categoryPropertiesInterface: ?*CategoryPropertiesInterface) void {
+        _ = &this;
         this.initFields();
         this.categoryPropertiesInterface = categoryPropertiesInterface;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const categoryNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ CategoryData.getInstance().?.NAME }));
-        const newCategoryNode: ?*Element = Inheritance.cast(?*Element, categoryNode);
-        _ = Inheritance.call(newCategoryNode.?, "setAttribute", .{ CategoryData.getInstance().?.LABEL, Inheritance.receiver(self.categoryPropertiesInterface.?, "getValue").getValue() });
-        return categoryNode;
+        const categoryNode: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(CategoryData.getInstance().?, "NAME").* }));
+        const newCategoryNode: ?*Element = Inheritance.upcast(?*Element, Inheritance.cast(?*Element, categoryNode));
+        _ = Inheritance.call(newCategoryNode.?, "setAttribute", .{ Inheritance.fieldPointer(CategoryData.getInstance().?, "LABEL").*, Inheritance.receiver(self.categoryPropertiesInterface.?, "getValue").getValue() });
+        return Inheritance.upcast(?*Node, categoryNode);
     }
 };
 

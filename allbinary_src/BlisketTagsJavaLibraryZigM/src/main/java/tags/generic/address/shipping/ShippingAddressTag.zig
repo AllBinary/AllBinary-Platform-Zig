@@ -23,6 +23,8 @@ const ShippingAddressData = @import("org/allbinary/business/user/address/Shippin
 const AbResponseHandler = @import("org/allbinary/logic/communication/http/request/AbResponseHandler.zig").AbResponseHandler;
 const LicensingException = @import("org/allbinary/logic/system/security/licensing/LicensingException.zig").LicensingException;
 const StoreValidationTransformTag = @import("tags/StoreValidationTransformTag.zig").StoreValidationTransformTag;
+const GLOBALS2 = @import("org/allbinary/globals/GLOBALS2.zig").GLOBALS2;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const ShippingAddressTag = struct {
     const Self = @This();
@@ -38,51 +40,57 @@ pub const ShippingAddressTag = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = StoreValidationTransformTag.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws JspTagException
     pub fn doStartTag(self: *Self) i32 {
         { // try
-            if (Inheritance.receiver(self, "getCommand").getCommand() != null) {
-                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ org.allbinary.?.globals.?.GLOBALS2.?.VIEW }) == 0) {
+            if (!Object.isNull(Inheritance.receiver(self, "getCommand").getCommand())) {
+                if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N65892: { Inheritance.clinit(GLOBALS2); break :jclinit_N65892 Inheritance.Declaring(GLOBALS2, "VIEW").VIEW; }) }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.ViewShippingAddressesView") });
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ org.allbinary.?.globals.?.GLOBALS2.?.EDIT }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N65942: { Inheritance.clinit(GLOBALS2); break :jclinit_N65942 Inheritance.Declaring(GLOBALS2, "EDIT").EDIT; }) }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.EditShippingAddressesView") });
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ org.allbinary.?.globals.?.GLOBALS2.?.NEW }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N65992: { Inheritance.clinit(GLOBALS2); break :jclinit_N65992 Inheritance.Declaring(GLOBALS2, "NEW").NEW; }) }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.NewShippingAddressesView") });
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.INSERT }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "INSERT").* }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.AddShippingAddressesView") });
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(self, "commonStrings").*.?.DELETE }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "DELETE").* }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.DeleteShippingAddressesView") });
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ ShippingAddressData.SELECT }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N66148: { Inheritance.clinit(ShippingAddressData); break :jclinit_N66148 Inheritance.Declaring(ShippingAddressData, "SELECT").SELECT; }) }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.SelectShippingAddressesView") });
-                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ ShippingAddressData.SETTOBILLINGADDRESS }) == 0) {
+                } else if (Inheritance.call(Inheritance.receiver(self, "getCommand").getCommand().?, "compareTo", .{ (jclinit_N66198: { Inheritance.clinit(ShippingAddressData); break :jclinit_N66198 Inheritance.Declaring(ShippingAddressData, "SETTOBILLINGADDRESS").SETTOBILLINGADDRESS; }) }) == 0) {
                     _ = Inheritance.call(self, "setName", .{ String.literal("Basic Shipping Address View") });
                     _ = Inheritance.call(self, "setObjectFile", .{ String.literal("views.generic.address.shipping.SetShippingAddressesView") });
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()); break :exception error.Exception; }});
+                    std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Such View Command: "), Inheritance.receiver(self, "getCommand").getCommand()) }; break :exception error.Exception; }});
                 }
-                return self.base.doStartTag();
+                return Inheritance.receiver(&self.base, "doStartTag").doStartTag();
             }
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Command Null"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Command Null") }; break :exception error.Exception; }});
         }
         // catch (LicensingException e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagLicensingRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
         // catch (Exception e):
 //             _ = Inheritance.callStatic(AbResponseHandler, "sendJspTagRedirect", .{ Inheritance.fieldPointer(self, "pageContext").*, e });
-//             return SKIP_BODY;
+//             return Inheritance.Declaring(Self, "SKIP_BODY").SKIP_BODY;
     }
 };
 

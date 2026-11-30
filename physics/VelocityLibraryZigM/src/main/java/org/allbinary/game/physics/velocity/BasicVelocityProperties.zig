@@ -55,11 +55,17 @@ pub const BasicVelocityProperties = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         this.velocityXBasicDecimal = Inheritance.callStatic(BasicDecimal, "create1", .{ 0 });
         this.velocityYBasicDecimal = Inheritance.callStatic(BasicDecimal, "create1", .{ 0 });
         this.velocityZBasicDecimal = Inheritance.callStatic(BasicDecimal, "create1", .{ 0 });
-        return this;
     }
     
 
@@ -71,17 +77,17 @@ pub const BasicVelocityProperties = struct {
     
 
     pub fn getVelocityXBasicDecimalP(self: *Self) ?*BasicDecimal {
-        return self.velocityXBasicDecimal;
+        return Inheritance.upcast(?*BasicDecimal, self.velocityXBasicDecimal);
     }
     
 
     pub fn getVelocityYBasicDecimalP(self: *Self) ?*BasicDecimal {
-        return self.velocityYBasicDecimal;
+        return Inheritance.upcast(?*BasicDecimal, self.velocityYBasicDecimal);
     }
     
 
     pub fn getVelocityZBasicDecimalP(self: *Self) ?*BasicDecimal {
-        return self.velocityZBasicDecimal;
+        return Inheritance.upcast(?*BasicDecimal, self.velocityZBasicDecimal);
     }
     
 
@@ -136,9 +142,9 @@ pub const BasicVelocityProperties = struct {
     
 
     pub fn setVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
-        const xVector: i64 = ((divide_N68471: { const left_N68471 = Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }); const right_N68471 = self.velocityXBasicDecimal.?.getScaledFactorValue(); break :divide_N68471 if (comptime @typeInfo(@TypeOf(left_N68471)) == .int or @TypeOf(left_N68471) == comptime_int) @divTrunc(left_N68471, right_N68471) else left_N68471 / right_N68471; }));
-        const yVector: i64 = ((divide_N68567: { const left_N68567 = Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }); const right_N68567 = self.velocityYBasicDecimal.?.getScaledFactorValue(); break :divide_N68567 if (comptime @typeInfo(@TypeOf(left_N68567)) == .int or @TypeOf(left_N68567) == comptime_int) @divTrunc(left_N68567, right_N68567) else left_N68567 / right_N68567; }));
-        const zVector: i64 = ((divide_N68663: { const left_N68663 = Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }); const right_N68663 = self.velocityZBasicDecimal.?.getScaledFactorValue(); break :divide_N68663 if (comptime @typeInfo(@TypeOf(left_N68663)) == .int or @TypeOf(left_N68663) == comptime_int) @divTrunc(left_N68663, right_N68663) else left_N68663 / right_N68663; }));
+        const xVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }), self.velocityXBasicDecimal.?.getScaledFactorValue()));
+        const yVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }), self.velocityYBasicDecimal.?.getScaledFactorValue()));
+        const zVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }), self.velocityZBasicDecimal.?.getScaledFactorValue()));
         _ = Inheritance.call(self.velocityXBasicDecimal.?, "setlong", .{ xVector });
         _ = Inheritance.call(self.velocityYBasicDecimal.?, "setlong", .{ yVector });
         _ = Inheritance.call(self.velocityZBasicDecimal.?, "setlong", .{ zVector });
@@ -146,9 +152,9 @@ pub const BasicVelocityProperties = struct {
     
 
     pub fn addVelocityi(self: *Self, magnitude: i64, angle: i32, otherAngle: i32) void {
-        const xVector: i64 = ((divide_N68953: { const left_N68953 = Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }); const right_N68953 = self.velocityXBasicDecimal.?.getScaledFactorValue(); break :divide_N68953 if (comptime @typeInfo(@TypeOf(left_N68953)) == .int or @TypeOf(left_N68953) == comptime_int) @divTrunc(left_N68953, right_N68953) else left_N68953 / right_N68953; }));
-        const yVector: i64 = ((divide_N69049: { const left_N69049 = Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }); const right_N69049 = self.velocityYBasicDecimal.?.getScaledFactorValue(); break :divide_N69049 if (comptime @typeInfo(@TypeOf(left_N69049)) == .int or @TypeOf(left_N69049) == comptime_int) @divTrunc(left_N69049, right_N69049) else left_N69049 / right_N69049; }));
-        const zVector: i64 = ((divide_N69145: { const left_N69145 = Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }); const right_N69145 = self.velocityZBasicDecimal.?.getScaledFactorValue(); break :divide_N69145 if (comptime @typeInfo(@TypeOf(left_N69145)) == .int or @TypeOf(left_N69145) == comptime_int) @divTrunc(left_N69145, right_N69145) else left_N69145 / right_N69145; }));
+        const xVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ magnitude, angle }), self.velocityXBasicDecimal.?.getScaledFactorValue()));
+        const yVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ magnitude, angle }), self.velocityYBasicDecimal.?.getScaledFactorValue()));
+        const zVector: i64 = (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ magnitude, otherAngle }), self.velocityZBasicDecimal.?.getScaledFactorValue()));
         _ = Inheritance.call(self.velocityXBasicDecimal.?, "addlong", .{ xVector });
         _ = Inheritance.call(self.velocityYBasicDecimal.?, "addlong", .{ yVector });
         _ = Inheritance.call(self.velocityZBasicDecimal.?, "addlong", .{ zVector });

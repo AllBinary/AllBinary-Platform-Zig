@@ -18,8 +18,8 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Font = @import("javax/microedition/lcdui/Font.zig").Font;
-// const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
+const Font = @import("javax/microedition/lcdui/Font.zig").Font;
+const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 const RTSLayer = @import("org/allbinary/game/layer/RTSLayer.zig").RTSLayer;
 const WaypointInfoHudPaintable = @import("org/allbinary/game/layer/waypoint/WaypointInfoHudPaintable.zig").WaypointInfoHudPaintable;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
@@ -43,30 +43,36 @@ pub const GeologicalResourceInfoHudPaintable = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = WaypointInfoHudPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.keyvalueDrawString = Inheritance.callStatic(KeyValueDrawCharArray, "create2", .{ GeologicalResourceInfoHudPaintable.RESOURCES, Inheritance.fieldPointer(this, "textX").* });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "updateMeasurement", .{ graphics });
+        _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
         const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = (2 * font.?.getHeight());
+        self.fontHeight = (Inheritance.arithmetic(.multiply, 2, font.?.getHeight()));
     }
     
 
     pub fn updateSelectionInfo(self: *Self) void {
-        _ = self.base.updateSelectionInfo();
-        const rtsLayer: ?*RTSLayer = Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "rtsLayerP").*);
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(rtsLayer.?.geographicMapCellPositionAreaBase.?, "getOccupyingGeographicMapCellPositionList").getOccupyingGeographicMapCellPositionList());
+        _ = Inheritance.receiver(&self.base, "updateSelectionInfo").updateSelectionInfo();
+        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "rtsLayerP").*));
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(Inheritance.fieldPointer(rtsLayer.?, "geographicMapCellPositionAreaBase").*.?, "getOccupyingGeographicMapCellPositionList").getOccupyingGeographicMapCellPositionList());
         var total: i32 = 0;
         {
             var index: i32 = list.?.size();
             while (value_N66446: { index -= 1; break :value_N66446 index; } >= 0) {
-            const geographicMapCellPosition: ?*GeologicalGeographicMapCellPosition = Inheritance.cast(?*GeologicalGeographicMapCellPosition, Inheritance.call(list.?, "get", .{ index }));
+            const geographicMapCellPosition: ?*GeologicalGeographicMapCellPosition = Inheritance.upcast(?*GeologicalGeographicMapCellPosition, Inheritance.cast(?*GeologicalGeographicMapCellPosition, Inheritance.call(list.?, "get", .{ index })));
             total += Inheritance.receiverOf(Inheritance.receiver(geographicMapCellPosition.?, "getGeologicalResource").getGeologicalResource().?, "getTotal").getTotal();
             }
         }
@@ -75,8 +81,8 @@ pub const GeologicalResourceInfoHudPaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(&self.base, "paint", .{ graphics });
-        _ = Inheritance.call(self.keyvalueDrawString.?, "paint", .{ graphics, (Inheritance.fieldPointer(self, "y").* + self.fontHeight) });
+        _ = Inheritance.callSuper(&self.base, "paint", .{ graphics });
+        _ = Inheritance.call(self.keyvalueDrawString.?, "paint", .{ graphics, (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, self.fontHeight)) });
     }
 };
 

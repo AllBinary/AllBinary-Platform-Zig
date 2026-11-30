@@ -24,15 +24,15 @@ pub const Grid = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.j2me.workarea.canvas.Grid";
     grid: ?*GPoint = null,
-    isGridOn: bool = false,
-    isGridPossible: bool = false,
+    isGridOn_Field: bool = false,
+    isGridPossible_Field: bool = false,
     zoom: i32 = 0,
     isChanged: bool = false,
 
     fn initFields(this: *Self) void {
         
-        this.isGridOn = true;
-        this.isGridPossible = false;
+        this.isGridOn_Field = true;
+        this.isGridPossible_Field = false;
         this.zoom = 3;
         this.isChanged = true;
     }
@@ -41,35 +41,47 @@ pub const Grid = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn create1(grid: ?*Grid) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(grid);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, grid: ?*Grid) void {
+        _ = &this;
         this.initFields();
         this.grid = Inheritance.upcast(@TypeOf(this.grid), grid.?.grid);
-        _ = Inheritance.call(this, "showGrid", .{ grid.?.isGridOn });
-        this.isGridPossible = grid.?.isGridPossible;
+        _ = Inheritance.call(this, "showGrid", .{ grid.?.isGridOn_Field });
+        this.isGridPossible_Field = grid.?.isGridPossible_Field;
         _ = Inheritance.call(this, "setZoom", .{ grid.?.getZoom() });
-        return this;
     }
     
 
     pub fn isGridOn(self: *Self) bool {
-        return self.isGridOn;
+        return self.isGridOn_Field;
     }
     
 
     pub fn isGridPossible(self: *Self) bool {
-        return self.isGridPossible;
+        return self.isGridPossible_Field;
     }
     
 
     pub fn getGrid(self: *Self) ?*GPoint {
-        return self.grid;
+        return Inheritance.upcast(?*GPoint, self.grid);
     }
     
 
@@ -79,7 +91,7 @@ pub const Grid = struct {
     
 
     pub fn showGrid(self: *Self, value: bool) void {
-        self.isGridOn = value;
+        self.isGridOn_Field = value;
     }
     
 

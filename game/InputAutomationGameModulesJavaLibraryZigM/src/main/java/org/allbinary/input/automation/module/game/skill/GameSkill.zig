@@ -37,11 +37,18 @@ pub const GameSkill = struct {
     GAME_SKILL_LABEL: ?*String = null,
     EXTRA_LABEL: ?*String = null,
     TIME_LABEL: ?*String = null,
-    var hashMap: ?*HashMap = undefined;
+    var hashMap: ?*HashMap = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         hashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -56,20 +63,27 @@ pub const GameSkill = struct {
     
 
     pub fn create3(gameSkillType: ?*GameSkillType, extra: ?*String, time: i32) *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3(gameSkillType, extra, time);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, gameSkillType: ?*GameSkillType, extra: ?*String, time: i32) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setGameSkillType", .{ gameSkillType });
         _ = Inheritance.call(this, "setExtra", .{ extra });
         _ = Inheritance.call(this, "setTime", .{ time });
         this.vector = Inheritance.upcast(@TypeOf(this.vector), BasicArrayListD.create());
-        _ = Inheritance.call(GameSkill.hashMap.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiverOf(this.getGameSkillType().?, "getName").getName() }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ extra }))), this });
-        return this;
+        _ = Inheritance.call(GameSkill.hashMap.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiverOf(this.getGameSkillType().?, "getName").getName() }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ extra }))), this });
     }
     
 
     pub fn getGameSkillType(self: *Self) ?*GameSkillType {
-        return self.gameSkillType;
+        return Inheritance.upcast(?*GameSkillType, self.gameSkillType);
     }
     
 
@@ -79,7 +93,7 @@ pub const GameSkill = struct {
     
 
     pub fn getExtra(self: *Self) ?*String {
-        return self.extra;
+        return Inheritance.upcast(?*String, self.extra);
     }
     
 
@@ -104,12 +118,13 @@ pub const GameSkill = struct {
     
 
     pub fn getProperties(self: *Self) ?*BasicArrayList {
-        return self.vector;
+        return Inheritance.upcast(?*BasicArrayList, self.vector);
     }
     
 
     pub fn getInstance(gameSkillType: ?*GameSkillType, extra: ?*String) ?*GameSkill {
-        return Inheritance.cast(?*GameSkill, Inheritance.call(GameSkill.hashMap.?, "get", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ gameSkillType.?.getName() }).?, "append", .{ CommonSeps.getInstance().?.SPACE }).?, "append", .{ extra }))) }));
+        Self.jclinit();
+        return Inheritance.upcast(?*GameSkill, Inheritance.upcast(?*GameSkill, Inheritance.cast(?*GameSkill, Inheritance.call(GameSkill.hashMap.?, "get", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ gameSkillType.?.getName() }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ extra }))) }))));
     }
     
 
@@ -118,12 +133,12 @@ pub const GameSkill = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.GAME_SKILL_LABEL });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getGameSkillType())) });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.SPACE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.EXTRA_LABEL });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.getExtra() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ commonSeps.?.SPACE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.TIME_LABEL });
-        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ @as(i64, @intCast(self.getTime())) });
+        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, self.getTime()) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

@@ -33,6 +33,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const StoreFrontStatisticsData = @import("org/allbinary/business/context/modules/storefront/statistics/StoreFrontStatisticsData.zig").StoreFrontStatisticsData;
 const StoreFrontStatisticsInterface = @import("org/allbinary/business/context/modules/storefront/statistics/StoreFrontStatisticsInterface.zig").StoreFrontStatisticsInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RealTimeStoreFrontStatisticsView = struct {
     const Self = @This();
@@ -51,16 +52,22 @@ pub const RealTimeStoreFrontStatisticsView = struct {
     pub fn create2(storeFrontStatisticsInterface: ?*StoreFrontStatisticsInterface, userRole: ?*UserRole) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(storeFrontStatisticsInterface, userRole);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, storeFrontStatisticsInterface: ?*StoreFrontStatisticsInterface, userRole: ?*UserRole) void {
+        _ = &this;
         this.initFields();
         this.storeFrontStatisticsInterface = storeFrontStatisticsInterface;
         this.userRole = userRole;
-        return this;
     }
     
 
     // throws Exception
     pub fn toXmlNode(self: *Self, document: ?*Document) ?*Node {
-        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ StoreFrontStatisticsData.getInstance().?.NAME }));
+        const node: ?*Node = Inheritance.upcast(?*Node, Inheritance.call(document.?, "createElement", .{ Inheritance.fieldPointer(StoreFrontStatisticsData.getInstance().?, "NAME").* }));
         const storeFrontAdvertisementsStatisticsInterface: ?*StoreFrontAdvertisementsStatisticsInterface = Inheritance.upcast(?*StoreFrontAdvertisementsStatisticsInterface, self.storeFrontStatisticsInterface.?.getAdvertisements());
         const storeFrontAdvertisementsStatisticsDomNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.callStatic(StoreFrontAdvertisementsStatisticsView, "create1", .{ storeFrontAdvertisementsStatisticsInterface }));
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(storeFrontAdvertisementsStatisticsDomNodeInterface.?, "toXmlNode", .{ document }) });
@@ -70,12 +77,12 @@ pub const RealTimeStoreFrontStatisticsView = struct {
         const storeFrontOrdersHistoryStatisticsInterface: ?*StoreFrontOrdersHistoryStatisticsInterface = Inheritance.upcast(?*StoreFrontOrdersHistoryStatisticsInterface, self.storeFrontStatisticsInterface.?.getOrders());
         const storeFrontOrdersHistoryStatisticsDomNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.callStatic(StoreFrontOrdersHistoryStatisticsView, "create1", .{ storeFrontOrdersHistoryStatisticsInterface }));
         _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(storeFrontOrdersHistoryStatisticsDomNodeInterface.?, "toXmlNode", .{ document }) });
-        if (Object.same(self.userRole, UserRoleFactory.getInstance().?.ADMINISTRATOR)) {
+        if (Object.same(self.userRole, Inheritance.fieldPointer(UserRoleFactory.getInstance().?, "ADMINISTRATOR").*)) {
             const storeFrontUsersStatisticsInterface: ?*StoreFrontUsersStatisticsInterface = Inheritance.upcast(?*StoreFrontUsersStatisticsInterface, self.storeFrontStatisticsInterface.?.getUsers());
             const storeFrontUsersStatisticsDomNodeInterface: ?*DomNodeInterface = Inheritance.upcast(?*DomNodeInterface, Inheritance.callStatic(StoreFrontUsersStatisticsView, "create1", .{ storeFrontUsersStatisticsInterface }));
             _ = Inheritance.call(node.?, "appendChild", .{ Inheritance.call(storeFrontUsersStatisticsDomNodeInterface.?, "toXmlNode", .{ document }) });
         }
-        return node;
+        return Inheritance.upcast(?*Node, node);
     }
 };
 

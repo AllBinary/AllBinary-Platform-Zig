@@ -32,11 +32,18 @@ pub const PathUtil = struct {
     pub const java_name = "org.allbinary.logic.io.path.PathUtil";
     abPathData: ?*AbPathData = null,
     filePathData: ?*FilePathData = null,
-    var instance: ?*PathUtil = undefined;
+    var instance: ?*PathUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PathUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const PathUtil = struct {
     
 
     pub fn getInstance() ?*PathUtil {
-        return Inheritance.upcast(?*PathUtil, PathUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PathUtil, Inheritance.upcast(?*PathUtil, PathUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -87,7 +102,7 @@ pub const PathUtil = struct {
         if (indexOfFileExtensionDelmiter >= 0) {
             pathWithoutExtension = Inheritance.upcast(@TypeOf(pathWithoutExtension), filePath.?.substring2(0, indexOfFileExtensionDelmiter));
         }
-        return pathWithoutExtension;
+        return Inheritance.upcast(?*String, pathWithoutExtension);
     }
     
 
@@ -128,7 +143,7 @@ pub const PathUtil = struct {
         if (!Inheritance.call(self, "isValidStart", .{ path })) {
             path = Inheritance.upcast(@TypeOf(path), String.plus(Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*, path));
         }
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
     
 
@@ -137,7 +152,7 @@ pub const PathUtil = struct {
         if (!Inheritance.call(self, "isValidEnd", .{ path })) {
             path = Inheritance.upcast(@TypeOf(path), String.plus(path, Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*));
         }
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
     
 
@@ -145,12 +160,12 @@ pub const PathUtil = struct {
         var path = pathParameter;
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
         if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ path })) {
-            return Inheritance.upcast(?*String, Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*);
+            return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(self.abPathData.?, "SEPARATOR").*));
         }
         if (Inheritance.arithmetic(.greater_equal, Inheritance.call(path.?, "indexOf", .{ String.literal("\\") }), 0)) {
             path = Inheritance.upcast(@TypeOf(path), Inheritance.call(path.?, "replace", .{ '\\', Inheritance.fieldPointer(self.abPathData.?, "SEPARATORCHAR").* }));
         }
-        return path;
+        return Inheritance.upcast(?*String, path);
     }
     
 

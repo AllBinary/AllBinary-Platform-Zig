@@ -37,6 +37,7 @@ const DatabaseEncoder = @import("org/allbinary/logic/system/security/crypt/Datab
 const WeakCrypt = @import("org/allbinary/logic/system/security/crypt/WeakCrypt.zig").WeakCrypt;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const DbConnectionInfo = @import("org/allbinary/business/init/db/DbConnectionInfo.zig").DbConnectionInfo;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DbInitInfo = struct {
     const Self = @This();
@@ -55,7 +56,7 @@ pub const DbInitInfo = struct {
         this.directory = Inheritance.upcast(?*Directory, Directory.getInstance());
         this.httpData = Inheritance.upcast(?*HttpData, HttpData.getInstance());
         this.GET_URL = String.literal("getUrl");
-        this.PACKAGE = Inheritance.upcast(?*String, FREEBLISKET_PATH_GLOBALS.getInstance().?.DBINITPATH);
+        this.PACKAGE = Inheritance.upcast(?*String, Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "DBINITPATH").*);
         
         this.hasRead = false;
     }
@@ -64,7 +65,14 @@ pub const DbInitInfo = struct {
     pub fn create2(initFileName: ?*String, read: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(DbConnectionInfo, "create", .{  }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(initFileName, read);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, initFileName: ?*String, read: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{  });
         this.initFields();
         this.initFileName = initFileName;
         if (read) {
@@ -73,23 +81,22 @@ pub const DbInitInfo = struct {
             _ = Inheritance.call(this, "setHasRead", .{ true });
         }
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn getUrl(self: *Self) ?*String {
-        const url: ?*String = Inheritance.upcast(?*String, self.base.getUrl());
-        if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
-            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(self.httpData.?.URL_LABEL, url), self, self.GET_URL });
+        const url: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getUrl").getUrl());
+        if (Inheritance.call((jclinit_N66732: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66732 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
+            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(Inheritance.fieldPointer(self.httpData.?, "URL_LABEL").*, url), self, self.GET_URL });
         }
-        return url;
+        return Inheritance.upcast(?*String, url);
     }
     
 
     // throws Exception
     pub fn write(self: *Self) void {
-        const PATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ String.plus(URLGLOBALS.getWebappPath(), self.PACKAGE), StringUtil.getInstance().?.EMPTY_STRING });
-        _ = Inheritance.call(self.directory.?, "create", .{ PATH });
+        const PATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ String.plus(URLGLOBALS.getWebappPath(), self.PACKAGE), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+        _ = Inheritance.call(self.directory.?, "create_Method", .{ PATH });
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ String.plus(URLGLOBALS.getWebappPath(), self.PACKAGE), self.initFileName });
         { // try
             const newFile: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
@@ -117,7 +124,7 @@ pub const DbInitInfo = struct {
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
+//             if (Inheritance.call((jclinit_N68330: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68330 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
 //                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.plus(String.literal("Failed Write: "), Object.toString(Object.of(FILEABPATH))), self, String.literal("write"), e });
 //             }
     }
@@ -129,7 +136,7 @@ pub const DbInitInfo = struct {
         { // try
             const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
             if (file.?.isFile()) {
-                const iFile: ?*AbFileInputStream = Inheritance.callStatic(AbFileInputStream, "create1", .{ file });
+                const iFile: ?*AbFileInputStream = Inheritance.upcast(?*AbFileInputStream, Inheritance.callStatic(AbFileInputStream, "createFromAbFile", .{ file }));
                 const iData: ?*AbDataInputStream = Inheritance.callStatic(AbDataInputStream, "create1", .{ iFile });
                 { // try
                     const decryptedJdbcDriver: ?*String = Inheritance.callStatic(String, "create1", .{ Inheritance.callStatic(DatabaseEncoder, "decode", .{ Inheritance.receiver(iData.?, "readUTF").readUTF() }) });
@@ -153,14 +160,14 @@ pub const DbInitInfo = struct {
                 }
             } else {
                 self.hasRead = false;
-                if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
-                    _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Not a File - Failed Loading: "), Object.toString(Object.of(FILEABPATH))), self, self.commonStrings.?.LOAD });
+                if (Inheritance.call((jclinit_N68722: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68722 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
+                    _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Not a File - Failed Loading: "), Object.toString(Object.of(FILEABPATH))), self, Inheritance.fieldPointer(self.commonStrings.?, "LOAD").* });
                 }
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.plus(String.literal("Failed Loading: "), Object.toString(Object.of(FILEABPATH))), self, self.commonStrings.?.LOAD, e });
+//             if (Inheritance.call((jclinit_N70081: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70081 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ String.plus(String.literal("Failed Loading: "), Object.toString(Object.of(FILEABPATH))), self, Inheritance.fieldPointer(self.commonStrings.?, "LOAD").*, e });
 //             }
     }
     
@@ -178,51 +185,51 @@ pub const DbInitInfo = struct {
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADERERROR })) {
-//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ self.commonStrings.?.EXCEPTION, self, String.literal("updateIfNeeded"), e });
+//             if (Inheritance.call((jclinit_N70434: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70434 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADERERROR").* })) {
+//                 _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("updateIfNeeded"), e });
 //             }
     }
     
 
     pub fn getName(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
-            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Name: "), self.base.getName()), self, String.literal("getName") });
+        if (Inheritance.call((jclinit_N70615: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70615 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
+            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Name: "), Inheritance.receiver(&self.base, "getName").getName()), self, String.literal("getName") });
         }
-        return Inheritance.upcast(?*String, self.base.getName());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getName").getName());
     }
     
 
     pub fn getUserName(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        if (Inheritance.call(LogConfigTypes.LOGGING.?, "contains", .{ LogConfigTypeFactory.getInstance().?.PRELOADER })) {
-            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Name: "), self.base.getUserName()), self, String.literal("getUserName") });
+        if (Inheritance.call((jclinit_N70787: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70787 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRELOADER").* })) {
+            _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("Name: "), Inheritance.receiver(&self.base, "getUserName").getUserName()), self, String.literal("getUserName") });
         }
-        return Inheritance.upcast(?*String, self.base.getUserName());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getUserName").getUserName());
     }
     
 
     pub fn getPassword(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return Inheritance.upcast(?*String, self.base.getPassword());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getPassword").getPassword());
     }
     
 
     pub fn getSchema(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return Inheritance.upcast(?*String, self.base.getSchema());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getSchema").getSchema());
     }
     
 
     pub fn getServer(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return Inheritance.upcast(?*String, self.base.getServer());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getServer").getServer());
     }
     
 
     pub fn getPort(self: *Self) ?*String {
         _ = self.updateIfNeeded();
-        return Inheritance.upcast(?*String, self.base.getPort());
+        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getPort").getPort());
     }
 };
 

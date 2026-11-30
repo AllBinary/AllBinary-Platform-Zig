@@ -35,11 +35,18 @@ pub const InputFactory = struct {
     MAX: i32 = 0,
     inputIntegerArray: []?*Input = &.{},
     NO_INPUT: ?*Input = null,
-    var instance: ?Object = undefined;
+    var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,16 +61,25 @@ pub const InputFactory = struct {
     
 
     pub fn getInstance() ?*InputFactory {
+        Self.jclinit();
         if (Object.same(InputFactory.instance, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*)) {
             InputFactory.instance = Inheritance.upcast(@TypeOf(InputFactory.instance), InputFactory.create());
         }
-        return Inheritance.cast(?*InputFactory, InputFactory.instance);
+        return Inheritance.upcast(?*InputFactory, Inheritance.upcast(?*InputFactory, Inheritance.cast(?*InputFactory, InputFactory.instance)));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const size: i32 = @as(i32, @intCast(this.inputIntegerArray.len));
         {
@@ -72,7 +88,6 @@ pub const InputFactory = struct {
             this.inputIntegerArray[@intCast(index)] = Inheritance.upcast(@TypeOf(this.inputIntegerArray[@intCast(index)]), this.NO_INPUT);
             }
         }
-        return this;
     }
     
 
@@ -88,7 +103,7 @@ pub const InputFactory = struct {
         }
         if (id > @as(i32, @intCast(self.inputIntegerArray.len))) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Warning id: ") }).?, "appendint", .{ id }))), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
-            return self.NO_INPUT;
+            return Inheritance.upcast(?*Input, self.NO_INPUT);
         }
         return Inheritance.upcast(?*Input, self.inputIntegerArray[@intCast(id)]);
     }

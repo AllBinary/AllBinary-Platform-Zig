@@ -24,6 +24,7 @@ const BundleContext = @import("org/osgi/framework/BundleContext.zig").BundleCont
 const NullServiceReferenceFactory = @import("org/osgi/framework/NullServiceReferenceFactory.zig").NullServiceReferenceFactory;
 const ServiceReference = @import("org/osgi/framework/ServiceReference.zig").ServiceReference;
 const ServiceRegistration = @import("org/osgi/framework/ServiceRegistration.zig").ServiceRegistration;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const OSGIActivatorUtil = struct {
     const Self = @This();
@@ -33,7 +34,13 @@ pub const OSGIActivatorUtil = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -48,8 +55,8 @@ pub const OSGIActivatorUtil = struct {
         const serviceRegistration: ?*ServiceRegistration = Inheritance.upcast(?*ServiceRegistration, Inheritance.call(bundleContext.?, "registerService", .{ serviceName, anyType, properties }));
         var serviceReference: ?*ServiceReference = Inheritance.upcast(?*ServiceReference, serviceRegistration.?.getReference());
         serviceReference = Inheritance.upcast(@TypeOf(serviceReference), Inheritance.call(bundleContext.?, "getServiceReference", .{ serviceName }));
-        if (Object.same(serviceReference, NullServiceReferenceFactory.getInstance().?.NULL_SERVICE_REFERENCE)) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Such Service Reference"); break :exception error.Exception; }});
+        if (Object.same(serviceReference, Inheritance.fieldPointer(NullServiceReferenceFactory.getInstance().?, "NULL_SERVICE_REFERENCE").*)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such Service Reference") }; break :exception error.Exception; }});
         }
     }
 };

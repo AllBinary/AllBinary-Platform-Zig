@@ -54,7 +54,14 @@ pub const AnimationDamageFloaters = struct {
     pub fn create4(layerInterface: ?*AllBinaryLayer, animationInterfaceArray: []?*IndexedAnimation, dx: i32, dy: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = DamageFloaters.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit4(layerInterface, animationInterfaceArray, dx, dy);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, layerInterface: ?*AllBinaryLayer, animationInterfaceArray: []?*IndexedAnimation, dx: i32, dy: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.animationInterfaceArray = animationInterfaceArray;
         {
@@ -68,7 +75,6 @@ pub const AnimationDamageFloaters = struct {
         this.dx = dx;
         this.dy = dy;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

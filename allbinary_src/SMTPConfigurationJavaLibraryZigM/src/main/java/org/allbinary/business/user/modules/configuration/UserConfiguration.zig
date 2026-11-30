@@ -46,27 +46,39 @@ pub const UserConfiguration = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
-        this.userEmailConfigurationInterface = Inheritance.cast(?*UserEmailConfigurationInterface, UserEmailConfiguration.create());
+        this.userEmailConfigurationInterface = Inheritance.upcast(@TypeOf(this.userEmailConfigurationInterface), Inheritance.cast(?*UserEmailConfigurationInterface, UserEmailConfiguration.create()));
         this.timeCreated = Inheritance.callStatic(TimeCreated, "create1", .{ 0 });
         this.timeLastModified = Inheritance.callStatic(TimeLastModified, "create1", .{ 0 });
-        return this;
     }
     
 
     pub fn create1(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
-        this.userEmailConfigurationInterface = Inheritance.cast(?*UserEmailConfigurationInterface, Inheritance.callStatic(UserEmailConfiguration, "create1", .{ hashMap }));
-        this.timeCreated = Inheritance.callStatic(TimeCreated, "create1", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ EntryData.getInstance().?.TIMECREATED })) });
-        this.timeLastModified = Inheritance.callStatic(TimeLastModified, "create1", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ EntryData.getInstance().?.LASTMODIFIED })) });
+        Inheritance.setDynamic(this);
+        this.jinit1(hashMap);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
+        this.initFields();
+        this.userEmailConfigurationInterface = Inheritance.upcast(@TypeOf(this.userEmailConfigurationInterface), Inheritance.cast(?*UserEmailConfigurationInterface, Inheritance.callStatic(UserEmailConfiguration, "create1", .{ hashMap })));
+        this.timeCreated = Inheritance.callStatic(TimeCreated, "create1", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "TIMECREATED").* })) });
+        this.timeLastModified = Inheritance.callStatic(TimeLastModified, "create1", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").* })) });
     }
     
 
     pub fn getUserEmailConfigurationInterface(self: *Self) ?*UserEmailConfigurationInterface {
-        return self.userEmailConfigurationInterface;
+        return Inheritance.upcast(?*UserEmailConfigurationInterface, self.userEmailConfigurationInterface);
     }
     
 
@@ -76,12 +88,12 @@ pub const UserConfiguration = struct {
     
 
     pub fn getTimeCreated(self: *Self) ?*TimeCreated {
-        return self.timeCreated;
+        return Inheritance.upcast(?*TimeCreated, self.timeCreated);
     }
     
 
     pub fn getTimeLastModified(self: *Self) ?*TimeLastModified {
-        return self.timeLastModified;
+        return Inheritance.upcast(?*TimeLastModified, self.timeLastModified);
     }
     
 

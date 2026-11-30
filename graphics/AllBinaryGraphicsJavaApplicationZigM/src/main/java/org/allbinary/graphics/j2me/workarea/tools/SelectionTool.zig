@@ -30,11 +30,14 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const RectangleCollisionPointUtil = @import("org/allbinary/math/RectangleCollisionPointUtil.zig").RectangleCollisionPointUtil;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Node = @import("org/w3c/dom/Node.zig").Node;
+const KeyEvent = @import("java/awt/event/KeyEvent.zig").KeyEvent;
+// const MouseEvent = @import("java/awt/event/MouseEvent.zig").MouseEvent;
 const GraphicItemInterface = @import("org/allbinary/graphics/j2me/workarea/tools/GraphicItemInterface.zig").GraphicItemInterface;
 const LinesGraphicItem = @import("org/allbinary/graphics/j2me/workarea/tools/LinesGraphicItem.zig").LinesGraphicItem;
 const MouseStrings = @import("org/allbinary/graphics/j2me/workarea/tools/MouseStrings.zig").MouseStrings;
 const Points = @import("org/allbinary/graphics/j2me/workarea/tools/Points.zig").Points;
 const Double = @import("java/lang/Double.zig").Double;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const SelectionTool = struct {
     const Self = @This();
@@ -57,8 +60,8 @@ pub const SelectionTool = struct {
         
         this.active = true;
         this.controlIdDown = false;
-        this.rectColor = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf(BasicColorFactory.getInstance().?.RED.?, "intValue").intValue() });
-        this.startPoint = Inheritance.upcast(?*GPoint, PointFactory.getInstance().?.ZERO_ZERO);
+        this.rectColor = Inheritance.callStatic(Color, "create1", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*.?, "intValue").intValue() });
+        this.startPoint = Inheritance.upcast(?*GPoint, Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*);
         this.endPoint = this.startPoint;
     }
     
@@ -66,38 +69,44 @@ pub const SelectionTool = struct {
     pub fn create1(canvasJPanel: ?*CanvasJPanel) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(canvasJPanel);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, canvasJPanel: ?*CanvasJPanel) void {
+        _ = &this;
         this.initFields();
         this.canvasJPanel = canvasJPanel;
-        return this;
     }
     
 
     pub fn setColor(self: *Self, color: ?*Color) void {
         _ = color;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getTreeNode(self: *Self) ?*MutableTreeNode {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn getPointsInterface(self: *Self) ?*Points {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn setPointsInterface(self: *Self, points: ?*Points) void {
         _ = points;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn isValid(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return true;
     }
     
@@ -108,18 +117,18 @@ pub const SelectionTool = struct {
     
 
     pub fn deactivate(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn activate(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setFulcrumPoint(self: *Self, point: ?*GPoint) void {
         _ = point;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -127,58 +136,58 @@ pub const SelectionTool = struct {
     pub fn translate(self: *Self, x: i32, y: i32) void {
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setRotate(self: *Self, theta: f64) void {
         _ = theta;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addRotate(self: *Self, theta: f64) void {
         _ = theta;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn setAngle(self: *Self, angle: f64) void {
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn addAngle(self: *Self, angle: f64) void {
         _ = angle;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getAngle(self: *Self) f64 {
-        _ = self;
+        _ = &self;
         return 0.0;
     }
     
 
     pub fn makeSelection(self: *Self) void {
         const xRect: i32 = self.getXRect();
-        const xRect2: i32 = @abs(self.endPoint.?.getX() - self.startPoint.?.getX()) + xRect;
+        const xRect2: i32 = Inheritance.abs(Inheritance.arithmetic(.subtract, self.endPoint.?.getX(), self.startPoint.?.getX())) + xRect;
         const yRect: i32 = self.getYRect();
-        const yRect2: i32 = @abs(self.endPoint.?.getY() - self.startPoint.?.getY()) + yRect;
+        const yRect2: i32 = Inheritance.abs(Inheritance.arithmetic(.subtract, self.endPoint.?.getY(), self.startPoint.?.getY())) + yRect;
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiver(self.canvasJPanel.?, "getGraphicItemHashMap").getGraphicItemHashMap());
         const graphicItemArray: []?Object = Inheritance.receiverOf(hashMap.?.keySet().?, "toArray").toArray();
         const size: i32 = @as(i32, @intCast(graphicItemArray.len));
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            const item: ?*GraphicItemInterface = Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ graphicItemArray[@intCast(index)] }));
+            const item: ?*GraphicItemInterface = Inheritance.upcast(?*GraphicItemInterface, Inheritance.cast(?*GraphicItemInterface, Inheritance.call(hashMap.?, "get", .{ graphicItemArray[@intCast(index)] })));
             if (Object.same(item.?.getName(), LinesGraphicItem.getStaticName())) {
                 if (Inheritance.callStatic(RectangleCollisionPointUtil, "allPointsInsideCell", .{ xRect, yRect, xRect2, yRect2, Inheritance.receiverOf(item.?.getPointsInterface().?, "getPoints").getPoints(), Inheritance.receiver(self.canvasJPanel.?, "getXPixelsPerWorkAreaPixel").getXPixelsPerWorkAreaPixel(), Inheritance.receiver(self.canvasJPanel.?, "getYPixelsPerWorkAreaPixel").getYPixelsPerWorkAreaPixel() })) {
-                    _ = Inheritance.call(item.?, "setColor", .{ Color.YELLOW });
+                    _ = Inheritance.call(item.?, "setColor", .{ (jclinit_N67634: { Inheritance.clinit(Color); break :jclinit_N67634 Inheritance.Declaring(Color, "YELLOW").YELLOW; }) });
                     _ = item.?.activate();
                 } else if (!self.controlIdDown) {
-                    _ = Inheritance.call(item.?, "setColor", .{ Color.WHITE });
+                    _ = Inheritance.call(item.?, "setColor", .{ (jclinit_N67567: { Inheritance.clinit(Color); break :jclinit_N67567 Inheritance.Declaring(Color, "WHITE").WHITE; }) });
                     _ = item.?.deactivate();
                 }
             }
@@ -188,7 +197,7 @@ pub const SelectionTool = struct {
     
 
     pub fn getXRect(self: *Self) i32 {
-        const xDiff: i32 = self.endPoint.?.getX() - self.startPoint.?.getX();
+        const xDiff: i32 = Inheritance.arithmetic(.subtract, self.endPoint.?.getX(), self.startPoint.?.getX());
         var xRect: i32 = self.startPoint.?.getX();
         if (xDiff < 0) {
             xRect = self.endPoint.?.getX();
@@ -198,7 +207,7 @@ pub const SelectionTool = struct {
     
 
     pub fn getYRect(self: *Self) i32 {
-        const yDiff: i32 = self.endPoint.?.getY() - self.startPoint.?.getY();
+        const yDiff: i32 = Inheritance.arithmetic(.subtract, self.endPoint.?.getY(), self.startPoint.?.getY());
         var yRect: i32 = self.startPoint.?.getY();
         if (yDiff < 0) {
             yRect = self.endPoint.?.getY();
@@ -214,9 +223,9 @@ pub const SelectionTool = struct {
         _ = y;
         _ = Inheritance.call(g.?, "setColor", .{ self.rectColor });
         const xRect: i32 = self.getXRect();
-        const width: i32 = @abs(self.endPoint.?.getX() - self.startPoint.?.getX());
+        const width: i32 = Inheritance.abs(Inheritance.arithmetic(.subtract, self.endPoint.?.getX(), self.startPoint.?.getX()));
         const yRect: i32 = self.getYRect();
-        const height: i32 = @abs(self.endPoint.?.getY() - self.startPoint.?.getY());
+        const height: i32 = Inheritance.abs(Inheritance.arithmetic(.subtract, self.endPoint.?.getY(), self.startPoint.?.getY()));
         _ = Inheritance.call(g.?, "drawRect", .{ xRect, yRect, width, height });
     }
     
@@ -224,31 +233,31 @@ pub const SelectionTool = struct {
     // throws Exception
     pub fn toDom(self: *Self, canvasDom: ?*CanvasDom) ?*Node {
         _ = canvasDom;
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn removePoint(self: *Self) ?*GPoint {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn addPoint(self: *Self, point: ?*GPoint) void {
         _ = point;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, SelectionTool.NAME);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, SelectionTool.NAME));
     }
     
 
     pub fn getStaticName() ?*String {
-        return Inheritance.upcast(?*String, SelectionTool.NAME);
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, SelectionTool.NAME));
     }
     
 
@@ -256,7 +265,7 @@ pub const SelectionTool = struct {
         _ = mouseEvent;
         _ = xPixelsPerCell;
         _ = yPixelsPerCell;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -264,26 +273,26 @@ pub const SelectionTool = struct {
         _ = mouseEvent;
         _ = xPixelsPerCell;
         _ = yPixelsPerCell;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn mouseEntered(self: *Self, mouseEvent: ?*MouseEvent) void {
         _ = mouseEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn mouseExited(self: *Self, mouseEvent: ?*MouseEvent) void {
         _ = mouseEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn mousePressed(self: *Self, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
         _ = xPixelsPerCell;
         _ = yPixelsPerCell;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, MouseStrings.getInstance().?.MOUSE_PRESSED });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_PRESSED").* });
         self.startPoint = Inheritance.upcast(@TypeOf(self.startPoint), Inheritance.call(PointFactory.getInstance().?, "createXY", .{ mouseEvent.?.getX(), mouseEvent.?.getY() }));
         self.endPoint = self.startPoint;
     }
@@ -292,7 +301,7 @@ pub const SelectionTool = struct {
     pub fn mouseReleased(self: *Self, mouseEvent: ?*MouseEvent, xPixelsPerCell: i32, yPixelsPerCell: i32) void {
         _ = xPixelsPerCell;
         _ = yPixelsPerCell;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ self.commonStrings.?.START, self, MouseStrings.getInstance().?.MOUSE_RELEASED });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(MouseStrings.getInstance().?, "MOUSE_RELEASED").* });
         self.endPoint = Inheritance.upcast(@TypeOf(self.endPoint), Inheritance.call(PointFactory.getInstance().?, "createXY", .{ mouseEvent.?.getX(), mouseEvent.?.getY() }));
         self.active = false;
         _ = self.makeSelection();
@@ -307,14 +316,14 @@ pub const SelectionTool = struct {
     
 
     pub fn keyPressed(self: *Self, keyEvent: ?*KeyEvent) void {
-        if (Object.same(keyEvent.?.getKeyCode(), keyEvent.?.VK_CONTROL)) {
+        if (Object.same(keyEvent.?.getKeyCode(), Inheritance.fieldPointer(keyEvent.?, "VK_CONTROL").*)) {
             self.controlIdDown = true;
         }
     }
     
 
     pub fn keyReleased(self: *Self, keyEvent: ?*KeyEvent) void {
-        if (Object.same(keyEvent.?.getKeyCode(), keyEvent.?.VK_CONTROL)) {
+        if (Object.same(keyEvent.?.getKeyCode(), Inheritance.fieldPointer(keyEvent.?, "VK_CONTROL").*)) {
             self.controlIdDown = false;
         }
     }
@@ -322,13 +331,13 @@ pub const SelectionTool = struct {
 
     pub fn keyTyped(self: *Self, keyEvent: ?*KeyEvent) void {
         _ = keyEvent;
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn duplicate(self: *Self) ?*GraphicItemInterface {
-        _ = self;
+        _ = &self;
         return null;
     }
 };

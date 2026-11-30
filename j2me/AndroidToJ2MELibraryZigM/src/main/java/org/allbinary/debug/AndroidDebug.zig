@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-const Debug = @import("android/os/Debug.zig").Debug;
+// const Debug = @import("android/os/Debug.zig").Debug;
 const DebugInterface = @import("org/allbinary/debug/DebugInterface.zig").DebugInterface;
 const System = @import("java/lang/System.zig").System;
 const Long = @import("java/lang/Long.zig").Long;
@@ -41,8 +41,14 @@ pub const AndroidDebug = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -61,7 +67,7 @@ pub const AndroidDebug = struct {
     
 
     pub fn getMaxTime(self: *Self) i64 {
-        _ = self;
+        _ = &self;
         return 120000;
     }
     

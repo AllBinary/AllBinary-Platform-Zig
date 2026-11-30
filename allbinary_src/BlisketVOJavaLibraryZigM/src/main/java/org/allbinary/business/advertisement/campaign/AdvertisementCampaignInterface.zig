@@ -28,11 +28,11 @@ pub const AdvertisementCampaignInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getComponentFn: *const fn (pointer: *anyopaque) ?Object,
-    setNameFn: *const fn (pointer: *anyopaque, name: ?*String) void,
-    setComponentNameFn: *const fn (pointer: *anyopaque, name: ?*String) void,
-    searchFn: *const fn (pointer: *anyopaque, advertisementSearchInterface: ?*AdvertisementSearchInterface) ?*AdvertisementsInterface,
+    getNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getComponentFn: *const fn (interface_pointer: *anyopaque) ?Object,
+    setNameFn: *const fn (interface_pointer: *anyopaque, name: ?*String) void,
+    setComponentNameFn: *const fn (interface_pointer: *anyopaque, name: ?*String) void,
+    searchFn: *const fn (interface_pointer: *anyopaque, advertisementSearchInterface: ?*AdvertisementSearchInterface) ?*AdvertisementsInterface,
 
     pub fn getName(self: *Self) ?*String {
         return self.getNameFn(self.pointer);
@@ -60,31 +60,32 @@ pub const AdvertisementCampaignInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
             }
-            fn getComponent(pointer: *anyopaque) ?Object {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getComponent(interface_pointer: *anyopaque) ?Object {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?Object, Inheritance.receiver(implementation, "getComponent").getComponent());
             }
-            fn setName(pointer: *anyopaque, name: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setName").setName(name);
+            fn setName(interface_pointer: *anyopaque, name: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setName", .{ name });
             }
-            fn setComponentName(pointer: *anyopaque, name: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setComponentName").setComponentName(name);
+            fn setComponentName(interface_pointer: *anyopaque, name: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setComponentName", .{ name });
             }
-            fn search(pointer: *anyopaque, advertisementSearchInterface: ?*AdvertisementSearchInterface) ?*AdvertisementsInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*AdvertisementsInterface, Inheritance.receiver(implementation, "search").search(advertisementSearchInterface));
+            fn search(interface_pointer: *anyopaque, advertisementSearchInterface: ?*AdvertisementSearchInterface) ?*AdvertisementsInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*AdvertisementsInterface, Inheritance.call(implementation, "search", .{ advertisementSearchInterface }));
             }
         };
         const this = allocator.create(Self) catch unreachable;

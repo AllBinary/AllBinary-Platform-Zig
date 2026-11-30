@@ -24,22 +24,37 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageCompleteUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageCompleteUtil";
-    var instance: ?*ImageCompleteUtil = undefined;
+    var instance: ?*ImageCompleteUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageCompleteUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*ImageCompleteUtil {
-        return Inheritance.upcast(?*ImageCompleteUtil, ImageCompleteUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageCompleteUtil, Inheritance.upcast(?*ImageCompleteUtil, ImageCompleteUtil.instance));
     }
     
 
@@ -47,7 +62,7 @@ pub const ImageCompleteUtil = struct {
     pub fn waitForImage(self: *Self, image: ?*Image, name: ?*String) void {
         _ = image;
         _ = name;
-        _ = self;
+        _ = &self;
     }
 };
 

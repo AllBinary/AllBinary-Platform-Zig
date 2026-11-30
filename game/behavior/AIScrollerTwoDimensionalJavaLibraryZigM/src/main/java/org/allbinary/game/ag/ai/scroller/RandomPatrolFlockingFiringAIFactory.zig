@@ -36,13 +36,19 @@ pub const RandomPatrolFlockingFiringAIFactory = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
-        _ = self;
+        _ = &self;
         const artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface = array_N65800: { const array_N65800_array = allocator.alloc(?*ArtificialIntelligenceInterface, @intCast(2)) catch unreachable; @memset(array_N65800_array, null); break :array_N65800 array_N65800_array; };
         artificialIntelligenceInterface[@intCast(0)] = Inheritance.upcast(@TypeOf(artificialIntelligenceInterface[@intCast(0)]), Inheritance.callStatic(RandomPatrolAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }));
         artificialIntelligenceInterface[@intCast(1)] = Inheritance.upcast(@TypeOf(artificialIntelligenceInterface[@intCast(1)]), Inheritance.callStatic(TimedFireAI, "create3", .{ 1800, ownerLayerInterface, gameInput }));

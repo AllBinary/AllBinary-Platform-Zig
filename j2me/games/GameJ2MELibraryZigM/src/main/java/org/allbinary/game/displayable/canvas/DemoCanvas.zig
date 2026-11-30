@@ -207,7 +207,7 @@ pub const DemoCanvas = struct {
         this.realHighScoresPaintable = HighScoresPaintable.create();
         this.highScoresPaintable = Inheritance.upcast(?*Paintable, NullPaintable.getInstance());
         this.state = 0;
-        this.canvasThread = Inheritance.upcast(?*Thread, NullThread.NULL_THREAD);
+        this.canvasThread = Inheritance.upcast(?*Thread, (jclinit_N69489: { Inheritance.clinit(NullThread); break :jclinit_N69489 Inheritance.Declaring(NullThread, "NULL_THREAD").NULL_THREAD; }));
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 6000 });
         this.basicColor = Inheritance.upcast(?*BasicColor, Inheritance.fieldPointer(this.basicColorFactory.?, "RED").*);
         
@@ -236,7 +236,14 @@ pub const DemoCanvas = struct {
     pub fn create7(abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, highScoresFactoryInterface: ?*HighScoresFactoryInterface, paintable: ?*Paintable, overlayPaintable: ?*InitUpdatePaintable, gameInitializationInterfaceFactoryInterface: ?*BasicBuildGameInitializerFactory, isContinue: bool) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RunnableCanvas, "create3", .{ commandListener, Inheritance.fieldPointer(CurrentDisplayableFactory.getInstance().?, "DEFAULT_CHILD_NAME_LIST").*, true }).*;
+        Inheritance.setDynamic(this);
+        this.jinit7(abeClientInformation, commandListener, highScoresFactoryInterface, paintable, overlayPaintable, gameInitializationInterfaceFactoryInterface, isContinue);
+        return this;
+    }
+
+    pub fn jinit7(this: *Self, abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, highScoresFactoryInterface: ?*HighScoresFactoryInterface, paintable: ?*Paintable, overlayPaintable: ?*InitUpdatePaintable, gameInitializationInterfaceFactoryInterface: ?*BasicBuildGameInitializerFactory, isContinue: bool) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ commandListener, Inheritance.fieldPointer(CurrentDisplayableFactory.getInstance().?, "DEFAULT_CHILD_NAME_LIST").*, true });
         this.initFields();
         this.abeClientInformation = abeClientInformation;
         _ = Inheritance.call(this, "setWait", .{ Inheritance.fieldPointer(NullWaitGameRunnable.getInstance().?, "WAIT").* });
@@ -256,7 +263,6 @@ pub const DemoCanvas = struct {
         this.demoGameRunnable = Inheritance.callStatic(DemoGameStartupRunnable, "create1", .{ this });
         _ = Inheritance.call(DisplayChangeEventHandler.getInstance().?, "addListenerInterface", .{ this });
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
@@ -284,10 +290,10 @@ pub const DemoCanvas = struct {
     
 
     pub fn getCustomCommands(self: *Self) []?Object {
-        _ = self;
+        _ = &self;
         const gameCommandsFactory: ?*GameCommandsFactory = Inheritance.upcast(?*GameCommandsFactory, GameCommandsFactory.getInstance());
         if (J2MEUtil.isHTML()) {
-            const commandArray: []?Object = @constCast(&[_]?Object{ Inheritance.upcast(?Object, Inheritance.fieldPointer(gameCommandsFactory.?, "START_COMMAND").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "DISPLAY").*), Inheritance.upcast(?Object, GameInputMappingCanvas.DISPLAY), Inheritance.upcast(?Object, Inheritance.fieldPointer(gameCommandsFactory.?, "DISPLAY_ABOUT").*) })[0..];
+            const commandArray: []?Object = @constCast(&[_]?Object{ Inheritance.upcast(?Object, Inheritance.fieldPointer(gameCommandsFactory.?, "START_COMMAND").*), Inheritance.upcast(?Object, Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "DISPLAY").*), Inheritance.upcast(?Object, (jclinit_N72609: { Inheritance.clinit(GameInputMappingCanvas); break :jclinit_N72609 Inheritance.Declaring(GameInputMappingCanvas, "DISPLAY").DISPLAY; })), Inheritance.upcast(?Object, Inheritance.fieldPointer(gameCommandsFactory.?, "DISPLAY_ABOUT").*) })[0..];
             return commandArray;
         } else {
             const commandList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
@@ -302,12 +308,12 @@ pub const DemoCanvas = struct {
             _ = Inheritance.call(commandList.?, "add", .{ Inheritance.fieldPointer(HighScoreCommands.getInstance().?, "DISPLAY").* });
             { // try
                 const isOverScan: bool = Inheritance.receiverOf(Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance().?, "isOverScan").isOverScan();
-                if (SWTUtil.isSWT) {
-                    _ = Inheritance.call(commandList.?, "add", .{ GameInputMappingCanvas.DISPLAY });
+                if ((jclinit_N72195: { Inheritance.clinit(SWTUtil); break :jclinit_N72195 SWTUtil.isSWT; })) {
+                    _ = Inheritance.call(commandList.?, "add", .{ (jclinit_N72377: { Inheritance.clinit(GameInputMappingCanvas); break :jclinit_N72377 Inheritance.Declaring(GameInputMappingCanvas, "DISPLAY").DISPLAY; }) });
                 } else if (!isOverScan) {
                     _ = Inheritance.call(commandList.?, "add", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "DISPLAY_OPTIONS").* });
                     _ = Inheritance.call(commandList.?, "add", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "DISPLAY_LOAD_FORM").* });
-                    _ = Inheritance.call(commandList.?, "add", .{ GameInputMappingCanvas.DISPLAY });
+                    _ = Inheritance.call(commandList.?, "add", .{ (jclinit_N72330: { Inheritance.clinit(GameInputMappingCanvas); break :jclinit_N72330 Inheritance.Declaring(GameInputMappingCanvas, "DISPLAY").DISPLAY; }) });
                 }
             }
             // catch (Exception e):
@@ -335,13 +341,13 @@ pub const DemoCanvas = struct {
 
     // throws Exception
     pub fn initPostPaint(self: *Self) void {
-        _ = self;
+        _ = &self;
     }
     
 
     // throws Exception
     pub fn mediaInit(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.callStatic(AllBinaryMediaManager, "init", .{ EarlySoundsFactory.getInstance() });
     }
     
@@ -385,7 +391,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn getSourceId(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return DemoCanvas.id;
     }
     
@@ -477,13 +483,13 @@ pub const DemoCanvas = struct {
         defer javaMonitor.exit();
         _ = self.open();
         _ = Inheritance.receiver(self.gameCanvas.?, "unPause").unPause();
-        self.gameRunnable = Inheritance.upcast(@TypeOf(self.gameRunnable), self.gameCanvas.?.gameRunnable);
+        self.gameRunnable = Inheritance.upcast(@TypeOf(self.gameRunnable), Inheritance.fieldPointer(self.gameCanvas.?, "gameRunnable").*);
         _ = Inheritance.call(self, "setPaused", .{ false });
     }
     
 
     pub fn isPausable(self: *Self) bool {
-        _ = self;
+        _ = &self;
         if (Object.same(Inheritance.receiverOf(CurrentDisplayableFactory.getInstance().?, "getUsedRunnable").getUsedRunnable(), NullWaitGameRunnable.getInstance())) {
             return true;
         } else {
@@ -508,20 +514,20 @@ pub const DemoCanvas = struct {
     // throws Exception
     pub fn getLoadStateHashtable(self: *Self) ?*ABHashtable {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Trying to continue a demo lol - only continue a game canvas not the demo"), self, String.literal("getLoadStateHashtable") });
-        return Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stdUtil").*.?, "NULL_TABLE").*);
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stdUtil").*.?, "NULL_TABLE").*));
     }
     
 
     // throws Exception
     pub fn getCurrentStateHashtable(self: *Self) ?*ABHashtable {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Trying to save the AI lol"), self, String.literal("getCurrentStateHashtable") });
-        return Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stdUtil").*.?, "NULL_TABLE").*);
+        return Inheritance.upcast(?*ABHashtable, Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "stdUtil").*.?, "NULL_TABLE").*));
     }
     
 
     pub fn setHighScoreSubmitted(self: *Self, isNotUsed: bool) void {
         _ = isNotUsed;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -592,21 +598,21 @@ pub const DemoCanvas = struct {
 
     // throws Exception
     pub fn getNextRandom(self: *Self) i32 {
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn createGameLayerManager(self: *Self, randomValue: i32) ?*AllBinaryGameLayerManager {
         _ = randomValue;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn createRunnable(self: *Self, randomLevel: i32) ?*GameCanvasRunnableInterface {
         _ = randomLevel;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
@@ -615,7 +621,7 @@ pub const DemoCanvas = struct {
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("create") });
         self.highScoresPaintable = Inheritance.upcast(@TypeOf(self.highScoresPaintable), NullPaintable.getInstance());
         const randomLevel: i32 = self.getNextRandom();
-        self.gameCanvas = Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.call(self, "createRunnable", .{ randomLevel }));
+        self.gameCanvas = Inheritance.upcast(@TypeOf(self.gameCanvas), Inheritance.cast(?*AllBinaryGameCanvas, Inheritance.call(self, "createRunnable", .{ randomLevel })));
         self.basicColor = Inheritance.upcast(@TypeOf(self.basicColor), Inheritance.receiverOf(Inheritance.receiver(self.gameCanvas.?, "getLayerManager").getLayerManager().?, "getForegroundBasicColor").getForegroundBasicColor());
         _ = Inheritance.call(self.getRealHighScoresPaintable().?, "setBasicColorP", .{ self.basicColor });
         _ = Inheritance.call(self.gameCanvas.?, "setGameCanvasStartListener", .{ self });
@@ -638,7 +644,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn preDemoProcess(self: *Self) void {
-        if (!Inheritance.receiver(self.gameCanvas.?, "isInitialized").isInitialized() or Object.same(Inheritance.receiver(self.gameCanvas.?, "getTitle").getTitle(), NullGameCanvas.NO_GAME)) {
+        if (!Inheritance.receiver(self.gameCanvas.?, "isInitialized").isInitialized() or Object.same(Inheritance.receiver(self.gameCanvas.?, "getTitle").getTitle(), (jclinit_N79996: { Inheritance.clinit(NullGameCanvas); break :jclinit_N79996 Inheritance.Declaring(NullGameCanvas, "NO_GAME").NO_GAME; }))) {
             if (AllBinaryMediaManager.update()) {
                 if (!Inheritance.receiverOf(PrimaryPlayerQueueFactory.getInstance().?, "process").process()) {
                     _ = Inheritance.receiverOf(SecondaryPlayerQueueFactory.getInstance().?, "process").process();
@@ -659,7 +665,7 @@ pub const DemoCanvas = struct {
             if (Inheritance.arithmetic(.less, Inheritance.fieldPointer(indexedAnimationBehavior.?, "loopIndex").*, 1)) {
                 _ = self.timeDelayHelper.?.setStartTimeTNT();
             }
-            const demoGameMidlet: ?*DemoGameMidlet = Inheritance.cast(?*DemoGameMidlet, Inheritance.receiver(self, "getCustomCommandListener").getCustomCommandListener());
+            const demoGameMidlet: ?*DemoGameMidlet = Inheritance.upcast(?*DemoGameMidlet, Inheritance.cast(?*DemoGameMidlet, Inheritance.receiver(self, "getCustomCommandListener").getCustomCommandListener()));
             if (!Object.same(self.gameCanvas, NullGameCanvas.getInstance()) and Inheritance.receiver(self.gameCanvas.?, "isGameOver").isGameOver()) {
                 _ = self.stopGameDemo();
                 const randomLevel: i32 = self.getNextRandom();
@@ -700,8 +706,8 @@ pub const DemoCanvas = struct {
         const METHOD_NAME: ?*String = String.literal("showGamePaintable");
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, METHOD_NAME });
         const isDefault: bool = J2MEUtil.isHTML();
-        if (!Object.same(self.gameCanvas, NullGameCanvas.getInstance()) and (Inheritance.receiver(self.gameCanvas.?, "isRunning").isRunning() or isDefault or SWTUtil.isSWT) and !(Object.same(Inheritance.receiver(self.gameCanvas.?, "getType").getType(), NullGameCanvas.TYPE))) {
-            self.gameRunnable = Inheritance.upcast(@TypeOf(self.gameRunnable), self.gameCanvas.?.gameRunnable);
+        if (!Object.same(self.gameCanvas, NullGameCanvas.getInstance()) and (Inheritance.receiver(self.gameCanvas.?, "isRunning").isRunning() or isDefault or (jclinit_N81512: { Inheritance.clinit(SWTUtil); break :jclinit_N81512 SWTUtil.isSWT; })) and !(Object.same(Inheritance.receiver(self.gameCanvas.?, "getType").getType(), (jclinit_N81561: { Inheritance.clinit(NullGameCanvas); break :jclinit_N81561 Inheritance.Declaring(NullGameCanvas, "TYPE").TYPE; })))) {
+            self.gameRunnable = Inheritance.upcast(@TypeOf(self.gameRunnable), Inheritance.fieldPointer(self.gameCanvas.?, "gameRunnable").*);
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("Showing Game"), self, METHOD_NAME });
             _ = Inheritance.call(self, "setPaintableInterface", .{ self.gameCanvas });
         } else {
@@ -788,13 +794,13 @@ pub const DemoCanvas = struct {
     
 
     pub fn setRunning(self: *Self, running: bool) void {
-        _ = Inheritance.call(&self.base, "setRunning", .{ running });
+        _ = Inheritance.callSuper(&self.base, "setRunning", .{ running });
         { // try
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
             if (running) {
             } else {
-                if ((Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) or J2MEUtil.isHTML()) or SWTUtil.isSWT) {
+                if ((Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) or J2MEUtil.isHTML()) or (jclinit_N83834: { Inheritance.clinit(SWTUtil); break :jclinit_N83834 SWTUtil.isSWT; })) {
                     const currentDisplayableFactory: ?*CurrentDisplayableFactory = Inheritance.upcast(?*CurrentDisplayableFactory, CurrentDisplayableFactory.getInstance());
                     _ = currentDisplayableFactory.?.clearRunnable();
                     _ = self.end();
@@ -824,17 +830,17 @@ pub const DemoCanvas = struct {
 
     pub fn setGameState(self: *Self, gameState: ?*GameState) void {
         _ = gameState;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getGameState(self: *Self) ?*GameState {
-        return Inheritance.upcast(?*GameState, Inheritance.fieldPointer(self.gameStateFactory.?, "PLAYING_GAME_STATE").*);
+        return Inheritance.upcast(?*GameState, Inheritance.upcast(?*GameState, Inheritance.fieldPointer(self.gameStateFactory.?, "PLAYING_GAME_STATE").*));
     }
     
 
     pub fn getGameCanvasRunnableInterface(self: *Self) ?*AllBinaryGameCanvas {
-        return self.gameCanvas;
+        return Inheritance.upcast(?*AllBinaryGameCanvas, self.gameCanvas);
     }
     
 
@@ -866,7 +872,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn getRealHighScoresPaintable(self: *Self) ?*HighScoresPaintable {
-        return self.realHighScoresPaintable;
+        return Inheritance.upcast(?*HighScoresPaintable, self.realHighScoresPaintable);
     }
     
 
@@ -877,7 +883,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn getSpecialAnimationInterface(self: *Self) ?*SpecialAnimation {
-        return self.specialAnimationInterface;
+        return Inheritance.upcast(?*SpecialAnimation, self.specialAnimationInterface);
     }
     
 
@@ -887,7 +893,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn getPaintableInterface(self: *Self) ?*PaintableInterface {
-        return self.paintableInterface;
+        return Inheritance.upcast(?*PaintableInterface, self.paintableInterface);
     }
     
 
@@ -897,12 +903,12 @@ pub const DemoCanvas = struct {
     
 
     pub fn getDefaultPaintableInterface(self: *Self) ?*Paintable {
-        return self.defaultPaintableInterface;
+        return Inheritance.upcast(?*Paintable, self.defaultPaintableInterface);
     }
     
 
     pub fn getHighScoresFactoryInterface(self: *Self) ?*HighScoresFactoryInterface {
-        return self.highScoresFactoryInterface;
+        return Inheritance.upcast(?*HighScoresFactoryInterface, self.highScoresFactoryInterface);
     }
     
 
@@ -912,12 +918,12 @@ pub const DemoCanvas = struct {
     
 
     pub fn getMenuInputProcessor(self: *Self) ?*BasicMenuInputProcessor {
-        return self.menuInputProcessor;
+        return Inheritance.upcast(?*BasicMenuInputProcessor, self.menuInputProcessor);
     }
     
 
     pub fn getMenuForm(self: *Self) ?*ScrollSelectionForm {
-        return self.menuForm;
+        return Inheritance.upcast(?*ScrollSelectionForm, self.menuForm);
     }
     
 
@@ -932,7 +938,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn getOverlayPaintable(self: *Self) ?*Paintable {
-        return Inheritance.upcast(?*Paintable, self.overlayPaintable);
+        return Inheritance.upcast(?*Paintable, Inheritance.upcast(?*Paintable, self.overlayPaintable));
     }
     
 
@@ -942,7 +948,7 @@ pub const DemoCanvas = struct {
     
 
     pub fn getBasicGameDemoPaintable(self: *Self) ?*StatePaintable {
-        return self.basicGameDemoPaintable;
+        return Inheritance.upcast(?*StatePaintable, self.basicGameDemoPaintable);
     }
     
 
@@ -957,8 +963,8 @@ pub const DemoCanvas = struct {
     
 
     pub fn isSingleThread(self: *Self) bool {
-        _ = self;
-        return Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed() or SWTUtil.isSWT;
+        _ = &self;
+        return Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed() or (jclinit_N86281: { Inheritance.clinit(SWTUtil); break :jclinit_N86281 SWTUtil.isSWT; });
     }
     
 
@@ -974,12 +980,12 @@ pub const DemoCanvas = struct {
     
 
     pub fn getGameInitializationInterfaceFactoryInterface(self: *Self) ?*BasicBuildGameInitializerFactory {
-        return self.gameInitializationInterfaceFactoryInterface;
+        return Inheritance.upcast(?*BasicBuildGameInitializerFactory, self.gameInitializationInterfaceFactoryInterface);
     }
     
 
     pub fn getType(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         return DemoCanvas.TYPE;
     }
     

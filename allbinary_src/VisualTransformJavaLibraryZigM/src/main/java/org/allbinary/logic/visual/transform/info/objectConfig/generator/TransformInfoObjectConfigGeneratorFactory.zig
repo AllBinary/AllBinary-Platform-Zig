@@ -22,10 +22,13 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 const InputOutputTypeData = @import("org/allbinary/logic/io/InputOutputTypeData.zig").InputOutputTypeData;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const BasicGenerator = @import("org/allbinary/logic/visual/transform/info/objectConfig/generator/BasicGenerator.zig").BasicGenerator;
 const StoreFileGenerator = @import("org/allbinary/logic/visual/transform/info/objectConfig/generator/StoreFileGenerator.zig").StoreFileGenerator;
 const TransformInfoObjectConfigGenerator = @import("org/allbinary/logic/visual/transform/info/objectConfig/generator/TransformInfoObjectConfigGenerator.zig").TransformInfoObjectConfigGenerator;
 const TransformInfoObjectConfigGeneratorFactoryInterface = @import("org/allbinary/logic/visual/transform/info/objectConfig/generator/TransformInfoObjectConfigGeneratorFactoryInterface.zig").TransformInfoObjectConfigGeneratorFactoryInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfoObjectConfigGeneratorFactory = struct {
     const Self = @This();
@@ -33,11 +36,18 @@ pub const TransformInfoObjectConfigGeneratorFactory = struct {
     pub const java_interfaces = .{ TransformInfoObjectConfigGeneratorFactoryInterface };
     logUtil: ?*LogUtil = null,
     // Implements TransformInfoObjectConfigGeneratorFactoryInterface
-    var instance: ?*TransformInfoObjectConfigGeneratorFactory = undefined;
+    var instance: ?*TransformInfoObjectConfigGeneratorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TransformInfoObjectConfigGeneratorFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,31 +56,39 @@ pub const TransformInfoObjectConfigGeneratorFactory = struct {
     
 
     pub fn getInstance() ?*TransformInfoObjectConfigGeneratorFactory {
-        return Inheritance.upcast(?*TransformInfoObjectConfigGeneratorFactory, TransformInfoObjectConfigGeneratorFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TransformInfoObjectConfigGeneratorFactory, Inheritance.upcast(?*TransformInfoObjectConfigGeneratorFactory, TransformInfoObjectConfigGeneratorFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     // throws Exception
     pub fn getInstance1(self: *Self, transformInfoInterface: ?*TransformInfoInterface) ?*TransformInfoObjectConfigGenerator {
-        const @"type": ?*String = Inheritance.cast(?*String, Inheritance.receiverOf(Inheritance.receiver(transformInfoInterface.?, "getObjectConfigInterface").getObjectConfigInterface().?, "getOutputTypeName").getOutputTypeName());
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        const @"type": ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.receiverOf(Inheritance.receiver(transformInfoInterface.?, "getObjectConfigInterface").getObjectConfigInterface().?, "getOutputTypeName").getOutputTypeName()));
+        if (Inheritance.call((jclinit_N66091: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66091 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Generating Instance for type: "), @"type"), self, commonStrings.?.GET_INSTANCE });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Generating Instance for type: "), @"type"), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
         }
-        if (@"type" == null or Inheritance.call(@"type".?, "compareTo", .{ InputOutputTypeData.getInstance().?.RESPONSE }) == 0 or Inheritance.receiver(transformInfoInterface.?, "isChild").isChild()) {
+        if (Object.isNull(@"type") or Inheritance.call(@"type".?, "compareTo", .{ Inheritance.fieldPointer(InputOutputTypeData.getInstance().?, "RESPONSE").* }) == 0 or Inheritance.receiver(transformInfoInterface.?, "isChild").isChild()) {
             return Inheritance.upcast(?*TransformInfoObjectConfigGenerator, BasicGenerator.create());
-        } else if (Inheritance.call(@"type".?, "compareTo", .{ InputOutputTypeData.getInstance().?.FILE }) == 0) {
+        } else if (Inheritance.call(@"type".?, "compareTo", .{ Inheritance.fieldPointer(InputOutputTypeData.getInstance().?, "FILE").* }) == 0) {
             return Inheritance.upcast(?*TransformInfoObjectConfigGenerator, Inheritance.callStatic(StoreFileGenerator, "create1", .{ transformInfoInterface }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Such TransformInfoObjectConfigGenerator Type"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such TransformInfoObjectConfigGenerator Type") }; break :exception error.Exception; }});
         }
     }
 };

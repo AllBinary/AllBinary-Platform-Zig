@@ -27,11 +27,11 @@ pub const ColorAtActionScriptConditionInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getPointFn: *const fn (pointer: *anyopaque) ?*Point,
-    setPointFn: *const fn (pointer: *anyopaque, point: ?*Point) void,
-    getColorRangeInterfaceFn: *const fn (pointer: *anyopaque) ?*ColorRangeInterface,
-    setColorRangeInterfaceFn: *const fn (pointer: *anyopaque, colorRangeInterface: ?*ColorRangeInterface) void,
-    logFn: *const fn (pointer: *anyopaque) void,
+    getPointFn: *const fn (interface_pointer: *anyopaque) ?*Point,
+    setPointFn: *const fn (interface_pointer: *anyopaque, point: ?*Point) void,
+    getColorRangeInterfaceFn: *const fn (interface_pointer: *anyopaque) ?*ColorRangeInterface,
+    setColorRangeInterfaceFn: *const fn (interface_pointer: *anyopaque, colorRangeInterface: ?*ColorRangeInterface) void,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn getPoint(self: *Self) ?*Point {
         return self.getPointFn(self.pointer);
@@ -59,30 +59,31 @@ pub const ColorAtActionScriptConditionInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getPoint(pointer: *anyopaque) ?*Point {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPoint(interface_pointer: *anyopaque) ?*Point {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Point, Inheritance.receiver(implementation, "getPoint").getPoint());
             }
-            fn setPoint(pointer: *anyopaque, point: ?*Point) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPoint").setPoint(point);
+            fn setPoint(interface_pointer: *anyopaque, point: ?*Point) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPoint", .{ point });
             }
-            fn getColorRangeInterface(pointer: *anyopaque) ?*ColorRangeInterface {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getColorRangeInterface(interface_pointer: *anyopaque) ?*ColorRangeInterface {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*ColorRangeInterface, Inheritance.receiver(implementation, "getColorRangeInterface").getColorRangeInterface());
             }
-            fn setColorRangeInterface(pointer: *anyopaque, colorRangeInterface: ?*ColorRangeInterface) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setColorRangeInterface").setColorRangeInterface(colorRangeInterface);
+            fn setColorRangeInterface(interface_pointer: *anyopaque, colorRangeInterface: ?*ColorRangeInterface) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setColorRangeInterface", .{ colorRangeInterface });
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
         };

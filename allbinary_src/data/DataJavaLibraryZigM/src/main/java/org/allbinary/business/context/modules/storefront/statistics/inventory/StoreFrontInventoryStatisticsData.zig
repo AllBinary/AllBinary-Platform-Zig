@@ -25,11 +25,18 @@ pub const StoreFrontInventoryStatisticsData = struct {
     NAME: ?*String = null,
     NUMBEROFITEMS: ?*String = null,
     TOTALVALUE: ?*String = null,
-    var instance: ?*StoreFrontInventoryStatisticsData = undefined;
+    var instance: ?*StoreFrontInventoryStatisticsData = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StoreFrontInventoryStatisticsData.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,15 +47,23 @@ pub const StoreFrontInventoryStatisticsData = struct {
     
 
     pub fn getInstance() ?*StoreFrontInventoryStatisticsData {
-        return Inheritance.upcast(?*StoreFrontInventoryStatisticsData, StoreFrontInventoryStatisticsData.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StoreFrontInventoryStatisticsData, Inheritance.upcast(?*StoreFrontInventoryStatisticsData, StoreFrontInventoryStatisticsData.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
 };
 

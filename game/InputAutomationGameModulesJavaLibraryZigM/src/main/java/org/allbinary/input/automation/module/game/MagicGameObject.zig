@@ -24,6 +24,7 @@ const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const MagicGameObjectInterface = @import("org/allbinary/input/automation/module/game/MagicGameObjectInterface.zig").MagicGameObjectInterface;
 const MeteredGameObject = @import("org/allbinary/input/automation/module/game/MeteredGameObject.zig").MeteredGameObject;
 const Integer = @import("java/lang/Integer.zig").Integer;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MagicGameObject = struct {
     const Self = @This();
@@ -41,18 +42,24 @@ pub const MagicGameObject = struct {
     pub fn create4(bufferedImage: []?*BufferedImage, minX: ?*Integer, maxX: ?*Integer, y: ?*Integer) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(MeteredGameObject, "create4", .{ bufferedImage, minX, maxX, y }).*;
+        Inheritance.setDynamic(this);
+        this.jinit4(bufferedImage, minX, maxX, y);
+        return this;
+    }
+
+    pub fn jinit4(this: *Self, bufferedImage: []?*BufferedImage, minX: ?*Integer, maxX: ?*Integer, y: ?*Integer) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ bufferedImage, minX, maxX, y });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.MP_LABEL });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.base.toString() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ String.valueOf(&self.base) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

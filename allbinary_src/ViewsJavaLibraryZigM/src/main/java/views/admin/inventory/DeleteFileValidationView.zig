@@ -31,6 +31,7 @@ const Document = @import("org/w3c/dom/Document.zig").Document;
 const Node = @import("org/w3c/dom/Node.zig").Node;
 const InventoryItemView = @import("views/admin/inventory/InventoryItemView.zig").InventoryItemView;
 const Boolean = @import("java/lang/Boolean.zig").Boolean;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const DeleteFileValidationView = struct {
     const Self = @This();
@@ -47,49 +48,55 @@ pub const DeleteFileValidationView = struct {
     pub fn create1(transformInfoInterface: ?*TransformInfoInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(InventoryItemView, "create2", .{ transformInfoInterface, StringUtil.getInstance().?.EMPTY_STRING }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(transformInfoInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, transformInfoInterface: ?*TransformInfoInterface) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create2", .{ transformInfoInterface, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         this.initFields();
         _ = this.getFormData();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn getFormData(self: *Self) void {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.callStatic(RequestParams, "create1", .{ Inheritance.fieldPointer(self, "request").* }).toHashMap());
-        if (hashMap == null) {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("No Request Params Found"); break :exception error.Exception; }});
+        if (Object.isNull(hashMap)) {
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Request Params Found") }; break :exception error.Exception; }});
         }
-        self.id = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(self, "basicItemData").*.?.ID }));
+        self.id = Inheritance.upcast(@TypeOf(self.id), Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "basicItemData").*.?, "ID").* })));
     }
     
 
     pub fn isValid(self: *Self) ?*Boolean {
         { // try
-            if (self.id == null or !Inheritance.call(StringValidationUtil.getInstance().?, "isNumber", .{ self.id })) {
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            if (Object.isNull(self.id) or !Inheritance.call(StringValidationUtil.getInstance().?, "isNumber", .{ self.id })) {
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66406: { Inheritance.clinit(Boolean); break :jclinit_N66406 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
             Inheritance.fieldPointer(self, "itemInterface").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "itemInterface").*), Inheritance.call(Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance().?, "getItem", .{ self.id }));
-            if (Inheritance.fieldPointer(self, "itemInterface").* == null) {
-                return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            if (Object.isNull(Inheritance.fieldPointer(self, "itemInterface").*)) {
+                return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66517: { Inheritance.clinit(Boolean); break :jclinit_N66517 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
             }
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66538: { Inheritance.clinit(Boolean); break :jclinit_N66538 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
         // catch (Exception e):
-//             return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+//             return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66570: { Inheritance.clinit(Boolean); break :jclinit_N66570 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
     pub fn toValidationInfoDoc(self: *Self) ?*Document {
-        _ = self;
+        _ = &self;
         return null;
     }
     
 
     pub fn toValidationInfoNode(self: *Self, document: ?*Document) ?*Node {
         _ = document;
-        _ = self;
+        _ = &self;
         return null;
     }
     
@@ -97,16 +104,22 @@ pub const DeleteFileValidationView = struct {
     pub fn validationInfo(self: *Self) ?*String {
         { // try
             const stringBuffer: ?*StringMaker = StringMaker.create();
-            if (self.id == null or !Inheritance.call(StringValidationUtil.getInstance().?, "isNumber", .{ self.id })) {
+            if (Object.isNull(self.id) or !Inheritance.call(StringValidationUtil.getInstance().?, "isNumber", .{ self.id })) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Id is not valid.<br />") });
             }
-            if (Inheritance.call(Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance().?, "getItem", .{ self.id }) == null) {
+            if (Object.isNull(Inheritance.call(Inheritance.receiverOf(InventoryEntityFactory.getInstance().?, "getInventoryEntityInstance").getInventoryEntityInstance().?, "getItem", .{ self.id }))) {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Item does not exist.<br />") });
             }
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         }
         // catch (Exception e):
 //             return String.literal("Unkown Validation Error.<br />");
+    }
+    
+
+    // throws Exception
+    pub fn getTransformInfoInterface(self: *Self) ?*TransformInfoInterface {
+        return Inheritance.upcast(?*TransformInfoInterface, Inheritance.receiver(&self.base, "getTransformInfoInterface").getTransformInfoInterface());
     }
 };
 

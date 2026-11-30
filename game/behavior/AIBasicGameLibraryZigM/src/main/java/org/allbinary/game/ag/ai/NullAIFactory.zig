@@ -29,17 +29,31 @@ pub const NullAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.NullAIFactory";
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
-    var NULL_AI: ?*NullAI = undefined;
+    var NULL_AI: ?*NullAI = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_AI = NullAI.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
@@ -47,13 +61,14 @@ pub const NullAIFactory = struct {
         _ = hashtable;
         _ = ownerLayerInterface;
         _ = gameInput;
-        _ = self;
-        return Inheritance.upcast(?*ArtificialIntelligenceInterface, NullAIFactory.NULL_AI);
+        _ = &self;
+        return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.upcast(?*ArtificialIntelligenceInterface, NullAIFactory.NULL_AI));
     }
     
 
     pub fn getInstance() ?*ArtificialIntelligenceInterface {
-        return Inheritance.upcast(?*ArtificialIntelligenceInterface, NullAIFactory.NULL_AI);
+        Self.jclinit();
+        return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.upcast(?*ArtificialIntelligenceInterface, NullAIFactory.NULL_AI));
     }
 };
 

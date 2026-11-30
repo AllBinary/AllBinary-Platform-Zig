@@ -38,18 +38,25 @@ pub const ImageCopyUtil = struct {
     gameFeatureFactory: ?*GameFeatureFactory = null,
     features: ?*Features = null,
     NO_COPY: ?*String = null,
-    var instance: ?*ImageCopyUtil = undefined;
+    var instance: ?*ImageCopyUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ImageCopyUtil.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         this.imageCreationUtil = Inheritance.upcast(?*ImageCreationUtil, ImageCreationUtil.getInstance());
-        this.anchor = Anchor.TOP_LEFT;
+        this.anchor = (jclinit_N66079: { Inheritance.clinit(Anchor); break :jclinit_N66079 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
         this.gameFeatureFactory = Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.getInstance());
         this.features = Inheritance.upcast(?*Features, Features.getInstance());
         this.NO_COPY = String.literal("J2ME does not need to copy images after initial loading");
@@ -57,15 +64,23 @@ pub const ImageCopyUtil = struct {
     
 
     pub fn getInstance() ?*ImageCopyUtil {
-        return Inheritance.upcast(?*ImageCopyUtil, ImageCopyUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ImageCopyUtil, Inheritance.upcast(?*ImageCopyUtil, ImageCopyUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -79,14 +94,14 @@ pub const ImageCopyUtil = struct {
     pub fn createImage(self: *Self, originalImage: ?*Image) ?*Image {
         if (!Inheritance.call(self.features.?, "isFeature", .{ Inheritance.fieldPointer(self.gameFeatureFactory.?, "POST_IMAGE_LOADING_MODIFICATION").* })) {
             _ = Inheritance.call(self.logUtil.?, "put", .{ self.NO_COPY, self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, error.Exception });
-            return originalImage;
+            return Inheritance.upcast(?*Image, originalImage);
         }
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCreationUtil.?, "createImageWH", .{ originalImage.?.getWidth(), originalImage.?.getHeight() }));
         if (image.?.isMutable()) {
             _ = Inheritance.call(image.?.getGraphics().?, "drawImage", .{ originalImage, 0, 0, self.anchor });
-            return image;
+            return Inheritance.upcast(?*Image, image);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Mutable"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Mutable") }; break :exception error.Exception; }});
         }
     }
     
@@ -95,7 +110,7 @@ pub const ImageCopyUtil = struct {
     pub fn createImageScale(self: *Self, originalImage: ?*Image, canvasScale: f32, resize: bool) ?*Image {
         if (!Inheritance.call(self.features.?, "isFeature", .{ Inheritance.fieldPointer(self.gameFeatureFactory.?, "POST_IMAGE_LOADING_MODIFICATION").* })) {
             _ = Inheritance.call(self.logUtil.?, "put", .{ self.NO_COPY, self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, error.Exception });
-            return originalImage;
+            return Inheritance.upcast(?*Image, originalImage);
         }
         var newWidth: i32 = Inheritance.number(i32, (Inheritance.number(f32, originalImage.?.getWidth()) * canvasScale));
         var newHeight: i32 = Inheritance.number(i32, (Inheritance.number(f32, originalImage.?.getHeight()) * canvasScale));
@@ -109,13 +124,13 @@ pub const ImageCopyUtil = struct {
         }
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCreationUtil.?, "createImageWH", .{ newWidth, newHeight }));
         if (image.?.isMutable()) {
-            const halfWidthDelta: i32 = (divide_N67326: { const left_N67326 = (Inheritance.arithmetic(.subtract, newWidth, originalImage.?.getWidth())); const right_N67326 = 2; break :divide_N67326 if (comptime @typeInfo(@TypeOf(left_N67326)) == .int or @TypeOf(left_N67326) == comptime_int) @divTrunc(left_N67326, right_N67326) else left_N67326 / right_N67326; });
-            const halfHeightDelta: i32 = (divide_N67398: { const left_N67398 = (Inheritance.arithmetic(.subtract, newHeight, originalImage.?.getHeight())); const right_N67398 = 2; break :divide_N67398 if (comptime @typeInfo(@TypeOf(left_N67398)) == .int or @TypeOf(left_N67398) == comptime_int) @divTrunc(left_N67398, right_N67398) else left_N67398 / right_N67398; });
+            const halfWidthDelta: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, newWidth, originalImage.?.getWidth())), 2);
+            const halfHeightDelta: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, newHeight, originalImage.?.getHeight())), 2);
             const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, image.?.getGraphics());
             _ = Inheritance.call(graphics.?, "drawImage", .{ originalImage, halfWidthDelta, halfHeightDelta, self.anchor });
-            return image;
+            return Inheritance.upcast(?*Image, image);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.literal("Not Mutable"); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Mutable") }; break :exception error.Exception; }});
         }
     }
 };

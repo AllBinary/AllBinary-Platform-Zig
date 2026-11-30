@@ -38,11 +38,19 @@ pub const RaceTrackGeographicMapCellTypeFactory = struct {
     START_LINE_ROAD_CELL_TYPE: ?*RaceTrackGeographicMapCellType = null,
     DEFAULT_FINISH_LINE_ROAD_CELL_TYPE: ?*RaceTrackGeographicMapCellType = null,
     FINISH_LINE_ROAD_CELL_TYPE: ?*GeographicMapCellType = null,
-    var instanceC: ?*RaceTrackGeographicMapCellTypeFactory = undefined;
+    var instanceC: ?*RaceTrackGeographicMapCellTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = RaceTrackGeographicMapCellTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(GeographicMapCellTypeFactory);
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -56,31 +64,39 @@ pub const RaceTrackGeographicMapCellTypeFactory = struct {
         
         
         
-        this.FINISH_LINE_ROAD_CELL_TYPE = Inheritance.upcast(?*GeographicMapCellType, GeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE);
+        this.FINISH_LINE_ROAD_CELL_TYPE = Inheritance.upcast(?*GeographicMapCellType, (jclinit_N66179: { Inheritance.clinit(GeographicMapCellType); break :jclinit_N66179 Inheritance.Declaring(GeographicMapCellType, "NULL_GEOGRAPHIC_MAP_CELL_TYPE").NULL_GEOGRAPHIC_MAP_CELL_TYPE; }));
     }
     
 
     pub fn getInstance() ?*RaceTrackGeographicMapCellTypeFactory {
-        return Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, RaceTrackGeographicMapCellTypeFactory.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, RaceTrackGeographicMapCellTypeFactory.instanceC));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = GeographicMapCellTypeFactory.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const raceTrackGeographicMapCellTypes: ?*RaceTrackGeographicMapCellTypes = Inheritance.upcast(?*RaceTrackGeographicMapCellTypes, RaceTrackGeographicMapCellTypes.getInstance());
-        this.BOTTOM_LEFT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.BOTTOM_LEFT_TURN_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.BOTTOM_LEFT_TURN_ROAD_CELL_TYPE);
-        this.BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE);
-        this.TOP_LEFT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.TOP_LEFT_TURN_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.TOP_LEFT_TURN_ROAD_CELL_TYPE);
-        this.TOP_RIGHT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.TOP_RIGHT_TURN_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.TOP_RIGHT_TURN_ROAD_CELL_TYPE);
-        this.HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE);
-        this.VERTICAL_STRAIGHT_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.VERTICAL_STRAIGHT_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.VERTICAL_STRAIGHT_ROAD_CELL_TYPE);
-        this.START_LINE_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.START_LINE_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.START_LINE_ROAD_CELL_TYPE);
-        this.DEFAULT_FINISH_LINE_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.DEFAULT_FINISH_LINE_ROAD_CELL_TYPE), raceTrackGeographicMapCellTypes.?.DEFAULT_FINISH_LINE_ROAD_CELL_TYPE);
+        this.BOTTOM_LEFT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.BOTTOM_LEFT_TURN_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "BOTTOM_LEFT_TURN_ROAD_CELL_TYPE").*);
+        this.BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE").*);
+        this.TOP_LEFT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.TOP_LEFT_TURN_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "TOP_LEFT_TURN_ROAD_CELL_TYPE").*);
+        this.TOP_RIGHT_TURN_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.TOP_RIGHT_TURN_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "TOP_RIGHT_TURN_ROAD_CELL_TYPE").*);
+        this.HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "HORIZONTAL_STRAIGHT_ROAD_CELL_TYPE").*);
+        this.VERTICAL_STRAIGHT_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.VERTICAL_STRAIGHT_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "VERTICAL_STRAIGHT_ROAD_CELL_TYPE").*);
+        this.START_LINE_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.START_LINE_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "START_LINE_ROAD_CELL_TYPE").*);
+        this.DEFAULT_FINISH_LINE_ROAD_CELL_TYPE = Inheritance.upcast(@TypeOf(this.DEFAULT_FINISH_LINE_ROAD_CELL_TYPE), Inheritance.fieldPointer(raceTrackGeographicMapCellTypes.?, "DEFAULT_FINISH_LINE_ROAD_CELL_TYPE").*);
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

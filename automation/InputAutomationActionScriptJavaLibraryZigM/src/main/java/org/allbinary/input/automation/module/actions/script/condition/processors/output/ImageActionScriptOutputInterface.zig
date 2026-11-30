@@ -29,13 +29,13 @@ pub const ImageActionScriptOutputInterface = struct {
     object: Object,
     base: ProfileActionScriptOutputInterface,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getImageTypesFn: *const fn (pointer: *anyopaque) ?*ImageTypes,
-    setImageTypesFn: *const fn (pointer: *anyopaque, imageTypes: ?*ImageTypes) void,
-    isSavedFn: *const fn (pointer: *anyopaque) bool,
-    setSavedFn: *const fn (pointer: *anyopaque, saved: bool) void,
-    isDisplayFn: *const fn (pointer: *anyopaque) bool,
-    setDisplayFn: *const fn (pointer: *anyopaque, display: bool) void,
-    logFn: *const fn (pointer: *anyopaque) void,
+    getImageTypesFn: *const fn (interface_pointer: *anyopaque) ?*ImageTypes,
+    setImageTypesFn: *const fn (interface_pointer: *anyopaque, imageTypes: ?*ImageTypes) void,
+    isSavedFn: *const fn (interface_pointer: *anyopaque) bool,
+    setSavedFn: *const fn (interface_pointer: *anyopaque, saved: bool) void,
+    isDisplayFn: *const fn (interface_pointer: *anyopaque) bool,
+    setDisplayFn: *const fn (interface_pointer: *anyopaque, display: bool) void,
+    logFn: *const fn (interface_pointer: *anyopaque) void,
 
     pub fn getImageTypes(self: *Self) ?*ImageTypes {
         return self.getImageTypesFn(self.pointer);
@@ -71,38 +71,39 @@ pub const ImageActionScriptOutputInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getImageTypes(pointer: *anyopaque) ?*ImageTypes {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getImageTypes(interface_pointer: *anyopaque) ?*ImageTypes {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*ImageTypes, Inheritance.receiver(implementation, "getImageTypes").getImageTypes());
             }
-            fn setImageTypes(pointer: *anyopaque, imageTypes: ?*ImageTypes) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setImageTypes").setImageTypes(imageTypes);
+            fn setImageTypes(interface_pointer: *anyopaque, imageTypes: ?*ImageTypes) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setImageTypes", .{ imageTypes });
             }
-            fn isSaved(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isSaved(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isSaved").isSaved();
             }
-            fn setSaved(pointer: *anyopaque, saved: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setSaved").setSaved(saved);
+            fn setSaved(interface_pointer: *anyopaque, saved: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setSaved", .{ saved });
             }
-            fn isDisplay(pointer: *anyopaque) bool {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn isDisplay(interface_pointer: *anyopaque) bool {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "isDisplay").isDisplay();
             }
-            fn setDisplay(pointer: *anyopaque, display: bool) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setDisplay").setDisplay(display);
+            fn setDisplay(interface_pointer: *anyopaque, display: bool) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setDisplay", .{ display });
             }
-            fn log(pointer: *anyopaque) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn log(interface_pointer: *anyopaque) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.receiver(implementation, "log").log();
             }
         };

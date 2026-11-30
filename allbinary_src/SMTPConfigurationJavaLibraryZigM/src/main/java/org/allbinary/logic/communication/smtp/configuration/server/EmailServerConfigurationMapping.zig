@@ -25,6 +25,7 @@ const TableMappingInterface = @import("org/allbinary/data/tables/TableMappingInt
 const StdUtil = @import("org/allbinary/logic/StdUtil.zig").StdUtil;
 const EmailServerConfigurationData = @import("org/allbinary/logic/communication/smtp/configuration/server/EmailServerConfigurationData.zig").EmailServerConfigurationData;
 const EmailServerConfigurationInterface = @import("org/allbinary/logic/communication/smtp/configuration/server/EmailServerConfigurationInterface.zig").EmailServerConfigurationInterface;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const EmailServerConfigurationMapping = struct {
     const Self = @This();
@@ -41,25 +42,31 @@ pub const EmailServerConfigurationMapping = struct {
     pub fn create1(emailServerConfigurationInterface: ?*EmailServerConfigurationInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(emailServerConfigurationInterface);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, emailServerConfigurationInterface: ?*EmailServerConfigurationInterface) void {
+        _ = &this;
         this.initFields();
         this.emailServerConfigurationInterface = emailServerConfigurationInterface;
-        return this;
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ EmailServerConfigurationData.SERVER, self.emailServerConfigurationInterface.?.getSmtpServer() });
-        _ = Inheritance.call(hashMap.?, "put", .{ EmailServerConfigurationData.ACCOUNT, self.emailServerConfigurationInterface.?.getAccountName() });
-        _ = Inheritance.call(hashMap.?, "put", .{ EmailServerConfigurationData.PASSWORD, self.emailServerConfigurationInterface.?.getPassword() });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65913: { Inheritance.clinit(EmailServerConfigurationData); break :jclinit_N65913 Inheritance.Declaring(EmailServerConfigurationData, "SERVER").SERVER; }), self.emailServerConfigurationInterface.?.getSmtpServer() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N65971: { Inheritance.clinit(EmailServerConfigurationData); break :jclinit_N65971 Inheritance.Declaring(EmailServerConfigurationData, "ACCOUNT").ACCOUNT; }), self.emailServerConfigurationInterface.?.getAccountName() });
+        _ = Inheritance.call(hashMap.?, "put", .{ (jclinit_N66029: { Inheritance.clinit(EmailServerConfigurationData); break :jclinit_N66029 Inheritance.Declaring(EmailServerConfigurationData, "PASSWORD").PASSWORD; }), self.emailServerConfigurationInterface.?.getPassword() });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
     // throws Exception
     pub fn getKey(self: *Self) ?Object {
-        _ = self;
-        return Inheritance.upcast(?Object, EmailServerConfigurationData.NAME);
+        _ = &self;
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, (jclinit_N66112: { Inheritance.clinit(EmailServerConfigurationData); break :jclinit_N66112 Inheritance.Declaring(EmailServerConfigurationData, "NAME").NAME; })));
     }
     
 
@@ -67,7 +74,7 @@ pub const EmailServerConfigurationMapping = struct {
     pub fn toVector(self: *Self) ?*BasicArrayList {
         const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         _ = Inheritance.call(vector.?, "add", .{ self.emailServerConfigurationInterface.?.getSmtpServer() });
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
 };
 

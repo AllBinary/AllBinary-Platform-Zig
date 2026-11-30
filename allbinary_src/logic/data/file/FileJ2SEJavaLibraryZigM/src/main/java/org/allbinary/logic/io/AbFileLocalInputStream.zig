@@ -32,9 +32,15 @@ pub const AbFileLocalInputStream = struct {
     pub fn create1(file: ?*AbFile) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(AbFileInputStream, "create1", .{ Inheritance.receiverOf(Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }).?, "getPath").getPath() }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(file);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, file: ?*AbFile) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.receiverOf(Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }).?, "getPath").getPath() });
+        Inheritance.bindOverrides(this);
     }
 };
 

@@ -18,7 +18,7 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const Image = @import("javax/microedition/lcdui/Image.zig").Image;
+const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicColor;
 const ImageModifierUtil = @import("org/allbinary/media/image/ImageModifierUtil.zig").ImageModifierUtil;
 const ModifierBaseProcessor = @import("org/allbinary/animation/image/ModifierBaseProcessor.zig").ModifierBaseProcessor;
@@ -27,29 +27,45 @@ pub const ChangeColorProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.ChangeColorProcessor";
     base: ModifierBaseProcessor = undefined,
-    var instanceC: ?*ChangeColorProcessor = undefined;
+    var instanceC: ?*ChangeColorProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instanceC = ChangeColorProcessor.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        Inheritance.clinit(ModifierBaseProcessor);
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = ModifierBaseProcessor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn getInstance() ?*ChangeColorProcessor {
-        return Inheritance.upcast(?*ChangeColorProcessor, ChangeColorProcessor.instanceC);
+        Self.jclinit();
+        return Inheritance.upcast(?*ChangeColorProcessor, Inheritance.upcast(?*ChangeColorProcessor, ChangeColorProcessor.instanceC));
     }
     
 
     pub fn updateColor(self: *Self, imageModifierUtil: ?*ImageModifierUtil, originalImage: ?*Image, imageToShow: ?*Image, index: i32, basicColor: ?*BasicColor) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.call(imageModifierUtil.?, "changeColor", .{ originalImage, imageToShow, index, basicColor });
     }
 };

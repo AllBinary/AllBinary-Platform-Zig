@@ -19,7 +19,7 @@ const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
 const HashMap = @import("java/util/HashMap.zig").HashMap;
-// const Set = @import("java/util/Set.zig").Set;
+const Set = @import("java/util/Set.zig").Set;
 const Money = @import("org/allbinary/business/user/commerce/money/Money.zig").Money;
 const MoneyException = @import("org/allbinary/business/user/commerce/money/MoneyException.zig").MoneyException;
 const Integer = @import("java/lang/Integer.zig").Integer;
@@ -31,15 +31,15 @@ pub const BasketInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    addItemFn: *const fn (pointer: *anyopaque, id: ?*String, num: ?*String) void,
-    removeItemFn: *const fn (pointer: *anyopaque, id: ?*String) void,
-    adjustItemFn: *const fn (pointer: *anyopaque, id: ?*String, num: ?*String) void,
-    getTotalWeightFn: *const fn (pointer: *anyopaque) ?*String,
-    getNumberOfItemsFn: *const fn (pointer: *anyopaque) ?*Integer,
-    getIdsFn: *const fn (pointer: *anyopaque) ?*Set,
-    getItemsFn: *const fn (pointer: *anyopaque) ?*HashMap,
-    getNumberOfFn: *const fn (pointer: *anyopaque, product: ?*String) ?*Integer,
-    getSubTotalFn: *const fn (pointer: *anyopaque) ?*Money,
+    addItemFn: *const fn (interface_pointer: *anyopaque, id: ?*String, num: ?*String) void,
+    removeItemFn: *const fn (interface_pointer: *anyopaque, id: ?*String) void,
+    adjustItemFn: *const fn (interface_pointer: *anyopaque, id: ?*String, num: ?*String) void,
+    getTotalWeightFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getNumberOfItemsFn: *const fn (interface_pointer: *anyopaque) ?*Integer,
+    getIdsFn: *const fn (interface_pointer: *anyopaque) ?*Set,
+    getItemsFn: *const fn (interface_pointer: *anyopaque) ?*HashMap,
+    getNumberOfFn: *const fn (interface_pointer: *anyopaque, product: ?*String) ?*Integer,
+    getSubTotalFn: *const fn (interface_pointer: *anyopaque) ?*Money,
 
     pub fn addItem(self: *Self, id: ?*String, num: ?*String) void {
         return self.addItemFn(self.pointer, id, num);
@@ -83,46 +83,47 @@ pub const BasketInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn addItem(pointer: *anyopaque, id: ?*String, num: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "addItem").addItem(id, num);
+            fn addItem(interface_pointer: *anyopaque, id: ?*String, num: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "addItem", .{ id, num });
             }
-            fn removeItem(pointer: *anyopaque, id: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "removeItem").removeItem(id);
+            fn removeItem(interface_pointer: *anyopaque, id: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "removeItem", .{ id });
             }
-            fn adjustItem(pointer: *anyopaque, id: ?*String, num: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "adjustItem").adjustItem(id, num);
+            fn adjustItem(interface_pointer: *anyopaque, id: ?*String, num: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "adjustItem", .{ id, num });
             }
-            fn getTotalWeight(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getTotalWeight(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTotalWeight").getTotalWeight());
             }
-            fn getNumberOfItems(pointer: *anyopaque) ?*Integer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getNumberOfItems(interface_pointer: *anyopaque) ?*Integer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Integer, Inheritance.receiver(implementation, "getNumberOfItems").getNumberOfItems());
             }
-            fn getIds(pointer: *anyopaque) ?*Set {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getIds(interface_pointer: *anyopaque) ?*Set {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Set, Inheritance.receiver(implementation, "getIds").getIds());
             }
-            fn getItems(pointer: *anyopaque) ?*HashMap {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getItems(interface_pointer: *anyopaque) ?*HashMap {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*HashMap, Inheritance.receiver(implementation, "getItems").getItems());
             }
-            fn getNumberOf(pointer: *anyopaque, product: ?*String) ?*Integer {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.upcast(?*Integer, Inheritance.receiver(implementation, "getNumberOf").getNumberOf(product));
+            fn getNumberOf(interface_pointer: *anyopaque, product: ?*String) ?*Integer {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.upcast(?*Integer, Inheritance.call(implementation, "getNumberOf", .{ product }));
             }
-            fn getSubTotal(pointer: *anyopaque) ?*Money {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getSubTotal(interface_pointer: *anyopaque) ?*Money {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*Money, Inheritance.receiver(implementation, "getSubTotal").getSubTotal());
             }
         };

@@ -35,11 +35,18 @@ pub const SmallIntegerSingletonFactory = struct {
     MIN: i32 = 0,
     lastMin: i32 = 0,
     lastNegativeMin: i32 = 0,
-    var instance: ?*SmallIntegerSingletonFactory = undefined;
+    var instance: ?*SmallIntegerSingletonFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = SmallIntegerSingletonFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,7 +61,8 @@ pub const SmallIntegerSingletonFactory = struct {
     
 
     pub fn getInstance() ?*SmallIntegerSingletonFactory {
-        return Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*SmallIntegerSingletonFactory, Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.instance));
     }
     
 
@@ -81,7 +89,7 @@ pub const SmallIntegerSingletonFactory = struct {
     
 
     pub fn getMinAllowed(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         if (J2MEUtil.isJ2ME()) {
             return 0;
         } else {
@@ -139,11 +147,18 @@ pub const SmallIntegerSingletonFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "initWithRange", .{ 23, 0 });
-        return this;
     }
     
 
@@ -165,7 +180,7 @@ pub const SmallIntegerSingletonFactory = struct {
         if (Object.isNull(integer)) {
             integer = Inheritance.callStatic(Integer, "create1", .{ index });
         }
-        return integer;
+        return Inheritance.upcast(?*Integer, integer);
     }
     
 

@@ -29,15 +29,21 @@ pub const AllAnimationsEverywhereTileMapPlacementVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = TileMapPlacementVisitor.create().*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn visit(self: *Self, lastMap: ?*TiledMap, mapData: [][]i32) void {
         _ = lastMap;
-        _ = self;
+        _ = &self;
         const size: i32 = @as(i32, @intCast(mapData.len));
         const size2: i32 = @as(i32, @intCast(mapData[@intCast(0)].len)) - 7;
         {

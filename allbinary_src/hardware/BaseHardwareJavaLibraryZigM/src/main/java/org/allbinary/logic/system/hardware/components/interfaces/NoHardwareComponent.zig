@@ -26,22 +26,37 @@ pub const NoHardwareComponent = struct {
     pub const java_name = "org.allbinary.logic.system.hardware.components.interfaces.NoHardwareComponent";
     pub const java_interfaces = .{ HardwareComponentInterface };
     // Implements HardwareComponentInterface
-    var instance: ?*NoHardwareComponent = undefined;
+    var instance: ?*NoHardwareComponent = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = NoHardwareComponent.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance() ?*NoHardwareComponent {
-        return Inheritance.upcast(?*NoHardwareComponent, NoHardwareComponent.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*NoHardwareComponent, Inheritance.upcast(?*NoHardwareComponent, NoHardwareComponent.instance));
     }
     
 
@@ -54,8 +69,8 @@ pub const NoHardwareComponent = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        _ = self;
-        return Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*);
+        _ = &self;
+        return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").*));
     }
 };
 

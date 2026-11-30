@@ -34,9 +34,15 @@ pub const ComboSequenceAI = struct {
     pub fn create3(artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(SequenceAI, "create3", .{ artificialIntelligenceInterface, ownerLayerInterface, gameInput }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit3(artificialIntelligenceInterface, ownerLayerInterface, gameInput);
         return this;
+    }
+
+    pub fn jinit3(this: *Self, artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ artificialIntelligenceInterface, ownerLayerInterface, gameInput });
+        Inheritance.bindOverrides(this);
     }
     
 
@@ -48,7 +54,7 @@ pub const ComboSequenceAI = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             _ = Inheritance.call(self, "setIndex", .{ index });
-            _ = Inheritance.call(&self.base, "processAI", .{ allBinaryLayerManager });
+            _ = Inheritance.callSuper(&self.base, "processAI", .{ allBinaryLayerManager });
             }
         }
     }

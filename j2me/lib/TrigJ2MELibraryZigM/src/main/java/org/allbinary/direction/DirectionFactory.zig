@@ -40,11 +40,18 @@ pub const DirectionFactory = struct {
     TOP: ?*Direction = null,
     BOTTOM: ?*Direction = null,
     ALL_DIRECTION: ?*Direction = null,
-    var instance: ?*DirectionFactory = undefined;
+    var instance: ?*DirectionFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DirectionFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -66,13 +73,22 @@ pub const DirectionFactory = struct {
     
 
     pub fn getInstance() ?*DirectionFactory {
-        return Inheritance.upcast(?*DirectionFactory, DirectionFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*DirectionFactory, Inheritance.upcast(?*DirectionFactory, DirectionFactory.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
@@ -83,7 +99,6 @@ pub const DirectionFactory = struct {
         this.DOWN_LEFT = Inheritance.callStatic(Direction, "create4", .{ String.literal("DOWN LEFT"), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ this.DOWN.?.getOtherName() }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ this.LEFT.?.getOtherName() }))), 6, 0 });
         _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
         this.DOWN_RIGHT = Inheritance.callStatic(Direction, "create4", .{ String.literal("DOWN RIGHT"), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ this.DOWN.?.getOtherName() }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ this.RIGHT.?.getOtherName() }))), 7, 0 });
-        return this;
     }
 };
 

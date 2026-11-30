@@ -22,6 +22,7 @@ const Node = @import("org/w3c/dom/Node.zig").Node;
 const GraphicItemInterface = @import("org/allbinary/graphics/j2me/workarea/tools/GraphicItemInterface.zig").GraphicItemInterface;
 const LinesGraphicItem = @import("org/allbinary/graphics/j2me/workarea/tools/LinesGraphicItem.zig").LinesGraphicItem;
 const PointsDomUtil = @import("org/allbinary/graphics/j2me/workarea/tools/PointsDomUtil.zig").PointsDomUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const GraphicItemBuilder = struct {
     const Self = @This();
@@ -31,17 +32,23 @@ pub const GraphicItemBuilder = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     // throws Exception
     pub fn getInstance(node: ?*Node) ?*GraphicItemInterface {
         const graphicItemName: ?*String = Inheritance.upcast(?*String, node.?.getNodeName());
-        if (Inheritance.call(graphicItemName.?, "compareTo", .{ PointsDomUtil.getInstance().?.LINES }) == 0) {
+        if (Inheritance.call(graphicItemName.?, "compareTo", .{ Inheritance.fieldPointer(PointsDomUtil.getInstance().?, "LINES").* }) == 0) {
             return Inheritance.upcast(?*GraphicItemInterface, Inheritance.callStatic(LinesGraphicItem, "create1", .{ node }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = String.plus(String.literal("Graphic Item Does Not Exist: "), graphicItemName); break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Graphic Item Does Not Exist: "), graphicItemName) }; break :exception error.Exception; }});
         }
     }
 };

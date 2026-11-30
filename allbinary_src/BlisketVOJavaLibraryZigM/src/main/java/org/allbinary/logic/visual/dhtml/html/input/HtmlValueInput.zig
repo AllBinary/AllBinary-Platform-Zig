@@ -37,13 +37,19 @@ pub const HtmlValueInput = struct {
     pub fn create5(before: ?*String, @"type": ?*String, name: ?*String, value: ?*String, after: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(HtmlInput, "create4", .{ before, @"type", name, after }).*;
+        Inheritance.setDynamic(this);
+        this.jinit5(before, @"type", name, value, after);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, before: ?*String, @"type": ?*String, name: ?*String, value: ?*String, after: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create4", .{ before, @"type", name, after });
         this.initFields();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        this.value = Inheritance.upcast(@TypeOf(this.value), stringUtil.?.EMPTY_STRING);
+        this.value = Inheritance.upcast(@TypeOf(this.value), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         _ = Inheritance.call(this, "addAttribute", .{ this.VALUE, value });
         Inheritance.bindOverrides(this);
-        return this;
     }
 };
 

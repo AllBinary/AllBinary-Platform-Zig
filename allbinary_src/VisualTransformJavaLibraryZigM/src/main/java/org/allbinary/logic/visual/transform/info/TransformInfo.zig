@@ -50,9 +50,12 @@ const TransformInfoObjectData = @import("org/allbinary/logic/visual/transform/in
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const Document = @import("org/w3c/dom/Document.zig").Document;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const TransformInfoData = @import("org/allbinary/logic/visual/transform/info/TransformInfoData.zig").TransformInfoData;
 const TransformInfoInterface = @import("org/allbinary/logic/visual/transform/info/TransformInfoInterface.zig").TransformInfoInterface;
 const Long = @import("java/lang/Long.zig").Long;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const TransformInfo = struct {
     const Self = @This();
@@ -61,7 +64,7 @@ pub const TransformInfo = struct {
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     abeClientInformation: ?*AbeClientInformationInterface = null,
-    isChild: bool = false,
+    isChild_Field: bool = false,
     name: ?*String = null,
     storeName: ?*String = null,
     objectFileName: ?*String = null,
@@ -78,7 +81,7 @@ pub const TransformInfo = struct {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.commonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         this.abeClientInformation = Inheritance.upcast(?*AbeClientInformationInterface, ServiceClientInformationInterfaceFactory.getInstance());
-        this.isChild = false;
+        this.isChild_Field = false;
         this.name = null;
         this.storeName = null;
         this.objectFileName = null;
@@ -88,37 +91,55 @@ pub const TransformInfo = struct {
         this.template = null;
         this.templateFileName = null;
         this.dataFileName = null;
-        this.data = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
+        this.data = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
     }
     
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn create1(name: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(name);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, name: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
-        return this;
     }
     
 
     pub fn create5(name: ?*String, objectFileName: ?*String, objectConfigFileName: ?*String, templateFileName: ?*String, dataFileName: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit5(name, objectFileName, objectConfigFileName, templateFileName, dataFileName);
+        return this;
+    }
+
+    pub fn jinit5(this: *Self, name: ?*String, objectFileName: ?*String, objectConfigFileName: ?*String, templateFileName: ?*String, dataFileName: ?*String) void {
+        _ = &this;
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
         _ = Inheritance.call(this, "setObjectFile", .{ objectFileName });
         _ = Inheritance.call(this, "setObjectConfigFile", .{ objectConfigFileName });
         _ = Inheritance.call(this, "setTemplateFile", .{ templateFileName });
         _ = Inheritance.call(this, "setDataFile", .{ dataFileName });
-        return this;
     }
     
 
@@ -126,11 +147,11 @@ pub const TransformInfo = struct {
     pub fn override(self: *Self, hashMap: ?*HashMap) void {
         const transformInfoData: ?*TransformInfoData = Inheritance.upcast(?*TransformInfoData, TransformInfoData.getInstance());
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
-        const aName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.NAME }));
+        const aName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "NAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aName })) {
             self.name = aName;
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N67885: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67885 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("TransformInfo properties overridden for: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.getName() });
@@ -138,79 +159,79 @@ pub const TransformInfo = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(hashMap)) });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("override(HashMap hashMap)") });
         }
-        const aStoreName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ StoreFrontData.getInstance().?.NAME }));
+        const aStoreName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aStoreName })) {
             self.storeName = aStoreName;
         }
-        const aObjectFileName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.OBJECTFILENAME }));
+        const aObjectFileName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTFILENAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aObjectFileName })) {
             self.objectFileName = aObjectFileName;
         }
         var stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getMainPath() });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ FREEBLISKET_PATH_GLOBALS.getInstance().?.XSLPATH });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(FREEBLISKET_PATH_GLOBALS.getInstance().?, "XSLPATH").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.storeName });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.SEPARATOR });
-        const fileAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), StringUtil.getInstance().?.EMPTY_STRING });
-        const aObject: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.OBJECT }));
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "SEPARATOR").* });
+        const fileAbPath: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(stringBuffer)), Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
+        const aObject: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECT").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aObject })) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N68862: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68862 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TransformInfo override view Object for: "), self.getName()), self, String.literal("override(HashMap hashMap)") });
             }
-            const fileDataString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoObjectData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoObjectData.getInstance().?.ENCRYPTED_EXTENSION }), "get", .{ Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(fileAbPath)), aObject }) }));
-            if (fileDataString != null) {
+            const fileDataString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoObjectData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoObjectData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "get", .{ Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(fileAbPath)), aObject }) }));
+            if (!Object.isNull(fileDataString)) {
                 self.anyType = Inheritance.upcast(@TypeOf(self.anyType), fileDataString);
             }
         }
-        if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.OBJECTCONFIG })) })) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTCONFIG").* })) })) {
+            if (Inheritance.call((jclinit_N69254: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69254 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TransformInfo override ObjectConfig for: "), self.getName()), self, String.literal("override(HashMap hashMap)") });
             }
-            _ = Inheritance.call(self, "setObjectConfig", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.OBJECTCONFIG })) });
+            _ = Inheritance.call(self, "setObjectConfig", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTCONFIG").* })) });
         }
-        const objectConfigFileName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.OBJECTCONFIGFILENAME }));
+        const objectConfigFileName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTCONFIGFILENAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ objectConfigFileName })) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N69551: { Inheritance.clinit(LogConfigTypes); break :jclinit_N69551 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TransformInfo override ObjectConfig File for: "), self.getName()), self, String.literal("override(HashMap hashMap)") });
             }
             _ = Inheritance.call(self, "setObjectConfigFile", .{ objectConfigFileName });
         }
-        const @"type": ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ OutputTypeData.getInstance().?.NAME }));
+        const @"type": ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(OutputTypeData.getInstance().?, "NAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ @"type" })) {
-            if (self.getObjectConfigInterface() == null) {
+            if (Object.isNull(self.getObjectConfigInterface())) {
                 _ = Inheritance.call(self, "setObjectConfigInterface", .{ Inheritance.callStatic(TransformInfoObjectConfig, "create1", .{ self }) });
             }
             _ = Inheritance.call(self.getObjectConfigInterface().?, "setOutputTypeName", .{ @"type" });
         }
-        const aTemplateFileName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.TEMPLATEFILENAME }));
+        const aTemplateFileName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "TEMPLATEFILENAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aTemplateFileName })) {
             self.templateFileName = aTemplateFileName;
         }
-        const aTemplate: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.TEMPLATE }));
+        const aTemplate: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "TEMPLATE").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aTemplate })) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N70183: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70183 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TransformInfo override Template for: "), self.getName()), self, String.literal("override(HashMap hashMap)") });
             }
-            const fileDataString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoTemplateData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoTemplateData.getInstance().?.ENCRYPTED_EXTENSION }), "get", .{ Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(fileAbPath)), aTemplate }) }));
+            const fileDataString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoTemplateData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoTemplateData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "get", .{ Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(fileAbPath)), aTemplate }) }));
             if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ fileDataString })) {
                 self.template = fileDataString;
             }
         }
-        const aDataFileName: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.DATAFILENAME }));
+        const aDataFileName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "DATAFILENAME").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aDataFileName })) {
             self.dataFileName = aDataFileName;
         }
-        const aData: ?*String = Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ transformInfoData.?.DATA }));
+        const aData: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(transformInfoData.?, "DATA").* })));
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ aData })) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+            if (Inheritance.call((jclinit_N70771: { Inheritance.clinit(LogConfigTypes); break :jclinit_N70771 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("TransformInfo override Data for: "), self.getName()), self, String.literal("override(HashMap hashMap)") });
             }
-            const fileDataString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoDataData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoDataData.getInstance().?.ENCRYPTED_EXTENSION }), "get", .{ Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(fileAbPath)), aData }) }));
+            const fileDataString: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoDataData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoDataData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "get", .{ Inheritance.callStatic(AbPath, "create2", .{ Object.toString(Object.of(fileAbPath)), aData }) }));
             if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ fileDataString })) {
                 self.data = fileDataString;
             }
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N71100: { Inheritance.clinit(LogConfigTypes); break :jclinit_N71100 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             stringBuffer = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Name: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ aName });
@@ -229,7 +250,7 @@ pub const TransformInfo = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("->TransformInfo") });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("TransformInfoInterface(HashMap)") });
         }
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.TAGHELPERFACTORY })) {
+        if (Inheritance.call((jclinit_N71687: { Inheritance.clinit(LogConfigTypes); break :jclinit_N71687 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "TAGHELPERFACTORY").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ self.log(), self, String.literal("override") });
         }
     }
@@ -249,7 +270,7 @@ pub const TransformInfo = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.dataFileName });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nStore Name: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.storeName });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ CommonSeps.getInstance().?.NEW_LINE });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.getObjectFile() });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("->TransformInfo") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("TransformInfoInterface(HashMap)") });
@@ -268,7 +289,7 @@ pub const TransformInfo = struct {
     
 
     pub fn getStoreName(self: *Self) ?*String {
-        return self.storeName;
+        return Inheritance.upcast(?*String, self.storeName);
     }
     
 
@@ -307,7 +328,7 @@ pub const TransformInfo = struct {
 
     // throws Exception
     pub fn setObjectConfig(self: *Self, value: ?*String) void {
-        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ value }));
+        const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ value }));
         _ = Inheritance.call(self, "setObjectConfigInterface", .{ Inheritance.call(TransformInfoObjectConfigAndManipulatorFactory.getInstance().?, "getInstance", .{ self.abeClientInformation, self, document }) });
     }
     
@@ -323,27 +344,27 @@ pub const TransformInfo = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return self.name;
+        return Inheritance.upcast(?*String, self.name);
     }
     
 
     pub fn getObject(self: *Self) ?Object {
-        return self.anyType;
+        return Inheritance.upcast(?Object, self.anyType);
     }
     
 
     pub fn getObjectFile(self: *Self) ?*String {
-        return self.objectFileName;
+        return Inheritance.upcast(?*String, self.objectFileName);
     }
     
 
     pub fn getTemplate(self: *Self) ?*String {
-        return self.template;
+        return Inheritance.upcast(?*String, self.template);
     }
     
 
     pub fn getTemplateFile(self: *Self) ?*String {
-        return self.templateFileName;
+        return Inheritance.upcast(?*String, self.templateFileName);
     }
     
 
@@ -366,7 +387,7 @@ pub const TransformInfo = struct {
     
 
     pub fn getObjectConfigFile(self: *Self) ?*String {
-        return self.objectConfigFileName;
+        return Inheritance.upcast(?*String, self.objectConfigFileName);
     }
     
 
@@ -375,26 +396,26 @@ pub const TransformInfo = struct {
         const dataFileString: ?*String = Inheritance.upcast(?*String, self.getDataFile());
         if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ dataFileString })) {
             { // try
-                const fileData: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ TransformInfoDataData.getInstance().?.UNCRYPTED_EXTENSION, TransformInfoDataData.getInstance().?.ENCRYPTED_EXTENSION }), "get", .{ self.getDataFilePath() }));
+                const fileData: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(CryptFileReader, "create2", .{ Inheritance.fieldPointer(TransformInfoDataData.getInstance().?, "UNCRYPTED_EXTENSION").*, Inheritance.fieldPointer(TransformInfoDataData.getInstance().?, "ENCRYPTED_EXTENSION").* }), "get", .{ self.getDataFilePath() }));
                 if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ self.data })) {
-                    if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+                    if (Inheritance.call((jclinit_N74262: { Inheritance.clinit(LogConfigTypes); break :jclinit_N74262 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Data File overriding existing data: "), self.getDataFilePath()), self, String.literal("getData()") });
                     }
                 }
                 self.data = fileData;
             }
             // catch (Exception e):
-//                 if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//                 if (Inheritance.call((jclinit_N74420: { Inheritance.clinit(LogConfigTypes); break :jclinit_N74420 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                     _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Could Not Load Data from: "), self.getDataFile()), self, String.literal("getData()"), e });
 //                 }
         }
         { // try
             if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ self.data })) {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
-                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Data: "), Inheritance.callStatic(XmlDocumentHelper, "toString", .{ Inheritance.callStatic(DomDocumentHelper, "create", .{ self.data }) })), self, String.literal("getData()") });
+                if (Inheritance.call((jclinit_N75026: { Inheritance.clinit(LogConfigTypes); break :jclinit_N75026 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
+                    _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Data: "), Inheritance.callStatic(XmlDocumentHelper, "toString", .{ Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ self.data }) })), self, String.literal("getData()") });
                 }
             } else {
-                if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+                if (Inheritance.call((jclinit_N74619: { Inheritance.clinit(LogConfigTypes); break :jclinit_N74619 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
                     const stringBuffer: ?*StringMaker = StringMaker.create();
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Name: ") });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ self.name });
@@ -402,17 +423,17 @@ pub const TransformInfo = struct {
                     _ = Inheritance.call(stringBuffer.?, "append", .{ dataFileString });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nPath: ") });
                     _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(self.getDataFilePath().?, "toFileSystemString").toFileSystemString() });
-                    if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+                    if (Inheritance.call((jclinit_N74905: { Inheritance.clinit(LogConfigTypes); break :jclinit_N74905 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("getData()") });
                     }
                 }
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+//             if (Inheritance.call((jclinit_N75191: { Inheritance.clinit(LogConfigTypes); break :jclinit_N75191 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
 //                 _ = Inheritance.call(self.logUtil.?, "put", .{ String.plus(String.literal("Could Not Preview Data: "), self.data), self, String.literal("getData()"), e });
 //             }
-        return self.data;
+        return Inheritance.upcast(?*String, self.data);
     }
     
 
@@ -421,39 +442,39 @@ pub const TransformInfo = struct {
         const localData: ?*String = Inheritance.upcast(?*String, self.getData());
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
         if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ localData })) {
-            if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEWERROR })) {
+            if (Inheritance.call((jclinit_N75570: { Inheritance.clinit(LogConfigTypes); break :jclinit_N75570 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEWERROR").* })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("No Data So Creating New Document"), self, String.literal("getDataDocument()") });
             }
-            return Inheritance.upcast(?*Document, DomDocumentHelper.create());
+            return Inheritance.upcast(?*Document, DomDocumentHelper.create_Method());
         } else {
-            const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create", .{ localData }));
-            return document;
+            const document: ?*Document = Inheritance.upcast(?*Document, Inheritance.callStatic(DomDocumentHelper, "create_Method", .{ localData }));
+            return Inheritance.upcast(?*Document, document);
         }
     }
     
 
     pub fn getDataFile(self: *Self) ?*String {
-        return self.dataFileName;
+        return Inheritance.upcast(?*String, self.dataFileName);
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const transformInfoData: ?*TransformInfoData = Inheritance.upcast(?*TransformInfoData, TransformInfoData.getInstance());
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.NAME, self.name });
-        _ = Inheritance.call(hashMap.?, "put", .{ StoreFrontData.getInstance().?.NAME, self.storeName });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.OBJECTFILENAME, self.objectFileName });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.OBJECT, self.anyType });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.OBJECTCONFIGFILENAME, self.getObjectConfigFile() });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.OBJECTCONFIG, Inheritance.callStatic(Encoder, "encode", .{ Object.toString(Object.of(self.getObjectConfigInterface())).?.getBytes() }) });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.TEMPLATEFILENAME, self.templateFileName });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.TEMPLATE, self.template });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.DATAFILENAME, self.dataFileName });
-        _ = Inheritance.call(hashMap.?, "put", .{ transformInfoData.?.DATA, Inheritance.callStatic(Encoder, "encode", .{ self.data.?.getBytes() }) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "NAME").*, self.name });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(StoreFrontData.getInstance().?, "NAME").*, self.storeName });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTFILENAME").*, self.objectFileName });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECT").*, self.anyType });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTCONFIGFILENAME").*, self.getObjectConfigFile() });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "OBJECTCONFIG").*, Inheritance.callStatic(Encoder, "encode", .{ Object.toString(Object.of(self.getObjectConfigInterface())).?.getBytes() }) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "TEMPLATEFILENAME").*, self.templateFileName });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "TEMPLATE").*, self.template });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "DATAFILENAME").*, self.dataFileName });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(transformInfoData.?, "DATA").*, Inheritance.callStatic(Encoder, "encode", .{ self.data.?.getBytes() }) });
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() }).?) });
-        _ = Inheritance.call(hashMap.?, "put", .{ EntryData.getInstance().?.LASTMODIFIED, time });
-        return hashMap;
+        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() })) });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(EntryData.getInstance().?, "LASTMODIFIED").*, time });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
@@ -470,30 +491,30 @@ pub const TransformInfo = struct {
         _ = Inheritance.call(vector.?, "add", .{ self.dataFileName });
         _ = Inheritance.call(vector.?, "add", .{ Inheritance.callStatic(Encoder, "encode", .{ self.data.?.getBytes() }) });
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() }).?) });
+        const time: ?*String = Inheritance.callStatic(String, "create1", .{ String.valueOf(Inheritance.callStatic(Long, "create1", .{ calendar.?.getTimeInMillis() })) });
         _ = Inheritance.call(vector.?, "add", .{ time });
         _ = Inheritance.call(vector.?, "add", .{ time });
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
     
 
     pub fn getKey(self: *Self) ?Object {
-        return Inheritance.cast(?Object, self.getName());
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.cast(?Object, self.getName())));
     }
     
 
     pub fn setChild(self: *Self) void {
-        self.isChild = true;
+        self.isChild_Field = true;
     }
     
 
     pub fn isChild(self: *Self) bool {
-        return self.isChild;
+        return self.isChild_Field;
     }
     
 
     pub fn getObjectConfigInterface(self: *Self) ?*TransformInfoObjectConfigInterface {
-        return self.objectConfigInterface;
+        return Inheritance.upcast(?*TransformInfoObjectConfigInterface, self.objectConfigInterface);
     }
     
 

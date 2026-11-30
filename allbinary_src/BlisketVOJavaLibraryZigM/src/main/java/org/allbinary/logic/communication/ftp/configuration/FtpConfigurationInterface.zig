@@ -26,14 +26,14 @@ pub const FtpConfigurationInterface = struct {
     pointer: *anyopaque,
     object: Object,
     toStringFn: *const fn (pointer: *anyopaque) ?*String,
-    getServerFn: *const fn (pointer: *anyopaque) ?*String,
-    getPathFn: *const fn (pointer: *anyopaque) ?*String,
-    getUserNameFn: *const fn (pointer: *anyopaque) ?*String,
-    getPasswordFn: *const fn (pointer: *anyopaque) ?*String,
-    setServerFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPathFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setUserNameFn: *const fn (pointer: *anyopaque, value: ?*String) void,
-    setPasswordFn: *const fn (pointer: *anyopaque, value: ?*String) void,
+    getServerFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPathFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getUserNameFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    getPasswordFn: *const fn (interface_pointer: *anyopaque) ?*String,
+    setServerFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPathFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setUserNameFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
+    setPasswordFn: *const fn (interface_pointer: *anyopaque, value: ?*String) void,
 
     pub fn getServer(self: *Self) ?*String {
         return self.getServerFn(self.pointer);
@@ -73,43 +73,44 @@ pub const FtpConfigurationInterface = struct {
 
     // The interface value of an object with the methods. Like a Java class a method can be declared by the object or a superclass.
     pub fn of(object: anytype) ?*Self {
-        const Implementation = @TypeOf(object);
+        const ImplementationType = @TypeOf(object);
+        if (comptime Inheritance.extendsInterface(ImplementationType, Self)) return Inheritance.interfaceBaseOf(Self, object);
         const Methods = struct {
             fn toString(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+                const implementation: ImplementationType = @ptrCast(@alignCast(pointer));
                 return String.valueOf(implementation);
             }
-            fn getServer(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getServer(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getServer").getServer());
             }
-            fn getPath(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPath(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPath").getPath());
             }
-            fn getUserName(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getUserName(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
             }
-            fn getPassword(pointer: *anyopaque) ?*String {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
+            fn getPassword(interface_pointer: *anyopaque) ?*String {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
                 return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPassword").getPassword());
             }
-            fn setServer(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setServer").setServer(value);
+            fn setServer(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setServer", .{ value });
             }
-            fn setPath(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPath").setPath(value);
+            fn setPath(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPath", .{ value });
             }
-            fn setUserName(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setUserName").setUserName(value);
+            fn setUserName(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setUserName", .{ value });
             }
-            fn setPassword(pointer: *anyopaque, value: ?*String) void {
-                const implementation: Implementation = @ptrCast(@alignCast(pointer));
-                return Inheritance.receiver(implementation, "setPassword").setPassword(value);
+            fn setPassword(interface_pointer: *anyopaque, value: ?*String) void {
+                const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
+                return Inheritance.call(implementation, "setPassword", .{ value });
             }
         };
         const this = allocator.create(Self) catch unreachable;

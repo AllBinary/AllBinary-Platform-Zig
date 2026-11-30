@@ -44,35 +44,53 @@ pub const CategoryHierarchy = struct {
     pub fn create2(rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit2(rootCategoryInterface, parentCategoryInterface);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface) void {
+        _ = &this;
         this.initFields();
         this.level = 0;
         _ = Inheritance.call(this, "setRoot", .{ rootCategoryInterface });
         _ = Inheritance.call(this, "setParent", .{ parentCategoryInterface });
-        return this;
     }
     
 
-    pub fn create3(rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, level: i32) *Self {
+    pub fn create3__CategoryInterface_CategoryInterface_int(rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, level: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3__CategoryInterface_CategoryInterface_int(rootCategoryInterface, parentCategoryInterface, level);
+        return this;
+    }
+
+    pub fn jinit3__CategoryInterface_CategoryInterface_int(this: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, level: i32) void {
+        _ = &this;
         this.initFields();
         this.level = level;
         _ = Inheritance.call(this, "setRoot", .{ rootCategoryInterface });
         _ = Inheritance.call(this, "setParent", .{ parentCategoryInterface });
-        return this;
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create3(rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) *Self {
+    pub fn create3__CategoryInterface_CategoryInterface_HashMap(rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit3__CategoryInterface_CategoryInterface_HashMap(rootCategoryInterface, parentCategoryInterface, categoryPropertiesHashMap);
+        return this;
+    }
+
+    pub fn jinit3__CategoryInterface_CategoryInterface_HashMap(this: *Self, rootCategoryInterface: ?*CategoryInterface, parentCategoryInterface: ?*CategoryInterface, categoryPropertiesHashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
-        const levelString: ?*String = Inheritance.upcast(?*String, Inheritance.call(StringUtil.getInstance().?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(categoryPropertiesHashMap.?, "get", .{ CategoryData.getInstance().?.LEVEL })) }));
+        const levelString: ?*String = Inheritance.upcast(?*String, Inheritance.call(StringUtil.getInstance().?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(categoryPropertiesHashMap.?, "get", .{ Inheritance.fieldPointer(CategoryData.getInstance().?, "LEVEL").* })) }));
         this.level = Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ levelString }).?, "intValue").intValue();
         _ = Inheritance.call(this, "setRoot", .{ rootCategoryInterface });
         _ = Inheritance.call(this, "setParent", .{ parentCategoryInterface });
-        return this;
     }
     
 
@@ -102,12 +120,12 @@ pub const CategoryHierarchy = struct {
     
 
     pub fn getRoot(self: *Self) ?*CategoryInterface {
-        return self.rootCategoryInterface;
+        return Inheritance.upcast(?*CategoryInterface, self.rootCategoryInterface);
     }
     
 
     pub fn getParent(self: *Self) ?*CategoryInterface {
-        return self.parentCategoryInterface;
+        return Inheritance.upcast(?*CategoryInterface, self.parentCategoryInterface);
     }
 };
 

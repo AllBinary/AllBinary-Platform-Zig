@@ -22,28 +22,43 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const OpenGLFeatureUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLFeatureUtil";
-    var instance: ?*OpenGLFeatureUtil = undefined;
+    var instance: ?*OpenGLFeatureUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = OpenGLFeatureUtil.create();
     }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
     
 
     pub fn getInstance() ?*OpenGLFeatureUtil {
-        return Inheritance.upcast(?*OpenGLFeatureUtil, OpenGLFeatureUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*OpenGLFeatureUtil, Inheritance.upcast(?*OpenGLFeatureUtil, OpenGLFeatureUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn isAnyThreed(self: *Self) bool {
-        _ = self;
+        _ = &self;
         return false;
     }
 };

@@ -34,13 +34,20 @@ pub const ResourceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.resource.ResourceUtil";
     logUtil: ?*LogUtil = null,
-    var classLoader: ?Object = undefined;
-    var instance: ?*ResourceUtil = undefined;
+    var classLoader: ?Object = null;
+    var instance: ?*ResourceUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         classLoader = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
         instance = ResourceUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -49,15 +56,23 @@ pub const ResourceUtil = struct {
     
 
     pub fn getInstance() ?*ResourceUtil {
-        return Inheritance.upcast(?*ResourceUtil, ResourceUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ResourceUtil, Inheritance.upcast(?*ResourceUtil, ResourceUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -80,40 +95,40 @@ pub const ResourceUtil = struct {
         if (Object.isNull(inputStream)) {
             inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(self, "getResourceAsStreamAtStart", .{ resource, 1 }));
             if (Object.isNull(inputStream)) {
-                std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))); break :exception error.Exception; }});
+                std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
             }
         }
-        return inputStream;
+        return Inheritance.upcast(?*InputStream, inputStream);
     }
     
 
     // throws Exception
     pub fn getResourceAsStreamAtStart(self: *Self, resource: ?*String, startIndex: i32) ?*InputStream {
-        _ = self;
+        _ = &self;
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const index: i32 = Inheritance.call(resource.?, "indexOf", .{ Inheritance.fieldPointer(commonSeps.?, "COLON").* });
         const resourcePath: ?*String = Inheritance.upcast(?*String, Inheritance.call(resource.?, "substring", .{ index + startIndex }));
         var inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, @import("java/lang/ClassLoader.zig").ClassLoader.of(@as(?*anyopaque, @ptrCast(@constCast(Object.of(resource).?.class)))).?.getResourceAsStream(resourcePath));
         if (!Object.isNull(inputStream)) {
-            return inputStream;
+            return Inheritance.upcast(?*InputStream, inputStream);
         }
-        const classLoader_: ?*ClassLoader = Inheritance.cast(?*ClassLoader, ResourceUtil.classLoader);
+        const classLoader_: ?*ClassLoader = Inheritance.upcast(?*ClassLoader, Inheritance.cast(?*ClassLoader, ResourceUtil.classLoader));
         inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(classLoader_.?, "getResourceAsStream", .{ resourcePath }));
         if (!Object.isNull(inputStream)) {
-            return inputStream;
+            return Inheritance.upcast(?*InputStream, inputStream);
         }
         inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(Inheritance.receiverOf(Thread.currentThread().?, "getContextClassLoader").getContextClassLoader().?, "getResourceAsStream", .{ resourcePath }));
         if (!Object.isNull(inputStream)) {
-            return inputStream;
+            return Inheritance.upcast(?*InputStream, inputStream);
         }
-        return inputStream;
+        return Inheritance.upcast(?*InputStream, inputStream);
     }
     
 
     pub fn addResource(self: *Self, resource: ?*String, value: ?*Integer) void {
         _ = resource;
         _ = value;
-        _ = self;
+        _ = &self;
     }
 };
 

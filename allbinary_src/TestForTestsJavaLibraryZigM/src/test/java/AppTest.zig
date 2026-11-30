@@ -16,18 +16,24 @@ pub const AppTest = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn testAddition(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.callStatic(Assertions, "assertEquals", .{ 2, 1 + 1 });
     }
     
 
     pub fn testStringEquality(self: *Self) void {
-        _ = self;
+        _ = &self;
         const expected: ?*String = String.literal("Hello World!");
         const actual: ?*String = String.literal("Hello World!");
         _ = Inheritance.callStatic(Assertions, "assertEquals", .{ expected, actual });
@@ -35,7 +41,7 @@ pub const AppTest = struct {
     
 
     pub fn testBooleanAssertions(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = Inheritance.callStatic(Assertions, "assertTrue", .{ true });
         _ = Inheritance.callStatic(Assertions, "assertFalse", .{ false });
     }

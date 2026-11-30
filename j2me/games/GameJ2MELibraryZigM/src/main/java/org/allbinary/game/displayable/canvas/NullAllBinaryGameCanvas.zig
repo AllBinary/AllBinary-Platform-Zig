@@ -29,55 +29,69 @@ pub const NullAllBinaryGameCanvas = struct {
     pub const java_name = "org.allbinary.game.displayable.canvas.NullAllBinaryGameCanvas";
     pub const java_interfaces = .{ AllBinaryGameCanvasInterface };
     // Implements AllBinaryGameCanvasInterface
-    pub var NULL_ALLBINARY_GAME_CANVAS: ?*NullAllBinaryGameCanvas = undefined;
+    pub var NULL_ALLBINARY_GAME_CANVAS: ?*NullAllBinaryGameCanvas = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_ALLBINARY_GAME_CANVAS = NullAllBinaryGameCanvas.create();
     }
 
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
+    }
+
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getLayerManager(self: *Self) ?*AllBinaryGameLayerManager {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn addCommand(self: *Self, cmd: ?*Command) void {
         _ = cmd;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn removeCommand(self: *Self, cmd: ?*Command) void {
         _ = cmd;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
     
 
     pub fn setCommandListener(self: *Self, l: ?*CommandListener) void {
         _ = l;
-        _ = self;
+        _ = &self;
         std.debug.panic("{any}", .{error.RuntimeException});
     }
 };

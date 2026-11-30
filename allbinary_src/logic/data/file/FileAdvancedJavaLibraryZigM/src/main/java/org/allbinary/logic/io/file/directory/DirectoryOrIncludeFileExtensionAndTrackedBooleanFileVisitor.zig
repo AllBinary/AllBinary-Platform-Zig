@@ -46,44 +46,56 @@ pub const DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor = struct {
     pub fn create1(filterStringBasicArrayList: ?*BasicArrayList) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IncludeFileExtensionsBooleanFileVisitor, "create1", .{ filterStringBasicArrayList }).*;
+        Inheritance.setDynamic(this);
+        this.jinit1(filterStringBasicArrayList);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, filterStringBasicArrayList: ?*BasicArrayList) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ filterStringBasicArrayList });
         this.initFields();
         this.includesString = null;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn create2(filterStringBasicArrayList: ?*BasicArrayList, includesString: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(IncludeFileExtensionsBooleanFileVisitor, "create1", .{ filterStringBasicArrayList }).*;
+        Inheritance.setDynamic(this);
+        this.jinit2(filterStringBasicArrayList, includesString);
+        return this;
+    }
+
+    pub fn jinit2(this: *Self, filterStringBasicArrayList: ?*BasicArrayList, includesString: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ filterStringBasicArrayList });
         this.initFields();
         this.includesString = includesString;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     pub fn visit(self: *Self, file: ?*AbFile) ?*Boolean {
         if (file.?.isDirectory()) {
-            return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66178: { Inheritance.clinit(Boolean); break :jclinit_N66178 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
         }
-        if (self.includesString == null or Inheritance.call(file.?.getAbsolutePath().?, "indexOf", .{ self.includesString }) >= 0) {
-            return Inheritance.upcast(?*Boolean, Inheritance.call(&self.base, "visit", .{ file }));
+        if (Object.isNull(self.includesString) or Inheritance.arithmetic(.greater_equal, Inheritance.call(file.?.getAbsolutePath().?, "indexOf", .{ self.includesString }), 0)) {
+            return Inheritance.upcast(?*Boolean, Inheritance.callSuper(&self.base, "visit", .{ file }));
         } else {
-            return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+            return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66280: { Inheritance.clinit(Boolean); break :jclinit_N66280 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
         }
     }
     
 
     pub fn visit2(self: *Self, file: ?*AbFile, fileNameString: ?*String) ?*Boolean {
         const filePath: ?*String = Inheritance.upcast(?*String, file.?.getPath());
-        if (Inheritance.call(&self.base, "visit", .{ file, fileNameString })) {
-            if (!(Inheritance.call(filePath.?, "contains", .{ self.trackedStrings.?.APPLICATION }) or Inheritance.call(filePath.?, "contains", .{ self.trackedStrings.?.APP }) or Inheritance.call(filePath.?, "contains", .{ self.trackedStrings.?.HTML_TEMP }))) {
-                if (!(Inheritance.call(filePath.?, "contains", .{ self.trackedStrings.?.TARGET_PATH_WINDOWS }) or Inheritance.call(filePath.?, "contains", .{ self.trackedStrings.?.TARGET_PATH_UNIX }))) {
+        if (Inheritance.callSuper(&self.base, "visit", .{ file, fileNameString })) {
+            if (!(Inheritance.call(filePath.?, "contains", .{ Inheritance.fieldPointer(self.trackedStrings.?, "APPLICATION").* }) or Inheritance.call(filePath.?, "contains", .{ Inheritance.fieldPointer(self.trackedStrings.?, "APP").* }) or Inheritance.call(filePath.?, "contains", .{ Inheritance.fieldPointer(self.trackedStrings.?, "HTML_TEMP").* }))) {
+                if (!(Inheritance.call(filePath.?, "contains", .{ Inheritance.fieldPointer(self.trackedStrings.?, "TARGET_PATH_WINDOWS").* }) or Inheritance.call(filePath.?, "contains", .{ Inheritance.fieldPointer(self.trackedStrings.?, "TARGET_PATH_UNIX").* }))) {
                     if (Inheritance.call(self.gitProcessHelper.?, "isTracked", .{ file })) {
-                        return Inheritance.upcast(?*Boolean, Boolean.TRUE);
+                        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66771: { Inheritance.clinit(Boolean); break :jclinit_N66771 Inheritance.Declaring(Boolean, "TRUE").TRUE; })));
                     } else {
                     }
                 } else {
@@ -91,7 +103,7 @@ pub const DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor = struct {
             } else {
             }
         }
-        return Inheritance.upcast(?*Boolean, Boolean.FALSE);
+        return Inheritance.upcast(?*Boolean, Inheritance.upcast(?*Boolean, (jclinit_N66815: { Inheritance.clinit(Boolean); break :jclinit_N66815 Inheritance.Declaring(Boolean, "FALSE").FALSE; })));
     }
     
 
@@ -99,7 +111,7 @@ pub const DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor = struct {
         _ = args;
         const commonFileStrings: ?*CommonDataFileStrings = Inheritance.upcast(?*CommonDataFileStrings, CommonDataFileStrings.getInstance());
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        _ = Inheritance.call(list.?, "add", .{ commonFileStrings.?.JAVA });
+        _ = Inheritance.call(list.?, "add", .{ Inheritance.fieldPointer(commonFileStrings.?, "JAVA").* });
         const filePath: ?*String = String.literal("G:\\mnt\\bc\\mydev\\games\\ZeptoRacer\\platform\\j2se\\ZeptoRacerStaticPathsJ2SEM\\target\\dependency\\org\\allbinary\\logic\\system\\security\\licensing\\ZeptoRacerPCClientInformation.java");
         const result: bool = Inheritance.call(Inheritance.callStatic(DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor, "create1", .{ list }), "visit", .{ Inheritance.callStatic(AbFile, "createAbFileFromRawPath", .{ filePath }) });
         _ = std.debug.print("{s}\n", .{String.text(String.plus(String.plus(filePath, String.literal(" is Tracked: ")), result))});

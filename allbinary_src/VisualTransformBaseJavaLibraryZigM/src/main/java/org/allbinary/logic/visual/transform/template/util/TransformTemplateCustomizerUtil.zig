@@ -29,6 +29,8 @@ const BodyData = @import("org/allbinary/logic/visual/transform/template/customiz
 const TitleData = @import("org/allbinary/logic/visual/transform/template/customizer/widgets/title/TitleData.zig").TitleData;
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 
 pub const TransformTemplateCustomizerUtil = struct {
     const Self = @This();
@@ -42,11 +44,18 @@ pub const TransformTemplateCustomizerUtil = struct {
     GLOBALS_DELETE: ?*String = null,
     GLOBALS_EDIT: ?*String = null,
     GLOBALS_UPDATE: ?*String = null,
-    var instance: ?*TransformTemplateCustomizerUtil = undefined;
+    var instance: ?*TransformTemplateCustomizerUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TransformTemplateCustomizerUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -63,48 +72,56 @@ pub const TransformTemplateCustomizerUtil = struct {
     
 
     pub fn getInstance() ?*TransformTemplateCustomizerUtil {
-        return Inheritance.upcast(?*TransformTemplateCustomizerUtil, TransformTemplateCustomizerUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TransformTemplateCustomizerUtil, Inheritance.upcast(?*TransformTemplateCustomizerUtil, TransformTemplateCustomizerUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        const SPACE: ?*String = Inheritance.upcast(?*String, CommonSeps.getInstance().?.SPACE);
-        this.CUSTOMIZER_NAME = Inheritance.upcast(@TypeOf(this.CUSTOMIZER_NAME), String.plus(SPACE, CustomizerTransformInfoData.NAME));
-        this.BODY_VIEWNAMEKEY = Inheritance.upcast(@TypeOf(this.BODY_VIEWNAMEKEY), String.plus(SPACE, BodyData.getInstance().?.VIEWNAMEKEY));
-        this.TITLE_VIEWNAMEKEY = Inheritance.upcast(@TypeOf(this.TITLE_VIEWNAMEKEY), String.plus(SPACE, TitleData.getInstance().?.VIEWNAMEKEY));
-        this.GLOBALS_NEW = Inheritance.upcast(@TypeOf(this.GLOBALS_NEW), String.plus(GLOBALS2.NEW, SPACE));
-        this.GLOBALS_INSERT = Inheritance.upcast(@TypeOf(this.GLOBALS_INSERT), String.plus(commonStrings.?.INSERT, SPACE));
-        this.GLOBALS_DELETE = Inheritance.upcast(@TypeOf(this.GLOBALS_DELETE), String.plus(commonStrings.?.DELETE, SPACE));
-        this.GLOBALS_EDIT = Inheritance.upcast(@TypeOf(this.GLOBALS_EDIT), String.plus(GLOBALS2.EDIT, SPACE));
-        this.GLOBALS_UPDATE = Inheritance.upcast(@TypeOf(this.GLOBALS_UPDATE), String.plus(commonStrings.?.UPDATE, SPACE));
-        return this;
+        const SPACE: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*);
+        this.CUSTOMIZER_NAME = Inheritance.upcast(@TypeOf(this.CUSTOMIZER_NAME), String.plus(SPACE, (jclinit_N66630: { Inheritance.clinit(CustomizerTransformInfoData); break :jclinit_N66630 Inheritance.Declaring(CustomizerTransformInfoData, "NAME").NAME; })));
+        this.BODY_VIEWNAMEKEY = Inheritance.upcast(@TypeOf(this.BODY_VIEWNAMEKEY), String.plus(SPACE, Inheritance.fieldPointer(BodyData.getInstance().?, "VIEWNAMEKEY").*));
+        this.TITLE_VIEWNAMEKEY = Inheritance.upcast(@TypeOf(this.TITLE_VIEWNAMEKEY), String.plus(SPACE, Inheritance.fieldPointer(TitleData.getInstance().?, "VIEWNAMEKEY").*));
+        this.GLOBALS_NEW = Inheritance.upcast(@TypeOf(this.GLOBALS_NEW), String.plus((jclinit_N66785: { Inheritance.clinit(GLOBALS2); break :jclinit_N66785 Inheritance.Declaring(GLOBALS2, "NEW").NEW; }), SPACE));
+        this.GLOBALS_INSERT = Inheritance.upcast(@TypeOf(this.GLOBALS_INSERT), String.plus(Inheritance.fieldPointer(commonStrings.?, "INSERT").*, SPACE));
+        this.GLOBALS_DELETE = Inheritance.upcast(@TypeOf(this.GLOBALS_DELETE), String.plus(Inheritance.fieldPointer(commonStrings.?, "DELETE").*, SPACE));
+        this.GLOBALS_EDIT = Inheritance.upcast(@TypeOf(this.GLOBALS_EDIT), String.plus((jclinit_N66932: { Inheritance.clinit(GLOBALS2); break :jclinit_N66932 Inheritance.Declaring(GLOBALS2, "EDIT").EDIT; }), SPACE));
+        this.GLOBALS_UPDATE = Inheritance.upcast(@TypeOf(this.GLOBALS_UPDATE), String.plus(Inheritance.fieldPointer(commonStrings.?, "UPDATE").*, SPACE));
     }
     
 
     pub fn getPageNameHack(self: *Self, viewName: ?*String, storeName: ?*String) ?*String {
-        const SPACE: ?*String = Inheritance.upcast(?*String, CommonSeps.getInstance().?.SPACE);
-        const ONE_EMPTY_STRING_ARRAY: []?*String = StringUtil.getInstance().?.ONE_EMPTY_STRING_ARRAY;
+        const SPACE: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*);
+        const ONE_EMPTY_STRING_ARRAY: []?*String = Inheritance.fieldPointer(StringUtil.getInstance().?, "ONE_EMPTY_STRING_ARRAY").*;
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ String.plus(viewName, SPACE) })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ String.plus(storeName, SPACE) })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.CUSTOMIZER_NAME })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.BODY_VIEWNAMEKEY })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.TITLE_VIEWNAMEKEY })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.GLOBALS_NEW })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.GLOBALS_INSERT })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.GLOBALS_DELETE })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.GLOBALS_EDIT })[0..], ONE_EMPTY_STRING_ARRAY });
-        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ self.GLOBALS_UPDATE })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.plus(viewName, SPACE)) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.plus(storeName, SPACE)) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.CUSTOMIZER_NAME) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.BODY_VIEWNAMEKEY) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.TITLE_VIEWNAMEKEY) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.GLOBALS_NEW) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.GLOBALS_INSERT) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.GLOBALS_DELETE) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.GLOBALS_EDIT) })[0..], ONE_EMPTY_STRING_ARRAY });
+        _ = Inheritance.call(hashMap.?, "put", .{ @constCast(&[_]?*String{ Inheritance.upcast(?*String, self.GLOBALS_UPDATE) })[0..], ONE_EMPTY_STRING_ARRAY });
         const replace: ?*Replace = null;
         const rootViewName: ?*String = Inheritance.upcast(?*String, Inheritance.call(replace.?, "all", .{ viewName }));
-        if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.VIEW })) {
+        if (Inheritance.call((jclinit_N68014: { Inheritance.clinit(LogConfigTypes); break :jclinit_N68014 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "VIEW").* })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("RootViewName for ObjectConfig: "), rootViewName), self, String.literal("getPageNameHack") });
         }
-        return rootViewName;
+        return Inheritance.upcast(?*String, rootViewName);
     }
 };
 

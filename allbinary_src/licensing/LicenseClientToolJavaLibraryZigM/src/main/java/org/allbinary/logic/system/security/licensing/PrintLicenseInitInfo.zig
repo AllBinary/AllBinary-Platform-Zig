@@ -24,6 +24,7 @@ const FileFactory = @import("org/allbinary/logic/io/file/FileFactory.zig").FileF
 const PATH_GLOBALS = @import("org/allbinary/globals/PATH_GLOBALS.zig").PATH_GLOBALS;
 const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArrayList;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const PrintLicenseInitInfo = struct {
     const Self = @This();
@@ -32,17 +33,23 @@ pub const PrintLicenseInitInfo = struct {
     
 
     pub fn create1(options: []?*String) *Self {
-        _ = options;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        _ = Inheritance.call(LicenseInitInfoUtil.getInstance().?, "setFilePath", .{ PrintLicenseInitInfo.PATH + PATH_GLOBALS.getInstance().?.INIT_PATH });
+        Inheritance.setDynamic(this);
+        this.jinit1(options);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, options: []?*String) void {
+        _ = &this;
+        _ = options;
+        _ = Inheritance.call(LicenseInitInfoUtil.getInstance().?, "setFilePath", .{ Inheritance.plus(PrintLicenseInitInfo.PATH, Inheritance.fieldPointer(PATH_GLOBALS.getInstance().?, "INIT_PATH").*) });
     }
     
 
     // throws Exception
     pub fn getLicenseInitInfo(self: *Self) ?*LicenseInitInfo {
-        _ = self;
+        _ = &self;
         const licenseInitInfoUtil: ?*LicenseInitInfoUtil = Inheritance.upcast(?*LicenseInitInfoUtil, LicenseInitInfoUtil.getInstance());
         if (Inheritance.call(FileFactory.getInstance().?, "isFile", .{ licenseInitInfoUtil.?.getFilePath() })) {
             return Inheritance.upcast(?*LicenseInitInfo, licenseInitInfoUtil.?.read());

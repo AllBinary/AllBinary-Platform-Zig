@@ -18,9 +18,10 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const MIDlet = @import("javax/microedition/midlet/MIDlet.zig").MIDlet;
+const MIDlet = @import("javax/microedition/midlet/MIDlet.zig").MIDlet;
 const Processor = @import("org/allbinary/canvas/Processor.zig").Processor;
 const System = @import("java/lang/System.zig").System;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const MidletExitProcessor = struct {
     const Self = @This();
@@ -37,17 +38,23 @@ pub const MidletExitProcessor = struct {
     pub fn create1(midlet: ?*MIDlet) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Processor.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(midlet);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, midlet: ?*MIDlet) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.midlet = midlet;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = self;
+        _ = &self;
         _ = std.process.exit(@intCast(0));
     }
 };

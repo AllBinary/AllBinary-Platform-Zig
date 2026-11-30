@@ -34,17 +34,23 @@ pub const PointsLayerCircularStaticPool = struct {
     pub fn create2(allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = AllBinaryLayerCircularPool.create().*;
-        _ = Inheritance.call(&this.base, "initAllBinaryLayerCircularPool", .{ allbinaryLayerFactoryInterface, total });
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit2(allbinaryLayerFactoryInterface, total);
         return this;
+    }
+
+    pub fn jinit2(this: *Self, allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
+        _ = Inheritance.callSuper(&this.base, "initAllBinaryLayerCircularPool", .{ allbinaryLayerFactoryInterface, total });
+        Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn visit(self: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
-        const pointsLayer: ?*PointsLayer = Inheritance.cast(?*PointsLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance());
-        const scoreableInterface: ?*ScoreableInterface = Inheritance.cast(?*ScoreableInterface, sourceLayerInterface);
+        const pointsLayer: ?*PointsLayer = Inheritance.upcast(?*PointsLayer, Inheritance.cast(?*PointsLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const scoreableInterface: ?*ScoreableInterface = Inheritance.upcast(?*ScoreableInterface, Inheritance.cast(?*ScoreableInterface, sourceLayerInterface));
         _ = Inheritance.call(pointsLayer.?, "visit", .{ scoreableInterface });
     }
 };

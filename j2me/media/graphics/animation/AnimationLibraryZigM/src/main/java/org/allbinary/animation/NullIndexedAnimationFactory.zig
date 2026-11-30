@@ -33,13 +33,20 @@ pub const NullIndexedAnimationFactory = struct {
     NULL_ANIMATION: ?*Animation = null,
     // Implements AnimationInterfaceFactoryInterface
     // Implements ProceduralAnimationInterfaceFactoryInterface
-    pub var NULL_INDEXED_ANIMATION_ARRAY: []?*IndexedAnimation = undefined;
-    var NULL_INDEXED_ANIMATION_FACTORY: ?*NullIndexedAnimationFactory = undefined;
+    pub var NULL_INDEXED_ANIMATION_ARRAY: []?*IndexedAnimation = &.{};
+    var NULL_INDEXED_ANIMATION_FACTORY: ?*NullIndexedAnimationFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         NULL_INDEXED_ANIMATION_ARRAY = array_N65645: { const array_N65645_array = allocator.alloc(?*IndexedAnimation, @intCast(0)) catch unreachable; @memset(array_N65645_array, null); break :array_N65645 array_N65645_array; };
         NULL_INDEXED_ANIMATION_FACTORY = NullIndexedAnimationFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -48,35 +55,43 @@ pub const NullIndexedAnimationFactory = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getFactoryInstance() ?*NullIndexedAnimationFactory {
-        return Inheritance.upcast(?*NullIndexedAnimationFactory, NullIndexedAnimationFactory.NULL_INDEXED_ANIMATION_FACTORY);
+        Self.jclinit();
+        return Inheritance.upcast(?*NullIndexedAnimationFactory, Inheritance.upcast(?*NullIndexedAnimationFactory, NullIndexedAnimationFactory.NULL_INDEXED_ANIMATION_FACTORY));
     }
     
 
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        return self.NULL_ANIMATION;
+        return Inheritance.upcast(?*Animation, self.NULL_ANIMATION);
     }
     
 
     // throws Exception
     pub fn getInstanceAnimation(self: *Self, animationInterface: ?*Animation) ?*Animation {
         _ = animationInterface;
-        return self.NULL_ANIMATION;
+        return Inheritance.upcast(?*Animation, self.NULL_ANIMATION);
     }
     
 
     pub fn setInitialScale(self: *Self, scaleProperties: ?*ScaleProperties) void {
         _ = scaleProperties;
-        _ = self;
+        _ = &self;
     }
 };
 

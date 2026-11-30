@@ -18,9 +18,9 @@ const allocator = std.heap.page_allocator;
 const String = @import("java/lang/String.zig").String;
 const Object = @import("java/lang/Object.zig").Object;
 const Inheritance = @import("zig/Inheritance.zig");
-// const DataInputStream = @import("java/io/DataInputStream.zig").DataInputStream;
-// const InputStream = @import("java/io/InputStream.zig").InputStream;
-// const OutputStream = @import("java/io/OutputStream.zig").OutputStream;
+const DataInputStream = @import("java/io/DataInputStream.zig").DataInputStream;
+const InputStream = @import("java/io/InputStream.zig").InputStream;
+const OutputStream = @import("java/io/OutputStream.zig").OutputStream;
 const AbDataOutputStream = @import("org/allbinary/logic/io/AbDataOutputStream.zig").AbDataOutputStream;
 const FileStreamFactory = @import("org/allbinary/logic/io/FileStreamFactory.zig").FileStreamFactory;
 const StreamUtil = @import("org/allbinary/logic/io/StreamUtil.zig").StreamUtil;
@@ -30,6 +30,7 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUtil;
 const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").LogUtil;
 const PreLogUtil = @import("org/allbinary/logic/communication/log/PreLogUtil.zig").PreLogUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RegistrationConfiguration = struct {
     const Self = @This();
@@ -38,11 +39,18 @@ pub const RegistrationConfiguration = struct {
     registrationCode: ?*String = null,
     NAME: ?*String = null,
     FILE: ?*String = null,
-    var SINGLETON: ?*RegistrationConfiguration = undefined;
+    var SINGLETON: ?*RegistrationConfiguration = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         SINGLETON = RegistrationConfiguration.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -54,8 +62,16 @@ pub const RegistrationConfiguration = struct {
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
+        return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
         this.initFields();
         { // try
             if (Inheritance.call(FileFactory.getInstance().?, "isFile", .{ this.FILE })) {
@@ -66,20 +82,20 @@ pub const RegistrationConfiguration = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(this.logUtil.?, "put", .{ commonStrings.?.EXCEPTION, this, commonStrings.?.CONSTRUCTOR, e });
-        return this;
+//             _ = Inheritance.call(this.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").*, e });
     }
     
 
     pub fn getInstance() ?*RegistrationConfiguration {
-        return Inheritance.upcast(?*RegistrationConfiguration, RegistrationConfiguration.SINGLETON);
+        Self.jclinit();
+        return Inheritance.upcast(?*RegistrationConfiguration, Inheritance.upcast(?*RegistrationConfiguration, RegistrationConfiguration.SINGLETON));
     }
     
 
     // throws Exception
     pub fn read(self: *Self) void {
         const fileInputStreamFactory: ?*FileStreamFactory = Inheritance.upcast(?*FileStreamFactory, FileStreamFactory.getInstance());
-        const fileInputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(fileInputStreamFactory.?, "getFileInputStreamInstance", .{ StringUtil.getInstance().?.EMPTY_STRING, self.FILE }));
+        const fileInputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(fileInputStreamFactory.?, "getFileInputStreamInstance", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, self.FILE }));
         const dataInputStream: ?*DataInputStream = Inheritance.callStatic(DataInputStream, "create1", .{ fileInputStream });
         _ = Inheritance.call(self, "setRegistrationCode", .{ dataInputStream.?.readUTF() });
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Read Configuration: ") }).?, "append", .{ Object.toString(Object.of(self)) }))), self, String.literal("read") });
@@ -92,7 +108,7 @@ pub const RegistrationConfiguration = struct {
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Write Configuration: ") }).?, "append", .{ Object.toString(Object.of(self)) }))), self, String.literal("write") });
             const fileInputStreamFactory: ?*FileStreamFactory = Inheritance.upcast(?*FileStreamFactory, FileStreamFactory.getInstance());
-            const fileOutputStream: ?*OutputStream = Inheritance.upcast(?*OutputStream, Inheritance.call(fileInputStreamFactory.?, "getFileOutputStreamInstance", .{ StringUtil.getInstance().?.EMPTY_STRING, self.FILE }));
+            const fileOutputStream: ?*OutputStream = Inheritance.upcast(?*OutputStream, Inheritance.call(fileInputStreamFactory.?, "getFileOutputStreamInstance", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, self.FILE }));
             dataOutputStream = Inheritance.callStatic(AbDataOutputStream, "create1", .{ fileOutputStream });
             _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ self.getRegistrationCode() });
             _ = Inheritance.receiver(dataOutputStream.?, "flush").flush();
@@ -114,7 +130,7 @@ pub const RegistrationConfiguration = struct {
     
 
     pub fn getRegistrationCode(self: *Self) ?*String {
-        return self.registrationCode;
+        return Inheritance.upcast(?*String, self.registrationCode);
     }
 };
 

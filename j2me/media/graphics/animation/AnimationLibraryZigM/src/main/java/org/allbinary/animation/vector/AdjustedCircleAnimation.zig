@@ -39,24 +39,30 @@ pub const AdjustedCircleAnimation = struct {
     pub fn createAnimation(width: i32, height: i32, xAdjustment: i32, yAdjustment: i32, basicColor: ?*BasicColor) ?*AdjustedCircleAnimation {
         const adjustedCircleAnimation: ?*AdjustedCircleAnimation = Inheritance.callStatic(AdjustedCircleAnimation, "create3", .{ width, height, basicColor });
         _ = Inheritance.call(adjustedCircleAnimation.?, "initXY", .{ xAdjustment, yAdjustment });
-        return adjustedCircleAnimation;
+        return Inheritance.upcast(?*AdjustedCircleAnimation, adjustedCircleAnimation);
     }
     
 
     pub fn createW(width: i32, height: i32, innerWidth: i32, basicColor: ?*BasicColor) ?*AdjustedCircleAnimation {
         const adjustedCircleAnimation: ?*AdjustedCircleAnimation = Inheritance.callStatic(AdjustedCircleAnimation, "create3", .{ width, height, basicColor });
         _ = Inheritance.call(adjustedCircleAnimation.?, "init", .{ innerWidth });
-        return adjustedCircleAnimation;
+        return Inheritance.upcast(?*AdjustedCircleAnimation, adjustedCircleAnimation);
     }
     
 
     pub fn create3(width: i32, height: i32, basicColor: ?*BasicColor) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CircleAnimation, "create3", .{ width, height, basicColor }).*;
+        Inheritance.setDynamic(this);
+        this.jinit3(width, height, basicColor);
+        return this;
+    }
+
+    pub fn jinit3(this: *Self, width: i32, height: i32, basicColor: ?*BasicColor) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create3", .{ width, height, basicColor });
         this.initFields();
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

@@ -36,11 +36,17 @@ pub const StringLocationPaintable = struct {
     pub fn create1(value: ?*String) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = LocationPaintable.create().*;
+        Inheritance.setDynamic(this);
+        this.jinit1(value);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, value: ?*String) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.value = value;
         Inheritance.bindOverrides(this);
-        return this;
     }
     
 

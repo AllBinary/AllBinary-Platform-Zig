@@ -42,9 +42,15 @@ pub const LayerProcessor = struct {
     pub fn create1(layerManager: ?*LayerManager) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(layerManager);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, layerManager: ?*LayerManager) void {
+        _ = &this;
         this.initFields();
         this.layerManager = layerManager;
-        return this;
     }
     
 
@@ -53,19 +59,19 @@ pub const LayerProcessor = struct {
         _ = allBinaryLayerManager;
         _ = layerInterface;
         _ = index;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     // throws Exception
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = layerInterface;
-        std.debug.panic("{any}", .{exception: { _ = Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").*; break :exception error.Exception; }});
+        std.debug.panic("{any}", .{exception: { _ = .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }; break :exception error.Exception; }});
     }
     
 
     pub fn getLayerManager(self: *Self) ?*LayerManager {
-        return self.layerManager;
+        return Inheritance.upcast(?*LayerManager, self.layerManager);
     }
     
 

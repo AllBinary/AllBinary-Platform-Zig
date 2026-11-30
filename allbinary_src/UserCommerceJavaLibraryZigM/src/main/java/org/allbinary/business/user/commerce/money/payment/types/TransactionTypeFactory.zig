@@ -29,11 +29,18 @@ pub const TransactionTypeFactory = struct {
     DELAYEDCAPTURE: ?*TransactionType = null,
     VOID: ?*TransactionType = null,
     INQUIRY: ?*TransactionType = null,
-    var instance: ?*TransactionTypeFactory = undefined;
+    var instance: ?*TransactionTypeFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = TransactionTypeFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -46,15 +53,23 @@ pub const TransactionTypeFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*TransactionTypeFactory {
-        return Inheritance.upcast(?*TransactionTypeFactory, TransactionTypeFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*TransactionTypeFactory, Inheritance.upcast(?*TransactionTypeFactory, TransactionTypeFactory.instance));
     }
 };
 

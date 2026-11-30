@@ -28,14 +28,20 @@ pub const AnalogControllerVisitor = struct {
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn process(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, analogLocationInputProcessor: ?*AnalogLocationInputProcessor) void {
         _ = allbinaryLayerManager;
         _ = analogLocationInputProcessor;
-        _ = self;
+        _ = &self;
     }
 };
 

@@ -37,8 +37,11 @@ const ServiceClientInformationInterfaceFactory = @import("org/allbinary/logic/sy
 const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonStrings;
 const InventoryViewSearchInterface = @import("views/admin/inventory/listings/InventoryViewSearchInterface.zig").InventoryViewSearchInterface;
+const LogConfigTypeFactory = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypeFactory.zig").LogConfigTypeFactory;
+const LogConfigTypes = @import("org/allbinary/logic/communication/log/config/type/LogConfigTypes.zig").LogConfigTypes;
 const InventorySearchProductUtil = @import("views/generic/inventory/InventorySearchProductUtil.zig").InventorySearchProductUtil;
 const InventorySearchUtil = @import("views/generic/inventory/InventorySearchUtil.zig").InventorySearchUtil;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const InventorySearch = struct {
     const Self = @This();
@@ -60,10 +63,16 @@ pub const InventorySearch = struct {
     pub fn create1(searchRequest: ?*SearchRequest) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1(searchRequest);
+        return this;
+    }
+
+    pub fn jinit1(this: *Self, searchRequest: ?*SearchRequest) void {
+        _ = &this;
         
         this.initFields();
         this.searchRequest = searchRequest;
-        return this;
     }
     
 
@@ -73,7 +82,7 @@ pub const InventorySearch = struct {
             const storeFront: ?*StoreFrontInterface = Inheritance.upcast(?*StoreFrontInterface, Inheritance.receiver(self.searchRequest.?, "getStoreFront").getStoreFront());
             const searchParams: ?*SearchParams = Inheritance.upcast(?*SearchParams, Inheritance.receiver(self.searchRequest.?, "getParams").getParams());
             const columnValueHashMap: ?*HashMap = Inheritance.upcast(?*HashMap, searchParams.?.get());
-            const file: ?*String = Inheritance.upcast(?*String, Inheritance.call(StaticPagesEntity.create(), "getFile", .{ Inheritance.receiver(storeFront.?, "getName").getName(), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ String.literal("-"), CommonSeps.getInstance().?.SPACE }), "all", .{ Inheritance.cast(?*String, Inheritance.call(columnValueHashMap.?, "get", .{ self.basicItemData.?.KEYWORDS })) }) }));
+            const file: ?*String = Inheritance.upcast(?*String, Inheritance.call(StaticPagesEntity.create(), "getFile", .{ Inheritance.receiver(storeFront.?, "getName").getName(), Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ String.literal("-"), Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }), "all", .{ Inheritance.cast(?*String, Inheritance.call(columnValueHashMap.?, "get", .{ Inheritance.fieldPointer(self.basicItemData.?, "KEYWORDS").* })) }) }));
             if (Inheritance.call(StringValidationUtil.getInstance().?, "isEmpty", .{ file })) {
                 return null;
             } else {
@@ -83,17 +92,17 @@ pub const InventorySearch = struct {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(storeFront.?, "getStaticPath").getStaticPath() });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ file });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.receiver(self.searchRequest.?, "getParams").getParams().?, "getEndPage").getEndPage() });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ AbPathData.getInstance().?.EXTENSION_SEP });
-                _ = Inheritance.call(stringBuffer.?, "append", .{ InputOutputTypeData.getInstance().?.DEFAULT });
-                const filePath: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ CommonSeps.getInstance().?.SPACE, String.literal("%20") }), "all", .{ Object.toString(Object.of(stringBuffer)) }));
-                return filePath;
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(AbPathData.getInstance().?, "EXTENSION_SEP").* });
+                _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(InputOutputTypeData.getInstance().?, "DEFAULT").* });
+                const filePath: ?*String = Inheritance.upcast(?*String, Inheritance.call(Inheritance.callStatic(Replace, "create2", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").*, String.literal("%20") }), "all", .{ Object.toString(Object.of(stringBuffer)) }));
+                return Inheritance.upcast(?*String, filePath);
             }
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRODUCTSEARCHLOGGING })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.FAILURE, self, String.literal("searchSingleStaticPage"), e });
+//             if (Inheritance.call((jclinit_N67401: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67401 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRODUCTSEARCHLOGGING").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "FAILURE").*, self, String.literal("searchSingleStaticPage"), e });
 //             }
-//             std.debug.panic("{any}", .{exception: { _ = String.literal("Failed retrieve Single Product Page Static"); break :exception error.Exception; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Failed retrieve Single Product Page Static") }; break :exception error.Exception; }});
     }
     
 
@@ -104,10 +113,10 @@ pub const InventorySearch = struct {
             return Inheritance.upcast(?*String, str[@intCast(Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self.searchRequest.?, "getParams").getParams().?, "getStartPageInt").getStartPageInt().?, "intValue").intValue())]);
         }
         // catch (Exception e):
-//             if (Inheritance.call(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypes.?.LOGGING.?, "contains", .{ Inheritance.receiverOf(org.allbinary.?.logic.?.communication.?.log.?.config.?.@"type".?.LogConfigTypeFactory.?, "getInstance").getInstance().?.PRODUCTSEARCHLOGGINGERROR })) {
-//                 _ = Inheritance.call(self.logUtil.?, "put", .{ self.commonStrings.?.FAILURE, self, String.literal("searchSingleDynamicPage"), e });
+//             if (Inheritance.call((jclinit_N67727: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67727 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "PRODUCTSEARCHLOGGINGERROR").* })) {
+//                 _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "FAILURE").*, self, String.literal("searchSingleDynamicPage"), e });
 //             }
-//             std.debug.panic("{any}", .{exception: { _ = String.literal("Failed retrieve Single Product Page Dynamically"); break :exception error.Exception; }});
+//             std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Failed retrieve Single Product Page Dynamically") }; break :exception error.Exception; }});
     }
     
 

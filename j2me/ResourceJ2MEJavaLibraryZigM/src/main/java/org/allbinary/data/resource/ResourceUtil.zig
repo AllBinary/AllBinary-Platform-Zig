@@ -31,11 +31,18 @@ pub const ResourceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.resource.ResourceUtil";
     logUtil: ?*LogUtil = null,
-    var instance: ?*ResourceUtil = undefined;
+    var instance: ?*ResourceUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = ResourceUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -44,15 +51,23 @@ pub const ResourceUtil = struct {
     
 
     pub fn getInstance() ?*ResourceUtil {
-        return Inheritance.upcast(?*ResourceUtil, ResourceUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*ResourceUtil, Inheritance.upcast(?*ResourceUtil, ResourceUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -106,7 +121,7 @@ pub const ResourceUtil = struct {
                                                 inputStream = Inheritance.upcast(@TypeOf(inputStream), @import("java/lang/ClassLoader.zig").ClassLoader.of(@as(?*anyopaque, @ptrCast(@constCast(Object.of(resource).?.class)))).?.getResourceAsStream(resourcePath));
                                                 if (Object.isNull(inputStream)) {
                                                     _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
-                                                    std.debug.panic("{any}", .{exception: { _ = Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))); break :exception error.Exception; }});
+                                                    std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
                                                 }
                                             }
                                         }
@@ -118,28 +133,28 @@ pub const ResourceUtil = struct {
                 }
             }
         }
-        return inputStream;
+        return Inheritance.upcast(?*InputStream, inputStream);
     }
     
 
     // throws Exception
     pub fn getResourceAsStreamAtStart(self: *Self, resource: ?*String, startIndex: i32) ?*InputStream {
-        _ = self;
+        _ = &self;
         const stringMaker: ?*StringMaker = StringMaker.create(); _ = stringMaker;
         const index: i32 = Inheritance.call(resource.?, "indexOf", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "COLON").* });
         const resourcePath: ?*String = Inheritance.upcast(?*String, Inheritance.call(resource.?, "substring", .{ index + startIndex }));
         const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, @import("java/lang/ClassLoader.zig").ClassLoader.of(@as(?*anyopaque, @ptrCast(@constCast(Object.of(resource).?.class)))).?.getResourceAsStream(resourcePath));
         if (!Object.isNull(inputStream)) {
-            return inputStream;
+            return Inheritance.upcast(?*InputStream, inputStream);
         }
-        return inputStream;
+        return Inheritance.upcast(?*InputStream, inputStream);
     }
     
 
     pub fn addResource(self: *Self, resource: ?*String, value: ?*Integer) void {
         _ = resource;
         _ = value;
-        _ = self;
+        _ = &self;
     }
 };
 

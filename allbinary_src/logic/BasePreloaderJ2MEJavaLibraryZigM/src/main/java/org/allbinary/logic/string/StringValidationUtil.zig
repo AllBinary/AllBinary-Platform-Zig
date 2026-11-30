@@ -26,11 +26,18 @@ pub const StringValidationUtil = struct {
     pub const java_name = "org.allbinary.logic.string.StringValidationUtil";
     stringUtil: ?*StringUtil = null,
     tsUtil: ?*TsUtil = null,
-    var instance: ?*StringValidationUtil = undefined;
+    var instance: ?*StringValidationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = StringValidationUtil.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -40,20 +47,28 @@ pub const StringValidationUtil = struct {
     
 
     pub fn getInstance() ?*StringValidationUtil {
-        return Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*StringValidationUtil, Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn containsSpaces(self: *Self, value: ?*String) bool {
-        _ = self;
+        _ = &self;
         if (Inheritance.arithmetic(.greater_equal, Inheritance.call(value.?, "indexOf", .{ ' ' }), 0)) {
             return true;
         }
@@ -83,7 +98,7 @@ pub const StringValidationUtil = struct {
     
 
     pub fn isNumberFromChar(self: *Self, digit: u16) bool {
-        _ = self;
+        _ = &self;
         if (digit != '0' and digit != '1' and digit != '2' and digit != '3' and digit != '4' and digit != '5' and digit != '6' and digit != '7' and digit != '8' and digit != '9') {
             return false;
         }
@@ -92,7 +107,7 @@ pub const StringValidationUtil = struct {
     
 
     pub fn isValidRequired(self: *Self, value: ?*String, min: i32, max: i32) bool {
-        _ = self;
+        _ = &self;
         if (value.?.length() < min or value.?.length() > max) {
             return false;
         }
@@ -112,7 +127,7 @@ pub const StringValidationUtil = struct {
     
 
     pub fn isValidNotRequired(self: *Self, value: ?*String, min: i32, max: i32) bool {
-        _ = self;
+        _ = &self;
         if (value.?.length() > 0) {
             if (value.?.length() < min or value.?.length() > max) {
                 return false;

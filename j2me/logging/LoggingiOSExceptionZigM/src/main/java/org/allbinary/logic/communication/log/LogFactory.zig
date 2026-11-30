@@ -26,21 +26,36 @@ const Log = @import("org/allbinary/logic/communication/log/Log.zig").Log;
 pub const LogFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogFactory";
-    pub var LOG: ?*Log = undefined;
+    pub var LOG: ?*Log = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        LOG = Inheritance.callStatic(Log, "create4", .{ StringUtil.getInstance().?.EMPTY_STRING, NullUtil.getInstance().?.NULL_OBJECT, StringUtil.getInstance().?.EMPTY_STRING, NullUtil.getInstance().?.NULL_OBJECT });
+        LOG = Inheritance.callStatic(Log, "create4", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").* });
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
     }
     
 
     pub fn getInstance(specialMessage: ?*String, anyType: ?Object, functionName: ?*String, exception: ?Object) ?*Log {
+        Self.jclinit();
         return Inheritance.callStatic(Log, "create4", .{ specialMessage, anyType, functionName, exception });
     }
     
@@ -49,7 +64,8 @@ pub const LogFactory = struct {
         _ = specialMessage;
         _ = anyType;
         _ = functionName;
-        return Inheritance.upcast(?*Log, LogFactory.LOG);
+        Self.jclinit();
+        return Inheritance.upcast(?*Log, Inheritance.upcast(?*Log, LogFactory.LOG));
     }
 };
 

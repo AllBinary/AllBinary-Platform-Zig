@@ -21,19 +21,25 @@ pub const ABTextItem = struct {
     
 
     pub fn create5(label: ?*String, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) *Self {
-        _ = layout;
-        _ = altText;
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(CustomCustomItem, "create3", .{ label, backgroundBasicColor, foregroundBasicColor }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit5(label, layout, altText, backgroundBasicColor, foregroundBasicColor);
         return this;
+    }
+
+    pub fn jinit5(this: *Self, label: ?*String, layout: i32, altText: ?*String, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
+        _ = &this;
+        _ = layout;
+        _ = altText;
+        Inheritance.construct(&this.base, "create3", .{ label, backgroundBasicColor, foregroundBasicColor });
+        Inheritance.bindOverrides(this);
     }
     
 
     pub fn keyPressed(self: *Self, keyCode: i32) void {
         _ = keyCode;
-        _ = self;
+        _ = &self;
     }
     
 
@@ -41,13 +47,13 @@ pub const ABTextItem = struct {
         _ = graphics;
         _ = x;
         _ = y;
-        _ = self;
+        _ = &self;
     }
     
 
     pub fn getLabelStringComponent(self: *Self) ?*ABStringComponent {
-        _ = self;
-        return Inheritance.upcast(?*ABStringComponent, ABStringComponent.NULL_STRING_COMPONENT);
+        _ = &self;
+        return Inheritance.upcast(?*ABStringComponent, Inheritance.upcast(?*ABStringComponent, (jclinit_N65925: { Inheritance.clinit(ABStringComponent); break :jclinit_N65925 Inheritance.Declaring(ABStringComponent, "NULL_STRING_COMPONENT").NULL_STRING_COMPONENT; })));
     }
     
 
@@ -67,7 +73,7 @@ pub const ABTextItem = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(&self.base, "paintXY", .{ graphics, x, y });
+        _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
     }
 };
 

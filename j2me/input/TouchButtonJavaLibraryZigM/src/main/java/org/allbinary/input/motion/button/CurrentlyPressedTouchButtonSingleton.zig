@@ -26,11 +26,18 @@ pub const CurrentlyPressedTouchButtonSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingleton";
     list: ?*BasicArrayList = null,
-    var instance: ?*CurrentlyPressedTouchButtonSingleton = undefined;
+    var instance: ?*CurrentlyPressedTouchButtonSingleton = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = CurrentlyPressedTouchButtonSingleton.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -39,15 +46,23 @@ pub const CurrentlyPressedTouchButtonSingleton = struct {
     
 
     pub fn getInstance() ?*CurrentlyPressedTouchButtonSingleton {
-        return Inheritance.upcast(?*CurrentlyPressedTouchButtonSingleton, CurrentlyPressedTouchButtonSingleton.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*CurrentlyPressedTouchButtonSingleton, Inheritance.upcast(?*CurrentlyPressedTouchButtonSingleton, CurrentlyPressedTouchButtonSingleton.instance));
     }
     
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
@@ -57,7 +72,7 @@ pub const CurrentlyPressedTouchButtonSingleton = struct {
     
 
     pub fn removeAt(self: *Self, index: i32) ?*TouchButtonInput {
-        return Inheritance.cast(?*TouchButtonInput, Inheritance.call(self.list.?, "removeAt", .{ index }));
+        return Inheritance.upcast(?*TouchButtonInput, Inheritance.upcast(?*TouchButtonInput, Inheritance.cast(?*TouchButtonInput, Inheritance.call(self.list.?, "removeAt", .{ index }))));
     }
     
 
@@ -67,7 +82,7 @@ pub const CurrentlyPressedTouchButtonSingleton = struct {
     
 
     pub fn get(self: *Self, index: i32) ?*TouchButtonInput {
-        return Inheritance.cast(?*TouchButtonInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]);
+        return Inheritance.upcast(?*TouchButtonInput, Inheritance.upcast(?*TouchButtonInput, Inheritance.cast(?*TouchButtonInput, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)])));
     }
     
 

@@ -56,54 +56,66 @@ pub const AbeHttpRequestInfo = struct {
     }
     
 
-    pub fn create1(hashMap: ?*HashMap) *Self {
+    pub fn create1__HashMap(hashMap: ?*HashMap) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__HashMap(hashMap);
+        return this;
+    }
+
+    pub fn jinit1__HashMap(this: *Self, hashMap: ?*HashMap) void {
+        _ = &this;
         this.initFields();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        this.httpUserAgent = Inheritance.upcast(@TypeOf(this.httpUserAgent), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ this.abeHttpRequestInfoData.?.HTTP_USER_AGENT })) }));
-        this.remoteAddress = Inheritance.upcast(@TypeOf(this.remoteAddress), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ this.abeHttpRequestInfoData.?.REMOTE_ADDRESS })) }));
-        this.remoteHost = Inheritance.upcast(@TypeOf(this.remoteHost), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ this.abeHttpRequestInfoData.?.REMOTE_HOST })) }));
-        this.remoteHostByAddr = Inheritance.upcast(@TypeOf(this.remoteHostByAddr), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ this.abeHttpRequestInfoData.?.REMOTE_HOST_BY_ADDRESS })) }));
-        this.remotePort = Inheritance.upcast(@TypeOf(this.remotePort), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ this.abeHttpRequestInfoData.?.REMOTE_PORT })) }));
-        this.requestedFilePath = Inheritance.upcast(@TypeOf(this.requestedFilePath), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ this.abeHttpRequestInfoData.?.REQUEST_FILE_PATH })) }));
-        return this;
+        this.httpUserAgent = Inheritance.upcast(@TypeOf(this.httpUserAgent), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(this.abeHttpRequestInfoData.?, "HTTP_USER_AGENT").* })) }));
+        this.remoteAddress = Inheritance.upcast(@TypeOf(this.remoteAddress), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(this.abeHttpRequestInfoData.?, "REMOTE_ADDRESS").* })) }));
+        this.remoteHost = Inheritance.upcast(@TypeOf(this.remoteHost), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(this.abeHttpRequestInfoData.?, "REMOTE_HOST").* })) }));
+        this.remoteHostByAddr = Inheritance.upcast(@TypeOf(this.remoteHostByAddr), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(this.abeHttpRequestInfoData.?, "REMOTE_HOST_BY_ADDRESS").* })) }));
+        this.remotePort = Inheritance.upcast(@TypeOf(this.remotePort), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(this.abeHttpRequestInfoData.?, "REMOTE_PORT").* })) }));
+        this.requestedFilePath = Inheritance.upcast(@TypeOf(this.requestedFilePath), Inheritance.call(stringUtil.?, "getNonNull", .{ Inheritance.cast(?*String, Inheritance.call(hashMap.?, "get", .{ Inheritance.fieldPointer(this.abeHttpRequestInfoData.?, "REQUEST_FILE_PATH").* })) }));
     }
     
 
     // Java overloaded constructor with the same parameter count: Zig needs a different name
-    pub fn create1(httpServletRequest: ?*HttpServletRequest) *Self {
+    pub fn create1__HttpServletRequest(httpServletRequest: ?*HttpServletRequest) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
+        Inheritance.setDynamic(this);
+        this.jinit1__HttpServletRequest(httpServletRequest);
+        return this;
+    }
+
+    pub fn jinit1__HttpServletRequest(this: *Self, httpServletRequest: ?*HttpServletRequest) void {
+        _ = &this;
         this.initFields();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
-        this.httpUserAgent = Inheritance.upcast(@TypeOf(this.httpUserAgent), stringUtil.?.EMPTY_STRING);
+        this.httpUserAgent = Inheritance.upcast(@TypeOf(this.httpUserAgent), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         const enumuration: ?*Enumeration = Inheritance.upcast(?*Enumeration, httpServletRequest.?.getHeaderNames());
         while (enumuration.?.hasMoreElements()) {
-            const key: ?*String = Inheritance.cast(?*String, enumuration.?.nextElement());
+            const key: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, enumuration.?.nextElement()));
             const value: ?*String = Inheritance.upcast(?*String, Inheritance.call(httpServletRequest.?, "getHeader", .{ key }));
-            if (Inheritance.call(key.?, "indexOf", .{ String.literal("user") }) >= 0) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(key.?, "indexOf", .{ String.literal("user") }), 0)) {
                 this.httpUserAgent = Inheritance.upcast(@TypeOf(this.httpUserAgent), String.plus(String.plus(String.plus(String.literal("key: "), key), String.literal(" value: ")), value));
             }
         }
-        this.remoteHostByAddr = Inheritance.upcast(@TypeOf(this.remoteHostByAddr), stringUtil.?.EMPTY_STRING);
+        this.remoteHostByAddr = Inheritance.upcast(@TypeOf(this.remoteHostByAddr), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
         this.remoteAddress = Inheritance.upcast(@TypeOf(this.remoteAddress), httpServletRequest.?.getRemoteAddr());
         this.remoteHost = Inheritance.upcast(@TypeOf(this.remoteHost), httpServletRequest.?.getRemoteHost());
         this.requestedFilePath = Inheritance.upcast(@TypeOf(this.requestedFilePath), httpServletRequest.?.getServletPath());
         this.remotePort = Inheritance.upcast(@TypeOf(this.remotePort), String.valueOf(httpServletRequest.?.getRemotePort()));
-        return this;
     }
     
 
     pub fn toHashMap(self: *Self) ?*HashMap {
         const hashMap: ?*HashMap = Inheritance.upcast(?*HashMap, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashMap").createHashMap());
-        _ = Inheritance.call(hashMap.?, "put", .{ self.abeHttpRequestInfoData.?.HTTP_USER_AGENT, self.httpUserAgent });
-        _ = Inheritance.call(hashMap.?, "put", .{ self.abeHttpRequestInfoData.?.REMOTE_ADDRESS, self.remoteAddress });
-        _ = Inheritance.call(hashMap.?, "put", .{ self.abeHttpRequestInfoData.?.REMOTE_HOST, self.remoteHost });
-        _ = Inheritance.call(hashMap.?, "put", .{ self.abeHttpRequestInfoData.?.REMOTE_HOST_BY_ADDRESS, self.remoteHostByAddr });
-        _ = Inheritance.call(hashMap.?, "put", .{ self.abeHttpRequestInfoData.?.REMOTE_PORT, self.remotePort });
-        _ = Inheritance.call(hashMap.?, "put", .{ self.abeHttpRequestInfoData.?.REQUEST_FILE_PATH, self.requestedFilePath });
-        return hashMap;
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "HTTP_USER_AGENT").*, self.httpUserAgent });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_ADDRESS").*, self.remoteAddress });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_HOST").*, self.remoteHost });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_HOST_BY_ADDRESS").*, self.remoteHostByAddr });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_PORT").*, self.remotePort });
+        _ = Inheritance.call(hashMap.?, "put", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REQUEST_FILE_PATH").*, self.requestedFilePath });
+        return Inheritance.upcast(?*HashMap, hashMap);
     }
     
 
@@ -115,12 +127,12 @@ pub const AbeHttpRequestInfo = struct {
         _ = Inheritance.call(vector.?, "add", .{ self.remoteHostByAddr });
         _ = Inheritance.call(vector.?, "add", .{ self.remotePort });
         _ = Inheritance.call(vector.?, "add", .{ self.requestedFilePath });
-        return vector;
+        return Inheritance.upcast(?*BasicArrayList, vector);
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.NAME }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.abeHttpRequestInfoData.?.HTTP_USER_AGENT }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.httpUserAgent }).?, "append", .{ self.commonSeps.?.SPACE }).?, "append", .{ self.abeHttpRequestInfoData.?.REMOTE_ADDRESS }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.remoteAddress }).?, "append", .{ self.commonSeps.?.SPACE }).?, "append", .{ self.abeHttpRequestInfoData.?.REMOTE_HOST }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.remoteHost }).?, "append", .{ self.commonSeps.?.SPACE }).?, "append", .{ self.abeHttpRequestInfoData.?.REMOTE_HOST_BY_ADDRESS }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.remoteHostByAddr }).?, "append", .{ self.commonSeps.?.SPACE }).?, "append", .{ self.abeHttpRequestInfoData.?.REMOTE_PORT }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.remotePort }).?, "append", .{ self.commonSeps.?.SPACE }).?, "append", .{ self.abeHttpRequestInfoData.?.REQUEST_FILE_PATH }).?, "append", .{ self.commonSeps.?.COLON_SEP }).?, "append", .{ self.requestedFilePath }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.NAME }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "HTTP_USER_AGENT").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ self.httpUserAgent }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_ADDRESS").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ self.remoteAddress }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_HOST").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ self.remoteHost }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_HOST_BY_ADDRESS").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ self.remoteHostByAddr }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REMOTE_PORT").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ self.remotePort }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "SPACE").* }).?, "append", .{ Inheritance.fieldPointer(self.abeHttpRequestInfoData.?, "REQUEST_FILE_PATH").* }).?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON_SEP").* }).?, "append", .{ self.requestedFilePath }))));
     }
 };
 

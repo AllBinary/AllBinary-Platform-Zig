@@ -22,6 +22,7 @@ const GameKeyEvent = @import("org/allbinary/game/input/event/GameKeyEvent.zig").
 const AllBinaryLayerManager = @import("org/allbinary/layer/AllBinaryLayerManager.zig").AllBinaryLayerManager;
 const RTSPlayerGameInput = @import("org/allbinary/game/input/RTSPlayerGameInput.zig").RTSPlayerGameInput;
 const RTSPlayerGameInputProcessor = @import("org/allbinary/game/input/RTSPlayerGameInputProcessor.zig").RTSPlayerGameInputProcessor;
+const Exception = @import("java/lang/Exception.zig").Exception;
 
 pub const RTSPlayerFireGameInputProcessor = struct {
     const Self = @This();
@@ -32,9 +33,15 @@ pub const RTSPlayerFireGameInputProcessor = struct {
     pub fn create1(rtsPlayerGameInput: ?*RTSPlayerGameInput) *Self {
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.base = Inheritance.callStatic(RTSPlayerGameInputProcessor, "create1", .{ rtsPlayerGameInput }).*;
-        Inheritance.bindOverrides(this);
+        Inheritance.setDynamic(this);
+        this.jinit1(rtsPlayerGameInput);
         return this;
+    }
+
+    pub fn jinit1(this: *Self, rtsPlayerGameInput: ?*RTSPlayerGameInput) void {
+        _ = &this;
+        Inheritance.construct(&this.base, "create1", .{ rtsPlayerGameInput });
+        Inheritance.bindOverrides(this);
     }
     
 

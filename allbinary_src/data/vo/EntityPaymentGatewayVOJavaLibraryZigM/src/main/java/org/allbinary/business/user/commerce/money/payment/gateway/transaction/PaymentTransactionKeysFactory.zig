@@ -104,11 +104,18 @@ pub const PaymentTransactionKeysFactory = struct {
     EXCEPTION5: ?*PaymentTransactionKeys = null,
     EXCEPTION6: ?*PaymentTransactionKeys = null,
     EXCEPTION7: ?*PaymentTransactionKeys = null,
-    var instance: ?*PaymentTransactionKeysFactory = undefined;
+    var instance: ?*PaymentTransactionKeysFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = PaymentTransactionKeysFactory.create();
+    }
+
+    var jclinit_done: bool = false;
+    pub fn jclinit() void {
+        if (jclinit_done) return;
+        jclinit_done = true;
+        staticInit();
     }
 
     fn initFields(this: *Self) void {
@@ -196,15 +203,23 @@ pub const PaymentTransactionKeysFactory = struct {
     }
 
     pub fn create() *Self {
+        Self.jclinit();
         const this = allocator.create(Self) catch unreachable;
         this.* = .{};
-        this.initFields();
+        Inheritance.setDynamic(this);
+        this.jinit();
         return this;
+    }
+
+    pub fn jinit(this: *Self) void {
+        _ = &this;
+        this.initFields();
     }
     
 
     pub fn getInstance() ?*PaymentTransactionKeysFactory {
-        return Inheritance.upcast(?*PaymentTransactionKeysFactory, PaymentTransactionKeysFactory.instance);
+        Self.jclinit();
+        return Inheritance.upcast(?*PaymentTransactionKeysFactory, Inheritance.upcast(?*PaymentTransactionKeysFactory, PaymentTransactionKeysFactory.instance));
     }
 };
 
