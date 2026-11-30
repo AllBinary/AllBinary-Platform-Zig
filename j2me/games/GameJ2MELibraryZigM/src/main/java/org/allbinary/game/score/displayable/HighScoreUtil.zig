@@ -38,6 +38,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScoreUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.displayable.HighScoreUtil";
+    pub const java_interfaces = .{ HighScoresResultsListener };
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     highScoresFactoryInterface: ?*HighScoresFactoryInterface = null,

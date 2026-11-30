@@ -28,6 +28,7 @@ const MotionGestureInput = @import("org/allbinary/input/motion/gesture/MotionGes
 pub const GameKeyCompleteMotionGestureInputEvent = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEvent";
+    pub const java_interfaces = .{ GameKeyEventSourceInterface };
     base: CompleteMotionGestureInputEvent = undefined,
     gameKey: ?*GameKey = null,
     gameKeyEvent: ?*GameKeyEvent = null,

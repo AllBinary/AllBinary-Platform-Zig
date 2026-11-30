@@ -35,7 +35,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.resource.BaseResourceAnimationInterfaceFactoryInterfaceFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ FeatureResourceAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     hashtable: ?*ABHashtable = null,
@@ -158,7 +160,7 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     pub fn isLoadingLevel(self: *Self, level: i32) bool {
         _ = &self;
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-        if (level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel()) {
+        if (level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel", .{  })) {
             return true;
         } else {
             return false;

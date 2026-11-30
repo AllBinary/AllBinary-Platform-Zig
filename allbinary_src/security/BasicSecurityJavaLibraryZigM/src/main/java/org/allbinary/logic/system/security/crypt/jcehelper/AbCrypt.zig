@@ -37,6 +37,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AbCrypt = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.crypt.jcehelper.AbCrypt";
+    pub const java_interfaces = .{ CryptInterface };
     tsUtil: ?*TsUtil = null,
     secretComposite: ?*BaseSecretComposite = null,
     algorithm: ?*String = null,

@@ -29,7 +29,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Sound = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.Sound";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ SoundInterface, Runnable };
+    jdynamic: ?Object = null,
     resource: ?*String = null,
     player: ?*Player = null,
     // Implements SoundInterface
@@ -85,7 +87,7 @@ pub const Sound = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.receiver(self.player.?, "start").start();
+            _ = Inheritance.call(self.player.?, "start", .{  });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;

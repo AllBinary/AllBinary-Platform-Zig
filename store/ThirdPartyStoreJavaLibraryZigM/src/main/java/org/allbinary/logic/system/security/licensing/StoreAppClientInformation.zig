@@ -24,6 +24,7 @@ const AbeClientInformation = @import("org/allbinary/logic/system/security/licens
 pub const StoreAppClientInformation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.StoreAppClientInformation";
+    pub const java_interfaces = .{ LongArrayIdentifierInterface };
     base: AbeClientInformation = undefined,
     longArrayIdentifier: []i64 = &.{},
     // Implements LongArrayIdentifierInterface

@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const OnDemandResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.resources.OnDemandResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     pub var NULL_ON_DEMAND_RESOURCES: ?*OnDemandResources = null;
 

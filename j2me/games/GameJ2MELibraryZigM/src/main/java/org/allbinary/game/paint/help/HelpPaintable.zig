@@ -33,6 +33,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const HelpPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.help.HelpPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     displayInfo: ?*DisplayInfoSingleton = null,
     updateMyFontProcessor: ?*MyFontProcessor = null,

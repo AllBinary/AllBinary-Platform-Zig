@@ -31,6 +31,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HealLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.health.HealLayer";
+    pub const java_interfaces = .{ HealthVisitorInterface };
     base: AllBinaryLayer = undefined,
     // Implements HealthVisitorInterface
     

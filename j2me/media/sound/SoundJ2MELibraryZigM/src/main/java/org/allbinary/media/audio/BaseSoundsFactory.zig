@@ -25,7 +25,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseSoundsFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.BaseSoundsFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ SoundsFactoryInterface };
+    jdynamic: ?Object = null,
     initialized: bool = false,
     // Implements SoundsFactoryInterface
 

@@ -28,6 +28,7 @@ const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 pub const LineAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.vector.LineAnimation";
+    pub const java_interfaces = .{ ColorCompositeInterface, PositionInterface };
     base: Animation = undefined,
     newLine: [][]i32 = &.{},
     tempLine: [][]i32 = &.{},

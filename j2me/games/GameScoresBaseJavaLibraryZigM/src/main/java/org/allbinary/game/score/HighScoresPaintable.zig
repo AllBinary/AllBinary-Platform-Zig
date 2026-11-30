@@ -39,6 +39,7 @@ const NullHighScoresSingletonFactory = @import("org/allbinary/game/score/NullHig
 pub const HighScoresPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoresPaintable";
+    pub const java_interfaces = .{ ColorChangeListener, UpdateMyFontInterface };
     base: Paintable = undefined,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     myFontProcessor: ?*MyFontProcessor = null,

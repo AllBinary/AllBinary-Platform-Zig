@@ -34,6 +34,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LifePickedUpLayerInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.life.LifePickedUpLayerInterfaceFactory";
+    pub const java_interfaces = .{ PickupProcessorInterface };
     base: PickedUpLayerInterfaceFactory = undefined,
     pool: ?*LifeLayerCircularStaticPool = null,
     // Implements PickupProcessorInterface

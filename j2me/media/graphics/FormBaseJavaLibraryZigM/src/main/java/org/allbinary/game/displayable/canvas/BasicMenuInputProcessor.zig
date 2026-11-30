@@ -31,6 +31,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicMenuInputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.BasicMenuInputProcessor";
+    pub const java_interfaces = .{ BaseMotionGestureEventListener };
     base: PlayerGameInput = undefined,
     motionGestureEventList: ?*BasicArrayList = null,
     canvas: ?*Canvas = null,

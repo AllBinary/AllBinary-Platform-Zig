@@ -54,6 +54,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DiveAndDirectionalTrackingAI = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAI";
+    pub const java_interfaces = .{ TrackingEventListenerInterface, DestroyedEventListenerInterface };
     base: BasicAI = undefined,
     mathUtil: ?*MathUtil = null,
     directionFactory: ?*DirectionFactory = null,

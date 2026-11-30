@@ -32,6 +32,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const NumberStringHud = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.NumberStringHud";
+    pub const java_interfaces = .{ PaintableInterface };
     base: BasicHud = undefined,
     primitiveLongUtil: ?*PrimitiveLongUtil = null,
     prependString: ?*String = null,

@@ -26,6 +26,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LifeLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.life.LifeLayerFactory";
+    pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
     // Implements AllBinaryLayerFactoryInterface
 
     pub fn create() *Self {

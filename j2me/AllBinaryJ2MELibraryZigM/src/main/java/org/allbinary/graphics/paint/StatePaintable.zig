@@ -24,6 +24,7 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const StatePaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.paint.StatePaintable";
+    pub const java_interfaces = .{ StateControlledInterface };
     base: Paintable = undefined,
     // Implements StateControlledInterface
     

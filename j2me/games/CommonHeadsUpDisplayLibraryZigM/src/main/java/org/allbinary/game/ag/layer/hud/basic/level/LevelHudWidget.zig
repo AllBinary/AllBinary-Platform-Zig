@@ -30,6 +30,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LevelHudWidget = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.level.LevelHudWidget";
+    pub const java_interfaces = .{ PaintableInterface };
     base: BasicHud = undefined,
     level: i32 = 0,
     maxlevel: i32 = 0,

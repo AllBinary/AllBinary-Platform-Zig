@@ -49,6 +49,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ProgressCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvas";
+    pub const java_interfaces = .{ PaintableInterface, UpdateMyFontInterface };
     base: RunnableCanvas = undefined,
     hasPainted: bool = false,
     backgroundBasicColor: ?*BasicColor = null,
@@ -119,8 +120,8 @@ pub const ProgressCanvas = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        _ = Inheritance.call(self.gauge.?, "setHeight", .{ font.?.getHeight() + 2 });
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        _ = Inheritance.call(self.gauge.?, "setHeight", .{ Inheritance.call(font.?, "getHeight", .{  }) + 2 });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -176,27 +177,27 @@ pub const ProgressCanvas = struct {
     pub fn endActual(self: *Self) void {
         _ = Inheritance.call(self.allbinaryMidlet.?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "SHOW_GAME_CANVAS").*, (jclinit_N68577: { Inheritance.clinit(NullCanvas); break :jclinit_N68577 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
         self.inProgress = false;
-        _ = self.inGame();
+        _ = Inheritance.call(self, "inGame", .{  });
     }
     
 
     pub fn inGame(self: *Self) void {
-        _ = self.progressEndListener.?.onEndEvent();
+        _ = Inheritance.call(self.progressEndListener.?, "onEndEvent", .{  });
         self.inGameProcessor = self.IN_GAME_PROCESSOR;
     }
     
 
     pub fn end(self: *Self) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END_METHOD_NAME").* });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ self.getMaxValue() });
-        _ = self.endActual();
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.call(self, "getMaxValue", .{  }) });
+        _ = Inheritance.call(self, "endActual", .{  });
         self.paintable = Inheritance.upcast(@TypeOf(self.paintable), NullPaintable.getInstance());
     }
     
 
     pub fn endFromInitialLazyLoadingComplete(self: *Self) void {
-        _ = self.progressEndListener.?.onEndEvent();
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ self.getMaxValue() });
+        _ = Inheritance.call(self.progressEndListener.?, "onEndEvent", .{  });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.call(self, "getMaxValue", .{  }) });
         self.inGameProcessor = self.IN_GAME_PROCESSOR;
     }
     
@@ -216,14 +217,14 @@ pub const ProgressCanvas = struct {
 
     pub fn addEarlyPortion(self: *Self, value: i32, text: ?*String, index: i32) void {
         _ = Inheritance.call(self, "setText", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ text }).?, "append", .{ Object.toString(Object.of(Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ index }))) }))) });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.call(self.gauge.?, "getValue", .{  })) + Inheritance.call(self, "getMaxValue", .{  }) / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
     }
     
 
     pub fn addPortion(self: *Self, value: i32, text: ?*String, index: i32) void {
         _ = Inheritance.call(self, "setText", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ text }).?, "append", .{ Object.toString(Object.of(Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ index }))) }))) });
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ self.text, self, self.ADD_PORTION });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.call(self.gauge.?, "getValue", .{  })) + Inheritance.call(self, "getMaxValue", .{  }) / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
     }
     
 
@@ -232,7 +233,7 @@ pub const ProgressCanvas = struct {
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ text, self, self.ADD_PORTION });
         }
         _ = Inheritance.call(self, "setText", .{ text });
-        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.receiver(self.gauge.?, "getValue").getValue()) + self.getMaxValue() / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
+        _ = Inheritance.call(self.gauge.?, "setValue", .{ Inheritance.number(f32, Inheritance.call(self.gauge.?, "getValue", .{  })) + Inheritance.call(self, "getMaxValue", .{  }) / Inheritance.number(f32, @as(f32, @floatFromInt(value))) });
     }
     
 
@@ -249,8 +250,8 @@ pub const ProgressCanvas = struct {
 
     pub fn paint2(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(graphics.?, "setColor", .{ self.backgroundBasicColor.?.intValue() });
-        _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth").getLastWidth(), Inheritance.receiverOf(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight").getLastHeight() });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(self.backgroundBasicColor.?, "intValue", .{  }) });
+        _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.call(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastWidth", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "displayInfo").*.?, "getLastHeight", .{  }) });
         _ = Inheritance.call(self.gauge.?, "paintXY", .{ graphics, 0, 0 });
         self.hasPainted = true;
     }
@@ -313,7 +314,7 @@ pub const ProgressCanvas = struct {
             const self = jself.jouter.?;
             _ = &self;
             _ = &jself;
-            _ = jself.pathFindingThreadPool.?.runAPriorityTask();
+            _ = Inheritance.call(jself.pathFindingThreadPool.?, "runAPriorityTask", .{  });
         }
     };
 };

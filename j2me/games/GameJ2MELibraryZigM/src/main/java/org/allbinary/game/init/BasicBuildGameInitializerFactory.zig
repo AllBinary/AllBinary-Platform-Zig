@@ -25,7 +25,9 @@ const GameInitializationInterfaceFactoryInterface = @import("org/allbinary/game/
 pub const BasicBuildGameInitializerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.init.BasicBuildGameInitializerFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ GameInitializationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements GameInitializationInterfaceFactoryInterface
     pub var NULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY: ?*BasicBuildGameInitializerFactory = null;
 

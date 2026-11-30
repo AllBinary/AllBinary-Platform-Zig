@@ -24,6 +24,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const ResourceLoadingLevelFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.resource.ResourceLoadingLevelFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     LOAD_EARLY: ?*ResourceLoadingLevel = null,
     LOAD_TOUCH: ?*ResourceLoadingLevel = null,
     LOAD_GAME: ?*ResourceLoadingLevel = null,
@@ -52,7 +54,7 @@ pub const ResourceLoadingLevelFactory = struct {
         this.LEVEL = Inheritance.callStatic(ResourceLoadingLevel, "create2", .{ String.literal("Level"), @as(i32, std.math.maxInt(i32)) - 99 });
         this.MAX_LEVEL = Inheritance.callStatic(ResourceLoadingLevel, "create2", .{ String.literal("Max Level"), @as(i32, std.math.maxInt(i32)) - 100 });
         this.LOAD_ALL = Inheritance.callStatic(ResourceLoadingLevel, "create2", .{ String.literal("Load All"), -1 });
-        this.RESOURCE_LOADING_LEVEL_ARRAY = @constCast(&[_]?*ResourceLoadingLevel{ Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_ALL), Inheritance.upcast(?*ResourceLoadingLevel, this.MAX_LEVEL), Inheritance.upcast(?*ResourceLoadingLevel, this.LEVEL), Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_GAME), Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_TOUCH), Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_EARLY) })[0..];
+        this.RESOURCE_LOADING_LEVEL_ARRAY = (allocator.dupe(?*ResourceLoadingLevel, &[_]?*ResourceLoadingLevel{ Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_ALL), Inheritance.upcast(?*ResourceLoadingLevel, this.MAX_LEVEL), Inheritance.upcast(?*ResourceLoadingLevel, this.LEVEL), Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_GAME), Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_TOUCH), Inheritance.upcast(?*ResourceLoadingLevel, this.LOAD_EARLY) }) catch unreachable);
     }
 
     pub fn create() *Self {
@@ -80,8 +82,8 @@ pub const ResourceLoadingLevelFactory = struct {
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(self.RESOURCE_LOADING_LEVEL_ARRAY.len))) : (index += 1) {
-            if (level == self.RESOURCE_LOADING_LEVEL_ARRAY[@intCast(index)].?.getLevel()) {
-                return Inheritance.upcast(?*String, self.RESOURCE_LOADING_LEVEL_ARRAY[@intCast(index)].?.getName());
+            if (level == Inheritance.call(self.RESOURCE_LOADING_LEVEL_ARRAY[@intCast(index)].?, "getLevel", .{  })) {
+                return Inheritance.upcast(?*String, Inheritance.call(self.RESOURCE_LOADING_LEVEL_ARRAY[@intCast(index)].?, "getName", .{  }));
             }
             }
         }

@@ -26,6 +26,7 @@ const DestroyedEvent = @import("org/allbinary/game/combat/destroy/event/Destroye
 pub const DestroyEventFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.destroy.event.DestroyEventFactory";
+    pub const java_interfaces = .{ AllBinaryEventObjectFactoryInterface };
     combatGameCanvas: ?*AllBinaryGameCanvas = null,
     // Implements AllBinaryEventObjectFactoryInterface
 

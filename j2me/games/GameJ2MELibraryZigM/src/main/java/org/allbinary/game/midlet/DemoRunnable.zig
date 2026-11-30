@@ -69,11 +69,11 @@ pub const DemoRunnable = struct {
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "append", .{ String.literal("GameCanvasRunnableInterface") }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
             _ = Inheritance.call(self.demoGameMidlet.?, "commandAction", .{ Inheritance.fieldPointer(MyCommandsFactory.getInstance().?, "SET_DISPLAYABLE").*, ProgressCanvasFactory.getInstance() });
-            _ = Inheritance.call(self.demoGameMidlet.?, "setGameCanvasRunnableInterface", .{ Inheritance.receiver(self.demoGameMidlet.?, "createDemoGameCanvasRunnableInterface").createDemoGameCanvasRunnableInterface() });
-            _ = Inheritance.receiver(self.demoGameMidlet.?, "demoSetup").demoSetup();
+            _ = Inheritance.call(self.demoGameMidlet.?, "setGameCanvasRunnableInterface", .{ Inheritance.call(self.demoGameMidlet.?, "createDemoGameCanvasRunnableInterface", .{  }) });
+            _ = Inheritance.call(self.demoGameMidlet.?, "demoSetup", .{  });
             _ = Inheritance.call(DemoGameMidletEventHandler.getInstance().?, "fireEvent", .{ self.startDemoGameMidletEvent });
-            _ = Inheritance.receiver(self.demoGameMidlet.?, "startGameCanvasRunnableInterface").startGameCanvasRunnableInterface();
-            _ = Inheritance.receiver(self.demoGameMidlet.?, "postDemoSetup").postDemoSetup();
+            _ = Inheritance.call(self.demoGameMidlet.?, "startGameCanvasRunnableInterface", .{  });
+            _ = Inheritance.call(self.demoGameMidlet.?, "postDemoSetup", .{  });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }
         // catch (Exception e):

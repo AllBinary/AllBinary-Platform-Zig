@@ -27,6 +27,7 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const ColorFillBasePaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.ColorFillBasePaintable";
+    pub const java_interfaces = .{ ColorCompositeInterface };
     base: Paintable = undefined,
     basicColor: ?*BasicColor = null,
     colorP: i32 = 0,

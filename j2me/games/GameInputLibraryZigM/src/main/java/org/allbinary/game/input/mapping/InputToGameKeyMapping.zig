@@ -60,7 +60,7 @@ pub const InputToGameKeyMapping = struct {
 
     fn initFields(this: *Self) void {
         this.gameKeyFactory = Inheritance.upcast(?*GameKeyFactory, GameKeyFactory.getInstance());
-        this.mappedGameKeys = @constCast(&[_]?*GameKey{ Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "UP").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "DOWN").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "LEFT").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "RIGHT").*) })[0..];
+        this.mappedGameKeys = (allocator.dupe(?*GameKey, &[_]?*GameKey{ Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "UP").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "DOWN").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "LEFT").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "RIGHT").*) }) catch unreachable);
         this.platformToGameKeyMapping = array_N66372: { const array_N66372_array = allocator.alloc(?*GameKey, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66372_array, null); break :array_N66372 array_N66372_array; };
         this.negativePlatformToGameKeyMapping = array_N66454: { const array_N66454_array = allocator.alloc(?*GameKey, @intCast(0)) catch unreachable; @memset(array_N66454_array, null); break :array_N66454 array_N66454_array; };
     }
@@ -89,7 +89,7 @@ pub const InputToGameKeyMapping = struct {
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
-        _ = this.clear();
+        _ = Inheritance.call(this, "clear", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -105,14 +105,14 @@ pub const InputToGameKeyMapping = struct {
     
 
     pub fn removeAll(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "removeAll").removeAll();
-        _ = self.clear();
+        _ = Inheritance.callSuper(&self.base, "removeAll", .{  });
+        _ = Inheritance.call(self, "clear", .{  });
     }
     
 
     pub fn addMapping(self: *Self, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
         {
-            var index: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(inputToGameKeyMapping.?, "getMaxMappable").getMaxMappable(), 1);
+            var index: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(inputToGameKeyMapping.?, "getMaxMappable", .{  }), 1);
             while (index >= 0) : (index -= 1) {
             const input: ?*Input = Inheritance.upcast(?*Input, Inheritance.call(inputToGameKeyMapping.?, "getInstance", .{ index }));
             if (!Object.same(input, Inheritance.fieldPointer(self.gameKeyFactory.?, "NONE").*)) {
@@ -125,7 +125,7 @@ pub const InputToGameKeyMapping = struct {
 
     pub fn addAll(self: *Self, input: ?*Input, list: ?*BasicArrayList) void {
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const mappedToInput: ?*Input = Inheritance.upcast(?*Input, Inheritance.cast(?*Input, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(self, "add", .{ input, mappedToInput });
@@ -148,7 +148,7 @@ pub const InputToGameKeyMapping = struct {
     
 
     pub fn set(self: *Self, input: ?*Input, mappedToInput: ?*Input) void {
-        const id: i32 = mappedToInput.?.getId();
+        const id: i32 = Inheritance.call(mappedToInput.?, "getId", .{  });
         if (id >= 0 and id < @as(i32, @intCast(self.platformToGameKeyMapping.len))) {
             self.platformToGameKeyMapping[@intCast(id)] = Inheritance.upcast(@TypeOf(self.platformToGameKeyMapping[@intCast(id)]), Inheritance.cast(?*GameKey, input));
         }
@@ -166,7 +166,7 @@ pub const InputToGameKeyMapping = struct {
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(self.platformToGameKeyMapping.len))) : (index += 1) {
-            if (Inheritance.receiver(self.platformToGameKeyMapping[@intCast(index)].?, "getId").getId() == id) {
+            if (Inheritance.call(self.platformToGameKeyMapping[@intCast(index)].?, "getId", .{  }) == id) {
                 const input: ?*Input = Inheritance.upcast(?*Input, Inheritance.call(inputFactory.?, "getInstanceById", .{ index }));
                 if (!Object.isNull(input)) {
                     _ = Inheritance.call(list.?, "add", .{ input });
@@ -180,7 +180,7 @@ pub const InputToGameKeyMapping = struct {
 
     // throws Exception
     pub fn initGameKey(self: *Self, canvas: ?*Canvas, gameKey: ?*GameKey) void {
-        const key: i32 = Inheritance.call(canvas.?, "getKeyCode", .{ Inheritance.receiver(gameKey.?, "getId").getId() });
+        const key: i32 = Inheritance.call(canvas.?, "getKeyCode", .{ Inheritance.call(gameKey.?, "getId", .{  }) });
         if (key < 0 and -key < @as(i32, @intCast(self.negativePlatformToGameKeyMapping.len))) {
             self.negativePlatformToGameKeyMapping[@intCast(-key)] = Inheritance.upcast(@TypeOf(self.negativePlatformToGameKeyMapping[@intCast(-key)]), gameKey);
         } else if (key > 0) {
@@ -200,7 +200,7 @@ pub const InputToGameKeyMapping = struct {
         {
             var index: i32 = @as(i32, @intCast(self.mappedGameKeys.len));
             while (value_N69325: { index -= 1; break :value_N69325 index; } >= 0) {
-            nextKey = Inheritance.call(canvas.?, "getKeyCode", .{ Inheritance.receiver(self.mappedGameKeys[@intCast(index)].?, "getId").getId() });
+            nextKey = Inheritance.call(canvas.?, "getKeyCode", .{ Inheritance.call(self.mappedGameKeys[@intCast(index)].?, "getId", .{  }) });
             if (nextKey < smallestKey) {
                 smallestKey = nextKey;
             }

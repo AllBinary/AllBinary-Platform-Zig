@@ -36,7 +36,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicWeaponPart = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.weapon.BasicWeaponPart";
-    pub const java_interfaces = .{ SalvoInterface };
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ PartInterface, SalvoInterface };
+    jdynamic: ?Object = null,
     animationInterface: ?*Animation = null,
     ownerLayerInterface: ?*AllBinaryLayer = null,
     weaponProperties: ?*WeaponProperties = null,
@@ -100,7 +102,7 @@ pub const BasicWeaponPart = struct {
 
     // throws Exception
     pub fn process(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, angle: i16, otherAngle: i16) void {
-        _ = Inheritance.call(self, "processScore", .{ allbinaryLayerManager, angle, otherAngle, self.getWeaponProperties(), self.scoreableInterface });
+        _ = Inheritance.call(self, "processScore", .{ allbinaryLayerManager, angle, otherAngle, Inheritance.call(self, "getWeaponProperties", .{  }), self.scoreableInterface });
     }
     
 
@@ -137,9 +139,9 @@ pub const BasicWeaponPart = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiverOf(self.getOwnerLayerInterface().?, "getViewPosition").getViewPosition());
-        const viewX: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-        const viewY: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(Inheritance.call(self, "getOwnerLayerInterface", .{  }).?, "getViewPosition", .{  }));
+        const viewX: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+        const viewY: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
         _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, viewX, viewY });
     }
     

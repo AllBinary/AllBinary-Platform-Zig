@@ -55,8 +55,8 @@ pub const DemoGameMidlet = struct {
 
     // throws Exception
     pub fn isContinue(self: *Self) bool {
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiver(self, "getStartStateHashtable").getStartStateHashtable());
-        if (!Object.isNull(hashtable) and Inheritance.receiver(hashtable.?, "size").size() > 0) {
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(self, "getStartStateHashtable", .{  }));
+        if (!Object.isNull(hashtable) and Inheritance.call(hashtable.?, "size", .{  }) > 0) {
             return true;
         } else {
             return false;
@@ -86,7 +86,7 @@ pub const DemoGameMidlet = struct {
 
     // throws Exception
     pub fn createGameCanvasRunnableInterface(self: *Self) ?*GameCanvasRunnableInterface {
-        return Inheritance.upcast(?*GameCanvasRunnableInterface, Inheritance.call(self, "createGameCanvasRunnable", .{ Inheritance.receiver(self, "createGameLayerManager").createGameLayerManager() }));
+        return Inheritance.upcast(?*GameCanvasRunnableInterface, Inheritance.call(self, "createGameCanvasRunnable", .{ Inheritance.call(self, "createGameLayerManager", .{  }) }));
     }
     
 
@@ -107,7 +107,7 @@ pub const DemoGameMidlet = struct {
         defer javaMonitor.exit();
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("setDemo") });
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
-        _ = Inheritance.receiver(progressCanvas.?, "start").start();
+        _ = Inheritance.call(progressCanvas.?, "start", .{  });
         _ = Inheritance.call(PrimaryThreadPool.getInstance().?, "runTask", .{ Inheritance.callStatic(DemoRunnable, "create1", .{ self }) });
     }
     
@@ -120,8 +120,8 @@ pub const DemoGameMidlet = struct {
         const CREATE_GAME: ?*String = String.literal("createGame");
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, CREATE_GAME });
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
-        _ = Inheritance.receiver(progressCanvas.?, "start").start();
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiver(self, "getStartStateHashtable").getStartStateHashtable());
+        _ = Inheritance.call(progressCanvas.?, "start", .{  });
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(self, "getStartStateHashtable", .{  }));
         _ = Inheritance.call(self, "setStartStateHashtable", .{ Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").* });
         _ = Inheritance.call(PrimaryThreadPool.getInstance().?, "runTask", .{ Inheritance.callStatic(CreateGameRunnable, "create2", .{ self, hashtable }) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END").*, self, CREATE_GAME });

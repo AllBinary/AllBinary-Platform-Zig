@@ -24,7 +24,9 @@ const Thread = @import("java/lang/Thread.zig").Thread;
 pub const ABRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ABRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ RunnableInterface };
+    jdynamic: ?Object = null,
     running: bool = false,
     // Implements RunnableInterface
 

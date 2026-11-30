@@ -29,6 +29,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CompoundAnimationInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.compound.CompoundAnimationInterfaceFactory";
+    pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
     basicAnimationInterfaceFactoryInterfaceArrayP: []?*AnimationInterfaceFactoryInterface = &.{},
     animationBehaviorFactory: ?*AnimationBehaviorFactory = null,
     // Implements AnimationInterfaceFactoryInterface

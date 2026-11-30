@@ -34,6 +34,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameFeatureItemCommandListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureItemCommandListener";
+    pub const java_interfaces = .{ ItemCommandListener };
     logUtil: ?*LogUtil = null,
     gameOptionsForm: ?*GameOptionsForm = null,
     // Implements ItemCommandListener

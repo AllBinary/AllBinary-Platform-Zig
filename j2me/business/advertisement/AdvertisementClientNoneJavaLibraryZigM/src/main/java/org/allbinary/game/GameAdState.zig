@@ -29,6 +29,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameAdState = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.GameAdState";
+    pub const java_interfaces = .{ VirtualKeyboardEventListenerInterface };
     base: GameAdStateBase = undefined,
     // Implements VirtualKeyboardEventListenerInterface
     

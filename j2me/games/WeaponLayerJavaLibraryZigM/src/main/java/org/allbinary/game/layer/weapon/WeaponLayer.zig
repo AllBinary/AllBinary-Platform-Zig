@@ -45,6 +45,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const WeaponLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.weapon.WeaponLayer";
+    pub const java_interfaces = .{ TickableInterface };
     base: MultiPlayerGameLayer = undefined,
     animationInterface: ?*Animation = null,
     initAnimationInterface: ?*Animation = null,

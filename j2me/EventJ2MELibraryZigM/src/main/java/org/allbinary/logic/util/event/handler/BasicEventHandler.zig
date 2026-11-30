@@ -36,7 +36,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.event.handler.BasicEventHandler";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ BasicEventHandlerInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     eventStrings: ?*EventStrings = null,
@@ -73,7 +75,7 @@ pub const BasicEventHandler = struct {
 
     pub fn addListeners(self: *Self, vector: ?*BasicArrayList) void {
         var eventListenerInterface: ?*EventListenerInterface = null;
-        const size: i32 = vector.?.size();
+        const size: i32 = Inheritance.call(vector.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -86,7 +88,7 @@ pub const BasicEventHandler = struct {
 
     pub fn removeListeners(self: *Self, vector: ?*BasicArrayList) void {
         var eventListenerInterface: ?*EventListenerInterface = null;
-        const size: i32 = vector.?.size();
+        const size: i32 = Inheritance.call(vector.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -125,7 +127,7 @@ pub const BasicEventHandler = struct {
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         var eventListenerInterface: ?*EventListenerInterface = null;
         var index: i32 = 0;
-        while (index < self.eventListenerInterfaceList.?.size()) {
+        while (index < Inheritance.call(self.eventListenerInterfaceList.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index })));
                 _ = Inheritance.call(self, "process", .{ eventObject, eventListenerInterface });
@@ -152,10 +154,10 @@ pub const BasicEventHandler = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.eventStrings.?, "TOTAL_LISTENERS").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.eventListenerInterfaceList.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.eventListenerInterfaceList.?, "size", .{  }) });
         var eventListenerInterface: ?*EventListenerInterface = null;
         var index: i32 = 0;
-        while (index < self.eventListenerInterfaceList.?.size()) {
+        while (index < Inheritance.call(self.eventListenerInterfaceList.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.eventStrings.?, "LISTENER_LABEL").* });

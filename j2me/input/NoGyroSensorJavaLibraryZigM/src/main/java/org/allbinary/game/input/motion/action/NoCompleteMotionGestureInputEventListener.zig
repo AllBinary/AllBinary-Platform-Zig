@@ -27,6 +27,7 @@ const EventStrings = @import("org/allbinary/logic/util/event/EventStrings.zig").
 pub const NoCompleteMotionGestureInputEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.motion.action.NoCompleteMotionGestureInputEventListener";
+    pub const java_interfaces = .{ CompleteMotionGestureInputEventListenerInterface };
     // Implements CompleteMotionGestureInputEventListenerInterface
     var instance: ?*NoCompleteMotionGestureInputEventListener = null;
 

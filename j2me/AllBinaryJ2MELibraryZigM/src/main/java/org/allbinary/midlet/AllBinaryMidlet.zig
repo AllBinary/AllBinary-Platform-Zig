@@ -42,6 +42,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryMidlet = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.midlet.AllBinaryMidlet";
+    pub const java_interfaces = .{ CommandListener };
     base: MIDlet = undefined,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
@@ -74,7 +75,7 @@ pub const AllBinaryMidlet = struct {
         this.SETTING_ = String.literal("Setting: ");
         this._DISPLAY_ = String.literal(" Display: ");
         this.SETTING_NO_TITLE = String.literal("Setting: No Title, Display: ");
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         this.midletDestroyed = false;
     }
     
@@ -109,10 +110,10 @@ pub const AllBinaryMidlet = struct {
     pub fn setDisplay(self: *Self, newDisplay: ?*Displayable) void {
         var title: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         if (!Object.same(newDisplay, (jclinit_N66845: { Inheritance.clinit(NullCanvas); break :jclinit_N66845 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }))) {
-            title = Inheritance.upcast(@TypeOf(title), newDisplay.?.getTitle());
+            title = Inheritance.upcast(@TypeOf(title), Inheritance.call(newDisplay.?, "getTitle", .{  }));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.SETTING_ }).?, "append", .{ title }).?, "append", .{ self._DISPLAY_ }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ newDisplay }) }))), self, self.SET_DISPLAY });
         }
-        const display: ?*Display = Inheritance.upcast(?*Display, self.getDisplay());
+        const display: ?*Display = Inheritance.upcast(?*Display, Inheritance.call(self, "getDisplay", .{  }));
         _ = Inheritance.call(display.?, "setCurrent", .{ newDisplay });
     }
     
@@ -123,7 +124,7 @@ pub const AllBinaryMidlet = struct {
     
 
     pub fn getCurrentDisplayable(self: *Self) ?*Displayable {
-        return Inheritance.upcast(?*Displayable, Inheritance.receiverOf(Inheritance.callStatic(Display, "getDisplay", .{ self }).?, "getCurrent").getCurrent());
+        return Inheritance.upcast(?*Displayable, Inheritance.call(Inheritance.callStatic(Display, "getDisplay", .{ self }).?, "getCurrent", .{  }));
     }
     
 

@@ -29,6 +29,7 @@ const SpinnerAI = @import("org/allbinary/game/ag/ai/SpinnerAI.zig").SpinnerAI;
 pub const SpinnerAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.SpinnerAIFactory";
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

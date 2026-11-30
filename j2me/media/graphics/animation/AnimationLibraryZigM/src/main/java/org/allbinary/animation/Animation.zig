@@ -30,7 +30,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Animation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.Animation";
-    pub const java_interfaces = .{ AnimationInterface };
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ AnimationInterface, OpenGLSurfaceChangedInterface };
+    jdynamic: ?Object = null,
     basicSetColorUtil: ?*BasicColorSetUtil = null,
     basicColor: ?*BasicColor = null,
     colorP: i32 = 0,
@@ -78,7 +80,7 @@ pub const Animation = struct {
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = x;
         _ = y;
-        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP3", .{ graphics, self.getBasicColorP(), self.getColor() });
+        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
     }
     
 
@@ -104,7 +106,7 @@ pub const Animation = struct {
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         self.basicColor = basicColor;
-        self.colorP = self.basicColor.?.intValue();
+        self.colorP = Inheritance.call(self.basicColor.?, "intValue", .{  });
     }
     
 
@@ -121,7 +123,7 @@ pub const Animation = struct {
 
     pub fn changeBasicColor(self: *Self, basicColor: ?*BasicColor) void {
         self.changeBasicColorP = basicColor;
-        self.changeColorP = self.changeBasicColorP.?.intValue();
+        self.changeColorP = Inheritance.call(self.changeBasicColorP.?, "intValue", .{  });
     }
     
 

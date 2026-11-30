@@ -24,6 +24,8 @@ const Group = @import("org/allbinary/game/identification/Group.zig").Group;
 pub const BasicGroupFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.identification.BasicGroupFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NAME: ?*String = null,
     NO_SUCH_GROUP: ?*String = null,
     GOOD: ?*Group = null,
@@ -55,10 +57,10 @@ pub const BasicGroupFactory = struct {
         this.ENEMY = Inheritance.callStatic(Group, "create2", .{ String.literal("Bad Guys"), Inheritance.number(i16, 1) });
         this.ENEMY_ON_LEVEL = Inheritance.callStatic(Group, "create2", .{ String.literal("Bad Guys on Level"), Inheritance.number(i16, 2) });
         this.NONE = Inheritance.callStatic(Group, "create2", .{ String.literal("Not On A Team"), Inheritance.number(i16, 3) });
-        this.GOOD_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.GOOD) })[0..];
-        this.ENEMY_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.ENEMY) })[0..];
-        this.ENEMY_ON_LEVEL_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.ENEMY), Inheritance.upcast(?*Group, this.ENEMY_ON_LEVEL) })[0..];
-        this.NONE_ARRAY = @constCast(&[_]?*Group{ Inheritance.upcast(?*Group, this.NONE) })[0..];
+        this.GOOD_ARRAY = (allocator.dupe(?*Group, &[_]?*Group{ Inheritance.upcast(?*Group, this.GOOD) }) catch unreachable);
+        this.ENEMY_ARRAY = (allocator.dupe(?*Group, &[_]?*Group{ Inheritance.upcast(?*Group, this.ENEMY) }) catch unreachable);
+        this.ENEMY_ON_LEVEL_ARRAY = (allocator.dupe(?*Group, &[_]?*Group{ Inheritance.upcast(?*Group, this.ENEMY), Inheritance.upcast(?*Group, this.ENEMY_ON_LEVEL) }) catch unreachable);
+        this.NONE_ARRAY = (allocator.dupe(?*Group, &[_]?*Group{ Inheritance.upcast(?*Group, this.NONE) }) catch unreachable);
     }
 
     pub fn create() *Self {

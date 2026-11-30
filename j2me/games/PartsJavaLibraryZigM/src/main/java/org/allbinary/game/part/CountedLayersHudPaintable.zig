@@ -33,6 +33,7 @@ const PartInterface = @import("org/allbinary/game/part/PartInterface.zig").PartI
 pub const CountedLayersHudPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.CountedLayersHudPaintable";
+    pub const java_interfaces = .{ PaintableInterface, UpdateMyFontInterface };
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     partInterfaceArray: []?*PartInterface = &.{},
     countedTotalStringColor: i32 = 0,

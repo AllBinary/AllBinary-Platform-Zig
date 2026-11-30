@@ -23,6 +23,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Processor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.Processor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: ?*Processor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

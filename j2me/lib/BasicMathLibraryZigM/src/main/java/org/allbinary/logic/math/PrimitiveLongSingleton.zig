@@ -24,6 +24,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PrimitiveLongSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.PrimitiveLongSingleton";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     UNK: []u16 = &.{},
     NUMBER_ARRAY: []i8 = &.{},
     NUMBER_CHAR_ARRAY: []u16 = &.{},
@@ -44,11 +46,11 @@ pub const PrimitiveLongSingleton = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.UNK = @constCast(&[_]u16{ 'U', 'n', 'k' })[0..];
-        this.NUMBER_ARRAY = @constCast(&[_]i8{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })[0..];
-        this.NUMBER_CHAR_ARRAY = @constCast(&[_]u16{ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' })[0..];
-        this.NUMBER_CHAR_ARRAYS = @constCast(&[_][]u16{ @constCast(&[_]u16{ '0' })[0..], @constCast(&[_]u16{ '1' })[0..], @constCast(&[_]u16{ '2' })[0..], @constCast(&[_]u16{ '3' })[0..], @constCast(&[_]u16{ '4' })[0..], @constCast(&[_]u16{ '5' })[0..], @constCast(&[_]u16{ '6' })[0..], @constCast(&[_]u16{ '7' })[0..], @constCast(&[_]u16{ '8' })[0..], @constCast(&[_]u16{ '9' })[0..] })[0..];
-        this.ZERO = @constCast(&[_]u16{ this.NUMBER_CHAR_ARRAY[@intCast(0)] })[0..];
+        this.UNK = (allocator.dupe(u16, &[_]u16{ 'U', 'n', 'k' }) catch unreachable);
+        this.NUMBER_ARRAY = (allocator.dupe(i8, &[_]i8{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }) catch unreachable);
+        this.NUMBER_CHAR_ARRAY = (allocator.dupe(u16, &[_]u16{ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' }) catch unreachable);
+        this.NUMBER_CHAR_ARRAYS = (allocator.dupe([]u16, &[_][]u16{ (allocator.dupe(u16, &[_]u16{ '0' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '1' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '2' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '3' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '4' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '5' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '6' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '7' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '8' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ '9' }) catch unreachable) }) catch unreachable);
+        this.ZERO = (allocator.dupe(u16, &[_]u16{ this.NUMBER_CHAR_ARRAY[@intCast(0)] }) catch unreachable);
     }
 
     pub fn create() *Self {

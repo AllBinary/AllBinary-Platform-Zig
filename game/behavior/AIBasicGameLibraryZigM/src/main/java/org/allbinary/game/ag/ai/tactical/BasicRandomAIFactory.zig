@@ -32,6 +32,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicRandomAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.tactical.BasicRandomAIFactory";
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

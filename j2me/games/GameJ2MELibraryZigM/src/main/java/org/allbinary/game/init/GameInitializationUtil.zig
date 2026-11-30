@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameInitializationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.init.GameInitializationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EVENT: ?*GameInitializedEvent = null,
     var instance: ?*GameInitializationUtil = null;
 
@@ -71,13 +73,13 @@ pub const GameInitializationUtil = struct {
     pub fn initDemo(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, canvas: ?*MyCanvas, gameInitializationInterfaceFactoryInterface: ?*BasicBuildGameInitializerFactory) void {
         const mainFeatureFactory: ?*MainFeatureFactory = Inheritance.upcast(?*MainFeatureFactory, MainFeatureFactory.getInstance());
         if (Inheritance.call(ChangedGameFeatureListener.getInstance().?, "isChangedFeature", .{ Inheritance.fieldPointer(mainFeatureFactory.?, "STATIC").* })) {
-            const gameInitializationInterface: ?*GameInitializationInterface = Inheritance.upcast(?*GameInitializationInterface, gameInitializationInterfaceFactoryInterface.?.getInstance());
+            const gameInitializationInterface: ?*GameInitializationInterface = Inheritance.upcast(?*GameInitializationInterface, Inheritance.call(gameInitializationInterfaceFactoryInterface.?, "getInstance", .{  }));
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(mainFeatureFactory.?, "LOAD_ALL").* })) {
                 _ = Inheritance.call(self, "initGame", .{ abeClientInformation, canvas, gameInitializationInterfaceFactoryInterface });
             } else if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(mainFeatureFactory.?, "LOAD_ONDEMAND").* })) {
                 const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-                _ = Inheritance.call(gameInitializationInterface.?, "init", .{ abeClientInformation, Inheritance.receiver(canvas.?, "getCustomCommandListener").getCustomCommandListener(), Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel").getLevel() });
+                _ = Inheritance.call(gameInitializationInterface.?, "init", .{ abeClientInformation, Inheritance.call(canvas.?, "getCustomCommandListener", .{  }), Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel", .{  }) });
                 _ = Inheritance.call(self.EVENT.?, "setResourceLoadingLevel", .{ Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").* });
             } else {
                 std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Loading Feature Available") }; break :exception error.Exception; }});
@@ -90,9 +92,9 @@ pub const GameInitializationUtil = struct {
     // throws Exception
     pub fn initGame(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, canvas: ?*MyCanvas, gameInitializationInterfaceFactoryInterface: ?*BasicBuildGameInitializerFactory) void {
         if (Inheritance.call(ChangedGameFeatureListener.getInstance().?, "isChangedFeature", .{ Inheritance.fieldPointer(MainFeatureFactory.getInstance().?, "STATIC").* })) {
-            const gameInitializationInterface: ?*GameInitializationInterface = Inheritance.upcast(?*GameInitializationInterface, gameInitializationInterfaceFactoryInterface.?.getInstance());
+            const gameInitializationInterface: ?*GameInitializationInterface = Inheritance.upcast(?*GameInitializationInterface, Inheritance.call(gameInitializationInterfaceFactoryInterface.?, "getInstance", .{  }));
             const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-            _ = Inheritance.call(gameInitializationInterface.?, "init", .{ abeClientInformation, Inheritance.receiver(canvas.?, "getCustomCommandListener").getCustomCommandListener(), Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel() });
+            _ = Inheritance.call(gameInitializationInterface.?, "init", .{ abeClientInformation, Inheritance.call(canvas.?, "getCustomCommandListener", .{  }), Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel", .{  }) });
             _ = Inheritance.call(self.EVENT.?, "setResourceLoadingLevel", .{ Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").* });
             _ = Inheritance.call(GameInitializedEventHandler.getInstance().?, "fireEvent", .{ self.EVENT });
             _ = Inheritance.call(ChangedGameFeatureListener.getInstance().?, "remove", .{ Inheritance.fieldPointer(MainFeatureFactory.getInstance().?, "STATIC").* });

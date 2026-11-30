@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicGameResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.resources.BasicGameResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     RESOURCE: ?*String = null,
     RESOURCE_DESTROY: ?*String = null,
@@ -70,7 +72,7 @@ pub const BasicGameResources = struct {
 
     pub fn init(self: *Self, ROOT: ?*String, SIZE: []?*String) void {
         { // try
-            const scale: i32 = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SCALE").*.?, "getValue").getValue().?, "intValue").intValue();
+            const scale: i32 = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SCALE").*.?, "getValue", .{  }).?, "intValue", .{  });
             if (scale > 1 and scale - 1 < @as(i32, @intCast(SIZE.len))) {
                 _ = Inheritance.call(self, "append", .{ ROOT, SIZE[@intCast(scale - 1)] });
             } else {
@@ -86,13 +88,13 @@ pub const BasicGameResources = struct {
     // throws Exception
     pub fn append(self: *Self, ROOT: ?*String, sizeString: ?*String) void {
         const DESTROY: ?*String = String.literal("_destroy");
-        const string: ?*String = Inheritance.upcast(?*String, self.getString());
-        _ = Inheritance.call(BasicGameResources.stringBuffer.?, "delete", .{ 0, Inheritance.receiverOf(BasicGameResources.stringBuffer.?, "length").length() });
+        const string: ?*String = Inheritance.upcast(?*String, Inheritance.call(self, "getString", .{  }));
+        _ = Inheritance.call(BasicGameResources.stringBuffer.?, "delete", .{ 0, Inheritance.call(BasicGameResources.stringBuffer.?, "length", .{  }) });
         _ = Inheritance.call(BasicGameResources.stringBuffer.?, "append", .{ ROOT });
         _ = Inheritance.call(BasicGameResources.stringBuffer.?, "append", .{ string });
         _ = Inheritance.call(BasicGameResources.stringBuffer.?, "append", .{ sizeString });
         self.RESOURCE = Inheritance.upcast(@TypeOf(self.RESOURCE), Object.toString(Object.of(BasicGameResources.stringBuffer)));
-        _ = Inheritance.call(BasicGameResources.stringBuffer.?, "delete", .{ 0, Inheritance.receiverOf(BasicGameResources.stringBuffer.?, "length").length() });
+        _ = Inheritance.call(BasicGameResources.stringBuffer.?, "delete", .{ 0, Inheritance.call(BasicGameResources.stringBuffer.?, "length", .{  }) });
         _ = Inheritance.call(BasicGameResources.stringBuffer.?, "append", .{ ROOT });
         _ = Inheritance.call(BasicGameResources.stringBuffer.?, "append", .{ DESTROY });
         _ = Inheritance.call(BasicGameResources.stringBuffer.?, "append", .{ string });
@@ -104,7 +106,7 @@ pub const BasicGameResources = struct {
     // throws Exception
     pub fn getString(self: *Self) ?*String {
         _ = &self;
-        return Inheritance.upcast(?*String, Inheritance.receiverOf(GameGraphicsResourceUtil.getInstance().?, "getName").getName());
+        return Inheritance.upcast(?*String, Inheritance.call(GameGraphicsResourceUtil.getInstance().?, "getName", .{  }));
     }
 };
 

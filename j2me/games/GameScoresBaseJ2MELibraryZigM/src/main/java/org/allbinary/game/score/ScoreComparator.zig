@@ -31,6 +31,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ScoreComparator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.ScoreComparator";
+    pub const java_interfaces = .{ RecordComparator };
     logUtil: ?*LogUtil = null,
     isHighestBest: bool = false,
     // Implements RecordComparator

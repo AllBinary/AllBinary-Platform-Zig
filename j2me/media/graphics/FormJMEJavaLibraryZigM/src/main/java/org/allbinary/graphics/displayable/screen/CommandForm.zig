@@ -39,6 +39,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CommandForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.CommandForm";
+    pub const java_interfaces = .{ MyCommandInterface, MenuListener };
     base: Form = undefined,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,

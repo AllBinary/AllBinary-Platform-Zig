@@ -40,6 +40,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HorizontaRotationManeuverAI = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.HorizontaRotationManeuverAI";
+    pub const java_interfaces = .{ ArtificialIntelligenceTransitionInterface };
     base: BasicAI = undefined,
     circularIndexUtil: ?*CircularIndexUtil = null,
     currentSpeedDivisor: i32 = 0,

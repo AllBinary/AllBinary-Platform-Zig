@@ -17,6 +17,8 @@ const Float = @import("java/lang/Float.zig").Float;
 pub const StringMaker = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.string.StringMaker";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     charArray: []u16 = &.{},
     currentLength: i32 = 0,
 
@@ -42,7 +44,8 @@ pub const StringMaker = struct {
     
 
     pub fn append(self: *Self, string: ?*String) ?*StringMaker {
-        const stringLength: i32 = string.?.length();
+        if (string == null) return self.append(String.literal("null"));
+        const stringLength: i32 = Inheritance.call(string.?, "length", .{  });
         _ = Inheritance.call(self, "ensureCapacity", .{ self.currentLength + stringLength });
         _ = Inheritance.call(string.?, "getChars", .{ 0, stringLength, self.charArray, self.currentLength });
         self.currentLength += stringLength;

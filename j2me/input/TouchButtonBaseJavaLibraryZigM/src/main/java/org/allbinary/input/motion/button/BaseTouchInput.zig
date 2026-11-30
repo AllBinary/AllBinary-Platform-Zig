@@ -25,6 +25,8 @@ const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").
 pub const BaseTouchInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.BaseTouchInput";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
 
@@ -49,7 +51,7 @@ pub const BaseTouchInput = struct {
     
 
     pub fn getList(self: *Self) ?*BasicArrayList {
-        return Inheritance.upcast(?*BasicArrayList, self.basicArrayListUtil.?.getImmutableInstance());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }));
     }
     
 

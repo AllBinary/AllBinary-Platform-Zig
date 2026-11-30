@@ -25,7 +25,9 @@ const Runnable = @import("java/lang/Runnable.zig").Runnable;
 pub const ARunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ARunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Runnable };
+    jdynamic: ?Object = null,
     // Implements Runnable
 
     pub fn create() *Self {

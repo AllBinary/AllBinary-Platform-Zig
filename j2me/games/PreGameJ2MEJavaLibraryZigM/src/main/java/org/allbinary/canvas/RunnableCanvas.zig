@@ -42,6 +42,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RunnableCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.RunnableCanvas";
+    pub const java_interfaces = .{ RunnableInterface };
     base: MyCanvas = undefined,
     nullUtil: ?*NullUtil = null,
     stdUtil: ?*StdUtil = null,
@@ -121,7 +122,7 @@ pub const RunnableCanvas = struct {
     
 
     pub fn isMainCanvas(self: *Self) bool {
-        if (!Object.isNull(Inheritance.receiver(self, "getCustomCommandListener").getCustomCommandListener())) {
+        if (!Object.isNull(Inheritance.call(self, "getCustomCommandListener", .{  }))) {
             return true;
         } else {
             return false;
@@ -199,7 +200,7 @@ pub const RunnableCanvas = struct {
 
     pub fn showNotify(self: *Self) void {
         { // try
-            _ = self.stopWaiting();
+            _ = Inheritance.call(self, "stopWaiting", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("showNotify"), e });
@@ -214,7 +215,7 @@ pub const RunnableCanvas = struct {
             defer monitor_N68973.exit();
             _ = Inheritance.call(self.threadObjectUtil.?, "notifyObject", .{ self });
         }
-        _ = Inheritance.receiver(self, "repaint").repaint();
+        _ = Inheritance.call(self, "repaint", .{  });
     }
     
 
@@ -254,24 +255,24 @@ pub const RunnableCanvas = struct {
 
     // throws Exception
     pub fn processLoopSleep(self: *Self) void {
-        _ = self.runnableCanvasRefreshHelper.?.process();
-        if (Inheritance.receiver(self, "isPaused").isPaused()) {
+        _ = Inheritance.call(self.runnableCanvasRefreshHelper.?, "process", .{  });
+        if (Inheritance.call(self, "isPaused", .{  })) {
             const stringMaker: ?*StringMaker = StringMaker.create();
-            if (self.isRunning() and !self.isSingleThread()) {
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
-                const currentTimeMillis: i64 = self.systemWrapper.?.currentTimeMillis();
+            if (Inheritance.call(self, "isRunning", .{  }) and !Inheritance.call(self, "isSingleThread", .{  })) {
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
+                const currentTimeMillis: i64 = Inheritance.call(self.systemWrapper.?, "currentTimeMillis", .{  });
                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.START_PAUSE }).?, "appendlong", .{ currentTimeMillis }).?, "append", .{ self.PAUSE_SLEEP }).?, "appendlong", .{ self.pauseWait }))), self, self.PROCESS_LOOP_SLEEP });
-                while (Inheritance.receiver(self, "isPaused").isPaused() and self.isRunning() and !self.isSingleThread()) {
-                    _ = self.processSleep();
-                    if (!self.isPausable()) {
-                        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                while (Inheritance.call(self, "isPaused", .{  }) and Inheritance.call(self, "isRunning", .{  }) and !Inheritance.call(self, "isSingleThread", .{  })) {
+                    _ = Inheritance.call(self, "processSleep", .{  });
+                    if (!Inheritance.call(self, "isPausable", .{  })) {
+                        _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ self.END_PAUSE }).?, "appendlong", .{ currentTimeMillis }))), self, self.PROCESS_LOOP_SLEEP });
                         return;
                     }
                 }
             }
         }
-        var elapsedTime: i64 = self.loopTimeHelper.?.getElapsedTNT();
+        var elapsedTime: i64 = Inheritance.call(self.loopTimeHelper.?, "getElapsedTNT", .{  });
         const wait: i64 = Inheritance.number(i64, Inheritance.fieldPointer(self.loopTimeHelper.?, "delay").*);
         if (elapsedTime > wait) {
             elapsedTime = wait;
@@ -288,7 +289,7 @@ pub const RunnableCanvas = struct {
     
 
     pub fn run(self: *Self) void {
-        _ = self.setCurrentThread();
+        _ = Inheritance.call(self, "setCurrentThread", .{  });
     }
     
 

@@ -34,6 +34,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HealthHudWidget = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.health.HealthHudWidget";
+    pub const java_interfaces = .{ PaintableInterface, HealthListenerInterface };
     base: BasicHud = undefined,
     healthScale: i32 = 0,
     animationInterface: ?*Animation = null,

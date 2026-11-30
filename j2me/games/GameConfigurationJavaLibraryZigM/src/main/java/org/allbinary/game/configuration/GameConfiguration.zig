@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameConfiguration = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameConfiguration";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     defaultValue: ?*Integer = null,
     value: ?*Integer = null,
@@ -76,10 +78,10 @@ pub const GameConfiguration = struct {
         this.initFields();
         _ = Inheritance.call(this, "setName", .{ name });
         _ = Inheritance.call(this, "setDefaultValue", .{ defaultValue });
-        this.value = Inheritance.upcast(@TypeOf(this.value), this.getDefaultValue());
+        this.value = Inheritance.upcast(@TypeOf(this.value), Inheritance.call(this, "getDefaultValue", .{  }));
         _ = Inheritance.call(this, "setMinValue", .{ minValue });
         _ = Inheritance.call(this, "setMaxValue", .{ maxValue });
-        _ = Inheritance.call(Inheritance.receiverOf(GameConfigurationSingleton.getInstance().?, "getHashtable").getHashtable().?, "put", .{ this.getName(), this });
+        _ = Inheritance.call(Inheritance.call(GameConfigurationSingleton.getInstance().?, "getHashtable", .{  }).?, "put", .{ Inheritance.call(this, "getName", .{  }), this });
     }
     
 
@@ -88,7 +90,7 @@ pub const GameConfiguration = struct {
         if (!Object.same(self.value, value)) {
             const oldValue: ?*Integer = self.value;
             self.value = value;
-            _ = Inheritance.call(GameFeatureEventHandler.getInstance().?, "fireEvent", .{ Inheritance.callStatic(GameFeatureEvent, "create2", .{ self, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.name }).?, "append", .{ String.literal(" value: from: ") }).?, "appendint", .{ Inheritance.number(i32, oldValue.?.intValue()) }).?, "append", .{ String.literal(" to ") }).?, "appendint", .{ Inheritance.number(i32, self.value.?.intValue()) }))) }) });
+            _ = Inheritance.call(GameFeatureEventHandler.getInstance().?, "fireEvent", .{ Inheritance.callStatic(GameFeatureEvent, "create2", .{ self, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.name }).?, "append", .{ String.literal(" value: from: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(oldValue.?, "intValue", .{  })) }).?, "append", .{ String.literal(" to ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(self.value.?, "intValue", .{  })) }))) }) });
         }
     }
     
@@ -140,7 +142,7 @@ pub const GameConfiguration = struct {
 
     // throws Exception
     pub fn setDefault(self: *Self) void {
-        _ = Inheritance.call(self, "setValue", .{ self.getDefaultValue() });
+        _ = Inheritance.call(self, "setValue", .{ Inheritance.call(self, "getDefaultValue", .{  }) });
     }
     
 
@@ -149,15 +151,15 @@ pub const GameConfiguration = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Name: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.name });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Min: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(self.getMinValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(self, "getMinValue", .{  }).?, "intValue", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Max: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(self.getMaxValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(self, "getMaxValue", .{  }).?, "intValue", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Value: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(self.getValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(self, "getValue", .{  }).?, "intValue", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Default: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(self.getDefaultValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(self, "getDefaultValue", .{  }).?, "intValue", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Modifiable: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.receiverOf(self.isModifiable().?, "booleanValue").booleanValue() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(Inheritance.call(self, "isModifiable", .{  }).?, "booleanValue", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

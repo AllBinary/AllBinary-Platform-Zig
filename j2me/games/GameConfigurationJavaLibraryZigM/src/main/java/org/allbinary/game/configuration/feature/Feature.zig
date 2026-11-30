@@ -25,6 +25,8 @@ const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 pub const Feature = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.Feature";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     var hashtable: ?*ABHashtable = null;
 
@@ -77,7 +79,7 @@ pub const Feature = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.getName());
+        return Inheritance.upcast(?*String, Inheritance.call(self, "getName", .{  }));
     }
     
 

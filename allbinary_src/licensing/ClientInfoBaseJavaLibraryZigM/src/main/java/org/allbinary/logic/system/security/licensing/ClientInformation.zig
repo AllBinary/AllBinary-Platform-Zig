@@ -37,7 +37,9 @@ const AbeClientInformationInterface = @import("org/allbinary/logic/system/securi
 pub const ClientInformation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.ClientInformation";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AbeClientInformationInterface };
+    jdynamic: ?Object = null,
     operatingSystemInterface: ?*GenericOperatingSystem = null,
     tsUtil: ?*TsUtil = null,
     name: ?*String = null,
@@ -58,7 +60,7 @@ pub const ClientInformation = struct {
         
         this.hardSale = true;
         this.licenseId = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
-        this.licenseServers = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.licenseServers = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
     }
     
 
@@ -77,7 +79,7 @@ pub const ClientInformation = struct {
         this.version = version;
         this.specialName = specialName;
         this.shortName = Inheritance.upcast(@TypeOf(this.shortName), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ shortName }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "UNDERSCORE").* }).?, "append", .{ version }))));
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
     }
     
 
@@ -122,21 +124,21 @@ pub const ClientInformation = struct {
     
 
     pub fn getNumberOfLicenseServers(self: *Self) i32 {
-        return self.licenseServers.?.size();
+        return Inheritance.call(self.licenseServers.?, "size", .{  });
     }
     
 
     pub fn toHashtable(self: *Self) ?*ABHashtable {
         const abeClientInformationData: ?*AbeClientInformationData = Inheritance.upcast(?*AbeClientInformationData, AbeClientInformationData.getInstance());
-        const genericOperatingSystem: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, self.getOperatingSystemInterface());
-        const clientInfoHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        const genericOperatingSystem: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.call(self, "getOperatingSystemInterface", .{  }));
+        const clientInfoHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "NAME").*, self.name });
         _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "VERSION").*, self.version });
         _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "SPECIALNAME").*, self.specialName });
-        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSEID").*, self.getLicenseId() });
-        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OSNAME").*, genericOperatingSystem.?.getName() });
-        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OSARCH").*, genericOperatingSystem.?.getArch() });
-        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OSVERSION").*, genericOperatingSystem.?.getVersion() });
+        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "LICENSEID").*, Inheritance.call(self, "getLicenseId", .{  }) });
+        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OSNAME").*, Inheritance.call(genericOperatingSystem.?, "getName", .{  }) });
+        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OSARCH").*, Inheritance.call(genericOperatingSystem.?, "getArch", .{  }) });
+        _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OSVERSION").*, Inheritance.call(genericOperatingSystem.?, "getVersion", .{  }) });
         _ = Inheritance.call(clientInfoHashtable.?, "put", .{ Inheritance.fieldPointer(abeClientInformationData.?, "OS").*, Object.toString(Object.of(genericOperatingSystem)) });
         const hardwareInterface: ?*HardwareInterface = Inheritance.upcast(?*HardwareInterface, Inheritance.call(SystemHardwareFactory.getInstance().?, "getInstance", .{ genericOperatingSystem }));
         const hardwareString: ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(hardwareInterface)));
@@ -146,7 +148,7 @@ pub const ClientInformation = struct {
     
 
     pub fn isSameId(self: *Self, alicenseId: ?*String) bool {
-        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ self.getLicenseId(), alicenseId }) == 0) {
+        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ Inheritance.call(self, "getLicenseId", .{  }), alicenseId }) == 0) {
             return true;
         } else {
             return false;
@@ -155,8 +157,8 @@ pub const ClientInformation = struct {
     
 
     pub fn isLargerOrDifferentServerList(self: *Self, list: ?*BasicArrayList) bool {
-        const size: i32 = list.?.size() - 1;
-        const currentSize: i32 = self.licenseServers.?.size() - 1;
+        const size: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
+        const currentSize: i32 = Inheritance.call(self.licenseServers.?, "size", .{  }) - 1;
         if (size > currentSize) {
             return true;
         }

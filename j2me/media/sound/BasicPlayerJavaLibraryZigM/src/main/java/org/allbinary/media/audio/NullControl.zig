@@ -23,6 +23,7 @@ const Control = @import("javax/microedition/media/Control.zig").Control;
 pub const NullControl = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.NullControl";
+    pub const java_interfaces = .{ Control };
     // Implements Control
 
     pub fn create() *Self {

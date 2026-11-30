@@ -35,7 +35,9 @@ const GameFeatureListenerInterface = @import("org/allbinary/game/configuration/e
 pub const BaseChangedGameFeatureListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.event.BaseChangedGameFeatureListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ GameFeatureListenerInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     gameFeatureUtil: ?*GameFeatureUtil = null,
     list: ?*BasicArrayList = null,
@@ -70,8 +72,8 @@ pub const BaseChangedGameFeatureListener = struct {
     
 
     pub fn onGameFeatureChange(self: *Self, gameFeatureEvent: ?*GameFeatureEvent) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.gameFeatureUtil.?, "GAME_FEATURE_CHANGED").* }).?, "append", .{ Inheritance.receiver(gameFeatureEvent.?, "getWhatChanged").getWhatChanged() }))), self, Inheritance.fieldPointer(self.gameFeatureUtil.?, "ON_GAME_FEATURE_CHANGE").* });
-        _ = Inheritance.call(self.list.?, "add", .{ Inheritance.receiver(gameFeatureEvent.?, "getGameOption").getGameOption() });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.gameFeatureUtil.?, "GAME_FEATURE_CHANGED").* }).?, "append", .{ Inheritance.call(gameFeatureEvent.?, "getWhatChanged", .{  }) }))), self, Inheritance.fieldPointer(self.gameFeatureUtil.?, "ON_GAME_FEATURE_CHANGE").* });
+        _ = Inheritance.call(self.list.?, "add", .{ Inheritance.call(gameFeatureEvent.?, "getGameOption", .{  }) });
         _ = Inheritance.call(self, "setChanged", .{ true });
     }
     
@@ -88,8 +90,8 @@ pub const BaseChangedGameFeatureListener = struct {
 
     pub fn setChanged(self: *Self, initialized: bool) void {
         self.changed = initialized;
-        if (!self.isChanged()) {
-            _ = self.list.?.clear();
+        if (!Inheritance.call(self, "isChanged", .{  })) {
+            _ = Inheritance.call(self.list.?, "clear", .{  });
         }
     }
     

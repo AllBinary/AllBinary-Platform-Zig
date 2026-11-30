@@ -41,6 +41,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Features = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.Features";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     list: ?*BasicArrayList = null,
@@ -90,7 +92,7 @@ pub const Features = struct {
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
         this.defaultList = Inheritance.upcast(@TypeOf(this.defaultList), BasicArrayListD.create());
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
     }
     
 
@@ -145,8 +147,8 @@ pub const Features = struct {
             _ = Inheritance.call(self, "addDefault", .{ Inheritance.fieldPointer(inputFeatureFactory.?, "REMOVE_DUPLICATE_KEY_PRESSES").* });
             _ = Inheritance.call(self, "addDefault", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "SCREEN_SHAKE").* });
             _ = Inheritance.call(self, "addDefault", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "POST_IMAGE_LOADING_MODIFICATION").* });
-            const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
-            if (operatingSystemInterface.?.isOverScan()) {
+            const operatingSystemInterface: ?*GenericOperatingSystem = Inheritance.upcast(?*GenericOperatingSystem, Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
+            if (Inheritance.call(operatingSystemInterface.?, "isOverScan", .{  })) {
                 _ = Inheritance.call(self, "addDefault", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "NO_ORIENTATION").* });
                 _ = Inheritance.call(self, "addDefault", .{ Inheritance.fieldPointer(touchFeatureFactory.?, "HIDE_SCREEN_BUTTONS").* });
             } else {

@@ -35,6 +35,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DiveAndDirectionalTrackingAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAIFactory";
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

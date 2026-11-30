@@ -27,6 +27,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MineLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.weapon.mine.MineLayerFactory";
+    pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
     viewPositionFactoryInterface: ?*ViewPositionFactoryInterface = null,
     // Implements AllBinaryLayerFactoryInterface
 

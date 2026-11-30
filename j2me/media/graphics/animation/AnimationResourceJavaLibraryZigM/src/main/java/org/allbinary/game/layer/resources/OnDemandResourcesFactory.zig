@@ -23,6 +23,8 @@ const OnDemandResources = @import("org/allbinary/game/layer/resources/OnDemandRe
 pub const OnDemandResourcesFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.resources.OnDemandResourcesFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

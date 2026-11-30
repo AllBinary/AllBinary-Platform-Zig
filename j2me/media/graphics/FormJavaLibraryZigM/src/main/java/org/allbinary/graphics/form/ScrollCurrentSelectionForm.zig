@@ -42,6 +42,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ScrollCurrentSelectionForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.ScrollCurrentSelectionForm";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: ScrollSelectionForm = undefined,
     moveForSmallScreen: bool = false,
     updateMyFontProcessor: ?*MyFontProcessor = null,

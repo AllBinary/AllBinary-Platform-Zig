@@ -36,6 +36,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicAI = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ai.BasicAI";
+    pub const java_interfaces = .{ GameKeyEventSourceInterface };
     base: ArtificialIntelligence = undefined,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,

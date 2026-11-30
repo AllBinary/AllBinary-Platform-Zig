@@ -26,7 +26,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.GameRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Runnable };
+    jdynamic: ?Object = null,
     WAIT: i32 = 0,
     FAST: i32 = 0,
     waitInMillis: i64 = 0,
@@ -55,7 +57,7 @@ pub const GameRunnable = struct {
 
     pub fn run(self: *Self) void {
         _ = &self;
-        _ = Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "process").process();
+        _ = Inheritance.call(DisplayInfoSingleton.getInstance().?, "process", .{  });
     }
     
 

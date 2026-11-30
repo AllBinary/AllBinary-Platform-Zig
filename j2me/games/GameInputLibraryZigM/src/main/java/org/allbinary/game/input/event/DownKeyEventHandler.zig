@@ -33,7 +33,7 @@ pub const DownKeyEventHandler = struct {
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DownKeyEventHandler.create();
-        instanceArray = @constCast(&[_]?*DownKeyEventHandlerBase{ Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()) })[0..];
+        instanceArray = (allocator.dupe(?*DownKeyEventHandlerBase, &[_]?*DownKeyEventHandlerBase{ Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()), Inheritance.upcast(?*DownKeyEventHandlerBase, DownKeyEventHandlerBase.create()) }) catch unreachable);
     }
 
     var jclinit_done: bool = false;
@@ -85,11 +85,11 @@ pub const DownKeyEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
         {
             var index: i32 = @as(i32, @intCast(DownKeyEventHandler.instanceArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
-            _ = Inheritance.receiverOf(DownKeyEventHandler.instanceArray[@intCast(index)].?, "removeAllListeners").removeAllListeners();
+            _ = Inheritance.call(DownKeyEventHandler.instanceArray[@intCast(index)].?, "removeAllListeners", .{  });
             }
         }
     }

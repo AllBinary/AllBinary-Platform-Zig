@@ -25,7 +25,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Init = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.init.Init";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ InitInterface };
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     // Implements InitInterface
 

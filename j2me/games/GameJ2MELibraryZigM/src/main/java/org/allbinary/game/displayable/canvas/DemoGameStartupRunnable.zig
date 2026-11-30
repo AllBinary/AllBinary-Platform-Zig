@@ -58,9 +58,9 @@ pub const DemoGameStartupRunnable = struct {
     pub fn run(self: *Self) void {
         { // try
             _ = Inheritance.call(self, "setRunning", .{ true });
-            _ = Inheritance.receiver(self.demoCanvas.?, "stopGameDemo").stopGameDemo();
-            _ = Inheritance.receiver(self.demoCanvas.?, "create_Method").create_Method();
-            _ = Inheritance.receiver(self.demoCanvas.?, "start").start();
+            _ = Inheritance.call(self.demoCanvas.?, "stopGameDemo", .{  });
+            _ = Inheritance.call(self.demoCanvas.?, "create_Method", .{  });
+            _ = Inheritance.call(self.demoCanvas.?, "start", .{  });
             _ = Inheritance.call(self, "setRunning", .{ false });
         }
         // catch (Exception e):

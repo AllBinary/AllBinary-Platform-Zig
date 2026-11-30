@@ -37,6 +37,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CommandCurrentSelectionForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.CommandCurrentSelectionForm";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: ScrollCurrentSelectionForm = undefined,
     selectedAnimationArray: []?*Animation = &.{},
     unSelectedAnimationArray: []?*Animation = &.{},

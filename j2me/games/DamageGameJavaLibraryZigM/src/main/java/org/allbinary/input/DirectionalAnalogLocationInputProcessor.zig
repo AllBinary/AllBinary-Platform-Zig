@@ -34,6 +34,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DirectionalAnalogLocationInputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.DirectionalAnalogLocationInputProcessor";
+    pub const java_interfaces = .{ GameKeyEventSourceInterface };
     base: AnalogLocationInputProcessor = undefined,
     logUtil: ?*LogUtil = null,
     inputProcessorArray: []?*GameInputProcessor = &.{},

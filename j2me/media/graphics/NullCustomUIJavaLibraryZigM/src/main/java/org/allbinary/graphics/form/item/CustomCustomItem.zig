@@ -16,6 +16,7 @@ const ABCustomItem = @import("org/allbinary/graphics/form/item/ABCustomItem.zig"
 pub const CustomCustomItem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.item.CustomCustomItem";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: ABCustomItem = undefined,
     updateMyFontProcessor: ?*MyFontProcessor = null,
     myFontProcessor: ?*MyFontProcessor = null,

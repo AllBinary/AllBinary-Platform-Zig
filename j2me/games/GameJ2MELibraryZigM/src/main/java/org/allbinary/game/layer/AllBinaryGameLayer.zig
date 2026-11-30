@@ -46,6 +46,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryGameLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.AllBinaryGameLayer";
+    pub const java_interfaces = .{ ViewPositionEventListenerInterface, OpenGLSurfaceChangedInterface };
     base: AllBinaryLayer = undefined,
     commonStrings: ?*CommonStrings = null,
     basicSetColorUtil: ?*BasicColorSetUtil = null,

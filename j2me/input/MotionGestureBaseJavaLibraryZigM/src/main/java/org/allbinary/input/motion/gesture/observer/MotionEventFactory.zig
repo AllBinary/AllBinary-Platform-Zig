@@ -29,6 +29,7 @@ const MotionGestureEvent = @import("org/allbinary/input/motion/gesture/observer/
 pub const MotionEventFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.MotionEventFactory";
+    pub const java_interfaces = .{ AllBinaryEventObjectFactoryInterface };
     source: ?Object = null,
     id: i32 = 0,
     // Implements AllBinaryEventObjectFactoryInterface

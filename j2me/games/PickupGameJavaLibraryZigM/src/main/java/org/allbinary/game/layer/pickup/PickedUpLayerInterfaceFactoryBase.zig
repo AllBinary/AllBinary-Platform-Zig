@@ -27,7 +27,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PickedUpLayerInterfaceFactoryBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactoryBase";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PickedUpLayerInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements PickedUpLayerInterfaceFactoryInterface
     pub var NULL_PICKED_UP_LAYER_FACTORY_BASE: ?*PickedUpLayerInterfaceFactoryBase = null;
 

@@ -31,6 +31,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LifeLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.life.LifeLayer";
+    pub const java_interfaces = .{ LifeVisitorInterface };
     base: AllBinaryLayer = undefined,
     // Implements LifeVisitorInterface
     

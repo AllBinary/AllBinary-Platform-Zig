@@ -32,6 +32,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TouchButtonInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonInput";
+    pub const java_interfaces = .{ GameKeyEventSourceInterface };
     base: Input = undefined,
     logUtil: ?*LogUtil = null,
     gameKeyEventFactory: ?*GameKeyEventFactory = null,

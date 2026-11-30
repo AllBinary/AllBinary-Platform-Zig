@@ -30,6 +30,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LivesHudWidget = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.life.LivesHudWidget";
+    pub const java_interfaces = .{ PaintableInterface };
     base: BasicHud = undefined,
     lifeInterface: ?*Life = null,
     xArray: []i32 = &.{},

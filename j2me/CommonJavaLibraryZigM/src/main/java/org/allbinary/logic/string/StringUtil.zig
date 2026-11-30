@@ -26,6 +26,8 @@ const JsProperty = @import("jsinterop/annotations/JsProperty.zig").JsProperty;
 pub const StringUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.string.StringUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     INIT_STRING: ?*String = null,
     NULL_STRING: ?*String = null,
     EMPTY_STRING: ?*String = null,
@@ -50,7 +52,7 @@ pub const StringUtil = struct {
         this.INIT_STRING = Inheritance.callStatic(String, "create1", .{ String.literal("") });
         this.NULL_STRING = String.literal("null");
         this.EMPTY_STRING = String.literal("");
-        this.ONE_EMPTY_STRING_ARRAY = @constCast(&[_]?*String{ Inheritance.upcast(?*String, this.EMPTY_STRING) })[0..];
+        this.ONE_EMPTY_STRING_ARRAY = (allocator.dupe(?*String, &[_]?*String{ Inheritance.upcast(?*String, this.EMPTY_STRING) }) catch unreachable);
         this.ONE_EMPTY_STRING_ARRAY_OF_ARRAYS = array_N66019: { const array_N66019_array = allocator.alloc([]?*String, @intCast(0)) catch unreachable; for (array_N66019_array) |*array_N66019_row| { array_N66019_row.* = allocator.alloc(?*String, @intCast(0)) catch unreachable; @memset(array_N66019_row.*, null); } break :array_N66019 array_N66019_array; };
         this.stringArray = array_N66105: { const array_N66105_array = allocator.alloc(?*String, @intCast(0)) catch unreachable; @memset(array_N66105_array, null); break :array_N66105 array_N66105_array; };
     }
@@ -91,7 +93,7 @@ pub const StringUtil = struct {
     pub fn count(self: *Self, string: ?*String, aChar: u16) i32 {
         _ = &self;
         var count_: i32 = 0;
-        const size: i32 = string.?.length();
+        const size: i32 = Inheritance.call(string.?, "length", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {

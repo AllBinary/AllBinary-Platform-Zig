@@ -33,6 +33,7 @@ const MainGameDemoStatePaintable = @import("org/allbinary/game/paint/MainGameDem
 pub const GameScrollMenuPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.GameScrollMenuPaintable";
+    pub const java_interfaces = .{ ColorChangeListener };
     base: BasicGameDemoPaintable = undefined,
     // Implements ColorChangeListener
     

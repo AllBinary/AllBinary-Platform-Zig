@@ -34,6 +34,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DefaultGameInitializationListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.init.DefaultGameInitializationListener";
+    pub const java_interfaces = .{ GameInitializedListenerInterface };
     logUtil: ?*LogUtil = null,
     swtJOGLProcessor: ?*SWTJOGLProcessor = null,
     firstTime: bool = false,

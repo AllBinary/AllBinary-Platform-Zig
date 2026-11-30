@@ -27,6 +27,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const NullGL10 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.NullGL10";
+    pub const java_interfaces = .{ GL10 };
     // Implements GL10
     pub var NULL_GL10: ?*NullGL10 = null;
 

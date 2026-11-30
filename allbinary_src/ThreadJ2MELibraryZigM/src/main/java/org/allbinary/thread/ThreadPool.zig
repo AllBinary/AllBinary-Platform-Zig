@@ -37,6 +37,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const ThreadPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ThreadPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     NULL_RUNNABLE: ?*NullRunnable = null,
@@ -73,7 +75,7 @@ pub const ThreadPool = struct {
         
         
         this.isAlive = false;
-        this.taskQueue = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.taskQueue = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         this.threadID = 0;
         
         this.runningTask = false;
@@ -108,7 +110,7 @@ pub const ThreadPool = struct {
                 while (i < self.numThreads) : (i += 1) {
                 pooledThread = Inheritance.callStatic(PooledThread, "create1", .{ self });
                 _ = Inheritance.call(pooledThread.?, "setPriority", .{ self.priority });
-                _ = Inheritance.receiver(pooledThread.?, "start").start();
+                _ = Inheritance.call(pooledThread.?, "start", .{  });
                 }
             }
         }
@@ -127,17 +129,17 @@ pub const ThreadPool = struct {
             const monitor_N66853 = Object.monitor(self).enter();
             defer monitor_N66853.exit();
             if (!self.isAlive) {
-                _ = self.init();
+                _ = Inheritance.call(self, "init", .{  });
             }
             if (!Object.isNull(task)) {
-                const size: i32 = self.taskQueue.?.size();
+                const size: i32 = Inheritance.call(self.taskQueue.?, "size", .{  });
                 var runnable: ?*PriorityRunnable = null;
                 var lowerPriorityRunnable: ?*PriorityRunnable = Inheritance.upcast(?*PriorityRunnable, Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
                 {
                     var index: i32 = 0;
                     while (index < size) : (index += 1) {
                     runnable = Inheritance.upcast(@TypeOf(runnable), Inheritance.cast(?*PriorityRunnable, Inheritance.call(self.taskQueue.?, "get", .{ index })));
-                    if (Inheritance.arithmetic(.greater, Inheritance.receiver(runnable.?, "getPriority").getPriority(), Inheritance.receiver(task.?, "getPriority").getPriority())) {
+                    if (Inheritance.arithmetic(.greater, Inheritance.call(runnable.?, "getPriority", .{  }), Inheritance.call(task.?, "getPriority", .{  }))) {
                         lowerPriorityRunnable = runnable;
                         break;
                     }
@@ -160,7 +162,7 @@ pub const ThreadPool = struct {
             const monitor_N67540 = Object.monitor(self).enter();
             defer monitor_N67540.exit();
             if (!self.isAlive) {
-                _ = self.init();
+                _ = Inheritance.call(self, "init", .{  });
             }
             if (!Object.isNull(task)) {
                 _ = Inheritance.call(self.taskQueue.?, "add", .{ task });
@@ -175,7 +177,7 @@ pub const ThreadPool = struct {
         {
             const monitor_N67728 = Object.monitor(self).enter();
             defer monitor_N67728.exit();
-            while (self.taskQueue.?.size() == 0) {
+            while (Inheritance.call(self.taskQueue.?, "size", .{  }) == 0) {
                 if (!self.isAlive) {
                     return Inheritance.upcast(?*Runnable, Inheritance.upcast(?*Runnable, self.NULL_RUNNABLE));
                 }
@@ -192,7 +194,7 @@ pub const ThreadPool = struct {
             const monitor_N67963 = Object.monitor(self).enter();
             defer monitor_N67963.exit();
             if (self.isAlive) {
-                _ = self.taskQueue.?.clear();
+                _ = Inheritance.call(self.taskQueue.?, "clear", .{  });
             }
         }
     }
@@ -204,7 +206,7 @@ pub const ThreadPool = struct {
             defer monitor_N68051.exit();
             if (self.isAlive) {
                 self.isAlive = false;
-                _ = self.taskQueue.?.clear();
+                _ = Inheritance.call(self.taskQueue.?, "clear", .{  });
             }
         }
     }
@@ -215,7 +217,7 @@ pub const ThreadPool = struct {
             const monitor_N68163 = Object.monitor(self).enter();
             defer monitor_N68163.exit();
             self.isAlive = false;
-            _ = self.taskQueue.?.clear();
+            _ = Inheritance.call(self.taskQueue.?, "clear", .{  });
             _ = Object.monitor(self).notifyAll();
         }
     }
@@ -225,7 +227,7 @@ pub const ThreadPool = struct {
         if (!self.isAlive) {
             return false;
         }
-        if (self.taskQueue.?.size() > 0) {
+        if (Inheritance.call(self.taskQueue.?, "size", .{  }) > 0) {
             return true;
         }
         if (self.runningTask) {
@@ -243,7 +245,7 @@ pub const ThreadPool = struct {
     pub fn threadStopped(self: *Self) void {
         if (self.numThreads == 1) {
             self.isAlive = false;
-            _ = self.taskQueue.?.clear();
+            _ = Inheritance.call(self.taskQueue.?, "clear", .{  });
         }
     }
     

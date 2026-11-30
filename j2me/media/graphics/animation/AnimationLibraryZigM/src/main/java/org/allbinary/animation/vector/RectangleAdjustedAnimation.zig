@@ -26,6 +26,7 @@ const ColorCompositeInterface = @import("org/allbinary/graphics/color/ColorCompo
 pub const RectangleAdjustedAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.vector.RectangleAdjustedAnimation";
+    pub const java_interfaces = .{ ColorCompositeInterface };
     base: Animation = undefined,
     width: i32 = 0,
     height: i32 = 0,

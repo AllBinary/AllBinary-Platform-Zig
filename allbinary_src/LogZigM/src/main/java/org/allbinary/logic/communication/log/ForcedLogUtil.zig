@@ -25,6 +25,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ForcedLogUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.ForcedLogUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -40,12 +42,9 @@ pub const ForcedLogUtil = struct {
     
 
     pub fn log(message: ?*String, anyType: ?Object) void {
-        _ = anyType;
-        { // try
-            std.debug.panic("{any}", .{exception: { _ = .{ message }; break :exception error.Exception; }});
+        { const e: ?anyerror = exception: { _ = .{ message }; break :exception error.Exception; };
+            _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "EXCEPTION").*, anyType, String.literal("log"), e });
         }
-        // catch (Exception e):
-//             _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(CommonStrings.getInstance().?, "EXCEPTION").*, anyType, String.literal("log"), e });
     }
 };
 

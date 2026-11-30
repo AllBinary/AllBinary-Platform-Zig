@@ -35,6 +35,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PlayerComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.PlayerComposite";
+    pub const java_interfaces = .{ Controllable, Player };
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     player: ?*Player = null,

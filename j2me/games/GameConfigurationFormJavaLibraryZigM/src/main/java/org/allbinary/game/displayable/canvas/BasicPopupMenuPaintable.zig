@@ -45,6 +45,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicPopupMenuPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.BasicPopupMenuPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     basicSetColorUtil: ?*BasicColorSetUtil = null,
     drawStringUtil: ?*DrawVerticalStringUtil = null,

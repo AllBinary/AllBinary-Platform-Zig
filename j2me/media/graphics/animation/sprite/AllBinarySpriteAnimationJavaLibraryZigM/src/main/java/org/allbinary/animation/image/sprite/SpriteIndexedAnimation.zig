@@ -35,6 +35,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SpriteIndexedAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.sprite.SpriteIndexedAnimation";
+    pub const java_interfaces = .{ ColorCompositeInterface };
     base: IndexedAnimation = undefined,
     sprite: ?*Sprite = null,
     image: ?*Image = null,

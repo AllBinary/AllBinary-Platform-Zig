@@ -50,7 +50,7 @@ pub const LimitCommandsVisitor = struct {
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        this.isNotSmallDisplay = (displayInfo.?.isPortrait() and Inheritance.arithmetic(.greater, displayInfo.?.getLastHeight(), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "SMALL_WIDTH").*)) or (!displayInfo.?.isPortrait() and Inheritance.arithmetic(.greater, displayInfo.?.getLastHeight(), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "SMALL_HEIGHT").*));
+        this.isNotSmallDisplay = (Inheritance.call(displayInfo.?, "isPortrait", .{  }) and Inheritance.arithmetic(.greater, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "SMALL_WIDTH").*)) or (!Inheritance.call(displayInfo.?, "isPortrait", .{  }) and Inheritance.arithmetic(.greater, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), Inheritance.fieldPointer(ScreenInfo.getInstance().?, "SMALL_HEIGHT").*));
         Inheritance.bindOverrides(this);
     }
     
@@ -58,7 +58,7 @@ pub const LimitCommandsVisitor = struct {
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         const command: ?*Command = Inheritance.upcast(?*Command, Inheritance.cast(?*Command, anyType));
         const booleanFactory: ?*BooleanFactory = Inheritance.upcast(?*BooleanFactory, BooleanFactory.getInstance());
-        if (self.isNotSmallDisplay or command.?.getPriority() == 1 or Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_COMMAND").*) or Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_WITHOUT_PROGRESS_COMMAND").*)) {
+        if (self.isNotSmallDisplay or Inheritance.call(command.?, "getPriority", .{  }) == 1 or Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_COMMAND").*) or Object.same(command, Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "EXIT_WITHOUT_PROGRESS_COMMAND").*)) {
             return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(booleanFactory.?, "TRUE").*));
         } else {
             return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(booleanFactory.?, "FALSE").*));

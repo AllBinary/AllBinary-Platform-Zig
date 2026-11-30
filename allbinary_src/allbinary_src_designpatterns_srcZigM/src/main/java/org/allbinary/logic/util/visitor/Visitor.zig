@@ -24,7 +24,9 @@ const VisitorInterface = @import("org/allbinary/logic/util/visitor/VisitorInterf
 pub const Visitor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.visitor.Visitor";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ VisitorInterface };
+    jdynamic: ?Object = null,
     nullUtil: ?*NullUtil = null,
     // Implements VisitorInterface
     var instance: ?*Visitor = null;

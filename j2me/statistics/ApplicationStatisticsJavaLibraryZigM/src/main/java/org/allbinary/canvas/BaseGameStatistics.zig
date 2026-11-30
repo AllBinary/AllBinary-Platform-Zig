@@ -32,6 +32,8 @@ const Long = @import("java/lang/Long.zig").Long;
 pub const BaseGameStatistics = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.BaseGameStatistics";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     timeDelayHelper: ?*TimeDelayHelper = null,
     updateDelayHelper: ?*TimeDelayHelper = null,
     totalRefreshes: i64 = 0,
@@ -56,11 +58,11 @@ pub const BaseGameStatistics = struct {
         this.DEFAULT_SCALE_FACTOR = ScaleFactorFactory.getInstance().?.DEFAULT_SCALE_FACTOR;
         this.NOT = String.literal("Not enough Time to Calculate");
         this.EMPTY_STRING = Inheritance.upcast(?*String, StringUtil.getInstance().?.EMPTY_STRING);
-        this.STRING_ARRAY = @constCast(&[_]?*String{ Inheritance.upcast(?*String, String.literal(" Total Time: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Total Frames: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Frames/10 Sec: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Total Paints: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Paints/10 Sec: ")), Inheritance.upcast(?*String, this.EMPTY_STRING) })[0..];
+        this.STRING_ARRAY = (allocator.dupe(?*String, &[_]?*String{ Inheritance.upcast(?*String, String.literal(" Total Time: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Total Frames: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Frames/10 Sec: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Total Paints: ")), Inheritance.upcast(?*String, this.EMPTY_STRING), Inheritance.upcast(?*String, String.literal(" Paints/10 Sec: ")), Inheritance.upcast(?*String, this.EMPTY_STRING) }) catch unreachable);
         this.SPACE_CHAR = ' ';
         this.PLUS_CHAR = '+';
         this.X_CHAR = 'X';
-        this.CHAR_ARRAY = @constCast(&[_][]u16{ @constCast(&[_]u16{ 'F', 'r', 'a', 'm', 'e', 's', '/', '1', '0', ' ', 'S', 'e', 'c', ':' })[0..], @constCast(&[_]u16{ 'X', 'X' })[0..], @constCast(&[_]u16{ 'P', 'a', 'i', 'n', 't', 's', '/', '1', '0', ' ', 'S', 'e', 'c', ':' })[0..], @constCast(&[_]u16{ 'X', 'X' })[0..] })[0..];
+        this.CHAR_ARRAY = (allocator.dupe([]u16, &[_][]u16{ (allocator.dupe(u16, &[_]u16{ 'F', 'r', 'a', 'm', 'e', 's', '/', '1', '0', ' ', 'S', 'e', 'c', ':' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ 'X', 'X' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ 'P', 'a', 'i', 'n', 't', 's', '/', '1', '0', ' ', 'S', 'e', 'c', ':' }) catch unreachable), (allocator.dupe(u16, &[_]u16{ 'X', 'X' }) catch unreachable) }) catch unreachable);
         this.primitiveLongSingleton = Inheritance.upcast(?*PrimitiveLongSingleton, PrimitiveLongSingleton.getInstance());
     }
     
@@ -80,7 +82,7 @@ pub const BaseGameStatistics = struct {
     
 
     pub fn init(self: *Self) void {
-        _ = self.timeDelayHelper.?.setStartTimeTNT();
+        _ = Inheritance.call(self.timeDelayHelper.?, "setStartTimeTNT", .{  });
         self.totalRefreshes = 0;
         self.totalFrames = 0;
     }

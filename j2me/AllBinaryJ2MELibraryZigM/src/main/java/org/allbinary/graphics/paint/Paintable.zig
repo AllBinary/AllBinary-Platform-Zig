@@ -25,7 +25,9 @@ const PaintableInterface = @import("org/allbinary/graphics/paint/PaintableInterf
 pub const Paintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.paint.Paintable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PaintableInterface };
+    jdynamic: ?Object = null,
     // Implements PaintableInterface
 
     pub fn create() *Self {

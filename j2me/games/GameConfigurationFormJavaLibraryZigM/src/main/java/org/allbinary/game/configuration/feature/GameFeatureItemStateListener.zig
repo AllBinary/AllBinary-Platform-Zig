@@ -38,6 +38,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameFeatureItemStateListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureItemStateListener";
+    pub const java_interfaces = .{ ItemStateListener };
     logUtil: ?*LogUtil = null,
     gameOptionsForm: ?*GameOptionsForm = null,
     // Implements ItemStateListener

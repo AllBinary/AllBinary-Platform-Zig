@@ -42,7 +42,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseGameInitialization = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.init.BaseGameInitialization";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ GameInitializationInterface };
+    jdynamic: ?Object = null,
     resourceInitializationArray: []?*ResourceInitialization = &.{},
     portion: i32 = 0,
     initialized: bool = false,
@@ -109,7 +111,7 @@ pub const BaseGameInitialization = struct {
         _ = portion;
         _ = &self;
         if (Inheritance.call(ChangedGameFeatureListener.getInstance().?, "isChangedFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "INPUT_MAPPING").* })) {
-            _ = Inheritance.call(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "init", .{ abeClientInformation });
+            _ = Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "init", .{ abeClientInformation });
             _ = Inheritance.call(ProgressCanvasFactory.getInstance().?, "addNormalPortion", .{ 50, String.literal("Game Keys") });
             _ = Inheritance.call(ChangedGameFeatureListener.getInstance().?, "remove", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "INPUT_MAPPING").* });
         }
@@ -120,25 +122,25 @@ pub const BaseGameInitialization = struct {
     pub fn init(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, commandListener: ?*CommandListener, level: i32) void {
         _ = commandListener;
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-        if (!self.isInitialized() and (level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel() or level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel").getLevel())) {
+        if (!Inheritance.call(self, "isInitialized", .{  }) and (level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel", .{  }) or level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel", .{  }))) {
             var localPortion: i32 = 40;
-            if (level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel").getLevel()) {
+            if (level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel", .{  })) {
                 localPortion = 8;
             }
             _ = Inheritance.call(self, "setInitialized", .{ true });
-            _ = Inheritance.call(self, "initKey", .{ self.getPortion() });
-            _ = Inheritance.call(self, "initKeyMapping", .{ abeClientInformation, self.getPortion() });
-            _ = Inheritance.receiverOf(GameKeyEventFactory.getInstance().?, "init").init();
+            _ = Inheritance.call(self, "initKey", .{ Inheritance.call(self, "getPortion", .{  }) });
+            _ = Inheritance.call(self, "initKeyMapping", .{ abeClientInformation, Inheritance.call(self, "getPortion", .{  }) });
+            _ = Inheritance.call(GameKeyEventFactory.getInstance().?, "init", .{  });
             const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ localPortion, String.literal("Game Key Events") });
-            _ = Inheritance.call(BasicTouchInputFactory.getInstance().?, "init", .{ Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+            _ = Inheritance.call(BasicTouchInputFactory.getInstance().?, "init", .{ Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "getInputMapping", .{  }) });
             _ = CancelTouchButtonInputFactory.getInstance();
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ localPortion, String.literal("Touch Input") });
-            _ = Inheritance.receiverOf(CompleteMotionGestureInputToGameMotionGestureInput.getInstance().?, "init").init();
+            _ = Inheritance.call(CompleteMotionGestureInputToGameMotionGestureInput.getInstance().?, "init", .{  });
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ localPortion, String.literal("Motion Input") });
             _ = GameFeatureImageCacheFactory.init();
             _ = Inheritance.call(progressCanvas.?, "addNormalPortion", .{ localPortion, String.literal("Image Cache") });
-            _ = Inheritance.receiver(self.resourceInitializationArray[@intCast(self.EARLY_RESOURCES)].?, "init").init();
+            _ = Inheritance.call(self.resourceInitializationArray[@intCast(self.EARLY_RESOURCES)].?, "init", .{  });
         }
     }
     
@@ -146,18 +148,18 @@ pub const BaseGameInitialization = struct {
     // throws Exception
     pub fn resourceInitialization(self: *Self, level: i32) void {
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-        if (self.resourceAnimationChange() and level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel").getLevel()) {
-            _ = self.clearResources();
-            _ = Inheritance.receiver(self.resourceInitializationArray[@intCast(self.EARLY_CHANGABLE_RESOURCES)].?, "init").init();
+        if (Inheritance.call(self, "resourceAnimationChange", .{  }) and level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel", .{  })) {
+            _ = Inheritance.call(self, "clearResources", .{  });
+            _ = Inheritance.call(self.resourceInitializationArray[@intCast(self.EARLY_CHANGABLE_RESOURCES)].?, "init", .{  });
         }
-        if (self.resourceAnimationChange() and level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel").getLevel()) {
+        if (Inheritance.call(self, "resourceAnimationChange", .{  }) and level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_ALL").*.?, "getLevel", .{  })) {
             if (self.allLoaded) {
-                _ = self.clearResources();
+                _ = Inheritance.call(self, "clearResources", .{  });
             }
-            if (Inheritance.receiverOf(Inheritance.receiverOf(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "getList").getList().?, "size").size() == 0) {
-                _ = Inheritance.receiver(self.resourceInitializationArray[@intCast(self.EARLY_CHANGABLE_RESOURCES)].?, "init").init();
+            if (Inheritance.call(Inheritance.call(FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().?, "getList", .{  }).?, "size", .{  }) == 0) {
+                _ = Inheritance.call(self.resourceInitializationArray[@intCast(self.EARLY_CHANGABLE_RESOURCES)].?, "init", .{  });
             }
-            _ = Inheritance.receiver(self.resourceInitializationArray[@intCast(self.GAME_CHANGABLE_RESOURCES)].?, "init").init();
+            _ = Inheritance.call(self.resourceInitializationArray[@intCast(self.GAME_CHANGABLE_RESOURCES)].?, "init", .{  });
             self.allLoaded = true;
         }
     }
@@ -181,8 +183,8 @@ pub const BaseGameInitialization = struct {
         self.allLoaded = false;
         _ = GameFeatureImageCacheFactory.releaseAll();
         const featuredAnimationInterfaceFactoryInterfaceFactory: ?*FeaturedAnimationInterfaceFactoryInterfaceFactory = Inheritance.upcast(?*FeaturedAnimationInterfaceFactoryInterfaceFactory, FeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance());
-        _ = Inheritance.receiver(featuredAnimationInterfaceFactoryInterfaceFactory.?, "clear").clear();
-        _ = Inheritance.receiverOf(FeaturedResourceRelativeRelationshipFactory.getInstance().?, "clear").clear();
+        _ = Inheritance.call(featuredAnimationInterfaceFactoryInterfaceFactory.?, "clear", .{  });
+        _ = Inheritance.call(FeaturedResourceRelativeRelationshipFactory.getInstance().?, "clear", .{  });
     }
     
 

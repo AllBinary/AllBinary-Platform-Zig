@@ -38,6 +38,7 @@ const AllBinaryGameCanvas = @import("org/allbinary/game/displayable/canvas/AllBi
 pub const StartIntermissionPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.StartIntermissionPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: InitUpdatePaintable = undefined,
     fontDebugFactory: ?*FontDebugFactory = null,
     basicSetColorUtil: ?*BasicColorSetUtil = null,

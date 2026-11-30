@@ -23,6 +23,7 @@ const RecordFilter = @import("javax/microedition/rms/RecordFilter.zig").RecordFi
 pub const NullRecordFilter = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.persistance.NullRecordFilter";
+    pub const java_interfaces = .{ RecordFilter };
     // Implements RecordFilter
     pub var NULL_RECORD_FILTER: ?*NullRecordFilter = null;
 

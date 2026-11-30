@@ -32,6 +32,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FallingPickupLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.FallingPickupLayer";
+    pub const java_interfaces = .{ TickableInterface };
     base: PickupLayer = undefined,
     // Implements TickableInterface
     const NAME: ?*String = String.literal("FallingPickupLayer");

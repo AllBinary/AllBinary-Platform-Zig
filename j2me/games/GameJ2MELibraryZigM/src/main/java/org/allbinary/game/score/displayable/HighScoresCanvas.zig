@@ -51,6 +51,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScoresCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.displayable.HighScoresCanvas";
+    pub const java_interfaces = .{ HighScoresResultsListener };
     base: GameCommandCanvas = undefined,
     paintable: ?*Paintable = null,
     highScoreCommandsFactory: ?*HighScoreCommandsFactory = null,

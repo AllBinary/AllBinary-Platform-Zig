@@ -32,6 +32,7 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const AboutPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.AboutPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     ABOUT: ?*String = null,

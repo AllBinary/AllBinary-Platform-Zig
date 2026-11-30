@@ -38,6 +38,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CustomTextBox = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.item.CustomTextBox";
+    pub const java_interfaces = .{ RawKeyEventListener };
     base: GameCommandCanvas = undefined,
     textFieldItem: ?*ABTextFieldItem = null,
     inputFactory: ?*InputFactory = null,

@@ -14,6 +14,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const TouchButtonResource = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonResource";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     RESOURCE: ?*String = null,
     HINT: ?*String = null,
 

@@ -33,7 +33,7 @@ pub const DownGameKeyEventHandler = struct {
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = DownGameKeyEventHandler.create();
-        instanceArray = @constCast(&[_]?*DownGameKeyEventHandlerBase{ Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()) })[0..];
+        instanceArray = (allocator.dupe(?*DownGameKeyEventHandlerBase, &[_]?*DownGameKeyEventHandlerBase{ Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()), Inheritance.upcast(?*DownGameKeyEventHandlerBase, DownGameKeyEventHandlerBase.create()) }) catch unreachable);
     }
 
     var jclinit_done: bool = false;
@@ -85,11 +85,11 @@ pub const DownGameKeyEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
         {
             var index: i32 = @as(i32, @intCast(DownGameKeyEventHandler.instanceArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
-            _ = Inheritance.receiverOf(DownGameKeyEventHandler.instanceArray[@intCast(index)].?, "removeAllListeners").removeAllListeners();
+            _ = Inheritance.call(DownGameKeyEventHandler.instanceArray[@intCast(index)].?, "removeAllListeners", .{  });
             }
         }
     }

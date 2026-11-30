@@ -26,6 +26,8 @@ const ClientInformation = @import("org/allbinary/logic/system/security/licensing
 pub const ClientInformationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.ClientInformationFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

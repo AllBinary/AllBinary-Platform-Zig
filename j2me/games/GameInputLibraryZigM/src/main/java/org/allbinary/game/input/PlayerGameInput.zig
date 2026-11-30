@@ -34,6 +34,7 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const PlayerGameInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.PlayerGameInput";
+    pub const java_interfaces = .{ GameKeyEventListenerInterface };
     base: GameInput = undefined,
     gameInputStrings: ?*GameInputStrings = null,
     playerInputId: i32 = 0,

@@ -16,7 +16,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameAdStateFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.advertisement.GameAdStateFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ GameAdStateFactoryInterface };
+    jdynamic: ?Object = null,
     gameAdStateArray: []?*GameAdState = &.{},
     gameAdState: ?*GameAdState = null,
     // Implements GameAdStateFactoryInterface
@@ -35,7 +37,7 @@ pub const GameAdStateFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.gameAdStateArray = @constCast(&[_]?*GameAdState{ Inheritance.upcast(?*GameAdState, Inheritance.callStatic(GameAdState, "create1", .{ AppNameLicensingAdConfiguration.create() })) })[0..];
+        this.gameAdStateArray = (allocator.dupe(?*GameAdState, &[_]?*GameAdState{ Inheritance.upcast(?*GameAdState, Inheritance.callStatic(GameAdState, "create1", .{ AppNameLicensingAdConfiguration.create() })) }) catch unreachable);
         this.gameAdState = Inheritance.upcast(?*GameAdState, this.gameAdStateArray[@intCast(0)]);
     }
 

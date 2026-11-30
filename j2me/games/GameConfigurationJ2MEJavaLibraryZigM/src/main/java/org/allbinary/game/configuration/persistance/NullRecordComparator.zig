@@ -23,6 +23,7 @@ const RecordComparator = @import("javax/microedition/rms/RecordComparator.zig").
 pub const NullRecordComparator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.persistance.NullRecordComparator";
+    pub const java_interfaces = .{ RecordComparator };
     // Implements RecordComparator
     pub var NULL_RECORD_COMPARATOR: ?*NullRecordComparator = null;
 

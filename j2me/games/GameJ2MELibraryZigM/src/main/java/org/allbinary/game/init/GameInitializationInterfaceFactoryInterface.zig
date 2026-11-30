@@ -48,11 +48,11 @@ pub const GameInitializationInterfaceFactoryInterface = struct {
             }
             fn getInstance(interface_pointer: *anyopaque) ?*GameInitializationInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GameInitializationInterface, Inheritance.receiver(implementation, "getInstance").getInstance());
+                return Inheritance.upcast(?*GameInitializationInterface, Inheritance.call(implementation, "getInstance", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
         return this;
     }
 };

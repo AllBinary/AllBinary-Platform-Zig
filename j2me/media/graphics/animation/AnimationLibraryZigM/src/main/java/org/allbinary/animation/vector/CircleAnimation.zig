@@ -27,6 +27,7 @@ const AngleFactory = @import("org/allbinary/math/AngleFactory.zig").AngleFactory
 pub const CircleAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.vector.CircleAnimation";
+    pub const java_interfaces = .{ ColorCompositeInterface };
     base: Animation = undefined,
     TOTAL_ANGLE: i32 = 0,
     width: i32 = 0,

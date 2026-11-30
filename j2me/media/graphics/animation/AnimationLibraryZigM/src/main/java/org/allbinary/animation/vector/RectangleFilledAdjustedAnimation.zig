@@ -26,6 +26,7 @@ const RectangleFilledAnimation = @import("org/allbinary/animation/vector/Rectang
 pub const RectangleFilledAdjustedAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.vector.RectangleFilledAdjustedAnimation";
+    pub const java_interfaces = .{ ColorCompositeInterface };
     base: RectangleFilledAnimation = undefined,
     offsetX: i32 = 0,
     offsetY: i32 = 0,

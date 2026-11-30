@@ -34,6 +34,7 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 pub const OwnershipPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.OwnershipPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     logUtil: ?*LogUtil = null,
     displayInfo: ?*DisplayInfoSingleton = null,

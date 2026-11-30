@@ -47,6 +47,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameInputMappingCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.GameInputMappingCanvas";
+    pub const java_interfaces = .{ InputMappingInterface };
     base: GameCommandCanvas = undefined,
     paintable: ?*ProcessPaintable = null,
     helpPaintable: ?*InputMappingHelpPaintable = null,

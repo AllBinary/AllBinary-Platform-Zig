@@ -37,6 +37,7 @@ const AllBinaryGameLayer = @import("org/allbinary/game/layer/AllBinaryGameLayer.
 pub const CollidableCompositeLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.CollidableCompositeLayer";
+    pub const java_interfaces = .{ CollidableInterfaceCompositeInterface };
     base: AllBinaryGameLayer = undefined,
     collidableInferface: ?*CollidableBaseBehavior = null,
     // Implements CollidableInterfaceCompositeInterface

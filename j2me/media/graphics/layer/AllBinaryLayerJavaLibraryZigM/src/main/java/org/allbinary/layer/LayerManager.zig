@@ -22,6 +22,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LayerManager = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.LayerManager";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     systemWrapper: ?*ABSystemWrapper = null,
@@ -67,12 +69,12 @@ pub const LayerManager = struct {
         const had: bool = Inheritance.call(self.list.?, "remove", .{ layerInterface });
         if (had) {
             var nextLayerInterface: ?*AllBinaryLayer = null;
-            const size: i32 = self.list.?.size();
+            const size: i32 = Inheritance.call(self.list.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 nextLayerInterface = Inheritance.upcast(@TypeOf(nextLayerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.list.?, "get", .{ index })));
-                if (Inheritance.arithmetic(.greater, Inheritance.receiver(layerInterface.?, "getZP").getZP(), Inheritance.receiver(nextLayerInterface.?, "getZP").getZP())) {
+                if (Inheritance.arithmetic(.greater, Inheritance.call(layerInterface.?, "getZP", .{  }), Inheritance.call(nextLayerInterface.?, "getZP", .{  }))) {
                     _ = Inheritance.call(self.list.?, "addAt", .{ index, layerInterface });
                     return;
                 }
@@ -86,12 +88,12 @@ pub const LayerManager = struct {
     // throws Exception
     pub fn insert(self: *Self, layerInterface: ?*AllBinaryLayer) void {
         var nextLayerInterface: ?*AllBinaryLayer = null;
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             nextLayerInterface = Inheritance.upcast(@TypeOf(nextLayerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.call(self.list.?, "get", .{ index })));
-            if (Inheritance.arithmetic(.greater, Inheritance.receiver(layerInterface.?, "getZP").getZP(), Inheritance.receiver(nextLayerInterface.?, "getZP").getZP())) {
+            if (Inheritance.arithmetic(.greater, Inheritance.call(layerInterface.?, "getZP", .{  }), Inheritance.call(nextLayerInterface.?, "getZP", .{  }))) {
                 _ = Inheritance.call(self, "appendAt", .{ layerInterface, index });
                 return;
             }
@@ -133,7 +135,7 @@ pub const LayerManager = struct {
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.list.?.size();
+        return Inheritance.call(self.list.?, "size", .{  });
     }
     
 
@@ -142,10 +144,10 @@ pub const LayerManager = struct {
         {
             const monitor_N67869 = Object.monitor(self.anyType).enter();
             defer monitor_N67869.exit();
-            _ = self.list.?.clear();
-            _ = self.layerManagerLogging.?.clear();
-            _ = self.tsUtil.?.gc();
-            _ = self.tsUtil.?.gc();
+            _ = Inheritance.call(self.list.?, "clear", .{  });
+            _ = Inheritance.call(self.layerManagerLogging.?, "clear", .{  });
+            _ = Inheritance.call(self.tsUtil.?, "gc", .{  });
+            _ = Inheritance.call(self.tsUtil.?, "gc", .{  });
         }
     }
     
@@ -158,10 +160,10 @@ pub const LayerManager = struct {
             defer monitor_N68023.exit();
             var comp: ?*Layer = null;
             {
-                var index: i32 = self.list.?.size();
+                var index: i32 = Inheritance.call(self.list.?, "size", .{  });
                 while (value_N68215: { index -= 1; break :value_N68215 index; } >= 0) {
                 comp = Inheritance.upcast(@TypeOf(comp), Inheritance.cast(?*Layer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
-                if (!Object.isNull(comp) and comp.?.isVisible()) {
+                if (!Object.isNull(comp) and Inheritance.call(comp.?, "isVisible", .{  })) {
                     _ = Inheritance.call(comp.?, "paint", .{ g });
                 }
                 }
