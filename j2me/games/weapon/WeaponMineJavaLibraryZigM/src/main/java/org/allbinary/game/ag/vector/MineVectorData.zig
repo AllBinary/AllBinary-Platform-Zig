@@ -29,10 +29,19 @@ pub const MineVectorData = struct {
         points = @constCast(&[_][][]i32{ @constCast(&[_][]i32{ @constCast(&[_]i32{ 10, 5 })[0..], @constCast(&[_]i32{ 2, 6 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 2, 2 })[0..], @constCast(&[_]i32{ 10, 9 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 10, 2 })[0..], @constCast(&[_]i32{ 2, 9 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 2, 5 })[0..], @constCast(&[_]i32{ 10, 6 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 7, 9 })[0..], @constCast(&[_]i32{ 5, 2 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..], @constCast(&[_]i32{ 7, 2 })[0..], @constCast(&[_]i32{ 5, 9 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..] })[0..] })[0..];
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
     

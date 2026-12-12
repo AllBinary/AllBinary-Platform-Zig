@@ -60,7 +60,7 @@ pub const ImageAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return self.getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 

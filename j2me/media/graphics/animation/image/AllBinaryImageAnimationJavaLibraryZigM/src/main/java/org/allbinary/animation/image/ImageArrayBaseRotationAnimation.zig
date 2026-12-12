@@ -63,42 +63,42 @@ pub const ImageArrayBaseRotationAnimation = struct {
 
     pub fn jinit3(this: *Self, originalImageArray: []?*Image, angleInfo: ?*AngleInfo, animationBehavior: ?*AnimationBehavior) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.call(Inheritance.call(angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }), animationBehavior });
         this.initFields();
         this.originalImageArray = originalImageArray;
         _ = Inheritance.call(this, "setImageArray", .{ Inheritance.call(this.imageModifierUtil.?, "getImageArray", .{ originalImageArray }) });
-        this.currentImage = Inheritance.upcast(@TypeOf(this.currentImage), this.imageArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(this, "circularIndexUtil").*.?, "getIndex").getIndex())]);
+        this.currentImage = Inheritance.upcast(@TypeOf(this.currentImage), this.imageArray[@intCast(Inheritance.call(Inheritance.fieldPointer(this, "circularIndexUtil").*.?, "getIndex", .{  }))]);
         Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return Inheritance.receiver(self, "getSize").getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
     pub fn setAlpha(self: *Self, alpha: i32) void {
         if (Inheritance.fieldPointer(self, "alphaP").* != alpha) {
             _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
-            _ = self.imageModifierUtil.?.reset();
-            const index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
+            _ = Inheritance.call(self.imageModifierUtil.?, "reset", .{  });
+            const index: i32 = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  });
             _ = Inheritance.call(self.imageModifierUtil.?, "setAlpha", .{ self.originalImageArray[@intCast(index)], self.imageArray[@intCast(index)], index, Inheritance.fieldPointer(self, "alphaP").* });
         }
     }
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "nextRotation").nextRotation();
-        const index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
+        _ = Inheritance.callSuper(&self.base, "nextRotation", .{  });
+        const index: i32 = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  });
         _ = Inheritance.call(self.imageModifierUtil.?, "setAlpha", .{ self.originalImageArray[@intCast(index)], self.imageArray[@intCast(index)], index, Inheritance.fieldPointer(self, "alphaP").* });
         self.currentImage = Inheritance.upcast(@TypeOf(self.currentImage), self.imageArray[@intCast(index)]);
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "previousRotation").previousRotation();
-        const index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
+        _ = Inheritance.callSuper(&self.base, "previousRotation", .{  });
+        const index: i32 = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  });
         _ = Inheritance.call(self.imageModifierUtil.?, "setAlpha", .{ self.originalImageArray[@intCast(index)], self.imageArray[@intCast(index)], index, Inheritance.fieldPointer(self, "alphaP").* });
         self.currentImage = Inheritance.upcast(@TypeOf(self.currentImage), self.imageArray[@intCast(index)]);
     }
@@ -106,7 +106,7 @@ pub const ImageArrayBaseRotationAnimation = struct {
 
     pub fn setFrame(self: *Self, index2: i32) void {
         _ = Inheritance.callSuper(&self.base, "setFrame", .{ index2 });
-        const index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex();
+        const index: i32 = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  });
         _ = Inheritance.call(self.imageModifierUtil.?, "setAlpha", .{ self.originalImageArray[@intCast(index)], self.imageArray[@intCast(index)], index, Inheritance.fieldPointer(self, "alphaP").* });
         self.currentImage = Inheritance.upcast(@TypeOf(self.currentImage), self.imageArray[@intCast(index)]);
     }

@@ -33,6 +33,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CustomTextAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.text.CustomTextAnimationFactory";
+    pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
     logUtil: ?*LogUtil = null,
     animationBehaviorFactory: ?*AnimationBehaviorFactory = null,
     basicColor: ?*BasicColor = null,

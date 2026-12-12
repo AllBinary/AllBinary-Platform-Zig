@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageCopyUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageCopyUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     imageCreationUtil: ?*ImageCreationUtil = null,
@@ -45,10 +47,19 @@ pub const ImageCopyUtil = struct {
         instance = ImageCopyUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -96,12 +107,12 @@ pub const ImageCopyUtil = struct {
             _ = Inheritance.call(self.logUtil.?, "put", .{ self.NO_COPY, self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, error.Exception });
             return Inheritance.upcast(?*Image, originalImage);
         }
-        const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCreationUtil.?, "createImageWH", .{ originalImage.?.getWidth(), originalImage.?.getHeight() }));
-        if (image.?.isMutable()) {
-            _ = Inheritance.call(image.?.getGraphics().?, "drawImage", .{ originalImage, 0, 0, self.anchor });
+        const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCreationUtil.?, "createImageWH", .{ Inheritance.call(originalImage.?, "getWidth", .{  }), Inheritance.call(originalImage.?, "getHeight", .{  }) }));
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
+            _ = Inheritance.call(Inheritance.call(image.?, "getGraphics", .{  }).?, "drawImage", .{ originalImage, 0, 0, self.anchor });
             return Inheritance.upcast(?*Image, image);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Mutable") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Not Mutable"))});
         }
     }
     
@@ -112,8 +123,8 @@ pub const ImageCopyUtil = struct {
             _ = Inheritance.call(self.logUtil.?, "put", .{ self.NO_COPY, self, Inheritance.fieldPointer(self.commonStrings.?, "CONSTRUCTOR").*, error.Exception });
             return Inheritance.upcast(?*Image, originalImage);
         }
-        var newWidth: i32 = Inheritance.number(i32, (Inheritance.number(f32, originalImage.?.getWidth()) * canvasScale));
-        var newHeight: i32 = Inheritance.number(i32, (Inheritance.number(f32, originalImage.?.getHeight()) * canvasScale));
+        var newWidth: i32 = Inheritance.number(i32, (Inheritance.number(f32, Inheritance.call(originalImage.?, "getWidth", .{  })) * canvasScale));
+        var newHeight: i32 = Inheritance.number(i32, (Inheritance.number(f32, Inheritance.call(originalImage.?, "getHeight", .{  })) * canvasScale));
         if (resize) {
             if (newWidth < newHeight) {
                 newWidth = newHeight;
@@ -123,14 +134,14 @@ pub const ImageCopyUtil = struct {
             }
         }
         const image: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageCreationUtil.?, "createImageWH", .{ newWidth, newHeight }));
-        if (image.?.isMutable()) {
-            const halfWidthDelta: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, newWidth, originalImage.?.getWidth())), 2);
-            const halfHeightDelta: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, newHeight, originalImage.?.getHeight())), 2);
-            const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, image.?.getGraphics());
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
+            const halfWidthDelta: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, newWidth, Inheritance.call(originalImage.?, "getWidth", .{  }))), 2);
+            const halfHeightDelta: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, newHeight, Inheritance.call(originalImage.?, "getHeight", .{  }))), 2);
+            const graphics: ?*Graphics = Inheritance.upcast(?*Graphics, Inheritance.call(image.?, "getGraphics", .{  }));
             _ = Inheritance.call(graphics.?, "drawImage", .{ originalImage, halfWidthDelta, halfHeightDelta, self.anchor });
             return Inheritance.upcast(?*Image, image);
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Mutable") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Not Mutable"))});
         }
     }
 };

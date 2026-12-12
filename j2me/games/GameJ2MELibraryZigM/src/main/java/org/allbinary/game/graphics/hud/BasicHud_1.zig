@@ -44,6 +44,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicHud_1 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.graphics.hud.BasicHud_1";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     canvasStrings: ?*CanvasStrings = null,

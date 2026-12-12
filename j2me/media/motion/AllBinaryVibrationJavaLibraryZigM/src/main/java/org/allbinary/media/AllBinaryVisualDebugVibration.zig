@@ -32,6 +32,7 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const AllBinaryVisualDebugVibration = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.AllBinaryVisualDebugVibration";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: AllBinaryVibrationME = undefined,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     timeDelayHelper: ?*TimeDelayHelper = null,

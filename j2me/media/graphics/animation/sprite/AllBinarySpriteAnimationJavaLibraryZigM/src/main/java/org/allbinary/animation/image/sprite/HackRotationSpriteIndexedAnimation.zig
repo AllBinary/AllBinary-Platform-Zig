@@ -52,7 +52,7 @@ pub const HackRotationSpriteIndexedAnimation = struct {
 
     pub fn jinit4(this: *Self, sprite: ?*Sprite, image: ?*Image, angleInfo: ?*AngleInfo, animationBehavior: ?*AnimationBehavior) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(360, Inheritance.call(Inheritance.call(angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }), animationBehavior });
         this.initFields();
         this.sprite = sprite;
         this.image = image;
@@ -62,7 +62,7 @@ pub const HackRotationSpriteIndexedAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return self.getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
@@ -84,17 +84,17 @@ pub const HackRotationSpriteIndexedAnimation = struct {
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = Inheritance.receiver(self.sprite.?, "nextFrame").nextFrame();
+        _ = Inheritance.call(self.sprite.?, "nextFrame", .{  });
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = Inheritance.receiver(self.sprite.?, "prevFrame").prevFrame();
+        _ = Inheritance.call(self.sprite.?, "prevFrame", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return Inheritance.receiver(self.sprite.?, "getRawFrameCount").getRawFrameCount();
+        return Inheritance.call(self.sprite.?, "getRawFrameCount", .{  });
     }
     
 
@@ -104,7 +104,7 @@ pub const HackRotationSpriteIndexedAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return Inheritance.receiver(self.sprite.?, "getFrame").getFrame();
+        return Inheritance.call(self.sprite.?, "getFrame", .{  });
     }
     
 

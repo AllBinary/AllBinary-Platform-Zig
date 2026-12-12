@@ -31,6 +31,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageArraySpecialAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.ImageArraySpecialAnimation";
+    pub const java_interfaces = .{ SpecialAnimationInterface };
     base: ImageArrayAnimation = undefined,
     timeDelayHelper: ?*TimeDelayHelper = null,
     loopCount: i32 = 0,
@@ -56,7 +57,7 @@ pub const ImageArraySpecialAnimation = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create2", .{ imageArray, animationBehavior });
         this.initFields();
-        _ = this.reset();
+        _ = Inheritance.call(this, "reset", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -67,21 +68,21 @@ pub const ImageArraySpecialAnimation = struct {
     
 
     pub fn setLastFrame(self: *Self) void {
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "setIndex", .{ Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getSize").getSize(), 1) });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "setIndex", .{ Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getSize", .{  }), 1) });
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = Inheritance.call(self, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getSize").getSize(), 1) });
+        _ = Inheritance.call(self, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.call(self, "getSize", .{  }), 1) });
         self.loopCount = 0;
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        if (Inheritance.arithmetic(.greater, Inheritance.receiver(self, "getFrame").getFrame(), 0)) {
+        if (Inheritance.arithmetic(.greater, Inheritance.call(self, "getFrame", .{  }), 0)) {
             if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* })) {
-                _ = Inheritance.receiver(self, "previousFrame").previousFrame();
-                if (Inheritance.receiver(self, "getFrame").getFrame() == 0) {
+                _ = Inheritance.call(self, "previousFrame", .{  });
+                if (Inheritance.call(self, "getFrame", .{  }) == 0) {
                     self.loopCount += 1;
                 }
             }
@@ -90,7 +91,7 @@ pub const ImageArraySpecialAnimation = struct {
     
 
     pub fn isComplete(self: *Self) bool {
-        if (self.loopCount < self.loopCountTotal or Inheritance.receiver(self, "getFrame").getFrame() != 0) {
+        if (self.loopCount < self.loopCountTotal or Inheritance.call(self, "getFrame", .{  }) != 0) {
             return false;
         } else {
             return true;
@@ -101,7 +102,7 @@ pub const ImageArraySpecialAnimation = struct {
     pub fn paintXY(self: *Self, graphics: ?*Graphics, xParameter: i32, yParameter: i32) void {
         var x = xParameter;
         var y = yParameter;
-        x = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastHalfWidth").getLastHalfWidth(), (Inheritance.receiverOf(Inheritance.call(self, "getImage", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex() }).?, "getWidth").getWidth() >> @intCast(1)));
+        x = Inheritance.arithmetic(.subtract, Inheritance.call(DisplayInfoSingleton.getInstance().?, "getLastHalfWidth", .{  }), (Inheritance.call(Inheritance.call(self, "getImage", .{ Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }) }).?, "getWidth", .{  }) >> @intCast(1)));
         y = 5;
         _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
     }

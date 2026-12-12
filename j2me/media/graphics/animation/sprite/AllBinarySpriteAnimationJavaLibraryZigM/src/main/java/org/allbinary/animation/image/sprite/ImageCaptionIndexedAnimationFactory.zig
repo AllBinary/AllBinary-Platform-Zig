@@ -39,6 +39,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageCaptionIndexedAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.sprite.ImageCaptionIndexedAnimationFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     animationFactoryImageScaleUtil: ?*AnimationFactoryImageScaleUtil = null,
     animationFactorySpriteScaleUtil: ?*AnimationFactorySpriteScaleUtil = null,
     captionImage: ?*Image = null,
@@ -104,15 +107,15 @@ pub const ImageCaptionIndexedAnimationFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        const scaledImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.animationFactoryImageScaleUtil.?, "createImage", .{ self.captionImage, self.captionImage.?.getWidth(), self.captionImage.?.getHeight(), Inheritance.fieldPointer(self.scaleProperties.?, "scaleWidth").*, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").* }));
-        const animationInterface: ?*Animation = Inheritance.upcast(?*Animation, Inheritance.callStatic(ImageAnimation, "create2", .{ scaledImage, self.animationBehaviorFactory.?.getOrCreateInstance() }));
+        const scaledImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.animationFactoryImageScaleUtil.?, "createImage", .{ self.captionImage, Inheritance.call(self.captionImage.?, "getWidth", .{  }), Inheritance.call(self.captionImage.?, "getHeight", .{  }), Inheritance.fieldPointer(self.scaleProperties.?, "scaleWidth").*, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").* }));
+        const animationInterface: ?*Animation = Inheritance.upcast(?*Animation, Inheritance.callStatic(ImageAnimation, "create2", .{ scaledImage, Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
         const sprite: ?*Sprite = Inheritance.upcast(?*Sprite, Inheritance.call(self.animationFactorySpriteScaleUtil.?, "createImage", .{ self.spriteMovieImage, self.frameWidth, self.frameHeight, Inheritance.fieldPointer(self.scaleProperties.?, "scaleWidth").*, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").* }));
-        const movieIndexedAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.callStatic(SpriteIndexedAnimation, "create4", .{ sprite, self.spriteMovieImage, Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, self.animationBehaviorFactory.?.getOrCreateInstance() }));
-        const player: ?*Player = Inheritance.upcast(?*Player, self.soundInterface.?.getPlayerP());
+        const movieIndexedAnimationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.callStatic(SpriteIndexedAnimation, "create4", .{ sprite, self.spriteMovieImage, Inheritance.fieldPointer(BasicColorUtil.getInstance().?, "ZERO_ARRAY").*, Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
+        const player: ?*Player = Inheritance.upcast(?*Player, Inheritance.call(self.soundInterface.?, "getPlayerP", .{  }));
         if (Object.isNull(player)) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Sound Was not Initialized") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Sound Was not Initialized"))});
         }
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(CaptionIndexedAnimation, "create9", .{ animationInterface, movieIndexedAnimationInterface, player, self.captionDx, self.captionDy, self.dx, self.dy, self.time, self.animationBehaviorFactory.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(CaptionIndexedAnimation, "create9", .{ animationInterface, movieIndexedAnimationInterface, player, self.captionDx, self.captionDy, self.dx, self.dy, self.time, Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
     }
     
 

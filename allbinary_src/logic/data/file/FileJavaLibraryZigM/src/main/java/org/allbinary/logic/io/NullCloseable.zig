@@ -24,6 +24,7 @@ const IOException = @import("java/io/IOException.zig").IOException;
 pub const NullCloseable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.NullCloseable";
+    pub const java_interfaces = .{ Closeable };
     // Implements Closeable
     pub var NULL_CLOSEABLE: ?*NullCloseable = null;
 
@@ -32,10 +33,19 @@ pub const NullCloseable = struct {
         NULL_CLOSEABLE = NullCloseable.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

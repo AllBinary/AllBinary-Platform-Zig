@@ -33,6 +33,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MultipleScrollSelectionHorizontalForm = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.MultipleScrollSelectionHorizontalForm";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: ScrollSelectionForm = undefined,
     rectPaintable: ?*Paintable = null,
     multipleScrollSelectionHorizontalFormTypeItemIndexPaintable: ?*ItemIndexPaintable = null,

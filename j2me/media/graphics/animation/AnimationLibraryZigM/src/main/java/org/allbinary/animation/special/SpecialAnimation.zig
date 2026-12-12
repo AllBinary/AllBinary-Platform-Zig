@@ -36,10 +36,19 @@ pub const SpecialAnimation = struct {
         NULL_SPECIAL_ANIMATION = Inheritance.callStatic(SpecialAnimation, "create1", .{ Inheritance.callStatic(IndexedAnimationBehavior, "create2", .{ 1, 250 }) });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(IndexedAnimation);
         staticInit();
     }

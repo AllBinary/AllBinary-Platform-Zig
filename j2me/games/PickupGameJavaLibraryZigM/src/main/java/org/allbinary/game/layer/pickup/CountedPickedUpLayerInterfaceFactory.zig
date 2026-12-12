@@ -46,10 +46,19 @@ pub const CountedPickedUpLayerInterfaceFactory = struct {
         NULL_COUNTED_PICKUP_LAYER_FACTORY = Inheritance.callStatic(CountedPickedUpLayerInterfaceFactory, "create3", .{ Inheritance.fieldPointer(PickedUpLayerTypeFactory.getInstance().?, "NONE").*, (jclinit_N65820: { Inheritance.clinit(IconLayer); break :jclinit_N65820 Inheritance.Declaring(IconLayer, "NULL_ICON_LAYER").NULL_ICON_LAYER; }), Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }) });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(PickedUpLayerInterfaceFactory);
         staticInit();
     }

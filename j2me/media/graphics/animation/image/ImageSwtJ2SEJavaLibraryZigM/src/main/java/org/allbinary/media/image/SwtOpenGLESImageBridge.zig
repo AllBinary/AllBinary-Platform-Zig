@@ -15,6 +15,8 @@ const OpenGLESImageExclusionUtil = @import("org/allbinary/image/opengles/OpenGLE
 pub const SwtOpenGLESImageBridge = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.SwtOpenGLESImageBridge";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -46,7 +48,7 @@ pub const SwtOpenGLESImageBridge = struct {
     
 
     pub fn getBitmapImage(image: ?*OpenGLESImage) ?*Image {
-        return Inheritance.upcast(?*Image, Inheritance.receiverOf(Inheritance.fieldPointer(image.?, "openGLBitmap").*.?, "getImage").getImage());
+        return Inheritance.upcast(?*Image, Inheritance.call(Inheritance.fieldPointer(image.?, "openGLBitmap").*.?, "getImage", .{  }));
     }
     
 

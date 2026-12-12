@@ -52,46 +52,46 @@ pub const TopToBottomImageAnimation = struct {
         Inheritance.construct(&this.base, "create3", .{ image, sequenceArray, animationBehavior });
         this.initFields();
         this.currentHeight = 0;
-        if (Inheritance.receiver(this, "getSequence").getSequence()[@intCast(0)] == -1) {
-            _ = Inheritance.call(this, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(this, "getSize").getSize(), 1) });
+        if (Inheritance.call(this, "getSequence", .{  })[@intCast(0)] == -1) {
+            _ = Inheritance.call(this, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.call(this, "getSize", .{  }), 1) });
         }
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        if (Inheritance.receiver(self, "getSequence").getSequence()[@intCast(0)] == -1) {
-            _ = Inheritance.receiver(&self.base, "previousFrame").previousFrame();
+        if (Inheritance.call(self, "getSequence", .{  })[@intCast(0)] == -1) {
+            _ = Inheritance.callSuper(&self.base, "previousFrame", .{  });
         } else {
-            _ = Inheritance.receiver(&self.base, "nextFrame").nextFrame();
+            _ = Inheritance.callSuper(&self.base, "nextFrame", .{  });
         }
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        if (Inheritance.receiver(self, "getSequence").getSequence()[@intCast(0)] == -1) {
-            _ = Inheritance.receiver(&self.base, "nextFrame").nextFrame();
+        if (Inheritance.call(self, "getSequence", .{  })[@intCast(0)] == -1) {
+            _ = Inheritance.callSuper(&self.base, "nextFrame", .{  });
         } else {
-            _ = Inheritance.receiver(&self.base, "previousFrame").previousFrame();
+            _ = Inheritance.callSuper(&self.base, "previousFrame", .{  });
         }
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn update(self: *Self) void {
-        self.currentHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDrawHeight").getDrawHeight(), Inheritance.receiver(self, "getFrame").getFrame()), Inheritance.receiver(self, "getSize").getSize());
+        self.currentHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.call(self, "getDrawHeight", .{  }), Inheritance.call(self, "getFrame", .{  })), Inheritance.call(self, "getSize", .{  }));
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(graphics.?, "drawRegion", .{ Inheritance.receiver(self, "getImage").getImage(), Inheritance.receiver(self, "getStartX").getStartX(), Inheritance.receiver(self, "getStartY").getStartY(), Inheritance.receiver(self, "getDrawWidth").getDrawWidth(), self.currentHeight, (jclinit_N66571: { Inheritance.clinit(Sprite); break :jclinit_N66571 Inheritance.Declaring(Sprite, "TRANS_NONE").TRANS_NONE; }), x, y, self.anchor });
+        _ = Inheritance.call(graphics.?, "drawRegion", .{ Inheritance.call(self, "getImage", .{  }), Inheritance.call(self, "getStartX", .{  }), Inheritance.call(self, "getStartY", .{  }), Inheritance.call(self, "getDrawWidth", .{  }), self.currentHeight, (jclinit_N66571: { Inheritance.clinit(Sprite); break :jclinit_N66571 Inheritance.Declaring(Sprite, "TRANS_NONE").TRANS_NONE; }), x, y, self.anchor });
     }
 };
 

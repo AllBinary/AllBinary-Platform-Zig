@@ -53,7 +53,7 @@ pub const ImageBaseRotationAnimation = struct {
 
     pub fn jinit4(this: *Self, image: ?*Image, angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(totalAngle, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
+        Inheritance.construct(&this.base, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(totalAngle, Inheritance.call(Inheritance.call(angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }), animationBehavior });
         this.initFields();
         this.image = image;
         Inheritance.bindOverrides(this);
@@ -62,7 +62,7 @@ pub const ImageBaseRotationAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return Inheritance.receiver(self, "getSize").getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
@@ -89,12 +89,12 @@ pub const ImageBaseRotationAnimation = struct {
     
 
     pub fn getWidth(self: *Self) i32 {
-        return self.image.?.getWidth();
+        return Inheritance.call(self.image.?, "getWidth", .{  });
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        return self.image.?.getHeight();
+        return Inheritance.call(self.image.?, "getHeight", .{  });
     }
     
 

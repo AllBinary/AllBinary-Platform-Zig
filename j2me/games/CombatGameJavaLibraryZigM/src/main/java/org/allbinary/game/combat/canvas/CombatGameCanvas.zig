@@ -46,10 +46,19 @@ pub const CombatGameCanvas = struct {
         basicLayerProcessor = array_N66128: { const array_N66128_array = allocator.alloc(?*BasicLayerProcessor, @intCast(0)) catch unreachable; @memset(array_N66128_array, null); break :array_N66128 array_N66128_array; };
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(AllBinaryGameCanvas);
         staticInit();
     }

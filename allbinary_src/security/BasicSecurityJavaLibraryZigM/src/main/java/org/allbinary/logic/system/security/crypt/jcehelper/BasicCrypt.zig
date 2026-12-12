@@ -29,6 +29,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicCrypt = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.crypt.jcehelper.BasicCrypt";
+    pub const java_interfaces = .{ CryptInterface };
     byteUtil: ?*ByteUtil = null,
     key: []i8 = &.{},
     // Implements CryptInterface

@@ -28,6 +28,7 @@ const LurchRotationAI = @import("org/allbinary/game/ag/ai/LurchRotationAI.zig").
 pub const LurchRotationAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.LurchRotationAIFactory";
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

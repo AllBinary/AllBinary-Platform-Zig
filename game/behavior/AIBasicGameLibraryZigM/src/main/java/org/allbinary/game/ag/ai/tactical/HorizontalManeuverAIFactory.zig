@@ -28,6 +28,7 @@ const HorizontalManeuverAI = @import("org/allbinary/game/ag/ai/tactical/Horizont
 pub const HorizontalManeuverAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.tactical.HorizontalManeuverAIFactory";
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

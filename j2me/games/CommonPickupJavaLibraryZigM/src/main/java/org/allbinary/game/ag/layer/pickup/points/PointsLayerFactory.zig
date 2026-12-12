@@ -26,6 +26,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PointsLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.points.PointsLayerFactory";
+    pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
     points: i32 = 0,
     // Implements AllBinaryLayerFactoryInterface
 

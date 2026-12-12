@@ -61,8 +61,8 @@ pub const ImageSegmentAnimation = struct {
         this.initFields();
         this.startX = 0;
         this.startY = 0;
-        this.drawWidth = Inheritance.receiverOf(Inheritance.receiver(this, "getImage").getImage().?, "getWidth").getWidth();
-        this.drawHeight = Inheritance.receiverOf(Inheritance.receiver(this, "getImage").getImage().?, "getHeight").getHeight();
+        this.drawWidth = Inheritance.call(Inheritance.call(this, "getImage", .{  }).?, "getWidth", .{  });
+        this.drawHeight = Inheritance.call(Inheritance.call(this, "getImage", .{  }).?, "getHeight", .{  });
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ this.drawHeight }));
         this.sequenceArray = sequenceArray;
         Inheritance.bindOverrides(this);
@@ -70,12 +70,12 @@ pub const ImageSegmentAnimation = struct {
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.previous();
+        _ = Inheritance.call(self.circularIndexUtil.?, "previous", .{  });
     }
     
 
@@ -85,12 +85,12 @@ pub const ImageSegmentAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return self.circularIndexUtil.?.getIndex();
+        return Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.circularIndexUtil.?.getSize();
+        return Inheritance.call(self.circularIndexUtil.?, "getSize", .{  });
     }
     
 

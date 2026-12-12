@@ -43,21 +43,21 @@ pub const AllBinarySpriteRotationAnimation = struct {
 
     pub fn jinit3(this: *Self, sprite: ?*Sprite, image: ?*Image, animationBehavior: ?*AnimationBehavior) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create4", .{ sprite, image, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, (Inheritance.divide(Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, Inheritance.receiver(sprite.?, "getRawFrameCount").getRawFrameCount()))) }), animationBehavior });
-        _ = Inheritance.call(Inheritance.fieldPointer(this, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(Inheritance.fieldPointer(this, "sprite").*.?, "getFrame").getFrame() });
+        Inheritance.construct(&this.base, "create4", .{ sprite, image, Inheritance.callStatic(AngleInfo, "getInstance", .{ Inheritance.number(i16, (Inheritance.divide(Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*, Inheritance.call(sprite.?, "getRawFrameCount", .{  })))) }), animationBehavior });
+        _ = Inheritance.call(Inheritance.fieldPointer(this, "angleInfo").*.?, "adjustAngle", .{ Inheritance.call(Inheritance.fieldPointer(this, "sprite").*.?, "getFrame", .{  }) });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = Inheritance.receiver(Inheritance.fieldPointer(self, "sprite").*.?, "nextFrame").nextFrame();
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(Inheritance.fieldPointer(self, "sprite").*.?, "getFrame").getFrame() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "nextFrame", .{  });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "getFrame", .{  }) });
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = Inheritance.receiver(Inheritance.fieldPointer(self, "sprite").*.?, "prevFrame").prevFrame();
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(Inheritance.fieldPointer(self, "sprite").*.?, "getFrame").getFrame() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "prevFrame", .{  });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "getFrame", .{  }) });
     }
     
 
@@ -74,17 +74,17 @@ pub const AllBinarySpriteRotationAnimation = struct {
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "sprite").*.?, "setFrame", .{ index });
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.receiver(self, "getFrame").getFrame() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "adjustAngle", .{ Inheritance.call(self, "getFrame", .{  }) });
     }
     
 
     pub fn adjustFrameToAngle(self: *Self, angle: ?*Angle) void {
-        _ = Inheritance.call(self, "adjustFrame", .{ angle.?.getValue() });
+        _ = Inheritance.call(self, "adjustFrame", .{ Inheritance.call(angle.?, "getValue", .{  }) });
     }
     
 
     pub fn adjustFrame(self: *Self, angle: i16) void {
-        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(Inheritance.fieldPointer(self, "frameUtil").*.?, "getFrameForAngle", .{ angle, Inheritance.number(i32, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "angleInfo").*.?, "getAngleIncrementInfo").getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }) });
+        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(Inheritance.fieldPointer(self, "frameUtil").*.?, "getFrameForAngle", .{ angle, Inheritance.number(i32, Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "angleInfo").*.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }) });
     }
 };
 

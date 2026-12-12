@@ -27,6 +27,7 @@ const UpdateMyFontProcessor = @import("org/allbinary/graphics/font/UpdateMyFontP
 pub const KeyValueDrawCharArray = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.draw.KeyValueDrawCharArray";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     myFontProcessor: ?*MyFontProcessor = null,
     LABEL: ?*String = null,
     labelX: i32 = 0,

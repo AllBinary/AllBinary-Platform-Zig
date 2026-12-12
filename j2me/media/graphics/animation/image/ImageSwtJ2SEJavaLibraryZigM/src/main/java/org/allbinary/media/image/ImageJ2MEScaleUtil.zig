@@ -25,6 +25,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageJ2MEScaleUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageJ2MEScaleUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ImageJ2MEScaleUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -32,10 +34,19 @@ pub const ImageJ2MEScaleUtil = struct {
         instance = ImageJ2MEScaleUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
     
@@ -62,7 +73,7 @@ pub const ImageJ2MEScaleUtil = struct {
 
     // throws Exception
     pub fn scaleArray(self: *Self, images: []?*Image, width: i32, height: i32) []?*Image {
-        const scaledImages: []?*Image = array_N65764: { const array_N65764_array = allocator.alloc(?*Image, @intCast(@as(i32, @intCast(images.len)))) catch unreachable; @memset(array_N65764_array, null); break :array_N65764 array_N65764_array; };
+        const scaledImages: []?*Image = array_N65764: { const array_N65764_array = Inheritance.allocateArray(?*Image, @intCast(@as(i32, @intCast(images.len)))) catch unreachable; @memset(array_N65764_array, null); break :array_N65764 array_N65764_array; };
         {
             var index: i32 = @as(i32, @intCast(images.len));
             while (value_N65913: { index -= 1; break :value_N65913 index; } >= 0) {

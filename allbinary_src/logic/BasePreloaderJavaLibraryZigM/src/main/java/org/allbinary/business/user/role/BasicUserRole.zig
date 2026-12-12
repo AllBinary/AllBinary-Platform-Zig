@@ -24,6 +24,7 @@ const BasicUserRoles = @import("org/allbinary/business/user/role/BasicUserRoles.
 pub const BasicUserRole = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.role.BasicUserRole";
+    pub const java_interfaces = .{ Serializable };
     m_int_RoleId: i32 = 0,
     role: ?*String = null,
     displayValue: ?*String = null,

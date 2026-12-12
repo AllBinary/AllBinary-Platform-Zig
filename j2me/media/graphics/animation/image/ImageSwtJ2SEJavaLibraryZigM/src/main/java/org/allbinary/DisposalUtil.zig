@@ -27,6 +27,8 @@ const System = @import("java/lang/System.zig").System;
 pub const DisposalUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.DisposalUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     var instance: ?*DisposalUtil = null;
 
@@ -35,10 +37,19 @@ pub const DisposalUtil = struct {
         instance = DisposalUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -71,18 +82,18 @@ pub const DisposalUtil = struct {
         if (Object.isNull(image)) {
             return;
         }
-        if (Inheritance.receiver(image.?, "isMutable").isMutable()) {
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
             const mutableImage: ?*SwtMutableImage = Inheritance.upcast(?*SwtMutableImage, Inheritance.cast(?*SwtMutableImage, image));
-            _ = Inheritance.call(self, "disposeResource", .{ Inheritance.cast(?*Resource, Inheritance.receiver(mutableImage.?, "getImage").getImage()) });
+            _ = Inheritance.call(self, "disposeResource", .{ Inheritance.cast(?*Resource, Inheritance.call(mutableImage.?, "getImage", .{  })) });
         } else {
         }
     }
     
 
     pub fn disposeResource(self: *Self, resource: ?*Resource) void {
-        if (!resource.?.isDisposed()) {
+        if (!Inheritance.call(resource.?, "isDisposed", .{  })) {
             _ = std.debug.print("{s}\n", .{String.text(Inheritance.fieldPointer(self.commonStrings.?, "CLOSE").*)});
-            _ = resource.?.dispose();
+            _ = Inheritance.call(resource.?, "dispose", .{  });
         }
     }
 };

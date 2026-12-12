@@ -31,6 +31,7 @@ const InitUpdatePaintable = @import("org/allbinary/graphics/paint/InitUpdatePain
 pub const GamePerformanceInitUpdatePaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.GamePerformanceInitUpdatePaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: InitUpdatePaintable = undefined,
     halfHeight: i32 = 0,
     yArray: []i32 = &.{},

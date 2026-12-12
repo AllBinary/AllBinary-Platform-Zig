@@ -34,6 +34,7 @@ const NullJ2SEControl = @import("org/allbinary/media/audio/NullJ2SEControl.zig")
 pub const NullClip = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.NullClip";
+    pub const java_interfaces = .{ Clip };
     // Implements Clip
     pub var NULL_CONTROL: ?*NullJ2SEControl = null;
 
@@ -42,10 +43,19 @@ pub const NullClip = struct {
         NULL_CONTROL = Inheritance.callStatic(NullJ2SEControl, "create1", .{ (jclinit_N65896: { Inheritance.clinit(BooleanControl); break :jclinit_N65896 BooleanControl.Type; }).MUTE });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

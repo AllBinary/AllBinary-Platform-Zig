@@ -54,37 +54,37 @@ pub const BottomToTopImageAnimation = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ image, PrimitiveIntUtil.getArrayInstance(), animationBehavior });
         this.initFields();
-        _ = Inheritance.call(this, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(this, "getSize").getSize(), 1) });
+        _ = Inheritance.call(this, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.call(this, "getSize", .{  }), 1) });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "previousFrame").previousFrame();
-        _ = self.update();
+        _ = Inheritance.callSuper(&self.base, "previousFrame", .{  });
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "nextFrame").nextFrame();
-        _ = self.update();
+        _ = Inheritance.callSuper(&self.base, "nextFrame", .{  });
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = Inheritance.callSuper(&self.base, "setFrame", .{ index });
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn update(self: *Self) void {
-        self.startHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDrawHeight").getDrawHeight(), Inheritance.receiver(self, "getFrame").getFrame()), Inheritance.receiver(self, "getSize").getSize());
-        self.currentHeight = Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getDrawHeight").getDrawHeight(), self.startHeight);
+        self.startHeight = Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.call(self, "getDrawHeight", .{  }), Inheritance.call(self, "getFrame", .{  })), Inheritance.call(self, "getSize", .{  }));
+        self.currentHeight = Inheritance.arithmetic(.subtract, Inheritance.call(self, "getDrawHeight", .{  }), self.startHeight);
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(graphics.?, "drawRegion", .{ Inheritance.receiver(self, "getImage").getImage(), Inheritance.receiver(self, "getStartX").getStartX(), self.startHeight, Inheritance.receiver(self, "getDrawWidth").getDrawWidth(), self.currentHeight, (jclinit_N66457: { Inheritance.clinit(Sprite); break :jclinit_N66457 Inheritance.Declaring(Sprite, "TRANS_NONE").TRANS_NONE; }), x, y + self.startHeight, self.anchor });
+        _ = Inheritance.call(graphics.?, "drawRegion", .{ Inheritance.call(self, "getImage", .{  }), Inheritance.call(self, "getStartX", .{  }), self.startHeight, Inheritance.call(self, "getDrawWidth", .{  }), self.currentHeight, (jclinit_N66457: { Inheritance.clinit(Sprite); break :jclinit_N66457 Inheritance.Declaring(Sprite, "TRANS_NONE").TRANS_NONE; }), x, y + self.startHeight, self.anchor });
     }
 };
 

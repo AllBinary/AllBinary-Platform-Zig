@@ -33,10 +33,19 @@ pub const AllBinaryVibration = struct {
         VIBRATION = Inheritance.upcast(?*AllBinaryVibrationME, (jclinit_N65638: { Inheritance.clinit(AllBinaryNoVibration); break :jclinit_N65638 Inheritance.Declaring(AllBinaryNoVibration, "NO_VIBRATION").NO_VIBRATION; }));
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(AllBinaryVibrationME);
         staticInit();
     }

@@ -31,6 +31,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NoZBasicConstantVelocityMovement = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.physics.movement.NoZBasicConstantVelocityMovement";
+    pub const java_interfaces = .{ VelocityInterfaceCompositeInterface };
     base: Movement = undefined,
     velocityProperties: ?*BasicVelocityProperties = null,
     speedBasicDecimal: ?*BasicDecimal = null,

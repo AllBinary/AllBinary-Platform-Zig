@@ -34,6 +34,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PlayerGameInputGameLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.PlayerGameInputGameLayer";
+    pub const java_interfaces = .{ PlayerGameInputCompositeInterface };
     base: AllBinaryGameLayer = undefined,
     playerGameInput: ?*PlayerGameInput = null,
     // Implements PlayerGameInputCompositeInterface

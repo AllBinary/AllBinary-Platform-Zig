@@ -31,6 +31,9 @@ const ImageUtil = @import("org/allbinary/media/image/ImageUtil.zig").ImageUtil;
 pub const ImageSwtRotationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageSwtRotationUtil";
+    pub const java_numeric_methods = .{ .{ "getRotatedImage2", "getRotatedImage2" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     imageUtil: ?*ImageUtil = null,
@@ -44,10 +47,19 @@ pub const ImageSwtRotationUtil = struct {
         instance = ImageSwtRotationUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -115,7 +127,7 @@ pub const ImageSwtRotationUtil = struct {
     
 
     pub fn getRotatedImages(self: *Self, bufferedImage: ?*Image, numberOfFrames: i32, totalAngle: i32) []?*Image {
-        const bufferedImageArray: []?*Image = array_N67116: { const array_N67116_array = allocator.alloc(?*Image, @intCast(numberOfFrames)) catch unreachable; @memset(array_N67116_array, null); break :array_N67116 array_N67116_array; };
+        const bufferedImageArray: []?*Image = array_N67116: { const array_N67116_array = Inheritance.allocateArray(?*Image, @intCast(numberOfFrames)) catch unreachable; @memset(array_N67116_array, null); break :array_N67116 array_N67116_array; };
         var angle: i32 = 0;
         const size: i32 = @as(i32, @intCast(bufferedImageArray.len));
         {
@@ -141,7 +153,7 @@ pub const ImageSwtRotationUtil = struct {
             rows += 1;
         }
         const firstBufferedImage: ?*Image = Inheritance.upcast(?*Image, bufferedImageArray[@intCast(0)]);
-        var imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.receiver(firstBufferedImage.?, "getImageData").getImageData());
+        var imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.call(firstBufferedImage.?, "getImageData", .{  }));
         const bufferedImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(self.imageUtil.?, "create_Method", .{ Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "width").*, columns), Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "height").*, rows) }));
         const gc: ?*GC = Inheritance.callStatic(GC, "create1", .{ bufferedImage });
         _ = Inheritance.call(gc.?, "setAntialias", .{ (jclinit_N68080: { Inheritance.clinit(SWT); break :jclinit_N68080 Inheritance.Declaring(SWT, "ON").ON; }) });
@@ -157,12 +169,12 @@ pub const ImageSwtRotationUtil = struct {
                 columnIndex = 0;
             }
             nextBufferedImage = Inheritance.upcast(@TypeOf(nextBufferedImage), bufferedImageArray[@intCast(index)]);
-            imageData = Inheritance.upcast(@TypeOf(imageData), Inheritance.receiver(nextBufferedImage.?, "getImageData").getImageData());
-            _ = Inheritance.call(gc.?, "drawImage", .{ bufferedImage, 0, 0, Inheritance.fieldPointer(Inheritance.receiver(bufferedImage.?, "getBounds").getBounds().?, "width").*, Inheritance.fieldPointer(Inheritance.receiver(bufferedImage.?, "getBounds").getBounds().?, "height").*, Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "width").*, columnIndex), Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "height").*, rowIndex), Inheritance.fieldPointer(imageData.?, "width").*, Inheritance.fieldPointer(imageData.?, "height").* });
+            imageData = Inheritance.upcast(@TypeOf(imageData), Inheritance.call(nextBufferedImage.?, "getImageData", .{  }));
+            _ = Inheritance.call(gc.?, "drawImage", .{ bufferedImage, 0, 0, Inheritance.fieldPointer(Inheritance.call(bufferedImage.?, "getBounds", .{  }).?, "width").*, Inheritance.fieldPointer(Inheritance.call(bufferedImage.?, "getBounds", .{  }).?, "height").*, Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "width").*, columnIndex), Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "height").*, rowIndex), Inheritance.fieldPointer(imageData.?, "width").*, Inheritance.fieldPointer(imageData.?, "height").* });
             columnIndex += 1;
             }
         }
-        _ = Inheritance.receiver(gc.?, "dispose").dispose();
+        _ = Inheritance.call(gc.?, "dispose", .{  });
         return Inheritance.upcast(?*Image, bufferedImage);
     }
 };

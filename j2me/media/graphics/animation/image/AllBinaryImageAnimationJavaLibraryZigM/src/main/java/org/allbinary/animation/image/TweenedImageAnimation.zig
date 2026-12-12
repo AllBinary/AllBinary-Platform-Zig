@@ -73,17 +73,17 @@ pub const TweenedImageAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return self.getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.previous();
+        _ = Inheritance.call(self.circularIndexUtil.?, "previous", .{  });
     }
     
 
@@ -93,7 +93,7 @@ pub const TweenedImageAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return self.circularIndexUtil.?.getIndex();
+        return Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
     }
     
 
@@ -115,7 +115,7 @@ pub const TweenedImageAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        const frame: i32 = self.getFrame();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
         const currentX: i32 = self.dx * frame;
         const currentY: i32 = self.dy * frame;
         _ = Inheritance.call(graphics.?, "drawImage", .{ self.image, x + currentX, y + currentY, self.anchor });

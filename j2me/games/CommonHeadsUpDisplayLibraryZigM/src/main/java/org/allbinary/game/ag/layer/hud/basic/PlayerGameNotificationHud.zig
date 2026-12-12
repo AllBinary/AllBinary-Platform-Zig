@@ -48,6 +48,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PlayerGameNotificationHud = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.PlayerGameNotificationHud";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: GameNotificationHud = undefined,
     gameTickTimeDelayHelper: ?*GameTickTimeDelayHelper = null,
     EMPTY_STRING: ?*String = null,

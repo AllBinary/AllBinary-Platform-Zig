@@ -32,6 +32,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HealthIncludingLifeBar = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.life.HealthIncludingLifeBar";
+    pub const java_interfaces = .{ HealthListenerInterface };
     base: Paintable = undefined,
     animationInterface: ?*HealthBarAnimation = null,
     life: ?*Life = null,

@@ -64,17 +64,17 @@ pub const ImageArrayAnimation = struct {
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return self.getSize();
+        return Inheritance.call(self, "getSize", .{  });
     }
     
 
     pub fn nextFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = self.circularIndexUtil.?.previous();
+        _ = Inheritance.call(self.circularIndexUtil.?, "previous", .{  });
     }
     
 
@@ -84,7 +84,7 @@ pub const ImageArrayAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return self.circularIndexUtil.?.getIndex();
+        return Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
     }
     
 
@@ -123,7 +123,7 @@ pub const ImageArrayAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(graphics.?, "drawImage", .{ self.imageArray[@intCast(self.circularIndexUtil.?.getIndex())], x, y, self.anchor });
+        _ = Inheritance.call(graphics.?, "drawImage", .{ self.imageArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))], x, y, self.anchor });
     }
 };
 

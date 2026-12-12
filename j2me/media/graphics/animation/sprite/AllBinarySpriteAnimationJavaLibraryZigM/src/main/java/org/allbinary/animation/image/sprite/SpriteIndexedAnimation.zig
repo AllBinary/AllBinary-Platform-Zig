@@ -66,7 +66,7 @@ pub const SpriteIndexedAnimation = struct {
         this.image = image;
         this.basicColorArray = basicColorArray;
         if (@as(i32, @intCast(this.basicColorArray.len)) != 0 and Inheritance.call(this, "getSize", .{  }) != @as(i32, @intCast(this.basicColorArray.len))) {
-            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").* }).?, "appendint", .{ Inheritance.call(this, "getSize", .{  }) }).?, "append", .{ String.literal("!=") }).?, "appendint", .{ @as(i32, @intCast(this.basicColorArray.len)) }))) }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").* }).?, "appendint", .{ Inheritance.call(this, "getSize", .{  }) }).?, "append", .{ String.literal("!=") }).?, "appendint", .{ @as(i32, @intCast(this.basicColorArray.len)) }))))});
         }
         Inheritance.bindOverrides(this);
     }

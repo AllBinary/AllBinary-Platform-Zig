@@ -45,6 +45,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PCClipWavPlayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.PCClipWavPlayer";
+    pub const java_interfaces = .{ LineListener };
     base: BasicPlayer = undefined,
     logUtil: ?*LogUtil = null,
     audioInputStream: ?*AudioInputStream = null,

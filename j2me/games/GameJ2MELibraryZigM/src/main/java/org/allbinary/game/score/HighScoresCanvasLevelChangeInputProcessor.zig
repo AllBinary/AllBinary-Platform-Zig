@@ -35,6 +35,7 @@ const HighScoresCanvasInputProcessor = @import("org/allbinary/game/score/HighSco
 pub const HighScoresCanvasLevelChangeInputProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoresCanvasLevelChangeInputProcessor";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: HighScoresCanvasInputProcessor = undefined,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     INSTRUCTIONS: ?*String = null,

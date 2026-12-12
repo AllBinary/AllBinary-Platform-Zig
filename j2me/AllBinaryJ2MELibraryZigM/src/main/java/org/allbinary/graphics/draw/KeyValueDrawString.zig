@@ -27,6 +27,7 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const KeyValueDrawString = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.draw.KeyValueDrawString";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     myFontProcessor: ?*MyFontProcessor = null,
     LABEL: ?*String = null,
     labelX: i32 = 0,

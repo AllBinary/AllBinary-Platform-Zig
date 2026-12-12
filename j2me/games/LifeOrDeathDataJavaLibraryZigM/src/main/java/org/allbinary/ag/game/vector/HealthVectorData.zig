@@ -29,10 +29,19 @@ pub const HealthVectorData = struct {
         points = @constCast(&[_][][]i32{ @constCast(&[_][]i32{ @constCast(&[_]i32{ 2, 1 })[0..], @constCast(&[_]i32{ 3, 2 })[0..], @constCast(&[_]i32{ 3, 2 })[0..], @constCast(&[_]i32{ 4, 1 })[0..], @constCast(&[_]i32{ 4, 1 })[0..], @constCast(&[_]i32{ 5, 1 })[0..], @constCast(&[_]i32{ 5, 1 })[0..], @constCast(&[_]i32{ 6, 2 })[0..], @constCast(&[_]i32{ 6, 2 })[0..], @constCast(&[_]i32{ 6, 3 })[0..], @constCast(&[_]i32{ 6, 3 })[0..], @constCast(&[_]i32{ 3, 6 })[0..], @constCast(&[_]i32{ 3, 6 })[0..], @constCast(&[_]i32{ 0, 3 })[0..], @constCast(&[_]i32{ 0, 3 })[0..], @constCast(&[_]i32{ 0, 2 })[0..], @constCast(&[_]i32{ 0, 2 })[0..], @constCast(&[_]i32{ 1, 1 })[0..], @constCast(&[_]i32{ 1, 1 })[0..], @constCast(&[_]i32{ 2, 1 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..] })[0..] })[0..];
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

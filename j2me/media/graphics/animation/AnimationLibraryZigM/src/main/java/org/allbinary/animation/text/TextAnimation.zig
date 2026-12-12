@@ -37,6 +37,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TextAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.text.TextAnimation";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: IndexedAnimation = undefined,
     updateMyFontProcessor: ?*MyFontProcessor = null,
     myFontProcessor: ?*MyFontProcessor = null,

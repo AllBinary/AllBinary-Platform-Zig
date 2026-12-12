@@ -38,6 +38,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageModifierUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageModifierUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     imageCopyUtil: ?*ImageCopyUtil = null,
     features: ?*Features = null,
@@ -48,10 +50,19 @@ pub const ImageModifierUtil = struct {
         instance = ImageModifierUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -93,19 +104,19 @@ pub const ImageModifierUtil = struct {
         _ = imageIndex;
         _ = &self;
         var newBufferedImage: ?*org_eclipse_swt_graphics_Image = null;
-        if (Inheritance.receiver(image.?, "isMutable").isMutable()) {
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
             const swtImage: ?*SwtMutableImage = Inheritance.upcast(?*SwtMutableImage, Inheritance.cast(?*SwtMutableImage, image));
-            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
+            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
         } else {
             const swtImage: ?*SwtImmutableImage = Inheritance.upcast(?*SwtImmutableImage, Inheritance.cast(?*SwtImmutableImage, image));
-            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
+            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
         }
         const r: i16 = Inheritance.fieldPointer(basicColor.?, "red").*;
         const g: i16 = Inheritance.fieldPointer(basicColor.?, "green").*;
         const b: i16 = Inheritance.fieldPointer(basicColor.?, "blue").*;
-        const width: i32 = Inheritance.receiver(image.?, "getWidth").getWidth();
-        const height: i32 = Inheritance.receiver(image.?, "getHeight").getHeight();
-        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, newBufferedImage.?.getImageData());
+        const width: i32 = Inheritance.call(image.?, "getWidth", .{  });
+        const height: i32 = Inheritance.call(image.?, "getHeight", .{  });
+        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.call(newBufferedImage.?, "getImageData", .{  }));
         if (Inheritance.fieldPointer(imageData.?, "depth").* == 24) {
             var rx: i32 = 0;
             var gx: i32 = 0;
@@ -138,22 +149,22 @@ pub const ImageModifierUtil = struct {
         _ = unusedOriginalImage;
         _ = imageIndex;
         if (Inheritance.call(self.features.?, "isFeature", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
-            if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(image.?, "getType").getType(), (jclinit_N67929: { Inheritance.clinit(OpenGLESImage); break :jclinit_N67929 Inheritance.Declaring(OpenGLESImage, "TYPE").TYPE; }))) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(image.?, "getType", .{  }), (jclinit_N67929: { Inheritance.clinit(OpenGLESImage); break :jclinit_N67929 Inheritance.Declaring(OpenGLESImage, "TYPE").TYPE; }))) {
                 const openGLESImage: ?*OpenGLESImage = Inheritance.upcast(?*OpenGLESImage, Inheritance.callStatic(SwtOpenGLESImageBridge, "getOpenGLESImage", .{ image }));
                 Inheritance.fieldPointer(openGLESImage.?, "imageProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(openGLESImage.?, "imageProcessor").*), ModifierOpenGLESImageProcessor.getInstance());
-                Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "redf").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "redf").*), basicColor.?.getRedComponent());
-                Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "greenf").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "greenf").*), basicColor.?.getGreenComponent());
-                Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "bluef").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "bluef").*), basicColor.?.getBlueComponent());
+                Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "redf").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "redf").*), Inheritance.call(basicColor.?, "getRedComponent", .{  }));
+                Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "greenf").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "greenf").*), Inheritance.call(basicColor.?, "getGreenComponent", .{  }));
+                Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "bluef").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "bluef").*), Inheritance.call(basicColor.?, "getBlueComponent", .{  }));
                 return;
             }
         }
         var newBufferedImage: ?*org_eclipse_swt_graphics_Image = null;
-        if (Inheritance.receiver(image.?, "isMutable").isMutable()) {
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
             const swtImage: ?*SwtMutableImage = Inheritance.upcast(?*SwtMutableImage, Inheritance.cast(?*SwtMutableImage, image));
-            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
+            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
         } else {
             const swtImage: ?*SwtImmutableImage = Inheritance.upcast(?*SwtImmutableImage, Inheritance.cast(?*SwtImmutableImage, image));
-            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
+            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
         }
         const MAX: f32 = 255.0;
         const r: f32 = (Inheritance.number(f32, Inheritance.fieldPointer(basicColor.?, "red").*)) / MAX;
@@ -162,7 +173,7 @@ pub const ImageModifierUtil = struct {
         var rx: i32 = 0;
         var gx: i32 = 0;
         var bx: i32 = 0;
-        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, newBufferedImage.?.getImageData());
+        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.call(newBufferedImage.?, "getImageData", .{  }));
         if (Inheritance.fieldPointer(imageData.?, "depth").* == 24) {
             const size: i32 = @as(i32, @intCast(Inheritance.fieldPointer(imageData.?, "data").*.len));
             {
@@ -187,7 +198,7 @@ pub const ImageModifierUtil = struct {
         _ = unusedOriginalImage;
         _ = imageIndex;
         if (Inheritance.call(self.features.?, "isFeature", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
-            if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(image.?, "getType").getType(), (jclinit_N69781: { Inheritance.clinit(OpenGLESImage); break :jclinit_N69781 Inheritance.Declaring(OpenGLESImage, "TYPE").TYPE; }))) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(image.?, "getType", .{  }), (jclinit_N69781: { Inheritance.clinit(OpenGLESImage); break :jclinit_N69781 Inheritance.Declaring(OpenGLESImage, "TYPE").TYPE; }))) {
                 const openGLESImage: ?*OpenGLESImage = Inheritance.upcast(?*OpenGLESImage, Inheritance.callStatic(SwtOpenGLESImageBridge, "getOpenGLESImage", .{ image }));
                 Inheritance.fieldPointer(openGLESImage.?, "imageProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(openGLESImage.?, "imageProcessor").*), ModifierOpenGLESImageProcessor.getInstance());
                 Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "alphaf").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "alphaf").*), (@as(f32, @floatFromInt(alphaInt))) / 255.0);
@@ -202,20 +213,20 @@ pub const ImageModifierUtil = struct {
         _ = &self;
         const alpha: i8 = Inheritance.number(i8, alphaInt);
         var newBufferedImage: ?*org_eclipse_swt_graphics_Image = null;
-        if (Inheritance.receiver(image.?, "isMutable").isMutable()) {
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
             const swtImage: ?*SwtMutableImage = Inheritance.upcast(?*SwtMutableImage, Inheritance.cast(?*SwtMutableImage, image));
-            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
+            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
         } else {
             const swtImage: ?*SwtImmutableImage = Inheritance.upcast(?*SwtImmutableImage, Inheritance.cast(?*SwtImmutableImage, image));
-            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
+            newBufferedImage = Inheritance.upcast(@TypeOf(newBufferedImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
         }
-        Inheritance.fieldPointer(newBufferedImage.?.getImageData().?, "alpha").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(newBufferedImage.?.getImageData().?, "alpha").*), alpha);
+        Inheritance.fieldPointer(Inheritance.call(newBufferedImage.?, "getImageData", .{  }).?, "alpha").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.call(newBufferedImage.?, "getImageData", .{  }).?, "alpha").*), alpha);
     }
     
 
     pub fn getImageArray(self: *Self, originalImageArray: []?*Image) []?*Image {
         { // try
-            const newImageArray: []?*Image = array_N70667: { const array_N70667_array = allocator.alloc(?*Image, @intCast(@as(i32, @intCast(originalImageArray.len)))) catch unreachable; @memset(array_N70667_array, null); break :array_N70667 array_N70667_array; };
+            const newImageArray: []?*Image = array_N70667: { const array_N70667_array = Inheritance.allocateArray(?*Image, @intCast(@as(i32, @intCast(originalImageArray.len)))) catch unreachable; @memset(array_N70667_array, null); break :array_N70667 array_N70667_array; };
             const size: i32 = @as(i32, @intCast(newImageArray.len));
             var originalImage: ?*Image = null;
             {

@@ -42,6 +42,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TouchButtonsPaintableComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonsPaintableComposite";
+    pub const java_interfaces = .{ CompleteMotionGestureInputEventListenerInterface };
     base: ProcessPaintable = undefined,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,

@@ -23,6 +23,7 @@ const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 pub const NullGL10 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.NullGL10";
+    pub const java_interfaces = .{ GL10 };
     // Implements GL10
     pub var NULL_GL10: ?*NullGL10 = null;
 
@@ -31,10 +32,19 @@ pub const NullGL10 = struct {
         NULL_GL10 = NullGL10.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

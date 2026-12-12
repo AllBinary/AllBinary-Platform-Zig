@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AnimationFactoryImageScaleUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.AnimationFactoryImageScaleUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     imageScaleUtil: ?*ImageJ2MEScaleUtil = null,
     var instance: ?*AnimationFactoryImageScaleUtil = null;
 
@@ -40,10 +42,19 @@ pub const AnimationFactoryImageScaleUtil = struct {
         instance = AnimationFactoryImageScaleUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -95,9 +106,9 @@ pub const AnimationFactoryImageScaleUtil = struct {
     // throws Exception
     pub fn processAdjust(self: *Self, baseImageAnimationFactory: ?*BaseImageAnimationFactory) void {
         _ = &self;
-        const scaleProperties: ?*ScaleProperties = Inheritance.upcast(?*ScaleProperties, baseImageAnimationFactory.?.getScalePropertiesP());
+        const scaleProperties: ?*ScaleProperties = Inheritance.upcast(?*ScaleProperties, Inheritance.call(baseImageAnimationFactory.?, "getScalePropertiesP", .{  }));
         if (Inheritance.fieldPointer(scaleProperties.?, "scaleWidth").* != 0 and Inheritance.fieldPointer(scaleProperties.?, "scaleHeight").* != 0) {
-            const animationFactoryInitializationVisitor: ?*AnimationFactoryInitializationVisitor = Inheritance.upcast(?*AnimationFactoryInitializationVisitor, baseImageAnimationFactory.?.getAnimationFactoryInitializationVisitorP());
+            const animationFactoryInitializationVisitor: ?*AnimationFactoryInitializationVisitor = Inheritance.upcast(?*AnimationFactoryInitializationVisitor, Inheritance.call(baseImageAnimationFactory.?, "getAnimationFactoryInitializationVisitorP", .{  }));
             const scaleX: f32 = (Inheritance.number(f32, Inheritance.fieldPointer(scaleProperties.?, "scaleWidth").*)) / (Inheritance.number(f32, Inheritance.fieldPointer(animationFactoryInitializationVisitor.?, "width").*));
             const scaleY: f32 = (Inheritance.number(f32, Inheritance.fieldPointer(scaleProperties.?, "scaleHeight").*)) / (Inheritance.number(f32, Inheritance.fieldPointer(animationFactoryInitializationVisitor.?, "height").*));
             if ((scaleX == 1.0 and scaleY == 1.0) or (scaleX == 0.0 or scaleY == 0.0)) {

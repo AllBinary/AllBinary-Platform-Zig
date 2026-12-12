@@ -32,6 +32,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageArrayAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.image.ImageArrayAnimationFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     dx: i32 = 0,
     dy: i32 = 0,
     imageArray: []?*Image = &.{},
@@ -68,7 +71,7 @@ pub const ImageArrayAnimationFactory = struct {
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
         if (self.dx != 0 or self.dy != 0) {
-            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayAnimation, "create4", .{ self.imageArray, self.dx, self.dy, self.animationBehaviorFactory.?.getOrCreateInstance() }));
+            return Inheritance.upcast(?*Animation, Inheritance.callStatic(AdjustedImageArrayAnimation, "create4", .{ self.imageArray, self.dx, self.dy, Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
         } else {
             return Inheritance.upcast(?*Animation, Inheritance.callStatic(ImageArrayAnimation, "create2", .{ self.imageArray, AnimationBehavior.getInstance() }));
         }

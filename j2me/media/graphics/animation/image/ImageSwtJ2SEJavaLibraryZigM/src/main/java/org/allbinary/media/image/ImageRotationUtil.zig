@@ -34,6 +34,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageRotationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageRotationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     imageSwtRotationUtil: ?*ImageSwtRotationUtil = null,
     features: ?*Features = null,
     var instance: ?*ImageRotationUtil = null;
@@ -43,10 +45,19 @@ pub const ImageRotationUtil = struct {
         instance = ImageRotationUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -80,21 +91,21 @@ pub const ImageRotationUtil = struct {
     pub fn rotateImage(self: *Self, originalImage: ?*Image, image: ?*Image, totalAngle: i32) void {
         const originalImage2: ?*Image = originalImage;
         if (Inheritance.call(self.features.?, "isFeature", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
-            if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(image.?, "getType").getType(), (jclinit_N66174: { Inheritance.clinit(OpenGLESImage); break :jclinit_N66174 Inheritance.Declaring(OpenGLESImage, "TYPE").TYPE; }))) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(image.?, "getType", .{  }), (jclinit_N66174: { Inheritance.clinit(OpenGLESImage); break :jclinit_N66174 Inheritance.Declaring(OpenGLESImage, "TYPE").TYPE; }))) {
                 const openGLESImage: ?*OpenGLESImage = Inheritance.upcast(?*OpenGLESImage, Inheritance.callStatic(SwtOpenGLESImageBridge, "getOpenGLESImage", .{ image }));
                 Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "angle").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(Inheritance.fieldPointer(openGLESImage.?, "openGLESImageProperties").*.?, "angle").*), totalAngle);
                 return;
             } else {
-                _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.plus(String.plus(String.literal("OpenGL but image is: "), image), String.literal(" type: ")), Inheritance.receiver(image.?, "getType").getType()), self, String.literal("rotateImage") });
+                _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.plus(String.plus(String.literal("OpenGL but image is: "), image), String.literal(" type: ")), Inheritance.call(image.?, "getType", .{  })), self, String.literal("rotateImage") });
             }
         }
-        const originalSwtImage: ?*org_eclipse_swt_graphics_Image = Inheritance.upcast(?*org_eclipse_swt_graphics_Image, (Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(originalImage2.?, "getImage").getImage())));
+        const originalSwtImage: ?*org_eclipse_swt_graphics_Image = Inheritance.upcast(?*org_eclipse_swt_graphics_Image, (Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(originalImage2.?, "getImage", .{  }))));
         var gc: ?*GC = null;
         var copySwtImage: ?*org_eclipse_swt_graphics_Image = null;
-        if (Inheritance.receiver(image.?, "isMutable").isMutable()) {
+        if (Inheritance.call(image.?, "isMutable", .{  })) {
             const swtImage: ?*SwtMutableImage = Inheritance.upcast(?*SwtMutableImage, Inheritance.cast(?*SwtMutableImage, image));
-            copySwtImage = Inheritance.upcast(@TypeOf(copySwtImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.receiver(swtImage.?, "getImage").getImage()));
-            gc = Inheritance.upcast(@TypeOf(gc), Inheritance.receiver(swtImage.?, "getGc").getGc());
+            copySwtImage = Inheritance.upcast(@TypeOf(copySwtImage), Inheritance.cast(?*org_eclipse_swt_graphics_Image, Inheritance.call(swtImage.?, "getImage", .{  })));
+            gc = Inheritance.upcast(@TypeOf(gc), Inheritance.call(swtImage.?, "getGc", .{  }));
             _ = Inheritance.call(self.imageSwtRotationUtil.?, "rotateImage", .{ originalSwtImage, copySwtImage, gc, totalAngle });
         } else {
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.plus(String.literal("No rotation for: "), Object.toString(Object.of(image))), self, String.literal("rotateImage") });

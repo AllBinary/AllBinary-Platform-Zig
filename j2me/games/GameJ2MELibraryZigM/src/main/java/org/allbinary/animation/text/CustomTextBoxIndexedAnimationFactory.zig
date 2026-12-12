@@ -36,6 +36,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CustomTextBoxIndexedAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.text.CustomTextBoxIndexedAnimationFactory";
+    pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
     logUtil: ?*LogUtil = null,
     scaleProperties: ?*ScaleProperties = null,
     maxLength: i32 = 0,

@@ -34,6 +34,7 @@ const TimeDelayHelper = @import("org/allbinary/time/TimeDelayHelper.zig").TimeDe
 pub const PressStartMenuPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.PressStartMenuPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     displayInfo: ?*DisplayInfoSingleton = null,
     PRESS_START: ?*String = null,

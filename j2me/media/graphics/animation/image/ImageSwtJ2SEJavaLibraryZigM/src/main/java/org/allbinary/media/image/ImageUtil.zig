@@ -39,6 +39,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.image.ImageUtil";
+    pub const java_numeric_methods = .{ .{ "createBufferedImage2", "createBufferedImage2" }, .{ "createBufferedImage3", "createBufferedImage3" }, .{ "createBufferedImage4", "createBufferedImage4" }, .{ "createBufferedImage5", "createBufferedImage5" }, .{ "createBufferedImage6", "createBufferedImage6" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     commonSeps: ?*CommonSeps = null,
@@ -51,10 +54,19 @@ pub const ImageUtil = struct {
         instance = ImageUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -95,7 +107,7 @@ pub const ImageUtil = struct {
 
     pub fn create_Method(self: *Self, width: i32, height: i32) ?*Image {
         _ = &self;
-        const display: ?*Display = Inheritance.upcast(?*Display, Inheritance.receiverOf((jclinit_N66616: { Inheritance.clinit(BareMain); break :jclinit_N66616 BareMain.shell; }).?, "getDisplay").getDisplay());
+        const display: ?*Display = Inheritance.upcast(?*Display, Inheritance.call((jclinit_N66616: { Inheritance.clinit(BareMain); break :jclinit_N66616 BareMain.shell; }).?, "getDisplay", .{  }));
         return Inheritance.callStatic(Image, "create3", .{ display, width, height });
     }
     
@@ -103,14 +115,14 @@ pub const ImageUtil = struct {
     // throws Exception
     pub fn createBufferedImage(self: *Self, bufferedImageArray: []?*Image, percent: i32, scale: bool) []?*Image {
         const size: i32 = @as(i32, @intCast(bufferedImageArray.len));
-        const scaledBufferedImageArray: []?*Image = array_N66829: { const array_N66829_array = allocator.alloc(?*Image, @intCast(size)) catch unreachable; @memset(array_N66829_array, null); break :array_N66829 array_N66829_array; };
+        const scaledBufferedImageArray: []?*Image = array_N66829: { const array_N66829_array = Inheritance.allocateArray(?*Image, @intCast(size)) catch unreachable; @memset(array_N66829_array, null); break :array_N66829 array_N66829_array; };
         var bufferedImage: ?*Image = null;
         var imageData: ?*ImageData = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             bufferedImage = Inheritance.upcast(@TypeOf(bufferedImage), bufferedImageArray[@intCast(index)]);
-            imageData = Inheritance.upcast(@TypeOf(imageData), Inheritance.receiver(bufferedImage.?, "getImageData").getImageData());
+            imageData = Inheritance.upcast(@TypeOf(imageData), Inheritance.call(bufferedImage.?, "getImageData", .{  }));
             const newWidth: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "width").*, percent), 100)));
             const newHeight: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(imageData.?, "height").*, percent), 100)));
             scaledBufferedImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(scaledBufferedImageArray[@intCast(index)]), Inheritance.call(self, "createBufferedImage5", .{ bufferedImage, newWidth, newHeight, scale }));
@@ -123,14 +135,14 @@ pub const ImageUtil = struct {
     // throws Exception
     pub fn createBufferedImage2(self: *Self, bufferedImageArray: []?*Image, percent: f32, scale: bool) []?*Image {
         const size: i32 = @as(i32, @intCast(bufferedImageArray.len));
-        const scaledBufferedImageArray: []?*Image = array_N67504: { const array_N67504_array = allocator.alloc(?*Image, @intCast(size)) catch unreachable; @memset(array_N67504_array, null); break :array_N67504 array_N67504_array; };
+        const scaledBufferedImageArray: []?*Image = array_N67504: { const array_N67504_array = Inheritance.allocateArray(?*Image, @intCast(size)) catch unreachable; @memset(array_N67504_array, null); break :array_N67504 array_N67504_array; };
         var bufferedImage: ?*Image = null;
         var imageData: ?*ImageData = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             bufferedImage = Inheritance.upcast(@TypeOf(bufferedImage), bufferedImageArray[@intCast(index)]);
-            imageData = Inheritance.upcast(@TypeOf(imageData), Inheritance.receiver(bufferedImage.?, "getImageData").getImageData());
+            imageData = Inheritance.upcast(@TypeOf(imageData), Inheritance.call(bufferedImage.?, "getImageData", .{  }));
             const newWidth: i32 = Inheritance.number(i32, (Inheritance.number(f32, Inheritance.fieldPointer(imageData.?, "width").*) * percent));
             const newHeight: i32 = Inheritance.number(i32, (Inheritance.number(f32, Inheritance.fieldPointer(imageData.?, "height").*) * percent));
             scaledBufferedImageArray[@intCast(index)] = Inheritance.upcast(@TypeOf(scaledBufferedImageArray[@intCast(index)]), Inheritance.call(self, "createBufferedImage5", .{ bufferedImage, newWidth, newHeight, scale }));
@@ -143,7 +155,7 @@ pub const ImageUtil = struct {
     // throws Exception
     pub fn createBufferedImage3(self: *Self, bufferedImageArray: []?*Image, width: i32, height: i32, scale: bool) []?*Image {
         const size: i32 = @as(i32, @intCast(bufferedImageArray.len));
-        const scaledBufferedImageArray: []?*Image = array_N68161: { const array_N68161_array = allocator.alloc(?*Image, @intCast(size)) catch unreachable; @memset(array_N68161_array, null); break :array_N68161 array_N68161_array; };
+        const scaledBufferedImageArray: []?*Image = array_N68161: { const array_N68161_array = Inheritance.allocateArray(?*Image, @intCast(size)) catch unreachable; @memset(array_N68161_array, null); break :array_N68161 array_N68161_array; };
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -168,7 +180,7 @@ pub const ImageUtil = struct {
 
     // throws Exception
     pub fn createBufferedImage6(self: *Self, bufferedImage: ?*Image, newWidth: i32, newHeight: i32, scale: bool, allowTranslate: bool) ?*Image {
-        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.receiver(bufferedImage.?, "getImageData").getImageData());
+        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.call(bufferedImage.?, "getImageData", .{  }));
         const width: f32 = Inheritance.number(f32, Inheritance.fieldPointer(imageData.?, "width").*);
         const height: f32 = Inheritance.number(f32, Inheritance.fieldPointer(imageData.?, "height").*);
         const d_newWidth: f32 = @as(f32, @floatFromInt(newWidth));
@@ -189,16 +201,16 @@ pub const ImageUtil = struct {
             dy = (Inheritance.number(f32, @as(f32, @floatFromInt(newHeight))) - height) / 2.0;
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Translate dx: ") }).?, "appendfloat", .{ dx }).?, "append", .{ String.literal(" dy: ") }).?, "appendfloat", .{ dy }))), self, self.CREATE_BUFFERED_IMAGE });
         }
-        const newBufferedImage: ?*Image = Inheritance.callStatic(Image, "create3", .{ Inheritance.receiverOf((jclinit_N69968: { Inheritance.clinit(BareMain); break :jclinit_N69968 BareMain.shell; }).?, "getDisplay").getDisplay(), newWidth, newHeight });
+        const newBufferedImage: ?*Image = Inheritance.callStatic(Image, "create3", .{ Inheritance.call((jclinit_N69968: { Inheritance.clinit(BareMain); break :jclinit_N69968 BareMain.shell; }).?, "getDisplay", .{  }), newWidth, newHeight });
         const gc: ?*GC = Inheritance.callStatic(GC, "create1", .{ newBufferedImage });
-        const affineTransform: ?*Transform = Inheritance.callStatic(Transform, "create1", .{ Inheritance.receiver(gc.?, "getDevice").getDevice() });
+        const affineTransform: ?*Transform = Inheritance.callStatic(Transform, "create1", .{ Inheritance.call(gc.?, "getDevice", .{  }) });
         _ = Inheritance.call(affineTransform.?, "scale", .{ ratioX, ratioY });
         _ = Inheritance.call(affineTransform.?, "translate", .{ dx, dy });
         _ = Inheritance.call(gc.?, "setTransform", .{ affineTransform });
         _ = Inheritance.call(gc.?, "setAntialias", .{ (jclinit_N70278: { Inheritance.clinit(SWT); break :jclinit_N70278 Inheritance.Declaring(SWT, "ON").ON; }) });
         _ = Inheritance.call(gc.?, "setInterpolation", .{ (jclinit_N70317: { Inheritance.clinit(SWT); break :jclinit_N70317 Inheritance.Declaring(SWT, "HIGH").HIGH; }) });
-        _ = Inheritance.call(gc.?, "drawImage", .{ bufferedImage, 0, 0, Inheritance.fieldPointer(Inheritance.receiver(bufferedImage.?, "getBounds").getBounds().?, "width").*, Inheritance.fieldPointer(Inheritance.receiver(bufferedImage.?, "getBounds").getBounds().?, "height").*, 0, 0, newWidth, newHeight });
-        _ = Inheritance.receiver(gc.?, "dispose").dispose();
+        _ = Inheritance.call(gc.?, "drawImage", .{ bufferedImage, 0, 0, Inheritance.fieldPointer(Inheritance.call(bufferedImage.?, "getBounds", .{  }).?, "width").*, Inheritance.fieldPointer(Inheritance.call(bufferedImage.?, "getBounds", .{  }).?, "height").*, 0, 0, newWidth, newHeight });
+        _ = Inheritance.call(gc.?, "dispose", .{  });
         return Inheritance.upcast(?*Image, newBufferedImage);
     }
     
@@ -215,7 +227,7 @@ pub const ImageUtil = struct {
         _ = &self;
         const commonLabels: ?*CommonLabels = Inheritance.upcast(?*CommonLabels, CommonLabels.getInstance());
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.receiver(bufferedImage.?, "getImageData").getImageData());
+        const imageData: ?*ImageData = Inheritance.upcast(?*ImageData, Inheritance.call(bufferedImage.?, "getImageData", .{  }));
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" org.eclipse.swt.graphics.Image: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "WIDTH_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.fieldPointer(imageData.?, "width").*) });
@@ -262,11 +274,11 @@ pub const ImageUtil = struct {
                 const height = jself.jcapture_height; _ = &height;
                 _ = &self;
                 const gc: ?*GC = Inheritance.upcast(?*GC, Inheritance.fieldPointer(event.?, "gc").*);
-                const affineTransform: ?*Transform = Inheritance.callStatic(Transform, "create1", .{ Inheritance.receiver(gc.?, "getDevice").getDevice() });
+                const affineTransform: ?*Transform = Inheritance.callStatic(Transform, "create1", .{ Inheritance.call(gc.?, "getDevice", .{  }) });
                 _ = Inheritance.call(affineTransform.?, "translate", .{ dx, dy });
                 _ = Inheritance.call(gc.?, "setAntialias", .{ (jclinit_N70912: { Inheritance.clinit(SWT); break :jclinit_N70912 Inheritance.Declaring(SWT, "ON").ON; }) });
                 _ = Inheritance.call(gc.?, "setInterpolation", .{ (jclinit_N70951: { Inheritance.clinit(SWT); break :jclinit_N70951 Inheritance.Declaring(SWT, "HIGH").HIGH; }) });
-                _ = Inheritance.call(gc.?, "drawImage", .{ image, 0, 0, Inheritance.fieldPointer(Inheritance.receiver(image.?, "getBounds").getBounds().?, "width").*, Inheritance.fieldPointer(Inheritance.receiver(image.?, "getBounds").getBounds().?, "height").*, 0, 0, width, height });
+                _ = Inheritance.call(gc.?, "drawImage", .{ image, 0, 0, Inheritance.fieldPointer(Inheritance.call(image.?, "getBounds", .{  }).?, "width").*, Inheritance.fieldPointer(Inheritance.call(image.?, "getBounds", .{  }).?, "height").*, 0, 0, width, height });
             }
     };
 };

@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const IndexedAnimationToImageArrayUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.IndexedAnimationToImageArrayUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -42,8 +44,8 @@ pub const IndexedAnimationToImageArrayUtil = struct {
 
     // throws Exception
     pub fn getInstance(width: i32, height: i32, sequentialAnimationInterface: ?*IndexedAnimation) []?*Image {
-        const size: i32 = Inheritance.receiver(sequentialAnimationInterface.?, "getAnimationSize").getAnimationSize();
-        const imageArray: []?*Image = array_N65686: { const array_N65686_array = allocator.alloc(?*Image, @intCast(size)) catch unreachable; @memset(array_N65686_array, null); break :array_N65686 array_N65686_array; };
+        const size: i32 = Inheritance.call(sequentialAnimationInterface.?, "getAnimationSize", .{  });
+        const imageArray: []?*Image = array_N65686: { const array_N65686_array = Inheritance.allocateArray(?*Image, @intCast(size)) catch unreachable; @memset(array_N65686_array, null); break :array_N65686 array_N65686_array; };
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
