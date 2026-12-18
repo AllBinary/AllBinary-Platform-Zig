@@ -57,7 +57,7 @@ pub const BaseSoundsFactory = struct {
     // throws Exception
     pub fn getSoundInterfaceArray(self: *Self) []?*Sound {
         _ = &self;
-        return array_N65660: { const array_N65660_array = allocator.alloc(?*Sound, @intCast(0)) catch unreachable; @memset(array_N65660_array, null); break :array_N65660 array_N65660_array; };
+        return array_N65660: { const array_N65660_array = Inheritance.allocateArray(?*Sound, @intCast(0)) catch unreachable; @memset(array_N65660_array, null); break :array_N65660 array_N65660_array; };
     }
     
 

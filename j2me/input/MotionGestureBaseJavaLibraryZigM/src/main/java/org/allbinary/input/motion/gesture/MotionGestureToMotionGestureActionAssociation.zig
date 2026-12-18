@@ -24,6 +24,8 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 pub const MotionGestureToMotionGestureActionAssociation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.MotionGestureToMotionGestureActionAssociation";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     motionGestureAction: ?*CompleteMotionGestureInputEvent = null,
 
@@ -71,8 +73,8 @@ pub const MotionGestureToMotionGestureActionAssociation = struct {
     
 
     pub fn isMotionGestureArrayEquals(self: *Self, aList: ?*BasicArrayList) bool {
-        const size: i32 = aList.?.size();
-        if (self.list.?.size() != size) {
+        const size: i32 = Inheritance.call(aList.?, "size", .{  });
+        if (Inheritance.call(self.list.?, "size", .{  }) != size) {
             return false;
         }
         {

@@ -32,7 +32,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicRandomAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.tactical.BasicRandomAIFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {
@@ -53,7 +55,7 @@ pub const BasicRandomAIFactory = struct {
         _ = &self;
         const visitor: ?*Visitor = Inheritance.upcast(?*Visitor, Inheritance.cast(?*Visitor, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N65881: { Inheritance.clinit(BasicAI); break :jclinit_N65881 Inheritance.Declaring(BasicAI, "AI_VISITOR").AI_VISITOR; })) })));
         if (Object.isNull(visitor)) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Visitor Provided") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("No Visitor Provided"))});
         }
         const inputProbability: ?*InputProbability = Inheritance.upcast(?*InputProbability, Inheritance.cast(?*InputProbability, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N66024: { Inheritance.clinit(InputProbability); break :jclinit_N66024 Inheritance.Declaring(InputProbability, "INPUT_PROBABILITY").INPUT_PROBABILITY; })) })));
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(BasicRandomAI, "create4", .{ ownerLayerInterface, gameInput, inputProbability, visitor }));

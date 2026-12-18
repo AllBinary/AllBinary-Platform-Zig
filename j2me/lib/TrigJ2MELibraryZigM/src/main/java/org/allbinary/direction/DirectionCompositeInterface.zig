@@ -48,11 +48,11 @@ pub const DirectionCompositeInterface = struct {
             }
             fn getDirection(interface_pointer: *anyopaque) ?*Direction {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Direction, Inheritance.receiver(implementation, "getDirection").getDirection());
+                return Inheritance.upcast(?*Direction, Inheritance.call(implementation, "getDirection", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getDirectionFn = Methods.getDirection };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getDirectionFn = Methods.getDirection };
         return this;
     }
 };

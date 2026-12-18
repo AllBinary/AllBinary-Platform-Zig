@@ -61,7 +61,7 @@ pub const OpenGLESGL11ExtImage = struct {
         Inheritance.construct(&this.base, "create3", .{ image, bitmapFactory, textureFactory });
         this.initFields();
         _ = Inheritance.call(this, "onDisplayChangeEvent", .{ Inheritance.fieldPointer(DisplayInfoSingleton.getInstance().?, "displayChangeEvent").* });
-        this.rectangle = Inheritance.upcast(@TypeOf(this.rectangle), @constCast(&[_]i32{ 0, Inheritance.receiver(this, "getHeight").getHeight(), Inheritance.receiver(this, "getWidth").getWidth(), -Inheritance.receiver(this, "getHeight").getHeight() })[0..]);
+        this.rectangle = Inheritance.upcast(@TypeOf(this.rectangle), (allocator.dupe(i32, &[_]i32{ 0, Inheritance.call(this, "getHeight", .{  }), Inheritance.call(this, "getWidth", .{  }), -Inheritance.call(this, "getHeight", .{  }) }) catch unreachable));
         Inheritance.bindOverrides(this);
     }
     
@@ -70,7 +70,7 @@ pub const OpenGLESGL11ExtImage = struct {
         _ = displayChangeEvent;
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("onResize") });
-            self.a = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastHeight").getLastHeight(), Inheritance.receiver(self, "getHeight").getHeight());
+            self.a = Inheritance.arithmetic(.subtract, Inheritance.call(DisplayInfoSingleton.getInstance().?, "getLastHeight", .{  }), Inheritance.call(self, "getHeight", .{  }));
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("onResize"), e });
@@ -93,7 +93,7 @@ pub const OpenGLESGL11ExtImage = struct {
         _ = Inheritance.call(gl.?, "glEnable", .{ (jclinit_N67012: { Inheritance.clinit(GL10); break :jclinit_N67012 Inheritance.Declaring(GL10, "GL_TEXTURE_2D").GL_TEXTURE_2D; }) });
         _ = Inheritance.call(gl.?, "glBindTexture", .{ (jclinit_N67051: { Inheritance.clinit(GL10); break :jclinit_N67051 Inheritance.Declaring(GL10, "GL_TEXTURE_2D").GL_TEXTURE_2D; }), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "openGLESImageProperties").*.?, "textureID").* });
         const gl11Ext: ?*GL11Ext = Inheritance.upcast(?*GL11Ext, Inheritance.cast(?*GL11Ext, gl));
-        _ = Inheritance.call(gl11Ext.?, "glDrawTexfOES", .{ @as(f32, @floatFromInt(x)), @as(f32, @floatFromInt((self.a - y))), @as(f32, @floatFromInt(z)), Inheritance.number(f32, Inheritance.receiver(self, "getWidth").getWidth()), Inheritance.number(f32, Inheritance.receiver(self, "getHeight").getHeight()) });
+        _ = Inheritance.call(gl11Ext.?, "glDrawTexfOES", .{ @as(f32, @floatFromInt(x)), @as(f32, @floatFromInt((self.a - y))), @as(f32, @floatFromInt(z)), Inheritance.number(f32, Inheritance.call(self, "getWidth", .{  })), Inheritance.number(f32, Inheritance.call(self, "getHeight", .{  })) });
         _ = Inheritance.call(gl.?, "glDisable", .{ (jclinit_N67296: { Inheritance.clinit(GL10); break :jclinit_N67296 Inheritance.Declaring(GL10, "GL_TEXTURE_2D").GL_TEXTURE_2D; }) });
     }
 };

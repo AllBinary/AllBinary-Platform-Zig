@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const HealthResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.health.HealthResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     RESOURCE: ?*String = null,
     var SINGLETON: ?*HealthResources = null;
 

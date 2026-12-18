@@ -43,6 +43,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RTSFormInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.form.RTSFormInput";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     groupCommonFactory: ?*GroupCommonFactory = null,
     hashtable: ?*ABHashtable = null,
@@ -56,8 +58,8 @@ pub const RTSFormInput = struct {
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.groupCommonFactory = Inheritance.upcast(?*GroupCommonFactory, GroupCommonFactory.getInstance());
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
-        this.newUnconstructedRTSLayerInterfaceArray = array_N66398: { const array_N66398_array = allocator.alloc(?*CollidableDestroyableDamageableLayer, @intCast(7)) catch unreachable; @memset(array_N66398_array, null); break :array_N66398 array_N66398_array; };
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
+        this.newUnconstructedRTSLayerInterfaceArray = array_N66398: { const array_N66398_array = Inheritance.allocateArray(?*CollidableDestroyableDamageableLayer, @intCast(7)) catch unreachable; @memset(array_N66398_array, null); break :array_N66398 array_N66398_array; };
         
         this.selectedGeographicCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N66495: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66495 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
         this.stickyItemSelected = false;
@@ -105,7 +107,7 @@ pub const RTSFormInput = struct {
         if (index < 0) {
             return;
         }
-        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm());
+        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm", .{  }));
         const item: ?*ABCustomItem = Inheritance.upcast(?*ABCustomItem, Inheritance.call(scrollSelectionForm.?, "get", .{ index }));
         if (Object.isNull(item)) {
             return;
@@ -137,7 +139,7 @@ pub const RTSFormInput = struct {
         if (index < 0) {
             return false;
         }
-        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm());
+        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm", .{  }));
         const item: ?*ABCustomItem = Inheritance.upcast(?*ABCustomItem, Inheritance.call(scrollSelectionForm.?, "get", .{ index }));
         if (Object.isNull(item)) {
             return false;
@@ -161,7 +163,7 @@ pub const RTSFormInput = struct {
     // throws Exception
     pub fn getItemAt(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, point: ?*GPoint) ?*ABCustomItem {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Point: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ point }) }))), self, String.literal("getItemAt") });
-        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm());
+        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm", .{  }));
         return Inheritance.upcast(?*ABCustomItem, Inheritance.call(scrollSelectionForm.?, "getSelectedItem", .{ point }));
     }
     
@@ -169,7 +171,7 @@ pub const RTSFormInput = struct {
     // throws Exception
     pub fn getIndexAt(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, point: ?*GPoint) i32 {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Point: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ point }) }))), self, String.literal("getItemAt") });
-        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm());
+        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm", .{  }));
         return Inheritance.call(scrollSelectionForm.?, "getSelectedIndexForPoint", .{ point });
     }
     
@@ -177,11 +179,11 @@ pub const RTSFormInput = struct {
     // throws Exception
     pub fn getInstance(self: *Self, layerManager: ?*AllBinaryLayerManager, aItem: ?*ABCustomItem, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*CollidableDestroyableDamageableLayer {
         const item: ?*LayerInterfaceFactoryImageItem = Inheritance.upcast(?*LayerInterfaceFactoryImageItem, Inheritance.cast(?*LayerInterfaceFactoryImageItem, aItem));
-        const layerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface = Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.receiver(item.?, "getLayerInterfaceFactoryInterface").getLayerInterfaceFactoryInterface());
-        const cellPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
+        const layerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface = Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.call(item.?, "getLayerInterfaceFactoryInterface", .{  }));
+        const cellPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(geographicMapCellPosition.?, "getPoint", .{  }));
         if (!Object.isNull(layerInterfaceFactoryInterface)) {
             _ = Inheritance.call(self.hashtable.?, "put", .{ (jclinit_N69115: { Inheritance.clinit(AllBinaryGameLayerManager); break :jclinit_N69115 Inheritance.Declaring(AllBinaryGameLayerManager, "ID").ID; }), layerManager });
-            return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(layerInterfaceFactoryInterface.?, "getNextInstance", .{ self.getHashtable(), cellPoint.?.getX(), cellPoint.?.getY(), cellPoint.?.getZ() }))));
+            return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(layerInterfaceFactoryInterface.?, "getNextInstance", .{ Inheritance.call(self, "getHashtable", .{  }), Inheritance.call(cellPoint.?, "getX", .{  }), Inheritance.call(cellPoint.?, "getY", .{  }), Inheritance.call(cellPoint.?, "getZ", .{  }) }))));
         }
         return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, CollidableDestroyableDamageableLayer.getNullInstance());
     }

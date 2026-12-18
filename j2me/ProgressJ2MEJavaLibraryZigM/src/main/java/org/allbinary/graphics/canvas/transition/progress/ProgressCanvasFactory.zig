@@ -28,6 +28,8 @@ const ProgressCanvas = @import("org/allbinary/graphics/canvas/transition/progres
 pub const ProgressCanvasFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var PROGRESS_FORM_SCREEN: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

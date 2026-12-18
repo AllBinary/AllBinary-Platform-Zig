@@ -50,24 +50,24 @@ pub const FillAnimation = struct {
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Object.isNull(Inheritance.receiver(self, "getBasicColorP").getBasicColorP()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getBasicColorP").getBasicColorP().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.call(self, "getBasicColorP", .{  })) or !Object.same(Inheritance.call(Inheritance.call(self, "getBasicColorP", .{  }).?, "intValue", .{  }), Inheritance.call(basicColor.?, "intValue", .{  }))) {
             changed = true;
         }
         _ = Inheritance.callSuper(&self.base, "setBasicColorP", .{ basicColor });
         if (changed) {
-            _ = self.updateModifiers();
+            _ = Inheritance.call(self, "updateModifiers", .{  });
         }
     }
     
 
     pub fn changeBasicColor(self: *Self, basicColor: ?*BasicColor) void {
         var changed: bool = false;
-        if (Object.isNull(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor()) or !Object.same(Inheritance.receiverOf(Inheritance.receiver(self, "getChangeBasicColor").getChangeBasicColor().?, "intValue").intValue(), basicColor.?.intValue())) {
+        if (Object.isNull(Inheritance.call(self, "getChangeBasicColor", .{  })) or !Object.same(Inheritance.call(Inheritance.call(self, "getChangeBasicColor", .{  }).?, "intValue", .{  }), Inheritance.call(basicColor.?, "intValue", .{  }))) {
             changed = true;
         }
         _ = Inheritance.callSuper(&self.base, "changeBasicColor", .{ basicColor });
         if (changed) {
-            _ = self.updateModifiers();
+            _ = Inheritance.call(self, "updateModifiers", .{  });
         }
     }
     
@@ -79,7 +79,7 @@ pub const FillAnimation = struct {
         }
         _ = Inheritance.callSuper(&self.base, "setAlpha", .{ alpha });
         if (changed) {
-            _ = self.updateModifiers();
+            _ = Inheritance.call(self, "updateModifiers", .{  });
         }
     }
     

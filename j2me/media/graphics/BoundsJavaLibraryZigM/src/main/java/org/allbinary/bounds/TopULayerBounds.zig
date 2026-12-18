@@ -44,14 +44,14 @@ pub const TopULayerBounds = struct {
     
 
     pub fn visit(self: *Self, boundsVisitorInterface: ?*BoundsVisitorInterface) void {
-        if (Inheritance.arithmetic(.greater, boundsVisitorInterface.?.getX(), Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getMaxX").getMaxX())) {
-            _ = boundsVisitorInterface.?.maxX();
+        if (Inheritance.arithmetic(.greater, Inheritance.call(boundsVisitorInterface.?, "getX", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getMaxX", .{  }))) {
+            _ = Inheritance.call(boundsVisitorInterface.?, "maxX", .{  });
         }
-        if (Inheritance.arithmetic(.less, boundsVisitorInterface.?.getX(), Inheritance.receiverOf(Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getPoint").getPoint().?, "getX").getX())) {
-            _ = boundsVisitorInterface.?.minX();
+        if (Inheritance.arithmetic(.less, Inheritance.call(boundsVisitorInterface.?, "getX", .{  }), Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getPoint", .{  }).?, "getX", .{  }))) {
+            _ = Inheritance.call(boundsVisitorInterface.?, "minX", .{  });
         }
-        if (Inheritance.arithmetic(.less, boundsVisitorInterface.?.getY(), Inheritance.receiverOf(Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getPoint").getPoint().?, "getY").getY())) {
-            _ = boundsVisitorInterface.?.minY();
+        if (Inheritance.arithmetic(.less, Inheritance.call(boundsVisitorInterface.?, "getY", .{  }), Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getPoint", .{  }).?, "getY", .{  }))) {
+            _ = Inheritance.call(boundsVisitorInterface.?, "minY", .{  });
         }
     }
 };

@@ -23,6 +23,8 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 pub const LapInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.hud.LapInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     numberOfLaps: i32 = 0,
     totalLaps: i32 = 0,
     pub var NULL_LAP_INFO: ?*LapInfo = null;
@@ -32,10 +34,19 @@ pub const LapInfo = struct {
         NULL_LAP_INFO = Inheritance.callStatic(LapInfo, "create1", .{ -1 });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -89,11 +100,11 @@ pub const LapInfo = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("isDone: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isDone() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(self, "isDone", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" CurrentLap: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getCurrentLap() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getCurrentLap", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Total Laps: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getTotalLaps() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getTotalLaps", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

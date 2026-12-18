@@ -31,6 +31,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const AngleIncrementInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.AngleIncrementInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     angleIncrement: i16 = 0,
     DOWN_FRAME: ?*Integer = null,
     UP_FRAME: ?*Integer = null,
@@ -63,10 +65,10 @@ pub const AngleIncrementInfo = struct {
         this.angleIncrement = angleIncrement;
         const angleFactory: ?*AngleFactory = Inheritance.upcast(?*AngleFactory, AngleFactory.getInstance());
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
-        this.DOWN_FRAME = Inheritance.upcast(@TypeOf(this.DOWN_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "DOWN").*.?, "getValue").getValue(), this.angleIncrement) }));
-        this.UP_FRAME = Inheritance.upcast(@TypeOf(this.UP_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.number(i32, Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "UP").*.?, "getValue").getValue()) }));
-        this.LEFT_FRAME = Inheritance.upcast(@TypeOf(this.LEFT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "LEFT").*.?, "getValue").getValue(), this.angleIncrement) }));
-        this.RIGHT_FRAME = Inheritance.upcast(@TypeOf(this.RIGHT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.receiverOf(Inheritance.fieldPointer(angleFactory.?, "RIGHT").*.?, "getValue").getValue(), this.angleIncrement) }));
+        this.DOWN_FRAME = Inheritance.upcast(@TypeOf(this.DOWN_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.call(Inheritance.fieldPointer(angleFactory.?, "DOWN").*.?, "getValue", .{  }), this.angleIncrement) }));
+        this.UP_FRAME = Inheritance.upcast(@TypeOf(this.UP_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.number(i32, Inheritance.call(Inheritance.fieldPointer(angleFactory.?, "UP").*.?, "getValue", .{  })) }));
+        this.LEFT_FRAME = Inheritance.upcast(@TypeOf(this.LEFT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.call(Inheritance.fieldPointer(angleFactory.?, "LEFT").*.?, "getValue", .{  }), this.angleIncrement) }));
+        this.RIGHT_FRAME = Inheritance.upcast(@TypeOf(this.RIGHT_FRAME), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.divide(Inheritance.call(Inheritance.fieldPointer(angleFactory.?, "RIGHT").*.?, "getValue", .{  }), this.angleIncrement) }));
     }
     
 
@@ -87,19 +89,19 @@ pub const AngleIncrementInfo = struct {
 
     pub fn getClosestGeneralDirection(self: *Self, angle: i16) i32 {
         var closestDirection: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 360 }));
-        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, self.UP_FRAME.?.intValue(), angle), Inheritance.arithmetic(.subtract, closestDirection.?.intValue(), angle))) {
+        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, Inheritance.call(self.UP_FRAME.?, "intValue", .{  }), angle), Inheritance.arithmetic(.subtract, Inheritance.call(closestDirection.?, "intValue", .{  }), angle))) {
             closestDirection = self.UP_FRAME;
         }
-        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, self.DOWN_FRAME.?.intValue(), angle), Inheritance.arithmetic(.subtract, closestDirection.?.intValue(), angle))) {
+        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, Inheritance.call(self.DOWN_FRAME.?, "intValue", .{  }), angle), Inheritance.arithmetic(.subtract, Inheritance.call(closestDirection.?, "intValue", .{  }), angle))) {
             closestDirection = self.DOWN_FRAME;
         }
-        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, self.LEFT_FRAME.?.intValue(), angle), Inheritance.arithmetic(.subtract, closestDirection.?.intValue(), angle))) {
+        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, Inheritance.call(self.LEFT_FRAME.?, "intValue", .{  }), angle), Inheritance.arithmetic(.subtract, Inheritance.call(closestDirection.?, "intValue", .{  }), angle))) {
             closestDirection = self.LEFT_FRAME;
         }
-        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, self.RIGHT_FRAME.?.intValue(), angle), Inheritance.arithmetic(.subtract, closestDirection.?.intValue(), angle))) {
+        if (Inheritance.arithmetic(.less, Inheritance.arithmetic(.subtract, Inheritance.call(self.RIGHT_FRAME.?, "intValue", .{  }), angle), Inheritance.arithmetic(.subtract, Inheritance.call(closestDirection.?, "intValue", .{  }), angle))) {
             closestDirection = self.RIGHT_FRAME;
         }
-        return closestDirection.?.intValue();
+        return Inheritance.call(closestDirection.?, "intValue", .{  });
     }
 };
 

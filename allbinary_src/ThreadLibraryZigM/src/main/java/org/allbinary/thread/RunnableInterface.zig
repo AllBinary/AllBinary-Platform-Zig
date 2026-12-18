@@ -61,7 +61,7 @@ pub const RunnableInterface = struct {
             }
             fn isRunning(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isRunning").isRunning();
+                return Inheritance.call(implementation, "isRunning", .{  });
             }
             fn setRunning(interface_pointer: *anyopaque, isRunning_: bool) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -73,7 +73,7 @@ pub const RunnableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = Runnable.of(object).?.*, .toStringFn = Methods.toString, .isRunningFn = Methods.isRunning, .setRunningFn = Methods.setRunning, .setThreadFn = Methods.setThread };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = Runnable.of(object).?.*, .toStringFn = Methods.toString, .isRunningFn = Methods.isRunning, .setRunningFn = Methods.setRunning, .setThreadFn = Methods.setThread };
         return this;
     }
 };

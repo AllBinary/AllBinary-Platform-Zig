@@ -25,6 +25,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const LayerPlacementTypeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.LayerPlacementTypeFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     MAP: ?*LayerPlacementType = null,
     LEFT: ?*LayerPlacementType = null,
     DOWN: ?*LayerPlacementType = null,
@@ -55,10 +57,10 @@ pub const LayerPlacementTypeFactory = struct {
 
     fn initFields(this: *Self) void {
         this.MAP = Inheritance.callStatic(LayerPlacementType, "create1", .{ @as(i32, std.math.maxInt(i32)) });
-        this.LEFT = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.receiverOf(DirectionFactory.getInstance().?.LEFT.?, "getValue").getValue() });
-        this.DOWN = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.receiverOf(DirectionFactory.getInstance().?.DOWN.?, "getValue").getValue() });
-        this.UP = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.receiverOf(DirectionFactory.getInstance().?.UP.?, "getValue").getValue() });
-        this.RIGHT = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.receiverOf(DirectionFactory.getInstance().?.RIGHT.?, "getValue").getValue() });
+        this.LEFT = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.call(DirectionFactory.getInstance().?.LEFT.?, "getValue", .{  }) });
+        this.DOWN = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.call(DirectionFactory.getInstance().?.DOWN.?, "getValue", .{  }) });
+        this.UP = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.call(DirectionFactory.getInstance().?.UP.?, "getValue", .{  }) });
+        this.RIGHT = Inheritance.callStatic(LayerPlacementType, "create1", .{ Inheritance.call(DirectionFactory.getInstance().?.RIGHT.?, "getValue", .{  }) });
     }
 
     pub fn create() *Self {

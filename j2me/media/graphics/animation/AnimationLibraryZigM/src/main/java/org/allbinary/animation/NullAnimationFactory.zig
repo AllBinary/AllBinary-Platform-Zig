@@ -28,7 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.NullAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     NULL_ANIMATION: ?*Animation = null,
     EMPTY_ARRAY: []?*Animation = &.{},
     // Implements AnimationInterfaceFactoryInterface
@@ -60,7 +62,7 @@ pub const NullAnimationFactory = struct {
 
     fn initFields(this: *Self) void {
         this.NULL_ANIMATION = Inheritance.upcast(?*Animation, Anonymous1.create(this));
-        this.EMPTY_ARRAY = array_N65895: { const array_N65895_array = allocator.alloc(?*Animation, @intCast(0)) catch unreachable; @memset(array_N65895_array, null); break :array_N65895 array_N65895_array; };
+        this.EMPTY_ARRAY = array_N65895: { const array_N65895_array = Inheritance.allocateArray(?*Animation, @intCast(0)) catch unreachable; @memset(array_N65895_array, null); break :array_N65895 array_N65895_array; };
     }
     
 

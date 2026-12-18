@@ -56,8 +56,8 @@ pub const InitGameProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        if (Inheritance.receiverOf(ProgressCanvasFactory.getInstance().?, "isInGame").isInGame()) {
-            _ = Inheritance.receiver(self.gameCanvas.?, "setProcessGameProcessorInit").setProcessGameProcessorInit();
+        if (Inheritance.call(ProgressCanvasFactory.getInstance().?, "isInGame", .{  })) {
+            _ = Inheritance.call(self.gameCanvas.?, "setProcessGameProcessorInit", .{  });
         }
     }
 };

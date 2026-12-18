@@ -48,11 +48,11 @@ pub const GroupInterfaceCompositeInterface = struct {
             }
             fn getGroupInterface(interface_pointer: *anyopaque) []?*Group {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getGroupInterface").getGroupInterface();
+                return Inheritance.call(implementation, "getGroupInterface", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getGroupInterfaceFn = Methods.getGroupInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getGroupInterfaceFn = Methods.getGroupInterface };
         return this;
     }
 };

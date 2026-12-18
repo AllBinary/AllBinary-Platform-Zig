@@ -57,19 +57,19 @@ pub const AnimationListenerInterface = struct {
             }
             fn onPlatformAnimationStart(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onPlatformAnimationStart").onPlatformAnimationStart();
+                return Inheritance.call(implementation, "onPlatformAnimationStart", .{  });
             }
             fn onPlatformAnimationEnd(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onPlatformAnimationEnd").onPlatformAnimationEnd();
+                return Inheritance.call(implementation, "onPlatformAnimationEnd", .{  });
             }
             fn onPlatformAnimationRepeat(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onPlatformAnimationRepeat").onPlatformAnimationRepeat();
+                return Inheritance.call(implementation, "onPlatformAnimationRepeat", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onPlatformAnimationStartFn = Methods.onPlatformAnimationStart, .onPlatformAnimationEndFn = Methods.onPlatformAnimationEnd, .onPlatformAnimationRepeatFn = Methods.onPlatformAnimationRepeat };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onPlatformAnimationStartFn = Methods.onPlatformAnimationStart, .onPlatformAnimationEndFn = Methods.onPlatformAnimationEnd, .onPlatformAnimationRepeatFn = Methods.onPlatformAnimationRepeat };
         return this;
     }
 };

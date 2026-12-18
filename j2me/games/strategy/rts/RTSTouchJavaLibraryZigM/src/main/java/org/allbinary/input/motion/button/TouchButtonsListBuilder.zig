@@ -49,13 +49,13 @@ pub const TouchButtonsListBuilder = struct {
     
 
     pub fn addList(self: *Self, list: ?*BasicArrayList) void {
-        const size: i32 = self.baseTouchInputList.?.size();
+        const size: i32 = Inheritance.call(self.baseTouchInputList.?, "size", .{  });
         var baseTouchInput: ?*BaseTouchInput = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             baseTouchInput = Inheritance.upcast(@TypeOf(baseTouchInput), Inheritance.cast(?*BaseTouchInput, Inheritance.call(self.baseTouchInputList.?, "get", .{ index })));
-            _ = Inheritance.call(list.?, "addAllList", .{ baseTouchInput.?.getList() });
+            _ = Inheritance.call(list.?, "addAllList", .{ Inheritance.call(baseTouchInput.?, "getList", .{  }) });
             }
         }
     }

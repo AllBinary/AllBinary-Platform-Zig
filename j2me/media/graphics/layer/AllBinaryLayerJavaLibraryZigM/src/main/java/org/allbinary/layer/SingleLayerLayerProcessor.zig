@@ -48,7 +48,7 @@ pub const SingleLayerLayerProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, Inheritance.receiver(self, "getLayerManager").getLayerManager());
+        const layerManager: ?*LayerManager = Inheritance.upcast(?*LayerManager, Inheritance.call(self, "getLayerManager", .{  }));
         _ = Inheritance.call(self, "processAt", .{ allBinaryLayerManager, Inheritance.cast(?*AllBinaryLayer, Inheritance.call(layerManager.?, "getLayerAt", .{ 0 })), 0 });
     }
 };

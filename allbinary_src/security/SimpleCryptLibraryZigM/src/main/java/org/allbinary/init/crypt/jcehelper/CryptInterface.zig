@@ -60,7 +60,7 @@ pub const CryptInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .encryptFn = Methods.encrypt, .decryptFn = Methods.decrypt };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .encryptFn = Methods.encrypt, .decryptFn = Methods.decrypt };
         return this;
     }
 };

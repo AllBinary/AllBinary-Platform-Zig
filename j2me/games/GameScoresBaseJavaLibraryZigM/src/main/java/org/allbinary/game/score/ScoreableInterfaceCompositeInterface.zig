@@ -48,11 +48,11 @@ pub const ScoreableInterfaceCompositeInterface = struct {
             }
             fn getScoreableInterface(interface_pointer: *anyopaque) ?*Scoreable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Scoreable, Inheritance.receiver(implementation, "getScoreableInterface").getScoreableInterface());
+                return Inheritance.upcast(?*Scoreable, Inheritance.call(implementation, "getScoreableInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getScoreableInterfaceFn = Methods.getScoreableInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getScoreableInterfaceFn = Methods.getScoreableInterface };
         return this;
     }
 };

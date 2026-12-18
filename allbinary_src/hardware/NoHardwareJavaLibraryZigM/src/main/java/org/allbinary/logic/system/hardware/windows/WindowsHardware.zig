@@ -40,7 +40,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const WindowsHardware = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.windows.WindowsHardware";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HardwareInterface };
+    jdynamic: ?Object = null,
     // Implements HardwareInterface
     
 

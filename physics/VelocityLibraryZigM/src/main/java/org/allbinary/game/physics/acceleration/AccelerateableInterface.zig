@@ -52,7 +52,7 @@ pub const AccelerateableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .accelerateFn = Methods.accelerate };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .accelerateFn = Methods.accelerate };
         return this;
     }
 };

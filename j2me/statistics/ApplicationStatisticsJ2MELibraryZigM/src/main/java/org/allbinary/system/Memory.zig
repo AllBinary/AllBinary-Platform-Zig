@@ -25,6 +25,8 @@ const Runtime = @import("java/lang/Runtime.zig").Runtime;
 pub const Memory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.system.Memory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -42,9 +44,9 @@ pub const Memory = struct {
     pub fn getInfo() ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Memory: Free: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, Inheritance.receiverOf(Runtime.getRuntime().?, "freeMemory").freeMemory()) });
+        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, Inheritance.call(Runtime.getRuntime().?, "freeMemory", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Total: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, Inheritance.receiverOf(Runtime.getRuntime().?, "totalMemory").totalMemory()) });
+        _ = Inheritance.call(stringBuffer.?, "appendlong", .{ Inheritance.number(i64, Inheritance.call(Runtime.getRuntime().?, "totalMemory", .{  })) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

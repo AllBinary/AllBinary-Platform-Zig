@@ -57,11 +57,11 @@ pub const MyCommandInterface = struct {
             }
             fn removeAllCommands(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "removeAllCommands").removeAllCommands();
+                return Inheritance.call(implementation, "removeAllCommands", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .addCommandFn = Methods.addCommand, .removeAllCommandsFn = Methods.removeAllCommands };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .addCommandFn = Methods.addCommand, .removeAllCommandsFn = Methods.removeAllCommands };
         return this;
     }
 };

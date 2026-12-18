@@ -54,7 +54,7 @@ pub const GameMidletEventListener = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onGameEndFn = Methods.onGameEnd };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onGameEndFn = Methods.onGameEnd };
         return this;
     }
 };

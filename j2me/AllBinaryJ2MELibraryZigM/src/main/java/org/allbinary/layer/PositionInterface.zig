@@ -51,7 +51,7 @@ pub const PositionInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setPositionFn = Methods.setPosition };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setPositionFn = Methods.setPosition };
         return this;
     }
 };

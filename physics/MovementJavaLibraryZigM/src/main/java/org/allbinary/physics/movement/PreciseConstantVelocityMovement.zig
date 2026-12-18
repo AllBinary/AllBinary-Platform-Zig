@@ -58,10 +58,10 @@ pub const PreciseConstantVelocityMovement = struct {
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
         const mathUtil: ?*MathUtil = Inheritance.upcast(?*MathUtil, MathUtil.getInstance());
-        const velocityProperties: ?*BasicVelocityProperties = Inheritance.upcast(?*BasicVelocityProperties, Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties());
-        self.accumulatedX = Inheritance.number(i32, (self.accumulatedX + Inheritance.receiverOf(velocityProperties.?.getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled()));
-        self.accumulatedY = Inheritance.number(i32, (self.accumulatedY + Inheritance.receiverOf(velocityProperties.?.getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled()));
-        self.accumulatedZ = Inheritance.number(i32, (self.accumulatedZ + Inheritance.receiverOf(velocityProperties.?.getVelocityZBasicDecimalP().?, "getUnscaled").getUnscaled()));
+        const velocityProperties: ?*BasicVelocityProperties = Inheritance.upcast(?*BasicVelocityProperties, Inheritance.call(self, "getVelocityProperties", .{  }));
+        self.accumulatedX = Inheritance.number(i32, (self.accumulatedX + Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityXBasicDecimalP", .{  }).?, "getUnscaled", .{  })));
+        self.accumulatedY = Inheritance.number(i32, (self.accumulatedY + Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityYBasicDecimalP", .{  }).?, "getUnscaled", .{  })));
+        self.accumulatedZ = Inheritance.number(i32, (self.accumulatedZ + Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityZBasicDecimalP", .{  }).?, "getUnscaled", .{  })));
         _ = Inheritance.call(layer.?, "moveDXYZ", .{ @divTrunc(self.accumulatedX, self.factorValue), @divTrunc(self.accumulatedY, self.factorValue), @divTrunc(self.accumulatedZ, self.factorValue) });
         if (Inheritance.arithmetic(.greater, Inheritance.call(mathUtil.?, "abs", .{ self.accumulatedX }), self.factorValue)) {
             self.accumulatedX = 0;

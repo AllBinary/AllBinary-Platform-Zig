@@ -27,7 +27,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PathFindingNodeCostInfoFactoryBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBase";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PathFindingNodeCostInfoFactoryBaseInterface };
+    jdynamic: ?Object = null,
     // Implements PathFindingNodeCostInfoFactoryBaseInterface
     pub var NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: ?*PathFindingNodeCostInfoFactoryBase = null;
 
@@ -36,10 +38,19 @@ pub const PathFindingNodeCostInfoFactoryBase = struct {
         NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE = PathFindingNodeCostInfoFactoryBase.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

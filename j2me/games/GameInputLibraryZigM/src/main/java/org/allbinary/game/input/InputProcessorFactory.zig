@@ -23,6 +23,8 @@ const InputProcessor = @import("org/allbinary/game/input/InputProcessor.zig").In
 pub const InputProcessorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.InputProcessorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     inputProcessor: ?*InputProcessor = null,
     var instance: ?*InputProcessorFactory = null;
 

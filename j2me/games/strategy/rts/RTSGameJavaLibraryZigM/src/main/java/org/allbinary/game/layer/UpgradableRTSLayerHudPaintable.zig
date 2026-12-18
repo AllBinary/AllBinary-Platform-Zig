@@ -53,10 +53,19 @@ pub const UpgradableRTSLayerHudPaintable = struct {
         instance = UpgradableRTSLayerHudPaintable.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(SelectionHudPaintable);
         staticInit();
     }
@@ -72,7 +81,7 @@ pub const UpgradableRTSLayerHudPaintable = struct {
         this.charWidth = 0;
         this.percentComplete = 0;
         this.percentCompleteX = 0;
-        this.percentCompleteArray = Inheritance.receiverOf(CharArrayFactory.getInstance().?, "getZeroCharArray").getZeroCharArray();
+        this.percentCompleteArray = Inheritance.call(CharArrayFactory.getInstance().?, "getZeroCharArray", .{  });
         this.currentTotalDigits = 0;
     }
     
@@ -102,20 +111,20 @@ pub const UpgradableRTSLayerHudPaintable = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.charHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.charHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.charWidth = Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font });
     }
     
 
     pub fn update(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "update").update();
+        _ = Inheritance.callSuper(&self.base, "update", .{  });
         const commonButtons: ?*CommonButtons = Inheritance.upcast(?*CommonButtons, CommonButtons.getInstance());
         self.costY = (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*));
         self.costY1 = (Inheritance.arithmetic(.subtract, Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*), self.charHeight));
         self.percentCompleteX2 = Inheritance.arithmetic(.subtract, Inheritance.plus(Inheritance.fieldPointer(self, "imageX").*, Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*), self.charWidth);
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        if (Inheritance.arithmetic(.greater, displayInfoSingleton.?.getLastWidth(), 320)) {
+        if (Inheritance.arithmetic(.greater, Inheritance.call(displayInfoSingleton.?, "getLastWidth", .{  }), 320)) {
             self.rtsLayerCompositePaintableLateInit = Inheritance.upcast(@TypeOf(self.rtsLayerCompositePaintableLateInit), Inheritance.callStatic(UpgradableWideRTSLayerPaintable, "create1", .{ self }));
         } else {
             self.rtsLayerCompositePaintableLateInit = Inheritance.callStatic(RTSLayerCompositePaintable, "create1", .{ self });
@@ -124,16 +133,16 @@ pub const UpgradableRTSLayerHudPaintable = struct {
     
 
     pub fn updateSelectionInfo(self: *Self) void {
-        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, self.getRtsLayer()));
+        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self, "getRtsLayer", .{  })));
         _ = Inheritance.call(self.rtsLayerCompositePaintableLateInit.?, "update", .{ rtsLayer });
-        _ = Inheritance.call(self, "setAnimationInterface", .{ Inheritance.receiver(rtsLayer.?, "getVerticleBuildAnimationInterface").getVerticleBuildAnimationInterface() });
-        _ = Inheritance.call(self, "setName", .{ Inheritance.receiver(rtsLayer.?, "getName").getName() });
+        _ = Inheritance.call(self, "setAnimationInterface", .{ Inheritance.call(rtsLayer.?, "getVerticleBuildAnimationInterface", .{  }) });
+        _ = Inheritance.call(self, "setName", .{ Inheritance.call(rtsLayer.?, "getName", .{  }) });
     }
     
 
     pub fn updateInfo(self: *Self) void {
-        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, self.getRtsLayer()));
-        self.percentComplete = Inheritance.receiver(rtsLayer.?, "getPercentComplete").getPercentComplete();
+        const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self, "getRtsLayer", .{  })));
+        self.percentComplete = Inheritance.call(rtsLayer.?, "getPercentComplete", .{  });
         if (self.percentComplete < 10) {
             self.percentCompleteX = 32;
         } else if (self.percentComplete < 100) {
@@ -141,8 +150,8 @@ pub const UpgradableRTSLayerHudPaintable = struct {
         } else {
             self.percentCompleteX = 16;
         }
-        self.percentCompleteArray = Inheritance.upcast(@TypeOf(self.percentCompleteArray), Inheritance.call(Inheritance.receiver(self, "getPrimitiveLongUtil").getPrimitiveLongUtil().?, "getCharArray", .{ self.percentComplete }));
-        self.currentTotalDigits = Inheritance.receiverOf(Inheritance.receiver(self, "getPrimitiveLongUtil").getPrimitiveLongUtil().?, "getCurrentTotalDigits").getCurrentTotalDigits();
+        self.percentCompleteArray = Inheritance.upcast(@TypeOf(self.percentCompleteArray), Inheritance.call(Inheritance.call(self, "getPrimitiveLongUtil", .{  }).?, "getCharArray", .{ self.percentComplete }));
+        self.currentTotalDigits = Inheritance.call(Inheritance.call(self, "getPrimitiveLongUtil", .{  }).?, "getCurrentTotalDigits", .{  });
     }
     
 
@@ -151,7 +160,7 @@ pub const UpgradableRTSLayerHudPaintable = struct {
         _ = Inheritance.call(self.rtsLayerCompositePaintableLateInit.?, "paint", .{ graphics });
         _ = Inheritance.call(graphics.?, "drawChars", .{ self.percentCompleteArray, 0, self.currentTotalDigits, Inheritance.plus(Inheritance.fieldPointer(self, "imageX").*, self.percentCompleteX), self.costY, 0 });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.PERCENT, self.percentCompleteX2, self.costY, 0 });
-        _ = Inheritance.call(Inheritance.receiver(self, "getAnimationInterface").getAnimationInterface().?, "paintXY", .{ graphics, Inheritance.fieldPointer(self, "imageX").*, Inheritance.fieldPointer(self, "y").* });
+        _ = Inheritance.call(Inheritance.call(self, "getAnimationInterface", .{  }).?, "paintXY", .{ graphics, Inheritance.fieldPointer(self, "imageX").*, Inheritance.fieldPointer(self, "y").* });
     }
     
 

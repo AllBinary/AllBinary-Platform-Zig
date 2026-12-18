@@ -72,7 +72,7 @@ pub const RightTrackballInputToGameKeyEventAction = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ String.literal("Right Action"), Inheritance.fieldPointer(TrackballMotionGestureFactory.getInstance().?, "RIGHT").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Right Action"), Inheritance.fieldPointer(TrackballMotionGestureFactory.getInstance().?, "RIGHT").*, Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "getInputMapping", .{  }) });
         Inheritance.bindOverrides(this);
     }
 };

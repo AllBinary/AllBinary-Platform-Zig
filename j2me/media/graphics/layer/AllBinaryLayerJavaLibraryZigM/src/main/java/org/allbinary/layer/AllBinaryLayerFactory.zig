@@ -27,7 +27,9 @@ const AllBinaryLayerFactoryInterface = @import("org/allbinary/layer/AllBinaryLay
 pub const AllBinaryLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.AllBinaryLayerFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
+    jdynamic: ?Object = null,
     rectangle: ?*Rectangle = null,
     // Implements AllBinaryLayerFactoryInterface
 

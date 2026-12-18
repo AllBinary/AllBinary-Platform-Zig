@@ -24,6 +24,8 @@ const AbFile = @import("org/allbinary/logic/io/file/AbFile.zig").AbFile;
 pub const AbFileNativeUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.AbFileNativeUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -39,7 +41,7 @@ pub const AbFileNativeUtil = struct {
     
 
     pub fn get(file: ?*AbFile) ?*File {
-        return Inheritance.upcast(?*File, file.?.getFile());
+        return Inheritance.upcast(?*File, Inheritance.call(file.?, "getFile", .{  }));
     }
 };
 

@@ -61,7 +61,7 @@ pub const PaintableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .paintFn = Methods.paint, .paintThreedFn = Methods.paintThreed };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .paintFn = Methods.paint, .paintThreedFn = Methods.paintThreed };
         return this;
     }
 };

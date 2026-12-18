@@ -64,11 +64,11 @@ pub const GameFrameRunnable = struct {
     pub fn run(self: *Self) void {
         { // try
             const allBinaryGameCanvas: ?*AllBinaryGameCanvas = self.allBinaryGameCanvas;
-            _ = Inheritance.call(Inheritance.receiver(allBinaryGameCanvas.?, "getLoopTimeHelperP").getLoopTimeHelperP().?, "setStartTime", .{ self.gameTickTimeDelayHelper.?.setStartTime() });
-            _ = self.gameTickDisplayInfoSingleton.?.update();
-            _ = Inheritance.receiver(allBinaryGameCanvas.?, "processGame").processGame();
-            if (!Inheritance.receiver(allBinaryGameCanvas.?, "isRunning").isRunning() or Inheritance.receiver(allBinaryGameCanvas.?, "isPaused").isPaused()) {
-                _ = Inheritance.receiver(allBinaryGameCanvas.?, "notifyDonePainting").notifyDonePainting();
+            _ = Inheritance.call(Inheritance.call(allBinaryGameCanvas.?, "getLoopTimeHelperP", .{  }).?, "setStartTime", .{ Inheritance.call(self.gameTickTimeDelayHelper.?, "setStartTime", .{  }) });
+            _ = Inheritance.call(self.gameTickDisplayInfoSingleton.?, "update", .{  });
+            _ = Inheritance.call(allBinaryGameCanvas.?, "processGame", .{  });
+            if (!Inheritance.call(allBinaryGameCanvas.?, "isRunning", .{  }) or Inheritance.call(allBinaryGameCanvas.?, "isPaused", .{  })) {
+                _ = Inheritance.call(allBinaryGameCanvas.?, "notifyDonePainting", .{  });
             }
         }
         // catch (Exception e):

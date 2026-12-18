@@ -87,35 +87,35 @@ pub const CpuInterface = struct {
             }
             fn getProcessor(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getProcessor").getProcessor());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getProcessor", .{  }));
             }
             fn getVendorId(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getVendorId").getVendorId());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getVendorId", .{  }));
             }
             fn getCpuFamily(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCpuFamily").getCpuFamily());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getCpuFamily", .{  }));
             }
             fn getModel(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getModel").getModel());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getModel", .{  }));
             }
             fn getModelName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getModelName").getModelName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getModelName", .{  }));
             }
             fn getStepping(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getStepping").getStepping());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getStepping", .{  }));
             }
             fn getCpuSpeed(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCpuSpeed").getCpuSpeed());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getCpuSpeed", .{  }));
             }
             fn getCacheSize(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCacheSize").getCacheSize());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getCacheSize", .{  }));
             }
             fn compareTo(interface_pointer: *anyopaque, cpuInterface: ?*CpuInterface) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -123,7 +123,7 @@ pub const CpuInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getProcessorFn = Methods.getProcessor, .getVendorIdFn = Methods.getVendorId, .getCpuFamilyFn = Methods.getCpuFamily, .getModelFn = Methods.getModel, .getModelNameFn = Methods.getModelName, .getSteppingFn = Methods.getStepping, .getCpuSpeedFn = Methods.getCpuSpeed, .getCacheSizeFn = Methods.getCacheSize, .compareToFn = Methods.compareTo };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getProcessorFn = Methods.getProcessor, .getVendorIdFn = Methods.getVendorId, .getCpuFamilyFn = Methods.getCpuFamily, .getModelFn = Methods.getModel, .getModelNameFn = Methods.getModelName, .getSteppingFn = Methods.getStepping, .getCpuSpeedFn = Methods.getCpuSpeed, .getCacheSizeFn = Methods.getCacheSize, .compareToFn = Methods.compareTo };
         return this;
     }
 };

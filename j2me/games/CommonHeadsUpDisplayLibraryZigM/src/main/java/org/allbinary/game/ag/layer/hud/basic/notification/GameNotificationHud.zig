@@ -98,9 +98,9 @@ pub const GameNotificationHud = struct {
     pub fn onGameNotificationEvent(self: *Self, gameNotificationEvent: ?*GameNotificationEvent) void {
         if (!Object.same(self.lastGameNotificationEvent, gameNotificationEvent)) {
             self.lastGameNotificationEvent = gameNotificationEvent;
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.receiver(gameNotificationEvent.?, "getString").getString(), self, self.METHOD_NAME });
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.call(gameNotificationEvent.?, "getString", .{  }), self, self.METHOD_NAME });
         }
-        _ = Inheritance.call(self, "add", .{ Inheritance.receiver(gameNotificationEvent.?, "getString").getString(), Inheritance.receiver(gameNotificationEvent.?, "getSeconds").getSeconds(), Inheritance.receiver(gameNotificationEvent.?, "getBasicColorP").getBasicColorP(), Inheritance.receiver(gameNotificationEvent.?, "getPermanent").getPermanent() });
+        _ = Inheritance.call(self, "add", .{ Inheritance.call(gameNotificationEvent.?, "getString", .{  }), Inheritance.call(gameNotificationEvent.?, "getSeconds", .{  }), Inheritance.call(gameNotificationEvent.?, "getBasicColorP", .{  }), Inheritance.call(gameNotificationEvent.?, "getPermanent", .{  }) });
     }
     
 

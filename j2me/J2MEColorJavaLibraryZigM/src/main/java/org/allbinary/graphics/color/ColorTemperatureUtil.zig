@@ -24,6 +24,8 @@ const BasicColorFactory = @import("org/allbinary/graphics/color/BasicColorFactor
 pub const ColorTemperatureUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.ColorTemperatureUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     basicColorFactory: ?*BasicColorFactory = null,
     var instance: ?*ColorTemperatureUtil = null;
 

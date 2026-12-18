@@ -59,19 +59,19 @@ pub const SoundInterface = struct {
             }
             fn getResource(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getResource").getResource());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getResource", .{  }));
             }
             fn getPlayerP(interface_pointer: *anyopaque) ?*Player {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Player, Inheritance.receiver(implementation, "getPlayerP").getPlayerP());
+                return Inheritance.upcast(?*Player, Inheritance.call(implementation, "getPlayerP", .{  }));
             }
             fn init(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "init").init();
+                return Inheritance.call(implementation, "init", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getResourceFn = Methods.getResource, .getPlayerPFn = Methods.getPlayerP, .initFn = Methods.init };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getResourceFn = Methods.getResource, .getPlayerPFn = Methods.getPlayerP, .initFn = Methods.init };
         return this;
     }
 };

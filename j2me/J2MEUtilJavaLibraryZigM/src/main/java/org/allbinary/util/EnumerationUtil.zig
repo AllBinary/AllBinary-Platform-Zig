@@ -28,6 +28,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const EnumerationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.EnumerationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*EnumerationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -73,13 +75,13 @@ pub const EnumerationUtil = struct {
 
     pub fn hasMoreElements(self: *Self, enumeration: ?*Enumeration) bool {
         _ = &self;
-        return enumeration.?.hasMoreElements();
+        return Inheritance.call(enumeration.?, "hasMoreElements", .{  });
     }
     
 
     pub fn nextElement(self: *Self, enumeration: ?*Enumeration) ?Object {
         _ = &self;
-        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, enumeration.?.nextElement()));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(enumeration.?, "nextElement", .{  })));
     }
     
 
@@ -88,7 +90,7 @@ pub const EnumerationUtil = struct {
         while (Inheritance.call(self, "hasMoreElements", .{ enumeration })) {
             _ = Inheritance.call(basicArrayList.?, "add", .{ Inheritance.call(self, "nextElement", .{ enumeration }) });
         }
-        return basicArrayList.?.toArray();
+        return Inheritance.call(basicArrayList.?, "toArray", .{  });
     }
 };
 

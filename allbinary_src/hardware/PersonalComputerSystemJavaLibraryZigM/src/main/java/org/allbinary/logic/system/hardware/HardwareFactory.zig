@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HardwareFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.HardwareFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*HardwareFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -77,12 +79,12 @@ pub const HardwareFactory = struct {
         Self.jclinit();
         { // try
             const operatingSystems: ?*OperatingSystems = Inheritance.upcast(?*OperatingSystems, OperatingSystems.getInstance());
-            if (Inheritance.call(os.?.getName().?, "compareTo", .{ Inheritance.fieldPointer(operatingSystems.?, "LINUX").* }) == 0) {
+            if (Inheritance.call(Inheritance.call(os.?, "getName", .{  }).?, "compareTo", .{ Inheritance.fieldPointer(operatingSystems.?, "LINUX").* }) == 0) {
                 return Inheritance.upcast(?*HardwareInterface, Inheritance.upcast(?*HardwareInterface, Inheritance.cast(?*HardwareInterface, LinuxHardware.create())));
-            } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(os.?.getName().?, "indexOf", .{ Inheritance.fieldPointer(operatingSystems.?, "WINDOWS").* }), 0)) {
+            } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(Inheritance.call(os.?, "getName", .{  }).?, "indexOf", .{ Inheritance.fieldPointer(operatingSystems.?, "WINDOWS").* }), 0)) {
                 return Inheritance.upcast(?*HardwareInterface, Inheritance.upcast(?*HardwareInterface, Inheritance.cast(?*HardwareInterface, WindowsHardware.create())));
             }
-            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Hardware Imp for: "), os.?.getName()) }; break :exception error.Exception; }});
+            std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("No Hardware Imp for: "), Inheritance.call(os.?, "getName", .{  })) }; break :exception error.Exception; }});
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});

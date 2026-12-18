@@ -74,31 +74,31 @@ pub const TestInputInterface = struct {
             }
             fn up(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "up").up();
+                return Inheritance.call(implementation, "up", .{  });
             }
             fn down(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "down").down();
+                return Inheritance.call(implementation, "down", .{  });
             }
             fn left(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "left").left();
+                return Inheritance.call(implementation, "left", .{  });
             }
             fn right(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "right").right();
+                return Inheritance.call(implementation, "right", .{  });
             }
             fn strafeLeft(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "strafeLeft").strafeLeft();
+                return Inheritance.call(implementation, "strafeLeft", .{  });
             }
             fn strafeRight(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "strafeRight").strafeRight();
+                return Inheritance.call(implementation, "strafeRight", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = PaintableInterface.of(object).?.*, .toStringFn = Methods.toString, .upFn = Methods.up, .downFn = Methods.down, .leftFn = Methods.left, .rightFn = Methods.right, .strafeLeftFn = Methods.strafeLeft, .strafeRightFn = Methods.strafeRight };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = PaintableInterface.of(object).?.*, .toStringFn = Methods.toString, .upFn = Methods.up, .downFn = Methods.down, .leftFn = Methods.left, .rightFn = Methods.right, .strafeLeftFn = Methods.strafeLeft, .strafeRightFn = Methods.strafeRight };
         return this;
     }
 };

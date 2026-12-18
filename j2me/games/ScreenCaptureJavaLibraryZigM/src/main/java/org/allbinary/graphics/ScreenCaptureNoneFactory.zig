@@ -23,6 +23,8 @@ const ScreenCapture = @import("org/allbinary/graphics/ScreenCapture.zig").Screen
 pub const ScreenCaptureNoneFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.ScreenCaptureNoneFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ScreenCapture = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

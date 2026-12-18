@@ -72,7 +72,7 @@ pub const DiagonalDownRightTouchInputToGameKeyEventAction = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ String.literal("Diagonal Down Right Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "DIAGONAL_DOWN_RIGHT").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Diagonal Down Right Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "DIAGONAL_DOWN_RIGHT").*, Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "getInputMapping", .{  }) });
         Inheritance.bindOverrides(this);
     }
 };

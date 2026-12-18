@@ -24,6 +24,8 @@ const VehicleFrictionProperties = @import("org/allbinary/game/layer/VehicleFrict
 pub const VehicleProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.VehicleProperties";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     velocityProperties: ?*VelocityProperties = null,
     vehicleFrictionProperties: ?*VehicleFrictionProperties = null,
 

@@ -26,6 +26,8 @@ const TouchButtonsPaintableComposite = @import("org/allbinary/input/motion/butto
 pub const TouchButtonsPaintableCompositeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonsPaintableCompositeFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

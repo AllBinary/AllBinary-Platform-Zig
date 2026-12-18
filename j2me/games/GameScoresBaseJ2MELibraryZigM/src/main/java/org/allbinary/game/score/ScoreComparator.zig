@@ -31,7 +31,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ScoreComparator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.ScoreComparator";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ RecordComparator };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     isHighestBest: bool = false,
     // Implements RecordComparator
@@ -70,10 +72,10 @@ pub const ScoreComparator = struct {
         var scoreOne: i64 = 0;
         var scoreTwo: i64 = 0;
         { // try
-            _ = inputStreamOne.?.readUTF();
-            _ = inputStreamTwo.?.readUTF();
-            scoreOne = inputStreamOne.?.readLong();
-            scoreTwo = inputStreamTwo.?.readLong();
+            _ = Inheritance.call(inputStreamOne.?, "readUTF", .{  });
+            _ = Inheritance.call(inputStreamTwo.?, "readUTF", .{  });
+            scoreOne = Inheritance.call(inputStreamOne.?, "readLong", .{  });
+            scoreTwo = Inheritance.call(inputStreamTwo.?, "readLong", .{  });
         }
         // catch (EOFException e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;

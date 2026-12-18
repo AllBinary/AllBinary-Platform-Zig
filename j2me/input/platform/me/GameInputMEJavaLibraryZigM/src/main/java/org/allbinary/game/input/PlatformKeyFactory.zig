@@ -26,6 +26,8 @@ const J2MEKeyFactory = @import("org/allbinary/game/input/J2MEKeyFactory.zig").J2
 pub const PlatformKeyFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.PlatformKeyFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

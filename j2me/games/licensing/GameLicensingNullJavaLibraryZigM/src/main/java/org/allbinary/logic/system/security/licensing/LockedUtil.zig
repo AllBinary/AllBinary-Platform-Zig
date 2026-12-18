@@ -24,7 +24,9 @@ const LockedUtilInterface = @import("org/allbinary/logic/system/security/licensi
 pub const LockedUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockedUtil";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ LockedUtilInterface };
+    jdynamic: ?Object = null,
     // Implements LockedUtilInterface
     var instance: ?*LockedUtil = null;
 

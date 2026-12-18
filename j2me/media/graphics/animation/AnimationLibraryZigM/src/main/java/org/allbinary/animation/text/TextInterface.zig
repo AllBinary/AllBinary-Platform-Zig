@@ -72,7 +72,7 @@ pub const TextInterface = struct {
             }
             fn getText(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getText").getText());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getText", .{  }));
             }
             fn setText(interface_pointer: *anyopaque, text: ?*String) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -80,15 +80,15 @@ pub const TextInterface = struct {
             }
             fn getFontHeight(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getFontHeight").getFontHeight();
+                return Inheritance.call(implementation, "getFontHeight", .{  });
             }
             fn getWidth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getWidth").getWidth();
+                return Inheritance.call(implementation, "getWidth", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setTextWithOnMeasureFn = Methods.setTextWithOnMeasure, .getTextFn = Methods.getText, .setTextFn = Methods.setText, .getFontHeightFn = Methods.getFontHeight, .getWidthFn = Methods.getWidth };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setTextWithOnMeasureFn = Methods.setTextWithOnMeasure, .getTextFn = Methods.getText, .setTextFn = Methods.setText, .getFontHeightFn = Methods.getFontHeight, .getWidthFn = Methods.getWidth };
         return this;
     }
 };

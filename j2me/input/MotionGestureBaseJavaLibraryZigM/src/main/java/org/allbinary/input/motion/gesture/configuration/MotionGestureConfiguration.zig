@@ -29,6 +29,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const MotionGestureConfiguration = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.configuration.MotionGestureConfiguration";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     diagonalMotionGestureAllowed: bool = false,
     diagonalTolerance: i32 = 0,
     minimumMotionGesture: i32 = 0,
@@ -70,7 +72,7 @@ pub const MotionGestureConfiguration = struct {
     
 
     pub fn clearMotionGestureAction(self: *Self) void {
-        _ = self.activeCommands.?.clear();
+        _ = Inheritance.call(self.activeCommands.?, "clear", .{  });
     }
     
 

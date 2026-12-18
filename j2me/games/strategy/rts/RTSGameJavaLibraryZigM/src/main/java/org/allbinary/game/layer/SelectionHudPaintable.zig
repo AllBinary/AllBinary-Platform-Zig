@@ -37,6 +37,7 @@ const PrimitiveLongUtil = @import("org/allbinary/logic/math/PrimitiveLongUtil.zi
 pub const SelectionHudPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.SelectionHudPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: InitUpdatePaintable = undefined,
     y: i32 = 0,
     primitiveLongUtil: ?*PrimitiveLongUtil = null,
@@ -68,7 +69,7 @@ pub const SelectionHudPaintable = struct {
         this.height = 0;
         this.name = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.animationInterface = Inheritance.upcast(?*Animation, Inheritance.call(NullAnimationFactory.getFactoryInstance().?, "getInstance", .{ 0 }));
-        this.backgroundColor = Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREY").*.?, "intValue").intValue();
+        this.backgroundColor = Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREY").*.?, "intValue", .{  });
     }
     
 
@@ -84,7 +85,7 @@ pub const SelectionHudPaintable = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        _ = this.update();
+        _ = Inheritance.call(this, "update", .{  });
         this.primitiveLongUtil = Inheritance.upcast(@TypeOf(this.primitiveLongUtil), Inheritance.callStatic(PrimitiveLongUtil, "createPowerOfTen", .{ 10000 }));
         Inheritance.bindOverrides(this);
     }
@@ -92,8 +93,8 @@ pub const SelectionHudPaintable = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         const commonButtons: ?*CommonButtons = Inheritance.upcast(?*CommonButtons, CommonButtons.getInstance());
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        _ = Inheritance.call(self, "setHeight", .{ Inheritance.plus(Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*, font.?.getHeight()) });
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        _ = Inheritance.call(self, "setHeight", .{ Inheritance.plus(Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*, Inheritance.call(font.?, "getHeight", .{  })) });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -102,10 +103,10 @@ pub const SelectionHudPaintable = struct {
         const commonButtons: ?*CommonButtons = Inheritance.upcast(?*CommonButtons, CommonButtons.getInstance());
         const touchButtonLocationHelper: ?*TouchButtonLocationHelper = TouchButtonLocationHelper.create();
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        self.x = Inheritance.plus(Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*, touchButtonLocationHelper.?.getColumnsRemainderHalf());
-        self.textX = self.getX() + 4;
-        self.width = Inheritance.arithmetic(.subtract, displayInfoSingleton.?.getLastWidth(), self.getX() * 2);
-        self.imageX = Inheritance.arithmetic(.subtract, self.getWidth() + touchButtonLocationHelper.?.getColumnsRemainderHalf(), 10);
+        self.x = Inheritance.plus(Inheritance.fieldPointer(commonButtons.?, "STANDARD_BUTTON_SIZE").*, Inheritance.call(touchButtonLocationHelper.?, "getColumnsRemainderHalf", .{  }));
+        self.textX = Inheritance.call(self, "getX", .{  }) + 4;
+        self.width = Inheritance.arithmetic(.subtract, Inheritance.call(displayInfoSingleton.?, "getLastWidth", .{  }), Inheritance.call(self, "getX", .{  }) * 2);
+        self.imageX = Inheritance.arithmetic(.subtract, Inheritance.call(self, "getWidth", .{  }) + Inheritance.call(touchButtonLocationHelper.?, "getColumnsRemainderHalf", .{  }), 10);
         self.myFontProcessor = self.updateMyFontProcessor;
     }
     
@@ -147,7 +148,7 @@ pub const SelectionHudPaintable = struct {
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         self.basicColor = basicColor;
-        _ = Inheritance.call(self, "setColor", .{ basicColor.?.intValue() });
+        _ = Inheritance.call(self, "setColor", .{ Inheritance.call(basicColor.?, "intValue", .{  }) });
     }
     
 
@@ -189,9 +190,9 @@ pub const SelectionHudPaintable = struct {
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
         _ = Inheritance.call(graphics.?, "setColor", .{ self.backgroundColor });
-        _ = Inheritance.call(graphics.?, "drawRect", .{ self.getX(), self.y, self.getWidth(), self.getHeight() });
-        _ = Inheritance.call(graphics.?, "setColor", .{ self.getColor() });
-        _ = Inheritance.call(graphics.?, "drawString", .{ self.getName(), self.textX, self.y, 0 });
+        _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.call(self, "getX", .{  }), self.y, Inheritance.call(self, "getWidth", .{  }), Inheritance.call(self, "getHeight", .{  }) });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(self, "getColor", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getName", .{  }), self.textX, self.y, 0 });
     }
 };
 

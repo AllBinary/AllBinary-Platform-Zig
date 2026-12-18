@@ -25,6 +25,8 @@ const VelocityProperties = @import("org/allbinary/game/physics/velocity/Velocity
 pub const FrictionProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.FrictionProperties";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

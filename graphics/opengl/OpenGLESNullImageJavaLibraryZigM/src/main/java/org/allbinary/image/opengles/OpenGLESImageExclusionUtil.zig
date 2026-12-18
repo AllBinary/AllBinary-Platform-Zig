@@ -25,6 +25,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const OpenGLESImageExclusionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLESImageExclusionUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var instance: ?*OpenGLESImageExclusionUtil = null;
 

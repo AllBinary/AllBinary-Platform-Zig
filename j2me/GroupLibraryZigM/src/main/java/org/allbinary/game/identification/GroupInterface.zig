@@ -52,15 +52,15 @@ pub const GroupInterface = struct {
             }
             fn getGroupName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getGroupName").getGroupName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getGroupName", .{  }));
             }
             fn getGroupId(interface_pointer: *anyopaque) i16 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getGroupId").getGroupId();
+                return Inheritance.call(implementation, "getGroupId", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getGroupNameFn = Methods.getGroupName, .getGroupIdFn = Methods.getGroupId };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getGroupNameFn = Methods.getGroupName, .getGroupIdFn = Methods.getGroupId };
         return this;
     }
 };

@@ -45,10 +45,19 @@ pub const RaceTrackGeographicMapCellTypeFactory = struct {
         instanceC = RaceTrackGeographicMapCellTypeFactory.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(GeographicMapCellTypeFactory);
         staticInit();
     }
@@ -101,17 +110,17 @@ pub const RaceTrackGeographicMapCellTypeFactory = struct {
     
 
     pub fn getStartType(self: *Self) i32 {
-        return Inheritance.receiver(self.START_LINE_ROAD_CELL_TYPE.?, "getType").getType();
+        return Inheritance.call(self.START_LINE_ROAD_CELL_TYPE.?, "getType", .{  });
     }
     
 
     pub fn getEndType(self: *Self) i32 {
-        return self.FINISH_LINE_ROAD_CELL_TYPE.?.getType();
+        return Inheritance.call(self.FINISH_LINE_ROAD_CELL_TYPE.?, "getType", .{  });
     }
     
 
     pub fn getEmptyType(self: *Self) i32 {
-        return self.EMPTY_CELL_TYPE.?.getType();
+        return Inheritance.call(self.EMPTY_CELL_TYPE.?, "getType", .{  });
     }
     
 

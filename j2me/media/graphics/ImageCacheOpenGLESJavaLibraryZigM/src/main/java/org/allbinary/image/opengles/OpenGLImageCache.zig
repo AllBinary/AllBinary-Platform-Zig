@@ -84,7 +84,7 @@ pub const OpenGLImageCache = struct {
             const monitor_N66346 = Object.monitor(self.lock).enter();
             defer monitor_N66346.exit();
             {
-                var index: i32 = self.list.?.size() - 1;
+                var index: i32 = Inheritance.call(self.list.?, "size", .{  }) - 1;
                 while (index >= 0) : (index -= 1) {
                 const openGLESImage: ?*OpenGLESImage = Inheritance.upcast(?*OpenGLESImage, (Inheritance.cast(?*OpenGLESImage, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)])));
                 if (!Object.same(openGLESImage, (jclinit_N66451: { Inheritance.clinit(OpenGLESImage); break :jclinit_N66451 Inheritance.Declaring(OpenGLESImage, "NULL_OPENGL_IMAGE").NULL_OPENGL_IMAGE; }))) {

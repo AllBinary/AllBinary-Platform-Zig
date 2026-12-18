@@ -40,7 +40,7 @@ pub const J2MEGameKey = struct {
     pub fn jinit2(this: *Self, key: i32, keyName: ?*String) void {
         _ = &this;
         Inheritance.construct(&this.base, "create2", .{ key, keyName });
-        const id: i32 = Inheritance.receiver(this, "getId").getId();
+        const id: i32 = Inheritance.call(this, "getId", .{  });
         if (id >= 0) {
             const inputFactory: ?*InputFactory = Inheritance.upcast(?*InputFactory, InputFactory.getInstance());
             _ = Inheritance.call(inputFactory.?, "add", .{ id, this });
@@ -57,7 +57,7 @@ pub const J2MEGameKey = struct {
     pub fn getString(keyCode: i32) ?*String {
         const input: ?*Input = Inheritance.upcast(?*Input, Inheritance.call(InputFactory.getInstance().?, "getInstanceById", .{ keyCode }));
         if (!Object.isNull(input)) {
-            return Inheritance.upcast(?*String, input.?.getName());
+            return Inheritance.upcast(?*String, Inheritance.call(input.?, "getName", .{  }));
         } else {
             return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }

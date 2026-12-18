@@ -68,13 +68,13 @@ pub const DragVelocityBehavior = struct {
 
     pub fn reduce(self: *Self, velocityProperties: ?*BasicVelocityProperties, nominator: i32, denominator: i32) void {
         _ = &self;
-        if (Inheritance.receiverOf(velocityProperties.?.getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled() != 0) {
-            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, velocityProperties.?.getVelocityXBasicDecimalP());
+        if (Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityXBasicDecimalP", .{  }).?, "getUnscaled", .{  }) != 0) {
+            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, Inheritance.call(velocityProperties.?, "getVelocityXBasicDecimalP", .{  }));
             _ = Inheritance.call(basicDecimal.?, "multiplyint", .{ nominator });
             _ = Inheritance.call(basicDecimal.?, "divideint", .{ denominator });
         }
-        if (Inheritance.receiverOf(velocityProperties.?.getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled() != 0) {
-            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, velocityProperties.?.getVelocityYBasicDecimalP());
+        if (Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityYBasicDecimalP", .{  }).?, "getUnscaled", .{  }) != 0) {
+            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, Inheritance.call(velocityProperties.?, "getVelocityYBasicDecimalP", .{  }));
             _ = Inheritance.call(basicDecimal.?, "multiplyint", .{ nominator });
             _ = Inheritance.call(basicDecimal.?, "divideint", .{ denominator });
         }
@@ -83,8 +83,8 @@ pub const DragVelocityBehavior = struct {
 
     pub fn reduceX(self: *Self, velocityProperties: ?*BasicVelocityProperties, nominator: i32, denominator: i32) void {
         _ = &self;
-        const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, velocityProperties.?.getVelocityXBasicDecimalP());
-        if (basicDecimal.?.getUnscaled() != 0) {
+        const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, Inheritance.call(velocityProperties.?, "getVelocityXBasicDecimalP", .{  }));
+        if (Inheritance.call(basicDecimal.?, "getUnscaled", .{  }) != 0) {
             _ = Inheritance.call(basicDecimal.?, "multiplyint", .{ nominator });
             _ = Inheritance.call(basicDecimal.?, "divideint", .{ denominator });
         }
@@ -93,8 +93,8 @@ pub const DragVelocityBehavior = struct {
 
     pub fn reduceY(self: *Self, velocityProperties: ?*BasicVelocityProperties, nominator: i32, denominator: i32) void {
         _ = &self;
-        if (Inheritance.receiverOf(velocityProperties.?.getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled() != 0) {
-            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, velocityProperties.?.getVelocityYBasicDecimalP());
+        if (Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityYBasicDecimalP", .{  }).?, "getUnscaled", .{  }) != 0) {
+            const basicDecimal: ?*BasicDecimal = Inheritance.upcast(?*BasicDecimal, Inheritance.call(velocityProperties.?, "getVelocityYBasicDecimalP", .{  }));
             _ = Inheritance.call(basicDecimal.?, "multiplyint", .{ nominator });
             _ = Inheritance.call(basicDecimal.?, "divideint", .{ denominator });
         }

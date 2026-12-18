@@ -29,6 +29,7 @@ const UpdateMyFontProcessor = @import("org/allbinary/graphics/font/UpdateMyFontP
 pub const RTSLayerTextAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.item.RTSLayerTextAnimation";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Animation = undefined,
     image: ?*Image = null,
     text: ?*String = null,
@@ -63,8 +64,8 @@ pub const RTSLayerTextAnimation = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -72,7 +73,7 @@ pub const RTSLayerTextAnimation = struct {
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
         _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
-        const adjustedCostY: i32 = Inheritance.arithmetic(.subtract, self.image.?.getHeight(), self.fontHeight);
+        const adjustedCostY: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(self.image.?, "getHeight", .{  }), self.fontHeight);
         _ = Inheritance.call(graphics.?, "drawString", .{ self.text, x, y + adjustedCostY, 0 });
     }
 };

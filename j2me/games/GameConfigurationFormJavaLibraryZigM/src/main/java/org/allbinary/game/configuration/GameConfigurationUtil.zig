@@ -34,6 +34,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameConfigurationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameConfigurationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     GAUGE_UPDATE: ?*String = null,
@@ -97,7 +99,7 @@ pub const GameConfigurationUtil = struct {
     pub fn change(self: *Self, gameOptionsForm: ?*GameOptionsForm, gauge: ?*GameConfigurationGauge) void {
         _ = Inheritance.call(self, "update", .{ gauge });
         const gameConfigurationSingleton: ?*GameConfigurationSingleton = Inheritance.upcast(?*GameConfigurationSingleton, GameConfigurationSingleton.getInstance());
-        const gameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ Inheritance.receiver(gauge.?, "getLabel").getLabel() }));
+        const gameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ Inheritance.call(gauge.?, "getLabel", .{  }) }));
         _ = Inheritance.call(self, "updateChallange", .{ gameOptionsForm, gameConfiguration });
     }
     
@@ -105,16 +107,16 @@ pub const GameConfigurationUtil = struct {
     // throws Exception
     pub fn update(self: *Self, gauge: ?*GameConfigurationGauge) void {
         const gameConfigurationSingleton: ?*GameConfigurationSingleton = Inheritance.upcast(?*GameConfigurationSingleton, GameConfigurationSingleton.getInstance());
-        const gameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ Inheritance.receiver(gauge.?, "getLabel").getLabel() }));
+        const gameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ Inheritance.call(gauge.?, "getLabel", .{  }) }));
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
-        const value: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.plus(Inheritance.receiver(gauge.?, "getValue").getValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) }));
+        const value: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.plus(Inheritance.call(gauge.?, "getValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) }));
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.GAUGE_UPDATE });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ gameConfiguration.?.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(gameConfiguration.?, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.FROM });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(gameConfiguration.?.getValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(gameConfiguration.?, "getValue", .{  }).?, "intValue", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.TO });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, value.?.intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(value.?, "intValue", .{  })) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(self.commonStrings.?, "UPDATE").* });
         _ = Inheritance.call(gameConfiguration.?, "setValue", .{ value });
     }
@@ -123,15 +125,15 @@ pub const GameConfigurationUtil = struct {
     // throws Exception
     pub fn setDefault(self: *Self, gauge: ?*GameConfigurationGauge) void {
         const gameConfigurationSingleton: ?*GameConfigurationSingleton = Inheritance.upcast(?*GameConfigurationSingleton, GameConfigurationSingleton.getInstance());
-        const gameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ Inheritance.receiver(gauge.?, "getLabel").getLabel() }));
+        const gameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ Inheritance.call(gauge.?, "getLabel", .{  }) }));
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Gauge Default: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ gameConfiguration.?.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(gameConfiguration.?, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.TO });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(gameConfiguration.?.getDefaultValue().?, "intValue").intValue()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(gameConfiguration.?, "getDefaultValue", .{  }).?, "intValue", .{  })) });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("setDefault") });
-        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getDefaultValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
-        _ = Inheritance.call(gameConfiguration.?, "setValue", .{ gameConfiguration.?.getDefaultValue() });
+        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(gameConfiguration.?, "getDefaultValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) });
+        _ = Inheritance.call(gameConfiguration.?, "setValue", .{ Inheritance.call(gameConfiguration.?, "getDefaultValue", .{  }) });
     }
     
 
@@ -141,27 +143,27 @@ pub const GameConfigurationUtil = struct {
         const gameConfigurationCentral: ?*GameConfigurationCentral = Inheritance.upcast(?*GameConfigurationCentral, GameConfigurationCentral.getInstance());
         if (Object.same(gameConfiguration, Inheritance.fieldPointer(gameConfigurationCentral.?, "CHALLENGE_LEVEL").*)) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("updateChallange") });
-            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*.?, "setValue", .{ gameConfiguration.?.getValue() });
-            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*.?, "setValue", .{ gameConfiguration.?.getValue() });
-            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*.?, "setValue", .{ gameConfiguration.?.getValue() });
-            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*.?, "setValue", .{ gameConfiguration.?.getValue() });
-            const size: i32 = Inheritance.receiver(gameOptionsForm.?, "size").size();
+            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*.?, "setValue", .{ Inheritance.call(gameConfiguration.?, "getValue", .{  }) });
+            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*.?, "setValue", .{ Inheritance.call(gameConfiguration.?, "getValue", .{  }) });
+            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*.?, "setValue", .{ Inheritance.call(gameConfiguration.?, "getValue", .{  }) });
+            _ = Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*.?, "setValue", .{ Inheritance.call(gameConfiguration.?, "getValue", .{  }) });
+            const size: i32 = Inheritance.call(gameOptionsForm.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 const item: ?*Item = Inheritance.upcast(?*Item, Inheritance.call(gameOptionsForm.?, "get", .{ index }));
                 if (Object.instanceOf(Object.of(item), GameConfigurationGauge)) {
                     const gauge: ?*GameConfigurationGauge = Inheritance.upcast(?*GameConfigurationGauge, Inheritance.cast(?*GameConfigurationGauge, item));
-                    const name: ?*String = Inheritance.upcast(?*String, item.?.getLabel());
+                    const name: ?*String = Inheritance.upcast(?*String, Inheritance.call(item.?, "getLabel", .{  }));
                     const nextGameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.call(gameConfigurationSingleton.?, "getInstanceByName", .{ name }));
                     if (Object.same(nextGameConfiguration, Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*)) {
-                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*.?, "getValue").getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
+                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*.?, "getValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) });
                     } else if (Object.same(nextGameConfiguration, Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*)) {
-                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*.?, "getValue").getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
+                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*.?, "getValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) });
                     } else if (Object.same(nextGameConfiguration, Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*)) {
-                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*.?, "getValue").getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
+                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*.?, "getValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) });
                     } else if (Object.same(nextGameConfiguration, Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*)) {
-                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*.?, "getValue").getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
+                        _ = Inheritance.call(gauge.?, "setValue", .{ Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*.?, "getValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) });
                     }
                 }
                 }
@@ -173,7 +175,7 @@ pub const GameConfigurationUtil = struct {
     pub fn updateCompetitionValue(self: *Self) void {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("updateCompetitionValue") });
         const gameConfigurationCentral: ?*GameConfigurationCentral = Inheritance.upcast(?*GameConfigurationCentral, GameConfigurationCentral.getInstance());
-        self.COMPETITION_VALUE = Inheritance.plus(Inheritance.plus(Inheritance.plus(Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*.?, "getValue").getValue().?, "intValue").intValue(), Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*.?, "getValue").getValue().?, "intValue").intValue()), Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*.?, "getValue").getValue().?, "intValue").intValue()), Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*.?, "getValue").getValue().?, "intValue").intValue());
+        self.COMPETITION_VALUE = Inheritance.plus(Inheritance.plus(Inheritance.plus(Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "COLLIDE_DAMAGE").*.?, "getValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "ATTACK_CHALLENGE_LEVEL").*.?, "getValue", .{  }).?, "intValue", .{  })), Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "DURABILITY_CHALLENGE_LEVEL").*.?, "getValue", .{  }).?, "intValue", .{  })), Inheritance.call(Inheritance.call(Inheritance.fieldPointer(gameConfigurationCentral.?, "SPEED_CHALLENGE_LEVEL").*.?, "getValue", .{  }).?, "intValue", .{  }));
         self.COMPETITION_VALUE = (self.COMPETITION_VALUE >> @intCast(2));
     }
     

@@ -26,7 +26,9 @@ const NullIntermissionEnableListener = @import("org/allbinary/game/NullIntermiss
 pub const Intermission = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.Intermission";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ IntermissionInterface };
+    jdynamic: ?Object = null,
     enabled: bool = false,
     timeElapsedHelper: ?*TimeDelayHelper = null,
     intermissionEnableListener: ?*IntermissionEnableListenerInterface = null,
@@ -65,8 +67,8 @@ pub const Intermission = struct {
 
     pub fn setEnabled(self: *Self, enabled: bool) void {
         self.enabled = enabled;
-        if (self.isEnabled()) {
-            _ = Inheritance.receiverOf(self.getTimeDelayHelper().?, "setStartTimeTNT").setStartTimeTNT();
+        if (Inheritance.call(self, "isEnabled", .{  })) {
+            _ = Inheritance.call(Inheritance.call(self, "getTimeDelayHelper", .{  }).?, "setStartTimeTNT", .{  });
         }
         _ = Inheritance.call(self.intermissionEnableListener.?, "notifyIntermission", .{ enabled });
     }

@@ -47,11 +47,11 @@ pub const HardwareComponentInterface = struct {
             }
             fn toString(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "toString", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .compareToFn = Methods.compareTo, .toStringFn = Methods.toString };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .compareToFn = Methods.compareTo, .toStringFn = Methods.toString };
         return this;
     }
 };

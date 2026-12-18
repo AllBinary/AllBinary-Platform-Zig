@@ -66,7 +66,7 @@ pub const PositionWidget = struct {
 
     pub fn set(self: *Self, position: i32) void {
         self.position = position;
-        self.positionString = Inheritance.upcast(@TypeOf(self.positionString), Inheritance.callStatic(PositionWidget, "toString", .{ self.get() }));
+        self.positionString = Inheritance.upcast(@TypeOf(self.positionString), Inheritance.callStatic(PositionWidget, "toString", .{ Inheritance.call(self, "get", .{  }) }));
     }
     
 

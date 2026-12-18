@@ -23,7 +23,9 @@ const ScreenListenerInterface = @import("org/allbinary/graphics/ScreenListenerIn
 pub const ScreenEmptyListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.ScreenEmptyListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ScreenListenerInterface };
+    jdynamic: ?Object = null,
     // Implements ScreenListenerInterface
 
     pub fn create() *Self {

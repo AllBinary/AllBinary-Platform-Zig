@@ -71,7 +71,7 @@ pub const EarlySoundsFactory = struct {
     // throws Exception
     pub fn getSoundInterfaceArray(self: *Self) []?*Sound {
         _ = &self;
-        const soundInterfaceArray: []?*Sound = array_N65660: { const array_N65660_array = allocator.alloc(?*Sound, @intCast(2)) catch unreachable; @memset(array_N65660_array, null); break :array_N65660 array_N65660_array; };
+        const soundInterfaceArray: []?*Sound = array_N65660: { const array_N65660_array = Inheritance.allocateArray(?*Sound, @intCast(2)) catch unreachable; @memset(array_N65660_array, null); break :array_N65660 array_N65660_array; };
         var index: i32 = 0;
         soundInterfaceArray[@intCast(value_N65741: { const value_N65741_value = index; index += 1; break :value_N65741 value_N65741_value; })] = Inheritance.upcast(@TypeOf(soundInterfaceArray[@intCast(value_N65741: { const value_N65741_value = index; index += 1; break :value_N65741 value_N65741_value; })]), SelectSound.getInstance());
         soundInterfaceArray[@intCast(value_N65791: { const value_N65791_value = index; index += 1; break :value_N65791 value_N65791_value; })] = Inheritance.upcast(@TypeOf(soundInterfaceArray[@intCast(value_N65791: { const value_N65791_value = index; index += 1; break :value_N65791 value_N65791_value; })]), ErrorSound.getInstance());

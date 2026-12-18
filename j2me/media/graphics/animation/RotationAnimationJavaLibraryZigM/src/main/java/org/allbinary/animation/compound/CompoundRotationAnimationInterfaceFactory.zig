@@ -52,12 +52,12 @@ pub const CompoundRotationAnimationInterfaceFactory = struct {
 
     pub fn createArray(self: *Self, size: i32) []?*Animation {
         _ = &self;
-        return array_N65912: { const array_N65912_array = allocator.alloc(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65912_array, null); break :array_N65912 array_N65912_array; };
+        return array_N65912: { const array_N65912_array = Inheritance.allocateArray(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65912_array, null); break :array_N65912 array_N65912_array; };
     }
     
 
     pub fn createAnimation(self: *Self, animationInterfaceArray: []?*Animation) ?*Animation {
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(CompoundRotationAnimation, "create2", .{ Inheritance.cast([]?*RotationAnimation, animationInterfaceArray), Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(CompoundRotationAnimation, "create2", .{ Inheritance.cast([]?*RotationAnimation, animationInterfaceArray), Inheritance.call(Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?, "getOrCreateInstance", .{  }) }));
     }
 };
 

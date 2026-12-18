@@ -25,6 +25,8 @@ const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 pub const SoftwareInformation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.SoftwareInformation";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     shortName: ?*String = null,
     version: ?*String = null,
@@ -74,10 +76,10 @@ pub const SoftwareInformation = struct {
         const VERSION: ?*String = String.literal("Version: ");
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ NAME });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ VERSION });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getVersion() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getVersion", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

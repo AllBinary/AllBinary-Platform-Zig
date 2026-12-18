@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const AndroidInfoFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.AndroidInfoFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     version: i32 = 0,
     var instance: ?*AndroidInfoFactory = null;
 

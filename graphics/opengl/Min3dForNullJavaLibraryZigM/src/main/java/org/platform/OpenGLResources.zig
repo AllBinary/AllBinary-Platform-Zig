@@ -13,6 +13,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const OpenGLResources = struct {
     const Self = @This();
     pub const java_name = "org.platform.OpenGLResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLResources = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

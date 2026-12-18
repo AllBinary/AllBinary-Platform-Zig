@@ -65,11 +65,11 @@ pub const BasicInputMappingHelpPaintable = struct {
     pub fn update(self: *Self, selectedGameKey: ?*GameKey, selectedInput: ?*Input) void {
         _ = selectedGameKey;
         _ = selectedInput;
-        const gameKeyMapping: ?*PersistentInputMapping = Inheritance.upcast(?*PersistentInputMapping, Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance());
+        const gameKeyMapping: ?*PersistentInputMapping = Inheritance.upcast(?*PersistentInputMapping, Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }));
         const EQUAL: ?*String = String.literal(" = ");
         const stringMaker: ?*StringMaker = StringMaker.create();
         const size: i32 = @as(i32, @intCast(self.gameInputMappingArray.len));
-        const keyInfo: []?*String = array_N66429: { const array_N66429_array = allocator.alloc(?*String, @intCast(size)) catch unreachable; @memset(array_N66429_array, null); break :array_N66429 array_N66429_array; };
+        const keyInfo: []?*String = array_N66429: { const array_N66429_array = Inheritance.allocateArray(?*String, @intCast(size)) catch unreachable; @memset(array_N66429_array, null); break :array_N66429 array_N66429_array; };
         var gameInputMapping: ?*GameInputMapping = null;
         var gameKey: ?*GameKey = null;
         var list: ?*BasicArrayList = null;
@@ -77,10 +77,10 @@ pub const BasicInputMappingHelpPaintable = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             gameInputMapping = Inheritance.upcast(@TypeOf(gameInputMapping), self.gameInputMappingArray[@intCast(index)]);
-            gameKey = Inheritance.upcast(@TypeOf(gameKey), gameInputMapping.?.getGameKey());
-            list = Inheritance.upcast(@TypeOf(list), Inheritance.call(gameKeyMapping.?.getInputMapping().?, "getMappedInput", .{ gameKey }));
-            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
-            keyInfo[@intCast(index)] = Inheritance.upcast(@TypeOf(keyInfo[@intCast(index)]), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ gameInputMapping.?.getName() }).?, "append", .{ EQUAL }).?, "append", .{ Inheritance.call(self, "get", .{ list }) }))));
+            gameKey = Inheritance.upcast(@TypeOf(gameKey), Inheritance.call(gameInputMapping.?, "getGameKey", .{  }));
+            list = Inheritance.upcast(@TypeOf(list), Inheritance.call(Inheritance.call(gameKeyMapping.?, "getInputMapping", .{  }).?, "getMappedInput", .{ gameKey }));
+            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
+            keyInfo[@intCast(index)] = Inheritance.upcast(@TypeOf(keyInfo[@intCast(index)]), Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.call(gameInputMapping.?, "getName", .{  }) }).?, "append", .{ EQUAL }).?, "append", .{ Inheritance.call(self, "get", .{ list }) }))));
             }
         }
         _ = Inheritance.callSuper(&self.base, "setInputInfoP", .{ keyInfo });
@@ -93,17 +93,17 @@ pub const BasicInputMappingHelpPaintable = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const AND: ?*String = String.literal("and ");
         var key: ?*Input = null;
-        const size: i32 = keyList.?.size();
+        const size: i32 = Inheritance.call(keyList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             key = Inheritance.upcast(@TypeOf(key), Inheritance.cast(?*Input, Inheritance.fieldPointer(keyList.?, "objectArray").*[@intCast(index)]));
-            _ = Inheritance.call(stringBuffer.?, "append", .{ key.?.getName() });
-            if (index + 1 < keyList.?.size()) {
-                if (keyList.?.size() == 2) {
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(key.?, "getName", .{  }) });
+            if (index + 1 < Inheritance.call(keyList.?, "size", .{  })) {
+                if (Inheritance.call(keyList.?, "size", .{  }) == 2) {
                     _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* }).?, "append", .{ AND });
                 } else {
-                    if (index + 2 == keyList.?.size()) {
+                    if (index + 2 == Inheritance.call(keyList.?, "size", .{  })) {
                         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA_SEP").* });
                         _ = Inheritance.call(stringBuffer.?, "append", .{ AND });
                     } else {

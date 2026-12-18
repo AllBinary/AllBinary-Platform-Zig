@@ -57,7 +57,7 @@ pub const ScoreableInterface = struct {
             }
             fn getPoints(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getPoints").getPoints();
+                return Inheritance.call(implementation, "getPoints", .{  });
             }
             fn addPoints(interface_pointer: *anyopaque, points: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -69,7 +69,7 @@ pub const ScoreableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getPointsFn = Methods.getPoints, .addPointsFn = Methods.addPoints, .removePointsFn = Methods.removePoints };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getPointsFn = Methods.getPoints, .addPointsFn = Methods.addPoints, .removePointsFn = Methods.removePoints };
         return this;
     }
 };

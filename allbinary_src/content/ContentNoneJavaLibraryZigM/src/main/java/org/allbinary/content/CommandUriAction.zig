@@ -24,6 +24,8 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 pub const CommandUriAction = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.content.CommandUriAction";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*CommandUriAction = null;
 

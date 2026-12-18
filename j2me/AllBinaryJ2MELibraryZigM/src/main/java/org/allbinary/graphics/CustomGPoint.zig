@@ -23,6 +23,7 @@ const GPoint = @import("org/allbinary/graphics/GPoint.zig").GPoint;
 pub const CustomGPoint = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.CustomGPoint";
+    pub const java_numeric_methods = .{ .{ "getInstance3", "getInstance3" }, };
     base: GPoint = undefined,
     cx: i32 = 0,
     cy: i32 = 0,

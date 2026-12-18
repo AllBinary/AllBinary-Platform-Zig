@@ -28,7 +28,9 @@ const NullAI = @import("org/allbinary/game/ag/ai/NullAI.zig").NullAI;
 pub const NullAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.NullAIFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
     var NULL_AI: ?*NullAI = null;
 

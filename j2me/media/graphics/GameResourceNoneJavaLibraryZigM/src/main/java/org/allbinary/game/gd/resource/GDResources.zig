@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const GDResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.gd.resource.GDResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     resourceStringArray: []?*String = &.{},
     currentLayoutRequiredTotal: i32 = 0,
     var instance: ?*GDResources = null;
@@ -48,7 +50,7 @@ pub const GDResources = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.resourceStringArray = @constCast(&[_]?*String{  })[0..];
+        this.resourceStringArray = (allocator.dupe(?*String, &[_]?*String{  }) catch unreachable);
         this.currentLayoutRequiredTotal = 0;
     }
 

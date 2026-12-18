@@ -21,6 +21,7 @@ const System = @import("java/lang/System.zig").System;
 pub const BasicArrayList = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.BasicArrayList";
+    pub const java_numeric_methods = .{ .{ "removeAll2", "removeAll2" }, .{ "addAll2", "addAll2" }, };
     pub const java_virtual = true;
     jdynamic: ?Object = null,
     arrayUtil: ?*ArrayUtil = null,

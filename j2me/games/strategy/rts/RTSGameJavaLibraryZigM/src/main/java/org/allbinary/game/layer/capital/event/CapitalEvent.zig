@@ -50,7 +50,7 @@ pub const CapitalEvent = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("CapitalEvent: Value: \n") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getValue() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getValue", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

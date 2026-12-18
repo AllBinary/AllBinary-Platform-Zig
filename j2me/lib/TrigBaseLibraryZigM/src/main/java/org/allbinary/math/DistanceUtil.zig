@@ -23,6 +23,8 @@ const MathUtil = @import("org/allbinary/logic/math/MathUtil.zig").MathUtil;
 pub const DistanceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.DistanceUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     mathUtil: ?*MathUtil = null,
     var instance: ?*DistanceUtil = null;
 

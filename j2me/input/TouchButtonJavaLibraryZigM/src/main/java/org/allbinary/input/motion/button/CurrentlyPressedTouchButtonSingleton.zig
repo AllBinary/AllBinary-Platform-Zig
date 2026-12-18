@@ -25,6 +25,8 @@ const TouchButtonInput = @import("org/allbinary/input/motion/button/TouchButtonI
 pub const CurrentlyPressedTouchButtonSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingleton";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var instance: ?*CurrentlyPressedTouchButtonSingleton = null;
 
@@ -76,7 +78,7 @@ pub const CurrentlyPressedTouchButtonSingleton = struct {
     
 
     pub fn size(self: *Self) i32 {
-        return self.list.?.size();
+        return Inheritance.call(self.list.?, "size", .{  });
     }
     
 

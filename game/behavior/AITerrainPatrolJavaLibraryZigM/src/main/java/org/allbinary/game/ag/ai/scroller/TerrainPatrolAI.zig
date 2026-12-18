@@ -66,22 +66,22 @@ pub const TerrainPatrolAI = struct {
     
 
     pub fn update(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "update").update();
-        _ = self.changeDirectionIfCliffReached();
+        _ = Inheritance.callSuper(&self.base, "update", .{  });
+        _ = Inheritance.call(self, "changeDirectionIfCliffReached", .{  });
     }
     
 
     pub fn changeDirectionIfCliffReached(self: *Self) void {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.terrainEventListener.?.getList());
-        const size: i32 = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.terrainEventListener.?, "getList", .{  }));
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const terrainEvent: ?*TerrainEvent = Inheritance.upcast(?*TerrainEvent, Inheritance.cast(?*TerrainEvent, Inheritance.call(list.?, "removeAt", .{ index })));
-            const basicTerrainInfo: ?*BasicTerrainInfo = Inheritance.upcast(?*BasicTerrainInfo, Inheritance.receiver(terrainEvent.?, "getBasicTerrainInfo").getBasicTerrainInfo());
-            const angle: ?*Angle = Inheritance.upcast(?*Angle, basicTerrainInfo.?.getAngle());
+            const basicTerrainInfo: ?*BasicTerrainInfo = Inheritance.upcast(?*BasicTerrainInfo, Inheritance.call(terrainEvent.?, "getBasicTerrainInfo", .{  }));
+            const angle: ?*Angle = Inheritance.upcast(?*Angle, Inheritance.call(basicTerrainInfo.?, "getAngle", .{  }));
             if (Object.same(angle, self.DOWN)) {
-                _ = Inheritance.receiver(self, "nextDirection").nextDirection();
+                _ = Inheritance.call(self, "nextDirection", .{  });
                 if (!Inheritance.fieldPointer(self, "isFollowLimitedByTerrain").*) {
                     _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Following Limited"), self, String.literal("onTerrainEvent") });
                     Inheritance.fieldPointer(self, "isFollowLimitedByTerrain").* = true;

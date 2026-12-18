@@ -30,7 +30,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ResourceRelativeRelationshipFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.resource.ResourceRelativeRelationshipFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ResourceRelativeRelationshipFactoryInterface };
+    jdynamic: ?Object = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
     hashtable: ?*ABHashtable = null,
     initialized: bool = false,
@@ -38,7 +40,7 @@ pub const ResourceRelativeRelationshipFactory = struct {
 
     fn initFields(this: *Self) void {
         this.basicArrayListUtil = Inheritance.upcast(?*BasicArrayListUtil, BasicArrayListUtil.getInstance());
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         this.initialized = false;
     }
 
@@ -67,7 +69,7 @@ pub const ResourceRelativeRelationshipFactory = struct {
     pub fn getResourceRelativeRelationshipList(self: *Self, resource: ?*String) ?*BasicArrayList {
         const listCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(self.hashtable.?, "get", .{ resource }));
         if (Object.isNull(listCanBeNull)) {
-            return Inheritance.upcast(?*BasicArrayList, self.basicArrayListUtil.?.getImmutableInstance());
+            return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }));
         }
         return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, listCanBeNull)));
     }
@@ -76,7 +78,7 @@ pub const ResourceRelativeRelationshipFactory = struct {
     // throws Exception
     pub fn addResourceRelativeRelationship(self: *Self, resource: ?*String, hardPoint: ?*RelativeRelationship) void {
         var list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getResourceRelativeRelationshipList", .{ resource }));
-        if (Object.same(list, self.basicArrayListUtil.?.getImmutableInstance())) {
+        if (Object.same(list, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }))) {
             list = Inheritance.upcast(@TypeOf(list), BasicArrayListD.create());
         }
         _ = Inheritance.call(list.?, "add", .{ hardPoint });

@@ -69,7 +69,7 @@ pub const TestingInputSingleton = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.inputProcessorArray = array_N66033: { const array_N66033_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66033_array, null); break :array_N66033 array_N66033_array; };
+        this.inputProcessorArray = array_N66033: { const array_N66033_array = Inheritance.allocateArray(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66033_array, null); break :array_N66033 array_N66033_array; };
         this.testInputPaintable = Inheritance.upcast(?*PaintableInterface, NullPaintable.getInstance());
     }
     
@@ -123,12 +123,12 @@ pub const TestingInputSingleton = struct {
         defer javaMonitor.exit();
         var key: i32 = 0;
         var gameKeyEvent: ?*GameKeyEvent = null;
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), (Inheritance.cast(?*GameKeyEvent, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)])));
-            key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
+            key = Inheritance.call(gameKeyEvent.?, "getKey", .{  });
             _ = Inheritance.call(self.inputProcessorArray[@intCast(key)].?, "processEvent", .{ allbinaryLayerManager, (jclinit_N67584: { Inheritance.clinit(GameKeyEvent); break :jclinit_N67584 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
             }
         }
@@ -140,8 +140,8 @@ pub const TestingInputSingleton = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = Inheritance.call(self, "processInputList", .{ allbinaryLayerManager, Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList() });
-        _ = Inheritance.receiverOf(Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList().?, "clear").clear();
+        _ = Inheritance.call(self, "processInputList", .{ allbinaryLayerManager, Inheritance.call(self, "getGameKeyEventList", .{  }) });
+        _ = Inheritance.call(Inheritance.call(self, "getGameKeyEventList", .{  }).?, "clear", .{  });
     }
     
 
@@ -184,7 +184,7 @@ pub const TestingInputSingleton = struct {
                 _ = allbinaryLayerManager;
                 _ = gameKeyEvent;
                 _ = &self;
-                _ = Inheritance.receiver(testInputInterface.?, "up").up();
+                _ = Inheritance.call(testInputInterface.?, "up", .{  });
             }
     };
 
@@ -217,7 +217,7 @@ pub const TestingInputSingleton = struct {
                 _ = allbinaryLayerManager;
                 _ = gameKeyEvent;
                 _ = &self;
-                _ = Inheritance.receiver(testInputInterface.?, "down").down();
+                _ = Inheritance.call(testInputInterface.?, "down", .{  });
             }
     };
 
@@ -250,7 +250,7 @@ pub const TestingInputSingleton = struct {
                 _ = allbinaryLayerManager;
                 _ = gameKeyEvent;
                 _ = &self;
-                _ = Inheritance.receiver(testInputInterface.?, "left").left();
+                _ = Inheritance.call(testInputInterface.?, "left", .{  });
             }
     };
 
@@ -283,7 +283,7 @@ pub const TestingInputSingleton = struct {
                 _ = allbinaryLayerManager;
                 _ = gameKeyEvent;
                 _ = &self;
-                _ = Inheritance.receiver(testInputInterface.?, "right").right();
+                _ = Inheritance.call(testInputInterface.?, "right", .{  });
             }
     };
 
@@ -316,7 +316,7 @@ pub const TestingInputSingleton = struct {
                 _ = allbinaryLayerManager;
                 _ = gameKeyEvent;
                 _ = &self;
-                _ = Inheritance.receiver(testInputInterface.?, "strafeLeft").strafeLeft();
+                _ = Inheritance.call(testInputInterface.?, "strafeLeft", .{  });
             }
     };
 
@@ -349,7 +349,7 @@ pub const TestingInputSingleton = struct {
                 _ = allbinaryLayerManager;
                 _ = gameKeyEvent;
                 _ = &self;
-                _ = Inheritance.receiver(testInputInterface.?, "strafeRight").strafeRight();
+                _ = Inheritance.call(testInputInterface.?, "strafeRight", .{  });
             }
     };
 };

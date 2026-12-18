@@ -39,6 +39,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MotionGestureRecognizer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.MotionGestureRecognizer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     j2seMath: ?*J2SEMath = null,
     origin: ?*GPoint = null,
@@ -130,44 +132,44 @@ pub const MotionGestureRecognizer = struct {
         }
         _ = Inheritance.call(self.line.?, "setP1", .{ self.previous });
         _ = Inheritance.call(self.line.?, "setP2", .{ current });
-        const minimumMotionGesture: i32 = Inheritance.receiverOf(MotionGestureConfigurationFactory.getInstance().?, "getMinimumMotionGesture").getMinimumMotionGesture();
-        if (Inheritance.arithmetic(.less, Inheritance.call(self.j2seMath.?, "abs", .{ Inheritance.number(f32, self.line.?.getDeltaX()) }), minimumMotionGesture) and Inheritance.arithmetic(.less, Inheritance.call(self.j2seMath.?, "abs", .{ Inheritance.number(f32, self.line.?.getDeltaY()) }), minimumMotionGesture)) {
+        const minimumMotionGesture: i32 = Inheritance.call(MotionGestureConfigurationFactory.getInstance().?, "getMinimumMotionGesture", .{  });
+        if (Inheritance.arithmetic(.less, Inheritance.call(self.j2seMath.?, "abs", .{ Inheritance.number(f32, Inheritance.call(self.line.?, "getDeltaX", .{  })) }), minimumMotionGesture) and Inheritance.arithmetic(.less, Inheritance.call(self.j2seMath.?, "abs", .{ Inheritance.number(f32, Inheritance.call(self.line.?, "getDeltaY", .{  })) }), minimumMotionGesture)) {
             self.intermediate = current;
             return;
         }
-        const gradient: f64 = self.line.?.getGradient();
+        const gradient: f64 = Inheritance.call(self.line.?, "getGradient", .{  });
         const absGradient: f64 = Inheritance.number(f64, Inheritance.call(self.j2seMath.?, "abs", .{ @as(f32, @floatCast(gradient)) }));
         const conf: ?*MotionGestureConfiguration = Inheritance.upcast(?*MotionGestureConfiguration, MotionGestureConfigurationFactory.getInstance());
         const touchMotionGestureFactory: ?*TouchMotionGestureFactory = Inheritance.upcast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.getInstance());
         var newMotionGesture: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.fieldPointer(touchMotionGestureFactory.?, "NO_MOTION").*);
         var diagonalToleranceHigher: f64 = 12.0;
         var diagonalToleranceLower: f64 = 12.0;
-        if (conf.?.isDiagonalMotionGestureAllowed()) {
-            diagonalToleranceHigher = Inheritance.number(f64, (Inheritance.arithmetic(.subtract, 90, conf.?.getDiagonalTolerance())));
-            diagonalToleranceLower = Inheritance.number(f64, conf.?.getDiagonalTolerance());
+        if (Inheritance.call(conf.?, "isDiagonalMotionGestureAllowed", .{  })) {
+            diagonalToleranceHigher = Inheritance.number(f64, (Inheritance.arithmetic(.subtract, 90, Inheritance.call(conf.?, "getDiagonalTolerance", .{  }))));
+            diagonalToleranceLower = Inheritance.number(f64, Inheritance.call(conf.?, "getDiagonalTolerance", .{  }));
         }
         if (absGradient > Inheritance.number(f64, @tan(std.math.degreesToRadians(diagonalToleranceHigher)))) {
-            if (Inheritance.arithmetic(.greater, self.line.?.getDeltaY(), 0)) {
+            if (Inheritance.arithmetic(.greater, Inheritance.call(self.line.?, "getDeltaY", .{  }), 0)) {
                 newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "UP").*);
             } else {
                 newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "DOWN").*);
             }
         } else {
             if (absGradient < Inheritance.number(f64, @tan(std.math.degreesToRadians(diagonalToleranceLower)))) {
-                if (Inheritance.arithmetic(.greater, self.line.?.getDeltaX(), 0)) {
+                if (Inheritance.arithmetic(.greater, Inheritance.call(self.line.?, "getDeltaX", .{  }), 0)) {
                     newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "LEFT").*);
                 } else {
                     newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "RIGHT").*);
                 }
             } else {
                 if (gradient > 0.0) {
-                    if (Inheritance.arithmetic(.greater, self.line.?.getDeltaX(), 0)) {
+                    if (Inheritance.arithmetic(.greater, Inheritance.call(self.line.?, "getDeltaX", .{  }), 0)) {
                         newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "DIAGONAL_UP_LEFT").*);
                     } else {
                         newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "DIAGONAL_DOWN_RIGHT").*);
                     }
                 } else {
-                    if (Inheritance.arithmetic(.greater, self.line.?.getDeltaX(), 0)) {
+                    if (Inheritance.arithmetic(.greater, Inheritance.call(self.line.?, "getDeltaX", .{  }), 0)) {
                         newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "DIAGONAL_DOWN_LEFT").*);
                     } else {
                         newMotionGesture = Inheritance.upcast(@TypeOf(newMotionGesture), Inheritance.fieldPointer(touchMotionGestureFactory.?, "DIAGONAL_UP_RIGHT").*);

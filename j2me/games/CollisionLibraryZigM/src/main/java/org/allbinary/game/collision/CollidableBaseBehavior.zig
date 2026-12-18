@@ -92,7 +92,7 @@ pub const CollidableBaseBehavior = struct {
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, allbinaryCollidableLayer: ?*CollidableCompositeLayer) void {
         _ = ownerLayer;
         _ = allbinaryCollidableLayer;
-        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }).?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* }).?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name) }))) }; break :exception error.Exception; }});
+        { std.debug.print("java.lang.Exception: {s}\n", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "NOT_IMPLEMENTED").* }).?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* }).?, "append", .{ String.fromBytes(@as(*const Object.Class, @ptrCast(@alignCast(@as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))).?))).name) }))))}); return; }
     }
     
 

@@ -70,18 +70,18 @@ pub const SimultaneousCompoundRotationAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getFrame").getFrame();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getFrame", .{  });
     }
     
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getAnimationSize").getAnimationSize();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getAnimationSize", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getSize").getSize();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getSize", .{  });
     }
     
 
@@ -89,7 +89,7 @@ pub const SimultaneousCompoundRotationAnimation = struct {
         {
             var index: i32 = @as(i32, @intCast(self.animationInterfaceArray.len));
             while (value_N66532: { index -= 1; break :value_N66532 index; } >= 0) {
-            _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(index)].?, "previousFrame").previousFrame();
+            _ = Inheritance.call(self.animationInterfaceArray[@intCast(index)].?, "previousFrame", .{  });
             }
         }
     }
@@ -100,7 +100,7 @@ pub const SimultaneousCompoundRotationAnimation = struct {
         {
             var index: i32 = @as(i32, @intCast(self.animationInterfaceArray.len));
             while (value_N66677: { index -= 1; break :value_N66677 index; } >= 0) {
-            _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(index)].?, "nextFrame").nextFrame();
+            _ = Inheritance.call(self.animationInterfaceArray[@intCast(index)].?, "nextFrame", .{  });
             }
         }
     }
@@ -110,7 +110,7 @@ pub const SimultaneousCompoundRotationAnimation = struct {
         {
             var index: i32 = @as(i32, @intCast(self.animationInterfaceArray.len));
             while (value_N66833: { index -= 1; break :value_N66833 index; } >= 0) {
-            _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(index)].?, "previousRotation").previousRotation();
+            _ = Inheritance.call(self.animationInterfaceArray[@intCast(index)].?, "previousRotation", .{  });
             }
         }
     }
@@ -120,7 +120,7 @@ pub const SimultaneousCompoundRotationAnimation = struct {
         {
             var index: i32 = @as(i32, @intCast(self.animationInterfaceArray.len));
             while (value_N66978: { index -= 1; break :value_N66978 index; } >= 0) {
-            _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(index)].?, "nextRotation").nextRotation();
+            _ = Inheritance.call(self.animationInterfaceArray[@intCast(index)].?, "nextRotation", .{  });
             }
         }
     }
@@ -179,7 +179,7 @@ pub const SimultaneousCompoundRotationAnimation = struct {
     
 
     pub fn adjustFrameToAngle(self: *Self, newAngle: ?*Angle) void {
-        _ = Inheritance.call(self, "adjustFrame", .{ newAngle.?.getValue() });
+        _ = Inheritance.call(self, "adjustFrame", .{ Inheritance.call(newAngle.?, "getValue", .{  }) });
     }
     
 
@@ -194,7 +194,7 @@ pub const SimultaneousCompoundRotationAnimation = struct {
     
 
     pub fn getAngleInfoP(self: *Self) ?*AngleInfo {
-        return Inheritance.upcast(?*AngleInfo, Inheritance.receiver(self.animationInterfaceArray[@intCast(0)].?, "getAngleInfoP").getAngleInfoP());
+        return Inheritance.upcast(?*AngleInfo, Inheritance.call(self.animationInterfaceArray[@intCast(0)].?, "getAngleInfoP", .{  }));
     }
     
 

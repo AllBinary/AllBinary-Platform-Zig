@@ -50,11 +50,11 @@ pub const AllBinaryGameCanvasInterface = struct {
             }
             fn getLayerManager(interface_pointer: *anyopaque) ?*AllBinaryGameLayerManager {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.receiver(implementation, "getLayerManager").getLayerManager());
+                return Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.call(implementation, "getLayerManager", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DisplayableInterface.of(object).?.*, .toStringFn = Methods.toString, .getLayerManagerFn = Methods.getLayerManager };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = DisplayableInterface.of(object).?.*, .toStringFn = Methods.toString, .getLayerManagerFn = Methods.getLayerManager };
         return this;
     }
 };

@@ -27,6 +27,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const RaceTrackData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackData";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     tileSetImage: ?*Image = null,
     miniTileSetImage: ?*Image = null,
     cellWidth: i32 = 0,
@@ -48,7 +50,7 @@ pub const RaceTrackData = struct {
         this.miniCellHeight = 0;
         this.mapArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY_ARRAY").*;
         this.cellTypeIdToGeographicMapCellTypeArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
-        this.NO_OVER_PASSES_ARRAY = array_N66044: { const array_N66044_array = allocator.alloc(?*CellPosition, @intCast(0)) catch unreachable; @memset(array_N66044_array, null); break :array_N66044 array_N66044_array; };
+        this.NO_OVER_PASSES_ARRAY = array_N66044: { const array_N66044_array = Inheritance.allocateArray(?*CellPosition, @intCast(0)) catch unreachable; @memset(array_N66044_array, null); break :array_N66044 array_N66044_array; };
         this.overPassGeographicMapCellPositionArray = this.NO_OVER_PASSES_ARRAY;
         
     }

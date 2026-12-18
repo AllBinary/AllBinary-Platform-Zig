@@ -58,10 +58,10 @@ pub const LivesHudWidget = struct {
         Inheritance.construct(&this.base, "create4", .{ location, direction, 2, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* });
         this.initFields();
         this.lifeInterface = lifeInterface;
-        const size: i32 = Inheritance.number(i32, Inheritance.receiverOf(this.getLifeInterface().?, "getMaxlives").getMaxlives());
-        this.xArray = Inheritance.upcast(@TypeOf(this.xArray), array_N66110: { const array_N66110_array = allocator.alloc(i32, @intCast(size)) catch unreachable; @memset(array_N66110_array, 0); break :array_N66110 array_N66110_array; });
+        const size: i32 = Inheritance.number(i32, Inheritance.call(Inheritance.call(this, "getLifeInterface", .{  }).?, "getMaxlives", .{  }));
+        this.xArray = Inheritance.upcast(@TypeOf(this.xArray), array_N66110: { const array_N66110_array = Inheritance.allocateArray(i32, @intCast(size)) catch unreachable; @memset(array_N66110_array, 0); break :array_N66110 array_N66110_array; });
         this.animationInterface = animationInterface;
-        Inheritance.fieldPointer(this, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, this.lifeInterface.?.getMaxlives(), 16));
+        Inheritance.fieldPointer(this, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, Inheritance.call(this.lifeInterface.?, "getMaxlives", .{  }), 16));
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 16;
         Inheritance.bindOverrides(this);
     }
@@ -69,11 +69,11 @@ pub const LivesHudWidget = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
-        const maxLives: i32 = Inheritance.number(i32, Inheritance.receiverOf(self.getLifeInterface().?, "getMaxlives").getMaxlives());
+        const maxLives: i32 = Inheritance.number(i32, Inheritance.call(Inheritance.call(self, "getLifeInterface", .{  }).?, "getMaxlives", .{  }));
         {
             var index: i32 = 0;
             while (index < maxLives) : (index += 1) {
-            self.xArray[@intCast(index)] = Inheritance.receiver(self, "getX").getX() + (index * 16);
+            self.xArray[@intCast(index)] = Inheritance.call(self, "getX", .{  }) + (index * 16);
             }
         }
     }
@@ -94,9 +94,9 @@ pub const LivesHudWidget = struct {
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
         {
-            var index: i32 = Inheritance.number(i32, Inheritance.receiverOf(self.getLifeInterface().?, "get").get());
+            var index: i32 = Inheritance.number(i32, Inheritance.call(Inheritance.call(self, "getLifeInterface", .{  }).?, "get", .{  }));
             while (value_N66959: { index -= 1; break :value_N66959 index; } >= 0) {
-            _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, self.xArray[@intCast(index)], Inheritance.receiver(self, "getY").getY() });
+            _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, self.xArray[@intCast(index)], Inheritance.call(self, "getY", .{  }) });
             }
         }
     }

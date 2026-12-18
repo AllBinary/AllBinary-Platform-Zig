@@ -52,10 +52,19 @@ pub const BasePatrolAI = struct {
         SPEED = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 5 }));
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(BasicAI);
         staticInit();
     }
@@ -83,21 +92,21 @@ pub const BasePatrolAI = struct {
         Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
         this.maxDistance = Inheritance.upcast(@TypeOf(this.maxDistance), Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ BasePatrolAI.MAX_DISTANCE })));
-        this.currentDistance = this.maxDistance.?.intValue();
+        this.currentDistance = Inheritance.call(this.maxDistance.?, "intValue", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn update(self: *Self) void {
-        _ = self.updateTotalDistance();
-        _ = self.changeDirectionIfReachedPacingAreaMax();
+        _ = Inheritance.call(self, "updateTotalDistance", .{  });
+        _ = Inheritance.call(self, "changeDirectionIfReachedPacingAreaMax", .{  });
     }
     
 
     pub fn updateTotalDistance(self: *Self) void {
-        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
-        const velocityProperties: ?*BasicVelocityProperties = Inheritance.upcast(?*BasicVelocityProperties, velocityInterfaceCompositeInterface.?.getVelocityProperties());
-        self.xTotalDistance += Inheritance.receiverOf(velocityProperties.?.getVelocityXBasicDecimalP().?, "getScaled").getScaled();
+        const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, Inheritance.call(self, "getOwnerLayerInterface", .{  })));
+        const velocityProperties: ?*BasicVelocityProperties = Inheritance.upcast(?*BasicVelocityProperties, Inheritance.call(velocityInterfaceCompositeInterface.?, "getVelocityProperties", .{  }));
+        self.xTotalDistance += Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityXBasicDecimalP", .{  }).?, "getScaled", .{  });
     }
     
 
@@ -105,7 +114,7 @@ pub const BasePatrolAI = struct {
         const mathUtil: ?*MathUtil = Inheritance.upcast(?*MathUtil, MathUtil.getInstance());
         const totalDistance: i32 = Inheritance.call(mathUtil.?, "abs", .{ self.xTotalDistance });
         if (totalDistance > self.currentDistance) {
-            _ = self.nextDirection();
+            _ = Inheritance.call(self, "nextDirection", .{  });
         }
     }
     

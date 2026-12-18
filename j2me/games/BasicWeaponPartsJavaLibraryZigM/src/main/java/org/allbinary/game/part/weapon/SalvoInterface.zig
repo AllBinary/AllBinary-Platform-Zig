@@ -64,7 +64,7 @@ pub const SalvoInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .processFn = Methods.process, .processScoreFn = Methods.processScore };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .processFn = Methods.process, .processScoreFn = Methods.processScore };
         return this;
     }
 };

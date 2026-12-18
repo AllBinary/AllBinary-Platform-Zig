@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const FrictionData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.friction.FrictionData";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     const FRICTION_DENOMINATOR: i32 = 100;
     
 

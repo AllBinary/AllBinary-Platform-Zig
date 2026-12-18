@@ -58,8 +58,8 @@ pub const HealLayer = struct {
     
 
     pub fn visit(self: *Self, healthInterface: ?*HealthInterface) void {
-        if (healthInterface.?.isAlive()) {
-            _ = healthInterface.?.healMax();
+        if (Inheritance.call(healthInterface.?, "isAlive", .{  })) {
+            _ = Inheritance.call(healthInterface.?, "healMax", .{  });
         } else {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Heal attempt on dead: Does not currently occur"), self, String.literal("visit") });
         }

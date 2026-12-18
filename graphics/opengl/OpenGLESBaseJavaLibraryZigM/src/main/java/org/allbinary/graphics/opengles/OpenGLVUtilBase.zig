@@ -23,6 +23,8 @@ const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 pub const OpenGLVUtilBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLVUtilBase";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

@@ -52,7 +52,7 @@ pub const RTSLayerInfoPaintable = struct {
     
 
     pub fn update(self: *Self) void {
-        _ = Inheritance.receiver(self.initUpdatePaintable.?, "update").update();
+        _ = Inheritance.call(self.initUpdatePaintable.?, "update", .{  });
     }
     
 
@@ -67,7 +67,7 @@ pub const RTSLayerInfoPaintable = struct {
     
 
     pub fn updateRTSLayerInfoSelection(self: *Self, hudPaintable: ?*SelectionHudPaintable) void {
-        _ = Inheritance.receiver(hudPaintable.?, "updateSelectionInfo").updateSelectionInfo();
+        _ = Inheritance.call(hudPaintable.?, "updateSelectionInfo", .{  });
         self.initUpdatePaintable = Inheritance.upcast(@TypeOf(self.initUpdatePaintable), hudPaintable);
     }
 };

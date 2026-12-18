@@ -47,11 +47,11 @@ pub const HealthListenerInterface = struct {
             }
             fn onHealthChange(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onHealthChange").onHealthChange();
+                return Inheritance.call(implementation, "onHealthChange", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onHealthChangeFn = Methods.onHealthChange };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onHealthChangeFn = Methods.onHealthChange };
         return this;
     }
 };

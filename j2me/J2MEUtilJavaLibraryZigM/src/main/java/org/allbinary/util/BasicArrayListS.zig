@@ -44,7 +44,7 @@ pub const BasicArrayListS = struct {
         if (size < 0) {
             std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Init Size Exception: ") }).?, "appendint", .{ size }))) }; break :exception error.IllegalArgumentException; }});
         }
-        Inheritance.fieldPointer(this, "objectArray").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "objectArray").*), array_N65851: { const array_N65851_array = allocator.alloc(?Object, @intCast(size)) catch unreachable; @memset(array_N65851_array, null); break :array_N65851 array_N65851_array; });
+        Inheritance.fieldPointer(this, "objectArray").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "objectArray").*), array_N65851: { const array_N65851_array = Inheritance.allocateArray(?Object, @intCast(size)) catch unreachable; @memset(array_N65851_array, null); break :array_N65851 array_N65851_array; });
         Inheritance.bindOverrides(this);
     }
 };

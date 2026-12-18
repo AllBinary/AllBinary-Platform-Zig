@@ -23,6 +23,8 @@ const Runnable = @import("java/lang/Runnable.zig").Runnable;
 pub const AllBinaryRenderer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.android.view.AllBinaryRenderer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*AllBinaryRenderer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

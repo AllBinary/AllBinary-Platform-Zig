@@ -64,7 +64,7 @@ pub const Points20kPickedUpLayerInterfaceFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.pool = Inheritance.callStatic(PointsLayerCircularStaticPool, "create2", .{ Inheritance.callStatic(PointsLayerFactory, "create1", .{ Inheritance.arithmetic(.multiply, Inheritance.receiverOf(GameConfigurationUtil.getInstance().?, "getCompetitionValue").getCompetitionValue(), 20000) }), 1 });
+        this.pool = Inheritance.callStatic(PointsLayerCircularStaticPool, "create2", .{ Inheritance.callStatic(PointsLayerFactory, "create1", .{ Inheritance.arithmetic(.multiply, Inheritance.call(GameConfigurationUtil.getInstance().?, "getCompetitionValue", .{  }), 20000) }), 1 });
     }
     
 

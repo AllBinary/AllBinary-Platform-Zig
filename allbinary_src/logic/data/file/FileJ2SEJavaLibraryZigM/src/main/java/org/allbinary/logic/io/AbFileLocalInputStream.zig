@@ -39,7 +39,7 @@ pub const AbFileLocalInputStream = struct {
 
     pub fn jinit1(this: *Self, file: ?*AbFile) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create1", .{ Inheritance.receiverOf(Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }).?, "getPath").getPath() });
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.call(Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }).?, "getPath", .{  }) });
         Inheritance.bindOverrides(this);
     }
 };

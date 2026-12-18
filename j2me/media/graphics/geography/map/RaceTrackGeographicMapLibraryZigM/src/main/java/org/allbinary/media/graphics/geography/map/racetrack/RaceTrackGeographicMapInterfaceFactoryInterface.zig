@@ -63,7 +63,7 @@ pub const RaceTrackGeographicMapInterfaceFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getLevelInstanceFn = Methods.getLevelInstance, .getTrackInstanceFn = Methods.getTrackInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getLevelInstanceFn = Methods.getLevelInstance, .getTrackInstanceFn = Methods.getTrackInstance };
         return this;
     }
 };

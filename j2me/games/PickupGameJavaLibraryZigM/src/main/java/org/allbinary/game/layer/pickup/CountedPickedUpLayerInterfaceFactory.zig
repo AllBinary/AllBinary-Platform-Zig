@@ -82,8 +82,8 @@ pub const CountedPickedUpLayerInterfaceFactory = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ pickeUpLayerType, iconLayer, animationInterface });
         this.initFields();
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(CountedPickedUpLayerInterfaceFactoryPool.getInstance().?, "getList").getList());
-        this.id = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(CountedPickedUpLayerInterfaceFactoryPool.getInstance().?, "getList", .{  }));
+        this.id = Inheritance.call(list.?, "size", .{  });
         _ = Inheritance.call(list.?, "add", .{ this });
         Inheritance.bindOverrides(this);
     }

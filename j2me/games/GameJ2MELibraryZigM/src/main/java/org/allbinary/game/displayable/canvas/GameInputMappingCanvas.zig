@@ -114,7 +114,7 @@ pub const GameInputMappingCanvas = struct {
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         if (Object.isNull(helpPaintable)) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Help Paintable Exception") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Help Paintable Exception"))});
         }
         this.abeClientInformation = abeClientInformation;
         this.helpPaintable = Inheritance.upcast(@TypeOf(this.helpPaintable), Inheritance.cast(?*InputMappingHelpPaintable, helpPaintable));

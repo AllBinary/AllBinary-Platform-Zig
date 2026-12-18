@@ -25,6 +25,8 @@ const NoHighScoresFactory = @import("org/allbinary/game/score/NoHighScoresFactor
 pub const LastFetchHighScoresFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.LastFetchHighScoresFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     highScoresArray: []?*HighScores = &.{},
     var instance: ?Object = null;
 

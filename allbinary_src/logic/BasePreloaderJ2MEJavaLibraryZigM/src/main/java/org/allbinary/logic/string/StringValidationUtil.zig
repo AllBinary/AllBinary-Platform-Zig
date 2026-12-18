@@ -24,6 +24,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const StringValidationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.string.StringValidationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     stringUtil: ?*StringUtil = null,
     tsUtil: ?*TsUtil = null,
     var instance: ?*StringValidationUtil = null;
@@ -89,7 +91,7 @@ pub const StringValidationUtil = struct {
         var numberOfDecimalPoints: i32 = 0;
         {
             var index: i32 = 0;
-            while (index < value.?.length()) : (index += 1) {
+            while (index < Inheritance.call(value.?, "length", .{  })) : (index += 1) {
             const digit: u16 = Inheritance.call(value.?, "charAt", .{ index });
             if (!Inheritance.call(self, "isNumberFromChar", .{ digit }) and digit != '.') {
                 return false;
@@ -117,7 +119,7 @@ pub const StringValidationUtil = struct {
 
     pub fn isValidRequired(self: *Self, value: ?*String, min: i32, max: i32) bool {
         _ = &self;
-        if (value.?.length() < min or value.?.length() > max) {
+        if (Inheritance.call(value.?, "length", .{  }) < min or Inheritance.call(value.?, "length", .{  }) > max) {
             return false;
         }
         return true;
@@ -125,7 +127,7 @@ pub const StringValidationUtil = struct {
     
 
     pub fn isValidRequiredNumber(self: *Self, value: ?*String, min: i32, max: i32) bool {
-        if (Inheritance.call(self, "isEmpty", .{ value }) or value.?.length() < min or value.?.length() > max) {
+        if (Inheritance.call(self, "isEmpty", .{ value }) or Inheritance.call(value.?, "length", .{  }) < min or Inheritance.call(value.?, "length", .{  }) > max) {
             return false;
         }
         if (!Inheritance.call(self, "isNumber", .{ value })) {
@@ -137,8 +139,8 @@ pub const StringValidationUtil = struct {
 
     pub fn isValidNotRequired(self: *Self, value: ?*String, min: i32, max: i32) bool {
         _ = &self;
-        if (value.?.length() > 0) {
-            if (value.?.length() < min or value.?.length() > max) {
+        if (Inheritance.call(value.?, "length", .{  }) > 0) {
+            if (Inheritance.call(value.?, "length", .{  }) < min or Inheritance.call(value.?, "length", .{  }) > max) {
                 return false;
             }
         }
@@ -147,8 +149,8 @@ pub const StringValidationUtil = struct {
     
 
     pub fn isValidNotRequiredNumber(self: *Self, value: ?*String, min: i32, max: i32) bool {
-        if (value.?.length() > 0) {
-            if (Inheritance.call(self.tsUtil.?, "compareTo", .{ value, Inheritance.fieldPointer(self.stringUtil.?, "NULL_STRING").* }) == 0 or value.?.length() < min or value.?.length() > max) {
+        if (Inheritance.call(value.?, "length", .{  }) > 0) {
+            if (Inheritance.call(self.tsUtil.?, "compareTo", .{ value, Inheritance.fieldPointer(self.stringUtil.?, "NULL_STRING").* }) == 0 or Inheritance.call(value.?, "length", .{  }) < min or Inheritance.call(value.?, "length", .{  }) > max) {
                 return false;
             }
             if (!Inheritance.call(self, "isNumber", .{ value })) {

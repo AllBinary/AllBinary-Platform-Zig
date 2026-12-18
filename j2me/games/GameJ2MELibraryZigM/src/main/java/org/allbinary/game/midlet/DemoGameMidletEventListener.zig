@@ -60,11 +60,11 @@ pub const DemoGameMidletEventListener = struct {
             }
             fn onDemoStart(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onDemoStart").onDemoStart();
+                return Inheritance.call(implementation, "onDemoStart", .{  });
             }
             fn onGameStart(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onGameStart").onGameStart();
+                return Inheritance.call(implementation, "onGameStart", .{  });
             }
             fn onDemoGameMidletEvent(interface_pointer: *anyopaque, demoGameMidletEvent: ?*DemoGameMidletEvent) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -72,7 +72,7 @@ pub const DemoGameMidletEventListener = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onDemoStartFn = Methods.onDemoStart, .onGameStartFn = Methods.onGameStart, .onDemoGameMidletEventFn = Methods.onDemoGameMidletEvent };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onDemoStartFn = Methods.onDemoStart, .onGameStartFn = Methods.onGameStart, .onDemoGameMidletEventFn = Methods.onDemoGameMidletEvent };
         return this;
     }
 };

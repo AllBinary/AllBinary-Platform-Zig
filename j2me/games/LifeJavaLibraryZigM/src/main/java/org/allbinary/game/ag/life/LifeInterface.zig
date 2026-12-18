@@ -77,7 +77,7 @@ pub const LifeInterface = struct {
             }
             fn get(interface_pointer: *anyopaque) i16 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "get").get();
+                return Inheritance.call(implementation, "get", .{  });
             }
             fn set(interface_pointer: *anyopaque, lives: i16) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -85,7 +85,7 @@ pub const LifeInterface = struct {
             }
             fn reset(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "reset").reset();
+                return Inheritance.call(implementation, "reset", .{  });
             }
             fn add(interface_pointer: *anyopaque, lives: i16) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -97,15 +97,15 @@ pub const LifeInterface = struct {
             }
             fn getMaxlives(interface_pointer: *anyopaque) i16 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getMaxlives").getMaxlives();
+                return Inheritance.call(implementation, "getMaxlives", .{  });
             }
             fn isAlive(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isAlive").isAlive();
+                return Inheritance.call(implementation, "isAlive", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getFn = Methods.get, .setFn = Methods.set, .resetFn = Methods.reset, .addFn = Methods.add, .deathsFn = Methods.deaths, .getMaxlivesFn = Methods.getMaxlives, .isAliveFn = Methods.isAlive };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getFn = Methods.get, .setFn = Methods.set, .resetFn = Methods.reset, .addFn = Methods.add, .deathsFn = Methods.deaths, .getMaxlivesFn = Methods.getMaxlives, .isAliveFn = Methods.isAlive };
         return this;
     }
 };

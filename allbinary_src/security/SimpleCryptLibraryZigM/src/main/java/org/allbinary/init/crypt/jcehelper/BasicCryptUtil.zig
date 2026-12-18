@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicCryptUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.init.crypt.jcehelper.BasicCryptUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     tsUtil: ?*TsUtil = null,
     XML_START: ?*String = null,
@@ -87,13 +89,13 @@ pub const BasicCryptUtil = struct {
         const buffer: ?*ByteArrayOutputStream = ByteArrayOutputStream.create();
         var ch: i32 = 0;
         while (true) {
-            ch = inputStream.?.read();
+            ch = Inheritance.call(inputStream.?, "read", .{  });
             if (ch == -1) {
                 break;
             }
             _ = Inheritance.call(buffer.?, "write", .{ ch });
         }
-        const decrypted: []i8 = Inheritance.call(cryptInterface.?, "decrypt", .{ buffer.?.toByteArray() });
+        const decrypted: []i8 = Inheritance.call(cryptInterface.?, "decrypt", .{ Inheritance.call(buffer.?, "toByteArray", .{  }) });
         var decryptedString: ?*String = Inheritance.callStatic(String, "create1", .{ decrypted });
         const index: i32 = Inheritance.call(decryptedString.?, "indexOf", .{ self.XML_START });
         if (index > 0) {

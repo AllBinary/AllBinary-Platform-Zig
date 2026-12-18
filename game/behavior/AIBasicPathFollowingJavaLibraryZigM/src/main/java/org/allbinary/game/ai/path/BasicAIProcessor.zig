@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicAIProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ai.path.BasicAIProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     geographicMapCellHistory: ?*GeographicMapCellHistory = null,
     geographicMapCellPositionBasicArrayList: ?*BasicArrayList = null,
@@ -68,29 +70,29 @@ pub const BasicAIProcessor = struct {
         this.geographicMapCellPathHistoryInfo = geographicMapCellPathHistoryInfo;
         _ = Inheritance.call(this, "setName", .{ name });
         _ = Inheritance.call(this, "setNewPath", .{ geographicMapCellHistory, chosenPathList });
-        this.basicAI = Inheritance.callStatic(BasicDirectionAIHelper, "create2", .{ this.getName(), angleInfo });
+        this.basicAI = Inheritance.callStatic(BasicDirectionAIHelper, "create2", .{ Inheritance.call(this, "getName", .{  }), angleInfo });
     }
     
 
     pub fn setNewPath(self: *Self, geographicMapCellHistory: ?*GeographicMapCellHistory, chosenPathList: ?*BasicArrayList) void {
         _ = Inheritance.call(self, "setGeographicMapCellHistory", .{ geographicMapCellHistory });
         self.geographicMapCellPositionBasicArrayList = chosenPathList;
-        _ = self.init();
+        _ = Inheritance.call(self, "init", .{  });
     }
     
 
     pub fn init(self: *Self) void {
         self.geographicMapCellPathHistoryInfo = GeographicMapCellPathHistoryInfo.create();
-        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setPreviousOnPathGeographicMapCellPosition", .{ Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "get", .{ self.geographicMapCellPositionBasicArrayList.?.size() - 1 })) });
-        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setNextOnPathGeographicMapCellPosition", .{ Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "get", .{ self.geographicMapCellPositionBasicArrayList.?.size() - 1 })) });
-        _ = self.update();
+        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setPreviousOnPathGeographicMapCellPosition", .{ Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "get", .{ Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "size", .{  }) - 1 })) });
+        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setNextOnPathGeographicMapCellPosition", .{ Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "get", .{ Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "size", .{  }) - 1 })) });
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     // throws Exception
     pub fn goTowardNextChosenOnPathPosition(self: *Self, currentGeographicMapCellPosition: ?*GeographicMapCellPosition) i32 {
         var keyDirection: i32 = -1;
-        const goToGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, self.geographicMapCellPathHistoryInfo.?.getNextChosenOnPathGeographicMapCellPosition());
+        const goToGeographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "getNextChosenOnPathGeographicMapCellPosition", .{  }));
         var geographicMapDirectionData: ?*Direction = Inheritance.upcast(?*Direction, Inheritance.call(self.geographicMapDirectionUtil.?, "getDirectionFromCellPositionToAdjacentCellPosition", .{ currentGeographicMapCellPosition, goToGeographicMapCellPosition }));
         if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(DirectionFactory.getInstance().?, "NOT_BORDERED_WITH").*)) {
             geographicMapDirectionData = Inheritance.upcast(@TypeOf(geographicMapDirectionData), Inheritance.call(self.geographicMapDirectionUtil.?, "getDirectionFromCellPositionToCellPosition", .{ currentGeographicMapCellPosition, goToGeographicMapCellPosition }));
@@ -101,8 +103,8 @@ pub const BasicAIProcessor = struct {
     
 
     pub fn update(self: *Self) void {
-        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setNextUnvisitedOnPathGeographicMapCellPosition", .{ Inheritance.receiverOf(self.getGeographicMapCellHistory().?, "getFirstUnvisited").getFirstUnvisited() });
-        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setNextChosenOnPathGeographicMapCellPosition", .{ self.geographicMapCellPathHistoryInfo.?.getNextUnvisitedOnPathGeographicMapCellPosition() });
+        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setNextUnvisitedOnPathGeographicMapCellPosition", .{ Inheritance.call(Inheritance.call(self, "getGeographicMapCellHistory", .{  }).?, "getFirstUnvisited", .{  }) });
+        _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setNextChosenOnPathGeographicMapCellPosition", .{ Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "getNextUnvisitedOnPathGeographicMapCellPosition", .{  }) });
     }
     
 
@@ -111,7 +113,7 @@ pub const BasicAIProcessor = struct {
         _ = myManager;
         var keyDirection: i32 = -1;
         if (Inheritance.call(self.geographicMapCellPositionBasicArrayList.?, "contains", .{ currentGeographicMapCellPosition })) {
-            _ = self.update();
+            _ = Inheritance.call(self, "update", .{  });
             keyDirection = Inheritance.call(self, "goTowardNextChosenOnPathPosition", .{ currentGeographicMapCellPosition });
             _ = Inheritance.call(self.geographicMapCellPathHistoryInfo.?, "setPreviousOnPathGeographicMapCellPosition", .{ currentGeographicMapCellPosition });
         } else {

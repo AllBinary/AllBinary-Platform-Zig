@@ -37,6 +37,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const WaypointBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.waypoint.WaypointBase";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ EventListenerInterface };
+    jdynamic: ?Object = null,
     connectedWaypointList: ?*BasicArrayList = null,
     sound: ?*Sound = null,
     allBinaryGameLayerManagerP: ?*AllBinaryGameLayerManager = null,
@@ -48,10 +51,19 @@ pub const WaypointBase = struct {
         NULL_WAYPOINT_BASE = Inheritance.callStatic(WaypointBase, "create1", .{ NoSound.getInstance() });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

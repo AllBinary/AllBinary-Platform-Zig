@@ -73,13 +73,13 @@ pub const HealthIncludingLifeBar = struct {
         this.life = life;
         this.healthInterface = Inheritance.upcast(@TypeOf(this.healthInterface), healthInterface);
         _ = Inheritance.call(this.healthInterface.?, "addListener", .{ this });
-        _ = this.onHealthChange();
+        _ = Inheritance.call(this, "onHealthChange", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn onHealthChange(self: *Self) void {
-        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ Inheritance.divide((Inheritance.arithmetic(.multiply, (Inheritance.plus(self.healthInterface.?.getHealth(), (Inheritance.arithmetic(.multiply, self.healthInterface.?.getMaxHealth(), self.life.?.get())))), Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth())), (Inheritance.plus(self.healthInterface.?.getMaxHealth(), (Inheritance.arithmetic(.multiply, self.healthInterface.?.getMaxHealth(), self.life.?.getStartLives()))))) });
+        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ Inheritance.divide((Inheritance.arithmetic(.multiply, (Inheritance.plus(Inheritance.call(self.healthInterface.?, "getHealth", .{  }), (Inheritance.arithmetic(.multiply, Inheritance.call(self.healthInterface.?, "getMaxHealth", .{  }), Inheritance.call(self.life.?, "get", .{  }))))), Inheritance.call(self.allbinaryLayer.?, "getWidth", .{  }))), (Inheritance.plus(Inheritance.call(self.healthInterface.?, "getMaxHealth", .{  }), (Inheritance.arithmetic(.multiply, Inheritance.call(self.healthInterface.?, "getMaxHealth", .{  }), Inheritance.call(self.life.?, "getStartLives", .{  })))))) });
     }
     
 

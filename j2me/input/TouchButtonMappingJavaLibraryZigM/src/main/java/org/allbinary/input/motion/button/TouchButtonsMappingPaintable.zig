@@ -43,7 +43,7 @@ pub const TouchButtonsMappingPaintable = struct {
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         
-        this.paintableTable = array_N65860: { const array_N65860_array = allocator.alloc([]?*Paintable, @intCast(0)) catch unreachable; for (array_N65860_array) |*array_N65860_row| { array_N65860_row.* = allocator.alloc(?*Paintable, @intCast(0)) catch unreachable; @memset(array_N65860_row.*, null); } break :array_N65860 array_N65860_array; };
+        this.paintableTable = array_N65860: { const array_N65860_array = Inheritance.allocateArray([]?*Paintable, @intCast(0)) catch unreachable; for (array_N65860_array) |*array_N65860_row| { array_N65860_row.* = Inheritance.allocateArray(?*Paintable, @intCast(0)) catch unreachable; @memset(array_N65860_row.*, null); } break :array_N65860 array_N65860_array; };
         this.touchButtonLocationHelper = TouchButtonLocationHelper.create();
     }
     
@@ -60,15 +60,15 @@ pub const TouchButtonsMappingPaintable = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        this.foregroundColor = basicColor.?.intValue();
-        _ = this.init();
+        this.foregroundColor = Inheritance.call(basicColor.?, "intValue", .{  });
+        _ = Inheritance.call(this, "init", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn init(self: *Self) void {
         { // try
-            self.paintableTable = Inheritance.upcast(@TypeOf(self.paintableTable), self.createPaintableTable());
+            self.paintableTable = Inheritance.upcast(@TypeOf(self.paintableTable), Inheritance.call(self, "createPaintableTable", .{  }));
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -78,9 +78,9 @@ pub const TouchButtonsMappingPaintable = struct {
 
     // throws Exception
     pub fn createPaintableTable(self: *Self) [][]?*Paintable {
-        const totalColumns: i32 = self.touchButtonLocationHelper.?.getTotalColumns();
-        const totalRows: i32 = self.touchButtonLocationHelper.?.getTotalRows();
-        const paintableTable: [][]?*Paintable = array_N66359: { const array_N66359_array = allocator.alloc([]?*Paintable, @intCast(totalColumns)) catch unreachable; for (array_N66359_array) |*array_N66359_row| { array_N66359_row.* = allocator.alloc(?*Paintable, @intCast(totalRows)) catch unreachable; @memset(array_N66359_row.*, null); } break :array_N66359 array_N66359_array; };
+        const totalColumns: i32 = Inheritance.call(self.touchButtonLocationHelper.?, "getTotalColumns", .{  });
+        const totalRows: i32 = Inheritance.call(self.touchButtonLocationHelper.?, "getTotalRows", .{  });
+        const paintableTable: [][]?*Paintable = array_N66359: { const array_N66359_array = Inheritance.allocateArray([]?*Paintable, @intCast(totalColumns)) catch unreachable; for (array_N66359_array) |*array_N66359_row| { array_N66359_row.* = Inheritance.allocateArray(?*Paintable, @intCast(totalRows)) catch unreachable; @memset(array_N66359_row.*, null); } break :array_N66359 array_N66359_array; };
         const cellPositionFactory: ?*CellPositionFactory = Inheritance.upcast(?*CellPositionFactory, CellPositionFactory.getInstance());
         const commonButtons: ?*CommonButtons = Inheritance.upcast(?*CommonButtons, CommonButtons.getInstance());
         {
@@ -89,7 +89,7 @@ pub const TouchButtonsMappingPaintable = struct {
             {
                 var rowIndex: i32 = totalRows - 1;
                 while (rowIndex >= 0) : (rowIndex -= 1) {
-                self.paintableTable[@intCast(index)][@intCast(rowIndex)] = Inheritance.upcast(@TypeOf(self.paintableTable[@intCast(index)][@intCast(rowIndex)]), Inheritance.callStatic(TouchButton, "createButton", .{ Inheritance.fieldPointer(BasicTouchInputFactory.getInstance().?, "NONE").*, TouchButtonBlankResource.getInstance(), Inheritance.fieldPointer(commonButtons.?, "NORMAL_BUTTON").*, Inheritance.call(cellPositionFactory.?, "getInstanceColRow", .{ index, rowIndex }), self.touchButtonLocationHelper.?.getColumnsRemainderHalf(), self.touchButtonLocationHelper.?.getRowsRemainderHalf() }));
+                self.paintableTable[@intCast(index)][@intCast(rowIndex)] = Inheritance.upcast(@TypeOf(self.paintableTable[@intCast(index)][@intCast(rowIndex)]), Inheritance.callStatic(TouchButton, "createButton", .{ Inheritance.fieldPointer(BasicTouchInputFactory.getInstance().?, "NONE").*, TouchButtonBlankResource.getInstance(), Inheritance.fieldPointer(commonButtons.?, "NORMAL_BUTTON").*, Inheritance.call(cellPositionFactory.?, "getInstanceColRow", .{ index, rowIndex }), Inheritance.call(self.touchButtonLocationHelper.?, "getColumnsRemainderHalf", .{  }), Inheritance.call(self.touchButtonLocationHelper.?, "getRowsRemainderHalf", .{  }) }));
                 }
             }
             }
@@ -99,8 +99,8 @@ pub const TouchButtonsMappingPaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const totalColumns: i32 = self.touchButtonLocationHelper.?.getTotalColumns();
-        const totalRows: i32 = self.touchButtonLocationHelper.?.getTotalRows();
+        const totalColumns: i32 = Inheritance.call(self.touchButtonLocationHelper.?, "getTotalColumns", .{  });
+        const totalRows: i32 = Inheritance.call(self.touchButtonLocationHelper.?, "getTotalRows", .{  });
         {
             var index: i32 = totalColumns - 1;
             while (index >= 0) : (index -= 1) {

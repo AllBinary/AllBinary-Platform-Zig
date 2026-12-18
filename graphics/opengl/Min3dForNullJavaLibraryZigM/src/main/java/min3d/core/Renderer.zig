@@ -71,7 +71,7 @@ pub const Renderer = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onSurfaceCreatedFn = Methods.onSurfaceCreated, .onSurfaceChangedFn = Methods.onSurfaceChanged, .onDrawFrameFn = Methods.onDrawFrame };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onSurfaceCreatedFn = Methods.onSurfaceCreated, .onSurfaceChangedFn = Methods.onSurfaceChanged, .onDrawFrameFn = Methods.onDrawFrame };
         return this;
     }
 };

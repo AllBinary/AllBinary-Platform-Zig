@@ -24,6 +24,8 @@ const Long = @import("java/lang/Long.zig").Long;
 pub const BasicDecimal = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.BasicDecimal";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     units: i64 = 0,
     scaled: i32 = 0,
     factor: i32 = 0,
@@ -61,7 +63,7 @@ pub const BasicDecimal = struct {
 
     pub fn createBigDecimal(bigDecimal: ?*BasicDecimal) ?*BasicDecimal {
         Self.jclinit();
-        return Inheritance.callStatic(BasicDecimal, "create1", .{ bigDecimal.?.getUnscaled() });
+        return Inheritance.callStatic(BasicDecimal, "create1", .{ Inheritance.call(bigDecimal.?, "getUnscaled", .{  }) });
     }
     
 
@@ -78,97 +80,97 @@ pub const BasicDecimal = struct {
         _ = &this;
         this.initFields();
         this.units = units;
-        _ = this.updateScaled();
+        _ = Inheritance.call(this, "updateScaled", .{  });
     }
     
 
     pub fn setint(self: *Self, value: i32) void {
         self.units = Inheritance.number(i64, value);
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn setlong(self: *Self, value: i64) void {
         self.units = value;
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn set(self: *Self, bigDecimal: ?*BasicDecimal) void {
-        self.units = bigDecimal.?.getUnscaled();
-        _ = self.updateScaled();
+        self.units = Inheritance.call(bigDecimal.?, "getUnscaled", .{  });
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn addint(self: *Self, value: i32) void {
         self.units = self.units + Inheritance.number(i64, value);
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn addlong(self: *Self, value: i64) void {
         self.units = self.units + value;
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn add(self: *Self, bigDecimal: ?*BasicDecimal) void {
-        self.units = self.units + bigDecimal.?.getUnscaled();
-        _ = self.updateScaled();
+        self.units = self.units + Inheritance.call(bigDecimal.?, "getUnscaled", .{  });
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn subtractint(self: *Self, value: i32) void {
         self.units = self.units - Inheritance.number(i64, value);
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn subtractlong(self: *Self, value: i64) void {
         self.units = self.units - value;
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn subtract(self: *Self, bigDecimal: ?*BasicDecimal) void {
-        self.units = Inheritance.arithmetic(.subtract, self.units, bigDecimal.?.getUnscaled());
-        _ = self.updateScaled();
+        self.units = Inheritance.arithmetic(.subtract, self.units, Inheritance.call(bigDecimal.?, "getUnscaled", .{  }));
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn multiplyint(self: *Self, value: i32) void {
         self.units = self.units * Inheritance.number(i64, value);
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn multiplylong(self: *Self, value: i64) void {
         self.units = self.units * value;
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn multiply(self: *Self, bigDecimal: ?*BasicDecimal) void {
-        self.units = Inheritance.arithmetic(.multiply, self.units, bigDecimal.?.getUnscaled());
-        _ = self.updateScaled();
+        self.units = Inheritance.arithmetic(.multiply, self.units, Inheritance.call(bigDecimal.?, "getUnscaled", .{  }));
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn divideint(self: *Self, value: i32) void {
         self.units = @divTrunc(self.units, Inheritance.number(i64, value));
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn dividelong(self: *Self, value: i64) void {
         self.units = @divTrunc(self.units, value);
-        _ = self.updateScaled();
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 
     pub fn divide(self: *Self, bigDecimal: ?*BasicDecimal) void {
-        self.units = @divTrunc(self.units, bigDecimal.?.getUnscaled());
-        _ = self.updateScaled();
+        self.units = @divTrunc(self.units, Inheritance.call(bigDecimal.?, "getUnscaled", .{  }));
+        _ = Inheritance.call(self, "updateScaled", .{  });
     }
     
 

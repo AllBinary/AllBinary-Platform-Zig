@@ -23,6 +23,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const TouchJ2ME = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.TouchJ2ME";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

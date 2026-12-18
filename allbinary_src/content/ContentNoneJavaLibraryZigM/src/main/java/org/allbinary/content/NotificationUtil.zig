@@ -23,6 +23,8 @@ const Command = @import("javax/microedition/lcdui/Command.zig").Command;
 pub const NotificationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.content.NotificationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: ?*NotificationUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

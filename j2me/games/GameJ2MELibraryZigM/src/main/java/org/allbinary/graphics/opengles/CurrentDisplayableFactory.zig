@@ -46,6 +46,8 @@ const OpenGLFeatureFactory = @import("org/allbinary/graphics/opengles/OpenGLFeat
 pub const CurrentDisplayableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.CurrentDisplayableFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     canvasStrings: ?*CanvasStrings = null,
     stringUtil: ?*StringUtil = null,
@@ -146,7 +148,7 @@ pub const CurrentDisplayableFactory = struct {
 
     pub fn setOpenGlReadydisplayable(self: *Self, openGlReadydisplayable: ?*Displayable) void {
         self.openGlReadydisplayable = openGlReadydisplayable;
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
@@ -159,7 +161,7 @@ pub const CurrentDisplayableFactory = struct {
         _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.RUNNABLE }).?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ runnable }) }))), self, self.SET_RUNNABLE });
         self.runnable = runnable;
         if (!Object.same(self.usedRunnable, self.runnable)) {
-            _ = self.update();
+            _ = Inheritance.call(self, "update", .{  });
         } else {
             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.RUNNABLE_WAS_ALREADY_IN_USE }).?, "append", .{ Inheritance.call(self.stringUtil.?, "toString", .{ runnable }) }))), self, self.SET_RUNNABLE });
         }

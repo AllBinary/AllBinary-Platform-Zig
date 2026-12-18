@@ -108,7 +108,7 @@ pub const ResourceUtil = struct {
         if (Object.isNull(inputStream)) {
             inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(self, "getResourceAsStreamAtStart", .{ resource, 1 }));
             if (Object.isNull(inputStream)) {
-                std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
+                std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))))});
             }
         }
         return Inheritance.upcast(?*InputStream, inputStream);

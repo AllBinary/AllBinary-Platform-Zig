@@ -23,7 +23,9 @@ const ScalableListener = @import("org/allbinary/graphics/displayable/ScalableLis
 pub const BaseScalable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.BaseScalable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ScalableListener };
+    jdynamic: ?Object = null,
     // Implements ScalableListener
 
     pub fn create() *Self {

@@ -60,9 +60,9 @@ pub const StartIntermissionProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        if (Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self.gameCanvas.?, "getStartIntermissionInterface").getStartIntermissionInterface().?, "getTimeDelayHelper").getTimeDelayHelper().?, "isElapsedTNT", .{ self.WAIT })) {
+        if (Inheritance.call(Inheritance.call(Inheritance.call(self.gameCanvas.?, "getStartIntermissionInterface", .{  }).?, "getTimeDelayHelper", .{  }).?, "isElapsedTNT", .{ self.WAIT })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Intermission End"), self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
-            _ = Inheritance.call(Inheritance.receiver(self.gameCanvas.?, "getStartIntermissionInterface").getStartIntermissionInterface().?, "setEnabled", .{ false });
+            _ = Inheritance.call(Inheritance.call(self.gameCanvas.?, "getStartIntermissionInterface", .{  }).?, "setEnabled", .{ false });
         }
     }
 };

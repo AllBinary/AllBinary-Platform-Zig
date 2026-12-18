@@ -81,8 +81,8 @@ pub const BaseGameBehavior = struct {
     // throws Exception
     pub fn init(self: *Self) void {
         _ = &self;
-        const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.receiverOf(GameAdStateFactory.getInstance().?, "getCurrentInstance").getCurrentInstance());
-        _ = Inheritance.receiver(gameAdState.?, "playingAdState").playingAdState();
+        const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.call(GameAdStateFactory.getInstance().?, "getCurrentInstance", .{  }));
+        _ = Inheritance.call(gameAdState.?, "playingAdState", .{  });
     }
     
 
@@ -109,48 +109,48 @@ pub const BaseGameBehavior = struct {
     // throws Exception
     pub fn updateTouch(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateTouch2").updateTouch2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "updateTouch2", .{  });
     }
     
 
     // throws Exception
     pub fn updateScreenButtonPaintable(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateScreenButtonPaintable2").updateScreenButtonPaintable2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "updateScreenButtonPaintable2", .{  });
     }
     
 
     // throws Exception
     pub fn setGameState(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateGameState").updateGameState();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "updateGameState", .{  });
     }
     
 
     pub fn removeAllGameKeyInputListeners(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "removeAllGameKeyInputListeners2").removeAllGameKeyInputListeners2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "removeAllGameKeyInputListeners2", .{  });
     }
     
 
     // throws Exception
     pub fn updateEndGameProcessor(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "updateEndGameProcessor2").updateEndGameProcessor2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "updateEndGameProcessor2", .{  });
     }
     
 
     // throws Exception
     pub fn buildGame(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "buildGame2").buildGame2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "buildGame2", .{  });
     }
     
 
     // throws Exception
     pub fn run(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "run2").run2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "run2", .{  });
     }
     
 

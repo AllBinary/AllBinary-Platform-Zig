@@ -100,8 +100,8 @@ pub const DestroyedEventHandler = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -117,7 +117,7 @@ pub const DestroyedEventHandler = struct {
     // throws Exception
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66586: { index -= 1; break :value_N66586 index; } >= 0) {
             { // try
                 const collidableDestroyableDamageableLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));

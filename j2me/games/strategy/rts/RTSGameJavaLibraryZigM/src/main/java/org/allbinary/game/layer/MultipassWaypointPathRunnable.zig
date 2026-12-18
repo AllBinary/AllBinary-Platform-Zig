@@ -36,6 +36,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const MultipassWaypointPathRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.MultipassWaypointPathRunnable";
+    pub const java_numeric_methods = .{ .{ "reset2", "reset2" }, };
     base: WaypointPathRunnableBase = undefined,
     logUtil: ?*LogUtil = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
@@ -54,11 +55,11 @@ pub const MultipassWaypointPathRunnable = struct {
         this.basicArrayListUtil = Inheritance.upcast(?*BasicArrayListUtil, BasicArrayListUtil.getInstance());
         this.multipassState = MultipassState.create();
         this.done = false;
-        this.list = Inheritance.upcast(?*BasicArrayList, this.basicArrayListUtil.?.getImmutableInstance());
+        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.call(this.basicArrayListUtil.?, "getImmutableInstance", .{  }));
         this.pathFindingInfo = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
-        this.FIRST_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.withOuter(Inheritance.callStatic(FirstRunnable, "create1", .{ this }), this));
-        this.SECOND_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.withOuter(Inheritance.callStatic(SecondRunnable, "create1", .{ this }), this));
-        this.END_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.withOuter(Inheritance.callStatic(EndRunnable, "create1", .{ this }), this));
+        this.FIRST_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.createInner(FirstRunnable, "create1", .{ this }, this));
+        this.SECOND_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.createInner(SecondRunnable, "create1", .{ this }, this));
+        this.END_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.createInner(EndRunnable, "create1", .{ this }, this));
         this.ALREADY_ENDED_RUNNABLE = Inheritance.upcast(?*Runnable, Inheritance.upcast(?*ARunnable, Anonymous1.create(this)));
         this.currentPassRunnable = this.FIRST_RUNNABLE;
     }
@@ -83,7 +84,7 @@ pub const MultipassWaypointPathRunnable = struct {
     pub fn setRunning(self: *Self, isRunning: bool) void {
         Inheritance.fieldPointer(self, "runningP").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "runningP").*), isRunning);
         if (Inheritance.fieldPointer(self, "runningP").*) {
-            _ = self.reset();
+            _ = Inheritance.call(self, "reset", .{  });
             self.done = false;
         }
     }
@@ -92,7 +93,7 @@ pub const MultipassWaypointPathRunnable = struct {
     pub fn run(self: *Self) void {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
         { // try
-            _ = self.currentPassRunnable.?.run();
+            _ = Inheritance.call(self.currentPassRunnable.?, "run", .{  });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -110,7 +111,7 @@ pub const MultipassWaypointPathRunnable = struct {
     
 
     pub fn finish(self: *Self) void {
-        _ = self.reset2();
+        _ = Inheritance.call(self, "reset2", .{  });
         self.currentPassRunnable = self.ALREADY_ENDED_RUNNABLE;
         self.done = true;
     }
@@ -122,7 +123,7 @@ pub const MultipassWaypointPathRunnable = struct {
     
 
     pub fn reset(self: *Self) void {
-        _ = self.reset2();
+        _ = Inheritance.call(self, "reset2", .{  });
         self.currentPassRunnable = self.FIRST_RUNNABLE;
         self.done = false;
     }
@@ -130,17 +131,17 @@ pub const MultipassWaypointPathRunnable = struct {
 
     pub fn processFirstRunnable(self: *Self) void {
         { // try
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper").getWaypointRunnableLogHelper().?, "start", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
-            _ = self.reset2();
-            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getCurrentGeographicMapCellPosition").getCurrentGeographicMapCellPosition());
+            _ = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper", .{  }).?, "start", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
+            _ = Inheritance.call(self, "reset2", .{  });
+            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getCurrentGeographicMapCellPosition", .{  }));
             if (Object.isNull(geographicMapCellPosition)) {
-                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Should never be running here") }; break :exception error.Exception; }});
+                { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("Should never be running here"))}); return; }
             }
-            self.pathFindingInfo = Inheritance.upcast(@TypeOf(self.pathFindingInfo), Inheritance.call(Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior").getWaypointBehavior().?, "getWaypoint").getWaypoint().?, "getPathFindingInfo", .{ geographicMapCellPosition }));
+            self.pathFindingInfo = Inheritance.upcast(@TypeOf(self.pathFindingInfo), Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior", .{  }).?, "getWaypoint", .{  }).?, "getPathFindingInfo", .{ geographicMapCellPosition }));
             const localPathFindingInfo: ?*PathFindingInfo = Inheritance.upcast(?*PathFindingInfo, Inheritance.cast(?*PathFindingInfo, self.pathFindingInfo));
-            self.list = Inheritance.upcast(@TypeOf(self.list), Inheritance.call(Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior").getWaypointBehavior().?, "getWaypoint").getWaypoint().?, "getPathsList", .{ geographicMapCellPosition, localPathFindingInfo, self.multipassState }));
-            if (!Object.same(self.list, self.basicArrayListUtil.?.getImmutableInstance())) {
-                _ = self.END_RUNNABLE.?.run();
+            self.list = Inheritance.upcast(@TypeOf(self.list), Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior", .{  }).?, "getWaypoint", .{  }).?, "getPathsList", .{ geographicMapCellPosition, localPathFindingInfo, self.multipassState }));
+            if (!Object.same(self.list, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }))) {
+                _ = Inheritance.call(self.END_RUNNABLE.?, "run", .{  });
             } else {
                 self.currentPassRunnable = self.SECOND_RUNNABLE;
             }
@@ -149,38 +150,38 @@ pub const MultipassWaypointPathRunnable = struct {
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
 //             _ = Inheritance.call(self, "setRunning", .{ false });
-//             _ = self.finish();
+//             _ = Inheritance.call(self, "finish", .{  });
     }
     
 
     pub fn processSecondRunnable(self: *Self) void {
         { // try
-            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getCurrentGeographicMapCellPosition").getCurrentGeographicMapCellPosition());
+            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getCurrentGeographicMapCellPosition", .{  }));
             const localPathFindingInfo: ?*PathFindingInfo = Inheritance.upcast(?*PathFindingInfo, Inheritance.cast(?*PathFindingInfo, self.pathFindingInfo));
-            self.list = Inheritance.upcast(@TypeOf(self.list), Inheritance.call(Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior").getWaypointBehavior().?, "getWaypoint").getWaypoint().?, "getPathsList", .{ geographicMapCellPosition, localPathFindingInfo, self.multipassState }));
-            if (!Object.same(self.list, self.basicArrayListUtil.?.getImmutableInstance())) {
-                _ = self.END_RUNNABLE.?.run();
+            self.list = Inheritance.upcast(@TypeOf(self.list), Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior", .{  }).?, "getWaypoint", .{  }).?, "getPathsList", .{ geographicMapCellPosition, localPathFindingInfo, self.multipassState }));
+            if (!Object.same(self.list, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }))) {
+                _ = Inheritance.call(self.END_RUNNABLE.?, "run", .{  });
             }
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
 //             _ = Inheritance.call(self, "setRunning", .{ false });
-//             _ = self.finish();
+//             _ = Inheritance.call(self, "finish", .{  });
     }
     
 
     pub fn processEndRunnable(self: *Self) void {
         { // try
-            const waypointBehavior: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointBehavior").getWaypointBehavior());
+            const waypointBehavior: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointBehavior", .{  }));
             _ = Inheritance.call(waypointBehavior.?, "setWaypointPathsList", .{ self.list });
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper").getWaypointRunnableLogHelper().?, "end", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
+            _ = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper", .{  }).?, "end", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });
 //             _ = Inheritance.call(self, "setRunning", .{ false });
-        _ = self.finish();
+        _ = Inheritance.call(self, "finish", .{  });
     }
     pub const FirstRunnable = struct {
         const Self1 = @This();
@@ -213,7 +214,7 @@ pub const MultipassWaypointPathRunnable = struct {
         
 
         pub fn run(self: *Self1) void {
-            _ = Inheritance.receiver(self.multipassWaypointPathRunnable.?, "processFirstRunnable").processFirstRunnable();
+            _ = Inheritance.call(self.multipassWaypointPathRunnable.?, "processFirstRunnable", .{  });
         }
     };
     //    private boolean first = true;
@@ -248,7 +249,7 @@ pub const MultipassWaypointPathRunnable = struct {
         
 
         pub fn run(self: *Self1) void {
-            _ = Inheritance.receiver(self.multipassWaypointPathRunnable.?, "processSecondRunnable").processSecondRunnable();
+            _ = Inheritance.call(self.multipassWaypointPathRunnable.?, "processSecondRunnable", .{  });
         }
     };
     pub const EndRunnable = struct {
@@ -282,7 +283,7 @@ pub const MultipassWaypointPathRunnable = struct {
         
 
         pub fn run(self: *Self1) void {
-            _ = Inheritance.receiver(self.multipassWaypointPathRunnable.?, "processEndRunnable").processEndRunnable();
+            _ = Inheritance.call(self.multipassWaypointPathRunnable.?, "processEndRunnable", .{  });
         }
     };
 

@@ -24,6 +24,8 @@ const NoButtonsTouchInputFactory = @import("org/allbinary/input/motion/button/No
 pub const TouchButtonsBuilderFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonsBuilderFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NO_TOUCH_BUTTON_BUILDER_FACTORY: ?*TouchButtonsBuilderFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

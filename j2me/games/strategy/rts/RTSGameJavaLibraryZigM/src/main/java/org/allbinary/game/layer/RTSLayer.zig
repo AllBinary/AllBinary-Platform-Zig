@@ -80,7 +80,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const RTSLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.RTSLayer";
-    pub const java_interfaces = .{ RTSInterface, PathFindingLayerInterface };
+    pub const java_interfaces = .{ TickableInterface, GameInputInterface, GameKeyEventSourceInterface, RTSInterface, PathFindingLayerInterface };
     base: MultiPlayerGameLayer = undefined,
     debug: bool = false,
     showMoreCaptionStates: bool = false,
@@ -130,7 +130,7 @@ pub const RTSLayer = struct {
     fn initFields(this: *Self) void {
         this.debug = true;
         this.showMoreCaptionStates = this.debug;
-        this.inputProcessorArray = array_N67482: { const array_N67482_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N67482_array, null); break :array_N67482 array_N67482_array; };
+        this.inputProcessorArray = array_N67482: { const array_N67482_array = Inheritance.allocateArray(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N67482_array, null); break :array_N67482 array_N67482_array; };
         this.rtsLayer2LogHelper = Inheritance.upcast(?*RTSLayer2LogHelper, RTSLayer2LogHelper.getInstance());
         this.waypointLogHelperP = Inheritance.upcast(?*WaypointLogHelper, WaypointLogHelper.getInstance());
         this.waypoint2LogHelperP = Inheritance.upcast(?*Waypoint2LogHelper, Waypoint2LogHelper.getInstance());
@@ -151,7 +151,7 @@ pub const RTSLayer = struct {
         
         this.fireTimeHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 700 });
         
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         this.BUILD_VALUE = 63;
         
         this.healthInterface = Inheritance.upcast(?*Health, (jclinit_N68447: { Inheritance.clinit(Health); break :jclinit_N68447 Inheritance.Declaring(Health, "NULL_HEALTH").NULL_HEALTH; }));
@@ -188,7 +188,7 @@ pub const RTSLayer = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create5", .{ remoteInfo, groupInterface, name, rectangle, viewPosition });
         this.initFields();
-        _ = this.initInputProcessors();
+        _ = Inheritance.call(this, "initInputProcessors", .{  });
         this.rootName = rootName;
         this.healthInterface = healthInterface;
         this.rtsFormInput = rtsFormInput;
@@ -215,9 +215,9 @@ pub const RTSLayer = struct {
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
         _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
         const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.fieldPointer(self, "allBinaryGameLayerManagerP").*));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        const viewPosition2: ?*TileLayerPositionIntoViewPosition = Inheritance.upcast(?*TileLayerPositionIntoViewPosition, Inheritance.cast(?*TileLayerPositionIntoViewPosition, Inheritance.receiver(self, "getViewPosition").getViewPosition()));
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        const viewPosition2: ?*TileLayerPositionIntoViewPosition = Inheritance.upcast(?*TileLayerPositionIntoViewPosition, Inheritance.cast(?*TileLayerPositionIntoViewPosition, Inheritance.call(self, "getViewPosition", .{  })));
         _ = Inheritance.call(viewPosition2.?, "setTiledLayer", .{ tiledLayer });
         _ = Inheritance.call(self, "updateWaypointBehavior", .{ geographicMapInterface });
     }
@@ -288,10 +288,10 @@ pub const RTSLayer = struct {
 
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         { // try
-            if (self.isCompleted()) {
+            if (Inheritance.call(self, "isCompleted", .{  })) {
                 _ = Inheritance.call(self, "processBuiltTick", .{ allBinaryLayerManager });
             } else {
-                _ = self.build();
+                _ = Inheritance.call(self, "build", .{  });
             }
         }
         // catch (Exception e):
@@ -326,10 +326,10 @@ pub const RTSLayer = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.callSuper(&self.base, "paintFirst", .{ graphics });
-        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self, "getViewPosition").getViewPosition());
-        const viewX: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-        const viewY: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
-        _ = Inheritance.call(self.getAnimationInterface().?, "paintXY", .{ graphics, viewX, viewY });
+        const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self, "getViewPosition", .{  }));
+        const viewX: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+        const viewY: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
+        _ = Inheritance.call(Inheritance.call(self, "getAnimationInterface", .{  }).?, "paintXY", .{ graphics, viewX, viewY });
     }
     
 
@@ -368,13 +368,13 @@ pub const RTSLayer = struct {
 
     // throws Exception
     pub fn build(self: *Self) void {
-        if (self.buildFrameTimeHelper.?.isTimeTNT()) {
+        if (Inheritance.call(self.buildFrameTimeHelper.?, "isTimeTNT", .{  })) {
             self.animationInterface = self.buildAnimationInterface;
-            _ = Inheritance.receiver(self.verticleBuildAnimationInterface.?, "nextFrame").nextFrame();
+            _ = Inheritance.call(self.verticleBuildAnimationInterface.?, "nextFrame", .{  });
             self.hackVerticleBuild += 1;
         }
         self.percentCompleteP = @divTrunc(100 * self.hackVerticleBuild, self.BUILD_VALUE);
-        _ = Inheritance.receiverOf(self.getHudPaintable().?, "updateInfo").updateInfo();
+        _ = Inheritance.call(Inheritance.call(self, "getHudPaintable", .{  }).?, "updateInfo", .{  });
     }
     
 
@@ -400,7 +400,7 @@ pub const RTSLayer = struct {
     
 
     pub fn isUpgradeable(self: *Self) bool {
-        if (self.getLevel() < self.getMaxLevel()) {
+        if (Inheritance.call(self, "getLevel", .{  }) < Inheritance.call(self, "getMaxLevel", .{  })) {
             return true;
         } else {
             return false;
@@ -409,7 +409,7 @@ pub const RTSLayer = struct {
     
 
     pub fn isDowngradeable(self: *Self) bool {
-        if (self.getLevel() > 1) {
+        if (Inheritance.call(self, "getLevel", .{  }) > 1) {
             return true;
         } else {
             return false;
@@ -445,7 +445,7 @@ pub const RTSLayer = struct {
     // throws Exception
     pub fn setTarget(self: *Self, targetGameLayer: ?*PathFindingLayerInterface) void {
         const anotherTargetDistance: i32 = Inheritance.call(self.layerDistanceUtil.?, "getDistance", .{ Inheritance.cast(?*AllBinaryLayer, self), Inheritance.cast(?*AllBinaryLayer, targetGameLayer) });
-        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, self.getWaypointBehavior());
+        const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.call(self, "getWaypointBehavior", .{  }));
         _ = Inheritance.call(waypointBehaviorBase.?, "setTargetWithDistance", .{ Inheritance.cast(?*PathFindingLayerInterface, targetGameLayer), anotherTargetDistance });
     }
     
@@ -496,7 +496,7 @@ pub const RTSLayer = struct {
     // throws Exception
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
         self.destroyed = destroyed;
-        if (self.isDestroyed()) {
+        if (Inheritance.call(self, "isDestroyed", .{  })) {
             _ = Inheritance.call(DestroyedLayerProcessor.getInstance().?, "add", .{ self });
             _ = Inheritance.call(ViewPositionEventHandler.getInstance().?, "removeListener", .{ self });
         }
@@ -504,7 +504,7 @@ pub const RTSLayer = struct {
     
 
     pub fn getEndGeographicMapCellPositionList(self: *Self) ?*BasicArrayList {
-        return Inheritance.upcast(?*BasicArrayList, self.geographicMapCellPositionAreaBase.?.getOccupyingGeographicMapCellPositionList());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.geographicMapCellPositionAreaBase.?, "getOccupyingGeographicMapCellPositionList", .{  }));
     }
     
 
@@ -683,7 +683,7 @@ pub const RTSLayer = struct {
     
 
     pub fn isRTSLayer(layerInterface: ?*AllBinaryLayer) bool {
-        if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(layerInterface.?, "getType").getType(), RTSLayer.getMinStaticType()) and Inheritance.arithmetic(.less_equal, Inheritance.receiver(layerInterface.?, "getType").getType(), RTSLayer.getMaxStaticType())) {
+        if (Inheritance.arithmetic(.greater_equal, Inheritance.call(layerInterface.?, "getType", .{  }), RTSLayer.getMinStaticType()) and Inheritance.arithmetic(.less_equal, Inheritance.call(layerInterface.?, "getType", .{  }), RTSLayer.getMaxStaticType())) {
             return true;
         }
         return false;
@@ -713,7 +713,7 @@ pub const RTSLayer = struct {
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        _ = Inheritance.call(self.getRotationAnimationInterface().?, "setFrame", .{ index });
+        _ = Inheritance.call(Inheritance.call(self, "getRotationAnimationInterface", .{  }).?, "setFrame", .{ index });
     }
     
 

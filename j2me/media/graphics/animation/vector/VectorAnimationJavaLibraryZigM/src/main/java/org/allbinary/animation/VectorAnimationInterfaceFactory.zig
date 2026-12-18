@@ -30,7 +30,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const VectorAnimationInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.VectorAnimationInterfaceFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     currentPoints: [][][]i32 = &.{},
     basicColor: ?*BasicColor = null,
     animationBehaviorFactory: ?*AnimationBehaviorFactory = null,
@@ -63,7 +65,7 @@ pub const VectorAnimationInterfaceFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, instanceId: i32) ?*Animation {
         _ = instanceId;
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(VectorAnimation, "create3", .{ self.currentPoints, self.getBasicColorP(), self.animationBehaviorFactory.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(VectorAnimation, "create3", .{ self.currentPoints, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
     }
     
 

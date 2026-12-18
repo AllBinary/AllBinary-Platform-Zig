@@ -48,11 +48,11 @@ pub const AllBinaryEventObjectFactoryInterface = struct {
             }
             fn getInstance(interface_pointer: *anyopaque) ?*AllBinaryEventObject {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*AllBinaryEventObject, Inheritance.receiver(implementation, "getInstance").getInstance());
+                return Inheritance.upcast(?*AllBinaryEventObject, Inheritance.call(implementation, "getInstance", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
         return this;
     }
 };

@@ -31,6 +31,8 @@ const Throwable = @import("java/lang/Throwable.zig").Throwable;
 pub const LogFormatUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogFormatUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     timeStampUtil: ?*TimeStampUtil = null,
     commonSeps: ?*CommonSeps = null,
     NONE: ?*String = null,
@@ -127,7 +129,7 @@ pub const LogFormatUtil = struct {
     pub fn getF(self: *Self, className: ?*String, functionName: ?*String) ?*StringMaker {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.TIME });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.timeStampUtil.?.getAsString() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self.timeStampUtil.?, "getAsString", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.CLASS_NAME });
         _ = Inheritance.call(stringBuffer.?, "append", .{ className });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.FUNCTION_CALL });

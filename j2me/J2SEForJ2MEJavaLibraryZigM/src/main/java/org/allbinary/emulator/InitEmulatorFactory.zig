@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const InitEmulatorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.emulator.InitEmulatorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     initEmulator: bool = false,
     var instance: ?*InitEmulatorFactory = null;
 

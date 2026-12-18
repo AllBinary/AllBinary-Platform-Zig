@@ -10,6 +10,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const E = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graph.E";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var e: ?*E = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

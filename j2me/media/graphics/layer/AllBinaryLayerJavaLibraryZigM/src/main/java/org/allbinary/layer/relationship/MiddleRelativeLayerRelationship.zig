@@ -40,7 +40,7 @@ pub const MiddleRelativeLayerRelationship = struct {
 
     pub fn jinit1(this: *Self, layer: ?*AllBinaryLayer) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ layer, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ Inheritance.receiver(layer.?, "getHalfWidth").getHalfWidth(), Inheritance.receiver(layer.?, "getHalfHeight").getHalfHeight() }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+        Inheritance.construct(&this.base, "create3", .{ layer, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ Inheritance.call(layer.?, "getHalfWidth", .{  }), Inheritance.call(layer.?, "getHalfHeight", .{  }) }), Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }) });
         Inheritance.bindOverrides(this);
     }
 };

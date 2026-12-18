@@ -53,7 +53,7 @@ pub const EndLevelIntermissionProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiver(self.gameCanvas.?, "processEndLevelIntermissionGameState").processEndLevelIntermissionGameState();
+        _ = Inheritance.call(self.gameCanvas.?, "processEndLevelIntermissionGameState", .{  });
     }
 };
 

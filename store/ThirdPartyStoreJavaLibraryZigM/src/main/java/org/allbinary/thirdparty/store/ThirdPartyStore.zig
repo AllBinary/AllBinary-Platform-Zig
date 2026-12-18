@@ -23,6 +23,8 @@ const AbeClientInformationInterface = @import("org/allbinary/logic/system/securi
 pub const ThirdPartyStore = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thirdparty.store.ThirdPartyStore";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     authorized: bool = false,
     name: ?*String = null,
 

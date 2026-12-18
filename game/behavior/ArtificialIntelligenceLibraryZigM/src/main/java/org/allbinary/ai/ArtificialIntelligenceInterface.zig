@@ -55,7 +55,7 @@ pub const ArtificialIntelligenceInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = IdentifierInterface.of(object).?.*, .toStringFn = Methods.toString, .processAIFn = Methods.processAI };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = IdentifierInterface.of(object).?.*, .toStringFn = Methods.toString, .processAIFn = Methods.processAI };
         return this;
     }
 };

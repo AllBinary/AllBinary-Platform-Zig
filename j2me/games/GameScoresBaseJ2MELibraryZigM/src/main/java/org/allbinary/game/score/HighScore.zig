@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScore = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScore";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     id: i32 = 0,
     name: ?*String = null,
     gameInfo: ?*GameInfo = null,
@@ -83,9 +85,9 @@ pub const HighScore = struct {
     pub fn getAsBytes(self: *Self) []i8 {
         const byteArrayOutputStream: ?*ByteArrayOutputStream = ByteArrayOutputStream.create();
         const outputStream: ?*DataOutputStream = Inheritance.callStatic(DataOutputStream, "create1", .{ byteArrayOutputStream });
-        _ = Inheritance.call(outputStream.?, "writeUTF", .{ self.getName() });
-        _ = Inheritance.call(outputStream.?, "writeLong", .{ self.getScore() });
-        return byteArrayOutputStream.?.toByteArray();
+        _ = Inheritance.call(outputStream.?, "writeUTF", .{ Inheritance.call(self, "getName", .{  }) });
+        _ = Inheritance.call(outputStream.?, "writeLong", .{ Inheritance.call(self, "getScore", .{  }) });
+        return Inheritance.call(byteArrayOutputStream.?, "toByteArray", .{  });
     }
     
 

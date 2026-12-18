@@ -49,11 +49,11 @@ pub const ItemArraySingletonFactoryInterface = struct {
             }
             fn getItems(interface_pointer: *anyopaque) []?*ABCustomItem {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getItems").getItems();
+                return Inheritance.call(implementation, "getItems", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getItemsFn = Methods.getItems };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getItemsFn = Methods.getItems };
         return this;
     }
 };

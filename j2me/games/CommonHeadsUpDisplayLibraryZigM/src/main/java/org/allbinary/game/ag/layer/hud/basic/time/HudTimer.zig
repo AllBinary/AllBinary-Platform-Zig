@@ -26,6 +26,8 @@ const GameTickTimeDelayHelperFactory = @import("org/allbinary/time/GameTickTimeD
 pub const HudTimer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.time.HudTimer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     startTime: i64 = 0,
     hundredthTime: i64 = 0,
     maxTime: i64 = 0,
@@ -44,7 +46,7 @@ pub const HudTimer = struct {
         this.hundrethsString = Inheritance.fieldPointer(PrimitiveLongSingleton.getInstance().?, "ZERO").*;
         this.totalDigits = 1;
         
-        this.MAX = @constCast(&[_]u16{ 'L', 'O', 'L' })[0..];
+        this.MAX = (allocator.dupe(u16, &[_]u16{ 'L', 'O', 'L' }) catch unreachable);
         this.gameTickTimeDelayHelper = Inheritance.upcast(?*GameTickTimeDelayHelper, GameTickTimeDelayHelperFactory.getInstance());
     }
     
@@ -89,7 +91,7 @@ pub const HudTimer = struct {
             }
         } else if (lastLowerTime != self.hundredthTime) {
             self.hundrethsString = Inheritance.upcast(@TypeOf(self.hundrethsString), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ Inheritance.number(i32, self.hundredthTime) }));
-            self.totalDigits = self.primitiveLongUtil.?.getCurrentTotalDigits();
+            self.totalDigits = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  });
         }
     }
     

@@ -28,7 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LineAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.vector.LineAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     basicColor: ?*BasicColor = null,
     // Implements AnimationInterfaceFactoryInterface
 

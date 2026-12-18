@@ -25,6 +25,8 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 pub const LocalPlayerInputIdFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.LocalPlayerInputIdFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     MAX_NUMBER_OF_PLAYERS: i32 = 0,
     MAX_FAST_DEVICEID: i32 = 0,
@@ -59,9 +61,9 @@ pub const LocalPlayerInputIdFactory = struct {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.MAX_NUMBER_OF_PLAYERS = 6;
         this.MAX_FAST_DEVICEID = 65;
-        this.deviceIdToplayerId = array_N65870: { const array_N65870_array = allocator.alloc(i32, @intCast(this.MAX_FAST_DEVICEID)) catch unreachable; @memset(array_N65870_array, 0); break :array_N65870 array_N65870_array; };
-        this.playerIdToDeviceId = array_N65931: { const array_N65931_array = allocator.alloc(i32, @intCast(this.MAX_NUMBER_OF_PLAYERS)) catch unreachable; @memset(array_N65931_array, 0); break :array_N65931 array_N65931_array; };
-        this.playersInPlay = array_N65992: { const array_N65992_array = allocator.alloc(bool, @intCast(this.MAX_NUMBER_OF_PLAYERS)) catch unreachable; @memset(array_N65992_array, false); break :array_N65992 array_N65992_array; };
+        this.deviceIdToplayerId = array_N65870: { const array_N65870_array = Inheritance.allocateArray(i32, @intCast(this.MAX_FAST_DEVICEID)) catch unreachable; @memset(array_N65870_array, 0); break :array_N65870 array_N65870_array; };
+        this.playerIdToDeviceId = array_N65931: { const array_N65931_array = Inheritance.allocateArray(i32, @intCast(this.MAX_NUMBER_OF_PLAYERS)) catch unreachable; @memset(array_N65931_array, 0); break :array_N65931 array_N65931_array; };
+        this.playersInPlay = array_N65992: { const array_N65992_array = Inheritance.allocateArray(bool, @intCast(this.MAX_NUMBER_OF_PLAYERS)) catch unreachable; @memset(array_N65992_array, false); break :array_N65992 array_N65992_array; };
         this.totalDevicesMapped = 0;
     }
     

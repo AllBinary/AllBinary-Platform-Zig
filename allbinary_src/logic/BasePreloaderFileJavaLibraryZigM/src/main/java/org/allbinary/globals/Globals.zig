@@ -31,6 +31,8 @@ const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 pub const Globals = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.globals.Globals";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*Globals = null;
 
@@ -95,7 +97,7 @@ pub const Globals = struct {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
         if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ pathString })) {
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("No Path Provided. Using Process Path: ") });
             _ = Inheritance.call(stringBuffer.?, "append", .{ pathString });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
@@ -104,7 +106,7 @@ pub const Globals = struct {
             _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
         }
-        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Webapp Path Set To: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ URLGLOBALS.getWebappPath() });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "INIT").* });

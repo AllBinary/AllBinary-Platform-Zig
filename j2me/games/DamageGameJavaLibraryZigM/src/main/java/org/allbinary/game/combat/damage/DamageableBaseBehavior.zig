@@ -24,7 +24,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DamageableBaseBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.damage.DamageableBaseBehavior";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ DamageableInterface };
+    jdynamic: ?Object = null,
     // Implements DamageableInterface
     var instance: ?*DamageableBaseBehavior = null;
 

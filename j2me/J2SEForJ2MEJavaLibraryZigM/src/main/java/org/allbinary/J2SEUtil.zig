@@ -26,6 +26,8 @@ const Set = @import("java/util/Set.zig").Set;
 pub const J2SEUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.J2SEUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*J2SEUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -71,21 +73,21 @@ pub const J2SEUtil = struct {
 
     pub fn getHashMapAsArray(self: *Self, hashMap: ?*HashMap) []?Object {
         _ = &self;
-        const objectArray: []?Object = Inheritance.receiverOf(hashMap.?.keySet().?, "toArray").toArray();
+        const objectArray: []?Object = Inheritance.call(Inheritance.call(hashMap.?, "keySet", .{  }).?, "toArray", .{  });
         return objectArray;
     }
     
 
     pub fn getMapAsArray(self: *Self, map: ?*Map) []?Object {
         _ = &self;
-        const objectArray: []?Object = Inheritance.receiverOf(map.?.keySet().?, "toArray").toArray();
+        const objectArray: []?Object = Inheritance.call(Inheritance.call(map.?, "keySet", .{  }).?, "toArray", .{  });
         return objectArray;
     }
     
 
     pub fn getSetAsArray(self: *Self, set: ?*Set) []?Object {
         _ = &self;
-        const objectArray: []?Object = set.?.toArray();
+        const objectArray: []?Object = Inheritance.call(set.?, "toArray", .{  });
         return objectArray;
     }
 };

@@ -54,7 +54,7 @@ pub const InputMappingInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .processInputMappingFn = Methods.processInputMapping };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .processInputMappingFn = Methods.processInputMapping };
         return this;
     }
 };

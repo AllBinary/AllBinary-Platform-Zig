@@ -54,10 +54,10 @@ pub const ImageCacheBase = struct {
         this.imageFactory = Inheritance.upcast(?*ImageFactory, ImageFactory.getInstance());
         this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         this.SIZE = 128;
-        this.widths = array_N66093: { const array_N66093_array = allocator.alloc(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N66093_array, 0); break :array_N66093 array_N66093_array; };
-        this.heights = array_N66154: { const array_N66154_array = allocator.alloc(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N66154_array, 0); break :array_N66154 array_N66154_array; };
-        this.listOfList = array_N66215: { const array_N66215_array = allocator.alloc(?*BasicArrayList, @intCast(this.SIZE)) catch unreachable; @memset(array_N66215_array, null); break :array_N66215 array_N66215_array; };
-        this.availableListOfList = array_N66284: { const array_N66284_array = allocator.alloc(?*BasicArrayList, @intCast(this.SIZE)) catch unreachable; @memset(array_N66284_array, null); break :array_N66284 array_N66284_array; };
+        this.widths = array_N66093: { const array_N66093_array = Inheritance.allocateArray(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N66093_array, 0); break :array_N66093 array_N66093_array; };
+        this.heights = array_N66154: { const array_N66154_array = Inheritance.allocateArray(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N66154_array, 0); break :array_N66154 array_N66154_array; };
+        this.listOfList = array_N66215: { const array_N66215_array = Inheritance.allocateArray(?*BasicArrayList, @intCast(this.SIZE)) catch unreachable; @memset(array_N66215_array, null); break :array_N66215 array_N66215_array; };
+        this.availableListOfList = array_N66284: { const array_N66284_array = Inheritance.allocateArray(?*BasicArrayList, @intCast(this.SIZE)) catch unreachable; @memset(array_N66284_array, null); break :array_N66284 array_N66284_array; };
         this.volume = 0;
         this.nextIndex = 0;
     }

@@ -52,11 +52,11 @@ pub const SelectableTextItem = struct {
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
-        const stringComponent: ?*ABStringComponent = Inheritance.upcast(?*ABStringComponent, Inheritance.receiver(self, "getLabelStringComponent").getLabelStringComponent());
+        const stringComponent: ?*ABStringComponent = Inheritance.upcast(?*ABStringComponent, Inheritance.call(self, "getLabelStringComponent", .{  }));
         if (!Object.isNull(stringComponent)) {
-            _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(stringComponent.?.getForegroundBasicColor().?, "intValue").intValue() });
+            _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(Inheritance.call(stringComponent.?, "getForegroundBasicColor", .{  }).?, "intValue", .{  }) });
         }
-        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.receiver(self, "getLabel").getLabel(), x + 2, y, 0 });
+        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getLabel", .{  }), x + 2, y, 0 });
     }
 };
 

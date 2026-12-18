@@ -48,11 +48,11 @@ pub const HealthInterfaceCompositeInterface = struct {
             }
             fn getHealthInterface(interface_pointer: *anyopaque) ?*Health {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Health, Inheritance.receiver(implementation, "getHealthInterface").getHealthInterface());
+                return Inheritance.upcast(?*Health, Inheritance.call(implementation, "getHealthInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getHealthInterfaceFn = Methods.getHealthInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getHealthInterfaceFn = Methods.getHealthInterface };
         return this;
     }
 };

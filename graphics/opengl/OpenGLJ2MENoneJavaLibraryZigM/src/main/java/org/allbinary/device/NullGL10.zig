@@ -23,7 +23,9 @@ const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 pub const NullGL10 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.NullGL10";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ GL10 };
+    jdynamic: ?Object = null,
     // Implements GL10
     pub var NULL_GL10: ?*NullGL10 = null;
 

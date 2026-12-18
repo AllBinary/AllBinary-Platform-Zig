@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FullScreenUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.FullScreenUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*FullScreenUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -104,7 +106,7 @@ pub const FullScreenUtil = struct {
     
 
     pub fn isScreenChangeCanvas(self: *Self, fullScreenInterface: ?*Canvas) bool {
-        return Inheritance.call(self, "isScreenChange", .{ Inheritance.receiver(fullScreenInterface.?, "isFullScreenMode").isFullScreenMode() });
+        return Inheritance.call(self, "isScreenChange", .{ Inheritance.call(fullScreenInterface.?, "isFullScreenMode", .{  }) });
     }
 };
 

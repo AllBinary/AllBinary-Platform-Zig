@@ -23,7 +23,9 @@ const PriorityRunnable = @import("org/allbinary/thread/PriorityRunnable.zig").Pr
 pub const NullPriorityRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.NullPriorityRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PriorityRunnable };
+    jdynamic: ?Object = null,
     // Implements PriorityRunnable
 
     pub fn create() *Self {

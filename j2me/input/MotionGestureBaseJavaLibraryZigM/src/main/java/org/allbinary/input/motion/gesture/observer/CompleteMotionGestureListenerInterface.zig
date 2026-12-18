@@ -53,7 +53,7 @@ pub const CompleteMotionGestureListenerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onMotionGestureCompletedFn = Methods.onMotionGestureCompleted };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onMotionGestureCompletedFn = Methods.onMotionGestureCompleted };
         return this;
     }
 };

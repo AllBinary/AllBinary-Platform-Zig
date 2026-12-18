@@ -25,6 +25,8 @@ const GameAdStateFactory = @import("org/allbinary/business/advertisement/GameAdS
 pub const BottomLimiter = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.advertisement.BottomLimiter";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     bottom: i32 = 0,
     deltaY: i32 = 0,
     lower: i32 = 0,
@@ -89,13 +91,13 @@ pub const BottomLimiter = struct {
 
     pub fn update(self: *Self) void {
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.receiverOf(GameAdStateFactory.getInstance().?, "getCurrentInstance").getCurrentInstance());
-        if (Inheritance.receiver(gameAdState.?, "isShowingAt").isShowingAt()) {
+        const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.call(GameAdStateFactory.getInstance().?, "getCurrentInstance", .{  }));
+        if (Inheritance.call(gameAdState.?, "isShowingAt", .{  })) {
             self.deltaY = self.higher;
         } else {
             self.deltaY = self.lower;
         }
-        self.bottom = Inheritance.arithmetic(.subtract, displayInfo.?.getLastHeight(), self.deltaY);
+        self.bottom = Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), self.deltaY);
     }
     
 

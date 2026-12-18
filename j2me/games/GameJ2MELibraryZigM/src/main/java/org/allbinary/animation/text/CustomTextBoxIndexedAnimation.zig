@@ -33,7 +33,7 @@ const TextInterface = @import("org/allbinary/animation/text/TextInterface.zig").
 pub const CustomTextBoxIndexedAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.text.CustomTextBoxIndexedAnimation";
-    pub const java_interfaces = .{ TextInterface };
+    pub const java_interfaces = .{ RawKeyEventListener, UpdateMyFontInterface, TextInterface };
     base: IndexedAnimation = undefined,
     customTextBox: ?*CustomTextBox = null,
     lastText: ?*String = null,
@@ -69,12 +69,12 @@ pub const CustomTextBoxIndexedAnimation = struct {
     
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(Inheritance.receiver(self.customTextBox.?, "getTextFieldItem").getTextFieldItem().?, "setForegroundBasicColorP", .{ basicColor });
+        _ = Inheritance.call(Inheritance.call(self.customTextBox.?, "getTextFieldItem", .{  }).?, "setForegroundBasicColorP", .{ basicColor });
     }
     
 
     pub fn setBackgroundBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
-        _ = Inheritance.call(Inheritance.receiver(self.customTextBox.?, "getTextFieldItem").getTextFieldItem().?, "setBackgroundBasicColorP", .{ basicColor });
+        _ = Inheritance.call(Inheritance.call(self.customTextBox.?, "getTextFieldItem", .{  }).?, "setBackgroundBasicColorP", .{ basicColor });
     }
     
 
@@ -85,8 +85,8 @@ pub const CustomTextBoxIndexedAnimation = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont()); _ = font;
-        _ = self.textChangeListener.?.onMeasure();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  })); _ = font;
+        _ = Inheritance.call(self.textChangeListener.?, "onMeasure", .{  });
         self.textChangeListener = Inheritance.upcast(@TypeOf(self.textChangeListener), TextChangeListener.getInstance());
     }
     
@@ -95,13 +95,13 @@ pub const CustomTextBoxIndexedAnimation = struct {
         if (!Object.same(self.lastText, text)) {
             self.hasChanged = true;
             self.lastText = text;
-            _ = Inheritance.call(Inheritance.receiver(self.customTextBox.?, "getTextFieldItem").getTextFieldItem().?, "setString", .{ text });
+            _ = Inheritance.call(Inheritance.call(self.customTextBox.?, "getTextFieldItem", .{  }).?, "setString", .{ text });
         }
     }
     
 
     pub fn getText(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.receiverOf(Inheritance.receiver(self.customTextBox.?, "getTextFieldItem").getTextFieldItem().?, "getString").getString());
+        return Inheritance.upcast(?*String, Inheritance.call(Inheritance.call(self.customTextBox.?, "getTextFieldItem", .{  }).?, "getString", .{  }));
     }
     
 
@@ -111,7 +111,7 @@ pub const CustomTextBoxIndexedAnimation = struct {
     
 
     pub fn getFontHeight(self: *Self) i32 {
-        return Inheritance.receiverOf(Inheritance.receiver(self.customTextBox.?, "getTextFieldItem").getTextFieldItem().?, "getFontHeight").getFontHeight();
+        return Inheritance.call(Inheritance.call(self.customTextBox.?, "getTextFieldItem", .{  }).?, "getFontHeight", .{  });
     }
     
 
@@ -130,7 +130,7 @@ pub const CustomTextBoxIndexedAnimation = struct {
     
 
     pub fn getWidth(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getWidth").getWidth();
+        return Inheritance.callSuper(&self.base, "getWidth", .{  });
     }
 };
 

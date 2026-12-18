@@ -23,6 +23,8 @@ const Long = @import("java/lang/Long.zig").Long;
 pub const SmallLongFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.SmallLongFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NEGATIVE_MAX: i32 = 0,
     POSITIVE_MAX: i32 = 0,
     INTEGER_ARRAY: []?*Long = &.{},
@@ -56,8 +58,8 @@ pub const SmallLongFactory = struct {
     fn initFields(this: *Self) void {
         this.NEGATIVE_MAX = 500;
         this.POSITIVE_MAX = 0x2D1;
-        this.INTEGER_ARRAY = array_N65779: { const array_N65779_array = allocator.alloc(?*Long, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65779_array, null); break :array_N65779 array_N65779_array; };
-        this.STRING_ARRAY = array_N65864: { const array_N65864_array = allocator.alloc(?*String, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65864_array, null); break :array_N65864 array_N65864_array; };
+        this.INTEGER_ARRAY = array_N65779: { const array_N65779_array = Inheritance.allocateArray(?*Long, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65779_array, null); break :array_N65779 array_N65779_array; };
+        this.STRING_ARRAY = array_N65864: { const array_N65864_array = Inheritance.allocateArray(?*String, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65864_array, null); break :array_N65864 array_N65864_array; };
         this.MIN = 0;
         this.lastMin = 0;
         this.lastNegativeMin = 0;

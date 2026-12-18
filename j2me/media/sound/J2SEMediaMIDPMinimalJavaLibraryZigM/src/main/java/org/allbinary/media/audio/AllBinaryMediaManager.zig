@@ -44,6 +44,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryMediaManager = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.AllBinaryMediaManager";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     const THIS: ?*String = String.literal("AllBinaryMediaManagerPC");
     const CREATE_PLAYER: ?*String = String.literal("createPlayer");
     
@@ -90,27 +92,27 @@ pub const AllBinaryMediaManager = struct {
     pub fn shutdown(soundsFactoryInterface: ?*SoundsFactoryInterface) void {
         _ = Inheritance.callStatic(Sounds, "create1", .{ soundsFactoryInterface }).stopAll();
         _ = Inheritance.callStatic(Sounds, "create1", .{ soundsFactoryInterface }).closeAll();
-        _ = Inheritance.receiverOf(TsUtil.getInstance().?, "gc").gc();
+        _ = Inheritance.call(TsUtil.getInstance().?, "gc", .{  });
     }
     
 
     // throws Exception
     pub fn createPlayer(resource: ?*String) ?*Player {
-        if (Inheritance.call(resource.?, "startsWith", .{ (jclinit_N66755: { Inheritance.clinit(Manager); break :jclinit_N66755 Inheritance.Declaring(Manager, "TONE_DEVICE_LOCATOR").TONE_DEVICE_LOCATOR; }) })) {
-            return Inheritance.upcast(?*Player, Inheritance.callStatic(AllBinaryMediaManager, "createPlayerFromInputStream", .{ Inheritance.callStatic(ByteArrayInputStream, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_BYTE_ARRAY").* }), Inheritance.receiverOf(Inheritance.fieldPointer(AudioContentTypeDataFactory.getInstance().?, "MIME_AUDIO_TONE").*.?, "getName").getName() }));
+        if (!Object.isNull(resource) and !Object.isNull((jclinit_N66766: { Inheritance.clinit(Manager); break :jclinit_N66766 Inheritance.Declaring(Manager, "TONE_DEVICE_LOCATOR").TONE_DEVICE_LOCATOR; })) and Inheritance.call(resource.?, "startsWith", .{ (jclinit_N66804: { Inheritance.clinit(Manager); break :jclinit_N66804 Inheritance.Declaring(Manager, "TONE_DEVICE_LOCATOR").TONE_DEVICE_LOCATOR; }) })) {
+            return Inheritance.upcast(?*Player, Inheritance.callStatic(AllBinaryMediaManager, "createPlayerFromInputStream", .{ Inheritance.callStatic(ByteArrayInputStream, "create1", .{ Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_BYTE_ARRAY").* }), Inheritance.call(Inheritance.fieldPointer(AudioContentTypeDataFactory.getInstance().?, "MIME_AUDIO_TONE").*.?, "getName", .{  }) }));
         } else if (Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(GameFeatureFactory.getInstance().?, "SOUND").* })) {
             { // try
                 const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(ResourceUtil.getInstance().?, "getResourceAsStream", .{ resource }));
+            if (Object.isNull(inputStream)) { // catch (Exception)
+                const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
+                const commonString: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonString;
+                return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, (jclinit_N67260: { Inheritance.clinit(NoPlayer); break :jclinit_N67260 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; })));
+            }
                 const bufferedInputStream: ?*BufferedInputStream = Inheritance.callStatic(BufferedInputStream, "create1", .{ inputStream });
                 return Inheritance.upcast(?*Player, Inheritance.callStatic(PCClipWavPlayer, "create1", .{ bufferedInputStream }));
             }
-            // catch (Exception e):
-//                 const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
-//                 const commonString: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonString;
-//                 _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonString.?, "EXCEPTION").*, AllBinaryMediaManager.THIS, AllBinaryMediaManager.CREATE_PLAYER, e });
-//                 return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, (jclinit_N67210: { Inheritance.clinit(NoPlayer); break :jclinit_N67210 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; })));
         } else {
-            return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, (jclinit_N66835: { Inheritance.clinit(NoPlayer); break :jclinit_N66835 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; })));
+            return Inheritance.upcast(?*Player, Inheritance.upcast(?*Player, (jclinit_N66885: { Inheritance.clinit(NoPlayer); break :jclinit_N66885 Inheritance.Declaring(NoPlayer, "NO_PLAYER").NO_PLAYER; })));
         }
     }
     

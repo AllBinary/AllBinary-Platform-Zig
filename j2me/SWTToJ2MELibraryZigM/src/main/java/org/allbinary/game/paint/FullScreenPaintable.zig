@@ -31,6 +31,7 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const FullScreenPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.FullScreenPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: Paintable = undefined,
     displayInfo: ?*DisplayInfoSingleton = null,
     myFontProcessor: ?*MyFontProcessor = null,
@@ -72,8 +73,8 @@ pub const FullScreenPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.Y = Inheritance.arithmetic(.multiply, 4, Inheritance.receiver(font.?, "getHeight").getHeight());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.Y = Inheritance.arithmetic(.multiply, 4, Inheritance.call(font.?, "getHeight", .{  }));
         self.beginWidth = (Inheritance.call(font.?, "stringWidth", .{ self.FULLSCREEN_TEXT }) >> @intCast(1));
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
@@ -81,8 +82,8 @@ pub const FullScreenPaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const halfWidth: i32 = self.displayInfo.?.getLastHalfWidth();
-        const height: i32 = self.displayInfo.?.getLastHeight();
+        const halfWidth: i32 = Inheritance.call(self.displayInfo.?, "getLastHalfWidth", .{  });
+        const height: i32 = Inheritance.call(self.displayInfo.?, "getLastHeight", .{  });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.FULLSCREEN_TEXT, halfWidth - self.beginWidth, height - self.Y, self.anchor });
     }
 };

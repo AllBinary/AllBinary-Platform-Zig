@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameOptionsFormFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameOptionsFormFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*GameOptionsFormFactory = null;
 

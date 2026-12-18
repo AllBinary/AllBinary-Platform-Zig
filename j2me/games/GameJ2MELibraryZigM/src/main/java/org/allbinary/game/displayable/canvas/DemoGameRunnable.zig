@@ -60,8 +60,8 @@ pub const DemoGameRunnable = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(Inheritance.receiver(self.demoCanvas.?, "getLoopTimeHelperP").getLoopTimeHelperP().?, "setStartTime", .{ self.gameTickTimeDelayHelper.?.setStartTime() });
-            _ = Inheritance.receiver(self.demoCanvas.?, "processGame").processGame();
+            _ = Inheritance.call(Inheritance.call(self.demoCanvas.?, "getLoopTimeHelperP", .{  }).?, "setStartTime", .{ Inheritance.call(self.gameTickTimeDelayHelper.?, "setStartTime", .{  }) });
+            _ = Inheritance.call(self.demoCanvas.?, "processGame", .{  });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -71,7 +71,7 @@ pub const DemoGameRunnable = struct {
 
     // throws Exception
     pub fn processLoopSleep(self: *Self) void {
-        _ = Inheritance.receiver(self.demoCanvas.?, "processLoopSleep").processLoopSleep();
+        _ = Inheritance.call(self.demoCanvas.?, "processLoopSleep", .{  });
     }
 };
 

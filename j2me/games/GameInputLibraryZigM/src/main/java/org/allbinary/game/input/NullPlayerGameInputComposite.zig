@@ -28,7 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullPlayerGameInputComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.NullPlayerGameInputComposite";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PlayerGameInputCompositeInterface };
+    jdynamic: ?Object = null,
     // Implements PlayerGameInputCompositeInterface
     pub var NULL_PLAYER_GAME_INPUT_COMPOSITE: ?*NullPlayerGameInputComposite = null;
 

@@ -56,8 +56,8 @@ pub const NumberLayersSequenceAI = struct {
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        if (Inheritance.receiver(self, "getIndex").getIndex() == 0) {
-            if (Inheritance.arithmetic(.less, Inheritance.receiver(allBinaryLayerManager.?, "getSize").getSize(), self.numberOfLayersLeft)) {
+        if (Inheritance.call(self, "getIndex", .{  }) == 0) {
+            if (Inheritance.arithmetic(.less, Inheritance.call(allBinaryLayerManager.?, "getSize", .{  }), self.numberOfLayersLeft)) {
                 _ = Inheritance.call(self, "setIndex", .{ 1 });
             }
         }

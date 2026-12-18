@@ -23,6 +23,8 @@ const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 pub const Anchor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.Anchor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var TOP_LEFT: i32 = 0;
 
     // Static fields with runtime initializers: call staticInit once at startup

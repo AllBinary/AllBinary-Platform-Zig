@@ -44,7 +44,7 @@ pub const BufferedGameCanvasPaintHelper = struct {
 
     fn initFields(this: *Self) void {
         this.gameCanvas = Inheritance.upcast(?*Canvas, (jclinit_N65849: { Inheritance.clinit(NullCanvas); break :jclinit_N65849 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }));
-        this.offScreenImage = array_N65941: { const array_N65941_array = allocator.alloc(?*Image, @intCast(BufferedGameCanvasPaintHelper.MAX_IMAGES)) catch unreachable; @memset(array_N65941_array, null); break :array_N65941 array_N65941_array; };
+        this.offScreenImage = array_N65941: { const array_N65941_array = Inheritance.allocateArray(?*Image, @intCast(BufferedGameCanvasPaintHelper.MAX_IMAGES)) catch unreachable; @memset(array_N65941_array, null); break :array_N65941 array_N65941_array; };
         this.previousImage = Inheritance.upcast(?*Image, (jclinit_N66011: { Inheritance.clinit(NullImage); break :jclinit_N66011 Inheritance.Declaring(NullImage, "NULL_IMAGE").NULL_IMAGE; }));
         this.circularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ BufferedGameCanvasPaintHelper.MAX_IMAGES }));
         this.drawCircularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstanceAt", .{ Inheritance.arithmetic(.subtract, BufferedGameCanvasPaintHelper.MAX_IMAGES, 1), BufferedGameCanvasPaintHelper.MAX_IMAGES }));
@@ -65,21 +65,21 @@ pub const BufferedGameCanvasPaintHelper = struct {
         _ = gameCanvas;
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Longer Used") }; break :exception error.Exception; }});
+        std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("No Longer Used"))});
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn process(self: *Self) void {
         const myCanvas: ?*MyCanvas = Inheritance.upcast(?*MyCanvas, (Inheritance.cast(?*MyCanvas, self.gameCanvas)));
-        _ = Inheritance.call(myCanvas.?, "draw", .{ self.offScreenImage[@intCast(self.circularIndexUtil.?.getIndex())].?.getGraphics() });
-        _ = self.circularIndexUtil.?.next();
-        _ = self.drawCircularIndexUtil.?.next();
+        _ = Inheritance.call(myCanvas.?, "draw", .{ Inheritance.call(self.offScreenImage[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))].?, "getGraphics", .{  }) });
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
+        _ = Inheritance.call(self.drawCircularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        self.previousImage = Inheritance.upcast(@TypeOf(self.previousImage), self.offScreenImage[@intCast(self.drawCircularIndexUtil.?.getIndex())]);
+        self.previousImage = Inheritance.upcast(@TypeOf(self.previousImage), self.offScreenImage[@intCast(Inheritance.call(self.drawCircularIndexUtil.?, "getIndex", .{  }))]);
         _ = Inheritance.call(graphics.?, "drawImage", .{ self.previousImage, 0, 0, self.anchor });
     }
 };

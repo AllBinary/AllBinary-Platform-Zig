@@ -59,7 +59,7 @@ pub const IndexedAnimationInterface = struct {
             }
             fn reset(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "reset").reset();
+                return Inheritance.call(implementation, "reset", .{  });
             }
             fn setFrame(interface_pointer: *anyopaque, index: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -67,11 +67,11 @@ pub const IndexedAnimationInterface = struct {
             }
             fn getFrame(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getFrame").getFrame();
+                return Inheritance.call(implementation, "getFrame", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = SequentialAnimationInterface.of(object).?.*, .toStringFn = Methods.toString, .resetFn = Methods.reset, .setFrameFn = Methods.setFrame, .getFrameFn = Methods.getFrame };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = SequentialAnimationInterface.of(object).?.*, .toStringFn = Methods.toString, .resetFn = Methods.reset, .setFrameFn = Methods.setFrame, .getFrameFn = Methods.getFrame };
         return this;
     }
 };

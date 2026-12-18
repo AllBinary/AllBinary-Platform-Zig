@@ -28,6 +28,8 @@ const System = @import("java/lang/System.zig").System;
 pub const LogUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logFormatUtil: ?*LogFormatUtil = null,
     LOG_SUCCESS: ?*String = null,
     var instance: ?*LogUtil = null;
@@ -84,13 +86,13 @@ pub const LogUtil = struct {
         if (Object.same(log, (jclinit_N65858: { Inheritance.clinit(LogFactory); break :jclinit_N65858 Inheritance.Declaring(LogFactory, "LOG").LOG; }))) {
             return;
         }
-        const exception: ?Object = Inheritance.upcast(?Object, log.?.getThrowable());
+        const exception: ?Object = Inheritance.upcast(?Object, Inheritance.call(log.?, "getThrowable", .{  }));
         if (Object.isNull(exception)) {
             return;
         }
-        const specialMessage: ?*String = Inheritance.upcast(?*String, log.?.getSpecialMessage());
-        const anyType: ?Object = Inheritance.upcast(?Object, log.?.getObject());
-        const functionName: ?*String = Inheritance.upcast(?*String, log.?.getFunctionName());
+        const specialMessage: ?*String = Inheritance.upcast(?*String, Inheritance.call(log.?, "getSpecialMessage", .{  }));
+        const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(log.?, "getObject", .{  }));
+        const functionName: ?*String = Inheritance.upcast(?*String, Inheritance.call(log.?, "getFunctionName", .{  }));
         _ = Inheritance.call(self, "put", .{ specialMessage, anyType, functionName, exception });
     }
     

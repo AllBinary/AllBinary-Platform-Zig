@@ -115,7 +115,7 @@ pub const GameKeyEvent = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nKey: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getKey() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getKey", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     

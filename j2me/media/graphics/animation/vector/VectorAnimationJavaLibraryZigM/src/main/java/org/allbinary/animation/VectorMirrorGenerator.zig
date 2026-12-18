@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const VectorMirrorGenerator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.VectorMirrorGenerator";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     vectorAnimationUtil: ?*VectorAnimationUtil = null,
     var instance: ?*VectorMirrorGenerator = null;
@@ -127,9 +129,9 @@ pub const VectorMirrorGenerator = struct {
     pub fn getInstance2__BasicArrayList_int(self: *Self, pointBasicArrayList: ?*BasicArrayList, width: i32) ?*BasicArrayList {
         _ = &self;
         const graphicsPipe: ?*BasicGraphicsPipeline = Inheritance.callStatic(BasicGraphicsPipeline, "create1", .{ pointBasicArrayList });
-        _ = graphicsPipe.?.createMatrix();
+        _ = Inheritance.call(graphicsPipe.?, "createMatrix", .{  });
         _ = Inheritance.call(graphicsPipe.?, "mirror", .{ width });
-        return Inheritance.upcast(?*BasicArrayList, graphicsPipe.?.getMatrix());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(graphicsPipe.?, "getMatrix", .{  }));
     }
 };
 

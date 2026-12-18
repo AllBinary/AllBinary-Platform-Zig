@@ -36,7 +36,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameMotionGestureListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.GameMotionGestureListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ MotionGestureEventListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     motionGestureCollection: ?*BasicArrayList = null,
@@ -116,20 +118,20 @@ pub const GameMotionGestureListener = struct {
     
 
     pub fn onPressedMotionGestureEvent(self: *Self, ev: ?*MotionGestureEvent) void {
-        _ = Inheritance.call(self.touchGestureCollection.?, "add", .{ Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture() });
+        _ = Inheritance.call(self.touchGestureCollection.?, "add", .{ Inheritance.call(ev.?, "getMotionGesture", .{  }) });
     }
     
 
     pub fn released(self: *Self, ev: ?*MotionGestureEvent) void {
         { // try
-            _ = Inheritance.call(self.touchGestureCollection.?, "add", .{ Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture() });
+            _ = Inheritance.call(self.touchGestureCollection.?, "add", .{ Inheritance.call(ev.?, "getMotionGesture", .{  }) });
             _ = Inheritance.call(self.signed.?, "onMotionGestureCompleted", .{ self.touchGestureCollection });
-            _ = self.touchGestureCollection.?.clear();
+            _ = Inheritance.call(self.touchGestureCollection.?, "clear", .{  });
         }
         // catch (Exception e):
 //             const stringBuffer: ?*StringMaker = StringMaker.create(); _ = stringBuffer;
 //             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").* });
-//             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture() }) });
+//             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(ev.?, "getMotionGesture", .{  }) }) });
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("release"), e });
     }
     
@@ -142,7 +144,7 @@ pub const GameMotionGestureListener = struct {
 
     pub fn onMotionGestureEvent(self: *Self, ev: ?*MotionGestureEvent) void {
         { // try
-            const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture());
+            const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.call(ev.?, "getMotionGesture", .{  }));
             if (Object.same(motionGestureInput, Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "PRESSED").*)) {
                 _ = Inheritance.call(self, "onPressedMotionGestureEvent", .{ ev });
             } else if (Object.same(motionGestureInput, Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "RELEASED").*)) {
@@ -150,14 +152,14 @@ pub const GameMotionGestureListener = struct {
             } else {
                 _ = Inheritance.call(self.motionGestureCollection.?, "add", .{ motionGestureInput });
                 _ = Inheritance.call(self.signed.?, "onMotionGestureCompleted", .{ self.motionGestureCollection });
-                _ = self.motionGestureCollection.?.clear();
-                _ = self.touchGestureCollection.?.clear();
+                _ = Inheritance.call(self.motionGestureCollection.?, "clear", .{  });
+                _ = Inheritance.call(self.touchGestureCollection.?, "clear", .{  });
             }
         }
         // catch (Exception e):
 //             const stringBuffer: ?*StringMaker = StringMaker.create(); _ = stringBuffer;
 //             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").* });
-//             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture() }) });
+//             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(ev.?, "getMotionGesture", .{  }) }) });
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("onMotionGestureEvent"), e });
     }
 };

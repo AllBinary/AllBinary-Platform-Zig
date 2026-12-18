@@ -28,6 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MotionInputMappingEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.mapping.MotionInputMappingEventListener";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ InputMappingEventListenerInterface };
+    jdynamic: ?Object = null,
     // Implements InputMappingEventListenerInterface
 
     pub fn create() *Self {

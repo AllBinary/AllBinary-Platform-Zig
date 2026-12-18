@@ -33,6 +33,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const MyRandomFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.rand.MyRandomFactory";
+    pub const java_numeric_methods = .{ .{ "shuffle2", "shuffle2" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     mathUtil: ?*MathUtil = null,
     rand: ?*Random = null,
     var instance: ?*MyRandomFactory = null;
@@ -93,7 +96,7 @@ pub const MyRandomFactory = struct {
 
     pub fn getNextInt(self: *Self, range: i32) i32 {
         const div: i32 = (@divTrunc(@as(i32, std.math.maxInt(i32)), range)) + 1;
-        return Inheritance.number(i32, (Inheritance.divide(self.rand.?.nextInt(), div)));
+        return Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.rand.?, "nextInt", .{  }), div)));
     }
     
 
@@ -175,9 +178,9 @@ pub const MyRandomFactory = struct {
             }
         }
         _ = std.debug.print("{s}\n", .{String.text(Object.toString(Object.of(stringBuilder)))});
-        _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, stringBuilder.?.length() });
-        const intArray: []i32 = array_N68366: { const array_N68366_array = allocator.alloc(i32, @intCast(52)) catch unreachable; @memset(array_N68366_array, 0); break :array_N68366 array_N68366_array; };
-        const intArray2: []i32 = array_N68420: { const array_N68420_array = allocator.alloc(i32, @intCast(52)) catch unreachable; @memset(array_N68420_array, 0); break :array_N68420 array_N68420_array; };
+        _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, Inheritance.call(stringBuilder.?, "length", .{  }) });
+        const intArray: []i32 = array_N68366: { const array_N68366_array = Inheritance.allocateArray(i32, @intCast(52)) catch unreachable; @memset(array_N68366_array, 0); break :array_N68366 array_N68366_array; };
+        const intArray2: []i32 = array_N68420: { const array_N68420_array = Inheritance.allocateArray(i32, @intCast(52)) catch unreachable; @memset(array_N68420_array, 0); break :array_N68420 array_N68420_array; };
         const size: i32 = @as(i32, @intCast(intArray.len));
         {
             var index: i32 = 0;
@@ -194,7 +197,7 @@ pub const MyRandomFactory = struct {
             }
         }
         _ = std.debug.print("{s}\n", .{String.text(Object.toString(Object.of(stringBuilder)))});
-        _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, stringBuilder.?.length() });
+        _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, Inheritance.call(stringBuilder.?, "length", .{  }) });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {

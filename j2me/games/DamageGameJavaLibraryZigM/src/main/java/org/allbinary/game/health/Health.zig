@@ -28,7 +28,9 @@ const NullHealthListener = @import("org/allbinary/game/health/NullHealthListener
 pub const Health = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.health.Health";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HealthInterface };
+    jdynamic: ?Object = null,
     health: i32 = 0,
     maxHealth: i32 = 0,
     healthListenerInterface: ?*HealthListenerInterface = null,
@@ -84,9 +86,9 @@ pub const Health = struct {
     
 
     pub fn heal(self: *Self, ahealth: i32) void {
-        const newHealth: i32 = self.getHealth() + ahealth;
-        if (newHealth > self.getMaxHealth()) {
-            _ = Inheritance.call(self, "setHealth", .{ self.getMaxHealth() });
+        const newHealth: i32 = Inheritance.call(self, "getHealth", .{  }) + ahealth;
+        if (newHealth > Inheritance.call(self, "getMaxHealth", .{  })) {
+            _ = Inheritance.call(self, "setHealth", .{ Inheritance.call(self, "getMaxHealth", .{  }) });
         } else {
             _ = Inheritance.call(self, "setHealth", .{ newHealth });
         }
@@ -94,12 +96,12 @@ pub const Health = struct {
     
 
     pub fn healMax(self: *Self) void {
-        _ = Inheritance.call(self, "setHealth", .{ self.getMaxHealth() });
+        _ = Inheritance.call(self, "setHealth", .{ Inheritance.call(self, "getMaxHealth", .{  }) });
     }
     
 
     pub fn isDamaged(self: *Self) bool {
-        if (self.getHealth() != self.getMaxHealth()) {
+        if (Inheritance.call(self, "getHealth", .{  }) != Inheritance.call(self, "getMaxHealth", .{  })) {
             return true;
         } else {
             return false;
@@ -117,13 +119,13 @@ pub const Health = struct {
             _ = Inheritance.callStatic(ForcedLogUtil, "log", .{ Object.toString(Object.of(stringBuffer)), self });
             return;
         }
-        const health: i32 = self.getHealth() - ahealth;
+        const health: i32 = Inheritance.call(self, "getHealth", .{  }) - ahealth;
         _ = Inheritance.call(self, "setHealth", .{ health });
     }
     
 
     pub fn isAlive(self: *Self) bool {
-        if (self.getHealth() <= 0) {
+        if (Inheritance.call(self, "getHealth", .{  }) <= 0) {
             return false;
         } else {
             return true;
@@ -142,15 +144,15 @@ pub const Health = struct {
     
 
     pub fn setHealth(self: *Self, health: i32) void {
-        if (health > self.getMaxHealth()) {
-            self.health = self.getMaxHealth();
+        if (health > Inheritance.call(self, "getMaxHealth", .{  })) {
+            self.health = Inheritance.call(self, "getMaxHealth", .{  });
         } else if (health < 0) {
             self.health = 0;
         } else {
             self.health = health;
         }
         if (!Object.isNull(self.healthListenerInterface)) {
-            _ = self.healthListenerInterface.?.onHealthChange();
+            _ = Inheritance.call(self.healthListenerInterface.?, "onHealthChange", .{  });
         }
     }
     

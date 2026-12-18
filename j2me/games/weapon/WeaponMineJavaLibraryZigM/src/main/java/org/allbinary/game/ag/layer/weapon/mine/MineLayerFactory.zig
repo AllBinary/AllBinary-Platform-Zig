@@ -27,7 +27,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MineLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.weapon.mine.MineLayerFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
+    jdynamic: ?Object = null,
     viewPositionFactoryInterface: ?*ViewPositionFactoryInterface = null,
     // Implements AllBinaryLayerFactoryInterface
 
@@ -54,7 +56,7 @@ pub const MineLayerFactory = struct {
 
     // throws Exception
     pub fn getInstance(self: *Self) ?*AllBinaryLayer {
-        return Inheritance.upcast(?*AllBinaryLayer, Inheritance.callStatic(MineLayer, "create1", .{ self.viewPositionFactoryInterface.?.getInstance() }));
+        return Inheritance.upcast(?*AllBinaryLayer, Inheritance.callStatic(MineLayer, "create1", .{ Inheritance.call(self.viewPositionFactoryInterface.?, "getInstance", .{  }) }));
     }
 };
 

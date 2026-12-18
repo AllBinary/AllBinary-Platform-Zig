@@ -34,10 +34,19 @@ pub const LinePathRelativeAnimation = struct {
         instanceC = LinePathRelativeAnimation.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(LinePathAnimation);
         staticInit();
     }
@@ -66,7 +75,7 @@ pub const LinePathRelativeAnimation = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics, point: ?*GPoint, nextPoint: ?*GPoint, tiledLayer: ?*Layer) void {
         _ = &self;
-        _ = Inheritance.call(graphics.?, "drawLine", .{ Inheritance.arithmetic(.subtract, nextPoint.?.getX(), tiledLayer.?.getXP()), Inheritance.arithmetic(.subtract, nextPoint.?.getY(), tiledLayer.?.getYP()), Inheritance.arithmetic(.subtract, point.?.getX(), tiledLayer.?.getXP()), Inheritance.arithmetic(.subtract, point.?.getY(), tiledLayer.?.getYP()) });
+        _ = Inheritance.call(graphics.?, "drawLine", .{ Inheritance.arithmetic(.subtract, Inheritance.call(nextPoint.?, "getX", .{  }), Inheritance.call(tiledLayer.?, "getXP", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(nextPoint.?, "getY", .{  }), Inheritance.call(tiledLayer.?, "getYP", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(point.?, "getX", .{  }), Inheritance.call(tiledLayer.?, "getXP", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(point.?, "getY", .{  }), Inheritance.call(tiledLayer.?, "getYP", .{  })) });
     }
 };
 

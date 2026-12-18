@@ -53,15 +53,15 @@ pub const LayerPlacementInterfaceBasicArrayListFactoryInterface = struct {
             }
             fn getInstance(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getInstance").getInstance());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getInstance", .{  }));
             }
             fn getOnDemandResources(interface_pointer: *anyopaque) []i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getOnDemandResources").getOnDemandResources();
+                return Inheritance.call(implementation, "getOnDemandResources", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .getOnDemandResourcesFn = Methods.getOnDemandResources };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .getOnDemandResourcesFn = Methods.getOnDemandResources };
         return this;
     }
 };

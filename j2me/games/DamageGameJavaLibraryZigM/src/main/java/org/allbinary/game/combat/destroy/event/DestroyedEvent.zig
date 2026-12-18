@@ -82,7 +82,7 @@ pub const DestroyedEvent = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("AllBinaryLayerInterface: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.allBinaryLayerInterface)) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nAllBinaryGameCanvas: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.getAllBinaryGameCanvas() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(self, "getAllBinaryGameCanvas", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

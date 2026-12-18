@@ -55,7 +55,7 @@ pub const AutomaticCacheInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = CacheInterface.of(object).?.*, .toStringFn = Methods.toString, .getFn = Methods.get };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = CacheInterface.of(object).?.*, .toStringFn = Methods.toString, .getFn = Methods.get };
         return this;
     }
 };

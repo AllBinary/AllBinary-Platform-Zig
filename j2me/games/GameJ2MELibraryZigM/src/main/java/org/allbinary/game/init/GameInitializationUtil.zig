@@ -91,7 +91,7 @@ pub const GameInitializationUtil = struct {
                 _ = Inheritance.call(gameInitializationInterface.?, "init", .{ abeClientInformation, Inheritance.call(canvas.?, "getCustomCommandListener", .{  }), Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").*.?, "getLevel", .{  }) });
                 _ = Inheritance.call(self.EVENT.?, "setResourceLoadingLevel", .{ Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_EARLY").* });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Loading Feature Available") }; break :exception error.Exception; }});
+                { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("No Loading Feature Available"))}); return; }
             }
             _ = Inheritance.call(GameInitializedEventHandler.getInstance().?, "fireEvent", .{ self.EVENT });
         }

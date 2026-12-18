@@ -25,6 +25,8 @@ const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 pub const PreResourceImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.PreResourceImageUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*PreResourceImageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

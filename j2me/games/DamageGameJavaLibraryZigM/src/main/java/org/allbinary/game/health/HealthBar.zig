@@ -62,13 +62,13 @@ pub const HealthBar = struct {
         this.animationInterface = animationInterface;
         this.healthInterface = Inheritance.upcast(@TypeOf(this.healthInterface), healthInterface);
         _ = Inheritance.call(this.healthInterface.?, "addListener", .{ this });
-        _ = this.onHealthChange();
+        _ = Inheritance.call(this, "onHealthChange", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn onHealthChange(self: *Self) void {
-        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ Inheritance.divide(Inheritance.arithmetic(.multiply, self.healthInterface.?.getHealth(), Inheritance.receiver(self.allbinaryLayer.?, "getWidth").getWidth()), self.healthInterface.?.getMaxHealth()) });
+        _ = Inheritance.call(self.animationInterface.?, "onHealthChange", .{ Inheritance.divide(Inheritance.arithmetic(.multiply, Inheritance.call(self.healthInterface.?, "getHealth", .{  }), Inheritance.call(self.allbinaryLayer.?, "getWidth", .{  })), Inheritance.call(self.healthInterface.?, "getMaxHealth", .{  })) });
     }
     
 

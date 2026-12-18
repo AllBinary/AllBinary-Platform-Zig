@@ -23,6 +23,8 @@ const StupidTimer = @import("org/allbinary/time/StupidTimer.zig").StupidTimer;
 pub const LicenseStupidTimerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.LicenseStupidTimerFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*StupidTimer = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

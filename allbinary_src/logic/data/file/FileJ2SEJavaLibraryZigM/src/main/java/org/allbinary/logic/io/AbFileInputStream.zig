@@ -47,13 +47,13 @@ pub const AbFileInputStream = struct {
 
     // throws FileNotFoundException
     pub fn createFromAbFile(file: ?*AbFile) ?*AbFileInputStream {
-        return Inheritance.callStatic(AbFileInputStream, "create1", .{ Inheritance.receiverOf(Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }).?, "getPath").getPath() });
+        return Inheritance.callStatic(AbFileInputStream, "create1", .{ Inheritance.call(Inheritance.callStatic(AbFileNativeUtil, "get", .{ file }).?, "getPath", .{  }) });
     }
     
 
     // throws FileNotFoundException
     pub fn createFromFile(file: ?*File) ?*AbFileInputStream {
-        return Inheritance.callStatic(AbFileInputStream, "create1", .{ file.?.getPath() });
+        return Inheritance.callStatic(AbFileInputStream, "create1", .{ Inheritance.call(file.?, "getPath", .{  }) });
     }
 };
 

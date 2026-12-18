@@ -33,7 +33,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CustomTextAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.text.CustomTextAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     animationBehaviorFactory: ?*AnimationBehaviorFactory = null,
     basicColor: ?*BasicColor = null,
@@ -91,9 +93,9 @@ pub const CustomTextAnimationFactory = struct {
         _ = instanceId;
         var customTextAnimation: ?*CustomTextAnimation = null;
         if (self.dx != 0 or self.dy != 0) {
-            customTextAnimation = Inheritance.upcast(@TypeOf(customTextAnimation), Inheritance.callStatic(AdjustCustomTextAnimation, "create5", .{ self.text, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").*, self.dx, self.dy, self.animationBehaviorFactory.?.getOrCreateInstance() }));
+            customTextAnimation = Inheritance.upcast(@TypeOf(customTextAnimation), Inheritance.callStatic(AdjustCustomTextAnimation, "create5", .{ self.text, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").*, self.dx, self.dy, Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
         } else {
-            customTextAnimation = Inheritance.callStatic(CustomTextAnimation, "create3", .{ self.text, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").*, self.animationBehaviorFactory.?.getOrCreateInstance() });
+            customTextAnimation = Inheritance.callStatic(CustomTextAnimation, "create3", .{ self.text, Inheritance.fieldPointer(self.scaleProperties.?, "scaleHeight").*, Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) });
         }
         _ = Inheritance.call(customTextAnimation.?, "setBasicColorP", .{ self.basicColor });
         return Inheritance.upcast(?*Animation, Inheritance.upcast(?*Animation, customTextAnimation));
@@ -112,7 +114,7 @@ pub const CustomTextAnimationFactory = struct {
     
 
     pub fn getHeight(self: *Self) i32 {
-        return self.font.?.getHeight();
+        return Inheritance.call(self.font.?, "getHeight", .{  });
     }
 };
 

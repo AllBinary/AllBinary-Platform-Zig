@@ -48,7 +48,7 @@ pub const GameKeyEventListenerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = DownGameKeyEventListenerInterface.of(object).?.*, .base2 = UpGameKeyEventListenerInterface.of(object).?.*, .base3 = PressGameKeyEventListenerInterface.of(object).?.*, .toStringFn = Methods.toString };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = DownGameKeyEventListenerInterface.of(object).?.*, .base2 = UpGameKeyEventListenerInterface.of(object).?.*, .base3 = PressGameKeyEventListenerInterface.of(object).?.*, .toStringFn = Methods.toString };
         return this;
     }
 };

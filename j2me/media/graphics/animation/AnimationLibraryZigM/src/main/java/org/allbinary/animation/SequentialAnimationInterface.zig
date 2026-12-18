@@ -56,15 +56,15 @@ pub const SequentialAnimationInterface = struct {
             }
             fn getSize(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getSize").getSize();
+                return Inheritance.call(implementation, "getSize", .{  });
             }
             fn previousFrame(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "previousFrame").previousFrame();
+                return Inheritance.call(implementation, "previousFrame", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = AnimationInterface.of(object).?.*, .base2 = SequenceInterface.of(object).?.*, .toStringFn = Methods.toString, .getSizeFn = Methods.getSize, .previousFrameFn = Methods.previousFrame };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = AnimationInterface.of(object).?.*, .base2 = SequenceInterface.of(object).?.*, .toStringFn = Methods.toString, .getSizeFn = Methods.getSize, .previousFrameFn = Methods.previousFrame };
         return this;
     }
 };

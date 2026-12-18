@@ -89,8 +89,8 @@ pub const DestroyedLayerProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getList").getList());
-        const size: i32 = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getList", .{  }));
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         const destroyedEventHandler: ?*DestroyedEventHandler = Inheritance.upcast(?*DestroyedEventHandler, DestroyedEventHandler.getInstance());
         const destroyEventCircularStaticPool: ?*DestroyEventCircularStaticPool = Inheritance.upcast(?*DestroyEventCircularStaticPool, DestroyEventCircularStaticPool.getInstance());
         var destroyedEvent: ?*DestroyedEvent = null;
@@ -109,7 +109,7 @@ pub const DestroyedLayerProcessor = struct {
             }
             }
         }
-        _ = list.?.clear();
+        _ = Inheritance.call(list.?, "clear", .{  });
     }
 };
 

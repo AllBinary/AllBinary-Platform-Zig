@@ -68,7 +68,7 @@ pub const ConstantVelocityNotifyViewChangeMovement = struct {
     
 
     pub fn moveOutsideRadius(self: *Self, layer: ?*AllBinaryLayer, radius: i64, angle: i32, otherAngle: i32) void {
-        const scaleFactorValue: i32 = self.speedBasicDecimal.?.getScaledFactorValue();
+        const scaleFactorValue: i32 = Inheritance.call(self.speedBasicDecimal.?, "getScaledFactorValue", .{  });
         const xVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ radius, angle }), scaleFactorValue)));
         const yVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ radius, angle }), scaleFactorValue)));
         const zVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateZ", .{ radius, otherAngle }), scaleFactorValue)));
@@ -78,18 +78,18 @@ pub const ConstantVelocityNotifyViewChangeMovement = struct {
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
-        const x: i32 = Inheritance.receiverOf(self.basicVelocityProperties.?.getVelocityXBasicDecimalP().?, "getScaled").getScaled();
-        const y: i32 = Inheritance.receiverOf(self.basicVelocityProperties.?.getVelocityYBasicDecimalP().?, "getScaled").getScaled();
-        const z: i32 = Inheritance.receiverOf(self.basicVelocityProperties.?.getVelocityZBasicDecimalP().?, "getScaled").getScaled();
+        const x: i32 = Inheritance.call(Inheritance.call(self.basicVelocityProperties.?, "getVelocityXBasicDecimalP", .{  }).?, "getScaled", .{  });
+        const y: i32 = Inheritance.call(Inheritance.call(self.basicVelocityProperties.?, "getVelocityYBasicDecimalP", .{  }).?, "getScaled", .{  });
+        const z: i32 = Inheritance.call(Inheritance.call(self.basicVelocityProperties.?, "getVelocityZBasicDecimalP", .{  }).?, "getScaled", .{  });
         _ = Inheritance.call(layer.?, "moveDXYZ", .{ x, y, z });
         if (x != 0 or y != 0 or z != 0) {
-            _ = Inheritance.receiver(layer.?, "onViewPositionChangeEvent").onViewPositionChangeEvent();
+            _ = Inheritance.call(layer.?, "onViewPositionChangeEvent", .{  });
         }
     }
     
 
     pub fn stop(self: *Self) void {
-        _ = self.basicVelocityProperties.?.zero();
+        _ = Inheritance.call(self.basicVelocityProperties.?, "zero", .{  });
     }
 };
 

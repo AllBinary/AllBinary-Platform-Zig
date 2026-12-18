@@ -56,8 +56,8 @@ pub const RepaintRunnable = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.receiver(self.canvas.?, "repaint").repaint();
-            _ = Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "process").process();
+            _ = Inheritance.call(self.canvas.?, "repaint", .{  });
+            _ = Inheritance.call(DisplayInfoSingleton.getInstance().?, "process", .{  });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;

@@ -77,12 +77,12 @@ pub const RotationAnimation = struct {
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = Inheritance.call(self.angleInfo.?, "adjustAngle", .{ self.circularIndexUtil.?.next() });
+        _ = Inheritance.call(self.angleInfo.?, "adjustAngle", .{ Inheritance.call(self.circularIndexUtil.?, "next", .{  }) });
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = Inheritance.call(self.angleInfo.?, "adjustAngle", .{ self.circularIndexUtil.?.previous() });
+        _ = Inheritance.call(self.angleInfo.?, "adjustAngle", .{ Inheritance.call(self.circularIndexUtil.?, "previous", .{  }) });
     }
     
 
@@ -98,7 +98,7 @@ pub const RotationAnimation = struct {
 
     pub fn setFrame(self: *Self, index: i32) void {
         _ = Inheritance.call(self.circularIndexUtil.?, "setIndex", .{ index });
-        const newFrame: i32 = self.circularIndexUtil.?.getIndex();
+        const newFrame: i32 = Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
         _ = Inheritance.call(self.angleInfo.?, "adjustAngle", .{ newFrame });
     }
     
@@ -115,22 +115,22 @@ pub const RotationAnimation = struct {
     
 
     pub fn adjustFrameToAngle(self: *Self, angle: ?*Angle) void {
-        _ = Inheritance.call(self, "adjustFrame", .{ angle.?.getValue() });
+        _ = Inheritance.call(self, "adjustFrame", .{ Inheritance.call(angle.?, "getValue", .{  }) });
     }
     
 
     pub fn adjustFrame(self: *Self, angle: i16) void {
-        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(self.frameUtil.?, "getFrameForAngle", .{ angle, Inheritance.number(i32, Inheritance.receiverOf(self.angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }) });
+        _ = Inheritance.call(self, "setFrame", .{ Inheritance.call(self.frameUtil.?, "getFrameForAngle", .{ angle, Inheritance.number(i32, Inheritance.call(Inheritance.call(self.angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }) });
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        return self.circularIndexUtil.?.getIndex();
+        return Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.circularIndexUtil.?.getSize();
+        return Inheritance.call(self.circularIndexUtil.?, "getSize", .{  });
     }
     
 

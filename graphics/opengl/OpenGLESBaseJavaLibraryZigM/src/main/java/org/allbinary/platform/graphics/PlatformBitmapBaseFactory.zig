@@ -24,6 +24,8 @@ const PlatformBitmapBase = @import("org/allbinary/platform/graphics/PlatformBitm
 pub const PlatformBitmapBaseFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.platform.graphics.PlatformBitmapBaseFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_PLATFORM_BITMAP_BASE_FACTORY: ?*PlatformBitmapBaseFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

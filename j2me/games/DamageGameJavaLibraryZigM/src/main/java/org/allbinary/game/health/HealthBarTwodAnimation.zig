@@ -47,9 +47,9 @@ pub const HealthBarTwodAnimation = struct {
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = x;
         _ = y;
-        const ax: i32 = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "allbinaryLayer").*.?, "getViewPosition").getViewPosition().?, "getX").getX();
+        const ax: i32 = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "allbinaryLayer").*.?, "getViewPosition", .{  }).?, "getX", .{  });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.fieldPointer(self, "basicColor").*, Inheritance.fieldPointer(self, "colorP").* });
-        _ = Inheritance.call(graphics.?, "fillRect", .{ ax, Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getY").getY(), 1), Inheritance.fieldPointer(self, "x2").*, Inheritance.fieldPointer(self, "thickness").* });
+        _ = Inheritance.call(graphics.?, "fillRect", .{ ax, Inheritance.arithmetic(.subtract, Inheritance.call(self, "getY", .{  }), 1), Inheritance.fieldPointer(self, "x2").*, Inheritance.fieldPointer(self, "thickness").* });
     }
 };
 

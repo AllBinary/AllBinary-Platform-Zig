@@ -69,16 +69,16 @@ pub const HighScoreRunnable = struct {
             }
             const stringMaker: ?*StringMaker = StringMaker.create();
             const systemWrapper: ?*ABSystemWrapper = Inheritance.upcast(?*ABSystemWrapper, ABSystemWrapper.getInstance());
-            const currentTimeMillis: i64 = systemWrapper.?.currentTimeMillis();
+            const currentTimeMillis: i64 = Inheritance.call(systemWrapper.?, "currentTimeMillis", .{  });
             _ = Inheritance.call(logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("HighScoresCanvas - Request repaint to be sure: ") }).?, "appendlong", .{ currentTimeMillis }))), self, Inheritance.fieldPointer(commonStrings.?, "RUN").* });
             _ = Inheritance.call(Inheritance.fieldPointer(highScoresCanvas.?, "repaintBehavior").*.?, "onChangeRepaint", .{ highScoresCanvas });
             if (!isHTML) {
                 while (!Inheritance.fieldPointer(highScoresCanvas.?, "hasPainted").*) {
                 }
             }
-            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+            _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
             _ = Inheritance.call(logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ String.literal("HighScoresCanvas - Now that the canvas has completed repaint go ahead and fetch the scores: ") }).?, "appendlong", .{ currentTimeMillis }))), self, Inheritance.fieldPointer(commonStrings.?, "RUN").* });
-            _ = Inheritance.receiver(highScoresCanvas.?, "executeUpdate").executeUpdate();
+            _ = Inheritance.call(highScoresCanvas.?, "executeUpdate", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, Inheritance.fieldPointer(commonStrings.?, "RUN").*, e });

@@ -38,7 +38,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScoreUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.displayable.HighScoreUtil";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HighScoresResultsListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     highScoresFactoryInterface: ?*HighScoresFactoryInterface = null,
@@ -101,7 +103,7 @@ pub const HighScoreUtil = struct {
         this.initFields();
         this.highScoresFactoryInterface = highScoresFactoryInterface;
         this.highScoresHelper = highScoresHelper;
-        this.highScoresArray = Inheritance.upcast(@TypeOf(this.highScoresArray), Inheritance.receiver(this.highScoresHelper.?, "getHighScoresArray").getHighScoresArray());
+        this.highScoresArray = Inheritance.upcast(@TypeOf(this.highScoresArray), Inheritance.call(this.highScoresHelper.?, "getHighScoresArray", .{  }));
         this.highScore = highScore;
         this.abeClientInformation = abeClientInformation;
         this.gameInfo = gameInfo;
@@ -111,7 +113,7 @@ pub const HighScoreUtil = struct {
     pub fn setHighScoresArray(self: *Self, highScoresArray: []?*HighScores) void {
         self.highScoresArray = highScoresArray;
         self.firstTime = false;
-        _ = self.saveHighScore();
+        _ = Inheritance.call(self, "saveHighScore", .{  });
     }
     
 
@@ -146,7 +148,7 @@ pub const HighScoreUtil = struct {
 
     pub fn submit(self: *Self, myCanvas: ?*MyCanvas) void {
         _ = &self;
-        const commandListener: ?*CommandListener = Inheritance.upcast(?*CommandListener, Inheritance.receiver(myCanvas.?, "getCustomCommandListener").getCustomCommandListener());
+        const commandListener: ?*CommandListener = Inheritance.upcast(?*CommandListener, Inheritance.call(myCanvas.?, "getCustomCommandListener", .{  }));
         _ = Inheritance.call(commandListener.?, "commandAction", .{ HighScoreUtil.SUBMIT_TEXTBOX_COMMAND, myCanvas });
     }
 };

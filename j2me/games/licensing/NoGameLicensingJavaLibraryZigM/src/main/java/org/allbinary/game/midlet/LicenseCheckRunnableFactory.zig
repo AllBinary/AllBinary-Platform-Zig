@@ -25,6 +25,8 @@ const SpecialDemoGameMidlet = @import("org/allbinary/game/midlet/SpecialDemoGame
 pub const LicenseCheckRunnableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.midlet.LicenseCheckRunnableFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicGeographicMapFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.BasicGeographicMapFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -49,7 +51,7 @@ pub const BasicGeographicMapFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData, tiledLayerFactoryInterface: ?*AllBinaryTiledLayerFactoryInterface, geographicMapCellPositionFactoryInterface: ?*GeographicMapCellPositionFactoryInterface, geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory) ?*BasicGeographicMap {
         _ = &self;
-        return Inheritance.callStatic(BasicGeographicMap, "create9", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ Inheritance.receiverOf(raceTrackInfo.?.getId().?, "intValue").intValue() + 100 + 1 }), raceTrackInfo.?.getName(), raceTrackData.?.getCellTypeIdToGeographicMapCellTypeArray(), Inheritance.call(tiledLayerFactoryInterface.?, "getMiniInstance", .{ raceTrackData }), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*, geographicMapCellPositionFactoryInterface, GeographicMapCellPositionBaseFactory.create(), geographicMapCellTypeFactory });
+        return Inheritance.callStatic(BasicGeographicMap, "create9", .{ Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ Inheritance.call(Inheritance.call(raceTrackInfo.?, "getId", .{  }).?, "intValue", .{  }) + 100 + 1 }), Inheritance.call(raceTrackInfo.?, "getName", .{  }), Inheritance.call(raceTrackData.?, "getCellTypeIdToGeographicMapCellTypeArray", .{  }), Inheritance.call(tiledLayerFactoryInterface.?, "getMiniInstance", .{ raceTrackData }), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*, Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "CLEAR_COLOR").*, geographicMapCellPositionFactoryInterface, GeographicMapCellPositionBaseFactory.create(), geographicMapCellTypeFactory });
     }
 };
 

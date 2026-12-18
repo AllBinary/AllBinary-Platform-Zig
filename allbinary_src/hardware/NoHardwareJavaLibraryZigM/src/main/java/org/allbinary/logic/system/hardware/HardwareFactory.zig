@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HardwareFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.HardwareFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     SINGLETON: ?*HardwareInterface = null,
     var instance: ?*HardwareFactory = null;
 

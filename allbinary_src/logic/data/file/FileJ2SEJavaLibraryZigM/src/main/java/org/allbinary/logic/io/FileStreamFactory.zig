@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FileStreamFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.FileStreamFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -89,9 +91,9 @@ pub const FileStreamFactory = struct {
         _ = &self;
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ path, fileName });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
-        if (file.?.exists()) {
-            _ = file.?.delete();
-            _ = file.?.createNewFile();
+        if (Inheritance.call(file.?, "exists", .{  })) {
+            _ = Inheritance.call(file.?, "delete", .{  });
+            _ = Inheritance.call(file.?, "createNewFile", .{  });
         }
         return Inheritance.upcast(?*AbFileOutputStream, Inheritance.callStatic(AbFileOutputStream, "createFromAbFile", .{ file }));
     }
@@ -102,7 +104,7 @@ pub const FileStreamFactory = struct {
         _ = &self;
         const FILEABPATH: ?*AbPath = Inheritance.callStatic(AbPath, "create2", .{ path, fileName });
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFileFromAbPath", .{ FILEABPATH }));
-        _ = file.?.delete();
+        _ = Inheritance.call(file.?, "delete", .{  });
     }
 };
 

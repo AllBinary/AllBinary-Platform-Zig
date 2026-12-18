@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DatabaseEncoder = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.crypt.DatabaseEncoder";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -74,8 +76,8 @@ pub const DatabaseEncoder = struct {
         { // try
             const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
             const vector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(tokenizer.?, "getTokensFromString", .{ value, BasicArrayListD.create() }));
-            const size: i32 = vector.?.size();
-            const decode_: []i8 = array_N66680: { const array_N66680_array = allocator.alloc(i8, @intCast(size)) catch unreachable; @memset(array_N66680_array, 0); break :array_N66680 array_N66680_array; };
+            const size: i32 = Inheritance.call(vector.?, "size", .{  });
+            const decode_: []i8 = array_N66680: { const array_N66680_array = Inheritance.allocateArray(i8, @intCast(size)) catch unreachable; @memset(array_N66680_array, 0); break :array_N66680 array_N66680_array; };
             var byteOfData: ?*String = null;
             {
                 var index: i32 = 0;

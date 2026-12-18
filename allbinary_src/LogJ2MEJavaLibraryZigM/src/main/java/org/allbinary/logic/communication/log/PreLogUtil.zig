@@ -28,6 +28,8 @@ const System = @import("java/lang/System.zig").System;
 pub const PreLogUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.PreLogUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     const LOG_SUCCESS: ?*String = String.literal("org.allbinary: ");
     
 

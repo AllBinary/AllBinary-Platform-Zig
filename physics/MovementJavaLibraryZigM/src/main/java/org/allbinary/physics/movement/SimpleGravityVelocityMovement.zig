@@ -46,7 +46,7 @@ pub const SimpleGravityVelocityMovement = struct {
 
     pub fn jinit1(this: *Self, speedBasicDecimal: ?*BasicDecimal) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) });
+        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, Inheritance.call(speedBasicDecimal.?, "getUnscaled", .{  })), Inheritance.number(i32, Inheritance.call(speedBasicDecimal.?, "getUnscaled", .{  })) }) });
         this.initFields();
         Inheritance.bindOverrides(this);
     }
@@ -54,7 +54,7 @@ pub const SimpleGravityVelocityMovement = struct {
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
-        _ = Inheritance.call(self.gravityUtil.?, "process", .{ Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties(), Inheritance.fieldPointer(self.gravityUtil.?, "GAME_GRAVITY_VELOCITY").* });
+        _ = Inheritance.call(self.gravityUtil.?, "process", .{ Inheritance.call(self, "getVelocityProperties", .{  }), Inheritance.fieldPointer(self.gravityUtil.?, "GAME_GRAVITY_VELOCITY").* });
         _ = Inheritance.callSuper(&self.base, "process", .{ layer });
     }
 };

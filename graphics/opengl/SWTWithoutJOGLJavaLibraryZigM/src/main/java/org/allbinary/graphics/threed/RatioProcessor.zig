@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const RatioProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.threed.RatioProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

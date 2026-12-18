@@ -25,6 +25,8 @@ const OpenGLFeatureFactory = @import("org/allbinary/graphics/opengles/OpenGLFeat
 pub const OpenGLFeatureUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLFeatureUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     anyThreed: bool = false,
     var instance: ?*OpenGLFeatureUtil = null;
 
@@ -76,7 +78,7 @@ pub const OpenGLFeatureUtil = struct {
         const openGLConfiguration: ?*OpenGLConfiguration = Inheritance.upcast(?*OpenGLConfiguration, OpenGLConfiguration.getInstance());
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
-        this.anyThreed = openGLConfiguration.?.isOpenGL() and (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_2D_AND_3D").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_3D").* }));
+        this.anyThreed = Inheritance.call(openGLConfiguration.?, "isOpenGL", .{  }) and (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_2D_AND_3D").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_3D").* }));
     }
     
 

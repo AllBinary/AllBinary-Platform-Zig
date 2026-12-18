@@ -79,8 +79,8 @@ pub const GameStatisticsFactory = struct {
     
 
     pub fn add(self: *Self, string: ?*String) void {
-        if (self.stringBuffer.?.length() > 12000) {
-            _ = Inheritance.call(self.stringBuffer.?, "delete", .{ 0, self.stringBuffer.?.length() });
+        if (Inheritance.call(self.stringBuffer.?, "length", .{  }) > 12000) {
+            _ = Inheritance.call(self.stringBuffer.?, "delete", .{ 0, Inheritance.call(self.stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(self.stringBuffer.?, "append", .{ String.literal("Old Stats Cleared") });
         }
         _ = Inheritance.call(self.stringBuffer.?, "append", .{ string });

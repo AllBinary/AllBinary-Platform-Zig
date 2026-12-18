@@ -115,31 +115,31 @@ pub const AbeClientInformationInterface = struct {
             }
             fn init(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "init").init();
+                return Inheritance.call(implementation, "init", .{  });
             }
             fn getOperatingSystemInterface(interface_pointer: *anyopaque) ?*GenericOperatingSystem {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GenericOperatingSystem, Inheritance.receiver(implementation, "getOperatingSystemInterface").getOperatingSystemInterface());
+                return Inheritance.upcast(?*GenericOperatingSystem, Inheritance.call(implementation, "getOperatingSystemInterface", .{  }));
             }
             fn getName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getName", .{  }));
             }
             fn getSpecialName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getSpecialName").getSpecialName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getSpecialName", .{  }));
             }
             fn getVersion(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getVersion").getVersion());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getVersion", .{  }));
             }
             fn getLicenseId(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getLicenseId").getLicenseId());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getLicenseId", .{  }));
             }
             fn getLicenseServers(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getLicenseServers").getLicenseServers());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getLicenseServers", .{  }));
             }
             fn getLicenseServer(interface_pointer: *anyopaque, index: i32) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -147,11 +147,11 @@ pub const AbeClientInformationInterface = struct {
             }
             fn getNumberOfLicenseServers(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getNumberOfLicenseServers").getNumberOfLicenseServers();
+                return Inheritance.call(implementation, "getNumberOfLicenseServers", .{  });
             }
             fn toHashtable(interface_pointer: *anyopaque) ?*ABHashtable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ABHashtable, Inheritance.receiver(implementation, "toHashtable").toHashtable());
+                return Inheritance.upcast(?*ABHashtable, Inheritance.call(implementation, "toHashtable", .{  }));
             }
             fn isSameId(interface_pointer: *anyopaque, alicenseId: ?*String) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -163,15 +163,15 @@ pub const AbeClientInformationInterface = struct {
             }
             fn isHardSale(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isHardSale").isHardSale();
+                return Inheritance.call(implementation, "isHardSale", .{  });
             }
             fn toShortString(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toShortString").toShortString());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "toShortString", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .getOperatingSystemInterfaceFn = Methods.getOperatingSystemInterface, .getNameFn = Methods.getName, .getSpecialNameFn = Methods.getSpecialName, .getVersionFn = Methods.getVersion, .getLicenseIdFn = Methods.getLicenseId, .getLicenseServersFn = Methods.getLicenseServers, .getLicenseServerFn = Methods.getLicenseServer, .getNumberOfLicenseServersFn = Methods.getNumberOfLicenseServers, .toHashtableFn = Methods.toHashtable, .isSameIdFn = Methods.isSameId, .isLargerOrDifferentServerListFn = Methods.isLargerOrDifferentServerList, .isHardSaleFn = Methods.isHardSale, .toShortStringFn = Methods.toShortString };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .getOperatingSystemInterfaceFn = Methods.getOperatingSystemInterface, .getNameFn = Methods.getName, .getSpecialNameFn = Methods.getSpecialName, .getVersionFn = Methods.getVersion, .getLicenseIdFn = Methods.getLicenseId, .getLicenseServersFn = Methods.getLicenseServers, .getLicenseServerFn = Methods.getLicenseServer, .getNumberOfLicenseServersFn = Methods.getNumberOfLicenseServers, .toHashtableFn = Methods.toHashtable, .isSameIdFn = Methods.isSameId, .isLargerOrDifferentServerListFn = Methods.isLargerOrDifferentServerList, .isHardSaleFn = Methods.isHardSale, .toShortStringFn = Methods.toShortString };
         return this;
     }
 };

@@ -25,7 +25,9 @@ const EmulatorViewInterface = @import("org/allbinary/view/EmulatorViewInterface.
 pub const NullEmulatorView = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.view.NullEmulatorView";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ EmulatorViewInterface };
+    jdynamic: ?Object = null,
     // Implements EmulatorViewInterface
     pub var NULL_EMULATOR_VIEW: ?*NullEmulatorView = null;
 

@@ -56,15 +56,15 @@ pub const CountedPickedUpLayerInterfaceFactoryInterface = struct {
             }
             fn getId(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getId").getId();
+                return Inheritance.call(implementation, "getId", .{  });
             }
             fn getTotal(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getTotal").getTotal();
+                return Inheritance.call(implementation, "getTotal", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = PickedUpLayerInterfaceFactoryInterface.of(object).?.*, .base2 = LayerInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getIdFn = Methods.getId, .getTotalFn = Methods.getTotal };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = PickedUpLayerInterfaceFactoryInterface.of(object).?.*, .base2 = LayerInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getIdFn = Methods.getId, .getTotalFn = Methods.getTotal };
         return this;
     }
 };

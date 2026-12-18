@@ -25,6 +25,8 @@ const Runnable = @import("java/lang/Runnable.zig").Runnable;
 pub const SWTProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.emulator.swt.SWTProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     runnable: ?*Runnable = null,
     var instance: ?*SWTProcessor = null;
 
@@ -76,7 +78,7 @@ pub const SWTProcessor = struct {
 
     pub fn process(self: *Self, display: ?*Display) void {
         _ = &self;
-        _ = Inheritance.receiver(display.?, "sleep").sleep();
+        _ = Inheritance.call(display.?, "sleep", .{  });
     }
 };
 

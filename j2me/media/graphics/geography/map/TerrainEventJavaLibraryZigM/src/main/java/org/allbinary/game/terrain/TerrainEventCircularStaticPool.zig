@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TerrainEventCircularStaticPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.terrain.TerrainEventCircularStaticPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EVENT_POOL: ?*AllBinaryEventCircularPool = null,
     var instance: ?*TerrainEventCircularStaticPool = null;
 
@@ -35,10 +37,19 @@ pub const TerrainEventCircularStaticPool = struct {
         instance = TerrainEventCircularStaticPool.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -77,7 +88,7 @@ pub const TerrainEventCircularStaticPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const trackingEvent: ?*TerrainEvent = Inheritance.upcast(?*TerrainEvent, Inheritance.cast(?*TerrainEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance()));
+        const trackingEvent: ?*TerrainEvent = Inheritance.upcast(?*TerrainEvent, Inheritance.cast(?*TerrainEvent, Inheritance.call(self.EVENT_POOL.?, "getNextInstance", .{  })));
         _ = Inheritance.call(trackingEvent.?, "setBasicTerrainInfoForCircularStaticPool", .{ basicTerrainInfo });
         return Inheritance.upcast(?*TerrainEvent, trackingEvent);
     }

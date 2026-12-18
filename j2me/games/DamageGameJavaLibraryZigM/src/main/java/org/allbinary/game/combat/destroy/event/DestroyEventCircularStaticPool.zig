@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DestroyEventCircularStaticPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.destroy.event.DestroyEventCircularStaticPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EVENT_POOL: ?*AllBinaryEventCircularPool = null,
     var instance: ?*DestroyEventCircularStaticPool = null;
 
@@ -85,7 +87,7 @@ pub const DestroyEventCircularStaticPool = struct {
 
     // throws Exception
     pub fn getInstanceForLayer(self: *Self, layerInterface: ?*AllBinaryLayer) ?*DestroyedEvent {
-        const destroyedEvent: ?*DestroyedEvent = Inheritance.upcast(?*DestroyedEvent, Inheritance.cast(?*DestroyedEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance()));
+        const destroyedEvent: ?*DestroyedEvent = Inheritance.upcast(?*DestroyedEvent, Inheritance.cast(?*DestroyedEvent, Inheritance.call(self.EVENT_POOL.?, "getNextInstance", .{  })));
         _ = Inheritance.call(destroyedEvent.?, "setLayerInterfaceForCircularStaticPool", .{ layerInterface });
         return Inheritance.upcast(?*DestroyedEvent, destroyedEvent);
     }

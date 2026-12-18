@@ -24,6 +24,8 @@ const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 pub const FontDebugFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.font.FontDebugFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*FontDebugFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

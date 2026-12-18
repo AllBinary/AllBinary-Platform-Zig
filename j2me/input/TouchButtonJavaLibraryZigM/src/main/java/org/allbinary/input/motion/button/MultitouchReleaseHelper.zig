@@ -52,11 +52,11 @@ pub const MultitouchReleaseHelper = struct {
         var nextTouchButtonInput: ?*TouchButtonInput = null;
         var gameKeyEvent: ?*GameKeyEvent = null;
         {
-            var index: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "touchButtonRecognizer").*.?, "currentlyPressedTouchButtonSingleton").*.?, "size").size() - 1;
+            var index: i32 = Inheritance.call(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "touchButtonRecognizer").*.?, "currentlyPressedTouchButtonSingleton").*.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             nextTouchButtonInput = Inheritance.upcast(@TypeOf(nextTouchButtonInput), Inheritance.call(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "touchButtonRecognizer").*.?, "currentlyPressedTouchButtonSingleton").*.?, "get", .{ index }));
             if (Object.same(cancelTouchButtonInput, nextTouchButtonInput)) {
-                gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.receiver(nextTouchButtonInput.?, "getGameKeyEvent").getGameKeyEvent());
+                gameKeyEvent = Inheritance.upcast(@TypeOf(gameKeyEvent), Inheritance.call(nextTouchButtonInput.?, "getGameKeyEvent", .{  }));
                 _ = Inheritance.call(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "touchButtonRecognizer").*.?, "upGameKeyEventHandler").*.?, "fireEvent", .{ gameKeyEvent });
                 _ = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "touchButtonRecognizer").*.?, "upGameKeyEventHandler").*.?, "getInstanceForDevice", .{ deviceId }).?, "fireEvent", .{ gameKeyEvent });
                 _ = Inheritance.call(Inheritance.fieldPointer(Inheritance.fieldPointer(self, "touchButtonRecognizer").*.?, "currentlyPressedTouchButtonSingleton").*.?, "removeAt", .{ index });

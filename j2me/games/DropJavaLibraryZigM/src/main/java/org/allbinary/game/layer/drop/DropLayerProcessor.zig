@@ -78,8 +78,8 @@ pub const DropLayerProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getList").getList());
-        const size: i32 = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getList", .{  }));
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var layerInterface: ?*AllBinaryLayer = null;
         var dropLayerInterface: ?*DropLayerInterface = null;
         {
@@ -87,11 +87,11 @@ pub const DropLayerProcessor = struct {
             while (index < size) : (index += 1) {
             layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             dropLayerInterface = Inheritance.upcast(@TypeOf(dropLayerInterface), Inheritance.cast(?*DropLayerInterface, layerInterface));
-            layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.receiver(dropLayerInterface.?, "getDroppedLayer").getDroppedLayer()));
+            layerInterface = Inheritance.upcast(@TypeOf(layerInterface), Inheritance.cast(?*AllBinaryLayer, Inheritance.call(dropLayerInterface.?, "getDroppedLayer", .{  })));
             _ = Inheritance.call(allBinaryLayerManager.?, "append", .{ layerInterface });
             }
         }
-        _ = list.?.clear();
+        _ = Inheritance.call(list.?, "clear", .{  });
     }
 };
 

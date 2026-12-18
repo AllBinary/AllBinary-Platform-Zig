@@ -31,6 +31,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RandomPatrolFlockingFiringAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.scroller.RandomPatrolFlockingFiringAIFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {
@@ -49,7 +52,7 @@ pub const RandomPatrolFlockingFiringAIFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
         _ = &self;
-        const artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface = array_N65800: { const array_N65800_array = allocator.alloc(?*ArtificialIntelligenceInterface, @intCast(2)) catch unreachable; @memset(array_N65800_array, null); break :array_N65800 array_N65800_array; };
+        const artificialIntelligenceInterface: []?*ArtificialIntelligenceInterface = array_N65800: { const array_N65800_array = Inheritance.allocateArray(?*ArtificialIntelligenceInterface, @intCast(2)) catch unreachable; @memset(array_N65800_array, null); break :array_N65800 array_N65800_array; };
         artificialIntelligenceInterface[@intCast(0)] = Inheritance.upcast(@TypeOf(artificialIntelligenceInterface[@intCast(0)]), Inheritance.callStatic(RandomPatrolAI, "create3", .{ hashtable, ownerLayerInterface, gameInput }));
         artificialIntelligenceInterface[@intCast(1)] = Inheritance.upcast(@TypeOf(artificialIntelligenceInterface[@intCast(1)]), Inheritance.callStatic(TimedFireAI, "create3", .{ 1800, ownerLayerInterface, gameInput }));
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(ArrayAI, "create3", .{ artificialIntelligenceInterface, ownerLayerInterface, gameInput }));

@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PathFindingNode = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.PathFindingNode";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     parent: ?Object = null,
     geographicMapCellPosition: ?*GeographicMapCellPosition = null,
 
@@ -52,7 +54,7 @@ pub const PathFindingNode = struct {
         this.parent = parent;
         _ = Inheritance.call(this, "setGeographicMapCellPositionP", .{ geographicMapCellPosition });
         if (Object.same(this.geographicMapCellPosition, (jclinit_N65958: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N65958 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No GeographicMapCellPosition") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("No GeographicMapCellPosition"))});
         }
     }
     
@@ -73,11 +75,11 @@ pub const PathFindingNode = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "COLON_SEP").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Path: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.geographicMapCellPosition)) });
-        var pathFindingNode: ?*PathFindingNode = Inheritance.upcast(?*PathFindingNode, self.getParentP());
+        var pathFindingNode: ?*PathFindingNode = Inheritance.upcast(?*PathFindingNode, Inheritance.call(self, "getParentP", .{  }));
         while (!Object.isNull(pathFindingNode)) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(pathFindingNode.?.geographicMapCellPosition)) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
-            pathFindingNode = Inheritance.upcast(@TypeOf(pathFindingNode), pathFindingNode.?.getParentP());
+            pathFindingNode = Inheritance.upcast(@TypeOf(pathFindingNode), Inheritance.call(pathFindingNode.?, "getParentP", .{  }));
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }

@@ -68,7 +68,7 @@ pub const AllBinaryVisualDebugVibration = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         self.width = Inheritance.call(font.?, "stringWidth", .{ self.VIBRATING });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
@@ -82,10 +82,10 @@ pub const AllBinaryVisualDebugVibration = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        if (self.timeDelayHelper.?.isTimeTNT()) {
+        if (Inheritance.call(self.timeDelayHelper.?, "isTimeTNT", .{  })) {
             Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").*), @as(i32, std.math.maxInt(i32)));
             _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-            _ = Inheritance.call(graphics.?, "drawString", .{ self.VIBRATING, Inheritance.arithmetic(.subtract, self.displayInfoSingleton.?.getLastHalfWidth(), (self.width >> @intCast(1))), 0, self.anchor });
+            _ = Inheritance.call(graphics.?, "drawString", .{ self.VIBRATING, Inheritance.arithmetic(.subtract, Inheritance.call(self.displayInfoSingleton.?, "getLastHalfWidth", .{  }), (self.width >> @intCast(1))), 0, self.anchor });
         }
     }
 };

@@ -95,15 +95,15 @@ pub const PathAnimation = struct {
         _ = x;
         _ = y;
         { // try
-            const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.receiver(self.pathFindingLayer.?, "getWaypointBehavior").getWaypointBehavior());
+            const waypointBehaviorBase: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.call(self.pathFindingLayer.?, "getWaypointBehavior", .{  }));
             if (!Object.isNull(waypointBehaviorBase)) {
-                const geographicMapCellHistory: ?*GeographicMapCellHistory = Inheritance.upcast(?*GeographicMapCellHistory, waypointBehaviorBase.?.getCurrentGeographicMapCellHistory());
-                const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellHistory.?.getTracked());
-                const size: i32 = list.?.size();
+                const geographicMapCellHistory: ?*GeographicMapCellHistory = Inheritance.upcast(?*GeographicMapCellHistory, Inheritance.call(waypointBehaviorBase.?, "getCurrentGeographicMapCellHistory", .{  }));
+                const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(geographicMapCellHistory.?, "getTracked", .{  }));
+                const size: i32 = Inheritance.call(list.?, "size", .{  });
                 if (size > 0) {
                     const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, self.allBinaryGameLayerManagerP));
-                    const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-                    const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+                    const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+                    const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
                     var geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, (jclinit_N67064: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N67064 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }));
                     var nextPoint: ?*GPoint = null;
                     var point: ?*GPoint = null;
@@ -113,18 +113,18 @@ pub const PathAnimation = struct {
                         while (index < size - 1) : (index += 1) {
                         if (index == start) {
                             _ = Inheritance.call(self, "setBasicColorP", .{ self.startColor });
-                            _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.receiver(self, "getBasicColorP").getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+                            _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
                         } else if (Inheritance.call(geographicMapCellHistory.?, "isVisited", .{ geographicMapCellPosition })) {
                             _ = Inheritance.call(self, "setBasicColorP", .{ self.endColor });
-                            _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.receiver(self, "getBasicColorP").getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+                            _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
                         } else {
                             _ = Inheritance.call(self, "setBasicColorP", .{ self.middleColor });
-                            _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.receiver(self, "getBasicColorP").getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+                            _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
                         }
                         geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(list.?, "get", .{ index })));
-                        point = Inheritance.upcast(@TypeOf(point), Inheritance.receiver(geographicMapCellPosition.?, "getMidPoint").getMidPoint());
+                        point = Inheritance.upcast(@TypeOf(point), Inheritance.call(geographicMapCellPosition.?, "getMidPoint", .{  }));
                         geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(list.?, "get", .{ index + 1 })));
-                        nextPoint = Inheritance.upcast(@TypeOf(nextPoint), Inheritance.receiver(geographicMapCellPosition.?, "getMidPoint").getMidPoint());
+                        nextPoint = Inheritance.upcast(@TypeOf(nextPoint), Inheritance.call(geographicMapCellPosition.?, "getMidPoint", .{  }));
                         _ = Inheritance.call(self.linePathAnimation.?, "paint", .{ graphics, point, nextPoint, tiledLayer });
                         }
                     }

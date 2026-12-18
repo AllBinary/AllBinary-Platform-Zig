@@ -43,7 +43,7 @@ pub const BoundsChangeEvent = struct {
     
 
     pub fn getRectangle(self: *Self) ?*Rectangle {
-        return Inheritance.upcast(?*Rectangle, Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, Inheritance.receiver(self, "getSource").getSource())));
+        return Inheritance.upcast(?*Rectangle, Inheritance.upcast(?*Rectangle, Inheritance.cast(?*Rectangle, Inheritance.call(self, "getSource", .{  }))));
     }
 };
 

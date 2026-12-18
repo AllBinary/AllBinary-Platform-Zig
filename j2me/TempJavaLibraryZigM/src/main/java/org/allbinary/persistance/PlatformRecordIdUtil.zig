@@ -25,6 +25,8 @@ const AbeClientInformationInterface = @import("org/allbinary/logic/system/securi
 pub const PlatformRecordIdUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.persistance.PlatformRecordIdUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     PLATFORM_SHORT_NAME: ?*String = null,
     var instance: ?*PlatformRecordIdUtil = null;
 
@@ -75,7 +77,7 @@ pub const PlatformRecordIdUtil = struct {
     
 
     pub fn getRecordId(self: *Self, abeClientInformation: ?*AbeClientInformationInterface, baseRecordId: ?*String) ?*String {
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ abeClientInformation.?.toShortString() }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "UNDERSCORE").* }).?, "append", .{ self.PLATFORM_SHORT_NAME }).?, "append", .{ baseRecordId }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(abeClientInformation.?, "toShortString", .{  }) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "UNDERSCORE").* }).?, "append", .{ self.PLATFORM_SHORT_NAME }).?, "append", .{ baseRecordId }))));
     }
 };
 

@@ -24,6 +24,8 @@ const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 pub const KeyValueFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.resources.KeyValueFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     MAP: ?*ABHashtable = null,
     var instance: ?*KeyValueFactory = null;
 
@@ -49,7 +51,7 @@ pub const KeyValueFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.MAP = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.MAP = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
 
     pub fn create() *Self {

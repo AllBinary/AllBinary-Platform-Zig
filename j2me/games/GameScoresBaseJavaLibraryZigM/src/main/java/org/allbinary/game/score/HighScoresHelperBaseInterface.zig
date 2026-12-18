@@ -64,15 +64,15 @@ pub const HighScoresHelperBaseInterface = struct {
             }
             fn getHighScoresArray(interface_pointer: *anyopaque) []?*HighScores {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHighScoresArray").getHighScoresArray();
+                return Inheritance.call(implementation, "getHighScoresArray", .{  });
             }
             fn getSelectedHighScores(interface_pointer: *anyopaque) ?*HighScores {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*HighScores, Inheritance.receiver(implementation, "getSelectedHighScores").getSelectedHighScores());
+                return Inheritance.upcast(?*HighScores, Inheritance.call(implementation, "getSelectedHighScores", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = HighScoresResultsListener.of(object).?.*, .toStringFn = Methods.toString, .setSelectedHighScoresFn = Methods.setSelectedHighScores, .getHighScoresArrayFn = Methods.getHighScoresArray, .getSelectedHighScoresFn = Methods.getSelectedHighScores };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = HighScoresResultsListener.of(object).?.*, .toStringFn = Methods.toString, .setSelectedHighScoresFn = Methods.setSelectedHighScores, .getHighScoresArrayFn = Methods.getHighScoresArray, .getSelectedHighScoresFn = Methods.getSelectedHighScores };
         return this;
     }
 };

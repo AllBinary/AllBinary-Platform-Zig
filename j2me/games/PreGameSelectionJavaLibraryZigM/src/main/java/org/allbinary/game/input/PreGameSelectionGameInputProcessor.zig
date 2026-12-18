@@ -66,7 +66,7 @@ pub const PreGameSelectionGameInputProcessor = struct {
         
         
         
-        this.abRunnable = Inheritance.upcast(?*ABRunnable, Inheritance.withOuter(Inheritance.callStatic(PreGameSelectionRunnable, "create1", .{ this }), this));
+        this.abRunnable = Inheritance.upcast(?*ABRunnable, Inheritance.createInner(PreGameSelectionRunnable, "create1", .{ this }, this));
     }
     
 
@@ -93,39 +93,39 @@ pub const PreGameSelectionGameInputProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiverOf(self.getPlayerGameInput().?, "update").update();
+        _ = Inheritance.call(Inheritance.call(self, "getPlayerGameInput", .{  }).?, "update", .{  });
     }
     
 
     // throws Exception
     pub fn onInput(self: *Self, list: ?*BasicArrayList) void {
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(list.?, "get", .{ index }));
             const key: i32 = Inheritance.callStatic(GameKeyEventUtil, "getKey", .{ anyType });
             if (key == (jclinit_N67565: { Inheritance.clinit(Canvas); break :jclinit_N67565 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) or key == (jclinit_N67594: { Inheritance.clinit(Canvas); break :jclinit_N67594 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) or key == (jclinit_N67624: { Inheritance.clinit(Canvas); break :jclinit_N67624 Inheritance.Declaring(Canvas, "UP").UP; }) or key == (jclinit_N67654: { Inheritance.clinit(Canvas); break :jclinit_N67654 Inheritance.Declaring(Canvas, "DOWN").DOWN; })) {
-                if (self.inputTimeHelper.?.isTimeTNT()) {
+                if (Inheritance.call(self.inputTimeHelper.?, "isTimeTNT", .{  })) {
                     _ = Inheritance.call(SecondaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
-                    _ = Inheritance.call(Inheritance.receiverOf(self.getPreGameSelectorPaintable().?, "getPreGameSelectionForm").getPreGameSelectionForm().?, "processInputKey", .{ key });
+                    _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getPreGameSelectorPaintable", .{  }).?, "getPreGameSelectionForm", .{  }).?, "processInputKey", .{ key });
                     break;
                 }
             } else if (key == (jclinit_N67687: { Inheritance.clinit(Canvas); break :jclinit_N67687 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; })) {
-                const selectedIndex: i32 = Inheritance.receiverOf(Inheritance.receiver(self.preGameSelectorPaintable.?, "getPreGameSelectionForm").getPreGameSelectionForm().?, "getSelectedIndex").getSelectedIndex();
-                if (selectedIndex < self.lockedIndex or !Inheritance.receiverOf(LockedUtil.getInstance().?, "isLocked").isLocked()) {
-                    if (!self.abRunnable.?.isRunning()) {
+                const selectedIndex: i32 = Inheritance.call(Inheritance.call(self.preGameSelectorPaintable.?, "getPreGameSelectionForm", .{  }).?, "getSelectedIndex", .{  });
+                if (selectedIndex < self.lockedIndex or !Inheritance.call(LockedUtil.getInstance().?, "isLocked", .{  })) {
+                    if (!Inheritance.call(self.abRunnable.?, "isRunning", .{  })) {
                         _ = Inheritance.call(self.abRunnable.?, "setRunning", .{ true });
                         _ = Inheritance.call(ThreadObjectUtil.getInstance().?, "processThread", .{ self.abRunnable });
                     }
                     break;
                 } else {
-                    _ = Inheritance.receiverOf(LockedFeatureNotificationUtil.getInstance().?, "fire").fire();
+                    _ = Inheritance.call(LockedFeatureNotificationUtil.getInstance().?, "fire", .{  });
                 }
             }
             }
         }
-        _ = list.?.clear();
+        _ = Inheritance.call(list.?, "clear", .{  });
     }
     
 
@@ -189,7 +189,7 @@ pub const PreGameSelectionGameInputProcessor = struct {
                 _ = Inheritance.call(self, "setRunning", .{ true });
                 _ = Inheritance.call(SecondaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
                 _ = Inheritance.call(self.inputProcessor.?.gameCanvas.?, "setGameState", .{ self.inputProcessor.?.nextGameState });
-                _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "removeListener", .{ Inheritance.receiver(self.inputProcessor.?, "getPlayerGameInput").getPlayerGameInput() });
+                _ = Inheritance.call(GameKeyEventHandler.getInstance().?, "removeListener", .{ Inheritance.call(self.inputProcessor.?, "getPlayerGameInput", .{  }) });
                 _ = Inheritance.call(self, "setRunning", .{ false });
             }
             // catch (Exception e):

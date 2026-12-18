@@ -23,10 +23,19 @@ pub const BasicGeographicMapExtractedPathCacheFactory = struct {
         instance = BasicGeographicMapExtractedPathCacheFactory.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(BaseBasicArrayListCache);
         staticInit();
     }
@@ -75,7 +84,7 @@ pub const BasicGeographicMapExtractedPathCacheFactory = struct {
     
 
     pub fn getPath(self: *Self) ?*BasicArrayList {
-        if (Inheritance.fieldPointer(self, "list").*.?.size() > 0) {
+        if (Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "size", .{  }) > 0) {
             return Inheritance.upcast(?*BasicArrayList, Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "removeAt", .{ 0 }))));
         } else {
             return Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ self.maxPaths }));
@@ -84,7 +93,7 @@ pub const BasicGeographicMapExtractedPathCacheFactory = struct {
     
 
     pub fn release(self: *Self, list: ?*BasicArrayList) void {
-        _ = list.?.clear();
+        _ = Inheritance.call(list.?, "clear", .{  });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "add", .{ list });
     }
 };

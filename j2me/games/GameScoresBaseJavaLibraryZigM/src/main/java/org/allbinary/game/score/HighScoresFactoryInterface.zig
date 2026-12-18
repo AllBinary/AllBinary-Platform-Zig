@@ -68,11 +68,11 @@ pub const HighScoresFactoryInterface = struct {
             }
             fn createHighScoresHelper(interface_pointer: *anyopaque) ?*HighScoresHelperBaseInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*HighScoresHelperBaseInterface, Inheritance.receiver(implementation, "createHighScoresHelper").createHighScoresHelper());
+                return Inheritance.upcast(?*HighScoresHelperBaseInterface, Inheritance.call(implementation, "createHighScoresHelper", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .fetchHighScoresFn = Methods.fetchHighScores, .fetchHighScoresPreloadFn = Methods.fetchHighScoresPreload, .createHighScoresHelperFn = Methods.createHighScoresHelper };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .fetchHighScoresFn = Methods.fetchHighScores, .fetchHighScoresPreloadFn = Methods.fetchHighScoresPreload, .createHighScoresHelperFn = Methods.createHighScoresHelper };
         return this;
     }
 };

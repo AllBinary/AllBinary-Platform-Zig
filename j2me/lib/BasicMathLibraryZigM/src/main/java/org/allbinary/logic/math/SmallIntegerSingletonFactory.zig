@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SmallIntegerSingletonFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.SmallIntegerSingletonFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NEGATIVE_MAX: i32 = 0,
     POSITIVE_MAX: i32 = 0,
     INTEGER_ARRAY: []?*Integer = &.{},
@@ -61,8 +63,8 @@ pub const SmallIntegerSingletonFactory = struct {
     fn initFields(this: *Self) void {
         this.NEGATIVE_MAX = 500;
         this.POSITIVE_MAX = 0x2D1;
-        this.INTEGER_ARRAY = array_N65887: { const array_N65887_array = allocator.alloc(?*Integer, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65887_array, null); break :array_N65887 array_N65887_array; };
-        this.STRING_ARRAY = array_N65972: { const array_N65972_array = allocator.alloc(?*String, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65972_array, null); break :array_N65972 array_N65972_array; };
+        this.INTEGER_ARRAY = array_N65887: { const array_N65887_array = Inheritance.allocateArray(?*Integer, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65887_array, null); break :array_N65887 array_N65887_array; };
+        this.STRING_ARRAY = array_N65972: { const array_N65972_array = Inheritance.allocateArray(?*String, @intCast(this.NEGATIVE_MAX + this.POSITIVE_MAX)) catch unreachable; @memset(array_N65972_array, null); break :array_N65972 array_N65972_array; };
         this.MIN = 0;
         this.lastMin = 0;
         this.lastNegativeMin = 0;
@@ -76,7 +78,7 @@ pub const SmallIntegerSingletonFactory = struct {
     
 
     pub fn getMin(self: *Self) i32 {
-        const minAllowed: i32 = self.getMinAllowed();
+        const minAllowed: i32 = Inheritance.call(self, "getMinAllowed", .{  });
         if (self.MIN <= minAllowed) {
             if (J2MEUtil.isJ2ME()) {
             } else if (AndroidUtil.isAndroid()) {

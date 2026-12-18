@@ -47,11 +47,11 @@ pub const DemoPaintableInterface = struct {
             }
             fn showGamePaintable(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "showGamePaintable").showGamePaintable();
+                return Inheritance.call(implementation, "showGamePaintable", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .showGamePaintableFn = Methods.showGamePaintable };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .showGamePaintableFn = Methods.showGamePaintable };
         return this;
     }
 };

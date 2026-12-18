@@ -23,6 +23,8 @@ const NoDecimalTrigTable = @import("org/allbinary/math/NoDecimalTrigTable.zig").
 pub const AxisMathVectorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.vector.AxisMathVectorUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     noDecimalTrigTable: ?*NoDecimalTrigTable = null,
     var instance: ?*AxisMathVectorUtil = null;
 

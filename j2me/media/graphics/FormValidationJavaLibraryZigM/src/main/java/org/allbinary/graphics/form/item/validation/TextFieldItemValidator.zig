@@ -67,8 +67,8 @@ pub const TextFieldItemValidator = struct {
     pub fn isValid(self: *Self) ?*Boolean {
         const booleanFactory: ?*BooleanFactory = Inheritance.upcast(?*BooleanFactory, BooleanFactory.getInstance());
         var result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(booleanFactory.?, "TRUE").*);
-        const string: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.textFieldItem.?, "getString").getString());
-        const textLength: i32 = string.?.length();
+        const string: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.textFieldItem.?, "getString", .{  }));
+        const textLength: i32 = Inheritance.call(string.?, "length", .{  });
         if ((textLength == 0 and self.allowOnEmpty) or textLength > self.min and textLength < self.max) {
         } else {
             if (textLength < self.min) {
@@ -83,12 +83,12 @@ pub const TextFieldItemValidator = struct {
 
     pub fn toList(self: *Self) ?*BasicArrayList {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const string: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.textFieldItem.?, "getString").getString());
-        const textLength: i32 = string.?.length();
+        const string: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.textFieldItem.?, "getString", .{  }));
+        const textLength: i32 = Inheritance.call(string.?, "length", .{  });
         if (textLength > self.min and textLength < self.max) {
         } else {
-            const label: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.textFieldItem.?, "getLabel").getLabel());
-            const name: ?*String = Inheritance.upcast(?*String, label.?.substring2(0, label.?.length() - 2));
+            const label: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.textFieldItem.?, "getLabel", .{  }));
+            const name: ?*String = Inheritance.upcast(?*String, label.?.substring2(0, Inheritance.call(label.?, "length", .{  }) - 2));
             if (textLength < self.min) {
                 _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ name }).?, "append", .{ String.literal(" is to short") }))) });
             } else if (textLength > self.max) {

@@ -43,7 +43,7 @@ pub const CombatGameCanvas = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        basicLayerProcessor = array_N66128: { const array_N66128_array = allocator.alloc(?*BasicLayerProcessor, @intCast(0)) catch unreachable; @memset(array_N66128_array, null); break :array_N66128 array_N66128_array; };
+        basicLayerProcessor = array_N66128: { const array_N66128_array = Inheritance.allocateArray(?*BasicLayerProcessor, @intCast(0)) catch unreachable; @memset(array_N66128_array, null); break :array_N66128 array_N66128_array; };
     }
 
     var jclinit_state: u8 = 0;
@@ -88,7 +88,7 @@ pub const CombatGameCanvas = struct {
 
     // throws Exception
     pub fn initApp(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
-        _ = self.CombatGameCanvas_init();
+        _ = Inheritance.call(self, "CombatGameCanvas_init", .{  });
         _ = Inheritance.callSuper(&self.base, "initApp", .{ abeClientInformation });
     }
     
@@ -100,11 +100,11 @@ pub const CombatGameCanvas = struct {
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const gameFeatureFactory: ?*GameFeatureFactory = Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.getInstance());
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "DROPPED_ITEMS").* }) and Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "DROPPED_ITEMS_FROM_DEATH").* })) {
-            CombatGameCanvas.basicLayerProcessor = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor), array_N66965: { const array_N66965_array = allocator.alloc(?*BasicLayerProcessor, @intCast(2)) catch unreachable; @memset(array_N66965_array, null); break :array_N66965 array_N66965_array; });
+            CombatGameCanvas.basicLayerProcessor = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor), array_N66965: { const array_N66965_array = Inheritance.allocateArray(?*BasicLayerProcessor, @intCast(2)) catch unreachable; @memset(array_N66965_array, null); break :array_N66965 array_N66965_array; });
             CombatGameCanvas.basicLayerProcessor[@intCast(0)] = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor[@intCast(0)]), DestroyedLayerProcessor.getInstance());
             CombatGameCanvas.basicLayerProcessor[@intCast(1)] = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor[@intCast(1)]), DropLayerProcessor.getInstance());
         } else {
-            CombatGameCanvas.basicLayerProcessor = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor), array_N66861: { const array_N66861_array = allocator.alloc(?*BasicLayerProcessor, @intCast(1)) catch unreachable; @memset(array_N66861_array, null); break :array_N66861 array_N66861_array; });
+            CombatGameCanvas.basicLayerProcessor = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor), array_N66861: { const array_N66861_array = Inheritance.allocateArray(?*BasicLayerProcessor, @intCast(1)) catch unreachable; @memset(array_N66861_array, null); break :array_N66861 array_N66861_array; });
             CombatGameCanvas.basicLayerProcessor[@intCast(0)] = Inheritance.upcast(@TypeOf(CombatGameCanvas.basicLayerProcessor[@intCast(0)]), DestroyedLayerProcessor.getInstance());
         }
     }
@@ -112,7 +112,7 @@ pub const CombatGameCanvas = struct {
 
     // throws Exception
     pub fn processPlayingGame(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "processPlayingGame").processPlayingGame();
+        _ = Inheritance.callSuper(&self.base, "processPlayingGame", .{  });
         {
             var index: i32 = @as(i32, @intCast(CombatGameCanvas.basicLayerProcessor.len));
             while (value_N67222: { index -= 1; break :value_N67222 index; } >= 0) {
@@ -124,23 +124,23 @@ pub const CombatGameCanvas = struct {
 
     // throws Exception
     pub fn cleanupGame(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "cleanupGame").cleanupGame();
+        _ = Inheritance.callSuper(&self.base, "cleanupGame", .{  });
         {
             var index: i32 = @as(i32, @intCast(CombatGameCanvas.basicLayerProcessor.len));
             while (value_N67411: { index -= 1; break :value_N67411 index; } >= 0) {
-            _ = Inheritance.receiverOf(Inheritance.receiverOf(CombatGameCanvas.basicLayerProcessor[@intCast(index)].?, "getList").getList().?, "clear").clear();
+            _ = Inheritance.call(Inheritance.call(CombatGameCanvas.basicLayerProcessor[@intCast(index)].?, "getList", .{  }).?, "clear", .{  });
             }
         }
-        _ = Inheritance.receiverOf(GroupLayerManagerListener.getInstance().?, "clear").clear();
-        _ = Inheritance.receiverOf(GroupLayerManagerListener.getInstance().?, "log").log();
-        _ = Inheritance.receiverOf(DestroyedEventHandler.getInstance().?, "removeAllListeners").removeAllListeners();
-        _ = self.cleanupManager();
+        _ = Inheritance.call(GroupLayerManagerListener.getInstance().?, "clear", .{  });
+        _ = Inheritance.call(GroupLayerManagerListener.getInstance().?, "log", .{  });
+        _ = Inheritance.call(DestroyedEventHandler.getInstance().?, "removeAllListeners", .{  });
+        _ = Inheritance.call(self, "cleanupManager", .{  });
     }
     
 
     // throws Exception
     pub fn cleanupManager(self: *Self) void {
-        _ = Inheritance.receiver(Inheritance.fieldPointer(self, "gameLayerManager").*.?, "cleanup").cleanup();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "gameLayerManager").*.?, "cleanup", .{  });
     }
 };
 

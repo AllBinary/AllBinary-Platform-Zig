@@ -27,6 +27,8 @@ const AdvertisementProcessorInterface = @import("org/allbinary/business/advertis
 pub const Advertisements = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.advertisement.Advertisements";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     bannerList: ?*BasicArrayList = null,
     pageList: ?*BasicArrayList = null,
     myRandomFactory: ?*MyRandomFactory = null,
@@ -59,22 +61,22 @@ pub const Advertisements = struct {
     
 
     pub fn startRandomPage(self: *Self) void {
-        const size: i32 = self.pageList.?.size();
+        const size: i32 = Inheritance.call(self.pageList.?, "size", .{  });
         if (size > 0) {
             const random: i32 = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ size });
             const advertisementProcessorInterface: ?*AdvertisementProcessorInterface = Inheritance.upcast(?*AdvertisementProcessorInterface, Inheritance.cast(?*AdvertisementProcessorInterface, Inheritance.fieldPointer(self.pageList.?, "objectArray").*[@intCast(random)]));
-            _ = advertisementProcessorInterface.?.start();
+            _ = Inheritance.call(advertisementProcessorInterface.?, "start", .{  });
         }
     }
     
 
     pub fn processRandomPage(self: *Self) void {
-        if (Inheritance.receiverOf(LockedUtil.getInstance().?, "isLocked").isLocked()) {
-            const size: i32 = self.pageList.?.size();
+        if (Inheritance.call(LockedUtil.getInstance().?, "isLocked", .{  })) {
+            const size: i32 = Inheritance.call(self.pageList.?, "size", .{  });
             if (size > 0) {
                 const random: i32 = Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ size });
                 const advertisementProcessorInterface: ?*AdvertisementProcessorInterface = Inheritance.upcast(?*AdvertisementProcessorInterface, Inheritance.cast(?*AdvertisementProcessorInterface, Inheritance.fieldPointer(self.pageList.?, "objectArray").*[@intCast(random)]));
-                _ = advertisementProcessorInterface.?.process();
+                _ = Inheritance.call(advertisementProcessorInterface.?, "process", .{  });
             }
         }
     }
@@ -82,10 +84,10 @@ pub const Advertisements = struct {
 
     pub fn stopAllPage(self: *Self) void {
         {
-            var index: i32 = self.pageList.?.size();
+            var index: i32 = Inheritance.call(self.pageList.?, "size", .{  });
             while (value_N66593: { index -= 1; break :value_N66593 index; } >= 0) {
             const advertisementProcessorInterface: ?*AdvertisementProcessorInterface = Inheritance.upcast(?*AdvertisementProcessorInterface, Inheritance.cast(?*AdvertisementProcessorInterface, Inheritance.fieldPointer(self.pageList.?, "objectArray").*[@intCast(index)]));
-            _ = advertisementProcessorInterface.?.stop();
+            _ = Inheritance.call(advertisementProcessorInterface.?, "stop", .{  });
             }
         }
     }
@@ -100,10 +102,10 @@ pub const Advertisements = struct {
 
     pub fn startAll(self: *Self) void {
         {
-            var index: i32 = self.bannerList.?.size();
+            var index: i32 = Inheritance.call(self.bannerList.?, "size", .{  });
             while (value_N66907: { index -= 1; break :value_N66907 index; } >= 0) {
             const advertisementProcessorInterface: ?*AdvertisementProcessorInterface = Inheritance.upcast(?*AdvertisementProcessorInterface, Inheritance.cast(?*AdvertisementProcessorInterface, Inheritance.fieldPointer(self.bannerList.?, "objectArray").*[@intCast(index)]));
-            _ = advertisementProcessorInterface.?.start();
+            _ = Inheritance.call(advertisementProcessorInterface.?, "start", .{  });
             }
         }
     }
@@ -111,10 +113,10 @@ pub const Advertisements = struct {
 
     pub fn stopAllBanner(self: *Self) void {
         {
-            var index: i32 = self.bannerList.?.size();
+            var index: i32 = Inheritance.call(self.bannerList.?, "size", .{  });
             while (value_N67096: { index -= 1; break :value_N67096 index; } >= 0) {
             const advertisementProcessorInterface: ?*AdvertisementProcessorInterface = Inheritance.upcast(?*AdvertisementProcessorInterface, Inheritance.cast(?*AdvertisementProcessorInterface, Inheritance.fieldPointer(self.bannerList.?, "objectArray").*[@intCast(index)]));
-            _ = advertisementProcessorInterface.?.stop();
+            _ = Inheritance.call(advertisementProcessorInterface.?, "stop", .{  });
             }
         }
     }
@@ -127,8 +129,8 @@ pub const Advertisements = struct {
     
 
     pub fn stopAll(self: *Self) void {
-        _ = self.stopAllBanner();
-        _ = self.stopAllPage();
+        _ = Inheritance.call(self, "stopAllBanner", .{  });
+        _ = Inheritance.call(self, "stopAllPage", .{  });
     }
 };
 

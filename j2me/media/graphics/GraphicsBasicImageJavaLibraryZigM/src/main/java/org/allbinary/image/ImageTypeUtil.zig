@@ -24,6 +24,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const ImageTypeUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.ImageTypeUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     PNG: ?*String = null,
     JPG: ?*String = null,
     GIF: ?*String = null,
@@ -35,10 +37,19 @@ pub const ImageTypeUtil = struct {
         SINGLETON = ImageTypeUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -70,9 +81,9 @@ pub const ImageTypeUtil = struct {
 
     pub fn isSupported(self: *Self, mediaFileTypeParameter: ?*String) bool {
         var mediaFileType = mediaFileTypeParameter;
-        mediaFileType = Inheritance.upcast(@TypeOf(mediaFileType), mediaFileType.?.toLowerCase());
+        mediaFileType = Inheritance.upcast(@TypeOf(mediaFileType), Inheritance.call(mediaFileType.?, "toLowerCase", .{  }));
         {
-            var index: i32 = self.list.?.size() - 1;
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const name: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.list.?, "get", .{ index })));
             if (Inheritance.call(mediaFileType.?, "compareTo", .{ name }) == 0) {

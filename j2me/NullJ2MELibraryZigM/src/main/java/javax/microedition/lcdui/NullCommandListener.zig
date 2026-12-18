@@ -13,7 +13,9 @@ const Displayable = @import("javax/microedition/lcdui/Displayable.zig").Displaya
 pub const NullCommandListener = struct {
     const Self = @This();
     pub const java_name = "javax.microedition.lcdui.NullCommandListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ CommandListener };
+    jdynamic: ?Object = null,
     // Implements CommandListener
     pub var NULL_COMMAND_LISTENER: ?*NullCommandListener = null;
 

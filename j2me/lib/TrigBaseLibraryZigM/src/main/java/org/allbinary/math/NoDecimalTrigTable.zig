@@ -36,6 +36,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NoDecimalTrigTable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.NoDecimalTrigTable";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     mathUtil: ?*MathUtil = null,
     noDecimalSin: []i64 = &.{},
     noDecimalCos: []i64 = &.{},
@@ -93,9 +95,9 @@ pub const NoDecimalTrigTable = struct {
         this.initFields();
         const TOTAL_ANGLE: i32 = Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*);
         const MAX_VALUE: i64 = (Inheritance.number(i64, @as(i32, std.math.maxInt(i32))));
-        this.noDecimalSin = Inheritance.upcast(@TypeOf(this.noDecimalSin), array_N66223: { const array_N66223_array = allocator.alloc(i64, @intCast(TOTAL_ANGLE)) catch unreachable; @memset(array_N66223_array, 0); break :array_N66223 array_N66223_array; });
-        this.noDecimalCos = Inheritance.upcast(@TypeOf(this.noDecimalCos), array_N66266: { const array_N66266_array = allocator.alloc(i64, @intCast(TOTAL_ANGLE)) catch unreachable; @memset(array_N66266_array, 0); break :array_N66266 array_N66266_array; });
-        this.noDecimalTan = Inheritance.upcast(@TypeOf(this.noDecimalTan), array_N66309: { const array_N66309_array = allocator.alloc(i64, @intCast(TOTAL_ANGLE + 1)) catch unreachable; @memset(array_N66309_array, 0); break :array_N66309 array_N66309_array; });
+        this.noDecimalSin = Inheritance.upcast(@TypeOf(this.noDecimalSin), array_N66223: { const array_N66223_array = Inheritance.allocateArray(i64, @intCast(TOTAL_ANGLE)) catch unreachable; @memset(array_N66223_array, 0); break :array_N66223 array_N66223_array; });
+        this.noDecimalCos = Inheritance.upcast(@TypeOf(this.noDecimalCos), array_N66266: { const array_N66266_array = Inheritance.allocateArray(i64, @intCast(TOTAL_ANGLE)) catch unreachable; @memset(array_N66266_array, 0); break :array_N66266 array_N66266_array; });
+        this.noDecimalTan = Inheritance.upcast(@TypeOf(this.noDecimalTan), array_N66309: { const array_N66309_array = Inheritance.allocateArray(i64, @intCast(TOTAL_ANGLE + 1)) catch unreachable; @memset(array_N66309_array, 0); break :array_N66309 array_N66309_array; });
         this.noDecimalSin[@intCast(0)] = 0;
         this.noDecimalSin[@intCast(1)] = 174;
         this.noDecimalSin[@intCast(2)] = 348;
@@ -1261,7 +1263,7 @@ pub const NoDecimalTrigTable = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "DX_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ dy });
-        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(stringBuffer)) }; break :exception error.Exception; }});
+        std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(stringBuffer)))});
     }
     
 
@@ -1275,12 +1277,12 @@ pub const NoDecimalTrigTable = struct {
         const targetY2: i32 = -targetY;
         const screenX2: i32 = -screenX;
         const screenY2: i32 = -screenY;
-        const dx: []i32 = array_N106553: { const array_N106553_array = allocator.alloc(i32, @intCast(4)) catch unreachable; @memset(array_N106553_array, 0); break :array_N106553 array_N106553_array; };
+        const dx: []i32 = array_N106553: { const array_N106553_array = Inheritance.allocateArray(i32, @intCast(4)) catch unreachable; @memset(array_N106553_array, 0); break :array_N106553 array_N106553_array; };
         dx[@intCast(0)] = (screenX - targetX);
         dx[@intCast(1)] = (screenX - targetX2);
         dx[@intCast(2)] = (screenX2 - targetX);
         dx[@intCast(3)] = (screenX2 - targetX2);
-        const dy: []i32 = array_N106800: { const array_N106800_array = allocator.alloc(i32, @intCast(4)) catch unreachable; @memset(array_N106800_array, 0); break :array_N106800 array_N106800_array; };
+        const dy: []i32 = array_N106800: { const array_N106800_array = Inheritance.allocateArray(i32, @intCast(4)) catch unreachable; @memset(array_N106800_array, 0); break :array_N106800 array_N106800_array; };
         dy[@intCast(0)] = (screenY - targetY);
         dy[@intCast(1)] = (screenY - targetY2);
         dy[@intCast(2)] = (screenY2 - targetY);
@@ -1296,8 +1298,8 @@ pub const NoDecimalTrigTable = struct {
                 while (index2 < @as(i32, @intCast(dy.len))) : (index2 += 1) {
                 angleOfTarget = Inheritance.call(self, "antiTan", .{ dx[@intCast(index)], dy[@intCast(index2)] });
                 angle = Inheritance.upcast(@TypeOf(angle), Inheritance.call(angleFactory.?, "getAt", .{ Inheritance.number(i32, angleOfTarget) }));
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
-                _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "INDEX_LABEL").* }).?, "appendint", .{ index }).?, "append", .{ String.literal(" index2: ") }).?, "appendint", .{ index2 }).?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "DX_LABEL").* }).?, "appendint", .{ dx[@intCast(index)] }).?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "DY_LABEL").* }).?, "appendint", .{ dy[@intCast(index2)] }).?, "append", .{ TARGET_ANGLE }).?, "appendshort", .{ angleOfTarget }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "EQUALS").* }).?, "appendshort", .{ Inheritance.number(i16, angle.?.getValue()) }))), self, METHOD_NAME });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
+                _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "INDEX_LABEL").* }).?, "appendint", .{ index }).?, "append", .{ String.literal(" index2: ") }).?, "appendint", .{ index2 }).?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "DX_LABEL").* }).?, "appendint", .{ dx[@intCast(index)] }).?, "append", .{ Inheritance.fieldPointer(PositionStrings.getInstance().?, "DY_LABEL").* }).?, "appendint", .{ dy[@intCast(index2)] }).?, "append", .{ TARGET_ANGLE }).?, "appendshort", .{ angleOfTarget }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "EQUALS").* }).?, "appendshort", .{ Inheritance.number(i16, Inheritance.call(angle.?, "getValue", .{  })) }))), self, METHOD_NAME });
                 }
             }
             }

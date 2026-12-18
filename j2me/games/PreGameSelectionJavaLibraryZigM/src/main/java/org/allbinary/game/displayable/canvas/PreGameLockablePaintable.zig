@@ -53,7 +53,7 @@ pub const PreGameLockablePaintable = struct {
         Inheritance.construct(&this.base, "create1", .{ lockedIndex });
         this.initFields();
         this.paintableForm = paintableForm;
-        this.halfWidth = Inheritance.divide(Inheritance.receiverOf(Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "getWithKey", .{ Inheritance.fieldPointer(LockedResources.getInstance().?, "LOCKED_DEMO_GAME_FEATURE_RESOURCE").* }).?, "getWidth").getWidth(), 2);
+        this.halfWidth = Inheritance.divide(Inheritance.call(Inheritance.call(GameFeatureImageCacheFactory.getInstance().?, "getWithKey", .{ Inheritance.fieldPointer(LockedResources.getInstance().?, "LOCKED_DEMO_GAME_FEATURE_RESOURCE").* }).?, "getWidth", .{  }), 2);
         Inheritance.bindOverrides(this);
     }
     
@@ -62,8 +62,8 @@ pub const PreGameLockablePaintable = struct {
         _ = currentIndex;
         _ = x;
         _ = y;
-        if (Inheritance.receiverOf(LockedUtil.getInstance().?, "isLocked").isLocked() and Inheritance.arithmetic(.greater_equal, Inheritance.receiverOf(self.getPaintableForm().?, "getSelectedIndex").getSelectedIndex(), Inheritance.receiver(self, "getLockedIndex").getLockedIndex())) {
-            _ = Inheritance.call(Inheritance.receiver(self, "getAnimation").getAnimation().?, "paintXY", .{ graphics, Inheritance.arithmetic(.subtract, Inheritance.receiverOf(self.getPaintableForm().?, "getDx").getDx(), self.halfWidth), Inheritance.receiverOf(self.getPaintableForm().?, "getDy").getDy() + 34 });
+        if (Inheritance.call(LockedUtil.getInstance().?, "isLocked", .{  }) and Inheritance.arithmetic(.greater_equal, Inheritance.call(Inheritance.call(self, "getPaintableForm", .{  }).?, "getSelectedIndex", .{  }), Inheritance.call(self, "getLockedIndex", .{  }))) {
+            _ = Inheritance.call(Inheritance.call(self, "getAnimation", .{  }).?, "paintXY", .{ graphics, Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(self, "getPaintableForm", .{  }).?, "getDx", .{  }), self.halfWidth), Inheritance.call(Inheritance.call(self, "getPaintableForm", .{  }).?, "getDy", .{  }) + 34 });
         }
     }
     

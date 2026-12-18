@@ -42,12 +42,12 @@ pub const GamePerformanceInitUpdatePaintable = struct {
     // Implements UpdateMyFontInterface
 
     fn initFields(this: *Self) void {
-        this.halfHeight = Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastHalfHeight").getLastHalfHeight();
-        this.yArray = @constCast(&[_]i32{ this.halfHeight + 30, this.halfHeight + 30, this.halfHeight + 30 + 15, this.halfHeight + 30 + 15, this.halfHeight + 30 + 30, this.halfHeight + 30 + 30, this.halfHeight + 30 + 45, this.halfHeight + 30 + 45 })[0..];
+        this.halfHeight = Inheritance.call(DisplayInfoSingleton.getInstance().?, "getLastHalfHeight", .{  });
+        this.yArray = (allocator.dupe(i32, &[_]i32{ this.halfHeight + 30, this.halfHeight + 30, this.halfHeight + 30 + 15, this.halfHeight + 30 + 15, this.halfHeight + 30 + 30, this.halfHeight + 30 + 30, this.halfHeight + 30 + 45, this.halfHeight + 30 + 45 }) catch unreachable);
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
-        this.baseRefreshHelperCharArray = array_N66246: { const array_N66246_array = allocator.alloc([]u16, @intCast(0)) catch unreachable; for (array_N66246_array) |*array_N66246_row| { array_N66246_row.* = allocator.alloc(u16, @intCast(0)) catch unreachable; @memset(array_N66246_row.*, 0); } break :array_N66246 array_N66246_array; };
+        this.baseRefreshHelperCharArray = array_N66246: { const array_N66246_array = Inheritance.allocateArray([]u16, @intCast(0)) catch unreachable; for (array_N66246_array) |*array_N66246_row| { array_N66246_row.* = Inheritance.allocateArray(u16, @intCast(0)) catch unreachable; @memset(array_N66246_row.*, 0); } break :array_N66246 array_N66246_array; };
         this.defaultStringWidth = 0;
-        this.RED = Inheritance.receiverOf(BasicColorFactory.getInstance().?.RED.?, "intValue").intValue();
+        this.RED = Inheritance.call(BasicColorFactory.getInstance().?.RED.?, "intValue", .{  });
     }
 
     pub fn create() *Self {
@@ -67,7 +67,7 @@ pub const GamePerformanceInitUpdatePaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         self.defaultStringWidth = Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
@@ -79,7 +79,7 @@ pub const GamePerformanceInitUpdatePaintable = struct {
     
 
     pub fn update(self: *Self) void {
-        self.baseRefreshHelperCharArray = Inheritance.upcast(@TypeOf(self.baseRefreshHelperCharArray), Inheritance.receiverOf(GameStatisticsFactory.getInstance().?, "to2DCharArray").to2DCharArray());
+        self.baseRefreshHelperCharArray = Inheritance.upcast(@TypeOf(self.baseRefreshHelperCharArray), Inheritance.call(GameStatisticsFactory.getInstance().?, "to2DCharArray", .{  }));
     }
     
 

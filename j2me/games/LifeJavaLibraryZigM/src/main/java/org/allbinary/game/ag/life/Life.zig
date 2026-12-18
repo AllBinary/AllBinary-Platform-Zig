@@ -25,7 +25,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const Life = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.life.Life";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ LifeInterface };
+    jdynamic: ?Object = null,
     lives: i16 = 0,
     startLives: i16 = 0,
     maxlives: i16 = 0,
@@ -85,7 +87,7 @@ pub const Life = struct {
         this.initFields();
         this.maxlives = maxlives;
         if (lives > this.maxlives) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("To Many Lives") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("To Many Lives"))});
         }
         this.lives = lives;
         this.startLives = lives;
@@ -108,11 +110,11 @@ pub const Life = struct {
     
 
     pub fn add(self: *Self, lives: i16) void {
-        if (!self.reachedLimit()) {
-            if (self.lives + lives <= Inheritance.number(i32, self.getMaxlives())) {
+        if (!Inheritance.call(self, "reachedLimit", .{  })) {
+            if (self.lives + lives <= Inheritance.number(i32, Inheritance.call(self, "getMaxlives", .{  }))) {
                 self.lives = Inheritance.number(i16, (self.lives + lives));
             } else {
-                self.lives = self.getMaxlives();
+                self.lives = Inheritance.call(self, "getMaxlives", .{  });
             }
         }
     }
@@ -142,7 +144,7 @@ pub const Life = struct {
     
 
     pub fn deaths(self: *Self, lives: i16) void {
-        if (!self.reachedLimit()) {
+        if (!Inheritance.call(self, "reachedLimit", .{  })) {
             if (self.lives - lives >= 0) {
                 self.lives = Inheritance.number(i16, (self.lives - lives));
             } else {

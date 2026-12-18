@@ -13,6 +13,8 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 pub const FontDebugBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.font.FontDebugBase";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     SET_FONT: ?*String = null,
     var instanceBase: ?*FontDebugBase = null;
 

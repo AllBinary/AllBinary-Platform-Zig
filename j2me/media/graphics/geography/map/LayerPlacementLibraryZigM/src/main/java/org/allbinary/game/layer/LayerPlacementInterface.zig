@@ -65,23 +65,23 @@ pub const LayerPlacementInterface = struct {
             }
             fn getWidth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getWidth").getWidth();
+                return Inheritance.call(implementation, "getWidth", .{  });
             }
             fn getHeight(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHeight").getHeight();
+                return Inheritance.call(implementation, "getHeight", .{  });
             }
             fn getLayerType(interface_pointer: *anyopaque) ?*LayerPlacementType {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*LayerPlacementType, Inheritance.receiver(implementation, "getLayerType").getLayerType());
+                return Inheritance.upcast(?*LayerPlacementType, Inheritance.call(implementation, "getLayerType", .{  }));
             }
             fn getInstance(interface_pointer: *anyopaque) ?*ABHashtable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ABHashtable, Inheritance.receiver(implementation, "getInstance").getInstance());
+                return Inheritance.upcast(?*ABHashtable, Inheritance.call(implementation, "getInstance", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getWidthFn = Methods.getWidth, .getHeightFn = Methods.getHeight, .getLayerTypeFn = Methods.getLayerType, .getInstanceFn = Methods.getInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getWidthFn = Methods.getWidth, .getHeightFn = Methods.getHeight, .getLayerTypeFn = Methods.getLayerType, .getInstanceFn = Methods.getInstance };
         return this;
     }
 };

@@ -64,15 +64,15 @@ pub const MidletCompositeInterface = struct {
             }
             fn getMidlet(interface_pointer: *anyopaque) ?*AllBinaryMidlet {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*AllBinaryMidlet, Inheritance.receiver(implementation, "getMidlet").getMidlet());
+                return Inheritance.upcast(?*AllBinaryMidlet, Inheritance.call(implementation, "getMidlet", .{  }));
             }
             fn getDisplayable(interface_pointer: *anyopaque) ?*Displayable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Displayable, Inheritance.receiver(implementation, "getDisplayable").getDisplayable());
+                return Inheritance.upcast(?*Displayable, Inheritance.call(implementation, "getDisplayable", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setMidletFn = Methods.setMidlet, .getMidletFn = Methods.getMidlet, .getDisplayableFn = Methods.getDisplayable };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setMidletFn = Methods.setMidlet, .getMidletFn = Methods.getMidlet, .getDisplayableFn = Methods.getDisplayable };
         return this;
     }
 };

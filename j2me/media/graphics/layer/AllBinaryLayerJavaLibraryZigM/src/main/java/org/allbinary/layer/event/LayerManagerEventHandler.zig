@@ -98,8 +98,8 @@ pub const LayerManagerEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -112,7 +112,7 @@ pub const LayerManagerEventHandler = struct {
     // throws Exception
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66546: { index -= 1; break :value_N66546 index; } >= 0) {
             { // try
                 const layerManagerEventListener: ?*LayerManagerEventListener = Inheritance.upcast(?*LayerManagerEventListener, Inheritance.cast(?*LayerManagerEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
@@ -132,7 +132,7 @@ pub const LayerManagerEventHandler = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N67038: { index -= 1; break :value_N67038 index; } >= 0) {
             { // try
                 const layerManagerEventListener: ?*LayerManagerEventListener = Inheritance.upcast(?*LayerManagerEventListener, Inheritance.cast(?*LayerManagerEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
@@ -146,7 +146,7 @@ pub const LayerManagerEventHandler = struct {
         var eventListenerInterface: ?*EventListenerInterface = null;
         var layerManagerEventListenerInterface: ?*LayerManagerEventListenerInterface = null;
         var listenerIndex: i32 = 0;
-        while (listenerIndex < eventListenerInterfaceList.?.size()) {
+        while (listenerIndex < Inheritance.call(eventListenerInterfaceList.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.fieldPointer(eventListenerInterfaceList.?, "objectArray").*[@intCast(listenerIndex)]));
                 layerManagerEventListenerInterface = Inheritance.upcast(@TypeOf(layerManagerEventListenerInterface), (Inheritance.cast(?*LayerManagerEventListenerInterface, eventListenerInterface)));

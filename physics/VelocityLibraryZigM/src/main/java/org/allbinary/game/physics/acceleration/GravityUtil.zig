@@ -23,6 +23,8 @@ const BasicVelocityProperties = @import("org/allbinary/game/physics/velocity/Bas
 pub const GravityUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.acceleration.GravityUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     GAME_GRAVITY_VELOCITY: i32 = 0,
     MAX_GAME_VELOCITY: i32 = 0,
     var instance: ?*GravityUtil = null;
@@ -76,7 +78,7 @@ pub const GravityUtil = struct {
 
     pub fn process(self: *Self, velocityProperties: ?*BasicVelocityProperties, customGravity: i32) void {
         _ = &self;
-        _ = Inheritance.call(velocityProperties.?.getVelocityYBasicDecimalP().?, "addint", .{ customGravity });
+        _ = Inheritance.call(Inheritance.call(velocityProperties.?, "getVelocityYBasicDecimalP", .{  }).?, "addint", .{ customGravity });
     }
 };
 

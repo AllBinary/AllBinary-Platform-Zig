@@ -40,7 +40,7 @@ pub const TimeHudWidget = struct {
 
     fn initFields(this: *Self) void {
         this.TIME_STRING = String.literal("Time ");
-        this.TIME_CHAR_ARRAY = @constCast(&[_]u16{ 'T', 'i', 'm', 'e', ' ' })[0..];
+        this.TIME_CHAR_ARRAY = (allocator.dupe(u16, &[_]u16{ 'T', 'i', 'm', 'e', ' ' }) catch unreachable);
         this.offset = 0;
         this.string = Inheritance.fieldPointer(PrimitiveLongSingleton.getInstance().?, "ZERO").*;
         this.totalDigits = 1;
@@ -67,29 +67,29 @@ pub const TimeHudWidget = struct {
         Inheritance.construct(&this.base, "create4", .{ location, direction, bufferZone, basicColor });
         this.initFields();
         this.timer = timer;
-        _ = this.set();
+        _ = Inheritance.call(this, "set", .{  });
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 14;
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), 5));
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, Inheritance.call(font.?, "getSize", .{  }), 5));
         self.offset = Inheritance.plus(Inheritance.call(font.?, "stringWidth", .{ self.TIME_STRING }), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 3 }));
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
     }
     
 
     pub fn update(self: *Self) void {
-        _ = self.timer.?.update();
-        _ = self.set();
+        _ = Inheritance.call(self.timer.?, "update", .{  });
+        _ = Inheritance.call(self, "set", .{  });
     }
     
 
     pub fn set(self: *Self) void {
-        self.string = Inheritance.upcast(@TypeOf(self.string), self.timer.?.getTimeChars());
-        self.totalDigits = self.timer.?.getCurrentTotalDigits();
+        self.string = Inheritance.upcast(@TypeOf(self.string), Inheritance.call(self.timer.?, "getTimeChars", .{  }));
+        self.totalDigits = Inheritance.call(self.timer.?, "getCurrentTotalDigits", .{  });
     }
     
 

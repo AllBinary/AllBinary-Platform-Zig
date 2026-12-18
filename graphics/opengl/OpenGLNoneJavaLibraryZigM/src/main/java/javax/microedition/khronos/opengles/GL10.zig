@@ -617,11 +617,11 @@ pub const GL10 = struct {
             }
             fn glFinish(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glFinish").glFinish();
+                return Inheritance.call(implementation, "glFinish", .{  });
             }
             fn glFlush(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glFlush").glFlush();
+                return Inheritance.call(implementation, "glFlush", .{  });
             }
             fn glFogf(interface_pointer: *anyopaque, pname: i32, param: f32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -653,7 +653,7 @@ pub const GL10 = struct {
             }
             fn glGetError(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glGetError").glGetError();
+                return Inheritance.call(implementation, "glGetError", .{  });
             }
             fn glGetIntegerv3(interface_pointer: *anyopaque, pname: i32, params: []i32, offset: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -701,7 +701,7 @@ pub const GL10 = struct {
             }
             fn glLoadIdentity(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glLoadIdentity").glLoadIdentity();
+                return Inheritance.call(implementation, "glLoadIdentity", .{  });
             }
             fn glLoadMatrixf2(interface_pointer: *anyopaque, m: []f32, offset: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -769,11 +769,11 @@ pub const GL10 = struct {
             }
             fn glPopMatrix(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glPopMatrix").glPopMatrix();
+                return Inheritance.call(implementation, "glPopMatrix", .{  });
             }
             fn glPushMatrix(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glPushMatrix").glPushMatrix();
+                return Inheritance.call(implementation, "glPushMatrix", .{  });
             }
             fn glReadPixels(interface_pointer: *anyopaque, x: i32, y: i32, width: i32, height: i32, format: i32, @"type": i32, pixels: ?*Buffer) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -869,7 +869,7 @@ pub const GL10 = struct {
             }
             fn glEnd(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "glEnd").glEnd();
+                return Inheritance.call(implementation, "glEnd", .{  });
             }
             fn glVertex3f(interface_pointer: *anyopaque, f: f32, f2: f32, f3: f32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -881,7 +881,7 @@ pub const GL10 = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = GL.of(object).?.*, .toStringFn = Methods.toString, .glActiveTextureFn = Methods.glActiveTexture, .glAlphaFuncFn = Methods.glAlphaFunc, .glBindTextureFn = Methods.glBindTexture, .glBlendFuncFn = Methods.glBlendFunc, .glClearFn = Methods.glClear, .glClearColorFn = Methods.glClearColor, .glClearDepthfFn = Methods.glClearDepthf, .glClearStencilFn = Methods.glClearStencil, .glClientActiveTextureFn = Methods.glClientActiveTexture, .glColor4fFn = Methods.glColor4f, .glColorMaskFn = Methods.glColorMask, .glColorPointerFn = Methods.glColorPointer, .glCompressedTexImage2DFn = Methods.glCompressedTexImage2D, .glCompressedTexSubImage2DFn = Methods.glCompressedTexSubImage2D, .glCopyTexImage2DFn = Methods.glCopyTexImage2D, .glCopyTexSubImage2DFn = Methods.glCopyTexSubImage2D, .glCullFaceFn = Methods.glCullFace, .glDeleteTextures3Fn = Methods.glDeleteTextures3, .glDeleteTexturesFn = Methods.glDeleteTextures, .glDepthFuncFn = Methods.glDepthFunc, .glDepthMaskFn = Methods.glDepthMask, .glDepthRangefFn = Methods.glDepthRangef, .glDisableFn = Methods.glDisable, .glDisableClientStateFn = Methods.glDisableClientState, .glDrawArraysFn = Methods.glDrawArrays, .glDrawElementsFn = Methods.glDrawElements, .glEnableFn = Methods.glEnable, .glEnableClientStateFn = Methods.glEnableClientState, .glFinishFn = Methods.glFinish, .glFlushFn = Methods.glFlush, .glFogfFn = Methods.glFogf, .glFogfv3Fn = Methods.glFogfv3, .glFogfvFn = Methods.glFogfv, .glFrontFaceFn = Methods.glFrontFace, .glFrustumfFn = Methods.glFrustumf, .glGenTextures3Fn = Methods.glGenTextures3, .glGenTexturesFn = Methods.glGenTextures, .glGetErrorFn = Methods.glGetError, .glGetIntegerv3Fn = Methods.glGetIntegerv3, .glGetIntegervFn = Methods.glGetIntegerv, .glGetStringFn = Methods.glGetString, .glHintFn = Methods.glHint, .glLightModelfFn = Methods.glLightModelf, .glLightModelfv3Fn = Methods.glLightModelfv3, .glLightModelfvFn = Methods.glLightModelfv, .glLightfFn = Methods.glLightf, .glLightfv4Fn = Methods.glLightfv4, .glLightfvFn = Methods.glLightfv, .glLineWidthFn = Methods.glLineWidth, .glLoadIdentityFn = Methods.glLoadIdentity, .glLoadMatrixf2Fn = Methods.glLoadMatrixf2, .glLoadMatrixfFn = Methods.glLoadMatrixf, .glLogicOpFn = Methods.glLogicOp, .glMaterialfFn = Methods.glMaterialf, .glMaterialfv4Fn = Methods.glMaterialfv4, .glMaterialfvFn = Methods.glMaterialfv, .glMatrixModeFn = Methods.glMatrixMode, .glMultMatrixf2Fn = Methods.glMultMatrixf2, .glMultMatrixfFn = Methods.glMultMatrixf, .glMultiTexCoord4fFn = Methods.glMultiTexCoord4f, .glNormal3fFn = Methods.glNormal3f, .glNormalPointerFn = Methods.glNormalPointer, .glOrthofFn = Methods.glOrthof, .glPixelStoreiFn = Methods.glPixelStorei, .glPointSizeFn = Methods.glPointSize, .glPolygonOffsetFn = Methods.glPolygonOffset, .glPopMatrixFn = Methods.glPopMatrix, .glPushMatrixFn = Methods.glPushMatrix, .glReadPixelsFn = Methods.glReadPixels, .glRotatefFn = Methods.glRotatef, .glRotatexFn = Methods.glRotatex, .glSampleCoverageFn = Methods.glSampleCoverage, .glScalefFn = Methods.glScalef, .glScalexFn = Methods.glScalex, .glScissorFn = Methods.glScissor, .glShadeModelFn = Methods.glShadeModel, .glStencilFuncFn = Methods.glStencilFunc, .glStencilMaskFn = Methods.glStencilMask, .glStencilOpFn = Methods.glStencilOp, .glTexCoordPointerFn = Methods.glTexCoordPointer, .glTexEnvfFn = Methods.glTexEnvf, .glTexEnvfv4Fn = Methods.glTexEnvfv4, .glTexEnvfvFn = Methods.glTexEnvfv, .glTexImage2DFn = Methods.glTexImage2D, .glTexParameterfFn = Methods.glTexParameterf, .glTexParameteriFn = Methods.glTexParameteri, .glTexSubImage2DFn = Methods.glTexSubImage2D, .glTranslatefFn = Methods.glTranslatef, .glVertexPointerFn = Methods.glVertexPointer, .glViewportFn = Methods.glViewport, .glBeginFn = Methods.glBegin, .glEndFn = Methods.glEnd, .glVertex3fFn = Methods.glVertex3f, .glPolygonModeFn = Methods.glPolygonMode };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = GL.of(object).?.*, .toStringFn = Methods.toString, .glActiveTextureFn = Methods.glActiveTexture, .glAlphaFuncFn = Methods.glAlphaFunc, .glBindTextureFn = Methods.glBindTexture, .glBlendFuncFn = Methods.glBlendFunc, .glClearFn = Methods.glClear, .glClearColorFn = Methods.glClearColor, .glClearDepthfFn = Methods.glClearDepthf, .glClearStencilFn = Methods.glClearStencil, .glClientActiveTextureFn = Methods.glClientActiveTexture, .glColor4fFn = Methods.glColor4f, .glColorMaskFn = Methods.glColorMask, .glColorPointerFn = Methods.glColorPointer, .glCompressedTexImage2DFn = Methods.glCompressedTexImage2D, .glCompressedTexSubImage2DFn = Methods.glCompressedTexSubImage2D, .glCopyTexImage2DFn = Methods.glCopyTexImage2D, .glCopyTexSubImage2DFn = Methods.glCopyTexSubImage2D, .glCullFaceFn = Methods.glCullFace, .glDeleteTextures3Fn = Methods.glDeleteTextures3, .glDeleteTexturesFn = Methods.glDeleteTextures, .glDepthFuncFn = Methods.glDepthFunc, .glDepthMaskFn = Methods.glDepthMask, .glDepthRangefFn = Methods.glDepthRangef, .glDisableFn = Methods.glDisable, .glDisableClientStateFn = Methods.glDisableClientState, .glDrawArraysFn = Methods.glDrawArrays, .glDrawElementsFn = Methods.glDrawElements, .glEnableFn = Methods.glEnable, .glEnableClientStateFn = Methods.glEnableClientState, .glFinishFn = Methods.glFinish, .glFlushFn = Methods.glFlush, .glFogfFn = Methods.glFogf, .glFogfv3Fn = Methods.glFogfv3, .glFogfvFn = Methods.glFogfv, .glFrontFaceFn = Methods.glFrontFace, .glFrustumfFn = Methods.glFrustumf, .glGenTextures3Fn = Methods.glGenTextures3, .glGenTexturesFn = Methods.glGenTextures, .glGetErrorFn = Methods.glGetError, .glGetIntegerv3Fn = Methods.glGetIntegerv3, .glGetIntegervFn = Methods.glGetIntegerv, .glGetStringFn = Methods.glGetString, .glHintFn = Methods.glHint, .glLightModelfFn = Methods.glLightModelf, .glLightModelfv3Fn = Methods.glLightModelfv3, .glLightModelfvFn = Methods.glLightModelfv, .glLightfFn = Methods.glLightf, .glLightfv4Fn = Methods.glLightfv4, .glLightfvFn = Methods.glLightfv, .glLineWidthFn = Methods.glLineWidth, .glLoadIdentityFn = Methods.glLoadIdentity, .glLoadMatrixf2Fn = Methods.glLoadMatrixf2, .glLoadMatrixfFn = Methods.glLoadMatrixf, .glLogicOpFn = Methods.glLogicOp, .glMaterialfFn = Methods.glMaterialf, .glMaterialfv4Fn = Methods.glMaterialfv4, .glMaterialfvFn = Methods.glMaterialfv, .glMatrixModeFn = Methods.glMatrixMode, .glMultMatrixf2Fn = Methods.glMultMatrixf2, .glMultMatrixfFn = Methods.glMultMatrixf, .glMultiTexCoord4fFn = Methods.glMultiTexCoord4f, .glNormal3fFn = Methods.glNormal3f, .glNormalPointerFn = Methods.glNormalPointer, .glOrthofFn = Methods.glOrthof, .glPixelStoreiFn = Methods.glPixelStorei, .glPointSizeFn = Methods.glPointSize, .glPolygonOffsetFn = Methods.glPolygonOffset, .glPopMatrixFn = Methods.glPopMatrix, .glPushMatrixFn = Methods.glPushMatrix, .glReadPixelsFn = Methods.glReadPixels, .glRotatefFn = Methods.glRotatef, .glRotatexFn = Methods.glRotatex, .glSampleCoverageFn = Methods.glSampleCoverage, .glScalefFn = Methods.glScalef, .glScalexFn = Methods.glScalex, .glScissorFn = Methods.glScissor, .glShadeModelFn = Methods.glShadeModel, .glStencilFuncFn = Methods.glStencilFunc, .glStencilMaskFn = Methods.glStencilMask, .glStencilOpFn = Methods.glStencilOp, .glTexCoordPointerFn = Methods.glTexCoordPointer, .glTexEnvfFn = Methods.glTexEnvf, .glTexEnvfv4Fn = Methods.glTexEnvfv4, .glTexEnvfvFn = Methods.glTexEnvfv, .glTexImage2DFn = Methods.glTexImage2D, .glTexParameterfFn = Methods.glTexParameterf, .glTexParameteriFn = Methods.glTexParameteri, .glTexSubImage2DFn = Methods.glTexSubImage2D, .glTranslatefFn = Methods.glTranslatef, .glVertexPointerFn = Methods.glVertexPointer, .glViewportFn = Methods.glViewport, .glBeginFn = Methods.glBegin, .glEndFn = Methods.glEnd, .glVertex3fFn = Methods.glVertex3f, .glPolygonModeFn = Methods.glPolygonMode };
         return this;
     }
     pub const GL_ADD: i32 = 260;

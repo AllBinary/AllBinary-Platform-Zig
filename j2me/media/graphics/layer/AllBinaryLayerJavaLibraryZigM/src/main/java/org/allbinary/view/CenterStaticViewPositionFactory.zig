@@ -25,6 +25,8 @@ const ViewPositionBase = @import("org/allbinary/view/ViewPositionBase.zig").View
 pub const CenterStaticViewPositionFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.view.CenterStaticViewPositionFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -43,7 +45,7 @@ pub const CenterStaticViewPositionFactory = struct {
     pub fn getInstance(self: *Self, z: i32) ?*ViewPositionBase {
         _ = &self;
         const displayInfoSingleton: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        return Inheritance.upcast(?*ViewPositionBase, Inheritance.callStatic(StaticViewPosition, "create3", .{ (displayInfoSingleton.?.getLastWidth() >> @intCast(1)), (displayInfoSingleton.?.getLastHeight() >> @intCast(1)), z }));
+        return Inheritance.upcast(?*ViewPositionBase, Inheritance.callStatic(StaticViewPosition, "create3", .{ (Inheritance.call(displayInfoSingleton.?, "getLastWidth", .{  }) >> @intCast(1)), (Inheritance.call(displayInfoSingleton.?, "getLastHeight", .{  }) >> @intCast(1)), z }));
     }
 };
 

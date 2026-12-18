@@ -23,6 +23,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const MultiplayerBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.multiplayer.layer.MultiplayerBehavior";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_MULTIPLAYER_BEHAVIOR: ?*MultiplayerBehavior = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

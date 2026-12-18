@@ -69,11 +69,11 @@ pub const CacheInterface = struct {
             }
             fn clear(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "clear").clear();
+                return Inheritance.call(implementation, "clear", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .addFn = Methods.add, .addArrayFn = Methods.addArray, .clearFn = Methods.clear };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .addFn = Methods.add, .addArrayFn = Methods.addArray, .clearFn = Methods.clear };
         return this;
     }
 };

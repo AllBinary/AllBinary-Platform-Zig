@@ -12,6 +12,8 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 pub const OpenGLObject3dProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.OpenGLObject3dProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
 
     fn initFields(this: *Self) void {

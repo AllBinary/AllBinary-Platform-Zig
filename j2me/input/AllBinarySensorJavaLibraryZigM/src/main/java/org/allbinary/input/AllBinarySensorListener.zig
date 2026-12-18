@@ -47,11 +47,11 @@ pub const AllBinarySensorListener = struct {
             }
             fn onSensorChange(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onSensorChange").onSensorChange();
+                return Inheritance.call(implementation, "onSensorChange", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onSensorChangeFn = Methods.onSensorChange };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onSensorChangeFn = Methods.onSensorChange };
         return this;
     }
 };

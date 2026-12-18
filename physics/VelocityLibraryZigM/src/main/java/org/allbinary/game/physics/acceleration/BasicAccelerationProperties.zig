@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const BasicAccelerationProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.acceleration.BasicAccelerationProperties";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     forward: i32 = 0,
     reverse: i32 = 0,
 

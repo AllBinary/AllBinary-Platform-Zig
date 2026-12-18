@@ -88,18 +88,18 @@ pub const MyCanvas = struct {
         _ = Inheritance.call(this.displayInfo.?, "update", .{ this, Inheritance.fieldPointer(this.canvasStrings.?, "CONSTRUCTOR").* });
         this.name = name;
         this.childNameList = childNameList;
-        this.commandStack = Inheritance.upcast(@TypeOf(this.commandStack), Inheritance.receiverOf(StdUtil.getInstance().?, "createStack").createStack());
+        this.commandStack = Inheritance.upcast(@TypeOf(this.commandStack), Inheritance.call(StdUtil.getInstance().?, "createStack", .{  }));
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn getWidth(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getWidth").getWidth();
+        return Inheritance.callSuper(&self.base, "getWidth", .{  });
     }
     
 
     pub fn getHeight(self: *Self) i32 {
-        return Inheritance.receiver(&self.base, "getHeight").getHeight();
+        return Inheritance.callSuper(&self.base, "getHeight", .{  });
     }
     
 
@@ -153,11 +153,11 @@ pub const MyCanvas = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const size: i32 = Inheritance.receiver(self.commandStack.?, "size").size();
+        const size: i32 = Inheritance.call(self.commandStack.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            _ = Inheritance.callSuper(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.receiver(self.commandStack.?, "pop").pop()) });
+            _ = Inheritance.callSuper(&self.base, "removeCommand", .{ Inheritance.cast(?*Command, Inheritance.call(self.commandStack.?, "pop", .{  })) });
             }
         }
     }
@@ -192,7 +192,7 @@ pub const MyCanvas = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.canvasStrings.?, "PAUSE").* });
-        _ = self.removePauseCommand();
+        _ = Inheritance.call(self, "removePauseCommand", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(MyCommandsFactory.getInstance().?, "RESUME_COMMAND").* });
         _ = Inheritance.call(self, "setPaused", .{ true });
     }
@@ -211,7 +211,7 @@ pub const MyCanvas = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = self.displayInfo.?.process();
+        _ = Inheritance.call(self.displayInfo.?, "process", .{  });
     }
     
 

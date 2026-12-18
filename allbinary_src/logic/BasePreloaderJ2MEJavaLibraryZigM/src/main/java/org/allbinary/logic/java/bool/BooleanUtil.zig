@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BooleanUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.java.bool.BooleanUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     tsUtil: ?*TsUtil = null,
     var instance: ?*BooleanUtil = null;
 
@@ -84,13 +86,13 @@ pub const BooleanUtil = struct {
         if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ booleanString })) {
             return false;
         }
-        const booleanStringLowerCase: ?*String = Inheritance.upcast(?*String, booleanString.?.toLowerCase());
+        const booleanStringLowerCase: ?*String = Inheritance.upcast(?*String, Inheritance.call(booleanString.?, "toLowerCase", .{  }));
         if (Inheritance.call(self.tsUtil.?, "compareTo", .{ booleanStringLowerCase, Inheritance.fieldPointer(booleanFactory.?, "TRUE_STRING").* }) == 0) {
             return true;
         } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ booleanStringLowerCase, Inheritance.fieldPointer(booleanFactory.?, "FALSE_STRING").* }) == 0) {
             return false;
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Invalid booleanString - Must be true or false") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Invalid booleanString - Must be true or false"))});
         }
     }
     
@@ -99,7 +101,7 @@ pub const BooleanUtil = struct {
     pub fn isStringBoolean(self: *Self, booleanString: ?*String) bool {
         _ = &self;
         const booleanFactory: ?*BooleanFactory = Inheritance.upcast(?*BooleanFactory, BooleanFactory.getInstance());
-        const booleanStringLowerCase: ?*String = Inheritance.upcast(?*String, booleanString.?.toLowerCase());
+        const booleanStringLowerCase: ?*String = Inheritance.upcast(?*String, Inheritance.call(booleanString.?, "toLowerCase", .{  }));
         if (Inheritance.call(booleanStringLowerCase.?, "compareTo", .{ Inheritance.fieldPointer(booleanFactory.?, "TRUE_STRING").* }) == 0 or Inheritance.call(booleanStringLowerCase.?, "compareTo", .{ Inheritance.fieldPointer(booleanFactory.?, "FALSE_STRING").* }) == 0) {
             return true;
         }

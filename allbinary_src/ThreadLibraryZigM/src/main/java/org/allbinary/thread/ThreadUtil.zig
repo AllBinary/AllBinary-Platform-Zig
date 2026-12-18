@@ -25,6 +25,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ThreadUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ThreadUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     JOIN: ?*String = null,
     var instance: ?*ThreadUtil = null;
@@ -78,7 +80,7 @@ pub const ThreadUtil = struct {
 
     pub fn isRunning(self: *Self, thread: ?*Thread) bool {
         _ = &self;
-        if (!Object.isNull(thread) and thread.?.isAlive()) {
+        if (!Object.isNull(thread) and Inheritance.call(thread.?, "isAlive", .{  })) {
             return true;
         } else {
             return false;
@@ -90,7 +92,7 @@ pub const ThreadUtil = struct {
     pub fn join(self: *Self, thread: ?*Thread) void {
         if (Inheritance.call(ThreadUtil.getInstance().?, "isRunning", .{ thread })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Waiting for Thread To Join/End"), self, self.JOIN });
-            _ = thread.?.join();
+            _ = Inheritance.call(thread.?, "join", .{  });
         }
     }
 };

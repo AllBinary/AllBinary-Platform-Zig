@@ -24,6 +24,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const CountedPickedUpLayerInterfaceFactoryPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactoryPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var SINGLETON: ?*CountedPickedUpLayerInterfaceFactoryPool = null;
 

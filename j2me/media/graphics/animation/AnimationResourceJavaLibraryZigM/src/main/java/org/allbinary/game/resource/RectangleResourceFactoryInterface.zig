@@ -62,7 +62,7 @@ pub const RectangleResourceFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getRectangleFn = Methods.getRectangle, .getRectangleArrayOfArraysFn = Methods.getRectangleArrayOfArrays };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getRectangleFn = Methods.getRectangle, .getRectangleArrayOfArraysFn = Methods.getRectangleArrayOfArrays };
         return this;
     }
 };

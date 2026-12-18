@@ -21,6 +21,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const StupidTimer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.StupidTimer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     nullUtil: ?*NullUtil = null,
@@ -49,7 +51,7 @@ pub const StupidTimer = struct {
 
     pub fn visitBool(self: *Self, visitorInterface: ?*Visitor) bool {
         const result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.cast(?*Boolean, Inheritance.call(visitorInterface.?, "visit", .{ Inheritance.fieldPointer(self.nullUtil.?, "NULL_OBJECT").* })));
-        const result2: bool = result.?.booleanValue();
+        const result2: bool = Inheritance.call(result.?, "booleanValue", .{  });
         return result2;
     }
     
@@ -70,7 +72,7 @@ pub const StupidTimer = struct {
                 defer monitor_N66608.exit();
                 _ = Inheritance.call(self.threadObjectUtil.?, "waitObjectFor", .{ self, 1800 });
             }
-            if (timeDelayHelper.?.isTimeTNT()) {
+            if (Inheritance.call(timeDelayHelper.?, "isTimeTNT", .{  })) {
                 tookTooLong = true;
                 break;
             }

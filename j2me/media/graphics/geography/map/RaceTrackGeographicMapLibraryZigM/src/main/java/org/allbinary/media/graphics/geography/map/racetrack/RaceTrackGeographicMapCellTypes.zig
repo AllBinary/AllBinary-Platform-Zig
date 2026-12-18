@@ -23,6 +23,8 @@ const RaceTrackGeographicMapCellType = @import("org/allbinary/media/graphics/geo
 pub const RaceTrackGeographicMapCellTypes = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellTypes";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     BOTTOM_LEFT_TURN_ROAD_CELL_TYPE: ?*RaceTrackGeographicMapCellType = null,
     BOTTOM_RIGHT_TURN_ROAD_CELL_TYPE: ?*RaceTrackGeographicMapCellType = null,
     TOP_LEFT_TURN_ROAD_CELL_TYPE: ?*RaceTrackGeographicMapCellType = null,
@@ -38,10 +40,19 @@ pub const RaceTrackGeographicMapCellTypes = struct {
         instance = RaceTrackGeographicMapCellTypes.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

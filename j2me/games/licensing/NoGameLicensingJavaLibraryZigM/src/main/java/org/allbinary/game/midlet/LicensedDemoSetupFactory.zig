@@ -23,6 +23,8 @@ const DemoSetup = @import("org/allbinary/game/midlet/DemoSetup.zig").DemoSetup;
 pub const LicensedDemoSetupFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.midlet.LicensedDemoSetupFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

@@ -24,6 +24,8 @@ const GameConfigurationCentral = @import("org/allbinary/game/configuration/GameC
 pub const GameSpeed = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameSpeed";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*GameSpeed = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -64,14 +66,14 @@ pub const GameSpeed = struct {
     pub fn getSpeed(self: *Self) i32 {
         _ = &self;
         const speedGameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SPEED").*);
-        return (Inheritance.arithmetic(.subtract, Inheritance.receiverOf(speedGameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(speedGameConfiguration.?.getValue().?, "intValue").intValue()) + 1);
+        return (Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(speedGameConfiguration.?, "getMaxValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(speedGameConfiguration.?, "getValue", .{  }).?, "intValue", .{  })) + 1);
     }
     
 
     pub fn getDelay(self: *Self) i32 {
         _ = &self;
         const speedGameConfiguration: ?*GameConfiguration = Inheritance.upcast(?*GameConfiguration, Inheritance.fieldPointer(GameConfigurationCentral.getInstance().?, "SPEED").*);
-        return Inheritance.arithmetic(.multiply, 19, (Inheritance.arithmetic(.subtract, Inheritance.receiverOf(speedGameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(speedGameConfiguration.?.getValue().?, "intValue").intValue())));
+        return Inheritance.arithmetic(.multiply, 19, (Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(speedGameConfiguration.?, "getMaxValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(speedGameConfiguration.?, "getValue", .{  }).?, "intValue", .{  }))));
     }
     
 

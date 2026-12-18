@@ -53,7 +53,7 @@ pub const GameProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiver(self.gameCanvas.?, "processPlayingGame").processPlayingGame();
+        _ = Inheritance.call(self.gameCanvas.?, "processPlayingGame", .{  });
     }
 };
 

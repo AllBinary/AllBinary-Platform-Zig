@@ -28,7 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullSpecialAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.NullSpecialAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements AnimationInterfaceFactoryInterface
     // Implements ProceduralAnimationInterfaceFactoryInterface
     var NULL_SPECIAL_ANIMATION_FACTORY: ?*NullSpecialAnimationFactory = null;

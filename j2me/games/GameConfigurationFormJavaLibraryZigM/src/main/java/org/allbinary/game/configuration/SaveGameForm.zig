@@ -90,7 +90,7 @@ pub const SaveGameForm = struct {
         Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
-        const timeString: ?*String = Inheritance.upcast(?*String, String.valueOf(Inheritance.receiverOf(ABSystemWrapper.getInstance().?, "currentTimeMillis").currentTimeMillis()));
+        const timeString: ?*String = Inheritance.upcast(?*String, String.valueOf(Inheritance.call(ABSystemWrapper.getInstance().?, "currentTimeMillis", .{  })));
         _ = Inheritance.call(this.meUtil.?, "appendItem", .{ this, Inheritance.callStatic(TextField, "create4", .{ String.literal("Name: "), timeString, 30, (jclinit_N66386: { Inheritance.clinit(TextField); break :jclinit_N66386 Inheritance.Declaring(TextField, "ANY").ANY; }) }) });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         Inheritance.bindOverrides(this);
@@ -99,7 +99,7 @@ pub const SaveGameForm = struct {
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         const gameCommandsFactory: ?*GameCommandsFactory = Inheritance.upcast(?*GameCommandsFactory, GameCommandsFactory.getInstance());
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "SAVE").* });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });

@@ -26,6 +26,8 @@ const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").
 pub const DropLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.drop.DropLayerFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
     var DROP_LAYER_FACTORY: ?*DropLayerFactory = null;
@@ -73,7 +75,7 @@ pub const DropLayerFactory = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 
@@ -84,7 +86,7 @@ pub const DropLayerFactory = struct {
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.list.?.size();
+        return Inheritance.call(self.list.?, "size", .{  });
     }
     
 

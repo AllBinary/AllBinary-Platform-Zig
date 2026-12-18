@@ -23,6 +23,8 @@ const AbPath = @import("org/allbinary/logic/io/path/AbPath.zig").AbPath;
 pub const AbPathUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.path.AbPathUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NO_ABPATH: ?*AbPath = null,
     var instance: ?*AbPathUtil = null;
 

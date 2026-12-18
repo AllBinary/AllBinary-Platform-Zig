@@ -25,6 +25,8 @@ const CommonButtons = @import("org/allbinary/input/motion/button/CommonButtons.z
 pub const TouchButtonLocationHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonLocationHelper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     totalColumns: i32 = 0,
     totalRows: i32 = 0,
     columnsRemainder: i32 = 0,
@@ -56,11 +58,11 @@ pub const TouchButtonLocationHelper = struct {
         this.initFields();
         const buttonSize: i32 = Inheritance.fieldPointer(CommonButtons.getInstance().?, "STANDARD_BUTTON_SIZE").*;
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        this.totalColumns = @round(Inheritance.number(f32, displayInfo.?.getLastWidth()) / Inheritance.number(f32, @as(f32, @floatFromInt(buttonSize))));
-        this.totalRows = @round(Inheritance.number(f32, displayInfo.?.getLastHeight()) / Inheritance.number(f32, @as(f32, @floatFromInt(buttonSize))));
-        this.columnsRemainder = @rem(displayInfo.?.getLastWidth(), buttonSize);
+        this.totalColumns = @round(Inheritance.number(f32, Inheritance.call(displayInfo.?, "getLastWidth", .{  })) / Inheritance.number(f32, @as(f32, @floatFromInt(buttonSize))));
+        this.totalRows = @round(Inheritance.number(f32, Inheritance.call(displayInfo.?, "getLastHeight", .{  })) / Inheritance.number(f32, @as(f32, @floatFromInt(buttonSize))));
+        this.columnsRemainder = @rem(Inheritance.call(displayInfo.?, "getLastWidth", .{  }), buttonSize);
         this.columnsRemainderHalf = (this.columnsRemainder >> @intCast(1));
-        this.rowsRemainder = @rem(displayInfo.?.getLastHeight(), buttonSize);
+        this.rowsRemainder = @rem(Inheritance.call(displayInfo.?, "getLastHeight", .{  }), buttonSize);
         this.rowsRemainderHalf = (this.rowsRemainder >> @intCast(1));
     }
     

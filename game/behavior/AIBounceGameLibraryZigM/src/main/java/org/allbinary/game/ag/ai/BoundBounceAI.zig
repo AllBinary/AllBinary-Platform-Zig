@@ -62,8 +62,8 @@ pub const BoundBounceAI = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const rectange: ?*Rectangle = Inheritance.upcast(?*Rectangle, self.layerBounds.?.getRectangleP());
-        _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.receiverOf(Inheritance.receiver(rectange.?, "getPoint").getPoint().?, "getX").getX(), Inheritance.receiverOf(Inheritance.receiver(rectange.?, "getPoint").getPoint().?, "getY").getY(), Inheritance.receiver(rectange.?, "getWidth").getWidth(), Inheritance.receiver(rectange.?, "getHeight").getHeight() });
+        const rectange: ?*Rectangle = Inheritance.upcast(?*Rectangle, Inheritance.call(self.layerBounds.?, "getRectangleP", .{  }));
+        _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.call(Inheritance.call(rectange.?, "getPoint", .{  }).?, "getX", .{  }), Inheritance.call(Inheritance.call(rectange.?, "getPoint", .{  }).?, "getY", .{  }), Inheritance.call(rectange.?, "getWidth", .{  }), Inheritance.call(rectange.?, "getHeight", .{  }) });
     }
     
 

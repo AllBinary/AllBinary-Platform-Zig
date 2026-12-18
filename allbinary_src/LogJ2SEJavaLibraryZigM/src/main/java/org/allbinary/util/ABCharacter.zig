@@ -23,6 +23,8 @@ const Character = @import("java/lang/Character.zig").Character;
 pub const ABCharacter = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.ABCharacter";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

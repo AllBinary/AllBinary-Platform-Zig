@@ -48,11 +48,11 @@ pub const UpdateInterface = struct {
             }
             fn update(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "update").update();
+                return Inheritance.call(implementation, "update", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .updateFn = Methods.update };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .updateFn = Methods.update };
         return this;
     }
 };

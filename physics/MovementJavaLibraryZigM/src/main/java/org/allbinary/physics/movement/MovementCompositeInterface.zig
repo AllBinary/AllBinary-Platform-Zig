@@ -48,11 +48,11 @@ pub const MovementCompositeInterface = struct {
             }
             fn getMovement(interface_pointer: *anyopaque) ?*Movement {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Movement, Inheritance.receiver(implementation, "getMovement").getMovement());
+                return Inheritance.upcast(?*Movement, Inheritance.call(implementation, "getMovement", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getMovementFn = Methods.getMovement };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getMovementFn = Methods.getMovement };
         return this;
     }
 };

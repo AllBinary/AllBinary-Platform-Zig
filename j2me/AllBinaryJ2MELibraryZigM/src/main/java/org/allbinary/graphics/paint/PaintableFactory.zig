@@ -24,6 +24,8 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const PaintableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.paint.PaintableFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

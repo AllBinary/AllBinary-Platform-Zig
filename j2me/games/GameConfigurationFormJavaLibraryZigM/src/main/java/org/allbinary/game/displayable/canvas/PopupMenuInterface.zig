@@ -58,19 +58,19 @@ pub const PopupMenuInterface = struct {
             }
             fn popupMenu(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "popupMenu").popupMenu();
+                return Inheritance.call(implementation, "popupMenu", .{  });
             }
             fn closeMenu(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "closeMenu").closeMenu();
+                return Inheritance.call(implementation, "closeMenu", .{  });
             }
             fn toggleMenu(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "toggleMenu").toggleMenu();
+                return Inheritance.call(implementation, "toggleMenu", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .popupMenuFn = Methods.popupMenu, .closeMenuFn = Methods.closeMenu, .toggleMenuFn = Methods.toggleMenu };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .popupMenuFn = Methods.popupMenu, .closeMenuFn = Methods.closeMenu, .toggleMenuFn = Methods.toggleMenu };
         return this;
     }
 };

@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryCollisionManager = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.layer.AllBinaryCollisionManager";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var allBinaryCollisionManager: ?*AllBinaryCollisionManager = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -73,7 +75,7 @@ pub const AllBinaryCollisionManager = struct {
 
     // throws Exception
     pub fn process(self: *Self, layerManager: ?*LayerManager, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface, startIndex: i32) void {
-        const size: i32 = layerManager.?.getSize();
+        const size: i32 = Inheritance.call(layerManager.?, "getSize", .{  });
         {
             var index: i32 = startIndex + 1;
             while (index < size) : (index += 1) {
@@ -88,8 +90,8 @@ pub const AllBinaryCollisionManager = struct {
     pub fn collide(self: *Self, layerManager: ?*LayerManager, collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface, collidableInterfaceCompositeInterface2: ?*CollidableInterfaceCompositeInterface) void {
         _ = layerManager;
         _ = &self;
-        const collidableBase2: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, collidableInterfaceCompositeInterface2.?.getCollidableInferface());
-        const collidableBase: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, collidableInterfaceCompositeInterface.?.getCollidableInferface());
+        const collidableBase2: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.call(collidableInterfaceCompositeInterface2.?, "getCollidableInferface", .{  }));
+        const collidableBase: ?*CollidableBaseBehavior = Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.call(collidableInterfaceCompositeInterface.?, "getCollidableInferface", .{  }));
         if (Inheritance.call(collidableBase2.?, "isCollidable", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface) })) {
             if (Inheritance.call(collidableBase.?, "isCollisionInterface", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface), collidableInterfaceCompositeInterface2 })) {
                 _ = Inheritance.call(collidableBase.?, "collideInterface", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface), collidableInterfaceCompositeInterface2 });

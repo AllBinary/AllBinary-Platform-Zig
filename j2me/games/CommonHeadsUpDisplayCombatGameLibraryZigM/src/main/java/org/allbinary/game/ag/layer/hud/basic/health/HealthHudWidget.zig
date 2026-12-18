@@ -78,12 +78,12 @@ pub const HealthHudWidget = struct {
         this.animationInterface = animationInterface;
         this.healthInterface = healthInterface;
         _ = Inheritance.call(this.healthInterface.?, "addListener", .{ this });
-        this.healthScale = (Inheritance.divide(this.healthInterface.?.getMaxHealth(), 6)) + 1;
-        _ = this.onHealthChange();
-        Inheritance.fieldPointer(this, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, healthInterface.?.getMaxHealth(), 16));
+        this.healthScale = (Inheritance.divide(Inheritance.call(this.healthInterface.?, "getMaxHealth", .{  }), 6)) + 1;
+        _ = Inheritance.call(this, "onHealthChange", .{  });
+        Inheritance.fieldPointer(this, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, Inheritance.call(healthInterface.?, "getMaxHealth", .{  }), 16));
         Inheritance.fieldPointer(this, "updateMaxHeight").* = 16;
-        this.xArray = Inheritance.upcast(@TypeOf(this.xArray), array_N66436: { const array_N66436_array = allocator.alloc(i32, @intCast(30)) catch unreachable; @memset(array_N66436_array, 0); break :array_N66436 array_N66436_array; });
-        _ = this.update();
+        this.xArray = Inheritance.upcast(@TypeOf(this.xArray), array_N66436: { const array_N66436_array = Inheritance.allocateArray(i32, @intCast(30)) catch unreachable; @memset(array_N66436_array, 0); break :array_N66436 array_N66436_array; });
+        _ = Inheritance.call(this, "update", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -93,7 +93,7 @@ pub const HealthHudWidget = struct {
             {
                 var index: i32 = 0;
                 while (index < @as(i32, @intCast(self.xArray.len))) : (index += 1) {
-                self.xArray[@intCast(index)] = Inheritance.receiver(self, "getX").getX() + (index * 16);
+                self.xArray[@intCast(index)] = Inheritance.call(self, "getX", .{  }) + (index * 16);
                 }
             }
         }
@@ -102,18 +102,18 @@ pub const HealthHudWidget = struct {
 
     pub fn setX(self: *Self, x: i32) void {
         _ = Inheritance.callSuper(&self.base, "setX", .{ x });
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn onHealthChange(self: *Self) void {
-        self.max = (Inheritance.divide(self.healthInterface.?.getHealth(), self.healthScale));
+        self.max = (Inheritance.divide(Inheritance.call(self.healthInterface.?, "getHealth", .{  }), self.healthScale));
         self.timeDelayHelper = Inheritance.upcast(@TypeOf(self.timeDelayHelper), (jclinit_N67168: { Inheritance.clinit(NoTimeDelayHelper); break :jclinit_N67168 Inheritance.Declaring(NoTimeDelayHelper, "SINGLETON").SINGLETON; }));
-        if (self.max <= 1 and self.healthInterface.?.isAlive()) {
+        if (self.max <= 1 and Inheritance.call(self.healthInterface.?, "isAlive", .{  })) {
             self.max = 1;
-            if (Inheritance.arithmetic(.greater, Inheritance.arithmetic(.subtract, self.healthScale, self.healthInterface.?.getHealth()), @divTrunc((self.healthScale * 2), 3))) {
+            if (Inheritance.arithmetic(.greater, Inheritance.arithmetic(.subtract, self.healthScale, Inheritance.call(self.healthInterface.?, "getHealth", .{  })), @divTrunc((self.healthScale * 2), 3))) {
                 self.timeDelayHelper = self.slowBeatTimeDelayHelper;
-            } else if (Inheritance.arithmetic(.greater, Inheritance.arithmetic(.subtract, self.healthScale, self.healthInterface.?.getHealth()), @divTrunc(self.healthScale, 3))) {
+            } else if (Inheritance.arithmetic(.greater, Inheritance.arithmetic(.subtract, self.healthScale, Inheritance.call(self.healthInterface.?, "getHealth", .{  })), @divTrunc(self.healthScale, 3))) {
                 self.timeDelayHelper = self.mediumBeatTimeDelayHelper;
             } else {
                 self.timeDelayHelper = self.fastBeatTimeDelayHelper;
@@ -128,7 +128,7 @@ pub const HealthHudWidget = struct {
             var index: i32 = 0;
             while (index < self.max) : (index += 1) {
             if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-                _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, self.xArray[@intCast(index)], Inheritance.receiver(self, "getY").getY() });
+                _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, self.xArray[@intCast(index)], Inheritance.call(self, "getY", .{  }) });
             }
             }
         }

@@ -23,7 +23,9 @@ const DebugInterface = @import("org/allbinary/debug/DebugInterface.zig").DebugIn
 pub const NoDebug = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.debug.NoDebug";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ DebugInterface };
+    jdynamic: ?Object = null,
     // Implements DebugInterface
     var SINGLETON: ?*DebugInterface = null;
 

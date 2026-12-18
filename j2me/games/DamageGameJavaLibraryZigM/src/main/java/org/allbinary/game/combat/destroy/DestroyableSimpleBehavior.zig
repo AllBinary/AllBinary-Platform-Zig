@@ -59,7 +59,7 @@ pub const DestroyableSimpleBehavior = struct {
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
         self.destroyed = destroyed;
-        if (self.isDestroyed()) {
+        if (Inheritance.call(self, "isDestroyed", .{  })) {
             _ = Inheritance.call(DestroyedLayerProcessor.getInstance().?, "add", .{ self.ownerLayer });
         }
     }

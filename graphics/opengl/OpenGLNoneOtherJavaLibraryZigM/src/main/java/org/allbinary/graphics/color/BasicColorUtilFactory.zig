@@ -23,6 +23,8 @@ const BasicColorUtil = @import("org/allbinary/graphics/color/BasicColorUtil.zig"
 pub const BasicColorUtilFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.BasicColorUtilFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

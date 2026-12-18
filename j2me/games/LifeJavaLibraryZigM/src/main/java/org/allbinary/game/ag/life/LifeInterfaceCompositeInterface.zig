@@ -48,11 +48,11 @@ pub const LifeInterfaceCompositeInterface = struct {
             }
             fn getLifeInterface(interface_pointer: *anyopaque) ?*Life {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Life, Inheritance.receiver(implementation, "getLifeInterface").getLifeInterface());
+                return Inheritance.upcast(?*Life, Inheritance.call(implementation, "getLifeInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getLifeInterfaceFn = Methods.getLifeInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getLifeInterfaceFn = Methods.getLifeInterface };
         return this;
     }
 };

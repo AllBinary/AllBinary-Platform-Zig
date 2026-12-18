@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PartnerIdentifierFileUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     FILE_NAME: ?*String = null,
     var instance: ?*PartnerIdentifierFileUtil = null;
@@ -85,13 +87,13 @@ pub const PartnerIdentifierFileUtil = struct {
             const resourceUtil: ?*ResourceUtil = Inheritance.upcast(?*ResourceUtil, ResourceUtil.getInstance());
             const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(resourceUtil.?, "getResourceAsStream", .{ self.FILE_NAME }));
             const inputStreamReader: ?*InputStreamReader = Inheritance.callStatic(InputStreamReader, "create1", .{ inputStream });
-            const chars: []u16 = array_N66150: { const array_N66150_array = allocator.alloc(u16, @intCast(30)) catch unreachable; @memset(array_N66150_array, 0); break :array_N66150 array_N66150_array; };
+            const chars: []u16 = array_N66150: { const array_N66150_array = Inheritance.allocateArray(u16, @intCast(30)) catch unreachable; @memset(array_N66150_array, 0); break :array_N66150 array_N66150_array; };
             const size: i32 = Inheritance.call(inputStreamReader.?, "read", .{ chars });
             var partnerString: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
             if (size > 0) {
                 partnerString = Inheritance.callStatic(String, "create3", .{ chars, 0, size });
             }
-            _ = inputStreamReader.?.close();
+            _ = Inheritance.call(inputStreamReader.?, "close", .{  });
             return Inheritance.upcast(?*String, partnerString);
         }
         // catch (Exception e):

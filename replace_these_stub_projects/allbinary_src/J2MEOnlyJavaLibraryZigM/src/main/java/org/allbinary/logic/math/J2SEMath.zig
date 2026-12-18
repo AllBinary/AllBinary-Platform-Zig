@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const J2SEMath = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.J2SEMath";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*J2SEMath = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

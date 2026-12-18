@@ -56,7 +56,7 @@ pub const ScrollMapPlayerGameInput = struct {
     scrollMapEvent: ?*ScrollMapEvent = null,
 
     fn initFields(this: *Self) void {
-        this.inputProcessorArray = array_N66037: { const array_N66037_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66037_array, null); break :array_N66037 array_N66037_array; };
+        this.inputProcessorArray = array_N66037: { const array_N66037_array = Inheritance.allocateArray(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66037_array, null); break :array_N66037 array_N66037_array; };
         this.border = 150;
         
         this.isSingleKeyProcessing = Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "SINGLE_KEY_REPEAT_PRESS").* }) or Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "SINGLE_KEY_PRESS").* });
@@ -79,17 +79,17 @@ pub const ScrollMapPlayerGameInput = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ list, BasicArrayListD.create(), playerInputId });
         this.initFields();
-        _ = this.initInputProcessors();
+        _ = Inheritance.call(this, "initInputProcessors", .{  });
         this.geographicMapInterface = geographicMapInterface;
         this.inputList = list;
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     // throws Exception
     pub fn move(self: *Self, dx: i32, dy: i32) void {
-        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
         _ = Inheritance.call(terrainTiledLayer.?, "moveDXY", .{ -dx, -dy });
         _ = Inheritance.call(self.scrollMapEvent.?, "setDxDy", .{ -dx, -dy });
         _ = Inheritance.call(ScrollMapEventHandler.getInstance().?, "fireEvent", .{ self.scrollMapEvent });
@@ -97,21 +97,21 @@ pub const ScrollMapPlayerGameInput = struct {
     
 
     pub fn init(self: *Self) void {
-        self.maxBottom = self.getSpecialHeight();
-        self.maxRight = self.getSpecialWidth();
+        self.maxBottom = Inheritance.call(self, "getSpecialHeight", .{  });
+        self.maxRight = Inheritance.call(self, "getSpecialWidth", .{  });
     }
     
 
     // throws Exception
     pub fn scrollMiddleX(self: *Self) void {
-        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        _ = Inheritance.call(self, "move", .{ -Inheritance.receiver(terrainTiledLayer.?, "getXP").getXP(), 0 });
-        if (Inheritance.arithmetic(.less, Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth(), displayInfo.?.getLastWidth())) {
-            const diffX: i32 = ((Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth())) >> @intCast(1));
+        _ = Inheritance.call(self, "move", .{ -Inheritance.call(terrainTiledLayer.?, "getXP", .{  }), 0 });
+        if (Inheritance.arithmetic(.less, Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }), Inheritance.call(displayInfo.?, "getLastWidth", .{  }))) {
+            const diffX: i32 = ((Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }))) >> @intCast(1));
             _ = Inheritance.call(self, "move", .{ -diffX, 0 });
         } else {
-            const diffX: i32 = ((Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth(), displayInfo.?.getLastWidth())) >> @intCast(1));
+            const diffX: i32 = ((Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }), Inheritance.call(displayInfo.?, "getLastWidth", .{  }))) >> @intCast(1));
             _ = Inheritance.call(self, "move", .{ diffX, 0 });
         }
     }
@@ -119,27 +119,27 @@ pub const ScrollMapPlayerGameInput = struct {
 
     // throws Exception
     pub fn scrollY(self: *Self, anchor: i32) void {
-        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         if (anchor == (jclinit_N67536: { Inheritance.clinit(Graphics); break :jclinit_N67536 Inheritance.Declaring(Graphics, "TOP").TOP; })) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Top"), self, String.literal("scrollY") });
         } else if (anchor == (jclinit_N67568: { Inheritance.clinit(Graphics); break :jclinit_N67568 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; })) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Bottom"), self, String.literal("scrollY") });
-            const diffY: i32 = (Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight(), displayInfo.?.getLastHeight()));
+            const diffY: i32 = (Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getHeight", .{  }), Inheritance.call(displayInfo.?, "getLastHeight", .{  })));
             _ = Inheritance.call(self, "move", .{ 0, diffY });
         } else if (anchor == (jclinit_N67600: { Inheritance.clinit(Graphics); break :jclinit_N67600 Inheritance.Declaring(Graphics, "VCENTER").VCENTER; })) {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ String.literal("Center"), self, String.literal("scrollY") });
-            const diffY: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight(), displayInfo.?.getLastHeight())), 2);
+            const diffY: i32 = Inheritance.divide((Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getHeight", .{  }), Inheritance.call(displayInfo.?, "getLastHeight", .{  }))), 2);
             _ = Inheritance.call(self, "move", .{ 0, diffY });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such Anchor Supported") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("No Such Anchor Supported"))}); return; }
         }
     }
     
 
     // throws Exception
     pub fn up(self: *Self) void {
-        const y: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getYP").getYP(), 10);
+        const y: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getYP", .{  }), 10);
         if (Inheritance.call(self, "keepOnMapMinY", .{ y })) {
             _ = Inheritance.call(self, "move", .{ 0, -10 });
         }
@@ -148,7 +148,7 @@ pub const ScrollMapPlayerGameInput = struct {
 
     // throws Exception
     pub fn down(self: *Self) void {
-        const y: i32 = -Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getYP").getYP() + 10;
+        const y: i32 = -Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getYP", .{  }) + 10;
         if (Inheritance.call(self, "keepOnMapMaxY", .{ y })) {
             _ = Inheritance.call(self, "move", .{ 0, 10 });
         }
@@ -157,7 +157,7 @@ pub const ScrollMapPlayerGameInput = struct {
 
     // throws Exception
     pub fn right(self: *Self) void {
-        const x: i32 = Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getYP").getYP() + 10;
+        const x: i32 = Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getYP", .{  }) + 10;
         if (Inheritance.call(self, "keepOnMapMinX", .{ x })) {
             _ = Inheritance.call(self, "move", .{ 10, 0 });
         }
@@ -166,7 +166,7 @@ pub const ScrollMapPlayerGameInput = struct {
 
     // throws Exception
     pub fn left(self: *Self) void {
-        const x: i32 = Inheritance.arithmetic(.subtract, -Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getYP").getYP(), 10);
+        const x: i32 = Inheritance.arithmetic(.subtract, -Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getYP", .{  }), 10);
         if (Inheritance.call(self, "keepOnMapMaxX", .{ x })) {
             _ = Inheritance.call(self, "move", .{ -10, 0 });
         }
@@ -192,20 +192,20 @@ pub const ScrollMapPlayerGameInput = struct {
     pub fn processInput(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         _ = layerManager;
         { // try
-            const size: i32 = self.inputList.?.size();
+            const size: i32 = Inheritance.call(self.inputList.?, "size", .{  });
             var key: i32 = 0;
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.cast(?*GameKeyEvent, Inheritance.call(self.inputList.?, "get", .{ index })));
-                key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
+                key = Inheritance.call(gameKeyEvent.?, "getKey", .{  });
                 _ = Inheritance.call(self, "processInputKey", .{ key });
                 }
             }
             if (self.isSingleKeyProcessing) {
-                _ = Inheritance.receiver(self, "clear").clear();
+                _ = Inheritance.call(self, "clear", .{  });
             } else {
-                _ = Inheritance.receiver(self, "update").update();
+                _ = Inheritance.call(self, "update", .{  });
             }
         }
         // catch (Exception e):
@@ -214,30 +214,30 @@ pub const ScrollMapPlayerGameInput = struct {
     
 
     pub fn getSpecialHeight(self: *Self) i32 {
-        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        if (Inheritance.arithmetic(.greater, Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight(), displayInfo.?.getLastHeight())) {
-            return Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight(), displayInfo.?.getLastHeight());
+        if (Inheritance.arithmetic(.greater, Inheritance.call(terrainTiledLayer.?, "getHeight", .{  }), Inheritance.call(displayInfo.?, "getLastHeight", .{  }))) {
+            return Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getHeight", .{  }), Inheritance.call(displayInfo.?, "getLastHeight", .{  }));
         } else {
-            return Inheritance.plus(Inheritance.arithmetic(.subtract, displayInfo.?.getLastHeight(), Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight()), Inheritance.receiver(terrainTiledLayer.?, "getCellHeight").getCellHeight());
+            return Inheritance.plus(Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), Inheritance.call(terrainTiledLayer.?, "getHeight", .{  })), Inheritance.call(terrainTiledLayer.?, "getCellHeight", .{  }));
         }
     }
     
 
     pub fn getSpecialWidth(self: *Self) i32 {
-        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const terrainTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        if (Inheritance.arithmetic(.greater, Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth(), displayInfo.?.getLastWidth())) {
-            return Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth(), displayInfo.?.getLastWidth());
+        if (Inheritance.arithmetic(.greater, Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }), Inheritance.call(displayInfo.?, "getLastWidth", .{  }))) {
+            return Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }), Inheritance.call(displayInfo.?, "getLastWidth", .{  }));
         } else {
-            return Inheritance.plus(Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth()), Inheritance.receiver(terrainTiledLayer.?, "getCellWidth").getCellWidth());
+            return Inheritance.plus(Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), Inheritance.call(terrainTiledLayer.?, "getWidth", .{  })), Inheritance.call(terrainTiledLayer.?, "getCellWidth", .{  }));
         }
     }
     
 
     pub fn keepOnMapMaxY(self: *Self, newY: i32) bool {
         _ = newY;
-        const y: i32 = Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getYP").getYP();
+        const y: i32 = Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getYP", .{  });
         if (y > self.maxBottom + self.border) {
             return false;
         } else {
@@ -248,7 +248,7 @@ pub const ScrollMapPlayerGameInput = struct {
 
     pub fn keepOnMapMinY(self: *Self, newY: i32) bool {
         _ = newY;
-        const y: i32 = Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getYP").getYP();
+        const y: i32 = Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getYP", .{  });
         if (y < -self.border) {
             return false;
         } else {
@@ -259,7 +259,7 @@ pub const ScrollMapPlayerGameInput = struct {
 
     pub fn keepOnMapMaxX(self: *Self, newX: i32) bool {
         _ = newX;
-        const x: i32 = Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getXP").getXP();
+        const x: i32 = Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getXP", .{  });
         if (x < -self.maxRight - self.border) {
             return false;
         } else {
@@ -270,7 +270,7 @@ pub const ScrollMapPlayerGameInput = struct {
 
     pub fn keepOnMapMinX(self: *Self, newX: i32) bool {
         _ = newX;
-        const x: i32 = Inheritance.receiverOf(Inheritance.receiver(self.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getXP").getXP();
+        const x: i32 = Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getXP", .{  });
         if (x > self.border) {
             return false;
         } else {

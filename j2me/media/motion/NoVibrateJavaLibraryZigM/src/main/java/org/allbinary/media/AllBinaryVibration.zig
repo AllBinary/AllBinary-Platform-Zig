@@ -75,7 +75,7 @@ pub const AllBinaryVibration = struct {
 
     pub fn init() void {
         Self.jclinit();
-        if (Inheritance.receiverOf(Inheritance.receiverOf(GameConfigurationCentral.getInstance().?.VIBRATION.?, "getValue").getValue().?, "intValue").intValue() == 0) {
+        if (Inheritance.call(Inheritance.call(GameConfigurationCentral.getInstance().?.VIBRATION.?, "getValue", .{  }).?, "intValue", .{  }) == 0) {
             AllBinaryVibration.VIBRATION = Inheritance.upcast(@TypeOf(AllBinaryVibration.VIBRATION), (jclinit_N65873: { Inheritance.clinit(AllBinaryNoVibration); break :jclinit_N65873 Inheritance.Declaring(AllBinaryNoVibration, "NO_VIBRATION").NO_VIBRATION; }));
         } else {
             AllBinaryVibration.VIBRATION = Inheritance.upcast(@TypeOf(AllBinaryVibration.VIBRATION), AllBinaryVibration.create());

@@ -46,7 +46,7 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
     fn initFields(this: *Self) void {
         this.rectPaintable = Inheritance.upcast(?*Paintable, NullPaintable.getInstance());
         this.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable = Inheritance.upcast(?*ItemIndexPaintable, ItemIndexPaintable.getInstance());
-        this.backgroundColor = Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "TRANSPARENT_GREY").*.?, "intValue").intValue();
+        this.backgroundColor = Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "TRANSPARENT_GREY").*.?, "intValue", .{  });
         this.myFontProcessor = Inheritance.upcast(?*MyFontProcessor, Inheritance.callStatic(UpdateMyFontProcessor, "create1", .{ this }));
         this.logged = false;
         this.fontHeight = 0;
@@ -83,7 +83,7 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
 
     pub fn fillRect(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(graphics.?, "setColor", .{ self.backgroundColor });
-        _ = Inheritance.call(graphics.?, "fillRect", .{ Inheritance.fieldPointer(self, "x").*, Inheritance.fieldPointer(self, "y").*, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth").getWidth(), Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight").getHeight() });
+        _ = Inheritance.call(graphics.?, "fillRect", .{ Inheritance.fieldPointer(self, "x").*, Inheritance.fieldPointer(self, "y").*, Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getWidth", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getHeight", .{  }) });
     }
     
 
@@ -103,8 +103,8 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -128,29 +128,29 @@ pub const MultipleScrollSelectionHorizontalForm = struct {
     
 
     pub fn getStartIndex(self: *Self) i32 {
-        return Inheritance.receiver(self, "getSelectedIndex").getSelectedIndex();
+        return Inheritance.call(self, "getSelectedIndex", .{  });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         { // try
             _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-            const start: i32 = self.getStartIndex();
-            const size: i32 = Inheritance.receiver(self, "size").size();
+            const start: i32 = Inheritance.call(self, "getStartIndex", .{  });
+            const size: i32 = Inheritance.call(self, "size", .{  });
             var dx: i32 = Inheritance.fieldPointer(self, "x").*;
             const dy: i32 = Inheritance.fieldPointer(self, "y").*;
             _ = Inheritance.call(self.rectPaintable.?, "paint", .{ graphics });
-            _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.receiver(self, "getTitle").getTitle(), Inheritance.fieldPointer(self, "x").*, Inheritance.arithmetic(.subtract, Inheritance.fieldPointer(self, "y").*, self.fontHeight), 0 });
+            _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getTitle", .{  }), Inheritance.fieldPointer(self, "x").*, Inheritance.arithmetic(.subtract, Inheritance.fieldPointer(self, "y").*, self.fontHeight), 0 });
             var item: ?*ABCustomItem = null;
             {
                 var index: i32 = start;
                 while (index < size) : (index += 1) {
                 item = Inheritance.upcast(@TypeOf(item), Inheritance.call(self, "get", .{ index }));
-                if (Inheritance.arithmetic(.greater_equal, dx, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getMaxX").getMaxX())) {
+                if (Inheritance.arithmetic(.greater_equal, dx, Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getMaxX", .{  }))) {
                     if (self.logged) {
                     } else {
                         self.logged = true;
-                        _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("painting beyond maxx: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(Inheritance.fieldPointer(self, "rectangle").*.?, "getMaxX").getMaxX()) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "PAINT").* });
+                        _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("painting beyond maxx: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.fieldPointer(self, "rectangle").*.?, "getMaxX", .{  })) }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "canvasStrings").*.?, "PAINT").* });
                     }
                 }
                 dx = Inheritance.call(self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable.?, "paint", .{ graphics, index, item, dx, dy });

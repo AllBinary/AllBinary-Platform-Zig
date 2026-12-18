@@ -65,11 +65,11 @@ pub const CompoundAnimationInterface = struct {
             }
             fn nextAnimation(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "nextAnimation").nextAnimation();
+                return Inheritance.call(implementation, "nextAnimation", .{  });
             }
             fn previousAnimation(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "previousAnimation").previousAnimation();
+                return Inheritance.call(implementation, "previousAnimation", .{  });
             }
             fn setAnimation(interface_pointer: *anyopaque, index: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -77,11 +77,11 @@ pub const CompoundAnimationInterface = struct {
             }
             fn getCurrentAnimation(interface_pointer: *anyopaque) ?*IndexedAnimation {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*IndexedAnimation, Inheritance.receiver(implementation, "getCurrentAnimation").getCurrentAnimation());
+                return Inheritance.upcast(?*IndexedAnimation, Inheritance.call(implementation, "getCurrentAnimation", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = AnimationInterface.of(object).?.*, .toStringFn = Methods.toString, .nextAnimationFn = Methods.nextAnimation, .previousAnimationFn = Methods.previousAnimation, .setAnimationFn = Methods.setAnimation, .getCurrentAnimationFn = Methods.getCurrentAnimation };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = AnimationInterface.of(object).?.*, .toStringFn = Methods.toString, .nextAnimationFn = Methods.nextAnimation, .previousAnimationFn = Methods.previousAnimation, .setAnimationFn = Methods.setAnimation, .getCurrentAnimationFn = Methods.getCurrentAnimation };
         return this;
     }
 };

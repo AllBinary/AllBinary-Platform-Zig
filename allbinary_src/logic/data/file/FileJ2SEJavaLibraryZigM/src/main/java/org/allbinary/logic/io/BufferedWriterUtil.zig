@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BufferedWriterUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.BufferedWriterUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     commonLabels: ?*CommonLabels = null,
@@ -90,18 +92,18 @@ pub const BufferedWriterUtil = struct {
     // throws Exception
     pub fn overwrite__String_String(self: *Self, path: ?*String, data: ?*String) void {
         const abFile: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ path }));
-        if (abFile.?.exists()) {
+        if (Inheritance.call(abFile.?, "exists", .{  })) {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.REMOVING_OLD, path), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
-            _ = abFile.?.delete();
+            _ = Inheritance.call(abFile.?, "delete", .{  });
         } else {
             const name: ?*String = Inheritance.upcast(?*String, Inheritance.call(AbPathData.getInstance().?, "removeNameFromPath", .{ path }));
             const abFileDirectory: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ name }));
-            if (abFileDirectory.?.exists()) {
+            if (Inheritance.call(abFileDirectory.?, "exists", .{  })) {
             } else {
                 const stringBuilder: ?*StringMaker = StringMaker.create();
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringBuilder.?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* }).?, "append", .{ Inheritance.fieldPointer(self.commonLabels.?, "COLON_SEP").* }).?, "append", .{ name }))), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
-                const result: bool = abFileDirectory.?.mkdirs();
-                _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, stringBuilder.?.length() });
+                const result: bool = Inheritance.call(abFileDirectory.?, "mkdirs", .{  });
+                _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, Inheritance.call(stringBuilder.?, "length", .{  }) });
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuilder.?, "append", .{ Inheritance.fieldPointer(self.commonLabels.?, "RESULT_").* }).?, "appendboolean", .{ result }))), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
             }
         }
@@ -112,18 +114,18 @@ pub const BufferedWriterUtil = struct {
     // throws Exception
     // Java overloaded method with the same parameter count: Zig needs a different name
     pub fn overwrite__AbFile_String(self: *Self, abFile: ?*AbFile, data: ?*String) void {
-        if (abFile.?.exists()) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.REMOVING_OLD, abFile.?.getPath()), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
-            _ = abFile.?.delete();
+        if (Inheritance.call(abFile.?, "exists", .{  })) {
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(self.REMOVING_OLD, Inheritance.call(abFile.?, "getPath", .{  })), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
+            _ = Inheritance.call(abFile.?, "delete", .{  });
         } else {
-            const name: ?*String = Inheritance.upcast(?*String, Inheritance.call(AbPathData.getInstance().?, "removeNameFromPath", .{ abFile.?.getAbsolutePath() }));
+            const name: ?*String = Inheritance.upcast(?*String, Inheritance.call(AbPathData.getInstance().?, "removeNameFromPath", .{ Inheritance.call(abFile.?, "getAbsolutePath", .{  }) }));
             const abFileDirectory: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ name }));
-            if (abFileDirectory.?.exists()) {
+            if (Inheritance.call(abFileDirectory.?, "exists", .{  })) {
             } else {
                 const stringBuilder: ?*StringMaker = StringMaker.create();
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(stringBuilder.?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* }).?, "append", .{ Inheritance.fieldPointer(self.commonLabels.?, "COLON_SEP").* }).?, "append", .{ name }))), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
-                const result: bool = abFileDirectory.?.mkdirs();
-                _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, stringBuilder.?.length() });
+                const result: bool = Inheritance.call(abFileDirectory.?, "mkdirs", .{  });
+                _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, Inheritance.call(stringBuilder.?, "length", .{  }) });
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuilder.?, "append", .{ Inheritance.fieldPointer(self.commonLabels.?, "RESULT_").* }).?, "appendboolean", .{ result }))), self, Inheritance.fieldPointer(self.commonStrings.?, "CREATE").* });
             }
         }
@@ -135,9 +137,9 @@ pub const BufferedWriterUtil = struct {
     pub fn write(self: *Self, abFile: ?*AbFile, data: ?*String) void {
         _ = &self;
         const fileOut: ?*BufferedWriter = Inheritance.callStatic(BufferedWriter, "create1", .{ Inheritance.callStatic(FileWriter, "create1", .{ Inheritance.callStatic(AbFileNativeUtil, "get", .{ abFile }) }) });
-        _ = Inheritance.call(fileOut.?, "write", .{ data, 0, data.?.length() });
-        _ = fileOut.?.newLine();
-        _ = fileOut.?.flush();
+        _ = Inheritance.call(fileOut.?, "write", .{ data, 0, Inheritance.call(data.?, "length", .{  }) });
+        _ = Inheritance.call(fileOut.?, "newLine", .{  });
+        _ = Inheritance.call(fileOut.?, "flush", .{  });
     }
 };
 

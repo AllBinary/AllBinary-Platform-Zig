@@ -49,11 +49,11 @@ pub const AnimationListener = struct {
             }
             fn onEnd(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onEnd").onEnd();
+                return Inheritance.call(implementation, "onEnd", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onEndFn = Methods.onEnd };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onEndFn = Methods.onEnd };
         return this;
     }
 };

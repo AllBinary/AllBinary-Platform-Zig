@@ -27,6 +27,8 @@ const System = @import("java/lang/System.zig").System;
 pub const RaceTracksPathPrinter = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTracksPathPrinter";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -42,7 +44,7 @@ pub const RaceTracksPathPrinter = struct {
     
 
     pub fn printPath(self: *Self, list: ?*BasicArrayList) void {
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -54,7 +56,7 @@ pub const RaceTracksPathPrinter = struct {
     
 
     pub fn printPaths(self: *Self, list: ?*BasicArrayList) void {
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {

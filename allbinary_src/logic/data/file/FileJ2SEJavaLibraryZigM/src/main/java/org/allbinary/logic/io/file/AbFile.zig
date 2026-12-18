@@ -32,7 +32,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AbFile = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.AbFile";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AbFileInterface };
+    jdynamic: ?Object = null,
     file: ?*File = null,
     // Implements AbFileInterface
     pub var NULL_FILE: ?*AbFile = null;
@@ -67,7 +69,7 @@ pub const AbFile = struct {
     // throws Exception
     pub fn createAbFileWithChild(file: ?*AbFile, childPathName: ?*String) ?*AbFile {
         Self.jclinit();
-        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ file.?.getFile(), childPathName }) });
+        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create2", .{ Inheritance.call(file.?, "getFile", .{  }), childPathName }) });
     }
     
 
@@ -87,7 +89,7 @@ pub const AbFile = struct {
 
     pub fn createAbFileFromAbPath(abPath: ?*AbPath) ?*AbFile {
         Self.jclinit();
-        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ abPath.?.toFileSystemString() }) });
+        return Inheritance.callStatic(AbFile, "create1", .{ Inheritance.callStatic(File, "create1", .{ Inheritance.call(abPath.?, "toFileSystemString", .{  }) }) });
     }
     
 
@@ -119,116 +121,116 @@ pub const AbFile = struct {
     
 
     pub fn getName(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.file.?.getName());
+        return Inheritance.upcast(?*String, Inheritance.call(self.file.?, "getName", .{  }));
     }
     
 
     pub fn getParent(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.file.?.getParent());
+        return Inheritance.upcast(?*String, Inheritance.call(self.file.?, "getParent", .{  }));
     }
     
 
     pub fn getParentFile(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.file.?.getParentFile()));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(self.file.?, "getParentFile", .{  })));
     }
     
 
     pub fn getPath(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.file.?.getPath());
+        return Inheritance.upcast(?*String, Inheritance.call(self.file.?, "getPath", .{  }));
     }
     
 
     pub fn isAbsolute(self: *Self) bool {
-        return self.file.?.isAbsolute();
+        return Inheritance.call(self.file.?, "isAbsolute", .{  });
     }
     
 
     pub fn getAbsolutePath(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.file.?.getAbsolutePath());
+        return Inheritance.upcast(?*String, Inheritance.call(self.file.?, "getAbsolutePath", .{  }));
     }
     
 
     pub fn getAbsoluteFile(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.file.?.getAbsoluteFile()));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(self.file.?, "getAbsoluteFile", .{  })));
     }
     
 
     // throws IOException
     pub fn getCanonicalPath(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.file.?.getCanonicalPath());
+        return Inheritance.upcast(?*String, Inheritance.call(self.file.?, "getCanonicalPath", .{  }));
     }
     
 
     // throws IOException
     pub fn getCanonicalFile(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, self.file.?.getCanonicalFile()));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(self.file.?, "getCanonicalFile", .{  })));
     }
     
 
     pub fn toURI(self: *Self) ?*URI {
-        return Inheritance.upcast(?*URI, self.file.?.toURI());
+        return Inheritance.upcast(?*URI, Inheritance.call(self.file.?, "toURI", .{  }));
     }
     
 
     pub fn canRead(self: *Self) bool {
-        return self.file.?.canRead();
+        return Inheritance.call(self.file.?, "canRead", .{  });
     }
     
 
     pub fn canWrite(self: *Self) bool {
-        return self.file.?.canWrite();
+        return Inheritance.call(self.file.?, "canWrite", .{  });
     }
     
 
     pub fn exists(self: *Self) bool {
-        return self.file.?.exists();
+        return Inheritance.call(self.file.?, "exists", .{  });
     }
     
 
     pub fn isDirectory(self: *Self) bool {
-        return self.file.?.isDirectory();
+        return Inheritance.call(self.file.?, "isDirectory", .{  });
     }
     
 
     pub fn isFile(self: *Self) bool {
-        return self.file.?.isFile();
+        return Inheritance.call(self.file.?, "isFile", .{  });
     }
     
 
     pub fn isHidden(self: *Self) bool {
-        return self.file.?.isHidden();
+        return Inheritance.call(self.file.?, "isHidden", .{  });
     }
     
 
     pub fn lastModified(self: *Self) i64 {
-        return self.file.?.lastModified();
+        return Inheritance.call(self.file.?, "lastModified", .{  });
     }
     
 
     pub fn length(self: *Self) i64 {
-        return Inheritance.number(i64, self.file.?.length());
+        return Inheritance.number(i64, Inheritance.call(self.file.?, "length", .{  }));
     }
     
 
     // throws IOException
     pub fn createNewFile(self: *Self) bool {
-        return self.file.?.createNewFile();
+        return Inheritance.call(self.file.?, "createNewFile", .{  });
     }
     
 
     // throws IOException
     pub fn delete(self: *Self) bool {
-        return self.file.?.delete();
+        return Inheritance.call(self.file.?, "delete", .{  });
     }
     
 
     pub fn deleteOnExit(self: *Self) void {
-        _ = self.file.?.deleteOnExit();
+        _ = Inheritance.call(self.file.?, "deleteOnExit", .{  });
     }
     
 
     pub fn list(self: *Self) []?*String {
-        return self.file.?.list();
+        return Inheritance.call(self.file.?, "list", .{  });
     }
     
 
@@ -238,7 +240,7 @@ pub const AbFile = struct {
     
 
     pub fn listFiles(self: *Self) []?Object {
-        return Inheritance.cast([]?Object, self.file.?.listFiles());
+        return Inheritance.cast([]?Object, Inheritance.call(self.file.?, "listFiles", .{  }));
     }
     
 
@@ -253,17 +255,17 @@ pub const AbFile = struct {
     
 
     pub fn mkdir(self: *Self) bool {
-        return self.file.?.mkdir();
+        return Inheritance.call(self.file.?, "mkdir", .{  });
     }
     
 
     pub fn mkdirs(self: *Self) bool {
-        return self.file.?.mkdirs();
+        return Inheritance.call(self.file.?, "mkdirs", .{  });
     }
     
 
     pub fn renameTo(self: *Self, dest: ?*AbFile) bool {
-        return Inheritance.call(self.file.?, "renameTo", .{ dest.?.getFile() });
+        return Inheritance.call(self.file.?, "renameTo", .{ Inheritance.call(dest.?, "getFile", .{  }) });
     }
     
 
@@ -273,7 +275,7 @@ pub const AbFile = struct {
     
 
     pub fn setReadOnly(self: *Self) bool {
-        return self.file.?.setReadOnly();
+        return Inheritance.call(self.file.?, "setReadOnly", .{  });
     }
     
 
@@ -308,22 +310,22 @@ pub const AbFile = struct {
     
 
     pub fn canExecute(self: *Self) bool {
-        return self.file.?.canExecute();
+        return Inheritance.call(self.file.?, "canExecute", .{  });
     }
     
 
     pub fn getTotalSpace(self: *Self) i64 {
-        return self.file.?.getTotalSpace();
+        return Inheritance.call(self.file.?, "getTotalSpace", .{  });
     }
     
 
     pub fn getFreeSpace(self: *Self) i64 {
-        return self.file.?.getFreeSpace();
+        return Inheritance.call(self.file.?, "getFreeSpace", .{  });
     }
     
 
     pub fn getUsableSpace(self: *Self) i64 {
-        return self.file.?.getUsableSpace();
+        return Inheritance.call(self.file.?, "getUsableSpace", .{  });
     }
     
 

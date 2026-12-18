@@ -63,7 +63,7 @@ pub const LayerProcessorInterface = struct {
             }
             fn getLayerManager(interface_pointer: *anyopaque) ?*LayerManager {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*LayerManager, Inheritance.receiver(implementation, "getLayerManager").getLayerManager());
+                return Inheritance.upcast(?*LayerManager, Inheritance.call(implementation, "getLayerManager", .{  }));
             }
             fn processAt(interface_pointer: *anyopaque, allBinaryLayerManager: ?*AllBinaryLayerManager, layerInterface: ?*AllBinaryLayer, index: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -75,7 +75,7 @@ pub const LayerProcessorInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicLayerProcessorInterface.of(object).?.*, .toStringFn = Methods.toString, .getLayerManagerFn = Methods.getLayerManager, .processAtFn = Methods.processAt, .isProcessorLayerFn = Methods.isProcessorLayer };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = BasicLayerProcessorInterface.of(object).?.*, .toStringFn = Methods.toString, .getLayerManagerFn = Methods.getLayerManager, .processAtFn = Methods.processAt, .isProcessorLayerFn = Methods.isProcessorLayer };
         return this;
     }
 };

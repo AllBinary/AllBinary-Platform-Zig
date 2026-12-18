@@ -93,8 +93,8 @@ pub const AnalogControllerConfigurationEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -107,7 +107,7 @@ pub const AnalogControllerConfigurationEventHandler = struct {
     // throws Exception
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66543: { index -= 1; break :value_N66543 index; } >= 0) {
             { // try
                 const playerGameInput: ?*AnalogControllerConfigurationEventListenerInterface = Inheritance.upcast(?*AnalogControllerConfigurationEventListenerInterface, Inheritance.cast(?*AnalogControllerConfigurationEventListenerInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));

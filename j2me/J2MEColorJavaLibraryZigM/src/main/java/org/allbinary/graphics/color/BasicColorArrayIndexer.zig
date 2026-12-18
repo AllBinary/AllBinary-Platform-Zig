@@ -27,6 +27,8 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 pub const BasicColorArrayIndexer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.BasicColorArrayIndexer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     basicColorArray: []?*BasicColor = &.{},
     circularIndexUtil: ?*CircularIndexUtil = null,
 
@@ -54,12 +56,12 @@ pub const BasicColorArrayIndexer = struct {
     
 
     pub fn next(self: *Self) void {
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn get(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, self.basicColorArray[@intCast(self.circularIndexUtil.?.getIndex())]);
+        return Inheritance.upcast(?*BasicColor, self.basicColorArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]);
     }
     
 

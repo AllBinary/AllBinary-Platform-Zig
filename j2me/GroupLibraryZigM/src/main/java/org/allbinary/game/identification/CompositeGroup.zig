@@ -30,6 +30,8 @@ const GroupCommonFactory = @import("org/allbinary/game/identification/GroupCommo
 pub const CompositeGroup = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.identification.CompositeGroup";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     groupInterface: ?*Group = null,
     list: ?*BasicArrayList = null,
@@ -57,7 +59,7 @@ pub const CompositeGroup = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 

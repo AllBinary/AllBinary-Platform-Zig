@@ -68,11 +68,11 @@ pub const MovementInterface = struct {
             }
             fn stop(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "stop").stop();
+                return Inheritance.call(implementation, "stop", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .processFn = Methods.process, .stopFn = Methods.stop };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .processFn = Methods.process, .stopFn = Methods.stop };
         return this;
     }
 };

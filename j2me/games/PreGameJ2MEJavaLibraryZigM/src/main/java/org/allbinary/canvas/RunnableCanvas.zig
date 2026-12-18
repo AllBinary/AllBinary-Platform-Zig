@@ -42,6 +42,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RunnableCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.RunnableCanvas";
+    pub const java_numeric_methods = .{ .{ "end2", "end2" }, };
     pub const java_interfaces = .{ RunnableInterface };
     base: MyCanvas = undefined,
     nullUtil: ?*NullUtil = null,

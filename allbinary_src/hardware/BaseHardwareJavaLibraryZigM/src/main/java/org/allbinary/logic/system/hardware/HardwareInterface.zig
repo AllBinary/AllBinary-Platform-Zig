@@ -59,7 +59,7 @@ pub const HardwareInterface = struct {
             }
             fn toString(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "toString", .{  }));
             }
             fn compareTo(interface_pointer: *anyopaque, hardwareInterface: ?*HardwareInterface) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -71,7 +71,7 @@ pub const HardwareInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .getComponentFn = Methods.getComponent, .toStringFn = Methods.toString, .compareToFn = Methods.compareTo, .differenceFn = Methods.difference };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .getComponentFn = Methods.getComponent, .toStringFn = Methods.toString, .compareToFn = Methods.compareTo, .differenceFn = Methods.difference };
         return this;
     }
 };

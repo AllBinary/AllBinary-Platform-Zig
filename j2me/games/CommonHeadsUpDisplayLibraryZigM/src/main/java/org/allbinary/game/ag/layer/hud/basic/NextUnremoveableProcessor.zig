@@ -53,7 +53,7 @@ pub const NextUnremoveableProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiver(self.updateMeasurementProcessor.?, "setNextUnremoveableProcess").setNextUnremoveableProcess();
+        _ = Inheritance.call(self.updateMeasurementProcessor.?, "setNextUnremoveableProcess", .{  });
     }
 };
 

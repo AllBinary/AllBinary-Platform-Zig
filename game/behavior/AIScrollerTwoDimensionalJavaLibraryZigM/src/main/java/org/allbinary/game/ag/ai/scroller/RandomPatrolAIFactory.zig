@@ -29,6 +29,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RandomPatrolAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.scroller.RandomPatrolAIFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

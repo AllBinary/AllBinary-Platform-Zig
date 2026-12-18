@@ -62,8 +62,8 @@ pub const StringUtil = struct {
         this.NULL_STRING = String.literal("null");
         this.EMPTY_STRING = String.literal("");
         this.ONE_EMPTY_STRING_ARRAY = (allocator.dupe(?*String, &[_]?*String{ Inheritance.upcast(?*String, this.EMPTY_STRING) }) catch unreachable);
-        this.ONE_EMPTY_STRING_ARRAY_OF_ARRAYS = array_N66019: { const array_N66019_array = allocator.alloc([]?*String, @intCast(0)) catch unreachable; for (array_N66019_array) |*array_N66019_row| { array_N66019_row.* = allocator.alloc(?*String, @intCast(0)) catch unreachable; @memset(array_N66019_row.*, null); } break :array_N66019 array_N66019_array; };
-        this.stringArray = array_N66105: { const array_N66105_array = allocator.alloc(?*String, @intCast(0)) catch unreachable; @memset(array_N66105_array, null); break :array_N66105 array_N66105_array; };
+        this.ONE_EMPTY_STRING_ARRAY_OF_ARRAYS = array_N66019: { const array_N66019_array = Inheritance.allocateArray([]?*String, @intCast(0)) catch unreachable; for (array_N66019_array) |*array_N66019_row| { array_N66019_row.* = Inheritance.allocateArray(?*String, @intCast(0)) catch unreachable; @memset(array_N66019_row.*, null); } break :array_N66019 array_N66019_array; };
+        this.stringArray = array_N66105: { const array_N66105_array = Inheritance.allocateArray(?*String, @intCast(0)) catch unreachable; @memset(array_N66105_array, null); break :array_N66105 array_N66105_array; };
     }
     
 

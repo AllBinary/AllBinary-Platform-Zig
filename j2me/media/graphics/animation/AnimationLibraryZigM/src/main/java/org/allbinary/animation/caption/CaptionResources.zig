@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const CaptionResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.caption.CaptionResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub const RESOURCE: ?*String = String.literal("/character_message_bubbled_box.png");
 
     pub fn create() *Self {

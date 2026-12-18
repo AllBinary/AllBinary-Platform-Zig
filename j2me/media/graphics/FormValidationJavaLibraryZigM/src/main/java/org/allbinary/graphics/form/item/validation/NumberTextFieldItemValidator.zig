@@ -82,11 +82,11 @@ pub const NumberTextFieldItemValidator = struct {
 
     pub fn isValid(self: *Self) ?*Boolean {
         var result: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*);
-        const string: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.textFieldItem.?, "getString").getString());
-        const textLength: i32 = string.?.length();
+        const string: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.textFieldItem.?, "getString", .{  }));
+        const textLength: i32 = Inheritance.call(string.?, "length", .{  });
         if (textLength > 0 and textLength < self.maxChars) {
             { // try
-                _ = (std.fmt.parseInt(i32, Inheritance.receiver(self.textFieldItem.?, "getString").getString().?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
+                _ = (std.fmt.parseInt(i32, Inheritance.call(self.textFieldItem.?, "getString", .{  }).?.bytes, 10) catch @panic("java.lang.NumberFormatException"));
             }
             // catch (NumberFormatException e):
 //                 result = Inheritance.upcast(@TypeOf(result), Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*);
@@ -103,32 +103,32 @@ pub const NumberTextFieldItemValidator = struct {
 
     pub fn toList(self: *Self) ?*BasicArrayList {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const string: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.textFieldItem.?, "getString").getString());
-        const textLength: i32 = string.?.length();
-        const label: ?*String = Inheritance.upcast(?*String, Inheritance.receiver(self.textFieldItem.?, "getLabel").getLabel());
-        const name: ?*String = Inheritance.upcast(?*String, label.?.substring2(0, label.?.length() - 2));
+        const string: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.textFieldItem.?, "getString", .{  }));
+        const textLength: i32 = Inheritance.call(string.?, "length", .{  });
+        const label: ?*String = Inheritance.upcast(?*String, Inheritance.call(self.textFieldItem.?, "getLabel", .{  }));
+        const name: ?*String = Inheritance.upcast(?*String, label.?.substring2(0, Inheritance.call(label.?, "length", .{  }) - 2));
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         const stringMaker: ?*StringMaker = StringMaker.create();
         if (textLength > 0 and textLength < self.maxChars) {
             { // try
-                const number: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(smallIntegerSingletonFactory.?, "createInstance", .{ (std.fmt.parseInt(i32, Inheritance.receiver(self.textFieldItem.?, "getString").getString().?.bytes, 10) catch @panic("java.lang.NumberFormatException")) }));
-                if (Inheritance.arithmetic(.greater, number.?.intValue(), self.min)) {
-                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                const number: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(smallIntegerSingletonFactory.?, "createInstance", .{ (std.fmt.parseInt(i32, Inheritance.call(self.textFieldItem.?, "getString", .{  }).?.bytes, 10) catch @panic("java.lang.NumberFormatException")) }));
+                if (Inheritance.arithmetic(.greater, Inheritance.call(number.?, "intValue", .{  }), self.min)) {
+                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                     _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ String.literal(" is to small") }))) });
-                } else if (Inheritance.arithmetic(.greater, number.?.intValue(), self.max)) {
-                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                } else if (Inheritance.arithmetic(.greater, Inheritance.call(number.?, "intValue", .{  }), self.max)) {
+                    _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                     _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ String.literal(" is to large") }))) });
                 }
             }
             // catch (NumberFormatException e):
-//                 _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+//                 _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
 //                 _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ String.literal(" is not a number") }))) });
         } else {
             if (textLength < 1) {
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                 _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ String.literal(" is to short") }))) });
             } else if (textLength > self.maxChars) {
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                 _ = Inheritance.call(list.?, "add", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ name }).?, "append", .{ String.literal(" is to long") }))) });
             }
         }

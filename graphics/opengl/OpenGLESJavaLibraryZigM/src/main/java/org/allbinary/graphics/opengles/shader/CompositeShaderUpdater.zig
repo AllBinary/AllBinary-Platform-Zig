@@ -42,7 +42,7 @@ pub const CompositeShaderUpdater = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").* });
+        instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").* });
     }
 
     var jclinit_state: u8 = 0;
@@ -94,9 +94,9 @@ pub const CompositeShaderUpdater = struct {
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.uniformBlockArray = uniformBlockArray;
-        this.uniformBlockHandleArray = Inheritance.upcast(@TypeOf(this.uniformBlockHandleArray), array_N66326: { const array_N66326_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.uniformBlockArray.len)))) catch unreachable; @memset(array_N66326_array, 0); break :array_N66326 array_N66326_array; });
+        this.uniformBlockHandleArray = Inheritance.upcast(@TypeOf(this.uniformBlockHandleArray), array_N66326: { const array_N66326_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(this.uniformBlockArray.len)))) catch unreachable; @memset(array_N66326_array, 0); break :array_N66326 array_N66326_array; });
         this.uniformArray = uniformArray;
-        this.uniformHandleArray = Inheritance.upcast(@TypeOf(this.uniformHandleArray), array_N66408: { const array_N66408_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(this.uniformArray.len)))) catch unreachable; @memset(array_N66408_array, 0); break :array_N66408 array_N66408_array; });
+        this.uniformHandleArray = Inheritance.upcast(@TypeOf(this.uniformHandleArray), array_N66408: { const array_N66408_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(this.uniformArray.len)))) catch unreachable; @memset(array_N66408_array, 0); break :array_N66408 array_N66408_array; });
         this.attributeArray = attributeArray;
         this.attributeHandleArray = attributeHandleArray;
         Inheritance.bindOverrides(this);

@@ -87,7 +87,7 @@ pub const MineWeaponResources = struct {
         const SIZE_FOUR: ?*String = SMALL;
         const SIZE_FIVE: ?*String = SMALL;
         const SIZE_SIX: ?*String = SMALL;
-        const SIZE: []?*String = @constCast(&[_]?*String{ Inheritance.upcast(?*String, SMALL), Inheritance.upcast(?*String, MEDIUM), Inheritance.upcast(?*String, SIZE_FOUR), Inheritance.upcast(?*String, SIZE_FIVE), Inheritance.upcast(?*String, SIZE_SIX) })[0..];
+        const SIZE: []?*String = (allocator.dupe(?*String, &[_]?*String{ Inheritance.upcast(?*String, SMALL), Inheritance.upcast(?*String, MEDIUM), Inheritance.upcast(?*String, SIZE_FOUR), Inheritance.upcast(?*String, SIZE_FIVE), Inheritance.upcast(?*String, SIZE_SIX) }) catch unreachable);
         _ = Inheritance.callSuper(&this.base, "init", .{ ROOT, SIZE });
         Inheritance.bindOverrides(this);
     }

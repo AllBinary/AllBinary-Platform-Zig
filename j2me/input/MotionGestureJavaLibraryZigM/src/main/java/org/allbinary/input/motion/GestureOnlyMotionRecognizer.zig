@@ -83,7 +83,7 @@ pub const GestureOnlyMotionRecognizer = struct {
 
     // throws Exception
     pub fn processStartMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processPressedMotionEvent", .{ point, deviceId, modifiers });
@@ -92,7 +92,7 @@ pub const GestureOnlyMotionRecognizer = struct {
 
     // throws Exception
     pub fn processEndMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processReleasedMotionEvent", .{ point, deviceId, modifiers });
@@ -101,7 +101,7 @@ pub const GestureOnlyMotionRecognizer = struct {
 
     // throws Exception
     pub fn processDraggedMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(GestureOnlyMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processDraggedMotionEvent", .{ point, deviceId, modifiers });

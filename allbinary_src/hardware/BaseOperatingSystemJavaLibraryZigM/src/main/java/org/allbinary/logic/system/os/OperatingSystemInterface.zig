@@ -84,47 +84,47 @@ pub const OperatingSystemInterface = struct {
         const Methods = struct {
             fn getName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getName", .{  }));
             }
             fn getVersion(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getVersion").getVersion());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getVersion", .{  }));
             }
             fn getArch(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getArch").getArch());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getArch", .{  }));
             }
             fn getCharacterSet(interface_pointer: *anyopaque) ?*CharacterSet {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*CharacterSet, Inheritance.receiver(implementation, "getCharacterSet").getCharacterSet());
+                return Inheritance.upcast(?*CharacterSet, Inheritance.call(implementation, "getCharacterSet", .{  }));
             }
             fn isOverScan(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isOverScan").isOverScan();
+                return Inheritance.call(implementation, "isOverScan", .{  });
             }
             fn getOverScanXPercent(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getOverScanXPercent").getOverScanXPercent();
+                return Inheritance.call(implementation, "getOverScanXPercent", .{  });
             }
             fn getOverScanYPercent(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getOverScanYPercent").getOverScanYPercent();
+                return Inheritance.call(implementation, "getOverScanYPercent", .{  });
             }
             fn isScalable(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isScalable").isScalable();
+                return Inheritance.call(implementation, "isScalable", .{  });
             }
             fn isAutoHide(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isAutoHide").isAutoHide();
+                return Inheritance.call(implementation, "isAutoHide", .{  });
             }
             fn toString(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "toString", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .getNameFn = Methods.getName, .getVersionFn = Methods.getVersion, .getArchFn = Methods.getArch, .getCharacterSetFn = Methods.getCharacterSet, .isOverScanFn = Methods.isOverScan, .getOverScanXPercentFn = Methods.getOverScanXPercent, .getOverScanYPercentFn = Methods.getOverScanYPercent, .isScalableFn = Methods.isScalable, .isAutoHideFn = Methods.isAutoHide, .toStringFn = Methods.toString };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .getNameFn = Methods.getName, .getVersionFn = Methods.getVersion, .getArchFn = Methods.getArch, .getCharacterSetFn = Methods.getCharacterSet, .isOverScanFn = Methods.isOverScan, .getOverScanXPercentFn = Methods.getOverScanXPercent, .getOverScanYPercentFn = Methods.getOverScanYPercent, .isScalableFn = Methods.isScalable, .isAutoHideFn = Methods.isAutoHide, .toStringFn = Methods.toString };
         return this;
     }
 };

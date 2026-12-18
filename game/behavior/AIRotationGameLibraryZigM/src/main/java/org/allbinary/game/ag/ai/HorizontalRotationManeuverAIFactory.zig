@@ -28,7 +28,9 @@ const HorizontaRotationManeuverAI = @import("org/allbinary/game/ag/ai/HorizontaR
 pub const HorizontalRotationManeuverAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.HorizontalRotationManeuverAIFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

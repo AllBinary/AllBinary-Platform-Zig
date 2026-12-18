@@ -71,7 +71,7 @@ pub const NullDisplayable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
-        _ = self.baseGameStatistics.?.nextRefresh();
+        _ = Inheritance.call(self.baseGameStatistics.?, "nextRefresh", .{  });
     }
 };
 

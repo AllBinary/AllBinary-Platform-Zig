@@ -95,19 +95,19 @@ pub const PathFindingLayerInterface = struct {
             }
             fn getEndGeographicMapCellPositionList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getEndGeographicMapCellPositionList").getEndGeographicMapCellPositionList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getEndGeographicMapCellPositionList", .{  }));
             }
             fn shouldHandleStartSameAsEnd(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "shouldHandleStartSameAsEnd").shouldHandleStartSameAsEnd();
+                return Inheritance.call(implementation, "shouldHandleStartSameAsEnd", .{  });
             }
             fn getGeographicMapCellPositionArea(interface_pointer: *anyopaque) ?*GeographicMapCellPositionAreaBase {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.receiver(implementation, "getGeographicMapCellPositionArea").getGeographicMapCellPositionArea());
+                return Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.call(implementation, "getGeographicMapCellPositionArea", .{  }));
             }
             fn getHudPaintable(interface_pointer: *anyopaque) ?*SelectionHudPaintable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*SelectionHudPaintable, Inheritance.receiver(implementation, "getHudPaintable").getHudPaintable());
+                return Inheritance.upcast(?*SelectionHudPaintable, Inheritance.call(implementation, "getHudPaintable", .{  }));
             }
             fn handleCost(interface_pointer: *anyopaque, ownerLayer: ?*PathFindingLayerInterface) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -115,11 +115,11 @@ pub const PathFindingLayerInterface = struct {
             }
             fn getParentLayer(interface_pointer: *anyopaque) ?*PathFindingLayerInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PathFindingLayerInterface, Inheritance.receiver(implementation, "getParentLayer").getParentLayer());
+                return Inheritance.upcast(?*PathFindingLayerInterface, Inheritance.call(implementation, "getParentLayer", .{  }));
             }
             fn getRTSLayer2LogHelper(interface_pointer: *anyopaque) ?*RTSLayer2LogHelper {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*RTSLayer2LogHelper, Inheritance.receiver(implementation, "getRTSLayer2LogHelper").getRTSLayer2LogHelper());
+                return Inheritance.upcast(?*RTSLayer2LogHelper, Inheritance.call(implementation, "getRTSLayer2LogHelper", .{  }));
             }
             fn setTarget(interface_pointer: *anyopaque, targetGameLayer: ?*PathFindingLayerInterface) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -127,7 +127,7 @@ pub const PathFindingLayerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = WaypointLayerInterface.of(object).?.*, .base2 = GameKeyEventSourceInterface.of(object).?.*, .base3 = GroupInterfaceCompositeInterface.of(object).?.*, .base4 = DestroyableInterface.of(object).?.*, .toStringFn = Methods.toString, .getEndGeographicMapCellPositionListFn = Methods.getEndGeographicMapCellPositionList, .shouldHandleStartSameAsEndFn = Methods.shouldHandleStartSameAsEnd, .getGeographicMapCellPositionAreaFn = Methods.getGeographicMapCellPositionArea, .getHudPaintableFn = Methods.getHudPaintable, .handleCostFn = Methods.handleCost, .getParentLayerFn = Methods.getParentLayer, .getRTSLayer2LogHelperFn = Methods.getRTSLayer2LogHelper, .setTargetFn = Methods.setTarget };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = WaypointLayerInterface.of(object).?.*, .base2 = GameKeyEventSourceInterface.of(object).?.*, .base3 = GroupInterfaceCompositeInterface.of(object).?.*, .base4 = DestroyableInterface.of(object).?.*, .toStringFn = Methods.toString, .getEndGeographicMapCellPositionListFn = Methods.getEndGeographicMapCellPositionList, .shouldHandleStartSameAsEndFn = Methods.shouldHandleStartSameAsEnd, .getGeographicMapCellPositionAreaFn = Methods.getGeographicMapCellPositionArea, .getHudPaintableFn = Methods.getHudPaintable, .handleCostFn = Methods.handleCost, .getParentLayerFn = Methods.getParentLayer, .getRTSLayer2LogHelperFn = Methods.getRTSLayer2LogHelper, .setTargetFn = Methods.setTarget };
         return this;
     }
 };

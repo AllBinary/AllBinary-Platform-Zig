@@ -23,6 +23,8 @@ const Thread = @import("java/lang/Thread.zig").Thread;
 pub const NullThread = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.NullThread";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_THREAD: ?*Thread = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

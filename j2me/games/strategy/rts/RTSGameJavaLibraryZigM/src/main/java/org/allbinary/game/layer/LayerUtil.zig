@@ -27,6 +27,8 @@ const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 pub const LayerUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.LayerUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     const HASHTABLE: ?*String = String.literal("Hashtable: ");
 
     pub fn create() *Self {

@@ -100,14 +100,14 @@ pub const TouchButtonsPaintableComposite = struct {
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, String.literal("onCompleteMotionGestureInputEvent") });
             const touchMotionGestureFactory: ?*TouchMotionGestureFactory = Inheritance.upcast(?*TouchMotionGestureFactory, TouchMotionGestureFactory.getInstance());
             const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent));
-            const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "getGameKey").getGameKey());
-            const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(completeMotionGestureInputEvent.?, "getMotionGestureInput").getMotionGestureInput());
+            const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.call(gameKeyCompleteMotionGestureInputEvent.?, "getGameKey", .{  }));
+            const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.call(completeMotionGestureInputEvent.?, "getMotionGestureInput", .{  }));
             if (Object.same(motionGestureInput, Inheritance.fieldPointer(touchMotionGestureFactory.?, "RELEASED").*)) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ self.RELEASE, self, self.METHOD_NAME });
                 self.released = true;
                 return;
             }
-            if (Object.same(motionGestureInput, Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "NO_MOTION").*) and !self.timeHelper.?.isTimeTNT()) {
+            if (Object.same(motionGestureInput, Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "NO_MOTION").*) and !Inheritance.call(self.timeHelper.?, "isTimeTNT", .{  })) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ self.FAST_REPEAT, self, self.METHOD_NAME });
                 return;
             }

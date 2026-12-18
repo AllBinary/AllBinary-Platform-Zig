@@ -51,7 +51,7 @@ pub const Controllable2 = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setVolumeFn = Methods.setVolume };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setVolumeFn = Methods.setVolume };
         return this;
     }
 };

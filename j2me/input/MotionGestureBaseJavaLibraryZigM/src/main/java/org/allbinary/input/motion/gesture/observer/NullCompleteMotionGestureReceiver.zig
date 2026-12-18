@@ -27,7 +27,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullCompleteMotionGestureReceiver = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.NullCompleteMotionGestureReceiver";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ CompleteMotionGestureListenerInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     // Implements CompleteMotionGestureListenerInterface
 

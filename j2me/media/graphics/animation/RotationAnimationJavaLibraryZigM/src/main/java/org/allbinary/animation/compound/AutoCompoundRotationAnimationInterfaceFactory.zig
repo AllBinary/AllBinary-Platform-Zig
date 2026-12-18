@@ -48,12 +48,12 @@ pub const AutoCompoundRotationAnimationInterfaceFactory = struct {
 
     pub fn createArray(self: *Self, size: i32) []?*Animation {
         _ = &self;
-        return array_N65807: { const array_N65807_array = allocator.alloc(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65807_array, null); break :array_N65807 array_N65807_array; };
+        return array_N65807: { const array_N65807_array = Inheritance.allocateArray(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65807_array, null); break :array_N65807 array_N65807_array; };
     }
     
 
     pub fn createAnimation(self: *Self, animationInterfaceArray: []?*Animation) ?*Animation {
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(AutoCompoundRotationAnimation, "create2", .{ Inheritance.cast([]?*RotationAnimation, animationInterfaceArray), Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(AutoCompoundRotationAnimation, "create2", .{ Inheritance.cast([]?*RotationAnimation, animationInterfaceArray), Inheritance.call(Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?, "getOrCreateInstance", .{  }) }));
     }
 };
 

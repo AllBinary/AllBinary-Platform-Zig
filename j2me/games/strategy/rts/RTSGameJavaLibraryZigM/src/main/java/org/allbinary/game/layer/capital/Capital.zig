@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const Capital = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.capital.Capital";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     value: i32 = 0,
 
     fn initFields(this: *Self) void {

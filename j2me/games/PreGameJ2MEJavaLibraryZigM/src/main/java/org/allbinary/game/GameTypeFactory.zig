@@ -24,6 +24,8 @@ const GameType = @import("org/allbinary/game/GameType.zig").GameType;
 pub const GameTypeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.GameTypeFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NULL_GAME_TYPE_ARRAY: []?*GameType = &.{},
     NONE: ?*GameType = null,
     SINGLE_PLAYER: ?*GameType = null,
@@ -53,7 +55,7 @@ pub const GameTypeFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.NULL_GAME_TYPE_ARRAY = array_N65727: { const array_N65727_array = allocator.alloc(?*GameType, @intCast(0)) catch unreachable; @memset(array_N65727_array, null); break :array_N65727 array_N65727_array; };
+        this.NULL_GAME_TYPE_ARRAY = array_N65727: { const array_N65727_array = Inheritance.allocateArray(?*GameType, @intCast(0)) catch unreachable; @memset(array_N65727_array, null); break :array_N65727 array_N65727_array; };
         this.NONE = Inheritance.callStatic(GameType, "create1", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "NULL_STRING").* });
         this.SINGLE_PLAYER = Inheritance.callStatic(GameType, "create1", .{ String.literal("Single Player") });
         this.MULTI_PLAYER = Inheritance.callStatic(GameType, "create1", .{ String.literal("Multi Player") });

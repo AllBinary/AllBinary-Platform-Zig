@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const LicenseStrings = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LicenseStrings";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     LOCKED: ?*String = null,
     var instance: ?*LicenseStrings = null;
 

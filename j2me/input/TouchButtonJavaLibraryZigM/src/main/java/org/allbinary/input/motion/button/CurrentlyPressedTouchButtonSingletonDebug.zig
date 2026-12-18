@@ -28,6 +28,7 @@ const TouchButtonInput = @import("org/allbinary/input/motion/button/TouchButtonI
 pub const CurrentlyPressedTouchButtonSingletonDebug = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingletonDebug";
+    pub const java_numeric_methods = .{ .{ "releaseAndFired2", "releaseAndFired2" }, };
     base: CurrentlyPressedTouchButtonSingleton = undefined,
     string: ?*String = null,
     listString: ?*String = null,

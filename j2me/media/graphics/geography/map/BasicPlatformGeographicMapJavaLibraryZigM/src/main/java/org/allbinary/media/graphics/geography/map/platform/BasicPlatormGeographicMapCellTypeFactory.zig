@@ -68,7 +68,7 @@ pub const BasicPlatormGeographicMapCellTypeFactory = struct {
         const PLATFORM: ?*String = String.literal("Platform");
         const JUMP_TRHU: ?*String = String.literal("JumpThru");
         const LADDER: ?*String = String.literal("Ladder");
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(tileTypeToTileIdsMap.?, "keys").keys());
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(tileTypeToTileIdsMap.?, "keys", .{  }));
         var idsWithTypeList: ?*BasicArrayList = null;
         var key: ?*String = null;
         var basicPlatormGeographicMapCellType: ?*BasicPlatormGeographicMapCellType = null;
@@ -114,7 +114,7 @@ pub const BasicPlatormGeographicMapCellTypeFactory = struct {
 
     pub fn isPath(self: *Self, cellType: ?*GeographicMapCellType) bool {
         _ = &self;
-        if (cellType.?.getType() == 0) {
+        if (Inheritance.call(cellType.?, "getType", .{  }) == 0) {
             return true;
         }
         return false;

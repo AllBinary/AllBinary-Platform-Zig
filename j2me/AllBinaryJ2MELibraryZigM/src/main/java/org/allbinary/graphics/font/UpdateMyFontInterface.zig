@@ -52,7 +52,7 @@ pub const UpdateMyFontInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .updateMeasurementFn = Methods.updateMeasurement };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .updateMeasurementFn = Methods.updateMeasurement };
         return this;
     }
 };

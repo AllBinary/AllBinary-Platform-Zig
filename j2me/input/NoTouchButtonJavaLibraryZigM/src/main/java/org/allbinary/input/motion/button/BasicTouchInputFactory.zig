@@ -31,6 +31,8 @@ const TouchButtonInput = @import("org/allbinary/input/motion/button/TouchButtonI
 pub const BasicTouchInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.BasicTouchInputFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     SPECIAL_BUTTON_SIX: ?*TouchButtonInput = null,
     SPECIAL_BUTTON_FIVE: ?*TouchButtonInput = null,
@@ -131,14 +133,14 @@ pub const BasicTouchInputFactory = struct {
     
 
     pub fn updateAll(self: *Self, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
-        _ = Inheritance.call(self, "updateAllList", .{ self.getList(), inputToGameKeyMapping });
+        _ = Inheritance.call(self, "updateAllList", .{ Inheritance.call(self, "getList", .{  }), inputToGameKeyMapping });
     }
     
 
     pub fn updateAllList(self: *Self, list: ?*BasicArrayList, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START").* }).?, "appendint", .{ list.?.size() }))), self, String.literal("updateAll") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START").* }).?, "appendint", .{ Inheritance.call(list.?, "size", .{  }) }))), self, String.literal("updateAll") });
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const touchButtonInput: ?*TouchButtonInput = Inheritance.upcast(?*TouchButtonInput, Inheritance.cast(?*TouchButtonInput, Inheritance.call(list.?, "get", .{ index })));
             _ = Inheritance.call(touchButtonInput.?, "update", .{ inputToGameKeyMapping });

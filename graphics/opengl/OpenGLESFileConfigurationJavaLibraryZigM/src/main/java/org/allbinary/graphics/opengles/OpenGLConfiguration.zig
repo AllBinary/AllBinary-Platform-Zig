@@ -45,6 +45,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const OpenGLConfiguration = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLConfiguration";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     FILE: ?*String = null,
     commonStrings: ?*CommonStrings = null,
@@ -113,9 +115,9 @@ pub const OpenGLConfiguration = struct {
         this.initFields();
         { // try
             if (Inheritance.call(FileFactory.getInstance().?, "isFile", .{ this.FILE })) {
-                _ = this.read();
+                _ = Inheritance.call(this, "read", .{  });
             } else {
-                _ = this.write();
+                _ = Inheritance.call(this, "write", .{  });
             }
         }
         // catch (Exception e):
@@ -129,46 +131,46 @@ pub const OpenGLConfiguration = struct {
         const fileInputStreamFactory: ?*FileStreamFactory = Inheritance.upcast(?*FileStreamFactory, FileStreamFactory.getInstance());
         const fileInputStream: ?*InputStream = Inheritance.upcast(?*InputStream, Inheritance.call(fileInputStreamFactory.?, "getFileInputStreamInstance", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, self.FILE }));
         const dataInputStream: ?*DataInputStream = Inheritance.callStatic(DataInputStream, "create1", .{ fileInputStream });
-        const openGLValue: i32 = dataInputStream.?.readInt();
+        const openGLValue: i32 = Inheritance.call(dataInputStream.?, "readInt", .{  });
         if (openGLValue == 0) {
             _ = Inheritance.call(self, "setOpenGL", .{ false });
         } else if (openGLValue == 1) {
             _ = Inheritance.call(self, "setOpenGL", .{ true });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Invalid OpenGL Setting") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("Invalid OpenGL Setting"))}); return; }
         }
-        const version: ?*String = Inheritance.upcast(?*String, dataInputStream.?.readUTF());
-        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ version, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AUTO_SELECT").*.?, "getName").getName() }) == 0) {
+        const version: ?*String = Inheritance.upcast(?*String, Inheritance.call(dataInputStream.?, "readUTF", .{  }));
+        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ version, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AUTO_SELECT").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setVersionSelector", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AUTO_SELECT").* });
-        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ version, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_MINIMUM").*.?, "getName").getName() }) == 0) {
+        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ version, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_MINIMUM").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setVersionSelector", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_MINIMUM").* });
         } else {
             std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("OpenGLConfiguration: Error reading version selector: "), version) }; break :exception error.Exception; }});
         }
-        const @"type": ?*String = Inheritance.upcast(?*String, dataInputStream.?.readUTF());
-        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ @"type", Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AS_GAME_THREAD").*.?, "getName").getName() }) == 0) {
+        const @"type": ?*String = Inheritance.upcast(?*String, Inheritance.call(dataInputStream.?, "readUTF", .{  }));
+        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ @"type", Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AS_GAME_THREAD").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setType", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AS_GAME_THREAD").* });
-        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ @"type", Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AND_GAME_HAVE_DIFFERENT_THREADS").*.?, "getName").getName() }) == 0) {
+        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ @"type", Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AND_GAME_HAVE_DIFFERENT_THREADS").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setType", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AND_GAME_HAVE_DIFFERENT_THREADS").* });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("OpenGLConfiguration: Error reading image color") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("OpenGLConfiguration: Error reading image color"))}); return; }
         }
-        const imageColor: ?*String = Inheritance.upcast(?*String, dataInputStream.?.readUTF());
-        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ imageColor, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*.?, "getName").getName() }) == 0) {
+        const imageColor: ?*String = Inheritance.upcast(?*String, Inheritance.call(dataInputStream.?, "readUTF", .{  }));
+        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ imageColor, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setImageColor", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").* });
-        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ imageColor, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*.?, "getName").getName() }) == 0) {
+        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ imageColor, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setImageColor", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").* });
-        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ imageColor, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*.?, "getName").getName() }) == 0) {
+        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ imageColor, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setImageColor", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").* });
         } else {
             std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("OpenGLConfiguration: Error reading image color: "), imageColor) }; break :exception error.Exception; }});
         }
-        const color: ?*String = Inheritance.upcast(?*String, dataInputStream.?.readUTF());
-        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ color, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_4444").*.?, "getName").getName() }) == 0) {
+        const color: ?*String = Inheritance.upcast(?*String, Inheritance.call(dataInputStream.?, "readUTF", .{  }));
+        if (Inheritance.call(self.tsUtil.?, "compareTo", .{ color, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_4444").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setColor", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_4444").* });
-        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ color, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_565").*.?, "getName").getName() }) == 0) {
+        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ color, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_565").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setColor", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_565").* });
-        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ color, Inheritance.receiverOf(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_8888").*.?, "getName").getName() }) == 0) {
+        } else if (Inheritance.call(self.tsUtil.?, "compareTo", .{ color, Inheritance.call(Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_8888").*.?, "getName", .{  }) }) == 0) {
             _ = Inheritance.call(self, "setColor", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_8888").* });
         } else {
             std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("OpenGLConfiguration: Error reading color: "), color) }; break :exception error.Exception; }});
@@ -186,16 +188,16 @@ pub const OpenGLConfiguration = struct {
             const fileOutputStream: ?*OutputStream = Inheritance.upcast(?*OutputStream, Inheritance.call(fileInputStreamFactory.?, "getFileOutputStreamInstance", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, self.FILE }));
             const dataOutputStream: ?*AbDataOutputStream = Inheritance.callStatic(AbDataOutputStream, "create1", .{ fileOutputStream });
             closeable = Inheritance.upcast(@TypeOf(closeable), dataOutputStream);
-            if (self.isOpenGL()) {
+            if (Inheritance.call(self, "isOpenGL", .{  })) {
                 _ = Inheritance.call(dataOutputStream.?, "writeInt", .{ 1 });
             } else {
                 _ = Inheritance.call(dataOutputStream.?, "writeInt", .{ 0 });
             }
-            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.receiverOf(self.getVersionSelector().?, "getName").getName() });
-            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.receiverOf(self.getType().?, "getName").getName() });
-            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.receiverOf(self.getImageColor().?, "getName").getName() });
-            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.receiverOf(self.getColor().?, "getName").getName() });
-            _ = Inheritance.receiver(dataOutputStream.?, "flush").flush();
+            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.call(Inheritance.call(self, "getVersionSelector", .{  }).?, "getName", .{  }) });
+            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.call(Inheritance.call(self, "getType", .{  }).?, "getName", .{  }) });
+            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.call(Inheritance.call(self, "getImageColor", .{  }).?, "getName", .{  }) });
+            _ = Inheritance.call(dataOutputStream.?, "writeUTF", .{ Inheritance.call(Inheritance.call(self, "getColor", .{  }).?, "getName", .{  }) });
+            _ = Inheritance.call(dataOutputStream.?, "flush", .{  });
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
@@ -210,19 +212,19 @@ pub const OpenGLConfiguration = struct {
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         if (Inheritance.call(ChangedGameFeatureListener.getInstance().?, "isChangedFeature", .{ Inheritance.fieldPointer(MainFeatureFactory.getInstance().?, "STATIC").* })) {
             const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
-            if (self.isOpenGL()) {
+            if (Inheritance.call(self, "isOpenGL", .{  })) {
                 if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_2D").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_3D").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_2D_AND_3D").* })) {
                     if (!Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Turning on OpenGL as Default"), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
                         _ = Inheritance.call(features.?, "addDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* });
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL Type Feature: "), self.getType()), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
-                        _ = Inheritance.call(features.?, "addDefault", .{ self.getType() });
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL ImageColor Feature: "), self.getImageColor()), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
-                        _ = Inheritance.call(features.?, "addDefault", .{ self.getImageColor() });
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL Color Feature: "), self.getColor()), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
-                        _ = Inheritance.call(features.?, "addDefault", .{ self.getColor() });
-                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL Version Selector Feature: "), self.getVersionSelector()), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
-                        _ = Inheritance.call(features.?, "addDefault", .{ self.getVersionSelector() });
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL Type Feature: "), Inheritance.call(self, "getType", .{  })), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
+                        _ = Inheritance.call(features.?, "addDefault", .{ Inheritance.call(self, "getType", .{  }) });
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL ImageColor Feature: "), Inheritance.call(self, "getImageColor", .{  })), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
+                        _ = Inheritance.call(features.?, "addDefault", .{ Inheritance.call(self, "getImageColor", .{  }) });
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL Color Feature: "), Inheritance.call(self, "getColor", .{  })), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
+                        _ = Inheritance.call(features.?, "addDefault", .{ Inheritance.call(self, "getColor", .{  }) });
+                        _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("Using OpenGL Version Selector Feature: "), Inheritance.call(self, "getVersionSelector", .{  })), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
+                        _ = Inheritance.call(features.?, "addDefault", .{ Inheritance.call(self, "getVersionSelector", .{  }) });
                     }
                 } else {
                     _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("OpenGL is enabled, but this game does not support OpenGL (Probably from installing with the same package name from a game that had OpenGL available)"), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
@@ -231,7 +233,7 @@ pub const OpenGLConfiguration = struct {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("OpenGL is Off"), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
             }
         } else {
-            if (self.isOpenGL() and !Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
+            if (Inheritance.call(self, "isOpenGL", .{  }) and !Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ String.literal("OpenGL is set but not Enabled since statics where not cleared (Reboot or Complete exit is Required)"), self, Inheritance.fieldPointer(self.commonStrings.?, "INIT").* });
             }
         }
@@ -246,12 +248,12 @@ pub const OpenGLConfiguration = struct {
         var modified: bool = false;
         if (Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").*)) {
             if (Inheritance.call(features.?, "isFeature", .{ gameFeature })) {
-                if (!self.isOpenGL()) {
+                if (!Inheritance.call(self, "isOpenGL", .{  })) {
                     _ = Inheritance.call(self, "setOpenGL", .{ true });
                     modified = true;
                 }
             } else {
-                if (self.isOpenGL()) {
+                if (Inheritance.call(self, "isOpenGL", .{  })) {
                     _ = Inheritance.call(self, "setOpenGL", .{ false });
                     modified = true;
                 }
@@ -259,7 +261,7 @@ pub const OpenGLConfiguration = struct {
         }
         if (Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AND_GAME_HAVE_DIFFERENT_THREADS").*) or Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_AS_GAME_THREAD").*)) {
             if (Inheritance.call(features.?, "isFeature", .{ gameFeature })) {
-                if (!Object.same(gameFeature, self.getType())) {
+                if (!Object.same(gameFeature, Inheritance.call(self, "getType", .{  }))) {
                     _ = Inheritance.call(self, "setType", .{ Inheritance.cast(?*OpenGLFeature, gameFeature) });
                     modified = true;
                 }
@@ -267,7 +269,7 @@ pub const OpenGLConfiguration = struct {
         }
         if (Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*) or Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_565").*) or Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_8888").*)) {
             if (Inheritance.call(features.?, "isFeature", .{ gameFeature })) {
-                if (!Object.same(self.getImageColor(), gameFeature)) {
+                if (!Object.same(Inheritance.call(self, "getImageColor", .{  }), gameFeature)) {
                     _ = Inheritance.call(self, "setImageColor", .{ Inheritance.cast(?*OpenGLFeature, gameFeature) });
                     if (colorLocked) {
                         if (Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "IMAGE_COLOR_DEPTH_4444").*)) {
@@ -284,7 +286,7 @@ pub const OpenGLConfiguration = struct {
         }
         if (Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_4444").*) or Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_565").*) or Object.same(gameFeature, Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL_COLOR_DEPTH_8888").*)) {
             if (Inheritance.call(features.?, "isFeature", .{ gameFeature })) {
-                if (!Object.same(self.getColor(), gameFeature)) {
+                if (!Object.same(Inheritance.call(self, "getColor", .{  }), gameFeature)) {
                     _ = Inheritance.call(self, "setColor", .{ Inheritance.cast(?*OpenGLFeature, gameFeature) });
                     modified = true;
                 }
@@ -297,7 +299,7 @@ pub const OpenGLConfiguration = struct {
             modified = true;
         }
         if (modified) {
-            _ = self.write();
+            _ = Inheritance.call(self, "write", .{  });
         }
     }
     
@@ -356,15 +358,15 @@ pub const OpenGLConfiguration = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" isOpenGL: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isOpenGL() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(self, "isOpenGL", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" VersionSelector: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ self.getVersionSelector() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.call(self, "getVersionSelector", .{  }) }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Type: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ self.getType() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.call(self, "getType", .{  }) }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Image Color: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ self.getImageColor() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.call(self, "getImageColor", .{  }) }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Color: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ self.getColor() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(stringUtil.?, "toString", .{ Inheritance.call(self, "getColor", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

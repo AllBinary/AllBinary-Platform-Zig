@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LayerInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.LayerInterfaceFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
     HASHTABLE_LABEL: ?*String = null,
@@ -63,7 +65,7 @@ pub const LayerInterfaceFactory = struct {
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         this.HASHTABLE_LABEL = String.literal("Hashtable: ");
     }
 
@@ -98,7 +100,7 @@ pub const LayerInterfaceFactory = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.HASHTABLE_LABEL }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ hashtable }) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
         const typeInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, (jclinit_N66333: { Inheritance.clinit(Layer); break :jclinit_N66333 Inheritance.Declaring(Layer, "ID").ID; })) })));
-        const layerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface = Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.cast(?*LayerInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(Inheritance.arithmetic(.subtract, typeInteger.?.intValue(), 1))]));
+        const layerInterfaceFactoryInterface: ?*LayerInterfaceFactoryInterface = Inheritance.upcast(?*LayerInterfaceFactoryInterface, Inheritance.cast(?*LayerInterfaceFactoryInterface, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(Inheritance.arithmetic(.subtract, Inheritance.call(typeInteger.?, "intValue", .{  }), 1))]));
         return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(layerInterfaceFactoryInterface.?, "getNextInstance", .{ hashtable, x, y, z }));
     }
     

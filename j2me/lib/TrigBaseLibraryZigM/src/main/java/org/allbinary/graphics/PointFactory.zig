@@ -27,6 +27,8 @@ const GPoint = @import("org/allbinary/graphics/GPoint.zig").GPoint;
 pub const PointFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.PointFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     ZERO_ZERO: ?*GPoint = null,
     var instance: ?*PointFactory = null;
 

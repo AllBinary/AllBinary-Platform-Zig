@@ -24,6 +24,8 @@ const InputFactory = @import("org/allbinary/game/input/InputFactory.zig").InputF
 pub const GameInputProcessorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.GameInputProcessorUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

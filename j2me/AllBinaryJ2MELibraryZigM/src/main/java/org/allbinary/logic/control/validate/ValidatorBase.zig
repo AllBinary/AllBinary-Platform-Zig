@@ -30,7 +30,9 @@ const Boolean = @import("java/lang/Boolean.zig").Boolean;
 pub const ValidatorBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.control.validate.ValidatorBase";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ValidatorBaseInterface };
+    jdynamic: ?Object = null,
     // Implements ValidatorBaseInterface
     var instance: ?*ValidatorBase = null;
 
@@ -96,7 +98,7 @@ pub const ValidatorBase = struct {
 
     pub fn toList(self: *Self) ?*BasicArrayList {
         _ = &self;
-        return Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
     }
 };
 

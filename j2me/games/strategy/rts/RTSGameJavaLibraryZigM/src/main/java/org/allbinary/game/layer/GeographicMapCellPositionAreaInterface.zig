@@ -66,15 +66,15 @@ pub const GeographicMapCellPositionAreaInterface = struct {
             }
             fn getNextSurroundingGeographicMapCellPosition(interface_pointer: *anyopaque) ?*GeographicMapCellPosition {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(implementation, "getNextSurroundingGeographicMapCellPosition").getNextSurroundingGeographicMapCellPosition());
+                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(implementation, "getNextSurroundingGeographicMapCellPosition", .{  }));
             }
             fn getOccupyingGeographicMapCellPositionList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getOccupyingGeographicMapCellPositionList").getOccupyingGeographicMapCellPositionList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getOccupyingGeographicMapCellPositionList", .{  }));
             }
             fn getSurroundingGeographicMapCellPositionList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getSurroundingGeographicMapCellPositionList").getSurroundingGeographicMapCellPositionList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getSurroundingGeographicMapCellPositionList", .{  }));
             }
             fn update(interface_pointer: *anyopaque, geographicMapInterface: ?*BasicGeographicMap) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -82,7 +82,7 @@ pub const GeographicMapCellPositionAreaInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getNextSurroundingGeographicMapCellPositionFn = Methods.getNextSurroundingGeographicMapCellPosition, .getOccupyingGeographicMapCellPositionListFn = Methods.getOccupyingGeographicMapCellPositionList, .getSurroundingGeographicMapCellPositionListFn = Methods.getSurroundingGeographicMapCellPositionList, .updateFn = Methods.update };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getNextSurroundingGeographicMapCellPositionFn = Methods.getNextSurroundingGeographicMapCellPosition, .getOccupyingGeographicMapCellPositionListFn = Methods.getOccupyingGeographicMapCellPositionList, .getSurroundingGeographicMapCellPositionListFn = Methods.getSurroundingGeographicMapCellPositionList, .updateFn = Methods.update };
         return this;
     }
 };

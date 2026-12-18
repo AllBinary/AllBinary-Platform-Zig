@@ -78,7 +78,7 @@ pub const ScalableListener = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getRatioFn = Methods.getRatio, .getLeftFn = Methods.getLeft, .getTopFn = Methods.getTop, .scaleFn = Methods.scale };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getRatioFn = Methods.getRatio, .getLeftFn = Methods.getLeft, .getTopFn = Methods.getTop, .scaleFn = Methods.scale };
         return this;
     }
 };

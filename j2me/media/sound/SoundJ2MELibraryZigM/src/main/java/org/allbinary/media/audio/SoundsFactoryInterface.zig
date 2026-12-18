@@ -64,11 +64,11 @@ pub const SoundsFactoryInterface = struct {
             }
             fn init(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "init").init();
+                return Inheritance.call(implementation, "init", .{  });
             }
             fn getSoundInterfaceArray(interface_pointer: *anyopaque) []?*Sound {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getSoundInterfaceArray").getSoundInterfaceArray();
+                return Inheritance.call(implementation, "getSoundInterfaceArray", .{  });
             }
             fn setInitialized(interface_pointer: *anyopaque, initialized: bool) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -76,11 +76,11 @@ pub const SoundsFactoryInterface = struct {
             }
             fn isInitialized(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isInitialized").isInitialized();
+                return Inheritance.call(implementation, "isInitialized", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .getSoundInterfaceArrayFn = Methods.getSoundInterfaceArray, .setInitializedFn = Methods.setInitialized, .isInitializedFn = Methods.isInitialized };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .initFn = Methods.init, .getSoundInterfaceArrayFn = Methods.getSoundInterfaceArray, .setInitializedFn = Methods.setInitialized, .isInitializedFn = Methods.isInitialized };
         return this;
     }
 };

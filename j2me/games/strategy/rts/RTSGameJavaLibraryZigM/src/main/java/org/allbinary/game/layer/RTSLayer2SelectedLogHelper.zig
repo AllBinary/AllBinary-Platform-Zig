@@ -37,10 +37,19 @@ pub const RTSLayer2SelectedLogHelper = struct {
         instanceC = RTSLayer2SelectedLogHelper.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(RTSLayer2LogHelper);
         staticInit();
     }
@@ -75,52 +84,52 @@ pub const RTSLayer2SelectedLogHelper = struct {
     
 
     pub fn steeringUp(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" steering - Up") }))), self, self.TRACK_TO_FIRE_OR_MOVE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" steering - Up") }))), self, self.TRACK_TO_FIRE_OR_MOVE });
     }
     
 
     pub fn steeringFireOrStop(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" steering - Fire/All Stop") }))), self, self.TRACK_TO_FIRE_OR_MOVE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" steering - Fire/All Stop") }))), self, self.TRACK_TO_FIRE_OR_MOVE });
     }
     
 
     pub fn buildingAbove(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" Building Above") }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" Building Above") }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingChaseLeft(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" steering - Going Left: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" steering - Going Left: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingChaseRight(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" steering - Going Right: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" steering - Going Right: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingDown(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" Building Below") }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" Building Below") }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingChaseDown(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" steering - Going Down: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" steering - Going Down: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingChaseUp(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface, angle: i32) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" steering - Going Up: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" steering - Going Up: ") }).?, "appendint", .{ angle }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingLeft(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" Building Left") }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" Building Left") }))), self, self.BUILDING_CHASE });
     }
     
 
     pub fn buildingRight(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ String.literal(" Building Right") }))), self, self.BUILDING_CHASE });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ String.literal(" Building Right") }))), self, self.BUILDING_CHASE });
     }
 };
 

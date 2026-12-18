@@ -72,7 +72,7 @@ pub const RollRightOrientationInputToGameKeyEventAction = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ String.literal("Roll Right Action"), Inheritance.fieldPointer(OrientationMotionGestureFactory.getInstance().?, "ROLL_RIGHT").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Roll Right Action"), Inheritance.fieldPointer(OrientationMotionGestureFactory.getInstance().?, "ROLL_RIGHT").*, Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "getInputMapping", .{  }) });
         Inheritance.bindOverrides(this);
     }
 };

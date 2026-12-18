@@ -54,15 +54,15 @@ pub const SpecialAnimationInterface = struct {
             }
             fn setLastFrame(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "setLastFrame").setLastFrame();
+                return Inheritance.call(implementation, "setLastFrame", .{  });
             }
             fn isComplete(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isComplete").isComplete();
+                return Inheritance.call(implementation, "isComplete", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = IndexedAnimationInterface.of(object).?.*, .toStringFn = Methods.toString, .setLastFrameFn = Methods.setLastFrame, .isCompleteFn = Methods.isComplete };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = IndexedAnimationInterface.of(object).?.*, .toStringFn = Methods.toString, .setLastFrameFn = Methods.setLastFrame, .isCompleteFn = Methods.isComplete };
         return this;
     }
 };

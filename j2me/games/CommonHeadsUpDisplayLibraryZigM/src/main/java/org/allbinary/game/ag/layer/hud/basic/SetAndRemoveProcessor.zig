@@ -53,7 +53,7 @@ pub const SetAndRemoveProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiver(self.updateMeasurementProcessor.?, "setAndRemoveProcess").setAndRemoveProcess();
+        _ = Inheritance.call(self.updateMeasurementProcessor.?, "setAndRemoveProcess", .{  });
     }
 };
 

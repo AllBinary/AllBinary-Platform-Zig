@@ -24,6 +24,8 @@ const NoDebug = @import("org/allbinary/debug/NoDebug.zig").NoDebug;
 pub const DebugFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.debug.DebugFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

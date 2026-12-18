@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const TitleResource = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.TitleResource";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub const RESOURCE_TITLE: ?*String = String.literal("/title_sprite_100_by_100.png");
 
     pub fn create() *Self {

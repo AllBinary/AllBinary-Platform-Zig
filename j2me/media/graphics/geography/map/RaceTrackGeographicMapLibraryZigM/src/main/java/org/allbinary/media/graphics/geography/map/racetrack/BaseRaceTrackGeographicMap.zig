@@ -64,19 +64,19 @@ pub const BaseRaceTrackGeographicMap = struct {
 
     pub fn jinit7(this: *Self, raceTrackInfo: ?*RaceTrackInfo, raceTrackData: ?*RaceTrackData, tiledLayer: ?*AllBinaryTiledLayer, miniGeographicMap: ?*BasicGeographicMap, geographicMapCellPositionFactoryInterface: ?*GeographicMapCellPositionFactoryInterface, geographicMapCellPositionBaseFactory: ?*GeographicMapCellPositionBaseFactory, geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create9", .{ raceTrackInfo.?.getId(), raceTrackInfo.?.getName(), raceTrackData.?.getCellTypeIdToGeographicMapCellTypeArray(), tiledLayer, raceTrackInfo.?.getForegroundBasicColor(), raceTrackInfo.?.getBackgroundBasicColor(), geographicMapCellPositionFactoryInterface, geographicMapCellPositionBaseFactory, geographicMapCellTypeFactory });
+        Inheritance.construct(&this.base, "create9", .{ Inheritance.call(raceTrackInfo.?, "getId", .{  }), Inheritance.call(raceTrackInfo.?, "getName", .{  }), Inheritance.call(raceTrackData.?, "getCellTypeIdToGeographicMapCellTypeArray", .{  }), tiledLayer, Inheritance.call(raceTrackInfo.?, "getForegroundBasicColor", .{  }), Inheritance.call(raceTrackInfo.?, "getBackgroundBasicColor", .{  }), geographicMapCellPositionFactoryInterface, geographicMapCellPositionBaseFactory, geographicMapCellTypeFactory });
         this.initFields();
         this.raceTrackInfo = raceTrackInfo;
         this.raceTrackData = raceTrackData;
         this.miniGeographicMap = miniGeographicMap;
-        const miniTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(this.miniGeographicMap.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        if (!Object.same(Inheritance.receiver(miniTiledLayer.?, "getColumns").getColumns(), Inheritance.receiverOf(Inheritance.receiver(this, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory().?, "getColumns").getColumns())) {
-            const @"error": ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("RaceTrackMap has incorrect Mini Map columns: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(miniTiledLayer.?, "getColumns").getColumns()) }).?, "append", .{ String.literal(" != ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(Inheritance.receiver(this, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory().?, "getColumns").getColumns()) }))));
+        const miniTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(this.miniGeographicMap.?, "getAllBinaryTiledLayer", .{  }));
+        if (!Object.same(Inheritance.call(miniTiledLayer.?, "getColumns", .{  }), Inheritance.call(Inheritance.call(this, "getGeographicMapCellPositionFactory", .{  }).?, "getColumns", .{  }))) {
+            const @"error": ?*String = Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("RaceTrackMap has incorrect Mini Map columns: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(miniTiledLayer.?, "getColumns", .{  })) }).?, "append", .{ String.literal(" != ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(this, "getGeographicMapCellPositionFactory", .{  }).?, "getColumns", .{  })) }))));
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
             _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
             std.debug.panic("{any}", .{exception: { _ = .{ @"error" }; break :exception error.Exception; }});
         }
-        if (!Object.same(Inheritance.receiver(miniTiledLayer.?, "getRows").getRows(), Inheritance.receiverOf(Inheritance.receiver(this, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory().?, "getRows").getRows())) {
+        if (!Object.same(Inheritance.call(miniTiledLayer.?, "getRows", .{  }), Inheritance.call(Inheritance.call(this, "getGeographicMapCellPositionFactory", .{  }).?, "getRows", .{  }))) {
             const @"error": ?*String = String.literal("RaceTrackMap has incorrect Mini Map rows");
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
             _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, this, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
@@ -117,22 +117,22 @@ pub const BaseRaceTrackGeographicMap = struct {
     
 
     pub fn getId(self: *Self) ?*Integer {
-        return Inheritance.upcast(?*Integer, Inheritance.receiver(&self.base, "getId").getId());
+        return Inheritance.upcast(?*Integer, Inheritance.callSuper(&self.base, "getId", .{  }));
     }
     
 
     pub fn getName(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getName").getName());
+        return Inheritance.upcast(?*String, Inheritance.callSuper(&self.base, "getName", .{  }));
     }
     
 
     pub fn reset(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "reset").reset();
+        _ = Inheritance.callSuper(&self.base, "reset", .{  });
     }
     
 
     pub fn getAllBinaryTiledLayer(self: *Self) ?*AllBinaryTiledLayer {
-        return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(&self.base, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.callSuper(&self.base, "getAllBinaryTiledLayer", .{  }));
     }
     
 
@@ -148,12 +148,12 @@ pub const BaseRaceTrackGeographicMap = struct {
     
 
     pub fn getForegroundBasicColor(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, Inheritance.receiver(&self.base, "getForegroundBasicColor").getForegroundBasicColor());
+        return Inheritance.upcast(?*BasicColor, Inheritance.callSuper(&self.base, "getForegroundBasicColor", .{  }));
     }
     
 
     pub fn getBackgroundBasicColor(self: *Self) ?*BasicColor {
-        return Inheritance.upcast(?*BasicColor, Inheritance.receiver(&self.base, "getBackgroundBasicColor").getBackgroundBasicColor());
+        return Inheritance.upcast(?*BasicColor, Inheritance.callSuper(&self.base, "getBackgroundBasicColor", .{  }));
     }
 };
 

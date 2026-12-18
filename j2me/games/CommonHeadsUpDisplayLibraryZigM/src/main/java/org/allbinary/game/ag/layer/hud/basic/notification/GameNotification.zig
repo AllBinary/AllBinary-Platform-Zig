@@ -31,6 +31,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const GameNotification = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.notification.GameNotification";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     stringList: ?*BasicArrayList = null,
     timeList: ?*BasicArrayList = null,
     colorList: ?*BasicArrayList = null,
@@ -88,14 +90,14 @@ pub const GameNotification = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.stringList.?.clear();
-        _ = self.timeList.?.clear();
-        _ = self.colorList.?.clear();
+        _ = Inheritance.call(self.stringList.?, "clear", .{  });
+        _ = Inheritance.call(self.timeList.?, "clear", .{  });
+        _ = Inheritance.call(self.colorList.?, "clear", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.stringList.?.size();
+        return Inheritance.call(self.stringList.?, "size", .{  });
     }
 };
 

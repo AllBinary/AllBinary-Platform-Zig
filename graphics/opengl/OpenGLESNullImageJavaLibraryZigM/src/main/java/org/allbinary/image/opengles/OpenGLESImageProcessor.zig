@@ -23,6 +23,8 @@ const GL10 = @import("javax/microedition/khronos/opengles/GL10.zig").GL10;
 pub const OpenGLESImageProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLESImageProcessor";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLESImageProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

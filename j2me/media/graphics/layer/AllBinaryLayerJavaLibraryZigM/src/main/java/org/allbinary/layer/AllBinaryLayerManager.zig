@@ -39,7 +39,7 @@ pub const AllBinaryLayerManager = struct {
         this.layerManagerEventHandler = Inheritance.upcast(?*LayerManagerEventHandler, LayerManagerEventHandler.getInstance());
         this.createLayerManagerEvent = Inheritance.callStatic(LayerManagerEvent, "create2", .{ this, Inheritance.fieldPointer(this.layerManagerEventHandler.?, "CREATE").* });
         this.deleteLayerManagerEvent = Inheritance.callStatic(LayerManagerEvent, "create2", .{ this, Inheritance.fieldPointer(this.layerManagerEventHandler.?, "DELETE").* });
-        this.basicLayerProcessorArray = array_N65860: { const array_N65860_array = allocator.alloc(?*LayerProcessor, @intCast(0)) catch unreachable; @memset(array_N65860_array, null); break :array_N65860 array_N65860_array; };
+        this.basicLayerProcessorArray = array_N65860: { const array_N65860_array = Inheritance.allocateArray(?*LayerProcessor, @intCast(0)) catch unreachable; @memset(array_N65860_array, null); break :array_N65860 array_N65860_array; };
     }
     
 
@@ -108,7 +108,7 @@ pub const AllBinaryLayerManager = struct {
             while (value_N66896: { index -= 1; break :value_N66896 index; } >= 0) {
             layerProcessorInterface = Inheritance.upcast(@TypeOf(layerProcessorInterface), self.basicLayerProcessorArray[@intCast(index)]);
             if (Inheritance.call(layerProcessorInterface.?, "isProcessorLayer", .{ layerInterface })) {
-                _ = Inheritance.call(layerProcessorInterface.?.getLayerManager().?, "append", .{ layerInterface });
+                _ = Inheritance.call(Inheritance.call(layerProcessorInterface.?, "getLayerManager", .{  }).?, "append", .{ layerInterface });
             }
             }
         }
@@ -127,7 +127,7 @@ pub const AllBinaryLayerManager = struct {
             var index: i32 = @as(i32, @intCast(self.basicLayerProcessorArray.len));
             while (value_N67222: { index -= 1; break :value_N67222 index; } >= 0) {
             layerProcessorInterface = Inheritance.upcast(@TypeOf(layerProcessorInterface), self.basicLayerProcessorArray[@intCast(index)]);
-            _ = Inheritance.call(layerProcessorInterface.?.getLayerManager().?, "remove", .{ layerInterface });
+            _ = Inheritance.call(Inheritance.call(layerProcessorInterface.?, "getLayerManager", .{  }).?, "remove", .{ layerInterface });
             }
         }
         _ = Inheritance.callSuper(&self.base, "remove", .{ layerInterface });
@@ -156,10 +156,10 @@ pub const AllBinaryLayerManager = struct {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             layerProcessorInterface = Inheritance.upcast(@TypeOf(layerProcessorInterface), self.basicLayerProcessorArray[@intCast(index)]);
-            _ = Inheritance.receiverOf(layerProcessorInterface.?.getLayerManager().?, "cleanup").cleanup();
+            _ = Inheritance.call(Inheritance.call(layerProcessorInterface.?, "getLayerManager", .{  }).?, "cleanup", .{  });
             }
         }
-        _ = Inheritance.receiver(&self.base, "cleanup").cleanup();
+        _ = Inheritance.callSuper(&self.base, "cleanup", .{  });
     }
 };
 

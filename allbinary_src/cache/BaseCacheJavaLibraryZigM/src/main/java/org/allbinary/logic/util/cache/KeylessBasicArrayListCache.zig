@@ -56,26 +56,26 @@ pub const KeylessBasicArrayListCache = struct {
 
     pub fn get(self: *Self) ?*BasicArrayList {
         { // try
-            if (Inheritance.arithmetic(.greater_equal, Inheritance.fieldPointer(self, "index").*, Inheritance.fieldPointer(self, "list").*.?.size())) {
-                _ = Inheritance.receiver(self, "addDefault").addDefault();
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.fieldPointer(self, "index").*, Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "size", .{  }))) {
+                _ = Inheritance.call(self, "addDefault", .{  });
             }
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(self, "getAt", .{ value_N65950: { const value_N65950_value = Inheritance.fieldPointer(self, "index").*; Inheritance.fieldPointer(self, "index").* += 1; break :value_N65950 value_N65950_value; } })));
             return Inheritance.upcast(?*BasicArrayList, list);
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "GET").*, e });
-//             return Inheritance.upcast(?*BasicArrayList, self.basicArrayListUtil.?.getImmutableInstance());
+//             return Inheritance.upcast(?*BasicArrayList, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }));
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "clear").clear();
+        _ = Inheritance.callSuper(&self.base, "clear", .{  });
         var basicArrayList: ?*BasicArrayList = null;
         {
-            var index: i32 = Inheritance.fieldPointer(self, "list").*.?.size() - 1;
+            var index: i32 = Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             basicArrayList = Inheritance.upcast(@TypeOf(basicArrayList), (Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "list").*.?, "objectArray").*[@intCast(index)])));
-            _ = basicArrayList.?.clear();
+            _ = Inheritance.call(basicArrayList.?, "clear", .{  });
             }
         }
     }
@@ -84,15 +84,15 @@ pub const KeylessBasicArrayListCache = struct {
     pub fn log(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("S: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.fieldPointer(self, "list").*.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "size", .{  }) });
         const S_LABEL: ?*String = String.literal(" s: ");
         var basicArrayList: ?*BasicArrayList = null;
         {
-            var index: i32 = Inheritance.fieldPointer(self, "list").*.?.size() - 1;
+            var index: i32 = Inheritance.call(Inheritance.fieldPointer(self, "list").*.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ S_LABEL });
             basicArrayList = Inheritance.upcast(@TypeOf(basicArrayList), (Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "list").*.?, "objectArray").*[@intCast(index)])));
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ basicArrayList.?.size() });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(basicArrayList.?, "size", .{  }) });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

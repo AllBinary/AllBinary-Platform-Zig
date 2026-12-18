@@ -47,12 +47,12 @@ pub const CollidableRTSBehavior = struct {
 
     pub fn isCollision(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) bool {
         const collisionTypeFactory: ?*CollisionTypeFactory = Inheritance.upcast(?*CollisionTypeFactory, CollisionTypeFactory.getInstance());
-        const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface().?, "getCollisionTypeWith", .{ ownerLayer }));
+        const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.call(collidableInterfaceCompositeInterface.?, "getCollidableInferface", .{  }).?, "getCollisionTypeWith", .{ ownerLayer }));
         if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "PICKUP").*)) {
         } else if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "COLLISION").*)) {
             return Inheritance.callSuper(&self.base, "isCollision", .{ ownerLayer, collidableInterfaceCompositeInterface });
         } else {
-            if (Inheritance.arithmetic(.less_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getX2").getX2(), Inheritance.receiver(ownerLayer.?, "getXP").getXP()) or Inheritance.arithmetic(.less_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getY2").getY2(), Inheritance.receiver(ownerLayer.?, "getYP").getYP()) or Inheritance.arithmetic(.greater_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getYP").getYP(), Inheritance.receiver(ownerLayer.?, "getY2").getY2()) or Inheritance.arithmetic(.greater_equal, Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getXP").getXP(), Inheritance.receiver(ownerLayer.?, "getX2").getX2())) {
+            if (Inheritance.arithmetic(.less_equal, Inheritance.call(collidableInterfaceCompositeInterface.?, "getX2", .{  }), Inheritance.call(ownerLayer.?, "getXP", .{  })) or Inheritance.arithmetic(.less_equal, Inheritance.call(collidableInterfaceCompositeInterface.?, "getY2", .{  }), Inheritance.call(ownerLayer.?, "getYP", .{  })) or Inheritance.arithmetic(.greater_equal, Inheritance.call(collidableInterfaceCompositeInterface.?, "getYP", .{  }), Inheritance.call(ownerLayer.?, "getY2", .{  })) or Inheritance.arithmetic(.greater_equal, Inheritance.call(collidableInterfaceCompositeInterface.?, "getXP", .{  }), Inheritance.call(ownerLayer.?, "getX2", .{  }))) {
                 return false;
             } else {
                 return true;
@@ -65,7 +65,7 @@ pub const CollidableRTSBehavior = struct {
     // throws Exception
     pub fn collide(self: *Self, ownerLayer: ?*CollidableCompositeLayer, collidableInterfaceCompositeInterface: ?*CollidableCompositeLayer) void {
         const collisionTypeFactory: ?*CollisionTypeFactory = Inheritance.upcast(?*CollisionTypeFactory, CollisionTypeFactory.getInstance());
-        const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.receiver(collidableInterfaceCompositeInterface.?, "getCollidableInferface").getCollidableInferface().?, "getCollisionTypeWith", .{ ownerLayer }));
+        const collisionType: ?*CollisionType = Inheritance.upcast(?*CollisionType, Inheritance.call(Inheritance.call(collidableInterfaceCompositeInterface.?, "getCollidableInferface", .{  }).?, "getCollisionTypeWith", .{ ownerLayer }));
         if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "PICKUP").*)) {
         } else if (Object.same(collisionType, Inheritance.fieldPointer(collisionTypeFactory.?, "COLLISION").*)) {
             _ = Inheritance.callSuper(&self.base, "collide", .{ ownerLayer, collidableInterfaceCompositeInterface });

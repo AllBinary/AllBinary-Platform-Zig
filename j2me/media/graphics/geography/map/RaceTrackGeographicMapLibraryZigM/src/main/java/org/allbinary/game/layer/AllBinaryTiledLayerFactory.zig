@@ -32,6 +32,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryTiledLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.AllBinaryTiledLayerFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ AllBinaryTiledLayerFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements AllBinaryTiledLayerFactoryInterface
 
     pub fn create() *Self {
@@ -53,8 +56,8 @@ pub const AllBinaryTiledLayerFactory = struct {
         _ = &self;
         var allbinaryTiledLayer: ?*AllBinaryTiledLayer = null;
         const tiledLayer: ?*TiledLayer = Inheritance.upcast(?*TiledLayer, Inheritance.call(TiledLayerFactory.create(), "getInstance", .{ raceTrackData }));
-        allbinaryTiledLayer = Inheritance.upcast(@TypeOf(allbinaryTiledLayer), Inheritance.callStatic(AllBinaryJ2METiledLayer, "create4", .{ raceTrackData.?.getId(), tiledLayer, raceTrackData.?.getMapArray(), Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*.?, "intValue").intValue() }));
-        _ = Inheritance.call(allbinaryTiledLayer.?, "setCells", .{ raceTrackData.?.getMapArray() });
+        allbinaryTiledLayer = Inheritance.upcast(@TypeOf(allbinaryTiledLayer), Inheritance.callStatic(AllBinaryJ2METiledLayer, "create4", .{ Inheritance.call(raceTrackData.?, "getId", .{  }), tiledLayer, Inheritance.call(raceTrackData.?, "getMapArray", .{  }), Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*.?, "intValue", .{  }) }));
+        _ = Inheritance.call(allbinaryTiledLayer.?, "setCells", .{ Inheritance.call(raceTrackData.?, "getMapArray", .{  }) });
         return Inheritance.upcast(?*AllBinaryTiledLayer, allbinaryTiledLayer);
     }
     
@@ -64,8 +67,8 @@ pub const AllBinaryTiledLayerFactory = struct {
         _ = &self;
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         const tiledLayer: ?*TiledLayer = Inheritance.upcast(?*TiledLayer, Inheritance.call(TiledLayerFactory.create(), "getMiniInstance", .{ raceTrackData }));
-        const allbinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.callStatic(AllBinaryJ2METiledLayer, "create4", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.receiverOf(raceTrackData.?.getId().?, "intValue").intValue() + 100 + 1 }), tiledLayer, raceTrackData.?.getMapArray(), Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*.?, "intValue").intValue() }));
-        _ = Inheritance.call(allbinaryTiledLayer.?, "setCells", .{ raceTrackData.?.getMapArray() });
+        const allbinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.callStatic(AllBinaryJ2METiledLayer, "create4", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.call(Inheritance.call(raceTrackData.?, "getId", .{  }).?, "intValue", .{  }) + 100 + 1 }), tiledLayer, Inheritance.call(raceTrackData.?, "getMapArray", .{  }), Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "RED").*.?, "intValue", .{  }) }));
+        _ = Inheritance.call(allbinaryTiledLayer.?, "setCells", .{ Inheritance.call(raceTrackData.?, "getMapArray", .{  }) });
         return Inheritance.upcast(?*AllBinaryTiledLayer, allbinaryTiledLayer);
     }
 };

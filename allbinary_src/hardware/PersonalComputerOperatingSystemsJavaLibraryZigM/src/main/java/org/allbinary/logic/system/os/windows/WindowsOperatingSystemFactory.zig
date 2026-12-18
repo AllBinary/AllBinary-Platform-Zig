@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const WindowsOperatingSystemFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.os.windows.WindowsOperatingSystemFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*WindowsOperatingSystemFactory = null;
 
@@ -86,7 +88,7 @@ pub const WindowsOperatingSystemFactory = struct {
         _ = &self;
         { // try
             const operatingSystems: ?*OperatingSystems = Inheritance.upcast(?*OperatingSystems, OperatingSystems.getInstance());
-            const osName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(SystemProperties.getInstance().?, "getName").getName());
+            const osName: ?*String = Inheritance.upcast(?*String, Inheritance.call(SystemProperties.getInstance().?, "getName", .{  }));
             var operatingSystemInterface: ?*GenericOperatingSystem = null;
             if (Inheritance.call(osName.?, "compareTo", .{ Inheritance.fieldPointer(operatingSystems.?, "WINDOWS_NT").* }) == 0) {
                 operatingSystemInterface = Inheritance.upcast(@TypeOf(operatingSystemInterface), WindowsOS.create());
@@ -101,7 +103,7 @@ pub const WindowsOperatingSystemFactory = struct {
             } else if (Inheritance.call(osName.?, "compareTo", .{ Inheritance.fieldPointer(operatingSystems.?, "WINDOWS_VISTA").* }) == 0) {
                 operatingSystemInterface = Inheritance.upcast(@TypeOf(operatingSystemInterface), WindowsOS.create());
             } else {
-                if (operatingSystems.?.isUnknownSpecificOSAllowed()) {
+                if (Inheritance.call(operatingSystems.?, "isUnknownSpecificOSAllowed", .{  })) {
                     operatingSystemInterface = Inheritance.upcast(@TypeOf(operatingSystemInterface), WindowsOS.create());
                 } else {
                     std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Specific Windows OS Not Supported: "), osName) }; break :exception error.Exception; }});

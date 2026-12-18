@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicUserRoles = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.role.BasicUserRoles";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     roleVector: ?*BasicArrayList = null,
     var instance: ?*BasicUserRoles = null;
 
@@ -77,8 +79,8 @@ pub const BasicUserRoles = struct {
 
     // throws Exception
     pub fn getRole(self: *Self, role: ?*String) ?*BasicUserRole {
-        const roleVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getAll());
-        const size: i32 = roleVector.?.size();
+        const roleVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getAll", .{  }));
+        const size: i32 = Inheritance.call(roleVector.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -88,7 +90,7 @@ pub const BasicUserRoles = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Unable to get role - Unknown Role") }; break :exception error.Exception; }});
+        std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Unable to get role - Unknown Role"))});
     }
     
 

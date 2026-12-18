@@ -25,6 +25,8 @@ const MathUtil = @import("org/allbinary/logic/math/MathUtil.zig").MathUtil;
 pub const LayerDistanceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.LayerDistanceUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     mathUtil: ?*MathUtil = null,
     var instance: ?*LayerDistanceUtil = null;
 
@@ -75,23 +77,23 @@ pub const LayerDistanceUtil = struct {
     
 
     pub fn getDistance(self: *Self, layerInterface: ?*AllBinaryLayer, layerInterface2: ?*AllBinaryLayer) i32 {
-        const dx: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(layerInterface.?, "getXP").getXP(), Inheritance.receiver(layerInterface.?, "getHalfWidth").getHalfWidth())), (Inheritance.plus(Inheritance.receiver(layerInterface2.?, "getXP").getXP(), Inheritance.receiver(layerInterface2.?, "getHalfWidth").getHalfWidth())));
-        const dy: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(layerInterface.?, "getYP").getYP(), Inheritance.receiver(layerInterface.?, "getHalfHeight").getHalfHeight())), (Inheritance.plus(Inheritance.receiver(layerInterface2.?, "getYP").getYP(), Inheritance.receiver(layerInterface2.?, "getHalfHeight").getHalfHeight())));
+        const dx: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.call(layerInterface.?, "getXP", .{  }), Inheritance.call(layerInterface.?, "getHalfWidth", .{  }))), (Inheritance.plus(Inheritance.call(layerInterface2.?, "getXP", .{  }), Inheritance.call(layerInterface2.?, "getHalfWidth", .{  }))));
+        const dy: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.call(layerInterface.?, "getYP", .{  }), Inheritance.call(layerInterface.?, "getHalfHeight", .{  }))), (Inheritance.plus(Inheritance.call(layerInterface2.?, "getYP", .{  }), Inheritance.call(layerInterface2.?, "getHalfHeight", .{  }))));
         return Inheritance.number(i32, Inheritance.call(self.mathUtil.?, "sqrt", .{ (dx * dx) + (dy * dy) }));
     }
     
 
     pub fn getDistance3D(self: *Self, layerInterface: ?*AllBinaryLayer, layerInterface2: ?*AllBinaryLayer) i32 {
-        const dx: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(layerInterface.?, "getXP").getXP(), Inheritance.receiver(layerInterface.?, "getHalfWidth").getHalfWidth())), (Inheritance.plus(Inheritance.receiver(layerInterface2.?, "getXP").getXP(), Inheritance.receiver(layerInterface2.?, "getHalfWidth").getHalfWidth())));
-        const dy: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(layerInterface.?, "getYP").getYP(), Inheritance.receiver(layerInterface.?, "getHalfHeight").getHalfHeight())), (Inheritance.plus(Inheritance.receiver(layerInterface2.?, "getYP").getYP(), Inheritance.receiver(layerInterface2.?, "getHalfHeight").getHalfHeight())));
-        const dz: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.receiver(layerInterface.?, "getZP").getZP(), Inheritance.receiver(layerInterface.?, "getHalfDepth").getHalfDepth())), (Inheritance.plus(Inheritance.receiver(layerInterface2.?, "getZP").getZP(), Inheritance.receiver(layerInterface2.?, "getHalfDepth").getHalfDepth())));
+        const dx: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.call(layerInterface.?, "getXP", .{  }), Inheritance.call(layerInterface.?, "getHalfWidth", .{  }))), (Inheritance.plus(Inheritance.call(layerInterface2.?, "getXP", .{  }), Inheritance.call(layerInterface2.?, "getHalfWidth", .{  }))));
+        const dy: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.call(layerInterface.?, "getYP", .{  }), Inheritance.call(layerInterface.?, "getHalfHeight", .{  }))), (Inheritance.plus(Inheritance.call(layerInterface2.?, "getYP", .{  }), Inheritance.call(layerInterface2.?, "getHalfHeight", .{  }))));
+        const dz: i32 = Inheritance.arithmetic(.subtract, (Inheritance.plus(Inheritance.call(layerInterface.?, "getZP", .{  }), Inheritance.call(layerInterface.?, "getHalfDepth", .{  }))), (Inheritance.plus(Inheritance.call(layerInterface2.?, "getZP", .{  }), Inheritance.call(layerInterface2.?, "getHalfDepth", .{  }))));
         return Inheritance.number(i32, Inheritance.call(self.mathUtil.?, "sqrt", .{ (dx * dx) + (dy * dy) + (dz * dz) }));
     }
     
 
     pub fn getDistanceAt(self: *Self, layerInterface: ?*AllBinaryLayer, point: ?*GPoint) i32 {
-        const dx: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(layerInterface.?, "getXP").getXP(), point.?.getX());
-        const dy: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(layerInterface.?, "getYP").getYP(), point.?.getY());
+        const dx: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(layerInterface.?, "getXP", .{  }), Inheritance.call(point.?, "getX", .{  }));
+        const dy: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(layerInterface.?, "getYP", .{  }), Inheritance.call(point.?, "getY", .{  }));
         return Inheritance.number(i32, Inheritance.call(self.mathUtil.?, "sqrt", .{ (dx * dx) + (dy * dy) }));
     }
 };

@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicWeaponPartCircularPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.weapon.BasicWeaponPartCircularPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     basicWeaponPart: ?*BasicWeaponPart = null,
     pub var NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: ?*BasicWeaponPartCircularPool = null;
 
@@ -74,7 +76,7 @@ pub const BasicWeaponPartCircularPool = struct {
 
     // throws Exception
     pub fn init(self: *Self, basicWeaponPartFactoryInterface: ?*BasicWeaponPartFactoryInterface) void {
-        self.basicWeaponPart = Inheritance.upcast(@TypeOf(self.basicWeaponPart), basicWeaponPartFactoryInterface.?.getInstance());
+        self.basicWeaponPart = Inheritance.upcast(@TypeOf(self.basicWeaponPart), Inheritance.call(basicWeaponPartFactoryInterface.?, "getInstance", .{  }));
     }
     
 

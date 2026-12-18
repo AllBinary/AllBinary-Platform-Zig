@@ -83,7 +83,7 @@ pub const TouchButton = struct {
         this.cellPosition = cellPosition;
         this.xBorder = xBorder;
         this.yBorder = yBorder;
-        _ = this.updateRectangle();
+        _ = Inheritance.call(this, "updateRectangle", .{  });
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Created: ") }).?, "append", .{ Object.toString(Object.of(this)) }))), this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         Inheritance.bindOverrides(this);
     }
@@ -96,13 +96,13 @@ pub const TouchButton = struct {
 
     pub fn updateRectangle(self: *Self) void {
         { // try
-            const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(self.rawRectangle.?, "getWidth").getWidth(), Inheritance.receiver(self.cellPosition.?, "getColumn").getColumn());
-            const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(self.rawRectangle.?, "getHeight").getHeight(), Inheritance.receiver(self.cellPosition.?, "getRow").getRow());
+            const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(self.rawRectangle.?, "getWidth", .{  }), Inheritance.call(self.cellPosition.?, "getColumn", .{  }));
+            const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(self.rawRectangle.?, "getHeight", .{  }), Inheritance.call(self.cellPosition.?, "getRow", .{  }));
             const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-            self.rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x + self.xBorder, y + self.yBorder }), Inheritance.receiver(self.rawRectangle.?, "getWidth").getWidth(), Inheritance.receiver(self.rawRectangle.?, "getHeight").getHeight() });
-            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(self.rectangle.?, "getPoint").getPoint());
-            self.animationX = point.?.getX();
-            self.animationY = point.?.getY();
+            self.rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ x + self.xBorder, y + self.yBorder }), Inheritance.call(self.rawRectangle.?, "getWidth", .{  }), Inheritance.call(self.rawRectangle.?, "getHeight", .{  }) });
+            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(self.rectangle.?, "getPoint", .{  }));
+            self.animationX = Inheritance.call(point.?, "getX", .{  });
+            self.animationY = Inheritance.call(point.?, "getY", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("updateRectangle"), e });

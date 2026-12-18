@@ -72,7 +72,7 @@ pub const ArcedMultiBeamWeaponPart = struct {
         {
             var index: i32 = 0;
             while (index < self.total) : (index += 1) {
-            weaponLayer = Inheritance.upcast(@TypeOf(weaponLayer), Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY(), 0, (minAngle + increment), Inheritance.number(i32, otherAngle), weaponProperties, scoreableInterface }));
+            weaponLayer = Inheritance.upcast(@TypeOf(weaponLayer), Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.call(self, "getOwnerLayerInterface", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getX", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getY", .{  }), 0, (minAngle + increment), Inheritance.number(i32, otherAngle), weaponProperties, scoreableInterface }));
             _ = Inheritance.call(allbinaryLayerManager.?, "append", .{ weaponLayer });
             next += Inheritance.number(i32, increment);
             }

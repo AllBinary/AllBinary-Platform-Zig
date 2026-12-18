@@ -25,6 +25,7 @@ const OpenGLESImageTranslate = @import("org/allbinary/image/opengles/OpenGLESIma
 pub const OpenGLESDeviceImageTranslate = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLESDeviceImageTranslate";
+    pub const java_numeric_methods = .{ .{ "translate2", "translate2" }, };
     base: OpenGLESImageTranslate = undefined,
     translateX: f32 = 0.0,
     translateY: f32 = 0.0,

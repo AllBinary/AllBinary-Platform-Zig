@@ -25,6 +25,8 @@ const CommonStrings = @import("org/allbinary/string/CommonStrings.zig").CommonSt
 pub const PropertyInitUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.PropertyInitUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*PropertyInitUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

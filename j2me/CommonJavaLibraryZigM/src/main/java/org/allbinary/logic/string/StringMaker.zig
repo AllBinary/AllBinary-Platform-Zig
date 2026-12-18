@@ -39,7 +39,7 @@ pub const StringMaker = struct {
     pub fn jinit(this: *Self) void {
         _ = &this;
         this.initFields();
-        this.charArray = Inheritance.upcast(@TypeOf(this.charArray), array_N65726: { const array_N65726_array = allocator.alloc(u16, @intCast(20)) catch unreachable; @memset(array_N65726_array, 0); break :array_N65726 array_N65726_array; });
+        this.charArray = Inheritance.upcast(@TypeOf(this.charArray), array_N65726: { const array_N65726_array = Inheritance.allocateArray(u16, @intCast(20)) catch unreachable; @memset(array_N65726_array, 0); break :array_N65726 array_N65726_array; });
     }
     
 
@@ -128,9 +128,9 @@ pub const StringMaker = struct {
             if (newCapacity < minSize) {
                 newCapacity = minSize;
             }
-            const copy: []u16 = array_N67854: { const array_N67854_array = allocator.alloc(u16, @intCast(newCapacity)) catch unreachable; @memset(array_N67854_array, 0); break :array_N67854 array_N67854_array; };
+            const copy: []u16 = array_N67854: { const array_N67854_array = Inheritance.allocateArray(u16, @intCast(newCapacity)) catch unreachable; @memset(array_N67854_array, 0); break :array_N67854 array_N67854_array; };
             const min_: i32 = Inheritance.call(self, "min", .{ @as(i32, @intCast(self.charArray.len)), newCapacity });
-            _ = @memmove(copy[@intCast(0)..@intCast(0 + min_)], self.charArray[@intCast(0)..@intCast(0 + min_)]);
+            _ = Inheritance.arraycopy(self.charArray, 0, copy, 0, min_);
             self.charArray = copy;
         }
     }

@@ -62,13 +62,13 @@ pub const RTSLayerCompositePaintable = struct {
     
 
     pub fn update(self: *Self, rtsLayer: ?*RTSLayer) void {
-        if (Inheritance.receiver(rtsLayer.?, "isUpgradeable").isUpgradeable()) {
-            _ = Inheritance.call(self, "setUpgradeCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.UPGRADE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(rtsLayer.?, "getUpgradeCost").getUpgradeCost()) }))) });
+        if (Inheritance.call(rtsLayer.?, "isUpgradeable", .{  })) {
+            _ = Inheritance.call(self, "setUpgradeCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.UPGRADE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(rtsLayer.?, "getUpgradeCost", .{  })) }))) });
         } else {
             _ = Inheritance.call(self, "setUpgradeCost", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         }
-        if (Inheritance.receiver(rtsLayer.?, "isDowngradeable").isDowngradeable()) {
-            _ = Inheritance.call(self, "setDownGradeCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.DOWNGRADE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(rtsLayer.?, "getDowngradeCost").getDowngradeCost()) }))) });
+        if (Inheritance.call(rtsLayer.?, "isDowngradeable", .{  })) {
+            _ = Inheritance.call(self, "setDownGradeCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.DOWNGRADE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(rtsLayer.?, "getDowngradeCost", .{  })) }))) });
         } else {
             _ = Inheritance.call(self, "setDownGradeCost", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* });
         }
@@ -76,8 +76,8 @@ pub const RTSLayerCompositePaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(graphics.?, "drawString", .{ self.getDownGradeCost(), Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "textX").*, Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "costY1").*, 0 });
-        _ = Inheritance.call(graphics.?, "drawString", .{ self.getUpgradeCost(), Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "textX").*, Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "costY").*, 0 });
+        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getDownGradeCost", .{  }), Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "textX").*, Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "costY1").*, 0 });
+        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getUpgradeCost", .{  }), Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "textX").*, Inheritance.fieldPointer(self.upgradableRTSLayerHudPaintable.?, "costY").*, 0 });
     }
     
 

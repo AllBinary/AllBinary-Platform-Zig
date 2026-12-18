@@ -51,11 +51,11 @@ pub const DropLayerInterface = struct {
             }
             fn getDroppedLayer(interface_pointer: *anyopaque) ?*PickedUpLayerInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PickedUpLayerInterface, Inheritance.receiver(implementation, "getDroppedLayer").getDroppedLayer());
+                return Inheritance.upcast(?*PickedUpLayerInterface, Inheritance.call(implementation, "getDroppedLayer", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getDroppedLayerFn = Methods.getDroppedLayer };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = LayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getDroppedLayerFn = Methods.getDroppedLayer };
         return this;
     }
 };

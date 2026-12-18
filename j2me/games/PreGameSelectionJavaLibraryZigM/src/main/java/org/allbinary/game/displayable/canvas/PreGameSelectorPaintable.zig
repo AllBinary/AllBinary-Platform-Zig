@@ -55,7 +55,7 @@ pub const PreGameSelectorPaintable = struct {
         this.initFields();
         this.title = title;
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        this.canvasDrawLineString = Inheritance.callStatic(CanvasDrawLineString, "create2", .{ displayInfo.?.getLastHalfWidth(), 0 });
+        this.canvasDrawLineString = Inheritance.callStatic(CanvasDrawLineString, "create2", .{ Inheritance.call(displayInfo.?, "getLastHalfWidth", .{  }), 0 });
         this.preGameScrollSelectionForm = preGameScrollSelectionForm;
         Inheritance.bindOverrides(this);
     }
@@ -63,14 +63,14 @@ pub const PreGameSelectorPaintable = struct {
 
     pub fn update(self: *Self) void {
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        self.canvasDrawLineString = Inheritance.callStatic(CanvasDrawLineString, "create2", .{ displayInfo.?.getLastHalfWidth(), 0 });
+        self.canvasDrawLineString = Inheritance.callStatic(CanvasDrawLineString, "create2", .{ Inheritance.call(displayInfo.?, "getLastHalfWidth", .{  }), 0 });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*.?, "intValue").intValue() });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").*.?, "intValue", .{  }) });
         _ = Inheritance.call(self.canvasDrawLineString.?, "paint", .{ graphics, self.title, 0 });
-        _ = Inheritance.call(self.getPreGameSelectionForm().?, "paint", .{ graphics });
+        _ = Inheritance.call(Inheritance.call(self, "getPreGameSelectionForm", .{  }).?, "paint", .{ graphics });
     }
     
 

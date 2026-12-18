@@ -50,9 +50,9 @@ pub const LifeLayerCircularStaticPool = struct {
 
     // throws Exception
     pub fn visit(self: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
-        const lifeLayer: ?*LifeLayer = Inheritance.upcast(?*LifeLayer, Inheritance.cast(?*LifeLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const lifeLayer: ?*LifeLayer = Inheritance.upcast(?*LifeLayer, Inheritance.cast(?*LifeLayer, Inheritance.call(self, "getNextInstance", .{  })));
         const lifeInterfaceCompositeInterface: ?*LifeInterfaceCompositeInterface = Inheritance.upcast(?*LifeInterfaceCompositeInterface, Inheritance.cast(?*LifeInterfaceCompositeInterface, sourceLayerInterface));
-        const lifeInterface: ?*Life = Inheritance.upcast(?*Life, lifeInterfaceCompositeInterface.?.getLifeInterface());
+        const lifeInterface: ?*Life = Inheritance.upcast(?*Life, Inheritance.call(lifeInterfaceCompositeInterface.?, "getLifeInterface", .{  }));
         _ = Inheritance.call(lifeLayer.?, "visit", .{ lifeInterface });
     }
 };

@@ -33,6 +33,8 @@ const System = @import("java/lang/System.zig").System;
 pub const BasicArrayListUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.BasicArrayListUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NULL_ARRAY_OF_ARRAY: [][]?*BasicArrayList = &.{},
     myRandomFactory: ?*MyRandomFactory = null,
     immutableInstance: ?*BasicArrayList = null,
@@ -60,7 +62,7 @@ pub const BasicArrayListUtil = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.NULL_ARRAY_OF_ARRAY = array_N65886: { const array_N65886_array = allocator.alloc([]?*BasicArrayList, @intCast(0)) catch unreachable; for (array_N65886_array) |*array_N65886_row| { array_N65886_row.* = allocator.alloc(?*BasicArrayList, @intCast(0)) catch unreachable; @memset(array_N65886_row.*, null); } break :array_N65886 array_N65886_array; };
+        this.NULL_ARRAY_OF_ARRAY = array_N65886: { const array_N65886_array = Inheritance.allocateArray([]?*BasicArrayList, @intCast(0)) catch unreachable; for (array_N65886_array) |*array_N65886_row| { array_N65886_row.* = Inheritance.allocateArray(?*BasicArrayList, @intCast(0)) catch unreachable; @memset(array_N65886_row.*, null); } break :array_N65886 array_N65886_array; };
         this.myRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
         this.immutableInstance = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(ImmutableBasicArrayList, "create2", .{ String.literal("Immutable"), 0 }));
     }
@@ -93,13 +95,13 @@ pub const BasicArrayListUtil = struct {
     
 
     pub fn getRandomIndex(self: *Self, list: ?*BasicArrayList) i32 {
-        return Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ list.?.size() });
+        return Inheritance.call(self.myRandomFactory.?, "getAbsoluteNextInt", .{ Inheritance.call(list.?, "size", .{  }) });
     }
     
 
     pub fn reverse(self: *Self, list: ?*BasicArrayList) void {
         _ = &self;
-        const lastMinusOneIndex: i32 = list.?.size() - 2;
+        const lastMinusOneIndex: i32 = Inheritance.call(list.?, "size", .{  }) - 2;
         var temp: ?Object = null;
         const size: i32 = @divTrunc(lastMinusOneIndex, 2);
         var secondSwapIndex: i32 = 0;
@@ -118,7 +120,7 @@ pub const BasicArrayListUtil = struct {
     pub fn log(self: *Self, list: ?*BasicArrayList) ?*String {
         _ = &self;
         const S_LABEL: ?*String = String.literal(" s: ");
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "TOTAL_LABEL").* });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ size });
@@ -127,7 +129,7 @@ pub const BasicArrayListUtil = struct {
             while (index >= 0) : (index -= 1) {
             const usedList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(stringBuffer.?, "append", .{ S_LABEL });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ usedList.?.size() });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(usedList.?, "size", .{  }) });
             }
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

@@ -65,7 +65,7 @@ pub const HighScoresInterface = struct {
             }
             fn getList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getList").getList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getList", .{  }));
             }
             fn addHighScore(interface_pointer: *anyopaque, newHighScore: ?*HighScore) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -73,7 +73,7 @@ pub const HighScoresInterface = struct {
             }
             fn getTotal(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getTotal").getTotal();
+                return Inheritance.call(implementation, "getTotal", .{  });
             }
             fn isBestScore(interface_pointer: *anyopaque, newHighScore: ?*HighScore) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -81,7 +81,7 @@ pub const HighScoresInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getListFn = Methods.getList, .addHighScoreFn = Methods.addHighScore, .getTotalFn = Methods.getTotal, .isBestScoreFn = Methods.isBestScore };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getListFn = Methods.getList, .addHighScoreFn = Methods.addHighScore, .getTotalFn = Methods.getTotal, .isBestScoreFn = Methods.isBestScore };
         return this;
     }
 };

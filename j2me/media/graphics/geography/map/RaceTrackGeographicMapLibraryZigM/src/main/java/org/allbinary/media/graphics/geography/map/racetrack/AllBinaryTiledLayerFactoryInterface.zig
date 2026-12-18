@@ -52,7 +52,7 @@ pub const AllBinaryTiledLayerFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .getMiniInstanceFn = Methods.getMiniInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .getMiniInstanceFn = Methods.getMiniInstance };
         return this;
     }
 };

@@ -25,6 +25,8 @@ const CommonSeps = @import("org/allbinary/string/CommonSeps.zig").CommonSeps;
 pub const AbPathData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.path.AbPathData";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EXTENSION_SEP: ?*String = null,
     SEPARATORCHAR: u16 = 0,
     SEPARATOR: ?*String = null,
@@ -120,7 +122,7 @@ pub const AbPathData = struct {
         if (endIndex < 0) {
             return Inheritance.upcast(?*String, path);
         }
-        if (path.?.length() == endIndex + 1) {
+        if (Inheritance.call(path.?, "length", .{  }) == endIndex + 1) {
             const categoryName: ?*String = Inheritance.upcast(?*String, path.?.substring2(0, endIndex));
             return Inheritance.upcast(?*String, Inheritance.call(self, "getNameFromPath", .{ categoryName }));
         } else {
@@ -138,7 +140,7 @@ pub const AbPathData = struct {
         if (endIndex < 0) {
             return Inheritance.upcast(?*String, Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*));
         }
-        if (path.?.length() == endIndex + 1) {
+        if (Inheritance.call(path.?, "length", .{  }) == endIndex + 1) {
             return Inheritance.upcast(?*String, Inheritance.call(self, "removeNameFromPath", .{ path.?.substring2(0, endIndex - 1) }));
         } else {
             const pathWithoutName: ?*String = Inheritance.upcast(?*String, path.?.substring2(0, endIndex));

@@ -50,30 +50,30 @@ pub const LurchRotationAI = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create2", .{ ownerLayerInterface, gameInput });
         this.initFields();
-        const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(this, "getOwnerLayerInterface").getOwnerLayerInterface()));
-        this.rotationAnimationInterface = Inheritance.upcast(@TypeOf(this.rotationAnimationInterface), Inheritance.receiver(rotationAnimationInterfaceCompositeInterface.?, "getRotationAnimationInterface").getRotationAnimationInterface());
-        _ = this.update();
+        const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.call(this, "getOwnerLayerInterface", .{  })));
+        this.rotationAnimationInterface = Inheritance.upcast(@TypeOf(this.rotationAnimationInterface), Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "getRotationAnimationInterface", .{  }));
+        _ = Inheritance.call(this, "update", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn reverse(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "reverse").reverse();
-        _ = self.update();
+        _ = Inheritance.callSuper(&self.base, "reverse", .{  });
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn update(self: *Self) void {
         if (Inheritance.fieldPointer(self, "currentRelativeAngle").* == 0) {
             const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.upcast(?*RotationAnimationInterface, Inheritance.cast(?*RotationAnimationInterface, self.rotationAnimationInterface));
-            const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.receiverOf(Inheritance.receiver(rotationAnimationInterface.?, "getAngleInfoP").getAngleInfoP().?, "getAngleIncrementInfo").getAngleIncrementInfo());
-            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
-            _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue").intValue() });
+            const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.call(Inheritance.call(rotationAnimationInterface.?, "getAngleInfoP", .{  }).?, "getAngleIncrementInfo", .{  }));
+            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.call(self, "getOwnerLayerInterface", .{  })));
+            _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.call(Inheritance.fieldPointer(angleIncrementInfo.?, "RIGHT_FRAME").*.?, "intValue", .{  }) });
         } else if (Inheritance.fieldPointer(self, "currentRelativeAngle").* == 180) {
             const rotationAnimationInterface: ?*RotationAnimationInterface = Inheritance.upcast(?*RotationAnimationInterface, Inheritance.cast(?*RotationAnimationInterface, self.rotationAnimationInterface));
-            const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.receiverOf(Inheritance.receiver(rotationAnimationInterface.?, "getAngleInfoP").getAngleInfoP().?, "getAngleIncrementInfo").getAngleIncrementInfo());
-            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
-            _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.receiverOf(Inheritance.fieldPointer(angleIncrementInfo.?, "LEFT_FRAME").*.?, "intValue").intValue() });
+            const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.call(Inheritance.call(rotationAnimationInterface.?, "getAngleInfoP", .{  }).?, "getAngleIncrementInfo", .{  }));
+            const rotationAnimationInterfaceCompositeInterface: ?*RotationAnimationInterfaceCompositeInterface = Inheritance.upcast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.cast(?*RotationAnimationInterfaceCompositeInterface, Inheritance.call(self, "getOwnerLayerInterface", .{  })));
+            _ = Inheritance.call(rotationAnimationInterfaceCompositeInterface.?, "setFrame", .{ Inheritance.call(Inheritance.fieldPointer(angleIncrementInfo.?, "LEFT_FRAME").*.?, "intValue", .{  }) });
         }
     }
 };

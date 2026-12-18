@@ -29,7 +29,9 @@ const SpinnerAI = @import("org/allbinary/game/ag/ai/SpinnerAI.zig").SpinnerAI;
 pub const SpinnerAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.SpinnerAIFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {
@@ -48,7 +50,7 @@ pub const SpinnerAIFactory = struct {
     pub fn getInstance(self: *Self, hashtable: ?*ABHashtable, ownerLayerInterface: ?*AllBinaryLayer, gameInput: ?*GameInput) ?*ArtificialIntelligenceInterface {
         _ = hashtable;
         _ = &self;
-        const direction: []i32 = @constCast(&[_]i32{ (jclinit_N65790: { Inheritance.clinit(Canvas); break :jclinit_N65790 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) })[0..];
+        const direction: []i32 = (allocator.dupe(i32, &[_]i32{ (jclinit_N65790: { Inheritance.clinit(Canvas); break :jclinit_N65790 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) }) catch unreachable);
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(SpinnerAI, "create3", .{ direction, ownerLayerInterface, gameInput }));
     }
 };

@@ -48,12 +48,12 @@ pub const SimultaneousCompoundIndexedAnimationInterfaceFactory = struct {
 
     pub fn createArray(self: *Self, size: i32) []?*Animation {
         _ = &self;
-        return array_N65817: { const array_N65817_array = allocator.alloc(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65817_array, null); break :array_N65817 array_N65817_array; };
+        return array_N65817: { const array_N65817_array = Inheritance.allocateArray(?*Animation, @intCast(size)) catch unreachable; @memset(array_N65817_array, null); break :array_N65817 array_N65817_array; };
     }
     
 
     pub fn createAnimation(self: *Self, animationArray: []?*Animation) ?*Animation {
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(SimultaneousCompoundIndexedAnimation, "create2", .{ animationArray, Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(SimultaneousCompoundIndexedAnimation, "create2", .{ animationArray, Inheritance.call(Inheritance.fieldPointer(self, "animationBehaviorFactory").*.?, "getOrCreateInstance", .{  }) }));
     }
 };
 

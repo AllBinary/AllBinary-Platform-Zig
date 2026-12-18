@@ -45,6 +45,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PCClipWavPlayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.PCClipWavPlayer";
+    pub const java_numeric_methods = .{ .{ "close2", "close2" }, .{ "start2", "start2" }, .{ "stop2", "stop2" }, };
     pub const java_interfaces = .{ LineListener };
     base: BasicPlayer = undefined,
     logUtil: ?*LogUtil = null,
@@ -96,9 +97,9 @@ pub const PCClipWavPlayer = struct {
 
     // throws Exception
     pub fn close2(self: *Self) void {
-        _ = self.clip.?.drain();
-        _ = self.clip.?.flush();
-        _ = self.clip.?.close();
+        _ = Inheritance.call(self.clip.?, "drain", .{  });
+        _ = Inheritance.call(self.clip.?, "flush", .{  });
+        _ = Inheritance.call(self.clip.?, "close", .{  });
     }
     
 
@@ -120,9 +121,9 @@ pub const PCClipWavPlayer = struct {
     // throws Exception
     pub fn start2(self: *Self) void {
         _ = Inheritance.call(self.clip.?, "setFramePosition", .{ 0 });
-        _ = Inheritance.call(self.clip.?, "loop", .{ Inheritance.receiver(self, "getLoopCount").getLoopCount() });
-        _ = self.clip.?.start();
-        _ = Inheritance.receiver(&self.base, "start").start();
+        _ = Inheritance.call(self.clip.?, "loop", .{ Inheritance.call(self, "getLoopCount", .{  }) });
+        _ = Inheritance.call(self.clip.?, "start", .{  });
+        _ = Inheritance.callSuper(&self.base, "start", .{  });
     }
     
 
@@ -146,8 +147,8 @@ pub const PCClipWavPlayer = struct {
 
     // throws Exception
     pub fn stop2(self: *Self) void {
-        _ = self.clip.?.stop();
-        _ = Inheritance.receiver(&self.base, "stop").stop();
+        _ = Inheritance.call(self.clip.?, "stop", .{  });
+        _ = Inheritance.callSuper(&self.base, "stop", .{  });
     }
     
 
@@ -160,7 +161,7 @@ pub const PCClipWavPlayer = struct {
 
     pub fn getControls(self: *Self) []?*Control {
         _ = &self;
-        return array_N68125: { const array_N68125_array = allocator.alloc(?*Control, @intCast(0)) catch unreachable; @memset(array_N68125_array, null); break :array_N68125 array_N68125_array; };
+        return array_N68125: { const array_N68125_array = Inheritance.allocateArray(?*Control, @intCast(0)) catch unreachable; @memset(array_N68125_array, null); break :array_N68125 array_N68125_array; };
     }
     
 
@@ -172,7 +173,7 @@ pub const PCClipWavPlayer = struct {
 
     pub fn getVolume(self: *Self) f32 {
         const masterGainFloatControl: ?*FloatControl = Inheritance.upcast(?*FloatControl, Inheritance.cast(?*FloatControl, Inheritance.call(self.clip.?, "getControl", .{ (jclinit_N68366: { Inheritance.clinit(FloatControl); break :jclinit_N68366 FloatControl.Type; }).MASTER_GAIN })));
-        return Inheritance.number(f32, std.math.pow(f64, 10.0, Inheritance.divide(Inheritance.number(f32, masterGainFloatControl.?.getValue()), 20.0)));
+        return Inheritance.number(f32, std.math.pow(f64, 10.0, Inheritance.divide(Inheritance.number(f32, Inheritance.call(masterGainFloatControl.?, "getValue", .{  })), 20.0)));
     }
     
 
@@ -186,13 +187,13 @@ pub const PCClipWavPlayer = struct {
     
 
     pub fn getDuration(self: *Self) i64 {
-        return Inheritance.divide(self.clip.?.getMicrosecondLength(), 1000);
+        return Inheritance.divide(Inheritance.call(self.clip.?, "getMicrosecondLength", .{  }), 1000);
     }
     
 
     pub fn update(self: *Self, event: ?*LineEvent) void {
-        if (Object.equals(Object.of(event.?.getType()), (jclinit_N68893: { Inheritance.clinit(LineEvent); break :jclinit_N68893 LineEvent.Type; }).STOP)) {
-            const size: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "listenersList").*.?, "size").size();
+        if (Object.equals(Object.of(Inheritance.call(event.?, "getType", .{  })), (jclinit_N68893: { Inheritance.clinit(LineEvent); break :jclinit_N68893 LineEvent.Type; }).STOP)) {
+            const size: i32 = Inheritance.call(Inheritance.fieldPointer(self, "listenersList").*.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
@@ -226,7 +227,7 @@ pub const PCClipWavPlayer = struct {
                 _ = &self;
                 _ = &jself;
                 { // try
-                    _ = self.close2();
+                    _ = Inheritance.call(self, "close2", .{  });
                 }
                 // catch (Exception e):
 //                     _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
@@ -256,7 +257,7 @@ pub const PCClipWavPlayer = struct {
                 _ = &self;
                 _ = &jself;
                 { // try
-                    _ = self.start2();
+                    _ = Inheritance.call(self, "start2", .{  });
                 }
                 // catch (Exception e):
 //                     _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });
@@ -286,7 +287,7 @@ pub const PCClipWavPlayer = struct {
                 _ = &self;
                 _ = &jself;
                 { // try
-                    _ = self.stop2();
+                    _ = Inheritance.call(self, "stop2", .{  });
                 }
                 // catch (Exception e):
 //                     _ = Inheritance.callStatic(PreLogUtil, "putOE", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "PROCESS").*, e });

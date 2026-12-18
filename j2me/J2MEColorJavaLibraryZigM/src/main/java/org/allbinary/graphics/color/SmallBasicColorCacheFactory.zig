@@ -25,6 +25,8 @@ const BasicColorFactory = @import("org/allbinary/graphics/color/BasicColorFactor
 pub const SmallBasicColorCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.SmallBasicColorCacheFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     SIZE: i32 = 0,
     INDEX_TO_COLOR: []i32 = &.{},
     BASIC_COLOR_ARRAY: []?*BasicColor = &.{},
@@ -54,8 +56,8 @@ pub const SmallBasicColorCacheFactory = struct {
 
     fn initFields(this: *Self) void {
         this.SIZE = 255;
-        this.INDEX_TO_COLOR = array_N65770: { const array_N65770_array = allocator.alloc(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N65770_array, 0); break :array_N65770 array_N65770_array; };
-        this.BASIC_COLOR_ARRAY = array_N65831: { const array_N65831_array = allocator.alloc(?*BasicColor, @intCast(this.SIZE)) catch unreachable; @memset(array_N65831_array, null); break :array_N65831 array_N65831_array; };
+        this.INDEX_TO_COLOR = array_N65770: { const array_N65770_array = Inheritance.allocateArray(i32, @intCast(this.SIZE)) catch unreachable; @memset(array_N65770_array, 0); break :array_N65770 array_N65770_array; };
+        this.BASIC_COLOR_ARRAY = array_N65831: { const array_N65831_array = Inheritance.allocateArray(?*BasicColor, @intCast(this.SIZE)) catch unreachable; @memset(array_N65831_array, null); break :array_N65831 array_N65831_array; };
         this.colorIndex = 0;
     }
     
@@ -83,7 +85,7 @@ pub const SmallBasicColorCacheFactory = struct {
 
     pub fn add(self: *Self, basicDefaultColor: ?*BasicColor) void {
         self.BASIC_COLOR_ARRAY[@intCast(self.colorIndex)] = Inheritance.upcast(@TypeOf(self.BASIC_COLOR_ARRAY[@intCast(self.colorIndex)]), basicDefaultColor);
-        self.INDEX_TO_COLOR[@intCast(self.colorIndex)] = basicDefaultColor.?.intValue();
+        self.INDEX_TO_COLOR[@intCast(self.colorIndex)] = Inheritance.call(basicDefaultColor.?, "intValue", .{  });
         self.colorIndex += 1;
     }
     

@@ -44,7 +44,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicHud_1 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.graphics.hud.BasicHud_1";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ UpdateMyFontInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     canvasStrings: ?*CanvasStrings = null,
@@ -103,16 +105,16 @@ pub const BasicHud_1 = struct {
         _ = Inheritance.call(this, "setBufferZone", .{ bufferZone });
         _ = Inheritance.call(this, "onDisplayChangeEvent", .{ Inheritance.fieldPointer(DisplayInfoSingleton.getInstance().?, "displayChangeEvent").* });
         _ = Inheritance.call(this, "setBasicColorP", .{ basicColor });
-        this.color = basicColor.?.intValue();
+        this.color = Inheritance.call(basicColor.?, "intValue", .{  });
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = graphics;
         { // try
-            self.hudGraphicsPosition = Inheritance.upcast(@TypeOf(self.hudGraphicsPosition), Inheritance.call(self, "getHudGraphicsPositionWH", .{ self.displayInfo.?.getLastWidth(), self.displayInfo.?.getLastHeight(), self.updateMaxWidth, self.updateMaxHeight }));
-            self.x = Inheritance.receiverOf(self.hudGraphicsPosition.?.getPoint().?, "getX").getX();
-            _ = Inheritance.call(self, "setY", .{ Inheritance.receiverOf(self.hudGraphicsPosition.?.getPoint().?, "getY").getY() });
+            self.hudGraphicsPosition = Inheritance.upcast(@TypeOf(self.hudGraphicsPosition), Inheritance.call(self, "getHudGraphicsPositionWH", .{ Inheritance.call(self.displayInfo.?, "getLastWidth", .{  }), Inheritance.call(self.displayInfo.?, "getLastHeight", .{  }), self.updateMaxWidth, self.updateMaxHeight }));
+            self.x = Inheritance.call(Inheritance.call(self.hudGraphicsPosition.?, "getPoint", .{  }).?, "getX", .{  });
+            _ = Inheritance.call(self, "setY", .{ Inheritance.call(Inheritance.call(self.hudGraphicsPosition.?, "getPoint", .{  }).?, "getY", .{  }) });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -137,31 +139,31 @@ pub const BasicHud_1 = struct {
         var y: i32 = 0;
         var anchor: i32 = 0;
         const basicHudFactory: ?*BasicHudFactory = Inheritance.upcast(?*BasicHudFactory, BasicHudFactory.getInstance());
-        if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMLEFT").* == self.getLocation()) {
+        if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMLEFT").* == Inheritance.call(self, "getLocation", .{  })) {
             x = self.bufferZone + 2;
             y = height - maxHeight - self.bufferZone;
             anchor = (jclinit_N68964: { Inheritance.clinit(Graphics); break :jclinit_N68964 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; }) & (jclinit_N68980: { Inheritance.clinit(Graphics); break :jclinit_N68980 Inheritance.Declaring(Graphics, "LEFT").LEFT; });
-        } else if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMRIGHT").* == self.getLocation()) {
+        } else if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMRIGHT").* == Inheritance.call(self, "getLocation", .{  })) {
             x = width - maxWidth;
             y = height - maxHeight - self.bufferZone;
             anchor = (jclinit_N68811: { Inheritance.clinit(Graphics); break :jclinit_N68811 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; }) & (jclinit_N68827: { Inheritance.clinit(Graphics); break :jclinit_N68827 Inheritance.Declaring(Graphics, "RIGHT").RIGHT; });
-        } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPLEFT").* == self.getLocation()) {
+        } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPLEFT").* == Inheritance.call(self, "getLocation", .{  })) {
             x = self.bufferZone + 2;
             y = self.bufferZone + 5;
             anchor = (jclinit_N68674: { Inheritance.clinit(Anchor); break :jclinit_N68674 Inheritance.Declaring(Anchor, "TOP_LEFT").TOP_LEFT; });
-        } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPRIGHT").* == self.getLocation()) {
+        } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPRIGHT").* == Inheritance.call(self, "getLocation", .{  })) {
             x = width - maxWidth;
             y = self.bufferZone + 5;
             anchor = (jclinit_N68542: { Inheritance.clinit(Graphics); break :jclinit_N68542 Inheritance.Declaring(Graphics, "TOP").TOP; }) & (jclinit_N68558: { Inheritance.clinit(Graphics); break :jclinit_N68558 Inheritance.Declaring(Graphics, "RIGHT").RIGHT; });
-        } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPCENTER").* == self.getLocation()) {
+        } else if (Inheritance.fieldPointer(basicHudFactory.?, "TOPCENTER").* == Inheritance.call(self, "getLocation", .{  })) {
             x = (@divTrunc((width - maxWidth), 2));
             y = self.bufferZone + 5;
             anchor = (jclinit_N68405: { Inheritance.clinit(Graphics); break :jclinit_N68405 Inheritance.Declaring(Graphics, "TOP").TOP; }) & (jclinit_N68421: { Inheritance.clinit(Graphics); break :jclinit_N68421 Inheritance.Declaring(Graphics, "HCENTER").HCENTER; });
-        } else if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMCENTER").* == self.getLocation()) {
+        } else if (Inheritance.fieldPointer(basicHudFactory.?, "BOTTOMCENTER").* == Inheritance.call(self, "getLocation", .{  })) {
             x = (@divTrunc((width - maxWidth), 2));
             y = height - maxHeight - self.bufferZone;
             anchor = (jclinit_N68251: { Inheritance.clinit(Graphics); break :jclinit_N68251 Inheritance.Declaring(Graphics, "BOTTOM").BOTTOM; }) & (jclinit_N68267: { Inheritance.clinit(Graphics); break :jclinit_N68267 Inheritance.Declaring(Graphics, "HCENTER").HCENTER; });
-        } else if (Inheritance.fieldPointer(basicHudFactory.?, "ABSOLUTE").* == self.getLocation()) {
+        } else if (Inheritance.fieldPointer(basicHudFactory.?, "ABSOLUTE").* == Inheritance.call(self, "getLocation", .{  })) {
             x = maxHeight;
             y = maxWidth;
             anchor = 0;
@@ -250,51 +252,51 @@ pub const BasicHud_1 = struct {
 
     pub fn paintSSO(self: *Self, graphics: ?*Graphics, string: ?*String, string2: ?*String, offset: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.getBasicColorP() });
-        _ = Inheritance.call(graphics.?, "drawString", .{ string, self.x, self.getY(), self.hudGraphicsPosition.?.getAnchor() });
-        _ = Inheritance.call(graphics.?, "drawString", .{ string2, self.x + offset, self.getY(), self.hudGraphicsPosition.?.getAnchor() });
+        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawString", .{ string, self.x, Inheritance.call(self, "getY", .{  }), Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawString", .{ string2, self.x + offset, Inheritance.call(self, "getY", .{  }), Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
     }
     
 
     pub fn paintSSOO(self: *Self, graphics: ?*Graphics, string: ?*String, string2: ?*String, offset: i32, offset2: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(graphics.?, "setColor", .{ self.getColor() });
-        _ = Inheritance.call(graphics.?, "drawString", .{ string, self.x + offset, self.getY(), self.hudGraphicsPosition.?.getAnchor() });
-        _ = Inheritance.call(graphics.?, "drawString", .{ string2, self.x + offset2, self.getY(), self.hudGraphicsPosition.?.getAnchor() });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(self, "getColor", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawString", .{ string, self.x + offset, Inheritance.call(self, "getY", .{  }), Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawString", .{ string2, self.x + offset2, Inheritance.call(self, "getY", .{  }), Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
     }
     
 
     pub fn paintDXY(self: *Self, graphics: ?*Graphics, charArray: []u16, offset: i32, len: i32, charArray2: []u16, offset2: i32, len2: i32, xOffset: i32, xOffset2: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.getBasicColorP() });
-        const y: i32 = self.getY();
-        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, offset, len, self.x + xOffset, y, self.hudGraphicsPosition.?.getAnchor() });
-        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray2, offset2, len2, self.x + xOffset2, y, self.hudGraphicsPosition.?.getAnchor() });
+        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }) });
+        const y: i32 = Inheritance.call(self, "getY", .{  });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, offset, len, self.x + xOffset, y, Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray2, offset2, len2, self.x + xOffset2, y, Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
     }
     
 
     pub fn paintDX(self: *Self, graphics: ?*Graphics, charArray: []u16, offset: i32, len: i32, charArray2: []u16, offset2: i32, len2: i32, xOffset: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.getBasicColorP() });
-        const y: i32 = self.getY();
-        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, offset, len, self.x, y, self.hudGraphicsPosition.?.getAnchor() });
-        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray2, offset2, len2, self.x + xOffset, y, self.hudGraphicsPosition.?.getAnchor() });
+        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }) });
+        const y: i32 = Inheritance.call(self, "getY", .{  });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, offset, len, self.x, y, Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray2, offset2, len2, self.x + xOffset, y, Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
     }
     
 
     pub fn paintOffsetAndLength(self: *Self, graphics: ?*Graphics, charArray: []u16, offset: i32, len: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.getBasicColorP() });
-        const y: i32 = self.getY();
-        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, offset, len, self.x, y, self.hudGraphicsPosition.?.getAnchor() });
+        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }) });
+        const y: i32 = Inheritance.call(self, "getY", .{  });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ charArray, offset, len, self.x, y, Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
     }
     
 
     pub fn paintString(self: *Self, graphics: ?*Graphics, string: ?*String) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, self.getBasicColorP() });
-        const y: i32 = self.getY() + self.offsetY;
-        _ = Inheritance.call(graphics.?, "drawString", .{ string, self.x, y, self.hudGraphicsPosition.?.getAnchor() });
+        _ = Inheritance.call(self.basicSetColorUtil.?, "setBasicColorP", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }) });
+        const y: i32 = Inheritance.call(self, "getY", .{  }) + self.offsetY;
+        _ = Inheritance.call(graphics.?, "drawString", .{ string, self.x, y, Inheritance.call(self.hudGraphicsPosition.?, "getAnchor", .{  }) });
     }
 };
 

@@ -27,6 +27,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const LicenseInitInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.init.LicenseInitInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     id: ?*String = null,
     serverList: ?*BasicArrayList = null,
 
@@ -61,7 +63,7 @@ pub const LicenseInitInfo = struct {
     
 
     pub fn getNumberOfServers(self: *Self) i32 {
-        return self.serverList.?.size();
+        return Inheritance.call(self.serverList.?, "size", .{  });
     }
     
 
@@ -71,7 +73,7 @@ pub const LicenseInitInfo = struct {
     
 
     pub fn clearServers(self: *Self) void {
-        _ = self.serverList.?.clear();
+        _ = Inheritance.call(self.serverList.?, "clear", .{  });
     }
     
 

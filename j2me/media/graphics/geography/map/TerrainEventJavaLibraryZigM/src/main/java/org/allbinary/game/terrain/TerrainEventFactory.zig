@@ -26,6 +26,9 @@ const TerrainEvent = @import("org/allbinary/game/terrain/TerrainEvent.zig").Terr
 pub const TerrainEventFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.terrain.TerrainEventFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ AllBinaryEventObjectFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements AllBinaryEventObjectFactoryInterface
     
 

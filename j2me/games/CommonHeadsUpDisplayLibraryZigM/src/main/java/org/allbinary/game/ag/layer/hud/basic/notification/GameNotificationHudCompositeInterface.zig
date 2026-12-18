@@ -48,11 +48,11 @@ pub const GameNotificationHudCompositeInterface = struct {
             }
             fn getGameNotificationHud(interface_pointer: *anyopaque) ?*GameNotificationHud {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GameNotificationHud, Inheritance.receiver(implementation, "getGameNotificationHud").getGameNotificationHud());
+                return Inheritance.upcast(?*GameNotificationHud, Inheritance.call(implementation, "getGameNotificationHud", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getGameNotificationHudFn = Methods.getGameNotificationHud };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getGameNotificationHudFn = Methods.getGameNotificationHud };
         return this;
     }
 };

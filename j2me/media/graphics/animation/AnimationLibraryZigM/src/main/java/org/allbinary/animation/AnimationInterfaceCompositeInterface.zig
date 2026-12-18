@@ -48,11 +48,11 @@ pub const AnimationInterfaceCompositeInterface = struct {
             }
             fn getAnimationInterface(interface_pointer: *anyopaque) ?*Animation {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Animation, Inheritance.receiver(implementation, "getAnimationInterface").getAnimationInterface());
+                return Inheritance.upcast(?*Animation, Inheritance.call(implementation, "getAnimationInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getAnimationInterfaceFn = Methods.getAnimationInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getAnimationInterfaceFn = Methods.getAnimationInterface };
         return this;
     }
 };

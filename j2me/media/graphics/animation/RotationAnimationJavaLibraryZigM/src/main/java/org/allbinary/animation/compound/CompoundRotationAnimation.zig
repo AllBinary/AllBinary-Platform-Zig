@@ -65,44 +65,44 @@ pub const CompoundRotationAnimation = struct {
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "setFrame", .{ index });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "setFrame", .{ index });
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "getFrame").getFrame();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "getFrame", .{  });
     }
     
 
     // throws Exception
     pub fn getAnimationSize(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "getAnimationSize").getAnimationSize();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "getAnimationSize", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "getSize").getSize();
+        return Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "getSize", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "previousFrame").previousFrame();
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "previousFrame", .{  });
     }
     
 
     // throws Exception
     pub fn nextFrame(self: *Self) void {
-        _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "nextFrame").nextFrame();
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "nextFrame", .{  });
     }
     
 
     pub fn previousRotation(self: *Self) void {
-        _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "previousRotation").previousRotation();
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "previousRotation", .{  });
     }
     
 
     pub fn nextRotation(self: *Self) void {
-        _ = Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "nextRotation").nextRotation();
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "nextRotation", .{  });
     }
     
 
@@ -119,63 +119,63 @@ pub const CompoundRotationAnimation = struct {
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "paintXY", .{ graphics, x, y });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "paintXY", .{ graphics, x, y });
     }
     
 
     pub fn paintThreedXYZ(self: *Self, graphics: ?*Graphics, x: i32, y: i32, z: i32) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "paintThreedXYZ", .{ graphics, x, y, z });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "paintThreedXYZ", .{ graphics, x, y, z });
     }
     
 
     pub fn getCurrentAnimation(self: *Self) ?*IndexedAnimation {
-        return Inheritance.upcast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())]);
+        return Inheritance.upcast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))]);
     }
     
 
     pub fn nextAnimation(self: *Self) void {
-        const frame: i32 = self.getFrame();
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "next").next();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "next", .{  });
         _ = Inheritance.call(self, "setFrame", .{ frame });
     }
     
 
     pub fn previousAnimation(self: *Self) void {
-        const frame: i32 = self.getFrame();
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "previous").previous();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "previous", .{  });
         _ = Inheritance.call(self, "setFrame", .{ frame });
     }
     
 
     pub fn setAnimation(self: *Self, index: i32) void {
-        const frame: i32 = self.getFrame();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "setIndex", .{ index });
         _ = Inheritance.call(self, "setFrame", .{ frame });
     }
     
 
     pub fn setFrameByDirection(self: *Self, direction: ?*Direction) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "setFrameByDirection", .{ direction });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "setFrameByDirection", .{ direction });
     }
     
 
     pub fn setFrameToAngle(self: *Self, angle: ?*Angle) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "setFrameToAngle", .{ angle });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "setFrameToAngle", .{ angle });
     }
     
 
     pub fn adjustFrameToAngle(self: *Self, newAngle: ?*Angle) void {
-        _ = Inheritance.call(self, "adjustFrame", .{ newAngle.?.getValue() });
+        _ = Inheritance.call(self, "adjustFrame", .{ Inheritance.call(newAngle.?, "getValue", .{  }) });
     }
     
 
     pub fn adjustFrame(self: *Self, angle: i16) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "adjustFrame", .{ angle });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "adjustFrame", .{ angle });
     }
     
 
     pub fn getAngleInfoP(self: *Self) ?*AngleInfo {
-        return Inheritance.upcast(?*AngleInfo, Inheritance.receiver(self.animationInterfaceArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex").getIndex())].?, "getAngleInfoP").getAngleInfoP());
+        return Inheritance.upcast(?*AngleInfo, Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getIndex", .{  }))].?, "getAngleInfoP", .{  }));
     }
     
 

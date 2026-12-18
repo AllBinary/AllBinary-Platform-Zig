@@ -26,7 +26,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HealLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.pickup.health.HealLayerFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements AllBinaryLayerFactoryInterface
 
     pub fn create() *Self {

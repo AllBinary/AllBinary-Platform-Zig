@@ -28,6 +28,8 @@ const JsProperty = @import("jsinterop/annotations/JsProperty.zig").JsProperty;
 pub const BaseBasicArrayListCache = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.cache.BaseBasicArrayListCache";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
 
     fn initFields(this: *Self) void {
@@ -51,7 +53,7 @@ pub const BaseBasicArrayListCache = struct {
     pub fn log(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("S: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.list.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.list.?, "size", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

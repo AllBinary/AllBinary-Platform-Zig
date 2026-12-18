@@ -36,6 +36,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const GameInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.GameInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     gameInfoData: ?*GameInfoData = null,
     gameType: ?*GameType = null,
@@ -136,27 +138,27 @@ pub const GameInfo = struct {
 
     pub fn setCurrentLevel(self: *Self, currentLevel: i32) void {
         self.currentLevel = currentLevel;
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.NEW_LEVEL }).?, "appendint", .{ self.getCurrentLevel() }))), self, self.SET_CURRENT_LEVEL });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.NEW_LEVEL }).?, "appendint", .{ Inheritance.call(self, "getCurrentLevel", .{  }) }))), self, self.SET_CURRENT_LEVEL });
     }
     
 
     pub fn nextGameLevel(self: *Self) void {
-        if (self.getCurrentLevel() < self.getHighestLevel()) {
+        if (Inheritance.call(self, "getCurrentLevel", .{  }) < Inheritance.call(self, "getHighestLevel", .{  })) {
             self.currentLevel += 1;
         }
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "NEXT").* }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ self.NEW_LEVEL }).?, "appendint", .{ self.getCurrentLevel() }))), self, self.NEXT_GAME_LEVEL });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "NEXT").* }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ self.NEW_LEVEL }).?, "appendint", .{ Inheritance.call(self, "getCurrentLevel", .{  }) }))), self, self.NEXT_GAME_LEVEL });
     }
     
 
     pub fn previousGameLevel(self: *Self) void {
-        if (self.getCurrentLevel() > 1) {
+        if (Inheritance.call(self, "getCurrentLevel", .{  }) > 1) {
             self.currentLevel -= 1;
         }
     }
     
 
     pub fn isLastLevel(self: *Self) bool {
-        if (self.getCurrentLevel() >= self.getHighestLevel()) {
+        if (Inheritance.call(self, "getCurrentLevel", .{  }) >= Inheritance.call(self, "getHighestLevel", .{  })) {
             return true;
         } else {
             return false;
@@ -165,11 +167,11 @@ pub const GameInfo = struct {
     
 
     pub fn toHashtable(self: *Self) ?*ABHashtable {
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
-        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "GAME_TYPE").*, Object.toString(Object.of(self.getGameType())) });
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "GAME_TYPE").*, Object.toString(Object.of(Inheritance.call(self, "getGameType", .{  }))) });
         _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "GAME_MODE").*, Object.toString(Object.of(self.gameMode)) });
         _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "PLAYER_TYPE").*, Object.toString(Object.of(self.playerType)) });
-        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "HIGHEST_LEVEL").*, String.valueOf(self.getHighestLevel()) });
+        _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "HIGHEST_LEVEL").*, String.valueOf(Inheritance.call(self, "getHighestLevel", .{  })) });
         _ = Inheritance.call(hashtable.?, "put", .{ Inheritance.fieldPointer(self.gameInfoData.?, "CURRENT_LEVEL").*, String.valueOf(self.currentLevel) });
         return Inheritance.upcast(?*ABHashtable, hashtable);
     }
@@ -180,7 +182,7 @@ pub const GameInfo = struct {
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.gameInfoData.?, "GAME_TYPE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").* });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getGameType())) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(Inheritance.call(self, "getGameType", .{  }))) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA_SEP").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.gameInfoData.?, "GAME_MODE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").* });
@@ -192,7 +194,7 @@ pub const GameInfo = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA_SEP").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.gameInfoData.?, "HIGHEST_LEVEL").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").* });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getHighestLevel() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getHighestLevel", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA_SEP").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.gameInfoData.?, "CURRENT_LEVEL").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "EQUALS").* });

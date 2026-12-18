@@ -29,11 +29,13 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MotionEventCircularPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.MotionEventCircularPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     MIN: i32 = 0,
     eventPool: ?*AllBinaryEventCircularPool = null,
 
     fn initFields(this: *Self) void {
-        this.MIN = Inheritance.receiverOf(Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "LAST_MOTION").*.?, "getId").getId();
+        this.MIN = Inheritance.call(Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "LAST_MOTION").*.?, "getId", .{  });
         this.eventPool = Inheritance.callStatic(AllBinaryEventCircularPool, "create1", .{ Inheritance.arithmetic(.subtract, (Inheritance.arithmetic(.subtract, Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*, 1)), this.MIN) });
     }
     
@@ -63,7 +65,7 @@ pub const MotionEventCircularPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        return Inheritance.upcast(?*MotionGestureEvent, Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.call(self.eventPool.?, "getInstance", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(motionGestureInput.?, "getId").getId(), self.MIN) }))));
+        return Inheritance.upcast(?*MotionGestureEvent, Inheritance.upcast(?*MotionGestureEvent, Inheritance.cast(?*MotionGestureEvent, Inheritance.call(self.eventPool.?, "getInstance", .{ Inheritance.arithmetic(.subtract, Inheritance.call(motionGestureInput.?, "getId", .{  }), self.MIN) }))));
     }
 };
 

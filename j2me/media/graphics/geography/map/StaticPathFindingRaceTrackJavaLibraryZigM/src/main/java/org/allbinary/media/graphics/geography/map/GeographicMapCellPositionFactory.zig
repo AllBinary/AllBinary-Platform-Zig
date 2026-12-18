@@ -38,13 +38,22 @@ pub const GeographicMapCellPositionFactory = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(GeographicMapCellPositionBaseFactory);
         staticInit();
     }
@@ -73,15 +82,15 @@ pub const GeographicMapCellPositionFactory = struct {
     // throws Exception
     pub fn getInstance(self: *Self, geographicMapInterface: ?*BasicGeographicMap) ?*BasicGeographicMapCellPositionFactory {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-        const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        var geographicMapCellPositionFactoryCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(GeographicMapCellPositionFactory.hashtable.?, "get", .{ Inheritance.receiver(allBinaryTiledLayer.?, "getDataId").getDataId() }));
+        const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        var geographicMapCellPositionFactoryCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(GeographicMapCellPositionFactory.hashtable.?, "get", .{ Inheritance.call(allBinaryTiledLayer.?, "getDataId", .{  }) }));
         if (Object.isNull(geographicMapCellPositionFactoryCanBeNull)) {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Creating GeographicMapCellPositionFactory for TileLayer: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(Inheritance.receiver(allBinaryTiledLayer.?, "getDataId").getDataId().?, "intValue").intValue()) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Creating GeographicMapCellPositionFactory for TileLayer: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(allBinaryTiledLayer.?, "getDataId", .{  }).?, "intValue", .{  })) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
             geographicMapCellPositionFactoryCanBeNull = Inheritance.upcast(@TypeOf(geographicMapCellPositionFactoryCanBeNull), Inheritance.callStatic(BasicGeographicMapCellPositionFactory, "create1", .{ geographicMapInterface }));
-            _ = Inheritance.call(GeographicMapCellPositionFactory.hashtable.?, "put", .{ Inheritance.receiver(allBinaryTiledLayer.?, "getDataId").getDataId(), geographicMapCellPositionFactoryCanBeNull });
+            _ = Inheritance.call(GeographicMapCellPositionFactory.hashtable.?, "put", .{ Inheritance.call(allBinaryTiledLayer.?, "getDataId", .{  }), geographicMapCellPositionFactoryCanBeNull });
             return Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.cast(?*BasicGeographicMapCellPositionFactory, geographicMapCellPositionFactoryCanBeNull)));
         } else {
-            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Reusing GeographicMapCellPositionFactory for TileLayer: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiverOf(Inheritance.receiver(allBinaryTiledLayer.?, "getDataId").getDataId().?, "intValue").intValue()) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
+            _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Reusing GeographicMapCellPositionFactory for TileLayer: ") }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(Inheritance.call(allBinaryTiledLayer.?, "getDataId", .{  }).?, "intValue", .{  })) }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
             return Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.cast(?*BasicGeographicMapCellPositionFactory, geographicMapCellPositionFactoryCanBeNull)));
         }
     }

@@ -21,6 +21,7 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const OpenGLESGraphics = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.OpenGLESGraphics";
+    pub const java_numeric_methods = .{ .{ "getGl10", "getGl10" }, };
     pub const java_interfaces = .{ OpenGLSurfaceChangedInterface, GraphicsInterface };
     base: Graphics = undefined,
     commonStrings: ?*CommonStrings = null,

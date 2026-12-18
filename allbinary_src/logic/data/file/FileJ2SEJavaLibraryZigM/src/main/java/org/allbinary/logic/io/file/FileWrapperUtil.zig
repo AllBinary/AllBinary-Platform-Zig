@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FileWrapperUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.FileWrapperUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -42,7 +44,7 @@ pub const FileWrapperUtil = struct {
 
     pub fn wrapFiles(files: []?Object) []?*AbFile {
         { // try
-            const abFileArray: []?*AbFile = array_N65677: { const array_N65677_array = allocator.alloc(?*AbFile, @intCast(@as(i32, @intCast(files.len)))) catch unreachable; @memset(array_N65677_array, null); break :array_N65677 array_N65677_array; };
+            const abFileArray: []?*AbFile = array_N65677: { const array_N65677_array = Inheritance.allocateArray(?*AbFile, @intCast(@as(i32, @intCast(files.len)))) catch unreachable; @memset(array_N65677_array, null); break :array_N65677 array_N65677_array; };
             {
                 var index: i32 = @as(i32, @intCast(files.len)) - 1;
                 while (index >= 0) : (index -= 1) {
@@ -53,7 +55,7 @@ pub const FileWrapperUtil = struct {
         }
         // catch (Exception e):
 //             _ = Inheritance.callStatic(PreLogUtil, "putSE", .{ String.literal("Exception Wrapping Files"), String.literal("FileWrapperUtil"), String.literal("wrapFiles"), e });
-//             return array_N65970: { const array_N65970_array = allocator.alloc(?*AbFile, @intCast(0)) catch unreachable; @memset(array_N65970_array, null); break :array_N65970 array_N65970_array; };
+//             return array_N65970: { const array_N65970_array = Inheritance.allocateArray(?*AbFile, @intCast(0)) catch unreachable; @memset(array_N65970_array, null); break :array_N65970 array_N65970_array; };
     }
     
 

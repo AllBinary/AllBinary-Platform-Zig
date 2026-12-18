@@ -34,6 +34,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const OpenGLUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     renderStrings: ?*RendererStrings = null,
@@ -132,14 +134,14 @@ pub const OpenGLUtil = struct {
     // throws Exception
     pub fn onSurfaceChanged(self: *Self, gl: ?*GL10, graphics: ?*OpenGLESGraphics) void {
         if (!self.surfaceCreatedAndInitialized) {
-            _ = Inheritance.receiver(graphics.?, "init").init();
+            _ = Inheritance.call(graphics.?, "init", .{  });
             self.surfaceCreatedAndInitialized = true;
         }
-        _ = Inheritance.receiver(graphics.?, "update").update();
+        _ = Inheritance.call(graphics.?, "update", .{  });
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
         _ = Inheritance.call(progressCanvas.?, "update", .{ graphics });
         _ = Inheritance.call((Inheritance.cast(?*OpenGLImageCache, OpenGLImageCacheFactory.getInstance())).?, "update", .{ gl });
-        _ = self.processRunnables();
+        _ = Inheritance.call(self, "processRunnables", .{  });
         _ = Inheritance.call(self, "set", .{ gl });
     }
     
@@ -162,7 +164,7 @@ pub const OpenGLUtil = struct {
         {
             const monitor_N68014 = Object.monitor(self.anyType).enter();
             defer monitor_N68014.exit();
-            _ = self.list.?.clear();
+            _ = Inheritance.call(self.list.?, "clear", .{  });
         }
     }
     
@@ -184,22 +186,22 @@ pub const OpenGLUtil = struct {
             const monitor_N68295 = Object.monitor(self.lockObject).enter();
             defer monitor_N68295.exit();
             var runnable: ?*Runnable = null;
-            const size: i32 = self.runnableList.?.size();
+            const size: i32 = Inheritance.call(self.runnableList.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 runnable = Inheritance.upcast(@TypeOf(runnable), Inheritance.cast(?*Runnable, Inheritance.call(self.runnableList.?, "get", .{ index })));
-                _ = runnable.?.run();
+                _ = Inheritance.call(runnable.?, "run", .{  });
                 }
             }
-            _ = self.runnableList.?.clear();
+            _ = Inheritance.call(self.runnableList.?, "clear", .{  });
         }
     }
     
 
     // throws Exception
     pub fn set(self: *Self, gl: ?*GL10) void {
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         var image: ?*OpenGLESImage = null;
         {
             var index2: i32 = 0;

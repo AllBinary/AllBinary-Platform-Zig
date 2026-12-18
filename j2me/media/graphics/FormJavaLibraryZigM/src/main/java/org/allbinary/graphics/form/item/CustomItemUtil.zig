@@ -23,6 +23,8 @@ const ABCustomItem = @import("org/allbinary/graphics/form/item/ABCustomItem.zig"
 pub const CustomItemUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.form.item.CustomItemUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     CUSTOM_ITEM_ARRAY: []?*ABCustomItem = &.{},
     var instance: ?*CustomItemUtil = null;
 
@@ -48,7 +50,7 @@ pub const CustomItemUtil = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.CUSTOM_ITEM_ARRAY = array_N65708: { const array_N65708_array = allocator.alloc(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N65708_array, null); break :array_N65708 array_N65708_array; };
+        this.CUSTOM_ITEM_ARRAY = array_N65708: { const array_N65708_array = Inheritance.allocateArray(?*ABCustomItem, @intCast(0)) catch unreachable; @memset(array_N65708_array, null); break :array_N65708 array_N65708_array; };
     }
 
     pub fn create() *Self {

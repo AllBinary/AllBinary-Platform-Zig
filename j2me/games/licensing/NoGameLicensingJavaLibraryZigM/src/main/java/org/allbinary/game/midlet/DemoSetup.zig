@@ -23,6 +23,8 @@ const GameMidlet = @import("org/allbinary/game/midlet/GameMidlet.zig").GameMidle
 pub const DemoSetup = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.midlet.DemoSetup";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

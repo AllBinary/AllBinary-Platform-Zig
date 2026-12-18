@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const MidletStrings = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.midlet.MidletStrings";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     COMMAND_ACTION: ?*String = null,
     var instance: ?*MidletStrings = null;
 

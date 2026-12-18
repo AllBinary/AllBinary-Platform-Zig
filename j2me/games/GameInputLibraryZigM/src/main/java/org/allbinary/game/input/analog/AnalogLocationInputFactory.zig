@@ -13,6 +13,8 @@ const AnalogLocationInput = @import("org/allbinary/game/input/analog/AnalogLocat
 pub const AnalogLocationInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.analog.AnalogLocationInputFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var instance: ?*AnalogLocationInputFactory = null;
 
@@ -65,7 +67,7 @@ pub const AnalogLocationInputFactory = struct {
 
     pub fn addPlayer(self: *Self, playerInputId: i32) void {
         var analogLocationInput: ?*AnalogLocationInput = Inheritance.upcast(?*AnalogLocationInput, (jclinit_N65821: { Inheritance.clinit(AnalogLocationInput); break :jclinit_N65821 Inheritance.Declaring(AnalogLocationInput, "NULL_ANALOG_LOCATION_INPUT").NULL_ANALOG_LOCATION_INPUT; }));
-        if (playerInputId < self.list.?.size()) {
+        if (playerInputId < Inheritance.call(self.list.?, "size", .{  })) {
             analogLocationInput = Inheritance.upcast(@TypeOf(analogLocationInput), Inheritance.cast(?*AnalogLocationInput, Inheritance.call(self.list.?, "get", .{ playerInputId })));
         }
         if (Object.same(analogLocationInput, (jclinit_N65970: { Inheritance.clinit(AnalogLocationInput); break :jclinit_N65970 Inheritance.Declaring(AnalogLocationInput, "NULL_ANALOG_LOCATION_INPUT").NULL_ANALOG_LOCATION_INPUT; }))) {

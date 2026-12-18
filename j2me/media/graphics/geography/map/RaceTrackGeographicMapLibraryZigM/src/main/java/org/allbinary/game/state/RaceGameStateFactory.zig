@@ -25,6 +25,8 @@ const GameStateFactory = @import("org/allbinary/game/state/GameStateFactory.zig"
 pub const RaceGameStateFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.state.RaceGameStateFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     START_GAME_STATE: ?*GameState = null,
     YELLOW_LIGHT_GAME_STATE: ?*GameState = null,
     RED_LIGHT_GAME_STATE: ?*GameState = null,
@@ -35,10 +37,19 @@ pub const RaceGameStateFactory = struct {
         instance = Inheritance.upcast(?Object, Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_OBJECT").*);
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

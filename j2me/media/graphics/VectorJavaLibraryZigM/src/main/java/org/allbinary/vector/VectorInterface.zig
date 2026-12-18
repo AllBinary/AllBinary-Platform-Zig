@@ -60,7 +60,7 @@ pub const VectorInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getPointsFn = Methods.getPoints, .setPointsFn = Methods.setPoints };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getPointsFn = Methods.getPoints, .setPointsFn = Methods.setPoints };
         return this;
     }
 };

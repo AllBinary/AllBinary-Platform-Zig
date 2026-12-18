@@ -65,7 +65,7 @@ pub const AnimationInterfaceFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicAnimationInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .setInitialScaleFn = Methods.setInitialScale };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = BasicAnimationInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .setInitialScaleFn = Methods.setInitialScale };
         return this;
     }
 };

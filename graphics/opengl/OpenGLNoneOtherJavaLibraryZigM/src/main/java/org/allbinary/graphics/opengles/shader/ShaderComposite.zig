@@ -32,6 +32,8 @@ const ShaderInitializer = @import("org/allbinary/graphics/opengles/shader/Shader
 pub const ShaderComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.ShaderComposite";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     disableProgramShaderOpenGLProcessor: ?*OpenGLProcessor = null,
     requiresOpenGLVersion: ?*String = null,
     shaderArray: []?*Shader = &.{},
@@ -106,7 +108,7 @@ pub const ShaderComposite = struct {
     
 
     pub fn init(self: *Self, gl: ?*GL10) void {
-        self.programHandle = Inheritance.call(self.shaderInitializer.?, "init", .{ gl, self.shaderArray, Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance() });
+        self.programHandle = Inheritance.call(self.shaderInitializer.?, "init", .{ gl, self.shaderArray, Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }) });
     }
 };
 

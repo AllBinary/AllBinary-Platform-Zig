@@ -24,6 +24,8 @@ const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 pub const ThreedObjResources = struct {
     const Self = @This();
     pub const java_name = "org.platform.ThreedObjResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     hashtable: ?*ABHashtable = null,
     var instance: ?*ThreedObjResources = null;
 
@@ -49,7 +51,7 @@ pub const ThreedObjResources = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
 
     pub fn create() *Self {

@@ -51,7 +51,7 @@ pub const RawKeyEventListener = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onEventRawFn = Methods.onEventRaw };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onEventRawFn = Methods.onEventRaw };
         return this;
     }
 };

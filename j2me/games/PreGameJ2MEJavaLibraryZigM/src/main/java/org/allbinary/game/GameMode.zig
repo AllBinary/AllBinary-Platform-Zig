@@ -23,6 +23,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const GameMode = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.GameMode";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     pub var NONE: ?*GameMode = null;
     pub var SERVER: ?*GameMode = null;
@@ -83,7 +85,7 @@ pub const GameMode = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.getName());
+        return Inheritance.upcast(?*String, Inheritance.call(self, "getName", .{  }));
     }
 };
 

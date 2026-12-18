@@ -24,7 +24,9 @@ const IOException = @import("java/io/IOException.zig").IOException;
 pub const NullCloseable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.NullCloseable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Closeable };
+    jdynamic: ?Object = null,
     // Implements Closeable
     pub var NULL_CLOSEABLE: ?*NullCloseable = null;
 

@@ -61,11 +61,11 @@ pub const LapWidget = struct {
 
     pub fn update(self: *Self, lapInfo: ?*LapInfo) void {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.LAP_STR });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, lapInfo.?.getCurrentLap()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(lapInfo.?, "getCurrentLap", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.OF_STR });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, lapInfo.?.getTotalLaps()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(lapInfo.?, "getTotalLaps", .{  })) });
         self.string = Inheritance.upcast(@TypeOf(self.string), Object.toString(Object.of(stringBuffer)));
     }
     

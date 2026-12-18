@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const TouchScreenType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchScreenType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
 
     fn initFields(this: *Self) void {
@@ -51,7 +53,7 @@ pub const TouchScreenType = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.getName());
+        return Inheritance.upcast(?*String, Inheritance.call(self, "getName", .{  }));
     }
 };
 

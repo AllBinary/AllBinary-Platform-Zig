@@ -183,6 +183,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryGameCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.AllBinaryGameCanvas";
+    pub const java_numeric_methods = .{ .{ "initMenu2", "initMenu2" }, .{ "updateMenu2", "updateMenu2" }, .{ "popupMenu2", "popupMenu2" }, .{ "closeMenu2", "closeMenu2" }, .{ "updateTouch2", "updateTouch2" }, .{ "updateScreenButtonPaintable2", "updateScreenButtonPaintable2" }, .{ "removeAllGameKeyInputListeners2", "removeAllGameKeyInputListeners2" }, .{ "updateEndGameProcessor2", "updateEndGameProcessor2" }, .{ "buildGame2", "buildGame2" }, .{ "run2", "run2" }, .{ "run3", "run3" }, .{ "setHighScore2", "setHighScore2" }, };
     pub const java_interfaces = .{ AllBinaryGameCanvasInterface, GameCanvasRunnableInterface, MenuListener, IntermissionCompositeInterface, IntermissionEnableListenerInterface, PopupMenuInterface, DisplayChangeEventListener, UpdateMyFontInterface };
     base: RunnableCanvas = undefined,
     basicColorFactory: ?*BasicColorFactory = null,
@@ -662,7 +663,7 @@ pub const AllBinaryGameCanvas = struct {
             const BUFF_MESSAGE: ?*String = String.literal("XXX Not Buffering Causes Concurrency Issues XXX");
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ BUFF_MESSAGE, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "CONSTRUCTOR").* });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Buffering is disabled") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("Buffering is disabled"))}); return; }
         }
         _ = Inheritance.call(self, "setGameInputProcessor", .{ Processor.getInstance() });
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());

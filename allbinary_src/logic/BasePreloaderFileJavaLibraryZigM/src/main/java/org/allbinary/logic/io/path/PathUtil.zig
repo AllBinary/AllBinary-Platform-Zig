@@ -30,6 +30,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PathUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.path.PathUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     abPathData: ?*AbPathData = null,
     filePathData: ?*FilePathData = null,
     var instance: ?*PathUtil = null;
@@ -139,7 +141,7 @@ pub const PathUtil = struct {
         if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ path })) {
             return false;
         }
-        if (Object.same(Inheritance.call(path.?, "charAt", .{ path.?.length() - 1 }), Inheritance.fieldPointer(self.abPathData.?, "SEPARATORCHAR").*)) {
+        if (Object.same(Inheritance.call(path.?, "charAt", .{ Inheritance.call(path.?, "length", .{  }) - 1 }), Inheritance.fieldPointer(self.abPathData.?, "SEPARATORCHAR").*)) {
             return true;
         } else {
             return false;
@@ -187,7 +189,7 @@ pub const PathUtil = struct {
         if (endIndex < 0) {
             return Inheritance.upcast(?*AbPath, AbPath.createAbPath());
         }
-        if (path.?.length() == endIndex + 1) {
+        if (Inheritance.call(path.?, "length", .{  }) == endIndex + 1) {
             return Inheritance.upcast(?*AbPath, Inheritance.call(self, "removeNameFromPath", .{ path.?.substring2(0, endIndex - 1) }));
         } else {
             const pathWithoutName: ?*String = Inheritance.upcast(?*String, path.?.substring2(0, endIndex));

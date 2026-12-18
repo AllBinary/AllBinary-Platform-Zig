@@ -81,8 +81,8 @@ pub const RTSPlayerGameInput = struct {
     selectedRtsFormInput: ?*RTSFormInput = null,
 
     fn initFields(this: *Self) void {
-        this.inputProcessorArray = array_N66627: { const array_N66627_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66627_array, null); break :array_N66627 array_N66627_array; };
-        this.removeInputProcessorArray = array_N66709: { const array_N66709_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66709_array, null); break :array_N66709 array_N66709_array; };
+        this.inputProcessorArray = array_N66627: { const array_N66627_array = Inheritance.allocateArray(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66627_array, null); break :array_N66627 array_N66627_array; };
+        this.removeInputProcessorArray = array_N66709: { const array_N66709_array = Inheritance.allocateArray(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66709_array, null); break :array_N66709 array_N66709_array; };
         
         this.isSingleKeyProcessing = Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "SINGLE_KEY_REPEAT_PRESS").* }) or Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "SINGLE_KEY_PRESS").* });
         
@@ -108,17 +108,17 @@ pub const RTSPlayerGameInput = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ inputList, BasicArrayListD.create(), playerInputId });
         this.initFields();
-        _ = this.initInputProcessors();
+        _ = Inheritance.call(this, "initInputProcessors", .{  });
         this.gameCanvas = gameCanvas;
         this.inputList = inputList;
         this.towerInfoPaintable = towerInfoPaintable;
         this.rtsPlayerLayerInterface = rtsPlayerLayerInterface;
-        this.selectedRTSLayerPlayerGameInput = Inheritance.callStatic(SelectedRTSLayersPlayerGameInput, "create5", .{ this.getRTSLayerInfoPaintable(), this.getRtsPlayerLayerInterface(), this.inputList, playerInputId, selectRTSLayerVisitorFactoryInterface });
+        this.selectedRTSLayerPlayerGameInput = Inheritance.callStatic(SelectedRTSLayersPlayerGameInput, "create5", .{ Inheritance.call(this, "getRTSLayerInfoPaintable", .{  }), Inheritance.call(this, "getRtsPlayerLayerInterface", .{  }), this.inputList, playerInputId, selectRTSLayerVisitorFactoryInterface });
         if (!Object.same(this.rtsPlayerLayerInterface, (jclinit_N67512: { Inheritance.clinit(NullRTSLayer); break :jclinit_N67512 Inheritance.Declaring(NullRTSLayer, "NULL_RTS_LAYER").NULL_RTS_LAYER; }))) {
-            _ = Inheritance.call(this, "setSelectedRtsFormInput", .{ Inheritance.receiver(this.rtsPlayerLayerInterface.?, "getRTSFormInput").getRTSFormInput() });
+            _ = Inheritance.call(this, "setSelectedRtsFormInput", .{ Inheritance.call(this.rtsPlayerLayerInterface.?, "getRTSFormInput", .{  }) });
         }
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(this.gameCanvas.?, "getLayerManager").getLayerManager()));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.call(this.gameCanvas.?, "getLayerManager", .{  })));
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
         this.scrollPlayerGameInput = Inheritance.callStatic(ScrollMapPlayerGameInput, "create3", .{ geographicMapInterface, this.inputList, playerInputId });
         this.layerPositionFinderInterface = layerPositionFinderInterface;
         Inheritance.bindOverrides(this);
@@ -138,7 +138,7 @@ pub const RTSPlayerGameInput = struct {
         _ = displayChangeEvent;
         { // try
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, String.literal("onDisplayChangeEvent") });
-            _ = Inheritance.receiverOf(self.getRTSLayerInfoPaintable().?, "update").update();
+            _ = Inheritance.call(Inheritance.call(self, "getRTSLayerInfoPaintable", .{  }).?, "update", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, String.literal("onDisplayChangeEvent"), e });
@@ -147,13 +147,13 @@ pub const RTSPlayerGameInput = struct {
 
     // throws Exception
     pub fn left(self: *Self) void {
-        _ = Inheritance.call(Inheritance.receiver(self.rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm().?, "processInputKey", .{ (jclinit_N68411: { Inheritance.clinit(Canvas); break :jclinit_N68411 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) });
+        _ = Inheritance.call(Inheritance.call(self.rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm", .{  }).?, "processInputKey", .{ (jclinit_N68411: { Inheritance.clinit(Canvas); break :jclinit_N68411 Inheritance.Declaring(Canvas, "LEFT").LEFT; }) });
     }
     
 
     // throws Exception
     pub fn right(self: *Self) void {
-        _ = Inheritance.call(Inheritance.receiver(self.rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm().?, "processInputKey", .{ (jclinit_N68497: { Inheritance.clinit(Canvas); break :jclinit_N68497 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) });
+        _ = Inheritance.call(Inheritance.call(self.rtsPlayerLayerInterface.?, "getCurrentScrollSelectionForm", .{  }).?, "processInputKey", .{ (jclinit_N68497: { Inheritance.clinit(Canvas); break :jclinit_N68497 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; }) });
     }
     
 
@@ -178,23 +178,23 @@ pub const RTSPlayerGameInput = struct {
     pub fn processInput(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         { // try
             _ = Inheritance.call(self, "processMotionInput", .{ layerManager });
-            const size: i32 = self.inputList.?.size();
+            const size: i32 = Inheritance.call(self.inputList.?, "size", .{  });
             var key: i32 = 0;
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.cast(?*GameKeyEvent, Inheritance.call(self.inputList.?, "get", .{ index })));
-                key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
-                _ = Inheritance.call(self.getScrollPlayerGameInput().?, "processInputKey", .{ key });
-                _ = Inheritance.call(self.getSelectedBuildingPlayerGameInput().?, "processInputKey", .{ key });
+                key = Inheritance.call(gameKeyEvent.?, "getKey", .{  });
+                _ = Inheritance.call(Inheritance.call(self, "getScrollPlayerGameInput", .{  }).?, "processInputKey", .{ key });
+                _ = Inheritance.call(Inheritance.call(self, "getSelectedBuildingPlayerGameInput", .{  }).?, "processInputKey", .{ key });
                 _ = Inheritance.call(self.inputProcessorArray[@intCast(key)].?, "processEvent", .{ layerManager, gameKeyEvent });
                 _ = Inheritance.call(self.removeInputProcessorArray[@intCast(key)].?, "processEvent", .{ layerManager, gameKeyEvent });
                 }
             }
-            if (self.isIsSingleKeyProcessing()) {
-                _ = Inheritance.receiver(self, "clear").clear();
+            if (Inheritance.call(self, "isIsSingleKeyProcessing", .{  })) {
+                _ = Inheritance.call(self, "clear", .{  });
             } else {
-                _ = Inheritance.receiver(self, "update").update();
+                _ = Inheritance.call(self, "update", .{  });
             }
         }
         // catch (Exception e):
@@ -211,12 +211,12 @@ pub const RTSPlayerGameInput = struct {
 
     // throws Exception
     pub fn select(self: *Self, motionGestureEvent: ?*MotionGestureEvent) void {
-        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(motionGestureEvent.?, "getCurrentPoint").getCurrentPoint());
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(self.gameCanvas.?, "getLayerManager").getLayerManager()));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        const x: i32 = Inheritance.plus(point.?.getX(), Inheritance.receiver(allBinaryTiledLayer.?, "getXP").getXP());
-        const y: i32 = Inheritance.plus(point.?.getY(), Inheritance.receiver(allBinaryTiledLayer.?, "getYP").getYP());
+        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(motionGestureEvent.?, "getCurrentPoint", .{  }));
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.call(self.gameCanvas.?, "getLayerManager", .{  })));
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+        const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        const x: i32 = Inheritance.plus(Inheritance.call(point.?, "getX", .{  }), Inheritance.call(allBinaryTiledLayer.?, "getXP", .{  }));
+        const y: i32 = Inheritance.plus(Inheritance.call(point.?, "getY", .{  }), Inheritance.call(allBinaryTiledLayer.?, "getYP", .{  }));
         var geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(geographicMapInterface.?, "getCellPositionAtXYNoThrow", .{ x, y }));
         if (!Object.same(geographicMapCellPosition, (jclinit_N70567: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N70567 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
             _ = Inheritance.call(SecondaryPlayerQueueFactory.getInstance().?, "add", .{ SelectSound.getInstance() });
@@ -224,13 +224,13 @@ pub const RTSPlayerGameInput = struct {
             if (Object.same(layer, (jclinit_N70941: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N70941 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }))) {
                 layer = Inheritance.upcast(@TypeOf(layer), CollidableDestroyableDamageableLayer.getNullInstance());
             } else {
-                geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.receiver(layer.?, "getXP").getXP(), Inheritance.receiver(layer.?, "getYP").getYP() }));
+                geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.call(layer.?, "getXP", .{  }), Inheritance.call(layer.?, "getYP", .{  }) }));
             }
             const foundRTSLayer: ?*CollidableDestroyableDamageableLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, layer));
             _ = Inheritance.call(self, "setSelectedRTSLayer", .{ foundRTSLayer, geographicMapCellPosition });
         } else {
             const commonLabels: ?*CommonLabels = Inheritance.upcast(?*CommonLabels, CommonLabels.getInstance());
-            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Off Of Map -") }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "WIDTH_LABEL").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(allBinaryTiledLayer.?, "getWidth").getWidth()) }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "HEIGHT_LABEL").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(allBinaryTiledLayer.?, "getHeight").getHeight()) }))), self, String.literal("select") });
+            _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Off Of Map -") }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "WIDTH_LABEL").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(allBinaryTiledLayer.?, "getWidth", .{  })) }).?, "append", .{ Inheritance.fieldPointer(commonLabels.?, "HEIGHT_LABEL").* }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(allBinaryTiledLayer.?, "getHeight", .{  })) }))), self, String.literal("select") });
         }
     }
     
@@ -238,34 +238,34 @@ pub const RTSPlayerGameInput = struct {
     // throws Exception
     pub fn setSelectedRTSLayer(self: *Self, rtsLayer: ?*CollidableDestroyableDamageableLayer, geographicMapCellPosition: ?*GeographicMapCellPosition) void {
         _ = geographicMapCellPosition;
-        _ = Inheritance.call(self.getSelectedBuildingPlayerGameInput().?, "setSelectedRTSLayer", .{ rtsLayer });
+        _ = Inheritance.call(Inheritance.call(self, "getSelectedBuildingPlayerGameInput", .{  }).?, "setSelectedRTSLayer", .{ rtsLayer });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiverOf(self.getSelectedRtsFormInput().?, "getSelectedGeographicCellPosition").getSelectedGeographicCellPosition());
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(self.gameCanvas.?, "getLayerManager").getLayerManager()));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREEN").*.?, "intValue").intValue() });
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(self.getSelectedBuildingPlayerGameInput().?, "getPaintSelectedRTSLayersList").getPaintSelectedRTSLayersList());
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.call(self, "getSelectedRtsFormInput", .{  }).?, "getSelectedGeographicCellPosition", .{  }));
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.call(self.gameCanvas.?, "getLayerManager", .{  })));
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+        const allBinaryTiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREEN").*.?, "intValue", .{  }) });
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(Inheritance.call(self, "getSelectedBuildingPlayerGameInput", .{  }).?, "getPaintSelectedRTSLayersList", .{  }));
         var width: i32 = 0;
         var height: i32 = 0;
-        if (list.?.size() > 0) {
+        if (Inheritance.call(list.?, "size", .{  }) > 0) {
             {
-                var index: i32 = list.?.size() - 1;
+                var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
                 while (index >= 0) : (index -= 1) {
                 const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ index })));
-                width = Inheritance.receiver(rtsLayer.?, "getWidth").getWidth();
-                height = Inheritance.receiver(rtsLayer.?, "getHeight").getHeight();
-                _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(rtsLayer.?, "getXP").getXP(), Inheritance.receiver(allBinaryTiledLayer.?, "getXP").getXP()), Inheritance.arithmetic(.subtract, Inheritance.receiver(rtsLayer.?, "getYP").getYP(), Inheritance.receiver(allBinaryTiledLayer.?, "getYP").getYP()), width, height });
+                width = Inheritance.call(rtsLayer.?, "getWidth", .{  });
+                height = Inheritance.call(rtsLayer.?, "getHeight", .{  });
+                _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.arithmetic(.subtract, Inheritance.call(rtsLayer.?, "getXP", .{  }), Inheritance.call(allBinaryTiledLayer.?, "getXP", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(rtsLayer.?, "getYP", .{  }), Inheritance.call(allBinaryTiledLayer.?, "getYP", .{  })), width, height });
                 }
             }
         } else if (!Object.same(geographicMapCellPosition, (jclinit_N71767: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N71767 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
-            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
-            width = Inheritance.receiver(allBinaryTiledLayer.?, "getCellWidth").getCellWidth();
-            height = Inheritance.receiver(allBinaryTiledLayer.?, "getCellHeight").getCellHeight();
-            _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.arithmetic(.subtract, point.?.getX(), Inheritance.receiver(allBinaryTiledLayer.?, "getXP").getXP()), Inheritance.arithmetic(.subtract, point.?.getY(), Inheritance.receiver(allBinaryTiledLayer.?, "getYP").getYP()), width, height });
+            const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(geographicMapCellPosition.?, "getPoint", .{  }));
+            width = Inheritance.call(allBinaryTiledLayer.?, "getCellWidth", .{  });
+            height = Inheritance.call(allBinaryTiledLayer.?, "getCellHeight", .{  });
+            _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.arithmetic(.subtract, Inheritance.call(point.?, "getX", .{  }), Inheritance.call(allBinaryTiledLayer.?, "getXP", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(point.?, "getY", .{  }), Inheritance.call(allBinaryTiledLayer.?, "getYP", .{  })), width, height });
         }
     }
     

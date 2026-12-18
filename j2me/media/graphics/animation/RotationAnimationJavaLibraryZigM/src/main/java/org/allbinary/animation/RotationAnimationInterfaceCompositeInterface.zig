@@ -55,7 +55,7 @@ pub const RotationAnimationInterfaceCompositeInterface = struct {
             }
             fn getRotationAnimationInterface(interface_pointer: *anyopaque) ?*RotationAnimation {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*RotationAnimation, Inheritance.receiver(implementation, "getRotationAnimationInterface").getRotationAnimationInterface());
+                return Inheritance.upcast(?*RotationAnimation, Inheritance.call(implementation, "getRotationAnimationInterface", .{  }));
             }
             fn setFrame(interface_pointer: *anyopaque, index: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -63,7 +63,7 @@ pub const RotationAnimationInterfaceCompositeInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = IndexedAnimationInterfaceCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getRotationAnimationInterfaceFn = Methods.getRotationAnimationInterface, .setFrameFn = Methods.setFrame };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = IndexedAnimationInterfaceCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getRotationAnimationInterfaceFn = Methods.getRotationAnimationInterface, .setFrameFn = Methods.setFrame };
         return this;
     }
 };

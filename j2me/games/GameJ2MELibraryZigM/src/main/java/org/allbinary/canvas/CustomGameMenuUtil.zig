@@ -26,6 +26,8 @@ const MyCanvas = @import("org/allbinary/graphics/displayable/MyCanvas.zig").MyCa
 pub const CustomGameMenuUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.CustomGameMenuUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

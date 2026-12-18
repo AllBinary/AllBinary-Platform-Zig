@@ -43,7 +43,7 @@ pub const ChallengerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setWinnerFn = Methods.setWinner };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setWinnerFn = Methods.setWinner };
         return this;
     }
 };

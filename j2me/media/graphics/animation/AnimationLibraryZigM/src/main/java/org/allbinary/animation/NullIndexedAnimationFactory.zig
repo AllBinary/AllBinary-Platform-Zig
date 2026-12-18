@@ -29,7 +29,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullIndexedAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.NullIndexedAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     NULL_ANIMATION: ?*Animation = null,
     // Implements AnimationInterfaceFactoryInterface
     // Implements ProceduralAnimationInterfaceFactoryInterface
@@ -38,7 +40,7 @@ pub const NullIndexedAnimationFactory = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_INDEXED_ANIMATION_ARRAY = array_N65645: { const array_N65645_array = allocator.alloc(?*IndexedAnimation, @intCast(0)) catch unreachable; @memset(array_N65645_array, null); break :array_N65645 array_N65645_array; };
+        NULL_INDEXED_ANIMATION_ARRAY = array_N65645: { const array_N65645_array = Inheritance.allocateArray(?*IndexedAnimation, @intCast(0)) catch unreachable; @memset(array_N65645_array, null); break :array_N65645 array_N65645_array; };
         NULL_INDEXED_ANIMATION_FACTORY = NullIndexedAnimationFactory.create();
     }
 

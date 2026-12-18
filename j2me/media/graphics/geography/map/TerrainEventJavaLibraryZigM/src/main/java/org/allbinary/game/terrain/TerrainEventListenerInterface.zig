@@ -55,7 +55,7 @@ pub const TerrainEventListenerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onTerrainEventFn = Methods.onTerrainEvent };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onTerrainEventFn = Methods.onTerrainEvent };
         return this;
     }
 };

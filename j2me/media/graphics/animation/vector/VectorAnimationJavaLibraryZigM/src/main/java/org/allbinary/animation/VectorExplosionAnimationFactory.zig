@@ -31,7 +31,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const VectorExplosionAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.VectorExplosionAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ProceduralAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     vectorExplosionGenerator: ?*VectorExplosionGenerator = null,
     basicColor: ?*BasicColor = null,
     animationBehaviorFactory: ?*AnimationBehaviorFactory = null,
@@ -63,10 +65,10 @@ pub const VectorExplosionAnimationFactory = struct {
     // throws Exception
     pub fn getInstanceAnimation(self: *Self, animationInterface: ?*Animation) ?*Animation {
         const vectorRotationAnimationInterface: ?*VectorAnimationInterface = Inheritance.upcast(?*VectorAnimationInterface, Inheritance.cast(?*VectorAnimationInterface, animationInterface));
-        const frame: i32 = Inheritance.receiver(vectorRotationAnimationInterface.?, "getFrame").getFrame();
+        const frame: i32 = Inheritance.call(vectorRotationAnimationInterface.?, "getFrame", .{  });
         const framePoints: [][]i32 = Inheritance.call(vectorRotationAnimationInterface.?, "getPoints", .{ frame });
         const points: [][][]i32 = Inheritance.call(self.vectorExplosionGenerator.?, "getInstance", .{ framePoints, 6, Inheritance.fieldPointer(self.vectorExplosionGenerator.?, "ROTATION").* });
-        return Inheritance.upcast(?*Animation, Inheritance.callStatic(VectorRotationAnimation, "create3", .{ points, self.getBasicColorP(), self.animationBehaviorFactory.?.getOrCreateInstance() }));
+        return Inheritance.upcast(?*Animation, Inheritance.callStatic(VectorRotationAnimation, "create3", .{ points, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self.animationBehaviorFactory.?, "getOrCreateInstance", .{  }) }));
     }
     
 

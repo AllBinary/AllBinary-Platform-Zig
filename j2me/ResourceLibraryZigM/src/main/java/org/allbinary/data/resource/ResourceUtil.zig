@@ -33,6 +33,8 @@ const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 pub const ResourceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.resource.ResourceUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var classLoader: ?Object = null;
     var instance: ?*ResourceUtil = null;
@@ -104,7 +106,7 @@ pub const ResourceUtil = struct {
         if (Object.isNull(inputStream)) {
             inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(self, "getResourceAsStreamAtStart", .{ resource, 1 }));
             if (Object.isNull(inputStream)) {
-                std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
+                { std.debug.print("java.lang.Exception: {s}\n", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Unable to obtain: ") }).?, "append", .{ resource }))))}); return null; }
             }
         }
         return Inheritance.upcast(?*InputStream, inputStream);
@@ -126,7 +128,7 @@ pub const ResourceUtil = struct {
         if (!Object.isNull(inputStream)) {
             return Inheritance.upcast(?*InputStream, inputStream);
         }
-        inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(Inheritance.receiverOf(Thread.currentThread().?, "getContextClassLoader").getContextClassLoader().?, "getResourceAsStream", .{ resourcePath }));
+        inputStream = Inheritance.upcast(@TypeOf(inputStream), Inheritance.call(Inheritance.call(Thread.currentThread().?, "getContextClassLoader", .{  }).?, "getResourceAsStream", .{ resourcePath }));
         if (!Object.isNull(inputStream)) {
             return Inheritance.upcast(?*InputStream, inputStream);
         }

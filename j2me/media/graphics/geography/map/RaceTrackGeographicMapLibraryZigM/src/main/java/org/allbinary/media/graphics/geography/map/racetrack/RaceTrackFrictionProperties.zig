@@ -23,6 +23,8 @@ const FrictionData = @import("org/allbinary/game/physics/friction/FrictionData.z
 pub const RaceTrackFrictionProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackFrictionProperties";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     ROAD_FRICTION_NOMINATOR: i32 = 0,
     GROUND_FRICTION_NOMINATOR: i32 = 0,
 

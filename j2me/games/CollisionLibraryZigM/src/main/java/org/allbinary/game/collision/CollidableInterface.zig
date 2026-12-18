@@ -84,7 +84,7 @@ pub const CollidableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = NamedInterface.of(object).?.*, .toStringFn = Methods.toString, .isCollidableFn = Methods.isCollidable, .isCollisionFn = Methods.isCollision, .collideFn = Methods.collide, .getCollisionTypeWithFn = Methods.getCollisionTypeWith };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = NamedInterface.of(object).?.*, .toStringFn = Methods.toString, .isCollidableFn = Methods.isCollidable, .isCollisionFn = Methods.isCollision, .collideFn = Methods.collide, .getCollisionTypeWithFn = Methods.getCollisionTypeWith };
         return this;
     }
 };

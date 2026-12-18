@@ -72,7 +72,7 @@ pub const NoZBasicConstantVelocityMovement = struct {
 
     pub fn moveOutsideRadius(self: *Self, layer: ?*AllBinaryLayer, radius: i64, angle: i32, otherAngle: i32) void {
         _ = otherAngle;
-        const scaleFactorValue: i32 = self.speedBasicDecimal.?.getScaledFactorValue();
+        const scaleFactorValue: i32 = Inheritance.call(self.speedBasicDecimal.?, "getScaledFactorValue", .{  });
         const xVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateX", .{ radius, angle }), scaleFactorValue)));
         const yVector: i32 = Inheritance.number(i32, (Inheritance.divide(Inheritance.call(self.axisMathVectorUtil.?, "calculateY", .{ radius, angle }), scaleFactorValue)));
         _ = Inheritance.call(layer.?, "moveDXYZ", .{ xVector, yVector, 0 });
@@ -81,7 +81,7 @@ pub const NoZBasicConstantVelocityMovement = struct {
 
     // throws Exception
     pub fn process(self: *Self, layer: ?*AllBinaryGameLayer) void {
-        _ = Inheritance.call(layer.?, "moveDXYZ", .{ Inheritance.receiverOf(self.velocityProperties.?.getVelocityXBasicDecimalP().?, "getScaled").getScaled(), Inheritance.receiverOf(self.velocityProperties.?.getVelocityYBasicDecimalP().?, "getScaled").getScaled(), 0 });
+        _ = Inheritance.call(layer.?, "moveDXYZ", .{ Inheritance.call(Inheritance.call(self.velocityProperties.?, "getVelocityXBasicDecimalP", .{  }).?, "getScaled", .{  }), Inheritance.call(Inheritance.call(self.velocityProperties.?, "getVelocityYBasicDecimalP", .{  }).?, "getScaled", .{  }), 0 });
     }
     
 
@@ -91,7 +91,7 @@ pub const NoZBasicConstantVelocityMovement = struct {
     
 
     pub fn stop(self: *Self) void {
-        _ = self.velocityProperties.?.zero();
+        _ = Inheritance.call(self.velocityProperties.?, "zero", .{  });
     }
     
 

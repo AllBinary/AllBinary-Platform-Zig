@@ -58,7 +58,7 @@ pub const ColorFillBasePaintable = struct {
 
     pub fn setBasicColorP(self: *Self, basicColor: ?*BasicColor) void {
         self.basicColor = basicColor;
-        _ = Inheritance.call(self, "setColor", .{ Inheritance.receiverOf(self.getBasicColorP().?, "intValue").intValue() });
+        _ = Inheritance.call(self, "setColor", .{ Inheritance.call(Inheritance.call(self, "getBasicColorP", .{  }).?, "intValue", .{  }) });
     }
     
 

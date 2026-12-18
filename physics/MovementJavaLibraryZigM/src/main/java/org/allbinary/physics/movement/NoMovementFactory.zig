@@ -23,6 +23,8 @@ const Movement = @import("org/allbinary/physics/movement/Movement.zig").Movement
 pub const NoMovementFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.physics.movement.NoMovementFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     movement: ?*Movement = null,
     var instance: ?*NoMovementFactory = null;
 

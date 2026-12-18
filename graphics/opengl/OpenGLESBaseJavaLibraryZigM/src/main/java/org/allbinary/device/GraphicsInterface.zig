@@ -53,7 +53,7 @@ pub const GraphicsInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setFontDebugFn = Methods.setFontDebug };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setFontDebugFn = Methods.setFontDebug };
         return this;
     }
 };

@@ -88,7 +88,7 @@ pub const NoPlayer = struct {
 
     pub fn getControls(self: *Self) []?*Control {
         _ = &self;
-        return array_N65906: { const array_N65906_array = allocator.alloc(?*Control, @intCast(0)) catch unreachable; @memset(array_N65906_array, null); break :array_N65906 array_N65906_array; };
+        return array_N65906: { const array_N65906_array = Inheritance.allocateArray(?*Control, @intCast(0)) catch unreachable; @memset(array_N65906_array, null); break :array_N65906 array_N65906_array; };
     }
 };
 

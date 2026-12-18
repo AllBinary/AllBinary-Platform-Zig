@@ -52,7 +52,7 @@ pub const ColorFillPaintable = struct {
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.fieldPointer(self, "colorP").* });
-        _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, self.displayInfoSingleton.?.getLastWidth(), self.displayInfoSingleton.?.getLastHeight() });
+        _ = Inheritance.call(graphics.?, "fillRect", .{ 0, 0, Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  }), Inheritance.call(self.displayInfoSingleton.?, "getLastHeight", .{  }) });
     }
 };
 

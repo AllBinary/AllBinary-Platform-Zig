@@ -30,6 +30,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RaceTrackStartPointUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackStartPointUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -46,11 +48,11 @@ pub const RaceTrackStartPointUtil = struct {
 
     // throws Exception
     pub fn get(geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, index: i32) ?*GPoint {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, pathFindingInfo.?.getStartPathFindingNodeList());
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(pathFindingInfo.?, "getStartPathFindingNodeList", .{  }));
         const startPathFindingNode: ?*PathFindingNode = Inheritance.upcast(?*PathFindingNode, Inheritance.cast(?*PathFindingNode, Inheritance.call(list.?, "get", .{ index })));
         const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.fieldPointer(startPathFindingNode.?, "geographicMapCellPosition").*);
-        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
-        return Inheritance.upcast(?*GPoint, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ point.?.getX(), Inheritance.plus(point.?.getY(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getHalfCellHeight").getHalfCellHeight()) }));
+        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(geographicMapCellPosition.?, "getPoint", .{  }));
+        return Inheritance.upcast(?*GPoint, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ Inheritance.call(point.?, "getX", .{  }), Inheritance.plus(Inheritance.call(point.?, "getY", .{  }), Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getHalfCellHeight", .{  })) }));
     }
 };
 

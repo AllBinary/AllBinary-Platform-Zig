@@ -57,7 +57,7 @@ pub const GameScrollMenuPaintable = struct {
 
     pub fn setState(self: *Self, state: i32) void {
         _ = state;
-        _ = Inheritance.call(self, "setCurrentStatePaintable", .{ Inheritance.receiver(self, "getMainDemoStatePaintable").getMainDemoStatePaintable() });
+        _ = Inheritance.call(self, "setCurrentStatePaintable", .{ Inheritance.call(self, "getMainDemoStatePaintable", .{  }) });
     }
     
 
@@ -68,18 +68,18 @@ pub const GameScrollMenuPaintable = struct {
     
 
     pub fn setColor(self: *Self, basicColor: ?*BasicColor) void {
-        const mainGameDemoStatePaintable: ?*MainGameDemoStatePaintable = Inheritance.upcast(?*MainGameDemoStatePaintable, Inheritance.cast(?*MainGameDemoStatePaintable, Inheritance.receiver(self, "getMainDemoStatePaintable").getMainDemoStatePaintable()));
-        const formPaintable: ?*FormPaintable = Inheritance.upcast(?*FormPaintable, Inheritance.cast(?*FormPaintable, Inheritance.receiver(mainGameDemoStatePaintable.?, "getMenuPaintableInterface").getMenuPaintableInterface()));
-        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.cast(?*ScrollSelectionForm, Inheritance.receiver(formPaintable.?, "getForm").getForm()));
-        _ = Inheritance.call(Inheritance.receiver(mainGameDemoStatePaintable.?, "getOwnershipPaintableInterface").getOwnershipPaintableInterface().?, "setBasicColorP", .{ basicColor });
+        const mainGameDemoStatePaintable: ?*MainGameDemoStatePaintable = Inheritance.upcast(?*MainGameDemoStatePaintable, Inheritance.cast(?*MainGameDemoStatePaintable, Inheritance.call(self, "getMainDemoStatePaintable", .{  })));
+        const formPaintable: ?*FormPaintable = Inheritance.upcast(?*FormPaintable, Inheritance.cast(?*FormPaintable, Inheritance.call(mainGameDemoStatePaintable.?, "getMenuPaintableInterface", .{  })));
+        const scrollSelectionForm: ?*ScrollSelectionForm = Inheritance.upcast(?*ScrollSelectionForm, Inheritance.cast(?*ScrollSelectionForm, Inheritance.call(formPaintable.?, "getForm", .{  })));
+        _ = Inheritance.call(Inheritance.call(mainGameDemoStatePaintable.?, "getOwnershipPaintableInterface", .{  }).?, "setBasicColorP", .{ basicColor });
         _ = Inheritance.call(scrollSelectionForm.?, "setButtonBasicColor", .{ basicColor });
         var item: ?*ABTextItem = null;
         var stringComponent: ?*ABStringComponent = null;
         {
-            var index: i32 = Inheritance.receiver(scrollSelectionForm.?, "size").size() - 1;
+            var index: i32 = Inheritance.call(scrollSelectionForm.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             item = Inheritance.upcast(@TypeOf(item), Inheritance.cast(?*ABTextItem, Inheritance.call(scrollSelectionForm.?, "get", .{ index })));
-            stringComponent = Inheritance.upcast(@TypeOf(stringComponent), Inheritance.receiver(item.?, "getLabelStringComponent").getLabelStringComponent());
+            stringComponent = Inheritance.upcast(@TypeOf(stringComponent), Inheritance.call(item.?, "getLabelStringComponent", .{  }));
             if (!Object.isNull(stringComponent)) {
                 _ = Inheritance.call(stringComponent.?, "setForegroundBasicColor", .{ basicColor });
             }

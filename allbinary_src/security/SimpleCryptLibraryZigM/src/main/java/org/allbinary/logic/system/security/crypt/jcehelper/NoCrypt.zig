@@ -23,7 +23,9 @@ const CryptInterface = @import("org/allbinary/init/crypt/jcehelper/CryptInterfac
 pub const NoCrypt = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.crypt.jcehelper.NoCrypt";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ CryptInterface };
+    jdynamic: ?Object = null,
     // Implements CryptInterface
 
     pub fn create() *Self {

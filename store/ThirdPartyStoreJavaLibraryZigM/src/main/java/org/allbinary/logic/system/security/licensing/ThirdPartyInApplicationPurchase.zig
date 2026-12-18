@@ -25,7 +25,9 @@ const ThirdPartyInApplicationPurchaseInterface = @import("org/allbinary/logic/sy
 pub const ThirdPartyInApplicationPurchase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.ThirdPartyInApplicationPurchase";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ThirdPartyInApplicationPurchaseInterface };
+    jdynamic: ?Object = null,
     // Implements ThirdPartyInApplicationPurchaseInterface
 
     pub fn create() *Self {

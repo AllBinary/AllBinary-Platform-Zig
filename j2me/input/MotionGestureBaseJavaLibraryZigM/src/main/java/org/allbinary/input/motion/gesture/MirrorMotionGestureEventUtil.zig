@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MirrorMotionGestureEventUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.MirrorMotionGestureEventUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     motionEventCircularPool: ?*MotionEventCircularPool = null,
     var instance: ?*MirrorMotionGestureEventUtil = null;
 
@@ -76,12 +78,12 @@ pub const MirrorMotionGestureEventUtil = struct {
 
     // throws Exception
     pub fn mirrorVerticle(self: *Self, motionGestureEvent: ?*MotionGestureEvent, halfWidth: i32) ?*MotionGestureEvent {
-        const event: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.call(self.motionEventCircularPool.?, "getInstance", .{ Inheritance.receiver(motionGestureEvent.?, "getMotionGesture").getMotionGesture() }));
-        const previousNewX: i32 = Inheritance.call(self, "getNewX", .{ Inheritance.receiverOf(Inheritance.receiver(motionGestureEvent.?, "getPreviousPoint").getPreviousPoint().?, "getX").getX(), halfWidth });
-        const currentNewX: i32 = Inheritance.call(self, "getNewX", .{ Inheritance.receiverOf(Inheritance.receiver(motionGestureEvent.?, "getCurrentPoint").getCurrentPoint().?, "getX").getX(), halfWidth });
+        const event: ?*MotionGestureEvent = Inheritance.upcast(?*MotionGestureEvent, Inheritance.call(self.motionEventCircularPool.?, "getInstance", .{ Inheritance.call(motionGestureEvent.?, "getMotionGesture", .{  }) }));
+        const previousNewX: i32 = Inheritance.call(self, "getNewX", .{ Inheritance.call(Inheritance.call(motionGestureEvent.?, "getPreviousPoint", .{  }).?, "getX", .{  }), halfWidth });
+        const currentNewX: i32 = Inheritance.call(self, "getNewX", .{ Inheritance.call(Inheritance.call(motionGestureEvent.?, "getCurrentPoint", .{  }).?, "getX", .{  }), halfWidth });
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        const mirroredPreviousPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ previousNewX, Inheritance.receiverOf(Inheritance.receiver(motionGestureEvent.?, "getPreviousPoint").getPreviousPoint().?, "getY").getY() }));
-        const mirroredCurrentPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ currentNewX, Inheritance.receiverOf(Inheritance.receiver(motionGestureEvent.?, "getCurrentPoint").getCurrentPoint().?, "getY").getY() }));
+        const mirroredPreviousPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ previousNewX, Inheritance.call(Inheritance.call(motionGestureEvent.?, "getPreviousPoint", .{  }).?, "getY", .{  }) }));
+        const mirroredCurrentPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ currentNewX, Inheritance.call(Inheritance.call(motionGestureEvent.?, "getCurrentPoint", .{  }).?, "getY", .{  }) }));
         _ = Inheritance.call(event.?, "setPreviousPoint", .{ mirroredPreviousPoint });
         _ = Inheritance.call(event.?, "setCurrentPoint", .{ mirroredCurrentPoint });
         return Inheritance.upcast(?*MotionGestureEvent, event);

@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CamelCaseUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.data.CamelCaseUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonSeps: ?*CommonSeps = null,
     var instance: ?*CamelCaseUtil = null;
 
@@ -83,17 +85,17 @@ pub const CamelCaseUtil = struct {
     // throws Exception
     pub fn getAsCamelCase(self: *Self, string: ?*String, stringBuilder: ?*StringMaker) ?*String {
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
-        _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, stringBuilder.?.length() });
+        _ = Inheritance.call(stringBuilder.?, "delete", .{ 0, Inheritance.call(stringBuilder.?, "length", .{  }) });
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(self.commonSeps.?, "UNDERSCORE").* });
         _ = Inheritance.call(tokenizer.?, "getTokensFromString", .{ string, list });
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var word: ?*String = null;
         {
             var i: i32 = 0;
             while (i < size) : (i += 1) {
             word = Inheritance.upcast(@TypeOf(word), Inheritance.cast(?*String, Inheritance.call(list.?, "get", .{ i })));
-            word = Inheritance.upcast(@TypeOf(word), (if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ word })) word else Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "appendchar", .{ std.ascii.toUpper(@intCast(Inheritance.call(word.?, "charAt", .{ 0 }))) }).?, "append", .{ Inheritance.call(word.?, "substring", .{ 1 }).?.toLowerCase() })))));
+            word = Inheritance.upcast(@TypeOf(word), (if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ word })) word else Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "appendchar", .{ std.ascii.toUpper(@intCast(Inheritance.call(word.?, "charAt", .{ 0 }))) }).?, "append", .{ Inheritance.call(Inheritance.call(word.?, "substring", .{ 1 }).?, "toLowerCase", .{  }) })))));
             _ = Inheritance.call(stringBuilder.?, "append", .{ word });
             }
         }

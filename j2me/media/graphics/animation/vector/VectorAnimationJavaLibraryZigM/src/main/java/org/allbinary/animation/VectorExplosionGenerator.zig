@@ -180,7 +180,7 @@ pub const VectorExplosionGenerator = struct {
     pub fn createPointsBasicArrayList(self: *Self, points: [][]i32) ?*BasicArrayList {
         _ = &self;
         if (@as(i32, @intCast(points.len)) == 0) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Points Provided") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Not Points Provided"))});
         }
         const firstPointBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ @as(i32, @intCast(points.len)) }));
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());

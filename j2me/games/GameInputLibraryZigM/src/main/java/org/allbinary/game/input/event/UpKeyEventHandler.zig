@@ -33,7 +33,7 @@ pub const UpKeyEventHandler = struct {
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
         instance = UpKeyEventHandler.create();
-        instanceArray = @constCast(&[_]?*UpKeyEventHandlerBase{ Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()) })[0..];
+        instanceArray = (allocator.dupe(?*UpKeyEventHandlerBase, &[_]?*UpKeyEventHandlerBase{ Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()), Inheritance.upcast(?*UpKeyEventHandlerBase, UpKeyEventHandlerBase.create()) }) catch unreachable);
     }
 
     var jclinit_state: u8 = 0;
@@ -94,11 +94,11 @@ pub const UpKeyEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
         {
             var index: i32 = @as(i32, @intCast(UpKeyEventHandler.instanceArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
-            _ = Inheritance.receiverOf(UpKeyEventHandler.instanceArray[@intCast(index)].?, "removeAllListeners").removeAllListeners();
+            _ = Inheritance.call(UpKeyEventHandler.instanceArray[@intCast(index)].?, "removeAllListeners", .{  });
             }
         }
     }

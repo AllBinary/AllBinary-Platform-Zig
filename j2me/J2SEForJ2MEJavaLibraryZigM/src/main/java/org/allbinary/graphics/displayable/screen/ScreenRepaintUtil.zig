@@ -23,6 +23,8 @@ const Displayable = @import("javax/microedition/lcdui/Displayable.zig").Displaya
 pub const ScreenRepaintUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.ScreenRepaintUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

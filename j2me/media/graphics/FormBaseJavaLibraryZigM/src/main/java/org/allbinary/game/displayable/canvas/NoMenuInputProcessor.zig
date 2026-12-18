@@ -70,7 +70,7 @@ pub const NoMenuInputProcessor = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance(), -1, (jclinit_N65879: { Inheritance.clinit(NullCanvas); break :jclinit_N65879 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }), -1, (jclinit_N65879: { Inheritance.clinit(NullCanvas); break :jclinit_N65879 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
         Inheritance.bindOverrides(this);
     }
     

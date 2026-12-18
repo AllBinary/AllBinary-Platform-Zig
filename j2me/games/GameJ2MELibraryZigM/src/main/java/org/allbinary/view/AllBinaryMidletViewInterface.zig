@@ -53,19 +53,19 @@ pub const AllBinaryMidletViewInterface = struct {
             }
             fn onResume(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onResume").onResume();
+                return Inheritance.call(implementation, "onResume", .{  });
             }
             fn onPause(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onPause").onPause();
+                return Inheritance.call(implementation, "onPause", .{  });
             }
             fn onDestroy(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onDestroy").onDestroy();
+                return Inheritance.call(implementation, "onDestroy", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = MidletCompositeInterface.of(object).?.*, .base2 = EmulatorViewInterface.of(object).?.*, .base3 = DemoGameMidletEventListener.of(object).?.*, .base4 = GameInitializedListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onResumeFn = Methods.onResume, .onPauseFn = Methods.onPause, .onDestroyFn = Methods.onDestroy };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = MidletCompositeInterface.of(object).?.*, .base2 = EmulatorViewInterface.of(object).?.*, .base3 = DemoGameMidletEventListener.of(object).?.*, .base4 = GameInitializedListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onResumeFn = Methods.onResume, .onPauseFn = Methods.onPause, .onDestroyFn = Methods.onDestroy };
         return this;
     }
 };

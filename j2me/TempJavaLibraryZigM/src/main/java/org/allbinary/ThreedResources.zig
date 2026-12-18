@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const ThreedResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.ThreedResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var threedResources: ?*ThreedResources = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

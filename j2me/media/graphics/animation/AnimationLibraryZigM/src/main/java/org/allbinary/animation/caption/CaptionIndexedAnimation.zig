@@ -80,10 +80,10 @@ pub const CaptionIndexedAnimation = struct {
         this.dy = dy;
         this.time = time;
         this.END_EVENT = Inheritance.callStatic(AllBinaryEventObject, "create1", .{ this });
-        const timePerFrame: i32 = @divTrunc(this.time, this.getSize());
+        const timePerFrame: i32 = @divTrunc(this.time, Inheritance.call(this, "getSize", .{  }));
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ timePerFrame });
         this.player = player;
-        _ = Inheritance.receiver(this.player.?, "start").start();
+        _ = Inheritance.call(this.player.?, "start", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -91,16 +91,16 @@ pub const CaptionIndexedAnimation = struct {
     // throws Exception
     pub fn nextFrame(self: *Self) void {
         if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* })) {
-            _ = Inheritance.receiver(self.movieIndexedAnimationInterface.?, "nextFrame").nextFrame();
+            _ = Inheritance.call(self.movieIndexedAnimationInterface.?, "nextFrame", .{  });
         }
-        if (self.isLastFrame()) {
+        if (Inheritance.call(self, "isLastFrame", .{  })) {
             _ = Inheritance.call(AnimationEventHandler.getInstance().?, "fireEvent", .{ self.END_EVENT });
         }
     }
     
 
     pub fn isLastFrame(self: *Self) bool {
-        if (Inheritance.receiver(self.movieIndexedAnimationInterface.?, "getFrame").getFrame() == self.getSize() - 1) {
+        if (Inheritance.call(self.movieIndexedAnimationInterface.?, "getFrame", .{  }) == Inheritance.call(self, "getSize", .{  }) - 1) {
             return true;
         } else {
             return false;
@@ -109,7 +109,7 @@ pub const CaptionIndexedAnimation = struct {
     
 
     pub fn previousFrame(self: *Self) void {
-        _ = Inheritance.receiver(self.movieIndexedAnimationInterface.?, "previousFrame").previousFrame();
+        _ = Inheritance.call(self.movieIndexedAnimationInterface.?, "previousFrame", .{  });
     }
     
 
@@ -119,12 +119,12 @@ pub const CaptionIndexedAnimation = struct {
     
 
     pub fn getFrame(self: *Self) i32 {
-        return Inheritance.receiver(self.movieIndexedAnimationInterface.?, "getFrame").getFrame();
+        return Inheritance.call(self.movieIndexedAnimationInterface.?, "getFrame", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return Inheritance.receiver(self.movieIndexedAnimationInterface.?, "getSize").getSize();
+        return Inheritance.call(self.movieIndexedAnimationInterface.?, "getSize", .{  });
     }
     
 

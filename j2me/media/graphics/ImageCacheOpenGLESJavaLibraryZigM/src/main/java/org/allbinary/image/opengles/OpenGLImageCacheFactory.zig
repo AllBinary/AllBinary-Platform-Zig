@@ -25,6 +25,8 @@ const OpenGLImageCache = @import("org/allbinary/image/opengles/OpenGLImageCache.
 pub const OpenGLImageCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.opengles.OpenGLImageCacheFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var IMAGE_CACHE: ?*ImageCache = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

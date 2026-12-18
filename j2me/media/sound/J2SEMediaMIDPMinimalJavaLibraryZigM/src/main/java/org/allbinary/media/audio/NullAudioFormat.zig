@@ -23,6 +23,8 @@ const AudioFormat = @import("javax/sound/sampled/AudioFormat.zig").AudioFormat;
 pub const NullAudioFormat = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.NullAudioFormat";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_AUDIO_FORMAT: ?*AudioFormat = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

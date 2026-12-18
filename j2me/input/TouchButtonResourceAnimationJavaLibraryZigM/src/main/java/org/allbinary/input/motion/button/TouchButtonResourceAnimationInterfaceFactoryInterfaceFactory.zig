@@ -67,7 +67,7 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
 
     pub fn jinit1(this: *Self, name: ?*String) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create4", .{ name, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable(), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable(), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable() });
+        Inheritance.construct(&this.base, "create4", .{ name, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }), Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }), Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }) });
         Inheritance.bindOverrides(this);
     }
     
@@ -80,7 +80,7 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
 
     // throws Exception
     pub fn initImageCache(self: *Self, imageCache: ?*ImageCache, level: i32) void {
-        if (Inheritance.receiver(self, "isInitialized").isInitialized()) {
+        if (Inheritance.call(self, "isInitialized", .{  })) {
             return;
         }
         const portion: i32 = 140;
@@ -107,7 +107,7 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
         const touchButtonStrafeLeftResourceImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(imageCache.?, "getWithKey", .{ Inheritance.fieldPointer(touchButtonStrafeLeftResource.?, "RESOURCE").* }));
         const touchButtonStrafeRightResourceImage: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(imageCache.?, "getWithKey", .{ Inheritance.fieldPointer(touchButtonStrafeRightResource.?, "RESOURCE").* }));
         const nullAnimationFactory: ?*NullAnimationFactory = Inheritance.upcast(?*NullAnimationFactory, NullAnimationFactory.getFactoryInstance());
-        if (Inheritance.receiverOf(Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance().?, "isOverScan").isOverScan()) {
+        if (Inheritance.call(Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }).?, "isOverScan", .{  })) {
             _ = Inheritance.call(imageCache.?, "getWithKey", .{ Inheritance.fieldPointer(TouchButtonStartResource.getInstance().?, "HINT").* });
         }
         _ = Inheritance.call(progressCanvas.?, "addPortion", .{ portion, loadingString, value_N67932: { const value_N67932_value = index; index += 1; break :value_N67932 value_N67932_value; } });
@@ -147,7 +147,7 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
         _ = Inheritance.call(imageCompleteUtil.?, "waitForImage", .{ touchButtonStrafeRightResourceImage, Inheritance.fieldPointer(touchButtonStrafeRightResource.?, "RESOURCE").* });
         _ = Inheritance.call(self, "add", .{ Inheritance.fieldPointer(touchButtonStrafeRightResource.?, "RESOURCE").*, Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "createFactory", .{ touchButtonStrafeRightResourceImage, AnimationBehaviorFactory.getInstance() }) });
         _ = Inheritance.call(self, "add", .{ Inheritance.fieldPointer(touchButtonStrafeRightResource.?, "HINT").*, nullAnimationFactory });
-        if (Inheritance.receiverOf(Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance().?, "isOverScan").isOverScan()) {
+        if (Inheritance.call(Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }).?, "isOverScan", .{  })) {
             const touchButtonStartHintResource: ?*Image = Inheritance.upcast(?*Image, Inheritance.call(imageCache.?, "getWithKey", .{ Inheritance.fieldPointer(TouchButtonStartResource.getInstance().?, "HINT").* }));
             _ = Inheritance.call(self, "add", .{ Inheritance.fieldPointer(touchButtonStartResource.?, "HINT").*, Inheritance.callStatic(OneRowSpriteIndexedAnimationFactory, "createFactory", .{ touchButtonStartHintResource, AnimationBehaviorFactory.getInstance() }) });
         } else {
@@ -159,7 +159,7 @@ pub const TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory = struct 
 
     pub fn isLoadingLevel(self: *Self, level: i32) bool {
         const resourceLoadingLevelFactory: ?*ResourceLoadingLevelFactory = Inheritance.upcast(?*ResourceLoadingLevelFactory, ResourceLoadingLevelFactory.getInstance());
-        if (level == Inheritance.receiverOf(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_TOUCH").*.?, "getLevel").getLevel()) {
+        if (level == Inheritance.call(Inheritance.fieldPointer(resourceLoadingLevelFactory.?, "LOAD_TOUCH").*.?, "getLevel", .{  })) {
             return true;
         } else {
             return Inheritance.callSuper(&self.base, "isLoadingLevel", .{ level });

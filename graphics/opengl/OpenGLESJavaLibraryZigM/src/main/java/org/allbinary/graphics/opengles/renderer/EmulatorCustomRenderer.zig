@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const EmulatorCustomRenderer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.renderer.EmulatorCustomRenderer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     renderStrings: ?*RendererStrings = null,
@@ -60,10 +62,10 @@ pub const EmulatorCustomRenderer = struct {
         _ = eglConfig;
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START").*, self, Inheritance.fieldPointer(self.renderStrings.?, "ON_SURFACE_CREATED").* });
         const initEmulatorFactory: ?*InitEmulatorFactory = Inheritance.upcast(?*InitEmulatorFactory, InitEmulatorFactory.getInstance());
-        if (!initEmulatorFactory.?.isInitEmulator()) {
+        if (!Inheritance.call(initEmulatorFactory.?, "isInitEmulator", .{  })) {
             { // try
                 const WAIT_FOR_EMULATOR: ?*String = String.literal("Waiting on Emulator Initialization");
-                while (!initEmulatorFactory.?.isInitEmulator()) {
+                while (!Inheritance.call(initEmulatorFactory.?, "isInitEmulator", .{  })) {
                     _ = Inheritance.callStatic(PreLogUtil, "put", .{ WAIT_FOR_EMULATOR, self, Inheritance.fieldPointer(self.renderStrings.?, "ON_SURFACE_CREATED").* });
                     _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(180), .awake) catch {});
                 }

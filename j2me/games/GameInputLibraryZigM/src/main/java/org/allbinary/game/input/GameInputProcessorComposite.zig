@@ -64,7 +64,7 @@ pub const GameInputProcessorComposite = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList());
+            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getGameKeyEventList", .{  }));
             _ = Inheritance.call(self.gameInputProcessorInterface.?, "onInput", .{ list });
         }
         // catch (Exception e):

@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const LogConfigType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.config.type.LogConfigType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     description: ?*String = null,
 

@@ -36,7 +36,7 @@ pub const NullShaderComposite = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instance = Inheritance.upcast(?*NullShaderComposite, Anonymous1.create(Inheritance.fieldPointer(OpenGLCapabilities.getInstance().?, "VERSION_2_0").*, @constCast(&[_]?*Shader{ Inheritance.upcast(?*Shader, Shader.create()), Inheritance.upcast(?*Shader, Shader.create()) })[0..], CompositeShaderUpdater.getInstance(), ShaderInitializer.getInstance(), ModelViewProjection.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance()));
+        instance = Inheritance.upcast(?*NullShaderComposite, Anonymous1.create(Inheritance.fieldPointer(OpenGLCapabilities.getInstance().?, "VERSION_2_0").*, (allocator.dupe(?*Shader, &[_]?*Shader{ Inheritance.upcast(?*Shader, Shader.create()), Inheritance.upcast(?*Shader, Shader.create()) }) catch unreachable), CompositeShaderUpdater.getInstance(), ShaderInitializer.getInstance(), ModelViewProjection.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance(), NullOpenGLProcessorFactory.getInstance()));
     }
 
     var jclinit_state: u8 = 0;

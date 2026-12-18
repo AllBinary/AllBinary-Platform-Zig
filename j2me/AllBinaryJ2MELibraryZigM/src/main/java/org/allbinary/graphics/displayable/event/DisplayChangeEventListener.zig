@@ -55,7 +55,7 @@ pub const DisplayChangeEventListener = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onDisplayChangeEventFn = Methods.onDisplayChangeEvent };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onDisplayChangeEventFn = Methods.onDisplayChangeEvent };
         return this;
     }
 };

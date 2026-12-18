@@ -30,6 +30,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const LevelLayersFinder = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.LevelLayersFinder";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     enumerationUtil: ?*EnumerationUtil = null,
     var instance: ?*LevelLayersFinder = null;
 
@@ -82,14 +84,14 @@ pub const LevelLayersFinder = struct {
     pub fn get(self: *Self, hashtable: ?*ABHashtable) ?*BasicArrayList {
         const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiver(hashtable.?, "keys").keys());
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(hashtable.?, "keys", .{  }));
         var layerHashtableCanBeNull: ?*ABHashtable = null;
         var integerCanBeNull: ?*Integer = null;
         var cachedIntegerCanBeNull: ?*Integer = null;
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
             layerHashtableCanBeNull = Inheritance.upcast(@TypeOf(layerHashtableCanBeNull), Inheritance.cast(?*ABHashtable, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })) })));
             integerCanBeNull = Inheritance.upcast(@TypeOf(integerCanBeNull), Inheritance.cast(?*Integer, Inheritance.call(layerHashtableCanBeNull.?, "get", .{ Inheritance.cast(?Object, (jclinit_N66325: { Inheritance.clinit(Layer); break :jclinit_N66325 Inheritance.Declaring(Layer, "ID").ID; })) })));
-            cachedIntegerCanBeNull = Inheritance.upcast(@TypeOf(cachedIntegerCanBeNull), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ integerCanBeNull.?.intValue() }));
+            cachedIntegerCanBeNull = Inheritance.upcast(@TypeOf(cachedIntegerCanBeNull), Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ Inheritance.call(integerCanBeNull.?, "intValue", .{  }) }));
             if (!Inheritance.call(list.?, "contains", .{ cachedIntegerCanBeNull })) {
                 _ = Inheritance.call(list.?, "add", .{ cachedIntegerCanBeNull });
             }

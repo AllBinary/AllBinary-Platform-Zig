@@ -47,7 +47,7 @@ pub const MultiSelectPaintable = struct {
         this.totalCharArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_CHAR_ARRAY").*;
         this.rootNamesString = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.TOTAL = String.literal("Total Selected: ");
-        this.backgroundColor = Inheritance.receiverOf(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREY").*.?, "intValue").intValue();
+        this.backgroundColor = Inheritance.call(Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "GREY").*.?, "intValue", .{  });
         this.totalWidth = 0;
         this.textLine2Y = 0;
     }
@@ -71,29 +71,29 @@ pub const MultiSelectPaintable = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         self.totalWidth = Inheritance.call(font.?, "stringWidth", .{ self.TOTAL });
-        self.textLine2Y = (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, font.?.getHeight()));
+        self.textLine2Y = (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.call(font.?, "getHeight", .{  })));
     }
     
 
     pub fn update(self: *Self, list: ?*BasicArrayList) void {
-        _ = self.clear();
-        const size: i32 = list.?.size();
-        self.totalCharArray = Inheritance.upcast(@TypeOf(self.totalCharArray), Inheritance.call(Inheritance.receiver(self, "getPrimitiveLongUtil").getPrimitiveLongUtil().?, "getCharArray", .{ size }));
+        _ = Inheritance.call(self, "clear", .{  });
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
+        self.totalCharArray = Inheritance.upcast(@TypeOf(self.totalCharArray), Inheritance.call(Inheritance.call(self, "getPrimitiveLongUtil", .{  }).?, "getCharArray", .{ size }));
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(list.?, "get", .{ index })));
-            if (!Inheritance.call(self.rootNameList.?, "contains", .{ Inheritance.receiver(rtsLayer.?, "getRootName").getRootName() })) {
-                _ = Inheritance.call(self.rootNameList.?, "add", .{ Inheritance.receiver(rtsLayer.?, "getRootName").getRootName() });
+            if (!Inheritance.call(self.rootNameList.?, "contains", .{ Inheritance.call(rtsLayer.?, "getRootName", .{  }) })) {
+                _ = Inheritance.call(self.rootNameList.?, "add", .{ Inheritance.call(rtsLayer.?, "getRootName", .{  }) });
             }
             }
         }
         const COMMA_SEP: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonSeps.getInstance().?, "COMMA_SEP").*);
         const stringBuffer: ?*StringMaker = StringMaker.create();
         {
-            var index: i32 = self.rootNameList.?.size() - 1;
+            var index: i32 = Inheritance.call(self.rootNameList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const rootName: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, Inheritance.call(self.rootNameList.?, "get", .{ index })));
             _ = Inheritance.call(stringBuffer.?, "append", .{ rootName });
@@ -107,16 +107,16 @@ pub const MultiSelectPaintable = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.rootNameList.?.clear();
+        _ = Inheritance.call(self.rootNameList.?, "clear", .{  });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(graphics.?, "setColor", .{ self.backgroundColor });
-        _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.receiver(self, "getX").getX(), Inheritance.fieldPointer(self, "y").*, Inheritance.receiver(self, "getWidth").getWidth(), Inheritance.receiver(self, "getHeight").getHeight() });
-        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.receiver(self, "getColor").getColor() });
+        _ = Inheritance.call(graphics.?, "drawRect", .{ Inheritance.call(self, "getX", .{  }), Inheritance.fieldPointer(self, "y").*, Inheritance.call(self, "getWidth", .{  }), Inheritance.call(self, "getHeight", .{  }) });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(self, "getColor", .{  }) });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.TOTAL, Inheritance.fieldPointer(self, "textX").*, Inheritance.fieldPointer(self, "y").*, 0 });
-        _ = Inheritance.call(graphics.?, "drawChars", .{ self.totalCharArray, 0, Inheritance.receiverOf(Inheritance.receiver(self, "getPrimitiveLongUtil").getPrimitiveLongUtil().?, "getCurrentTotalDigits").getCurrentTotalDigits(), Inheritance.plus(Inheritance.fieldPointer(self, "textX").*, self.totalWidth), Inheritance.fieldPointer(self, "y").*, 0 });
+        _ = Inheritance.call(graphics.?, "drawChars", .{ self.totalCharArray, 0, Inheritance.call(Inheritance.call(self, "getPrimitiveLongUtil", .{  }).?, "getCurrentTotalDigits", .{  }), Inheritance.plus(Inheritance.fieldPointer(self, "textX").*, self.totalWidth), Inheritance.fieldPointer(self, "y").*, 0 });
         _ = Inheritance.call(graphics.?, "drawString", .{ self.rootNamesString, Inheritance.fieldPointer(self, "textX").*, self.textLine2Y, 0 });
     }
 };

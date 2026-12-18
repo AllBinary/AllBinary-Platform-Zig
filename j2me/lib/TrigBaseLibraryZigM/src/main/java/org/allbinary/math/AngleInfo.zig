@@ -31,6 +31,8 @@ const FrameUtil = @import("org/allbinary/math/FrameUtil.zig").FrameUtil;
 pub const AngleInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.AngleInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     angleIncrementInfo: ?*AngleIncrementInfo = null,
     angle: i16 = 0,
     frameUtil: ?*FrameUtil = null,
@@ -64,7 +66,7 @@ pub const AngleInfo = struct {
     
 
     pub fn adjustAngle(self: *Self, frame: i32) void {
-        const newAngle: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.multiply, self.angleIncrementInfo.?.getAngleIncrement(), frame), 90);
+        const newAngle: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.multiply, Inheritance.call(self.angleIncrementInfo.?, "getAngleIncrement", .{  }), frame), 90);
         _ = Inheritance.call(self, "setAngle", .{ Inheritance.number(i16, Inheritance.call(self.frameUtil.?, "adjustAngleToFrameAngle", .{ newAngle })) });
     }
     
@@ -89,7 +91,7 @@ pub const AngleInfo = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ AngleInfo.ANGLE });
         _ = Inheritance.call(stringBuffer.?, "appendshort", .{ self.angle });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.getAngleIncrementInfo() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(self, "getAngleIncrementInfo", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

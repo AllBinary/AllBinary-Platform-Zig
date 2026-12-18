@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const LicenseLoadingType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.midlet.LicenseLoadingType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create1(name: ?*String) *Self {

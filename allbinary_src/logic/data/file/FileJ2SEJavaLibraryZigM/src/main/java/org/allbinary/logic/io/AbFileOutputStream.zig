@@ -31,13 +31,13 @@ pub const AbFileOutputStream = struct {
 
     // throws FileNotFoundException
     pub fn createFromAbFile(file: ?*AbFile) ?*AbFileOutputStream {
-        return Inheritance.callStatic(AbFileOutputStream, "create2", .{ file.?.getPath(), false });
+        return Inheritance.callStatic(AbFileOutputStream, "create2", .{ Inheritance.call(file.?, "getPath", .{  }), false });
     }
     
 
     // throws FileNotFoundException
     pub fn createFromAbFileAppend(file: ?*AbFile, append: bool) ?*AbFileOutputStream {
-        return Inheritance.callStatic(AbFileOutputStream, "create2", .{ file.?.getPath(), append });
+        return Inheritance.callStatic(AbFileOutputStream, "create2", .{ Inheritance.call(file.?, "getPath", .{  }), append });
     }
     
 

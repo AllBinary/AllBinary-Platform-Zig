@@ -12,6 +12,8 @@ const Runnable = @import("java/lang/Runnable.zig").Runnable;
 pub const OpenGLUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

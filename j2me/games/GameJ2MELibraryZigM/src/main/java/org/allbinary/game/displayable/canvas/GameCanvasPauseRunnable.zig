@@ -68,7 +68,7 @@ pub const GameCanvasPauseRunnable = struct {
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             const isOpenGL: bool = Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* });
             if (isOpenGL) {
-                _ = Inheritance.receiver(self.allBinaryGameCanvas.?, "processSleep").processSleep();
+                _ = Inheritance.call(self.allBinaryGameCanvas.?, "processSleep", .{  });
             }
         }
         // catch (Exception e):

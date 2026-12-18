@@ -55,7 +55,7 @@ pub const AnalogControllerConfigurationEventListenerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onAnalogControllerConfigurationEventFn = Methods.onAnalogControllerConfigurationEvent };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onAnalogControllerConfigurationEventFn = Methods.onAnalogControllerConfigurationEvent };
         return this;
     }
 };

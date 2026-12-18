@@ -27,6 +27,9 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 pub const ReverseVelocityBoundsVisitor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.ReverseVelocityBoundsVisitor";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ BoundsVisitorInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     velocityInterface: ?*VelocityInterface = null,
     layerInterface: ?*LayerInterface = null,
@@ -52,44 +55,44 @@ pub const ReverseVelocityBoundsVisitor = struct {
         this.initFields();
         this.layerInterface = layerInterface;
         const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, layerInterface));
-        this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), Inheritance.cast(?*VelocityInterface, velocityInterfaceCompositeInterface.?.getVelocityProperties()));
+        this.velocityInterface = Inheritance.upcast(@TypeOf(this.velocityInterface), Inheritance.cast(?*VelocityInterface, Inheritance.call(velocityInterfaceCompositeInterface.?, "getVelocityProperties", .{  })));
     }
     
 
     pub fn getX(self: *Self) i32 {
-        return Inheritance.receiver(self.layerInterface.?, "getXP").getXP();
+        return Inheritance.call(self.layerInterface.?, "getXP", .{  });
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return Inheritance.receiver(self.layerInterface.?, "getYP").getYP();
+        return Inheritance.call(self.layerInterface.?, "getYP", .{  });
     }
     
 
     pub fn minX(self: *Self) void {
-        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(Inheritance.receiver(self.velocityInterface.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled(), 0)) {
-            _ = Inheritance.call(Inheritance.receiver(self.velocityInterface.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "multiplyint", .{ -1 });
+        if (Inheritance.arithmetic(.less, Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityXBasicDecimalP", .{  }).?, "getUnscaled", .{  }), 0)) {
+            _ = Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityXBasicDecimalP", .{  }).?, "multiplyint", .{ -1 });
         }
     }
     
 
     pub fn maxX(self: *Self) void {
-        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.receiver(self.velocityInterface.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getUnscaled").getUnscaled(), 0)) {
-            _ = Inheritance.call(Inheritance.receiver(self.velocityInterface.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "multiplyint", .{ -1 });
+        if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityXBasicDecimalP", .{  }).?, "getUnscaled", .{  }), 0)) {
+            _ = Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityXBasicDecimalP", .{  }).?, "multiplyint", .{ -1 });
         }
     }
     
 
     pub fn minY(self: *Self) void {
-        if (Inheritance.arithmetic(.less, Inheritance.receiverOf(Inheritance.receiver(self.velocityInterface.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled(), 0)) {
-            _ = Inheritance.call(Inheritance.receiver(self.velocityInterface.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "multiplyint", .{ -1 });
+        if (Inheritance.arithmetic(.less, Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }).?, "getUnscaled", .{  }), 0)) {
+            _ = Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }).?, "multiplyint", .{ -1 });
         }
     }
     
 
     pub fn maxY(self: *Self) void {
-        if (Inheritance.arithmetic(.greater, Inheritance.receiverOf(Inheritance.receiver(self.velocityInterface.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "getUnscaled").getUnscaled(), 0)) {
-            _ = Inheritance.call(Inheritance.receiver(self.velocityInterface.?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "multiplyint", .{ -1 });
+        if (Inheritance.arithmetic(.greater, Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }).?, "getUnscaled", .{  }), 0)) {
+            _ = Inheritance.call(Inheritance.call(self.velocityInterface.?, "getVelocityYBasicDecimalP", .{  }).?, "multiplyint", .{ -1 });
         }
     }
 };

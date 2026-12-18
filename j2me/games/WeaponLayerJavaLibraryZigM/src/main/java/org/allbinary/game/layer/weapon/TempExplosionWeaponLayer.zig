@@ -51,8 +51,8 @@ pub const TempExplosionWeaponLayer = struct {
     // throws Exception
     pub fn processTick(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(GameTickTimeDelayHelperFactory.getInstance().?, "startTime").* })) {
-            _ = Inheritance.call(Inheritance.receiver(self, "getCollidableInferface").getCollidableInferface().?, "collide", .{ self, self });
-            Inheritance.fieldPointer(self, "totalDamage").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "totalDamage").*), Inheritance.receiver(self, "getInitDamage").getInitDamage() + 1);
+            _ = Inheritance.call(Inheritance.call(self, "getCollidableInferface", .{  }).?, "collide", .{ self, self });
+            Inheritance.fieldPointer(self, "totalDamage").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "totalDamage").*), Inheritance.call(self, "getInitDamage", .{  }) + 1);
         }
         _ = Inheritance.callSuper(&self.base, "processTick", .{ allBinaryLayerManager });
     }

@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PlayerQueue = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.PlayerQueue";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     list: ?*BasicArrayList = null,
     max: i32 = 0,
@@ -73,12 +75,12 @@ pub const PlayerQueue = struct {
         var sound: ?*Sound = Inheritance.upcast(?*Sound, NoSound.getInstance());
         { // try
             var played: bool = false;
-            if (self.list.?.size() > 0) {
+            if (Inheritance.call(self.list.?, "size", .{  }) > 0) {
                 sound = Inheritance.upcast(@TypeOf(sound), Inheritance.cast(?*Sound, Inheritance.call(self.list.?, "removeAt", .{ 0 })));
                 if (!Object.isNull(sound)) {
-                    _ = Inheritance.receiverOf(sound.?.getPlayerP().?, "start").start();
+                    _ = Inheritance.call(Inheritance.call(sound.?, "getPlayerP", .{  }).?, "start", .{  });
                 }
-                while (self.list.?.size() > self.max) {
+                while (Inheritance.call(self.list.?, "size", .{  }) > self.max) {
                     _ = Inheritance.call(self.list.?, "removeAt", .{ 0 });
                 }
                 played = true;
@@ -88,7 +90,7 @@ pub const PlayerQueue = struct {
         // catch (Exception e):
 //             var resource: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*); _ = resource;
 //             if (!Object.isNull(sound)) {
-//                 resource = Inheritance.upcast(@TypeOf(resource), sound.?.getResource());
+//                 resource = Inheritance.upcast(@TypeOf(resource), Inheritance.call(sound.?, "getResource", .{  }));
 //             }
 //             _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").* }).?, "append", .{ resource }))), self, Inheritance.fieldPointer(self.commonStrings.?, "PROCESS").* });
 //             return false;
@@ -96,12 +98,12 @@ pub const PlayerQueue = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ PlayerQueue.TOTAL }).?, "appendint", .{ self.list.?.size() }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ PlayerQueue.TOTAL }).?, "appendint", .{ Inheritance.call(self.list.?, "size", .{  }) }))));
     }
 };
 

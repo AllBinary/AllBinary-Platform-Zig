@@ -25,6 +25,8 @@ const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/Display
 pub const CommonButtons = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.CommonButtons";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     STANDARD_BUTTON_SIZE: i32 = 0,
     NORMAL_BUTTON: ?*Rectangle = null,
     LARGE_BUTTON: ?*Rectangle = null,
@@ -80,8 +82,8 @@ pub const CommonButtons = struct {
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         var commonButtonSize: i32 = 128;
         while (commonButtonSize > 64) {
-            const totalColumns: i32 = Inheritance.divide(displayInfo.?.getLastWidth(), commonButtonSize);
-            const totalRows: i32 = Inheritance.divide(displayInfo.?.getLastHeight(), commonButtonSize);
+            const totalColumns: i32 = Inheritance.divide(Inheritance.call(displayInfo.?, "getLastWidth", .{  }), commonButtonSize);
+            const totalRows: i32 = Inheritance.divide(Inheritance.call(displayInfo.?, "getLastHeight", .{  }), commonButtonSize);
             var max: i32 = totalColumns;
             if (totalRows > max) {
                 max = totalRows;

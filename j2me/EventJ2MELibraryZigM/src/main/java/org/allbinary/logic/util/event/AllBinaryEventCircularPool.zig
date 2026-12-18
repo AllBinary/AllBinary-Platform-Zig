@@ -39,7 +39,7 @@ pub const AllBinaryEventCircularPool = struct {
     pub fn jinit1(this: *Self, max: i32) void {
         _ = &this;
         Inheritance.construct(&this.base, "create", .{});
-        Inheritance.fieldPointer(this, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "OBJECT_ARRAY").*), array_N65685: { const array_N65685_array = allocator.alloc(?Object, @intCast(max)) catch unreachable; @memset(array_N65685_array, null); break :array_N65685 array_N65685_array; });
+        Inheritance.fieldPointer(this, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "OBJECT_ARRAY").*), array_N65685: { const array_N65685_array = Inheritance.allocateArray(?Object, @intCast(max)) catch unreachable; @memset(array_N65685_array, null); break :array_N65685 array_N65685_array; });
         Inheritance.fieldPointer(this, "circularIndexUtil").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "circularIndexUtil").*), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ max }));
         Inheritance.bindOverrides(this);
     }
@@ -47,11 +47,11 @@ pub const AllBinaryEventCircularPool = struct {
 
     pub fn initAllBinaryEventCircularPool(self: *Self, allBinaryEventObjectFactoryInterface: ?*AllBinaryEventObjectFactoryInterface) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "setIndex", .{ 0 });
-        const size: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getSize").getSize();
+        const size: i32 = Inheritance.call(Inheritance.fieldPointer(self, "circularIndexUtil").*.?, "getSize", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(index)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(index)]), allBinaryEventObjectFactoryInterface.?.getInstance());
+            Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(index)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(index)]), Inheritance.call(allBinaryEventObjectFactoryInterface.?, "getInstance", .{  }));
             }
         }
     }

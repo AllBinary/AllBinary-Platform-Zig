@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryRendererBase3 = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.renderer.AllBinaryRendererBase3";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
 
     fn initFields(this: *Self) void {
@@ -50,7 +52,7 @@ pub const AllBinaryRendererBase3 = struct {
 
     // throws Exception
     pub fn update(self: *Self, gl: ?*GL10) void {
-        while (self.list.?.size() > 0) {
+        while (Inheritance.call(self.list.?, "size", .{  }) > 0) {
             const openGLESImage: ?*OpenGLESImage = Inheritance.upcast(?*OpenGLESImage, Inheritance.cast(?*OpenGLESImage, Inheritance.call(self.list.?, "removeAt", .{ 0 })));
             if (!Object.isNull(openGLESImage)) {
                 _ = Inheritance.call(openGLESImage.?, "set", .{ gl });

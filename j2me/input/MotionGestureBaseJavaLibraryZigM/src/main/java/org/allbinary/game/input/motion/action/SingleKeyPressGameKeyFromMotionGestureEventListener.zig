@@ -66,7 +66,7 @@ pub const SingleKeyPressGameKeyFromMotionGestureEventListener = struct {
         _ = &self;
         { // try
             const gameKeyCompleteMotionGestureInputEvent: ?*GameKeyCompleteMotionGestureInputEvent = Inheritance.upcast(?*GameKeyCompleteMotionGestureInputEvent, Inheritance.cast(?*GameKeyCompleteMotionGestureInputEvent, completeMotionGestureInputEvent));
-            const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.receiver(gameKeyCompleteMotionGestureInputEvent.?, "getGameKeyEvent").getGameKeyEvent());
+            const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.call(gameKeyCompleteMotionGestureInputEvent.?, "getGameKeyEvent", .{  }));
             _ = Inheritance.call(PressGameKeyEventHandler.getInstance().?, "fireEvent", .{ gameKeyEvent });
         }
         // catch (Exception e):

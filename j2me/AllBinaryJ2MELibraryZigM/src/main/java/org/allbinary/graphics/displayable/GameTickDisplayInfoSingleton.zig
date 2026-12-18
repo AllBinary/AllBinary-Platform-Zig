@@ -23,6 +23,8 @@ const DisplayInfoSingleton = @import("org/allbinary/graphics/displayable/Display
 pub const GameTickDisplayInfoSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.GameTickDisplayInfoSingleton";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     displayInfoSingleton: ?*DisplayInfoSingleton = null,
     lastWidth: i32 = 0,
     lastHeight: i32 = 0,
@@ -53,10 +55,10 @@ pub const GameTickDisplayInfoSingleton = struct {
 
     fn initFields(this: *Self) void {
         this.displayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        this.lastWidth = this.displayInfoSingleton.?.getLastWidth();
-        this.lastHeight = this.displayInfoSingleton.?.getLastHeight();
-        this.lastHalfWidth = this.displayInfoSingleton.?.getLastHalfWidth();
-        this.lastHalfHeight = this.displayInfoSingleton.?.getLastHalfHeight();
+        this.lastWidth = Inheritance.call(this.displayInfoSingleton.?, "getLastWidth", .{  });
+        this.lastHeight = Inheritance.call(this.displayInfoSingleton.?, "getLastHeight", .{  });
+        this.lastHalfWidth = Inheritance.call(this.displayInfoSingleton.?, "getLastHalfWidth", .{  });
+        this.lastHalfHeight = Inheritance.call(this.displayInfoSingleton.?, "getLastHalfHeight", .{  });
     }
 
     pub fn create() *Self {
@@ -81,10 +83,10 @@ pub const GameTickDisplayInfoSingleton = struct {
     
 
     pub fn update(self: *Self) void {
-        self.lastWidth = self.displayInfoSingleton.?.getLastWidth();
-        self.lastHeight = self.displayInfoSingleton.?.getLastHeight();
-        self.lastHalfWidth = self.displayInfoSingleton.?.getLastHalfWidth();
-        self.lastHalfHeight = self.displayInfoSingleton.?.getLastHalfHeight();
+        self.lastWidth = Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  });
+        self.lastHeight = Inheritance.call(self.displayInfoSingleton.?, "getLastHeight", .{  });
+        self.lastHalfWidth = Inheritance.call(self.displayInfoSingleton.?, "getLastHalfWidth", .{  });
+        self.lastHalfHeight = Inheritance.call(self.displayInfoSingleton.?, "getLastHalfHeight", .{  });
     }
     
 

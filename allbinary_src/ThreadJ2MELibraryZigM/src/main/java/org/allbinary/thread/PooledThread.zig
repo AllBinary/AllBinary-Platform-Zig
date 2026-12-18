@@ -57,7 +57,7 @@ pub const PooledThread = struct {
 
     pub fn jinit1(this: *Self, threadPool: ?*ThreadPool) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create1", .{ threadPool.?.createName() });
+        Inheritance.construct(&this.base, "create1", .{ Inheritance.call(threadPool.?, "createName", .{  }) });
         this.initFields();
         _ = Inheritance.call(this.logUtil.?, "putF", .{ Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").*, this, Inheritance.fieldPointer(this.commonStrings.?, "CONSTRUCTOR").* });
         this.threadPool = threadPool;
@@ -66,11 +66,11 @@ pub const PooledThread = struct {
     
 
     pub fn run(self: *Self) void {
-        _ = self.threadPool.?.threadStarted();
+        _ = Inheritance.call(self.threadPool.?, "threadStarted", .{  });
         while (true) {
             var task2: ?*Runnable = Inheritance.upcast(?*Runnable, Inheritance.fieldPointer(self.threadObjectUtil.?, "NULL_PRIORITY_RUNNABLE").*);
             { // try
-                task2 = Inheritance.upcast(@TypeOf(task2), self.threadPool.?.getTask());
+                task2 = Inheritance.upcast(@TypeOf(task2), Inheritance.call(self.threadPool.?, "getTask", .{  }));
                 Inheritance.fieldPointer(self.threadPool.?, "runningTask").* = true;
                 _ = Inheritance.call(self.threadPool.?, "startTask", .{ task2 });
             }
@@ -82,7 +82,7 @@ pub const PooledThread = struct {
                 break;
             }
             { // try
-                _ = task2.?.run();
+                _ = Inheritance.call(task2.?, "run", .{  });
                 _ = Inheritance.call(self.threadPool.?, "completedTask", .{ task2 });
                 Inheritance.fieldPointer(self.threadPool.?, "runningTask").* = false;
             }
@@ -90,7 +90,7 @@ pub const PooledThread = struct {
 //                 const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
 //                 _ = Inheritance.call(logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ task2 }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").*, e });
         }
-        _ = self.threadPool.?.threadStopped();
+        _ = Inheritance.call(self.threadPool.?, "threadStopped", .{  });
     }
 };
 

@@ -25,6 +25,8 @@ const RectangleCollisionUtil = @import("org/allbinary/math/RectangleCollisionUti
 pub const RectangleCollisionPointUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.RectangleCollisionPointUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -44,10 +46,10 @@ pub const RectangleCollisionPointUtil = struct {
         const rectangleCollisionUtil: ?*RectangleCollisionUtil = Inheritance.upcast(?*RectangleCollisionUtil, RectangleCollisionUtil.getInstance());
         var point: ?*GPoint = null;
         {
-            var index: i32 = list.?.size();
+            var index: i32 = Inheritance.call(list.?, "size", .{  });
             while (value_N65913: { index -= 1; break :value_N65913 index; } >= 0) {
             point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            if (!Inheritance.call(rectangleCollisionUtil.?, "isInside", .{ rectX1, rectY1, rectX2, rectY2, point.?.getX(), point.?.getY() })) {
+            if (!Inheritance.call(rectangleCollisionUtil.?, "isInside", .{ rectX1, rectY1, rectX2, rectY2, Inheritance.call(point.?, "getX", .{  }), Inheritance.call(point.?, "getY", .{  }) })) {
                 return false;
             }
             }
@@ -60,10 +62,10 @@ pub const RectangleCollisionPointUtil = struct {
         const rectangleCollisionUtil: ?*RectangleCollisionUtil = Inheritance.upcast(?*RectangleCollisionUtil, RectangleCollisionUtil.getInstance());
         var point: ?*GPoint = null;
         {
-            var index: i32 = list.?.size();
+            var index: i32 = Inheritance.call(list.?, "size", .{  });
             while (value_N66361: { index -= 1; break :value_N66361 index; } >= 0) {
             point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
-            if (!Inheritance.call(rectangleCollisionUtil.?, "isInside", .{ rectX1, rectY1, rectX2, rectY2, Inheritance.arithmetic(.multiply, point.?.getX(), xCellSize), Inheritance.arithmetic(.multiply, point.?.getY(), yCellSize) })) {
+            if (!Inheritance.call(rectangleCollisionUtil.?, "isInside", .{ rectX1, rectY1, rectX2, rectY2, Inheritance.arithmetic(.multiply, Inheritance.call(point.?, "getX", .{  }), xCellSize), Inheritance.arithmetic(.multiply, Inheritance.call(point.?, "getY", .{  }), yCellSize) })) {
                 return false;
             }
             }

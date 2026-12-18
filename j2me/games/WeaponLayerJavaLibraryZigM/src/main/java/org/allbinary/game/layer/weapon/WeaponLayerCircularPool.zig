@@ -48,7 +48,7 @@ pub const WeaponLayerCircularPool = struct {
 
     // throws Exception
     pub fn getInstanceWeaponLayer(self: *Self, sourceLayerInterface: ?*AllBinaryLayer, x: i32, y: i32, z: i32, angle: i32, otherAngle: i32, weaponProperties: ?*WeaponProperties, scoreable: ?*ScoreableInterface) ?*WeaponLayer {
-        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.cast(?*WeaponLayer, Inheritance.receiver(&self.base, "getNextInstance").getNextInstance()));
+        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.cast(?*WeaponLayer, Inheritance.callSuper(&self.base, "getNextInstance", .{  })));
         _ = Inheritance.call(weaponLayer.?, "initXYZ", .{ x, y, z });
         _ = Inheritance.call(weaponLayer.?, "init", .{ sourceLayerInterface, angle, otherAngle, weaponProperties, scoreable });
         return Inheritance.upcast(?*WeaponLayer, weaponLayer);

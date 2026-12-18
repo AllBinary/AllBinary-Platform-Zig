@@ -27,7 +27,9 @@ const UpdateMyFontProcessor = @import("org/allbinary/graphics/font/UpdateMyFontP
 pub const KeyValueDrawCharArray = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.draw.KeyValueDrawCharArray";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ UpdateMyFontInterface };
+    jdynamic: ?Object = null,
     myFontProcessor: ?*MyFontProcessor = null,
     LABEL: ?*String = null,
     labelX: i32 = 0,
@@ -41,7 +43,7 @@ pub const KeyValueDrawCharArray = struct {
         
         
         this.valueX = 0;
-        this.value = Inheritance.receiverOf(CharArrayFactory.getInstance().?, "getZeroCharArray").getZeroCharArray();
+        this.value = Inheritance.call(CharArrayFactory.getInstance().?, "getZeroCharArray", .{  });
         this.len = 0;
     }
     
@@ -63,7 +65,7 @@ pub const KeyValueDrawCharArray = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const labelWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ self.LABEL }), self.LABEL.?.length());
+        const labelWidth: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ self.LABEL }), Inheritance.call(self.LABEL.?, "length", .{  }));
         self.valueX = labelWidth + self.labelX;
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }

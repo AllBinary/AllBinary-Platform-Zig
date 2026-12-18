@@ -27,6 +27,7 @@ const PositionInterface = @import("org/allbinary/layer/PositionInterface.zig").P
 pub const LayerInterface = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.layer.LayerInterface";
+    pub const java_numeric_methods = .{ .{ "getX2", "getX2" }, .{ "getY2", "getY2" }, .{ "getZ2", "getZ2" }, };
     pointer: *anyopaque,
     object: Object,
     base: NamedInterface,
@@ -140,47 +141,47 @@ pub const LayerInterface = struct {
             }
             fn getHeight(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHeight").getHeight();
+                return Inheritance.call(implementation, "getHeight", .{  });
             }
             fn getWidth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getWidth").getWidth();
+                return Inheritance.call(implementation, "getWidth", .{  });
             }
             fn getHalfHeight(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHalfHeight").getHalfHeight();
+                return Inheritance.call(implementation, "getHalfHeight", .{  });
             }
             fn getHalfWidth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHalfWidth").getHalfWidth();
+                return Inheritance.call(implementation, "getHalfWidth", .{  });
             }
             fn getXP(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getXP").getXP();
+                return Inheritance.call(implementation, "getXP", .{  });
             }
             fn getYP(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getYP").getYP();
+                return Inheritance.call(implementation, "getYP", .{  });
             }
             fn getZP(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getZP").getZP();
+                return Inheritance.call(implementation, "getZP", .{  });
             }
             fn getX2(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getX2").getX2();
+                return Inheritance.call(implementation, "getX2", .{  });
             }
             fn getY2(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getY2").getY2();
+                return Inheritance.call(implementation, "getY2", .{  });
             }
             fn getZ2(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getZ2").getZ2();
+                return Inheritance.call(implementation, "getZ2", .{  });
             }
             fn isVisible(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isVisible").isVisible();
+                return Inheritance.call(implementation, "isVisible", .{  });
             }
             fn moveDXYZ(interface_pointer: *anyopaque, dx: i32, dy: i32, dz: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -192,27 +193,27 @@ pub const LayerInterface = struct {
             }
             fn implmentsTickableInterface(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "implmentsTickableInterface").implmentsTickableInterface();
+                return Inheritance.call(implementation, "implmentsTickableInterface", .{  });
             }
             fn implmentsCollidableInterface(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "implmentsCollidableInterface").implmentsCollidableInterface();
+                return Inheritance.call(implementation, "implmentsCollidableInterface", .{  });
             }
             fn implmentsGameInputInterface(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "implmentsGameInputInterface").implmentsGameInputInterface();
+                return Inheritance.call(implementation, "implmentsGameInputInterface", .{  });
             }
             fn implmentsArtificialIntelligenceCompositeInterface(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface();
+                return Inheritance.call(implementation, "implmentsArtificialIntelligenceCompositeInterface", .{  });
             }
             fn getType(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getType").getType();
+                return Inheritance.call(implementation, "getType", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = NamedInterface.of(object).?.*, .base2 = PaintableInterface.of(object).?.*, .base3 = GroupInterfaceCompositeInterface.of(object).?.*, .base4 = PositionInterface.of(object).?.*, .toStringFn = Methods.toString, .getHeightFn = Methods.getHeight, .getWidthFn = Methods.getWidth, .getHalfHeightFn = Methods.getHalfHeight, .getHalfWidthFn = Methods.getHalfWidth, .getXPFn = Methods.getXP, .getYPFn = Methods.getYP, .getZPFn = Methods.getZP, .getX2Fn = Methods.getX2, .getY2Fn = Methods.getY2, .getZ2Fn = Methods.getZ2, .isVisibleFn = Methods.isVisible, .moveDXYZFn = Methods.moveDXYZ, .setVisibleFn = Methods.setVisible, .implmentsTickableInterfaceFn = Methods.implmentsTickableInterface, .implmentsCollidableInterfaceFn = Methods.implmentsCollidableInterface, .implmentsGameInputInterfaceFn = Methods.implmentsGameInputInterface, .implmentsArtificialIntelligenceCompositeInterfaceFn = Methods.implmentsArtificialIntelligenceCompositeInterface, .getTypeFn = Methods.getType };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = NamedInterface.of(object).?.*, .base2 = PaintableInterface.of(object).?.*, .base3 = GroupInterfaceCompositeInterface.of(object).?.*, .base4 = PositionInterface.of(object).?.*, .toStringFn = Methods.toString, .getHeightFn = Methods.getHeight, .getWidthFn = Methods.getWidth, .getHalfHeightFn = Methods.getHalfHeight, .getHalfWidthFn = Methods.getHalfWidth, .getXPFn = Methods.getXP, .getYPFn = Methods.getYP, .getZPFn = Methods.getZP, .getX2Fn = Methods.getX2, .getY2Fn = Methods.getY2, .getZ2Fn = Methods.getZ2, .isVisibleFn = Methods.isVisible, .moveDXYZFn = Methods.moveDXYZ, .setVisibleFn = Methods.setVisible, .implmentsTickableInterfaceFn = Methods.implmentsTickableInterface, .implmentsCollidableInterfaceFn = Methods.implmentsCollidableInterface, .implmentsGameInputInterfaceFn = Methods.implmentsGameInputInterface, .implmentsArtificialIntelligenceCompositeInterfaceFn = Methods.implmentsArtificialIntelligenceCompositeInterface, .getTypeFn = Methods.getType };
         return this;
     }
 };

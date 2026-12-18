@@ -25,6 +25,8 @@ const JsConstructor = @import("jsinterop/annotations/JsConstructor.zig").JsConst
 pub const Angle = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.Angle";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     value: i16 = 0,
 
     fn initFields(this: *Self) void {

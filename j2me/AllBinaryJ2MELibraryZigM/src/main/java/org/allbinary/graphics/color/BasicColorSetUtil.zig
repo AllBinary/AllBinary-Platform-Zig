@@ -24,6 +24,9 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 pub const BasicColorSetUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.BasicColorSetUtil";
+    pub const java_numeric_methods = .{ .{ "setBasicColorP3", "setBasicColorP3" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*BasicColorSetUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -70,7 +73,7 @@ pub const BasicColorSetUtil = struct {
 
     pub fn setBasicColorP(self: *Self, graphics: ?*Graphics, basicColor: ?*BasicColor) void {
         _ = &self;
-        _ = Inheritance.call(graphics.?, "setColor", .{ basicColor.?.intValue() });
+        _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(basicColor.?, "intValue", .{  }) });
     }
     
 

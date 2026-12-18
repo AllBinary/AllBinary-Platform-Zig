@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const LayerPlacementType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.LayerPlacementType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     @"type": i32 = 0,
 
     fn initFields(this: *Self) void {

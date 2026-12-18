@@ -24,6 +24,8 @@ const ImageCacheFactory = @import("org/allbinary/image/ImageCacheFactory.zig").I
 pub const GameFeatureImageCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.GameFeatureImageCacheFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -49,7 +51,7 @@ pub const GameFeatureImageCacheFactory = struct {
     
 
     pub fn releaseAll() void {
-        _ = Inheritance.receiverOf(ImageCacheFactory.getInstance().?, "releaseAll").releaseAll();
+        _ = Inheritance.call(ImageCacheFactory.getInstance().?, "releaseAll", .{  });
     }
 };
 

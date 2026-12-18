@@ -72,12 +72,12 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     downgradeGameNotificationEvent: ?*GameNotificationEvent = null,
 
     fn initFields(this: *Self) void {
-        this.inputProcessorArray = array_N66477: { const array_N66477_array = allocator.alloc(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66477_array, null); break :array_N66477 array_N66477_array; };
+        this.inputProcessorArray = array_N66477: { const array_N66477_array = Inheritance.allocateArray(?*GameInputProcessor, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66477_array, null); break :array_N66477 array_N66477_array; };
         
         this.isSingleKeyProcessing = Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "SINGLE_KEY_REPEAT_PRESS").* }) or Inheritance.call(Features.getInstance().?, "isFeature", .{ Inheritance.fieldPointer(InputFeatureFactory.getInstance().?, "SINGLE_KEY_PRESS").* });
         this.selectedRTSLayersList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         this.preSelectedRTSLayersList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        this.paintSelectedRTSLayersList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.paintSelectedRTSLayersList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         
         
         
@@ -99,7 +99,7 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
         _ = towerInfoPaintable;
         Inheritance.construct(&this.base, "create3", .{ list, BasicArrayListD.create(), playerInputId });
         this.initFields();
-        _ = this.initInputProcessors();
+        _ = Inheritance.call(this, "initInputProcessors", .{  });
         this.rtsPlayerLayerInterface = rtsPlayerLayerInterface;
         this.list = list;
         this.selectRTSLayerVisitorInterface = Inheritance.upcast(@TypeOf(this.selectRTSLayerVisitorInterface), Inheritance.call(selectRTSLayerVisitorFactoryInterface.?, "create_Method", .{ this }));
@@ -115,10 +115,10 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     // throws Exception
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
         const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        _ = Inheritance.call(self.upgradeGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.noMoneyGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.downgradeGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+        _ = Inheritance.call(self.upgradeGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.noMoneyGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.downgradeGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
     }
     
 
@@ -135,23 +135,23 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     pub fn upgrade(self: *Self) void {
         var anyChanged: bool = false;
         {
-            var index: i32 = self.selectedRTSLayersList.?.size() - 1;
+            var index: i32 = Inheritance.call(self.selectedRTSLayersList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self.selectedRTSLayersList.?, "get", .{ index })));
-            if (Inheritance.receiver(rtsLayer.?, "isUpgradeable").isUpgradeable()) {
-                const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.receiver(self.rtsPlayerLayerInterface.?, "getCapital").getCapital());
-                const upgradeCost: i32 = Inheritance.receiver(rtsLayer.?, "getUpgradeCost").getUpgradeCost();
-                if (Inheritance.arithmetic(.less_equal, upgradeCost, capital.?.getTotalMoney())) {
+            if (Inheritance.call(rtsLayer.?, "isUpgradeable", .{  })) {
+                const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.call(self.rtsPlayerLayerInterface.?, "getCapital", .{  }));
+                const upgradeCost: i32 = Inheritance.call(rtsLayer.?, "getUpgradeCost", .{  });
+                if (Inheritance.arithmetic(.less_equal, upgradeCost, Inheritance.call(capital.?, "getTotalMoney", .{  }))) {
                     anyChanged = true;
                     _ = Inheritance.call(self.rtsPlayerLayerInterface.?, "add", .{ UpgradeSound.getInstance() });
-                    _ = Inheritance.receiver(rtsLayer.?, "upgrade").upgrade();
+                    _ = Inheritance.call(rtsLayer.?, "upgrade", .{  });
                     _ = Inheritance.call(capital.?, "removeMoney", .{ upgradeCost });
-                    if (!Inheritance.receiver(self.rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                    if (!Inheritance.call(self.rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                         _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.upgradeGameNotificationEvent });
                     }
                 } else {
                     _ = Inheritance.call(self.rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-                    if (!Inheritance.receiver(self.rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                    if (!Inheritance.call(self.rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                         _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.noMoneyGameNotificationEvent });
                     }
                 }
@@ -159,8 +159,8 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
             }
         }
         if (anyChanged) {
-            const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, (Inheritance.cast(?*RTSPlayerGameInput, Inheritance.receiver(self.rtsPlayerLayerInterface.?, "getPlayerGameInput").getPlayerGameInput())));
-            _ = Inheritance.receiver(rtsPlayerGameInput.?, "updatePaintable").updatePaintable();
+            const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, (Inheritance.cast(?*RTSPlayerGameInput, Inheritance.call(self.rtsPlayerLayerInterface.?, "getPlayerGameInput", .{  }))));
+            _ = Inheritance.call(rtsPlayerGameInput.?, "updatePaintable", .{  });
         }
     }
     
@@ -169,25 +169,25 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     pub fn downgrade(self: *Self) void {
         var anyChanged: bool = false;
         {
-            var index: i32 = self.selectedRTSLayersList.?.size();
+            var index: i32 = Inheritance.call(self.selectedRTSLayersList.?, "size", .{  });
             while (value_N69396: { index -= 1; break :value_N69396 index; } >= 0) {
             const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self.selectedRTSLayersList.?, "get", .{ index })));
-            if (Inheritance.receiver(rtsLayer.?, "isDowngradeable").isDowngradeable()) {
+            if (Inheritance.call(rtsLayer.?, "isDowngradeable", .{  })) {
                 anyChanged = true;
                 _ = Inheritance.call(self.rtsPlayerLayerInterface.?, "add", .{ DowngradeSound.getInstance() });
-                const downgradeCost: i32 = Inheritance.receiver(rtsLayer.?, "getDowngradeCost").getDowngradeCost();
-                _ = Inheritance.receiver(rtsLayer.?, "downgrade").downgrade();
-                const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.receiver(self.rtsPlayerLayerInterface.?, "getCapital").getCapital());
+                const downgradeCost: i32 = Inheritance.call(rtsLayer.?, "getDowngradeCost", .{  });
+                _ = Inheritance.call(rtsLayer.?, "downgrade", .{  });
+                const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.call(self.rtsPlayerLayerInterface.?, "getCapital", .{  }));
                 _ = Inheritance.call(capital.?, "addMoney", .{ downgradeCost });
-                if (!Inheritance.receiver(self.rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                if (!Inheritance.call(self.rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                     _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.downgradeGameNotificationEvent });
                 }
             }
             }
         }
         if (anyChanged) {
-            const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, (Inheritance.cast(?*RTSPlayerGameInput, Inheritance.receiver(self.rtsPlayerLayerInterface.?, "getPlayerGameInput").getPlayerGameInput())));
-            _ = Inheritance.receiver(rtsPlayerGameInput.?, "updatePaintable").updatePaintable();
+            const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, (Inheritance.cast(?*RTSPlayerGameInput, Inheritance.call(self.rtsPlayerLayerInterface.?, "getPlayerGameInput", .{  }))));
+            _ = Inheritance.call(rtsPlayerGameInput.?, "updatePaintable", .{  });
         }
     }
     
@@ -211,20 +211,20 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     pub fn processInput(self: *Self, layerManager: ?*AllBinaryLayerManager) void {
         _ = layerManager;
         { // try
-            const size: i32 = self.list.?.size();
+            const size: i32 = Inheritance.call(self.list.?, "size", .{  });
             var key: i32 = 0;
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 const gameKeyEvent: ?*GameKeyEvent = Inheritance.upcast(?*GameKeyEvent, Inheritance.cast(?*GameKeyEvent, Inheritance.call(self.list.?, "get", .{ index })));
-                key = Inheritance.receiver(gameKeyEvent.?, "getKey").getKey();
+                key = Inheritance.call(gameKeyEvent.?, "getKey", .{  });
                 _ = Inheritance.call(self, "processInputKey", .{ key });
                 }
             }
             if (self.isSingleKeyProcessing) {
-                _ = Inheritance.receiver(self, "clear").clear();
+                _ = Inheritance.call(self, "clear", .{  });
             } else {
-                _ = Inheritance.receiver(self, "update").update();
+                _ = Inheritance.call(self, "update", .{  });
             }
         }
         // catch (Exception e):
@@ -238,10 +238,10 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     
 
     pub fn addSelectedRTSLayer(self: *Self, selectedLayer: ?*RTSLayer) void {
-        self.paintSelectedRTSLayersList = Inheritance.upcast(@TypeOf(self.paintSelectedRTSLayersList), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        self.paintSelectedRTSLayersList = Inheritance.upcast(@TypeOf(self.paintSelectedRTSLayersList), Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         if (Object.same(selectedLayer, CollidableDestroyableDamageableLayer.getNullInstance())) {
-            _ = self.deselectAll();
-            _ = self.selectedRTSLayersList.?.clear();
+            _ = Inheritance.call(self, "deselectAll", .{  });
+            _ = Inheritance.call(self.selectedRTSLayersList.?, "clear", .{  });
         } else {
             if (!Inheritance.call(self.selectedRTSLayersList.?, "contains", .{ selectedLayer })) {
                 _ = Inheritance.call(self.selectedRTSLayersList.?, "add", .{ selectedLayer });
@@ -255,15 +255,15 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Selected Layer: ") });
         if (!Object.isNull(selectedLayer)) {
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(selectedLayer.?, "getName").getName() });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(selectedLayer.?, "getName", .{  }) });
         }
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("setSelectedRTSLayer") });
-        self.paintSelectedRTSLayersList = Inheritance.upcast(@TypeOf(self.paintSelectedRTSLayersList), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        self.paintSelectedRTSLayersList = Inheritance.upcast(@TypeOf(self.paintSelectedRTSLayersList), Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         _ = Inheritance.call(self.selectRTSLayerVisitorInterface.?, "visit", .{ selectedLayer });
-        _ = self.deselectAll();
-        if (self.selectedRTSLayersList.?.size() > 0) {
-            _ = Inheritance.receiverOf(self.getPreSelectedRTSLayersList().?, "clear").clear();
-            const tempList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, self.getPreSelectedRTSLayersList());
+        _ = Inheritance.call(self, "deselectAll", .{  });
+        if (Inheritance.call(self.selectedRTSLayersList.?, "size", .{  }) > 0) {
+            _ = Inheritance.call(Inheritance.call(self, "getPreSelectedRTSLayersList", .{  }).?, "clear", .{  });
+            const tempList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getPreSelectedRTSLayersList", .{  }));
             self.preSelectedRTSLayersList = self.selectedRTSLayersList;
             self.selectedRTSLayersList = tempList;
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Preselected: ") }).?, "append", .{ Object.toString(Object.of(self.preSelectedRTSLayersList)) }))), self, String.literal("setSelectedRTSLayer") });
@@ -276,8 +276,8 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
     
 
     pub fn getLastSelectedRtsLayer(self: *Self) ?*CollidableDestroyableDamageableLayer {
-        if (self.isAnyRTSLayerSelected()) {
-            return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.call(self.selectedRTSLayersList.?, "get", .{ self.selectedRTSLayersList.?.size() - 1 }))));
+        if (Inheritance.call(self, "isAnyRTSLayerSelected", .{  })) {
+            return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.upcast(?*CollidableDestroyableDamageableLayer, Inheritance.cast(?*CollidableDestroyableDamageableLayer, Inheritance.call(self.selectedRTSLayersList.?, "get", .{ Inheritance.call(self.selectedRTSLayersList.?, "size", .{  }) - 1 }))));
         } else {
             return Inheritance.upcast(?*CollidableDestroyableDamageableLayer, CollidableDestroyableDamageableLayer.getNullInstance());
         }
@@ -290,10 +290,10 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.preSelectedRTSLayersList)) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("selectAllPreselected") });
         {
-            var index: i32 = self.preSelectedRTSLayersList.?.size() - 1;
+            var index: i32 = Inheritance.call(self.preSelectedRTSLayersList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self.preSelectedRTSLayersList.?, "get", .{ index })));
-            _ = Inheritance.receiver(rtsLayer.?, "select").select();
+            _ = Inheritance.call(rtsLayer.?, "select", .{  });
             }
         }
     }
@@ -305,29 +305,29 @@ pub const SelectedRTSLayersPlayerGameInput = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.preSelectedRTSLayersList)) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("deselectAllPreselected") });
         {
-            var index: i32 = self.preSelectedRTSLayersList.?.size() - 1;
+            var index: i32 = Inheritance.call(self.preSelectedRTSLayersList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self.preSelectedRTSLayersList.?, "get", .{ index })));
-            _ = Inheritance.receiver(rtsLayer.?, "deselect").deselect();
+            _ = Inheritance.call(rtsLayer.?, "deselect", .{  });
             }
         }
-        _ = self.preSelectedRTSLayersList.?.clear();
+        _ = Inheritance.call(self.preSelectedRTSLayersList.?, "clear", .{  });
     }
     
 
     pub fn deselectAll(self: *Self) void {
         {
-            var index: i32 = self.selectedRTSLayersList.?.size() - 1;
+            var index: i32 = Inheritance.call(self.selectedRTSLayersList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.call(self.selectedRTSLayersList.?, "get", .{ index })));
-            _ = Inheritance.receiver(rtsLayer.?, "deselect").deselect();
+            _ = Inheritance.call(rtsLayer.?, "deselect", .{  });
             }
         }
     }
     
 
     pub fn isAnyRTSLayerSelected(self: *Self) bool {
-        if (self.selectedRTSLayersList.?.size() == 0) {
+        if (Inheritance.call(self.selectedRTSLayersList.?, "size", .{  }) == 0) {
             return false;
         }
         return true;

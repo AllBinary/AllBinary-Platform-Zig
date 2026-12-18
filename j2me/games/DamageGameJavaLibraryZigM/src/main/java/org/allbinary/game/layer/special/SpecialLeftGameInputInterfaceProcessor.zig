@@ -49,7 +49,7 @@ pub const SpecialLeftGameInputInterfaceProcessor = struct {
     pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = allbinaryLayerManager;
         _ = gameKeyEvent;
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "specialGameInputInterface").*.?, "left").left();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "specialGameInputInterface").*.?, "left", .{  });
     }
 };
 

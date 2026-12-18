@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const GameType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.GameType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
 
     fn initFields(this: *Self) void {

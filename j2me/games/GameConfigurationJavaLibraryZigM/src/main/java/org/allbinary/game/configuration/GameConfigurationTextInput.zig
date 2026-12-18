@@ -26,6 +26,8 @@ const ABHashtable = @import("org/allbinary/util/ABHashtable.zig").ABHashtable;
 pub const GameConfigurationTextInput = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameConfigurationTextInput";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     label: ?*String = null,
     text: ?*String = null,
     var hashtable: ?*ABHashtable = null;
@@ -34,7 +36,7 @@ pub const GameConfigurationTextInput = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         SIMULATOR_IP = Inheritance.callStatic(GameConfigurationTextInput, "create2", .{ String.literal("IP: "), String.literal("192.168.1.3") });
         SIMULATOR_PORT = Inheritance.callStatic(GameConfigurationTextInput, "create2", .{ String.literal("Port: "), String.literal("8010") });
     }
@@ -75,15 +77,15 @@ pub const GameConfigurationTextInput = struct {
         this.initFields();
         _ = Inheritance.call(this, "setText", .{ text });
         _ = Inheritance.call(this, "setLabel", .{ label });
-        _ = Inheritance.call(GameConfigurationTextInput.hashtable.?, "put", .{ this.getLabel(), this });
+        _ = Inheritance.call(GameConfigurationTextInput.hashtable.?, "put", .{ Inheritance.call(this, "getLabel", .{  }), this });
     }
     
 
     pub fn update(textField: ?*TextField) void {
         Self.jclinit();
-        const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.cast(?Object, Inheritance.receiver(textField.?, "getLabel").getLabel()));
+        const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.cast(?Object, Inheritance.call(textField.?, "getLabel", .{  })));
         const gameConfigurationTextInput: ?*GameConfigurationTextInput = Inheritance.upcast(?*GameConfigurationTextInput, Inheritance.cast(?*GameConfigurationTextInput, Inheritance.call(GameConfigurationTextInput.hashtable.?, "get", .{ anyType })));
-        _ = Inheritance.call(gameConfigurationTextInput.?, "setText", .{ Inheritance.receiver(textField.?, "getString").getString() });
+        _ = Inheritance.call(gameConfigurationTextInput.?, "setText", .{ Inheritance.call(textField.?, "getString", .{  }) });
     }
     
 

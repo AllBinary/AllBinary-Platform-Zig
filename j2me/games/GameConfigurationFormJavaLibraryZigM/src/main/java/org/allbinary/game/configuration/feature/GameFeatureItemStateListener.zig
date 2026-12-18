@@ -38,7 +38,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameFeatureItemStateListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureItemStateListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ItemStateListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     gameOptionsForm: ?*GameOptionsForm = null,
     // Implements ItemStateListener
@@ -106,7 +108,7 @@ pub const GameFeatureItemStateListener = struct {
 
     pub fn itemStateChanged(self: *Self, item: ?*Item) void {
         { // try
-            const itemLabel: ?*String = Inheritance.upcast(?*String, item.?.getLabel());
+            const itemLabel: ?*String = Inheritance.upcast(?*String, Inheritance.call(item.?, "getLabel", .{  }));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "ITEM_LABEL").* }).?, "append", .{ itemLabel }))), self, String.literal("itemStateChanged") });
             if (Object.instanceOf(Object.of(item), GameConfigurationGauge)) {
                 _ = Inheritance.call(GameConfigurationUtil.getInstance().?, "change", .{ self.gameOptionsForm, Inheritance.cast(?*GameConfigurationGauge, item) });

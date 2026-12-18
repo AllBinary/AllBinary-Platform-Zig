@@ -26,6 +26,8 @@ const TouchButtonInput = @import("org/allbinary/input/motion/button/TouchButtonI
 pub const CancelTouchButtonInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.CancelTouchButtonInputFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     cancelInputArray: []?*TouchButtonInput = &.{},
     var instance: ?Object = null;
 
@@ -51,7 +53,7 @@ pub const CancelTouchButtonInputFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.cancelInputArray = array_N65879: { const array_N65879_array = allocator.alloc(?*TouchButtonInput, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N65879_array, null); break :array_N65879 array_N65879_array; };
+        this.cancelInputArray = array_N65879: { const array_N65879_array = Inheritance.allocateArray(?*TouchButtonInput, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N65879_array, null); break :array_N65879 array_N65879_array; };
     }
     
 
@@ -83,15 +85,15 @@ pub const CancelTouchButtonInputFactory = struct {
             this.cancelInputArray[@intCast(index)] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(index)]), Inheritance.fieldPointer(basicTouchInputFactory.?, "NONE").*);
             }
         }
-        this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*);
-        this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*);
-        this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*);
-        this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*.?, "getId").getId())] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*.?, "getId").getId())]), Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*);
+        this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*.?, "getId", .{  }))] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*.?, "getId", .{  }))]), Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*);
+        this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*.?, "getId", .{  }))] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "DOWN").*.?, "getId", .{  }))]), Inheritance.fieldPointer(basicTouchInputFactory.?, "UP").*);
+        this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*.?, "getId", .{  }))] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*.?, "getId", .{  }))]), Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*);
+        this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*.?, "getId", .{  }))] = Inheritance.upcast(@TypeOf(this.cancelInputArray[@intCast(Inheritance.call(Inheritance.fieldPointer(basicTouchInputFactory.?, "RIGHT").*.?, "getId", .{  }))]), Inheritance.fieldPointer(basicTouchInputFactory.?, "LEFT").*);
     }
     
 
     pub fn getCancel(self: *Self, touchButtonInput: ?*TouchButtonInput) ?*TouchButtonInput {
-        return Inheritance.upcast(?*TouchButtonInput, self.cancelInputArray[@intCast(Inheritance.receiver(touchButtonInput.?, "getId").getId())]);
+        return Inheritance.upcast(?*TouchButtonInput, self.cancelInputArray[@intCast(Inheritance.call(touchButtonInput.?, "getId", .{  }))]);
     }
 };
 

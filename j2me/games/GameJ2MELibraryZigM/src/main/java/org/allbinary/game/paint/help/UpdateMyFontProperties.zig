@@ -24,6 +24,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const UpdateMyFontProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.paint.help.UpdateMyFontProperties";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     actionStringArray: []?*String = &.{},
     keymappingBeginWidthArray: []i32 = &.{},
     actionStringDeltaXArray: []i32 = &.{},
@@ -33,7 +35,7 @@ pub const UpdateMyFontProperties = struct {
     charHeight: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.actionStringArray = Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
+        this.actionStringArray = Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  });
         this.keymappingBeginWidthArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
         this.actionStringDeltaXArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").*;
         this.inputDeltaXArray = Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY_ARRAY").*;

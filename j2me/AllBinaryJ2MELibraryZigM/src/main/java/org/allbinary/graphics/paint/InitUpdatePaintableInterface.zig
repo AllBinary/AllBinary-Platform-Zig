@@ -48,7 +48,7 @@ pub const InitUpdatePaintableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = InitInterface.of(object).?.*, .base2 = UpdateInterface.of(object).?.*, .base3 = PaintableInterface.of(object).?.*, .toStringFn = Methods.toString };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = InitInterface.of(object).?.*, .base2 = UpdateInterface.of(object).?.*, .base3 = PaintableInterface.of(object).?.*, .toStringFn = Methods.toString };
         return this;
     }
 };

@@ -54,10 +54,19 @@ pub const HorizontalScreenPatrolAI = struct {
         SOUND = Inheritance.upcast(?*Integer, Inheritance.call(SmallIntegerSingletonFactory.getInstance().?, "getAt", .{ 433 }));
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(BasicAI);
         staticInit();
     }
@@ -65,7 +74,7 @@ pub const HorizontalScreenPatrolAI = struct {
     fn initFields(this: *Self) void {
         this.keyDirection = (jclinit_N66018: { Inheritance.clinit(Canvas); break :jclinit_N66018 Inheritance.Declaring(Canvas, "LEFT").LEFT; });
         this.displayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        this.firingX = this.displayInfoSingleton.?.getLastHalfWidth();
+        this.firingX = Inheritance.call(this.displayInfoSingleton.?, "getLastHalfWidth", .{  });
         this.firedIndex = 0;
         this.MAX_FIRE = 28;
         this.timeDelayHelper = Inheritance.callStatic(TimeDelayHelper, "create1", .{ 240 });
@@ -89,7 +98,7 @@ pub const HorizontalScreenPatrolAI = struct {
         this.initFields();
         this.sound = Inheritance.upcast(@TypeOf(this.sound), Inheritance.cast(?*Sound, Inheritance.call(hashtable.?, "get", .{ HorizontalScreenPatrolAI.SOUND })));
         if (Object.isNull(this.sound)) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Sound Provided!!") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("No Sound Provided!!"))});
         }
         Inheritance.bindOverrides(this);
     }
@@ -98,20 +107,20 @@ pub const HorizontalScreenPatrolAI = struct {
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ self.keyDirection });
-        if (self.timeDelayHelper.?.isTimeTNT()) {
-            const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-            const currentOwnerLayerX: i32 = Inheritance.receiver(layerInterface.?, "getXP").getXP();
-            if (Inheritance.arithmetic(.less, currentOwnerLayerX, -Inheritance.receiver(layerInterface.?, "getWidth").getWidth())) {
+        if (Inheritance.call(self.timeDelayHelper.?, "isTimeTNT", .{  })) {
+            const layerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
+            const currentOwnerLayerX: i32 = Inheritance.call(layerInterface.?, "getXP", .{  });
+            if (Inheritance.arithmetic(.less, currentOwnerLayerX, -Inheritance.call(layerInterface.?, "getWidth", .{  }))) {
                 const y: i32 = Inheritance.call(MyRandomFactory.getInstance().?, "getAbsoluteNextIntAllowZero", .{ 50 });
-                _ = Inheritance.call(layerInterface.?, "setPosition", .{ Inheritance.plus(self.displayInfoSingleton.?.getLastWidth(), Inheritance.receiver(layerInterface.?, "getWidth").getWidth()) + 50, y, Inheritance.receiver(layerInterface.?, "getZP").getZP() });
+                _ = Inheritance.call(layerInterface.?, "setPosition", .{ Inheritance.plus(Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  }), Inheritance.call(layerInterface.?, "getWidth", .{  })) + 50, y, Inheritance.call(layerInterface.?, "getZP", .{  }) });
                 self.firedIndex = 0;
-                self.firingX = Inheritance.plus(self.displayInfoSingleton.?.getLastHalfWidth(), Inheritance.call(MyRandomFactory.getInstance().?, "getNextInt", .{ self.displayInfoSingleton.?.getLastHalfWidth() }));
+                self.firingX = Inheritance.plus(Inheritance.call(self.displayInfoSingleton.?, "getLastHalfWidth", .{  }), Inheritance.call(MyRandomFactory.getInstance().?, "getNextInt", .{ Inheritance.call(self.displayInfoSingleton.?, "getLastHalfWidth", .{  }) }));
                 _ = Inheritance.call(self.secondaryPlayerQueue.?, "add", .{ self.sound });
             }
-            if (currentOwnerLayerX < self.firingX and Inheritance.arithmetic(.greater, currentOwnerLayerX, -Inheritance.receiver(layerInterface.?, "getWidth").getWidth())) {
+            if (currentOwnerLayerX < self.firingX and Inheritance.arithmetic(.greater, currentOwnerLayerX, -Inheritance.call(layerInterface.?, "getWidth", .{  }))) {
                 _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N67274: { Inheritance.clinit(Canvas); break :jclinit_N67274 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
                 const gameLayerManager: ?*AllBinaryGameLayerManager = Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.cast(?*AllBinaryGameLayerManager, allBinaryLayerManager));
-                var FIRE: i32 = (Inheritance.receiverOf(Inheritance.receiver(gameLayerManager.?, "getGameInfo").getGameInfo().?, "getCurrentLevel").getCurrentLevel() + 12) >> @intCast(2);
+                var FIRE: i32 = (Inheritance.call(Inheritance.call(gameLayerManager.?, "getGameInfo", .{  }).?, "getCurrentLevel", .{  }) + 12) >> @intCast(2);
                 if (FIRE > self.MAX_FIRE) {
                     FIRE = self.MAX_FIRE;
                 }

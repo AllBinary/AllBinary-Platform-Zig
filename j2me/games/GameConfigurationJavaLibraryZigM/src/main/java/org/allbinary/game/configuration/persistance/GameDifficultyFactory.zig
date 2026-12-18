@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const GameDifficultyFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.persistance.GameDifficultyFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     level: i32 = 0,
     var instance: ?*GameDifficultyFactory = null;
 

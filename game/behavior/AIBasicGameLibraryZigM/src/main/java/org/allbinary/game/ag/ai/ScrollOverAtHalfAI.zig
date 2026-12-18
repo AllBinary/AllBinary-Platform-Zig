@@ -49,23 +49,23 @@ pub const ScrollOverAtHalfAI = struct {
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-        const x: i32 = Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP();
-        const y: i32 = Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP();
-        const halfWidth: i32 = Inheritance.receiver(ownerLayerInterface.?, "getHalfWidth").getHalfWidth();
-        const halfHeight: i32 = Inheritance.receiver(ownerLayerInterface.?, "getHalfHeight").getHalfHeight();
+        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
+        const x: i32 = Inheritance.call(ownerLayerInterface.?, "getXP", .{  });
+        const y: i32 = Inheritance.call(ownerLayerInterface.?, "getYP", .{  });
+        const halfWidth: i32 = Inheritance.call(ownerLayerInterface.?, "getHalfWidth", .{  });
+        const halfHeight: i32 = Inheritance.call(ownerLayerInterface.?, "getHalfHeight", .{  });
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        if (Inheritance.arithmetic(.greater, x, Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), halfWidth))) {
-            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ halfWidth + 1, y, Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
+        if (Inheritance.arithmetic(.greater, x, Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), halfWidth))) {
+            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ halfWidth + 1, y, Inheritance.call(ownerLayerInterface.?, "getZP", .{  }) });
         }
-        if (Inheritance.arithmetic(.greater, y, Inheritance.arithmetic(.subtract, displayInfo.?.getLastHeight(), halfHeight))) {
-            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, halfHeight + 1, Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
+        if (Inheritance.arithmetic(.greater, y, Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), halfHeight))) {
+            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, halfHeight + 1, Inheritance.call(ownerLayerInterface.?, "getZP", .{  }) });
         }
         if (x < -halfWidth) {
-            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), halfWidth), y, Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
+            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), halfWidth), y, Inheritance.call(ownerLayerInterface.?, "getZP", .{  }) });
         }
         if (y < -halfHeight) {
-            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, Inheritance.arithmetic(.subtract, displayInfo.?.getLastHeight(), halfHeight), Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
+            _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), halfHeight), Inheritance.call(ownerLayerInterface.?, "getZP", .{  }) });
         }
     }
 };

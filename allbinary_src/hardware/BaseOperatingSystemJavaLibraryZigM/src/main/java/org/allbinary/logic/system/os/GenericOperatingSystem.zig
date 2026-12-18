@@ -29,7 +29,9 @@ const SystemProperties = @import("org/allbinary/logic/system/os/SystemProperties
 pub const GenericOperatingSystem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.os.GenericOperatingSystem";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ OperatingSystemInterface };
+    jdynamic: ?Object = null,
     osName: ?*String = null,
     osArch: ?*String = null,
     osVersion: ?*String = null,
@@ -60,20 +62,20 @@ pub const GenericOperatingSystem = struct {
         const systemProperties: ?*SystemProperties = Inheritance.upcast(?*SystemProperties, SystemProperties.getInstance());
         const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
         const EMPTY_STRING: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
-        if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ systemProperties.?.getName() })) {
+        if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.call(systemProperties.?, "getName", .{  }) })) {
             this.osName = EMPTY_STRING;
         } else {
-            this.osName = Inheritance.upcast(@TypeOf(this.osName), systemProperties.?.getName());
+            this.osName = Inheritance.upcast(@TypeOf(this.osName), Inheritance.call(systemProperties.?, "getName", .{  }));
         }
-        if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ systemProperties.?.getArch() })) {
+        if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.call(systemProperties.?, "getArch", .{  }) })) {
             this.osArch = EMPTY_STRING;
         } else {
-            this.osArch = Inheritance.upcast(@TypeOf(this.osArch), systemProperties.?.getArch());
+            this.osArch = Inheritance.upcast(@TypeOf(this.osArch), Inheritance.call(systemProperties.?, "getArch", .{  }));
         }
-        if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ systemProperties.?.getVersion() })) {
+        if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.call(systemProperties.?, "getVersion", .{  }) })) {
             this.osVersion = EMPTY_STRING;
         } else {
-            this.osVersion = Inheritance.upcast(@TypeOf(this.osVersion), systemProperties.?.getVersion());
+            this.osVersion = Inheritance.upcast(@TypeOf(this.osVersion), Inheritance.call(systemProperties.?, "getVersion", .{  }));
         }
     }
     
@@ -131,13 +133,13 @@ pub const GenericOperatingSystem = struct {
         const NEW_LINE: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(CommonSeps.getInstance().?, "NEW_LINE").*);
         const osBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(osBuffer.?, "append", .{ String.literal("Operating System Info: \n") });
-        _ = Inheritance.call(osBuffer.?, "append", .{ self.getName() });
+        _ = Inheritance.call(osBuffer.?, "append", .{ Inheritance.call(self, "getName", .{  }) });
         _ = Inheritance.call(osBuffer.?, "append", .{ NEW_LINE });
-        _ = Inheritance.call(osBuffer.?, "append", .{ self.getArch() });
+        _ = Inheritance.call(osBuffer.?, "append", .{ Inheritance.call(self, "getArch", .{  }) });
         _ = Inheritance.call(osBuffer.?, "append", .{ NEW_LINE });
-        _ = Inheritance.call(osBuffer.?, "append", .{ self.getVersion() });
+        _ = Inheritance.call(osBuffer.?, "append", .{ Inheritance.call(self, "getVersion", .{  }) });
         _ = Inheritance.call(osBuffer.?, "append", .{ NEW_LINE });
-        _ = Inheritance.call(osBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.getCharacterSet() }) });
+        _ = Inheritance.call(osBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(self, "getCharacterSet", .{  }) }) });
         _ = Inheritance.call(osBuffer.?, "append", .{ NEW_LINE });
         return Inheritance.upcast(?*String, Object.toString(Object.of(osBuffer)));
     }

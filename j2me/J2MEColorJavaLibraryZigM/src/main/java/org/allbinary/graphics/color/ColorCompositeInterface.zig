@@ -52,11 +52,11 @@ pub const ColorCompositeInterface = struct {
             }
             fn getBasicColorP(interface_pointer: *anyopaque) ?*BasicColor {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicColor, Inheritance.receiver(implementation, "getBasicColorP").getBasicColorP());
+                return Inheritance.upcast(?*BasicColor, Inheritance.call(implementation, "getBasicColorP", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = BasicColorCompositeSetterInterface.of(object).?.*, .toStringFn = Methods.toString, .getBasicColorPFn = Methods.getBasicColorP };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = BasicColorCompositeSetterInterface.of(object).?.*, .toStringFn = Methods.toString, .getBasicColorPFn = Methods.getBasicColorP };
         return this;
     }
 };

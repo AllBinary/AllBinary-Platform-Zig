@@ -48,11 +48,11 @@ pub const VehiclePropertiesCompositeInterface = struct {
             }
             fn getVehicleProperties(interface_pointer: *anyopaque) ?*VehicleProperties {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*VehicleProperties, Inheritance.receiver(implementation, "getVehicleProperties").getVehicleProperties());
+                return Inheritance.upcast(?*VehicleProperties, Inheritance.call(implementation, "getVehicleProperties", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getVehiclePropertiesFn = Methods.getVehicleProperties };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getVehiclePropertiesFn = Methods.getVehicleProperties };
         return this;
     }
 };

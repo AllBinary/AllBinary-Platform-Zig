@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AbFileSystem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.AbFileSystem";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     var instance: ?*AbFileSystem = null;
@@ -86,7 +88,7 @@ pub const AbFileSystem = struct {
     pub fn isDirectoryOrFile(self: *Self, path: ?*String) bool {
         _ = &self;
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ path });
-        return file.?.isDirectory() or file.?.isFile();
+        return Inheritance.call(file.?, "isDirectory", .{  }) or Inheritance.call(file.?, "isFile", .{  });
     }
     
 
@@ -99,16 +101,16 @@ pub const AbFileSystem = struct {
     pub fn getFilesAsStringArrayForPath(self: *Self, currentDirPath: ?*String) []?*String {
         _ = &self;
         const file: ?*File = Inheritance.callStatic(File, "create1", .{ currentDirPath });
-        if (file.?.exists()) {
-            return file.?.list();
+        if (Inheritance.call(file.?, "exists", .{  })) {
+            return Inheritance.call(file.?, "list", .{  });
         } else {
-            return Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
+            return Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  });
         }
     }
     
 
     pub fn readAsString(self: *Self, fileName: ?*String) ?*String {
-        const bytes: []i8 = array_N66437: { const array_N66437_array = allocator.alloc(i8, @intCast(1000000)) catch unreachable; @memset(array_N66437_array, 0); break :array_N66437 array_N66437_array; };
+        const bytes: []i8 = array_N66437: { const array_N66437_array = Inheritance.allocateArray(i8, @intCast(1000000)) catch unreachable; @memset(array_N66437_array, 0); break :array_N66437 array_N66437_array; };
         return Inheritance.upcast(?*String, Inheritance.call(self, "readAsString", .{ fileName, bytes }));
     }
     
@@ -137,7 +139,7 @@ pub const AbFileSystem = struct {
         { // try
             if (!Object.isNull(closeable)) {
                 const inputStream: ?*InputStream = Inheritance.upcast(?*InputStream, (Inheritance.cast(?*InputStream, closeable)));
-                _ = inputStream.?.close();
+                _ = Inheritance.call(inputStream.?, "close", .{  });
             }
             return true;
         }

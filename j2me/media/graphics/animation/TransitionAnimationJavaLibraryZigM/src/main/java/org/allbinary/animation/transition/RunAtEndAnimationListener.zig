@@ -24,7 +24,9 @@ const Runnable = @import("java/lang/Runnable.zig").Runnable;
 pub const RunAtEndAnimationListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.transition.RunAtEndAnimationListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationListenerInterface };
+    jdynamic: ?Object = null,
     runnable: ?*Runnable = null,
     // Implements AnimationListenerInterface
 

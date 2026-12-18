@@ -30,6 +30,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RawKeyEventHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.event.RawKeyEventHandler";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     eventListenerInterfaceList: ?*BasicArrayList = null,
     var instance: ?*RawKeyEventHandler = null;
@@ -92,7 +94,7 @@ pub const RawKeyEventHandler = struct {
 
     pub fn addListeners(self: *Self, vector: ?*BasicArrayList) void {
         var eventListenerInterface: ?*RawKeyEventListener = null;
-        const size: i32 = vector.?.size();
+        const size: i32 = Inheritance.call(vector.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -131,7 +133,7 @@ pub const RawKeyEventHandler = struct {
     pub fn fireEvent(self: *Self, keyCode: i32, deviceId: i32, repeated: bool) void {
         var eventListenerInterface: ?*RawKeyEventListener = null;
         var index: i32 = 0;
-        while (index < self.eventListenerInterfaceList.?.size()) {
+        while (index < Inheritance.call(self.eventListenerInterfaceList.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*RawKeyEventListener, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index })));
                 _ = Inheritance.call(self, "process", .{ keyCode, deviceId, repeated, eventListenerInterface });
@@ -159,10 +161,10 @@ pub const RawKeyEventHandler = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ RawKeyEventHandler.TOTAL_LISTENERS });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.eventListenerInterfaceList.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.eventListenerInterfaceList.?, "size", .{  }) });
         var eventListenerInterface: ?*RawKeyEventListener = null;
         var index: i32 = 0;
-        while (index < self.eventListenerInterfaceList.?.size()) {
+        while (index < Inheritance.call(self.eventListenerInterfaceList.?, "size", .{  })) {
             { // try
                 eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*RawKeyEventListener, Inheritance.call(self.eventListenerInterfaceList.?, "get", .{ index })));
                 _ = Inheritance.call(stringBuffer.?, "append", .{ RawKeyEventHandler.LISTENER_LABEL });

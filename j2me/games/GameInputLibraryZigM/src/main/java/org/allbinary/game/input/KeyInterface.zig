@@ -78,7 +78,7 @@ pub const KeyInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .keyPressedFn = Methods.keyPressed, .keyReleasedFn = Methods.keyReleased, .keyPressedByDeviceFn = Methods.keyPressedByDevice, .keyReleasedByDeviceFn = Methods.keyReleasedByDevice };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .keyPressedFn = Methods.keyPressed, .keyReleasedFn = Methods.keyReleased, .keyPressedByDeviceFn = Methods.keyPressedByDevice, .keyReleasedByDeviceFn = Methods.keyReleasedByDevice };
         return this;
     }
 };

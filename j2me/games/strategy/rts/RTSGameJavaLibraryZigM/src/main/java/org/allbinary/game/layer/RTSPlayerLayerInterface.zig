@@ -83,11 +83,11 @@ pub const RTSPlayerLayerInterface = struct {
             }
             fn getCapital(interface_pointer: *anyopaque) ?*Capital {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Capital, Inheritance.receiver(implementation, "getCapital").getCapital());
+                return Inheritance.upcast(?*Capital, Inheritance.call(implementation, "getCapital", .{  }));
             }
             fn getRTSFormInput(interface_pointer: *anyopaque) ?*RTSFormInput {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*RTSFormInput, Inheritance.receiver(implementation, "getRTSFormInput").getRTSFormInput());
+                return Inheritance.upcast(?*RTSFormInput, Inheritance.call(implementation, "getRTSFormInput", .{  }));
             }
             fn add(interface_pointer: *anyopaque, sound: ?*Sound) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -95,15 +95,15 @@ pub const RTSPlayerLayerInterface = struct {
             }
             fn getPlayerOwnedRTSLayers(interface_pointer: *anyopaque) ?*PlayerOwnedRTSLayers {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PlayerOwnedRTSLayers, Inheritance.receiver(implementation, "getPlayerOwnedRTSLayers").getPlayerOwnedRTSLayers());
+                return Inheritance.upcast(?*PlayerOwnedRTSLayers, Inheritance.call(implementation, "getPlayerOwnedRTSLayers", .{  }));
             }
             fn implmentsArtificialIntelligenceCompositeInterface(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface();
+                return Inheritance.call(implementation, "implmentsArtificialIntelligenceCompositeInterface", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = GameNotificationHudCompositeInterface.of(object).?.*, .base2 = BuildMenuCompositeInterface.of(object).?.*, .base3 = PlayerGameInputCompositeInterface.of(object).?.*, .base4 = DestroyedEventListenerInterface.of(object).?.*, .base5 = TickableInterface.of(object).?.*, .base6 = PathFindingLayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getCapitalFn = Methods.getCapital, .getRTSFormInputFn = Methods.getRTSFormInput, .addFn = Methods.add, .getPlayerOwnedRTSLayersFn = Methods.getPlayerOwnedRTSLayers, .implmentsArtificialIntelligenceCompositeInterfaceFn = Methods.implmentsArtificialIntelligenceCompositeInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = GameNotificationHudCompositeInterface.of(object).?.*, .base2 = BuildMenuCompositeInterface.of(object).?.*, .base3 = PlayerGameInputCompositeInterface.of(object).?.*, .base4 = DestroyedEventListenerInterface.of(object).?.*, .base5 = TickableInterface.of(object).?.*, .base6 = PathFindingLayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getCapitalFn = Methods.getCapital, .getRTSFormInputFn = Methods.getRTSFormInput, .addFn = Methods.add, .getPlayerOwnedRTSLayersFn = Methods.getPlayerOwnedRTSLayers, .implmentsArtificialIntelligenceCompositeInterfaceFn = Methods.implmentsArtificialIntelligenceCompositeInterface };
         return this;
     }
 };

@@ -50,31 +50,31 @@ pub const RandomPatrolAI = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ hashtable, ownerLayerInterface, gameInput });
         this.initFields();
-        _ = this.updateRandomDistance();
+        _ = Inheritance.call(this, "updateRandomDistance", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateRandomDistance(self: *Self) void {
-        Inheritance.fieldPointer(self, "currentDistance").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "currentDistance").*), Inheritance.call(MyRandomFactory.getInstance().?, "getAbsoluteNextInt", .{ Inheritance.receiverOf(Inheritance.fieldPointer(self, "maxDistance").*.?, "intValue").intValue() }));
+        Inheritance.fieldPointer(self, "currentDistance").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "currentDistance").*), Inheritance.call(MyRandomFactory.getInstance().?, "getAbsoluteNextInt", .{ Inheritance.call(Inheritance.fieldPointer(self, "maxDistance").*.?, "intValue", .{  }) }));
     }
     
 
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = Inheritance.receiver(&self.base, "update").update();
+        _ = Inheritance.callSuper(&self.base, "update", .{  });
         _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ Inheritance.fieldPointer(self, "keyDirection").* });
         if (self.changedDirection) {
             _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66149: { Inheritance.clinit(Canvas); break :jclinit_N66149 Inheritance.Declaring(Canvas, "KEY_NUM1").KEY_NUM1; }) });
-            _ = self.updateRandomDistance();
+            _ = Inheritance.call(self, "updateRandomDistance", .{  });
             self.changedDirection = false;
         }
     }
     
 
     pub fn nextDirection(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "nextDirection").nextDirection();
+        _ = Inheritance.callSuper(&self.base, "nextDirection", .{  });
         self.changedDirection = true;
     }
 };

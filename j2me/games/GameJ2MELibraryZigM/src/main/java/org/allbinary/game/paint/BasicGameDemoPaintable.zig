@@ -62,7 +62,7 @@ pub const BasicGameDemoPaintable = struct {
 
     pub fn setState(self: *Self, state: i32) void {
         if (state == 0) {
-            _ = Inheritance.call(self, "setCurrentStatePaintable", .{ self.getMainDemoStatePaintable() });
+            _ = Inheritance.call(self, "setCurrentStatePaintable", .{ Inheritance.call(self, "getMainDemoStatePaintable", .{  }) });
         } else if (state == 1) {
             _ = Inheritance.call(self, "setCurrentStatePaintable", .{ self.helpPaintableInterface });
         } else {
@@ -72,7 +72,7 @@ pub const BasicGameDemoPaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(self.getCurrentStatePaintable().?, "paint", .{ graphics });
+        _ = Inheritance.call(Inheritance.call(self, "getCurrentStatePaintable", .{  }).?, "paint", .{ graphics });
     }
     
 

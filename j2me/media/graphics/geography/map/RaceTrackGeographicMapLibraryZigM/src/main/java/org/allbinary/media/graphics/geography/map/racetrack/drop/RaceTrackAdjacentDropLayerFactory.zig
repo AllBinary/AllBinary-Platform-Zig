@@ -26,6 +26,8 @@ const LayerInterfaceFactoryInterface = @import("org/allbinary/layer/LayerInterfa
 pub const RaceTrackAdjacentDropLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropLayerFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
     var DROP_LAYER_FACTORY: ?*RaceTrackAdjacentDropLayerFactory = null;
@@ -35,10 +37,19 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
         DROP_LAYER_FACTORY = RaceTrackAdjacentDropLayerFactory.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -64,7 +75,7 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 
@@ -75,7 +86,7 @@ pub const RaceTrackAdjacentDropLayerFactory = struct {
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.list.?.size();
+        return Inheritance.call(self.list.?, "size", .{  });
     }
     
 

@@ -24,7 +24,9 @@ const TestInputInterface = @import("org/allbinary/game/input/TestInputInterface.
 pub const TestInputExample = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.TestInputExample";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ TestInputInterface };
+    jdynamic: ?Object = null,
     testValue: i32 = 0,
     // Implements TestInputInterface
 

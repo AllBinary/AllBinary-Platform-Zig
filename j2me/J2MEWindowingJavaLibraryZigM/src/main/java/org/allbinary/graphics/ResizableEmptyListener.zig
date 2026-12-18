@@ -23,7 +23,9 @@ const ResizableListenerInterface = @import("org/allbinary/graphics/ResizableList
 pub const ResizableEmptyListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.ResizableEmptyListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ResizableListenerInterface };
+    jdynamic: ?Object = null,
     // Implements ResizableListenerInterface
 
     pub fn create() *Self {

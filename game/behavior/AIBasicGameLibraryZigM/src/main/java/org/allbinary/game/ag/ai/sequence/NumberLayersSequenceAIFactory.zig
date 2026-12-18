@@ -26,6 +26,8 @@ const NumberLayersSequenceAI = @import("org/allbinary/game/ag/ai/sequence/Number
 pub const NumberLayersSequenceAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.sequence.NumberLayersSequenceAIFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

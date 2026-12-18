@@ -77,9 +77,9 @@ pub const PickupLayerCircularStaticPool = struct {
 
     // throws Exception
     pub fn getInstanceXYZ(self: *Self, pickedUpLayerInterfaceFactoryInterface: ?*PickedUpLayerInterfaceFactoryInterface, x: i32, y: i32, z: i32) ?*PickedUpLayerInterface {
-        const pickupLayer: ?*PickupLayer = Inheritance.upcast(?*PickupLayer, Inheritance.cast(?*PickupLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const pickupLayer: ?*PickupLayer = Inheritance.upcast(?*PickupLayer, Inheritance.cast(?*PickupLayer, Inheritance.call(self, "getNextInstance", .{  })));
         _ = Inheritance.call(pickupLayer.?, "initXYZ", .{ x, y, z });
-        _ = Inheritance.call(pickupLayer.?, "init", .{ pickedUpLayerInterfaceFactoryInterface, pickedUpLayerInterfaceFactoryInterface.?.getAnimationInterface() });
+        _ = Inheritance.call(pickupLayer.?, "init", .{ pickedUpLayerInterfaceFactoryInterface, Inheritance.call(pickedUpLayerInterfaceFactoryInterface.?, "getAnimationInterface", .{  }) });
         return Inheritance.upcast(?*PickedUpLayerInterface, Inheritance.upcast(?*PickedUpLayerInterface, pickupLayer));
     }
 };

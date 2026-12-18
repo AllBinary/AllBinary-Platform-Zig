@@ -12,6 +12,7 @@ const OpenGLProcessor = @import("org/allbinary/graphics/opengles/OpenGLProcessor
 pub const ShaderOpenGLProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.ShaderOpenGLProcessor";
+    pub const java_numeric_methods = .{ .{ "process0", "process0" }, .{ "process1", "process1" }, .{ "process2", "process2" }, .{ "process3", "process3" }, };
     base: OpenGLProcessor = undefined,
     
 

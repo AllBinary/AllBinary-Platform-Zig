@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TouchScreenFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchScreenFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     touch: bool = false,
     multiTouch: bool = false,
@@ -137,13 +139,13 @@ pub const TouchScreenFactory = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("TouchScreen: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isTouch() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(self, "isTouch", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" MultiTouch: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isMultiTouch() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(self, "isMultiTouch", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Distinct MultiTouch: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isMultiTouchDistinct() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(self, "isMultiTouchDistinct", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" TouchScreenType: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.getTouchScreenType() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(self, "getTouchScreenType", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

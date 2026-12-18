@@ -53,15 +53,15 @@ pub const IntermissionCompositeInterface = struct {
             }
             fn getStartIntermissionInterface(interface_pointer: *anyopaque) ?*IntermissionInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*IntermissionInterface, Inheritance.receiver(implementation, "getStartIntermissionInterface").getStartIntermissionInterface());
+                return Inheritance.upcast(?*IntermissionInterface, Inheritance.call(implementation, "getStartIntermissionInterface", .{  }));
             }
             fn getEndLevelIntermissionInterface(interface_pointer: *anyopaque) ?*IntermissionInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*IntermissionInterface, Inheritance.receiver(implementation, "getEndLevelIntermissionInterface").getEndLevelIntermissionInterface());
+                return Inheritance.upcast(?*IntermissionInterface, Inheritance.call(implementation, "getEndLevelIntermissionInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getStartIntermissionInterfaceFn = Methods.getStartIntermissionInterface, .getEndLevelIntermissionInterfaceFn = Methods.getEndLevelIntermissionInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getStartIntermissionInterfaceFn = Methods.getStartIntermissionInterface, .getEndLevelIntermissionInterfaceFn = Methods.getEndLevelIntermissionInterface };
         return this;
     }
 };

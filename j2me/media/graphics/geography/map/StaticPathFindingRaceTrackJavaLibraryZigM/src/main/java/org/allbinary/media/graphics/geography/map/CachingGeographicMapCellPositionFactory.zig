@@ -53,7 +53,7 @@ pub const CachingGeographicMapCellPositionFactory = struct {
         const cellPositionKey: ?*String = Inheritance.upcast(?*String, Inheritance.callStatic(CellPosition, "toStringColRow", .{ i_column, i_row }));
         var cellPositionCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(hashtable.?, "get", .{ cellPositionKey }));
         if (Object.isNull(cellPositionCanBeNull)) {
-            cellPositionCanBeNull = Inheritance.upcast(@TypeOf(cellPositionCanBeNull), Inheritance.call(Inheritance.fieldPointer(self, "geographicMapCellPositionFactoryInterface").*.?, "getInstance", .{ Inheritance.fieldPointer(self, "geographicMapInterface").*, i_column, i_row, Inheritance.receiver(self, "getColumns").getColumns(), Inheritance.receiver(self, "getRows").getRows(), width, height }));
+            cellPositionCanBeNull = Inheritance.upcast(@TypeOf(cellPositionCanBeNull), Inheritance.call(Inheritance.fieldPointer(self, "geographicMapCellPositionFactoryInterface").*.?, "getInstance", .{ Inheritance.fieldPointer(self, "geographicMapInterface").*, i_column, i_row, Inheritance.call(self, "getColumns", .{  }), Inheritance.call(self, "getRows", .{  }), width, height }));
             Inheritance.fieldPointer(self, "geographicMapCellPositionArray").*[@intCast(i_row)][@intCast(i_column)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "geographicMapCellPositionArray").*[@intCast(i_row)][@intCast(i_column)]), Inheritance.cast(?*GeographicMapCellPosition, cellPositionCanBeNull));
             _ = Inheritance.call(hashtable.?, "put", .{ cellPositionKey, cellPositionCanBeNull });
         }

@@ -49,11 +49,11 @@ pub const ViewPositionFactoryInterface = struct {
             }
             fn getInstance(interface_pointer: *anyopaque) ?*ViewPositionBase {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(implementation, "getInstance").getInstance());
+                return Inheritance.upcast(?*ViewPositionBase, Inheritance.call(implementation, "getInstance", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
         return this;
     }
 };

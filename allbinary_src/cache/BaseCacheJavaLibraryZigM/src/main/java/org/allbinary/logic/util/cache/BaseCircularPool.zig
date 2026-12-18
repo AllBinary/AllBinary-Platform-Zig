@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseCircularPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.cache.BaseCircularPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     circularIndexUtil: ?*CircularIndexUtil = null,
     OBJECT_ARRAY: []?Object = &.{},
 
@@ -56,19 +58,19 @@ pub const BaseCircularPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const anyType: ?Object = Inheritance.upcast(?Object, self.OBJECT_ARRAY[@intCast(self.circularIndexUtil.?.getIndex())]);
-        _ = self.circularIndexUtil.?.next();
+        const anyType: ?Object = Inheritance.upcast(?Object, self.OBJECT_ARRAY[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]);
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
         return Inheritance.upcast(?Object, anyType);
     }
     
 
     pub fn init(self: *Self, allBinaryObjectFactoryInterface: ?*AllBinaryObjectFactoryInterface) void {
         _ = Inheritance.call(self.circularIndexUtil.?, "setIndex", .{ 0 });
-        const size: i32 = self.circularIndexUtil.?.getSize();
+        const size: i32 = Inheritance.call(self.circularIndexUtil.?, "getSize", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            self.OBJECT_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(self.OBJECT_ARRAY[@intCast(index)]), allBinaryObjectFactoryInterface.?.getInstance());
+            self.OBJECT_ARRAY[@intCast(index)] = Inheritance.upcast(@TypeOf(self.OBJECT_ARRAY[@intCast(index)]), Inheritance.call(allBinaryObjectFactoryInterface.?, "getInstance", .{  }));
             }
         }
     }

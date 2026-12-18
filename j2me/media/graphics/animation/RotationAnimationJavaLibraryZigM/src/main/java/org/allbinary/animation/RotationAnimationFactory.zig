@@ -32,7 +32,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RotationAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.RotationAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     totalAngle: i16 = 0,
     angleIncrement: i16 = 0,
     // Implements AnimationInterfaceFactoryInterface
@@ -47,7 +49,7 @@ pub const RotationAnimationFactory = struct {
 
     pub fn createFactory() ?*RotationAnimationFactory {
         const totalAngle: i16 = Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*;
-        return Inheritance.callStatic(RotationAnimationFactory, "create2", .{ totalAngle, Inheritance.number(i16, (@divTrunc(totalAngle, Inheritance.receiverOf(GameConfigurationCentral.getInstance().?, "getGameControlFidelity").getGameControlFidelity()))) });
+        return Inheritance.callStatic(RotationAnimationFactory, "create2", .{ totalAngle, Inheritance.number(i16, (@divTrunc(totalAngle, Inheritance.call(GameConfigurationCentral.getInstance().?, "getGameControlFidelity", .{  })))) });
     }
     
 

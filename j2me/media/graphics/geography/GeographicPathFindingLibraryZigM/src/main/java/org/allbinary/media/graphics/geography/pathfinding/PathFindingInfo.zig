@@ -28,7 +28,9 @@ const PathFindingNodeCostInfoFactoryBase = @import("org/allbinary/media/graphics
 pub const PathFindingInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PathFindingInfoInterface };
+    jdynamic: ?Object = null,
     pathFinder: ?*GeographicPathFinderBase = null,
     startPathFindingNodeList: ?*BasicArrayList = null,
     endPathFindingNodeList: ?*BasicArrayList = null,
@@ -38,13 +40,22 @@ pub const PathFindingInfo = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_PATH_FINDING_INFO = Inheritance.callStatic(PathFindingInfo, "create3", .{ (jclinit_N65690: { Inheritance.clinit(PathFindingNodeCostInfoFactoryBase); break :jclinit_N65690 Inheritance.Declaring(PathFindingNodeCostInfoFactoryBase, "NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE").NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE; }), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance(), Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance() });
+        NULL_PATH_FINDING_INFO = Inheritance.callStatic(PathFindingInfo, "create3", .{ (jclinit_N65690: { Inheritance.clinit(PathFindingNodeCostInfoFactoryBase); break :jclinit_N65690 Inheritance.Declaring(PathFindingNodeCostInfoFactoryBase, "NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE").NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE; }), Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }), Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }) });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

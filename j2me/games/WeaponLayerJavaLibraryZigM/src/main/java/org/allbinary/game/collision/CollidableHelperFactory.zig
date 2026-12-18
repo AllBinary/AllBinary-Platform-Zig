@@ -27,6 +27,8 @@ const SourceCollisionHelper = @import("org/allbinary/game/collision/SourceCollis
 pub const CollidableHelperFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.CollidableHelperFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

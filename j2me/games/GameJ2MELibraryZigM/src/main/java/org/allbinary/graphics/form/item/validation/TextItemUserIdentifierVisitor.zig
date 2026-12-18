@@ -55,7 +55,7 @@ pub const TextItemUserIdentifierVisitor = struct {
 
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, anyType));
-        if (value.?.length() < 2) {
+        if (Inheritance.call(value.?, "length", .{  }) < 2) {
             const charValue: u16 = Inheritance.call(value.?, "charAt", .{ 0 });
             const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
             if (Inheritance.call(stringValidationUtil.?, "isNumber", .{ value })) {

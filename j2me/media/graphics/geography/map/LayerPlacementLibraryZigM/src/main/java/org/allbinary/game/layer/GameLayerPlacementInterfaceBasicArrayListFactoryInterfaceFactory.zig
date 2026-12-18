@@ -57,11 +57,11 @@ pub const GameLayerPlacementInterfaceBasicArrayListFactoryInterfaceFactory = str
             }
             fn size(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "size").size();
+                return Inheritance.call(implementation, "size", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .sizeFn = Methods.size };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance, .sizeFn = Methods.size };
         return this;
     }
 };

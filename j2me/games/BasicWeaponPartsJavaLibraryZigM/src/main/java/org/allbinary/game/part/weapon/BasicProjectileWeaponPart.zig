@@ -66,7 +66,7 @@ pub const BasicProjectileWeaponPart = struct {
 
     // throws Exception
     pub fn processScore(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, angle: i16, otherAngle: i16, weaponProperties: ?*WeaponProperties, scoreableInterface: ?*ScoreableInterface) void {
-        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getX(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getY(), Inheritance.fieldPointer(self, "relativeRelationship").*.?.getZ(), Inheritance.number(i32, angle), Inheritance.number(i32, otherAngle), weaponProperties, scoreableInterface }));
+        const weaponLayer: ?*WeaponLayer = Inheritance.upcast(?*WeaponLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ Inheritance.call(self, "getOwnerLayerInterface", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getX", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getY", .{  }), Inheritance.call(Inheritance.fieldPointer(self, "relativeRelationship").*.?, "getZ", .{  }), Inheritance.number(i32, angle), Inheritance.number(i32, otherAngle), weaponProperties, scoreableInterface }));
         _ = Inheritance.call(allbinaryLayerManager.?, "append", .{ weaponLayer });
     }
 };

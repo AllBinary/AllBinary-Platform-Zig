@@ -53,7 +53,7 @@ pub const LockedUtilInterface = struct {
             }
             fn isLocked(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isLocked").isLocked();
+                return Inheritance.call(implementation, "isLocked", .{  });
             }
             fn isLockedFeature(interface_pointer: *anyopaque, lockableFeatrue: ?*LockableFeature) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -61,7 +61,7 @@ pub const LockedUtilInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .isLockedFn = Methods.isLocked, .isLockedFeatureFn = Methods.isLockedFeature };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .isLockedFn = Methods.isLocked, .isLockedFeatureFn = Methods.isLockedFeature };
         return this;
     }
 };

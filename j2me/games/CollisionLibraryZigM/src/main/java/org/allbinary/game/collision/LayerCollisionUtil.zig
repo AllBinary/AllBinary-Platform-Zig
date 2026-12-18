@@ -29,6 +29,8 @@ const CollisionThreedProcessor = @import("org/allbinary/game/collision/Collision
 pub const LayerCollisionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.collision.LayerCollisionUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     collisionProcessor: ?*CollisionProcessor = null,
     var instance: ?*LayerCollisionUtil = null;
 
@@ -78,7 +80,7 @@ pub const LayerCollisionUtil = struct {
         this.initFields();
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const gameFeatureFactory: ?*GameFeatureFactory = Inheritance.upcast(?*GameFeatureFactory, GameFeatureFactory.getInstance());
-        if (Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed() and !Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "COLLISIONS_FORCED_TWO_DIMENSIONAL").* })) {
+        if (Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  }) and !Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(gameFeatureFactory.?, "COLLISIONS_FORCED_TWO_DIMENSIONAL").* })) {
             this.collisionProcessor = Inheritance.upcast(@TypeOf(this.collisionProcessor), CollisionThreedProcessor.create());
         } else {
             this.collisionProcessor = Inheritance.upcast(@TypeOf(this.collisionProcessor), Collision2DProcessor.create());

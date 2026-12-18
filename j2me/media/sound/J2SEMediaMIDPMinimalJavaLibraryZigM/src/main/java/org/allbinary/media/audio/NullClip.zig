@@ -34,13 +34,15 @@ const NullJ2SEControl = @import("org/allbinary/media/audio/NullJ2SEControl.zig")
 pub const NullClip = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.NullClip";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Clip };
+    jdynamic: ?Object = null,
     // Implements Clip
     pub var NULL_CONTROL: ?*NullJ2SEControl = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_CONTROL = Inheritance.callStatic(NullJ2SEControl, "create1", .{ (jclinit_N65896: { Inheritance.clinit(BooleanControl); break :jclinit_N65896 BooleanControl.Type; }).MUTE });
+        NULL_CONTROL = Inheritance.callStatic(NullJ2SEControl, "create1", .{ (jclinit_N65900: { Inheritance.clinit(BooleanControl); break :jclinit_N65900 BooleanControl.Type; }).MUTE });
     }
 
     var jclinit_state: u8 = 0;
@@ -161,7 +163,7 @@ pub const NullClip = struct {
 
     pub fn getFormat(self: *Self) ?*AudioFormat {
         _ = &self;
-        return Inheritance.upcast(?*AudioFormat, Inheritance.upcast(?*AudioFormat, (jclinit_N66632: { Inheritance.clinit(NullAudioFormat); break :jclinit_N66632 Inheritance.Declaring(NullAudioFormat, "NULL_AUDIO_FORMAT").NULL_AUDIO_FORMAT; })));
+        return Inheritance.upcast(?*AudioFormat, Inheritance.upcast(?*AudioFormat, (jclinit_N66636: { Inheritance.clinit(NullAudioFormat); break :jclinit_N66636 Inheritance.Declaring(NullAudioFormat, "NULL_AUDIO_FORMAT").NULL_AUDIO_FORMAT; })));
     }
     
 
@@ -202,7 +204,7 @@ pub const NullClip = struct {
     
 
     pub fn getLineInfo(self: *Self) ?*Info {
-        return Inheritance.callStatic(Info, "create2", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))), (jclinit_N66987: { Inheritance.clinit(NullAudioFormat); break :jclinit_N66987 Inheritance.Declaring(NullAudioFormat, "NULL_AUDIO_FORMAT").NULL_AUDIO_FORMAT; }) });
+        return Inheritance.callStatic(Info, "create2", .{ @as(?*anyopaque, @ptrCast(@constCast(Object.of(self).?.class))), (jclinit_N66991: { Inheritance.clinit(NullAudioFormat); break :jclinit_N66991 Inheritance.Declaring(NullAudioFormat, "NULL_AUDIO_FORMAT").NULL_AUDIO_FORMAT; }) });
     }
     
 
@@ -225,7 +227,7 @@ pub const NullClip = struct {
 
     pub fn getControls(self: *Self) []?*Control {
         _ = &self;
-        return array_N67170: { const array_N67170_array = allocator.alloc(?*Control, @intCast(0)) catch unreachable; @memset(array_N67170_array, null); break :array_N67170 array_N67170_array; };
+        return array_N67174: { const array_N67174_array = Inheritance.allocateArray(?*Control, @intCast(0)) catch unreachable; @memset(array_N67174_array, null); break :array_N67174 array_N67174_array; };
     }
     
 

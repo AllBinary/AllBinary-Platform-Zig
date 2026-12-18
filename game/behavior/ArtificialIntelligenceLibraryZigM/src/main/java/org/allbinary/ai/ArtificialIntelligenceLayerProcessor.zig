@@ -51,14 +51,14 @@ pub const ArtificialIntelligenceLayerProcessor = struct {
         _ = index;
         _ = &self;
         const artificialIntelligenceCompositeInterface: ?*ArtificialIntelligenceCompositeInterface = Inheritance.upcast(?*ArtificialIntelligenceCompositeInterface, Inheritance.cast(?*ArtificialIntelligenceCompositeInterface, layerInterface));
-        _ = Inheritance.call(artificialIntelligenceCompositeInterface.?.getArtificialIntelligenceInterface().?, "processAI", .{ allBinaryLayerManager });
+        _ = Inheritance.call(Inheritance.call(artificialIntelligenceCompositeInterface.?, "getArtificialIntelligenceInterface", .{  }).?, "processAI", .{ allBinaryLayerManager });
     }
     
 
     // throws Exception
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.receiver(layerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+        if (Inheritance.call(layerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
             return true;
         } else {
             return false;

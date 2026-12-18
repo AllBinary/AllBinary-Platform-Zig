@@ -49,11 +49,11 @@ pub const DemoGameMidletJs = struct {
             }
             fn createDemoGameCanvasRunnableInterface(interface_pointer: *anyopaque) ?*GameCanvasRunnableInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GameCanvasRunnableInterface, Inheritance.receiver(implementation, "createDemoGameCanvasRunnableInterface").createDemoGameCanvasRunnableInterface());
+                return Inheritance.upcast(?*GameCanvasRunnableInterface, Inheritance.call(implementation, "createDemoGameCanvasRunnableInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .createDemoGameCanvasRunnableInterfaceFn = Methods.createDemoGameCanvasRunnableInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .createDemoGameCanvasRunnableInterfaceFn = Methods.createDemoGameCanvasRunnableInterface };
         return this;
     }
 };

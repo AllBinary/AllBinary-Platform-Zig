@@ -63,7 +63,7 @@ pub const PathFindingNodeCostInfoFactoryBaseInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .create_MethodFn = Methods.create_Method, .getTotalCostFn = Methods.getTotalCost };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .create_MethodFn = Methods.create_Method, .getTotalCostFn = Methods.getTotalCost };
         return this;
     }
 };

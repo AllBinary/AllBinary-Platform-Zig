@@ -26,7 +26,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullInputMappingEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.mapping.event.NullInputMappingEventListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ InputMappingEventListenerInterface };
+    jdynamic: ?Object = null,
     // Implements InputMappingEventListenerInterface
     pub var NULL_INPUT_MAPPING_EVENT_LISTENER: ?*NullInputMappingEventListener = null;
 

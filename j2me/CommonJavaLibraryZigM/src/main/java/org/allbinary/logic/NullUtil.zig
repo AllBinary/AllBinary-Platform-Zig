@@ -25,6 +25,8 @@ const Class = @import("java/lang/Class.zig").Class;
 pub const NullUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.NullUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NULL_OBJECT: ?Object = null,
     NULL_CLASS: ?*anyopaque = null,
     NULL_OBJECT_ARRAY: []?Object = &.{},
@@ -61,14 +63,14 @@ pub const NullUtil = struct {
     fn initFields(this: *Self) void {
         this.NULL_OBJECT = Object.create();
         this.NULL_CLASS = Inheritance.upcast(?*anyopaque, @as(?*anyopaque, @ptrCast(@constCast(Object.of(this.NULL_OBJECT).?.class))));
-        this.NULL_OBJECT_ARRAY = array_N65840: { const array_N65840_array = allocator.alloc(?Object, @intCast(0)) catch unreachable; @memset(array_N65840_array, null); break :array_N65840 array_N65840_array; };
-        this.NULL_CHAR_ARRAY = array_N65906: { const array_N65906_array = allocator.alloc(u16, @intCast(0)) catch unreachable; @memset(array_N65906_array, 0); break :array_N65906 array_N65906_array; };
-        this.NULL_BYTE_ARRAY = array_N65964: { const array_N65964_array = allocator.alloc(i8, @intCast(0)) catch unreachable; @memset(array_N65964_array, 0); break :array_N65964 array_N65964_array; };
-        this.NULL_SHORT_ARRAY_ARRAY = array_N66022: { const array_N66022_array = allocator.alloc([]i16, @intCast(0)) catch unreachable; for (array_N66022_array) |*array_N66022_row| { array_N66022_row.* = allocator.alloc(i16, @intCast(0)) catch unreachable; @memset(array_N66022_row.*, 0); } break :array_N66022 array_N66022_array; };
-        this.NULL_INT_ARRAY = array_N66093: { const array_N66093_array = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N66093_array, 0); break :array_N66093 array_N66093_array; };
-        this.NULL_INT_ARRAY_ARRAY = array_N66151: { const array_N66151_array = allocator.alloc([]i32, @intCast(0)) catch unreachable; for (array_N66151_array) |*array_N66151_row| { array_N66151_row.* = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N66151_row.*, 0); } break :array_N66151 array_N66151_array; };
-        this.NULL_INT_ARRAY_ARRAY_ARRAY = array_N66222: { const array_N66222_array = allocator.alloc([][]i32, @intCast(0)) catch unreachable; for (array_N66222_array) |*array_N66222_row| { array_N66222_row.* = allocator.alloc([]i32, @intCast(0)) catch unreachable; for (array_N66222_row.*) |*array_N66222_cell| { array_N66222_cell.* = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N66222_cell.*, 0); } } break :array_N66222 array_N66222_array; };
-        this.NULL_FLOAT_ARRAY = array_N66306: { const array_N66306_array = allocator.alloc(f32, @intCast(0)) catch unreachable; @memset(array_N66306_array, 0.0); break :array_N66306 array_N66306_array; };
+        this.NULL_OBJECT_ARRAY = array_N65840: { const array_N65840_array = Inheritance.allocateArray(?Object, @intCast(0)) catch unreachable; @memset(array_N65840_array, null); break :array_N65840 array_N65840_array; };
+        this.NULL_CHAR_ARRAY = array_N65906: { const array_N65906_array = Inheritance.allocateArray(u16, @intCast(0)) catch unreachable; @memset(array_N65906_array, 0); break :array_N65906 array_N65906_array; };
+        this.NULL_BYTE_ARRAY = array_N65964: { const array_N65964_array = Inheritance.allocateArray(i8, @intCast(0)) catch unreachable; @memset(array_N65964_array, 0); break :array_N65964 array_N65964_array; };
+        this.NULL_SHORT_ARRAY_ARRAY = array_N66022: { const array_N66022_array = Inheritance.allocateArray([]i16, @intCast(0)) catch unreachable; for (array_N66022_array) |*array_N66022_row| { array_N66022_row.* = Inheritance.allocateArray(i16, @intCast(0)) catch unreachable; @memset(array_N66022_row.*, 0); } break :array_N66022 array_N66022_array; };
+        this.NULL_INT_ARRAY = array_N66093: { const array_N66093_array = Inheritance.allocateArray(i32, @intCast(0)) catch unreachable; @memset(array_N66093_array, 0); break :array_N66093 array_N66093_array; };
+        this.NULL_INT_ARRAY_ARRAY = array_N66151: { const array_N66151_array = Inheritance.allocateArray([]i32, @intCast(0)) catch unreachable; for (array_N66151_array) |*array_N66151_row| { array_N66151_row.* = Inheritance.allocateArray(i32, @intCast(0)) catch unreachable; @memset(array_N66151_row.*, 0); } break :array_N66151 array_N66151_array; };
+        this.NULL_INT_ARRAY_ARRAY_ARRAY = array_N66222: { const array_N66222_array = Inheritance.allocateArray([][]i32, @intCast(0)) catch unreachable; for (array_N66222_array) |*array_N66222_row| { array_N66222_row.* = Inheritance.allocateArray([]i32, @intCast(0)) catch unreachable; for (array_N66222_row.*) |*array_N66222_cell| { array_N66222_cell.* = allocator.alloc(i32, @intCast(0)) catch unreachable; @memset(array_N66222_cell.*, 0); } } break :array_N66222 array_N66222_array; };
+        this.NULL_FLOAT_ARRAY = array_N66306: { const array_N66306_array = Inheritance.allocateArray(f32, @intCast(0)) catch unreachable; @memset(array_N66306_array, 0.0); break :array_N66306 array_N66306_array; };
     }
 
     pub fn create() *Self {

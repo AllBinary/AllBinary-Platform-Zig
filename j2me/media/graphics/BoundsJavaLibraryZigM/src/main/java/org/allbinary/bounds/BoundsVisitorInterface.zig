@@ -72,31 +72,31 @@ pub const BoundsVisitorInterface = struct {
             }
             fn getX(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getX").getX();
+                return Inheritance.call(implementation, "getX", .{  });
             }
             fn getY(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getY").getY();
+                return Inheritance.call(implementation, "getY", .{  });
             }
             fn maxX(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "maxX").maxX();
+                return Inheritance.call(implementation, "maxX", .{  });
             }
             fn maxY(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "maxY").maxY();
+                return Inheritance.call(implementation, "maxY", .{  });
             }
             fn minX(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "minX").minX();
+                return Inheritance.call(implementation, "minX", .{  });
             }
             fn minY(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "minY").minY();
+                return Inheritance.call(implementation, "minY", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getXFn = Methods.getX, .getYFn = Methods.getY, .maxXFn = Methods.maxX, .maxYFn = Methods.maxY, .minXFn = Methods.minX, .minYFn = Methods.minY };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getXFn = Methods.getX, .getYFn = Methods.getY, .maxXFn = Methods.maxX, .maxYFn = Methods.maxY, .minXFn = Methods.minX, .minYFn = Methods.minY };
         return this;
     }
 };

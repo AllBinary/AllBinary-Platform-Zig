@@ -51,16 +51,16 @@ pub const InGameFeatures = struct {
     pub fn init(self: *Self) void {
         const LABEL: ?*String = String.literal("Screen Buttons");
         const orientationData: ?*OrientationData = Inheritance.upcast(?*OrientationData, OrientationData.getInstance());
-        const exclusiveOrientationSensorVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get().?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(orientationData.?, "ORIENTATION_SENSOR_INPUT").*) })));
+        const exclusiveOrientationSensorVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.call(GameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }).?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(orientationData.?, "ORIENTATION_SENSOR_INPUT").*) })));
         const inGameFeatureChoiceGroups: ?*InGameFeatureChoiceGroups = Inheritance.upcast(?*InGameFeatureChoiceGroups, InGameFeatureChoiceGroups.getExclusiveInstance());
         if (!Object.isNull(exclusiveOrientationSensorVector)) {
-            const inGameExclusiveOrientationSensorVectorCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(inGameFeatureChoiceGroups.?.get().?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(orientationData.?, "ORIENTATION_SENSOR_INPUT").*) }));
+            const inGameExclusiveOrientationSensorVectorCanBeNull: ?Object = Inheritance.upcast(?Object, Inheritance.call(Inheritance.call(inGameFeatureChoiceGroups.?, "get", .{  }).?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(orientationData.?, "ORIENTATION_SENSOR_INPUT").*) }));
             if (Object.isNull(inGameExclusiveOrientationSensorVectorCanBeNull)) {
-                _ = self.addToInGameMenu();
+                _ = Inheritance.call(self, "addToInGameMenu", .{  });
             } else {
                 const inGameExclusiveOrientationSensorVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, inGameExclusiveOrientationSensorVectorCanBeNull));
-                if (inGameExclusiveOrientationSensorVector.?.size() == 0) {
-                    _ = self.addToInGameMenu();
+                if (Inheritance.call(inGameExclusiveOrientationSensorVector.?, "size", .{  }) == 0) {
+                    _ = Inheritance.call(self, "addToInGameMenu", .{  });
                 }
             }
         }
@@ -93,7 +93,7 @@ pub const InGameFeatures = struct {
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(touchFeatureFactory.?, "SHOW_SCREEN_BUTTONS").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(touchFeatureFactory.?, "AUTO_HIDE_SHOW_SCREEN_BUTTONS").* }) or Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(touchFeatureFactory.?, "HIDE_SCREEN_BUTTONS").* })) {
             return true;
         }
-        const exclusiveOrientationSensorVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get().?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(OrientationData.getInstance().?, "ORIENTATION_SENSOR_INPUT").*) })));
+        const exclusiveOrientationSensorVector: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.cast(?*BasicArrayList, Inheritance.call(Inheritance.call(GameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }).?, "get", .{ Inheritance.cast(?Object, Inheritance.fieldPointer(OrientationData.getInstance().?, "ORIENTATION_SENSOR_INPUT").*) })));
         if (!Object.isNull(exclusiveOrientationSensorVector)) {
             return true;
         }

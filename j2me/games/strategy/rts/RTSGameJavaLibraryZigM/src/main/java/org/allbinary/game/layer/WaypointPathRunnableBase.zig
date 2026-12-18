@@ -31,6 +31,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const WaypointPathRunnableBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.WaypointPathRunnableBase";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ RunnableInterface, PriorityRunnable };
+    jdynamic: ?Object = null,
     layerDistanceUtil: ?*LayerDistanceUtil = null,
     pathFindingLayer: ?*PathFindingLayerInterface = null,
     targetPathFindingLayer: ?*PathFindingLayerInterface = null,
@@ -80,7 +83,7 @@ pub const WaypointPathRunnableBase = struct {
 
     pub fn setTargetLayer(self: *Self, waypointLayer: ?*PathFindingLayerInterface) void {
         self.targetPathFindingLayer = waypointLayer;
-        _ = self.setPriority();
+        _ = Inheritance.call(self, "setPriority", .{  });
     }
     
 

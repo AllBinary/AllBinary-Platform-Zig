@@ -53,7 +53,7 @@ pub const LayerPositionFinderInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getLayerInterfaceFn = Methods.getLayerInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getLayerInterfaceFn = Methods.getLayerInterface };
         return this;
     }
 };

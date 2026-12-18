@@ -40,7 +40,7 @@ pub const GPointCircularPool = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create", .{});
         Inheritance.fieldPointer(this, "circularIndexUtil").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "circularIndexUtil").*), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ size }));
-        Inheritance.fieldPointer(this, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "OBJECT_ARRAY").*), array_N65722: { const array_N65722_array = allocator.alloc(?Object, @intCast(size)) catch unreachable; @memset(array_N65722_array, null); break :array_N65722 array_N65722_array; });
+        Inheritance.fieldPointer(this, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(this, "OBJECT_ARRAY").*), array_N65722: { const array_N65722_array = Inheritance.allocateArray(?Object, @intCast(size)) catch unreachable; @memset(array_N65722_array, null); break :array_N65722 array_N65722_array; });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {

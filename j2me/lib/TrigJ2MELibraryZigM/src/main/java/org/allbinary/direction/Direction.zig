@@ -23,6 +23,8 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 pub const Direction = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.direction.Direction";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     otherName: ?*String = null,
     value: i32 = 0,
@@ -31,7 +33,7 @@ pub const Direction = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        directionArray = array_N65627: { const array_N65627_array = allocator.alloc(?*Direction, @intCast(13)) catch unreachable; @memset(array_N65627_array, null); break :array_N65627 array_N65627_array; };
+        directionArray = array_N65627: { const array_N65627_array = Inheritance.allocateArray(?*Direction, @intCast(13)) catch unreachable; @memset(array_N65627_array, null); break :array_N65627 array_N65627_array; };
     }
 
     var jclinit_state: u8 = 0;
@@ -108,9 +110,9 @@ pub const Direction = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Direction: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Or: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getOtherName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getOtherName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Value: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.value });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

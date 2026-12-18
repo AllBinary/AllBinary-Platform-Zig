@@ -25,6 +25,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const URLGLOBALS = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.globals.URLGLOBALS";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var urlGlobalsInterface: ?*UrlGlobalsInterface = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -70,26 +72,26 @@ pub const URLGLOBALS = struct {
 
     pub fn isTestingMode() bool {
         Self.jclinit();
-        return Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "isTestingMode").isTestingMode();
+        return Inheritance.call(URLGLOBALS.urlGlobalsInterface.?, "isTestingMode", .{  });
     }
     
 
     pub fn getWebappPath() ?*String {
         Self.jclinit();
-        return Inheritance.upcast(?*String, Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "getWebappPath").getWebappPath());
+        return Inheritance.upcast(?*String, Inheritance.call(URLGLOBALS.urlGlobalsInterface.?, "getWebappPath", .{  }));
     }
     
 
     pub fn getTestHtmlPath() ?*String {
         Self.jclinit();
-        return Inheritance.upcast(?*String, Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "getTestHtmlPath").getTestHtmlPath());
+        return Inheritance.upcast(?*String, Inheritance.call(URLGLOBALS.urlGlobalsInterface.?, "getTestHtmlPath", .{  }));
     }
     
 
     // throws Exception
     pub fn getMainPath() ?*String {
         Self.jclinit();
-        return Inheritance.upcast(?*String, Inheritance.receiverOf(URLGLOBALS.urlGlobalsInterface.?, "getMainPath").getMainPath());
+        return Inheritance.upcast(?*String, Inheritance.call(URLGLOBALS.urlGlobalsInterface.?, "getMainPath", .{  }));
     }
 };
 

@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const LockedResources = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockedResources";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     LOCKED_DEMO_GAME_FEATURE_RESOURCE: ?*String = null,
     var instance: ?*LockedResources = null;
 

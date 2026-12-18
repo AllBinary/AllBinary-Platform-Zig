@@ -23,6 +23,8 @@ const NullUtil = @import("org/allbinary/logic/NullUtil.zig").NullUtil;
 pub const PrimitiveIntUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.PrimitiveIntUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

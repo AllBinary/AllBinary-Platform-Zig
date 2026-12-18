@@ -34,6 +34,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllBinaryMediaManager = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.AllBinaryMediaManager";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     const THIS: ?*String = String.literal("AllBinaryMediaManagerNoMediaMIDP1");
     
 
@@ -79,7 +81,7 @@ pub const AllBinaryMediaManager = struct {
     pub fn shutdown(soundsFactoryInterface: ?*SoundsFactoryInterface) void {
         _ = Inheritance.callStatic(Sounds, "create1", .{ soundsFactoryInterface }).stopAll();
         _ = Inheritance.callStatic(Sounds, "create1", .{ soundsFactoryInterface }).closeAll();
-        _ = Inheritance.receiverOf(TsUtil.getInstance().?, "gc").gc();
+        _ = Inheritance.call(TsUtil.getInstance().?, "gc", .{  });
     }
     
 
@@ -114,13 +116,13 @@ pub const AllBinaryMediaManager = struct {
 
     pub fn getSupportedContentTypes(protocol: ?*String) []?*String {
         _ = protocol;
-        return Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
+        return Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  });
     }
     
 
     pub fn getSupportedProtocols(content_type: ?*String) []?*String {
         _ = content_type;
-        return Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
+        return Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  });
     }
 };
 

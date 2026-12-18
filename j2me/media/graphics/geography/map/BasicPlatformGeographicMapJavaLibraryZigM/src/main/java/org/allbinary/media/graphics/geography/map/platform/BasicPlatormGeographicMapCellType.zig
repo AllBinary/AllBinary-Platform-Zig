@@ -27,6 +27,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const BasicPlatormGeographicMapCellType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.platform.BasicPlatormGeographicMapCellType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     types: []i32 = &.{},
 
     fn initFields(this: *Self) void {
@@ -54,15 +56,15 @@ pub const BasicPlatormGeographicMapCellType = struct {
     pub fn jinit1(this: *Self, types: ?*BasicArrayList) void {
         _ = &this;
         this.initFields();
-        const size: i32 = types.?.size();
-        const typeArray: []i32 = array_N66079: { const array_N66079_array = allocator.alloc(i32, @intCast(size)) catch unreachable; @memset(array_N66079_array, 0); break :array_N66079 array_N66079_array; };
+        const size: i32 = Inheritance.call(types.?, "size", .{  });
+        const typeArray: []i32 = array_N66079: { const array_N66079_array = Inheritance.allocateArray(i32, @intCast(size)) catch unreachable; @memset(array_N66079_array, 0); break :array_N66079 array_N66079_array; };
         var typeAsInteger: ?*Integer = null;
         var @"type": i32 = 0;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             typeAsInteger = Inheritance.upcast(@TypeOf(typeAsInteger), (Inheritance.cast(?*Integer, Inheritance.call(types.?, "get", .{ index }))));
-            @"type" = typeAsInteger.?.intValue();
+            @"type" = Inheritance.call(typeAsInteger.?, "intValue", .{  });
             _ = Inheritance.callStatic(GeographicMapCellType, "create2", .{ @"type", 0 });
             typeArray[@intCast(index)] = @"type";
             }
@@ -72,7 +74,7 @@ pub const BasicPlatormGeographicMapCellType = struct {
     
 
     pub fn isType(self: *Self, @"type": ?*GeographicMapCellType) bool {
-        return Inheritance.call(self, "hasType", .{ @"type".?.getType() });
+        return Inheritance.call(self, "hasType", .{ Inheritance.call(@"type".?, "getType", .{  }) });
     }
     
 

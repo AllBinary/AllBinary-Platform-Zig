@@ -23,7 +23,9 @@ const HealthListenerInterface = @import("org/allbinary/game/health/HealthListene
 pub const NullHealthListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.health.NullHealthListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HealthListenerInterface };
+    jdynamic: ?Object = null,
     // Implements HealthListenerInterface
     pub var NULL_HEALTH_LISTENER: ?*NullHealthListener = null;
 

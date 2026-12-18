@@ -27,6 +27,8 @@ const GameConfiguration = @import("org/allbinary/game/configuration/GameConfigur
 pub const GameConfigurationSingleton = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.GameConfigurationSingleton";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     hashtable: ?*ABHashtable = null,
     var SINGLETON: ?*GameConfigurationSingleton = null;
@@ -78,7 +80,7 @@ pub const GameConfigurationSingleton = struct {
         _ = &this;
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
-        this.hashtable = Inheritance.upcast(@TypeOf(this.hashtable), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(@TypeOf(this.hashtable), Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
     
 

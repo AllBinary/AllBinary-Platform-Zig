@@ -89,10 +89,10 @@ pub const AlwaysRepaintBehavior = struct {
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* })) {
-            _ = Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "process").process();
+            _ = Inheritance.call(DisplayInfoSingleton.getInstance().?, "process", .{  });
         } else {
             const thread: ?*Thread = Inheritance.callStatic(Thread, "create2", .{ Inheritance.callStatic(RepaintRunnable, "create1", .{ canvas }), self.NAME });
-            _ = thread.?.start();
+            _ = Inheritance.call(thread.?, "start", .{  });
         }
     }
     

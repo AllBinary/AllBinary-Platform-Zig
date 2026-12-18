@@ -53,7 +53,7 @@ pub const PickupCompositeInterface = struct {
             }
             fn getPickupBehavior(interface_pointer: *anyopaque) ?*PickupBehavior {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PickupBehavior, Inheritance.receiver(implementation, "getPickupBehavior").getPickupBehavior());
+                return Inheritance.upcast(?*PickupBehavior, Inheritance.call(implementation, "getPickupBehavior", .{  }));
             }
             fn setPickupBehavior(interface_pointer: *anyopaque, pickupBehavior: ?*PickupBehavior) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -61,7 +61,7 @@ pub const PickupCompositeInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getPickupBehaviorFn = Methods.getPickupBehavior, .setPickupBehaviorFn = Methods.setPickupBehavior };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getPickupBehaviorFn = Methods.getPickupBehavior, .setPickupBehaviorFn = Methods.setPickupBehavior };
         return this;
     }
 };

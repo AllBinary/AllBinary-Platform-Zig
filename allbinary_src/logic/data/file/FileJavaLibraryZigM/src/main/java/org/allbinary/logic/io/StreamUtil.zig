@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const StreamUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.StreamUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*StreamUtil = null;
 
@@ -100,7 +102,7 @@ pub const StreamUtil = struct {
         const outputStream: ?*ByteArrayOutputStream = outputStream2;
         { // try
             _ = Inheritance.call(self, "get", .{ inputStream, outputStream, byteArray });
-            return outputStream.?.toByteArray();
+            return Inheritance.call(outputStream.?, "toByteArray", .{  });
         }
         // catch (Exception e):
 //             std.debug.panic("{any}", .{e});
@@ -114,7 +116,7 @@ pub const StreamUtil = struct {
         _ = &self;
         { // try
             if (!Object.isNull(closeable)) {
-                _ = closeable.?.close();
+                _ = Inheritance.call(closeable.?, "close", .{  });
             }
             return true;
         }

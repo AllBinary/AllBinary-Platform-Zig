@@ -24,7 +24,9 @@ const HardwareComponentInterface = @import("org/allbinary/logic/system/hardware/
 pub const NoHardwareComponent = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.hardware.components.interfaces.NoHardwareComponent";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HardwareComponentInterface };
+    jdynamic: ?Object = null,
     // Implements HardwareComponentInterface
     var instance: ?*NoHardwareComponent = null;
 

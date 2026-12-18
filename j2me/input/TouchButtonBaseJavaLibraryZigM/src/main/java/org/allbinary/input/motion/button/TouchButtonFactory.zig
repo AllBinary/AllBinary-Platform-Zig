@@ -25,6 +25,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TouchButtonFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.TouchButtonFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     LIST: ?*BasicArrayList = null,
     list: ?*BasicArrayList = null,
     savedList: ?*BasicArrayList = null,
@@ -53,7 +55,7 @@ pub const TouchButtonFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.LIST = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.LIST = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         this.list = this.LIST;
         this.savedList = this.LIST;
         this.saved = false;
@@ -91,7 +93,7 @@ pub const TouchButtonFactory = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        if (!Object.same(list, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance())) {
+        if (!Object.same(list, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }))) {
             self.savedList = list;
             if (!self.saved) {
                 self.list = self.savedList;
@@ -115,7 +117,7 @@ pub const TouchButtonFactory = struct {
     // throws Exception
     pub fn setList(self: *Self, list: ?*BasicArrayList) void {
         if (Object.isNull(list)) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Null List") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("Null List"))}); return; }
         }
         self.list = list;
     }

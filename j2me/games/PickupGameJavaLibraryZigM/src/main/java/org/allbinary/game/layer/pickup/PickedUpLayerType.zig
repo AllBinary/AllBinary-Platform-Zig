@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const PickedUpLayerType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.pickup.PickedUpLayerType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
 
     fn initFields(this: *Self) void {

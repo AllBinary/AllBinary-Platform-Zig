@@ -29,6 +29,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const Tokenizer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.string.tokens.Tokenizer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     sep: ?*String = null,
     endSep: ?*String = null,
 
@@ -50,7 +52,7 @@ pub const Tokenizer = struct {
         _ = &this;
         this.initFields();
         if (Inheritance.call(TsUtil.getInstance().?, "compareTo", .{ sep, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").* }) == 0) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Sep provided is not valid") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Sep provided is not valid"))});
         }
         this.sep = sep;
     }
@@ -69,14 +71,14 @@ pub const Tokenizer = struct {
     pub fn getInsideSep(self: *Self, string: ?*String) ?*BasicArrayList {
         const tokenList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         var index: i32 = 0;
-        const size: i32 = string.?.length();
+        const size: i32 = Inheritance.call(string.?, "length", .{  });
         while (index < size) {
             index = string.?.indexOf2(self.sep, index);
             if (index != -1) {
-                const end: i32 = string.?.indexOf2(self.endSep, index + self.sep.?.length());
+                const end: i32 = string.?.indexOf2(self.endSep, index + Inheritance.call(self.sep.?, "length", .{  }));
                 if (end != -1) {
-                    _ = Inheritance.call(tokenList.?, "add", .{ string.?.substring2(index + self.sep.?.length(), end - (self.endSep.?.length() - 1)) });
-                    index = end + self.endSep.?.length();
+                    _ = Inheritance.call(tokenList.?, "add", .{ string.?.substring2(index + Inheritance.call(self.sep.?, "length", .{  }), end - (Inheritance.call(self.endSep.?, "length", .{  }) - 1)) });
+                    index = end + Inheritance.call(self.endSep.?, "length", .{  });
                 } else {
                 }
             } else {
@@ -90,13 +92,13 @@ pub const Tokenizer = struct {
     pub fn getTokensFromString(self: *Self, string: ?*String, tokenVector: ?*BasicArrayList) ?*BasicArrayList {
         var index: i32 = 0;
         var end: i32 = 0;
-        while (index < string.?.length()) {
+        while (index < Inheritance.call(string.?, "length", .{  })) {
             end = string.?.indexOf2(self.sep, index);
             if (end != -1) {
                 _ = Inheritance.call(tokenVector.?, "add", .{ string.?.substring2(index, end) });
-                index = end + self.sep.?.length();
+                index = end + Inheritance.call(self.sep.?, "length", .{  });
             } else {
-                _ = Inheritance.call(tokenVector.?, "add", .{ string.?.substring2(index, string.?.length()) });
+                _ = Inheritance.call(tokenVector.?, "add", .{ string.?.substring2(index, Inheritance.call(string.?, "length", .{  })) });
                 break;
             }
         }
@@ -105,17 +107,17 @@ pub const Tokenizer = struct {
     
 
     pub fn getTokens(self: *Self, stringVector: ?*BasicArrayList) ?*ABHashtable {
-        const tokenHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        const tokenHashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
         var string: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         var end: i32 = 0;
-        const size: i32 = stringVector.?.size();
+        const size: i32 = Inheritance.call(stringVector.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             string = Inheritance.upcast(@TypeOf(string), Inheritance.cast(?*String, Inheritance.fieldPointer(stringVector.?, "objectArray").*[@intCast(index)]));
             end = Inheritance.call(string.?, "indexOf", .{ self.sep });
             if (end >= 0) {
-                _ = Inheritance.call(tokenHashtable.?, "put", .{ string.?.substring2(0, end), string.?.substring2(end + 1, string.?.length()) });
+                _ = Inheritance.call(tokenHashtable.?, "put", .{ string.?.substring2(0, end), string.?.substring2(end + 1, Inheritance.call(string.?, "length", .{  })) });
             }
             }
         }

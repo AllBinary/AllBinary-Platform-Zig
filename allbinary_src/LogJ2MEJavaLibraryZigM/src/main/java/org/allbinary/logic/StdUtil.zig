@@ -26,6 +26,8 @@ const ABVector = @import("org/allbinary/util/ABVector.zig").ABVector;
 pub const StdUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.StdUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EMPTY_VECTOR: ?*ABVector = null,
     NULL_TABLE: ?*ABHashtable = null,
     var instance: ?*StdUtil = null;
@@ -52,8 +54,8 @@ pub const StdUtil = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.EMPTY_VECTOR = Inheritance.upcast(?*ABVector, this.createVector());
-        this.NULL_TABLE = Inheritance.upcast(?*ABHashtable, this.createHashtable());
+        this.EMPTY_VECTOR = Inheritance.upcast(?*ABVector, Inheritance.call(this, "createVector", .{  }));
+        this.NULL_TABLE = Inheritance.upcast(?*ABHashtable, Inheritance.call(this, "createHashtable", .{  }));
     }
 
     pub fn create() *Self {

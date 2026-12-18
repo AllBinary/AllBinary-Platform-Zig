@@ -30,6 +30,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BufferedIOUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.BufferedIOUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -49,12 +51,12 @@ pub const BufferedIOUtil = struct {
         var line: ?*String = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         const tmpOut: ?*BufferedWriter = Inheritance.callStatic(BufferedWriter, "create1", .{ Inheritance.callStatic(FileWriter, "create1", .{ Inheritance.callStatic(AbFileNativeUtil, "get", .{ backupFileBak }) }) });
         const tmpIn: ?*BufferedReader = Inheritance.callStatic(BufferedReader, "create1", .{ Inheritance.callStatic(FileReader, "create1", .{ Inheritance.callStatic(AbFileNativeUtil, "get", .{ backupFile }) }) });
-        while (tmpIn.?.ready()) {
-            line = Inheritance.upcast(@TypeOf(line), tmpIn.?.readLine());
-            _ = Inheritance.call(tmpOut.?, "write", .{ line, 0, line.?.length() });
-            _ = tmpOut.?.newLine();
+        while (Inheritance.call(tmpIn.?, "ready", .{  })) {
+            line = Inheritance.upcast(@TypeOf(line), Inheritance.call(tmpIn.?, "readLine", .{  }));
+            _ = Inheritance.call(tmpOut.?, "write", .{ line, 0, Inheritance.call(line.?, "length", .{  }) });
+            _ = Inheritance.call(tmpOut.?, "newLine", .{  });
         }
-        _ = tmpOut.?.flush();
+        _ = Inheritance.call(tmpOut.?, "flush", .{  });
     }
 };
 

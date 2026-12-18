@@ -24,6 +24,8 @@ const ScreenListenerInterface = @import("org/allbinary/graphics/ScreenListenerIn
 pub const ScreenListenerHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.ScreenListenerHandler";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     screenListenerInterface: ?*ScreenListenerInterface = null,
     var instance: ?*ScreenListenerHandler = null;
 
@@ -84,7 +86,7 @@ pub const ScreenListenerHandler = struct {
     
 
     pub fn fire(self: *Self) void {
-        _ = self.screenListenerInterface.?.onFullScreenDisplay();
+        _ = Inheritance.call(self.screenListenerInterface.?, "onFullScreenDisplay", .{  });
     }
 };
 

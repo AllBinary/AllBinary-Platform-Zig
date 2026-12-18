@@ -52,15 +52,15 @@ pub const CollidableInterfaceLayerProcessor = struct {
     pub fn processAt(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager, layerInterface: ?*AllBinaryLayer, index: i32) void {
         _ = allBinaryLayerManager;
         const collidableInterfaceCompositeInterface: ?*CollidableInterfaceCompositeInterface = Inheritance.upcast(?*CollidableInterfaceCompositeInterface, Inheritance.cast(?*CollidableInterfaceCompositeInterface, layerInterface));
-        if (Inheritance.call(collidableInterfaceCompositeInterface.?.getCollidableInferface().?, "isCollidable", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface) })) {
-            _ = Inheritance.call(AllBinaryCollisionManager.getInstance().?, "process", .{ Inheritance.receiver(self, "getLayerManager").getLayerManager(), collidableInterfaceCompositeInterface, index });
+        if (Inheritance.call(Inheritance.call(collidableInterfaceCompositeInterface.?, "getCollidableInferface", .{  }).?, "isCollidable", .{ Inheritance.cast(?*CollidableCompositeLayer, collidableInterfaceCompositeInterface) })) {
+            _ = Inheritance.call(AllBinaryCollisionManager.getInstance().?, "process", .{ Inheritance.call(self, "getLayerManager", .{  }), collidableInterfaceCompositeInterface, index });
         }
     }
     
 
     pub fn isProcessorLayer(self: *Self, layerInterface: ?*AllBinaryLayer) bool {
         _ = &self;
-        if (Inheritance.receiver(layerInterface.?, "implmentsCollidableInterface").implmentsCollidableInterface()) {
+        if (Inheritance.call(layerInterface.?, "implmentsCollidableInterface", .{  })) {
             return true;
         } else {
             return false;

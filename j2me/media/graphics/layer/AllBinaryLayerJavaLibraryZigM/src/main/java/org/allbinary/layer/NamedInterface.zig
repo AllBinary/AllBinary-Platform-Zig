@@ -47,11 +47,11 @@ pub const NamedInterface = struct {
             }
             fn getName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getName", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getNameFn = Methods.getName };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getNameFn = Methods.getName };
         return this;
     }
 };

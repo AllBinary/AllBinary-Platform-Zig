@@ -49,6 +49,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ProgressCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.canvas.transition.progress.ProgressCanvas";
+    pub const java_numeric_methods = .{ .{ "paint2", "paint2" }, };
     pub const java_interfaces = .{ PaintableInterface, UpdateMyFontInterface };
     base: RunnableCanvas = undefined,
     hasPainted: bool = false,

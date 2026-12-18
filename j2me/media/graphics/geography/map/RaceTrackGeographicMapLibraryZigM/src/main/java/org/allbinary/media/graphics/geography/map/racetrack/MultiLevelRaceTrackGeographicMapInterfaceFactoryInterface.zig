@@ -64,15 +64,15 @@ pub const MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface = struct {
             }
             fn getTotalTracks(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getTotalTracks").getTotalTracks();
+                return Inheritance.call(implementation, "getTotalTracks", .{  });
             }
             fn getTotalLevels(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getTotalLevels").getTotalLevels();
+                return Inheritance.call(implementation, "getTotalLevels", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = RaceTrackGeographicMapInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getFirstWaveWithTrackFn = Methods.getFirstWaveWithTrack, .getTotalTracksFn = Methods.getTotalTracks, .getTotalLevelsFn = Methods.getTotalLevels };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = RaceTrackGeographicMapInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getFirstWaveWithTrackFn = Methods.getFirstWaveWithTrack, .getTotalTracksFn = Methods.getTotalTracks, .getTotalLevelsFn = Methods.getTotalLevels };
         return this;
     }
 };

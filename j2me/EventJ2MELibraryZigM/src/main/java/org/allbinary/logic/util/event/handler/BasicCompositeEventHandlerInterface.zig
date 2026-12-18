@@ -53,7 +53,7 @@ pub const BasicCompositeEventHandlerInterface = struct {
             }
             fn getEventHandler(interface_pointer: *anyopaque) ?*BasicEventHandlerInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicEventHandlerInterface, Inheritance.receiver(implementation, "getEventHandler").getEventHandler());
+                return Inheritance.upcast(?*BasicEventHandlerInterface, Inheritance.call(implementation, "getEventHandler", .{  }));
             }
             fn setEventHandler(interface_pointer: *anyopaque, basicEventHandlerInterface: ?*BasicEventHandlerInterface) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -61,7 +61,7 @@ pub const BasicCompositeEventHandlerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getEventHandlerFn = Methods.getEventHandler, .setEventHandlerFn = Methods.setEventHandler };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getEventHandlerFn = Methods.getEventHandler, .setEventHandlerFn = Methods.setEventHandler };
         return this;
     }
 };

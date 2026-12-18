@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RandomTranslation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.pipeline.RandomTranslation";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -46,9 +48,9 @@ pub const RandomTranslation = struct {
         const x: i32 = -Inheritance.call(myRandomFactory.?, "getNextInt", .{ howMuch });
         const y: i32 = Inheritance.call(myRandomFactory.?, "getNextInt", .{ howMuch });
         const graphicsPipe: ?*BasicGraphicsPipeline = Inheritance.callStatic(BasicGraphicsPipeline, "create1", .{ vector });
-        _ = graphicsPipe.?.createMatrix();
+        _ = Inheritance.call(graphicsPipe.?, "createMatrix", .{  });
         _ = Inheritance.call(graphicsPipe.?, "translate", .{ x, y });
-        return Inheritance.upcast(?*BasicArrayList, graphicsPipe.?.getMatrix());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(graphicsPipe.?, "getMatrix", .{  }));
     }
 };
 

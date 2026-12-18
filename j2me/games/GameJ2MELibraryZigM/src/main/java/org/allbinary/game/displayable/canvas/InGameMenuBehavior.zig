@@ -90,27 +90,27 @@ pub const InGameMenuBehavior = struct {
     // throws Exception
     pub fn initMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "initMenu2").initMenu2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "initMenu2", .{  });
     }
     
 
     // throws Exception
     pub fn updateMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "initMenu2").initMenu2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "initMenu2", .{  });
     }
     
 
     // throws Exception
     pub fn popupMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "popupMenu2").popupMenu2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "popupMenu2", .{  });
     }
     
 
     pub fn closeMenu(self: *Self, allBinaryGameCanvas: ?*AllBinaryGameCanvas) void {
         _ = &self;
-        _ = Inheritance.receiver(allBinaryGameCanvas.?, "closeMenu2").closeMenu2();
+        _ = Inheritance.call(allBinaryGameCanvas.?, "closeMenu2", .{  });
     }
 };
 

@@ -55,7 +55,7 @@ pub const GameFeatureEvent = struct {
     
 
     pub fn getGameOption(self: *Self) ?Object {
-        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.receiver(self, "getSource").getSource()));
+        return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.call(self, "getSource", .{  })));
     }
 };
 

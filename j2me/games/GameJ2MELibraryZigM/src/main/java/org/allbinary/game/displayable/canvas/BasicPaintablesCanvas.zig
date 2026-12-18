@@ -51,10 +51,10 @@ pub const BasicPaintablesCanvas = struct {
 
     pub fn jinit4(this: *Self, cmdListener: ?*CommandListener, name: ?*String, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, paintableArray: []?*Paintable) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create4", .{ cmdListener, name, Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), Inheritance.receiver(allBinaryGameLayerManager.?, "getForegroundBasicColor").getForegroundBasicColor() });
+        Inheritance.construct(&this.base, "create4", .{ cmdListener, name, Inheritance.call(allBinaryGameLayerManager.?, "getBackgroundBasicColor", .{  }), Inheritance.call(allBinaryGameLayerManager.?, "getForegroundBasicColor", .{  }) });
         this.initFields();
         this.paintableArray = paintableArray;
-        this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.receiver(allBinaryGameLayerManager.?, "getBackgroundBasicColor").getBackgroundBasicColor(), false }));
+        this.colorFillPaintable = Inheritance.upcast(@TypeOf(this.colorFillPaintable), Inheritance.call(ColorFillPaintableFactory.getInstance().?, "getInstance", .{ Inheritance.call(allBinaryGameLayerManager.?, "getBackgroundBasicColor", .{  }), false }));
         Inheritance.bindOverrides(this);
     }
     

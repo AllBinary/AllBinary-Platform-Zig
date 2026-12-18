@@ -39,7 +39,7 @@ pub const MotionGestureInput = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create2", .{ id, name });
         const inputFactory: ?*InputFactory = Inheritance.upcast(?*InputFactory, InputFactory.getInstance());
-        _ = Inheritance.call(inputFactory.?, "add", .{ Inheritance.receiver(this, "getId").getId(), this });
+        _ = Inheritance.call(inputFactory.?, "add", .{ Inheritance.call(this, "getId", .{  }), this });
         Inheritance.bindOverrides(this);
     }
 };

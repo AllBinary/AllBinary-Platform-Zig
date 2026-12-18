@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TrackingEventCircularStaticPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.tracking.TrackingEventCircularStaticPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     EVENT_POOL: ?*AllBinaryEventCircularPool = null,
     var instance: ?*TrackingEventCircularStaticPool = null;
 
@@ -86,7 +88,7 @@ pub const TrackingEventCircularStaticPool = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const trackingEvent: ?*TrackingEvent = Inheritance.upcast(?*TrackingEvent, Inheritance.cast(?*TrackingEvent, Inheritance.receiver(self.EVENT_POOL.?, "getNextInstance").getNextInstance()));
+        const trackingEvent: ?*TrackingEvent = Inheritance.upcast(?*TrackingEvent, Inheritance.cast(?*TrackingEvent, Inheritance.call(self.EVENT_POOL.?, "getNextInstance", .{  })));
         _ = Inheritance.call(trackingEvent.?, "setLayerInterfaceForCircularStaticPool", .{ layerInterface });
         return Inheritance.upcast(?*TrackingEvent, trackingEvent);
     }

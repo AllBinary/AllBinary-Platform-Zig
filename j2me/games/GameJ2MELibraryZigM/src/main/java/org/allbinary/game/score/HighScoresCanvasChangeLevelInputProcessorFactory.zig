@@ -26,7 +26,9 @@ const HighScoresCanvasLevelChangeInputProcessor = @import("org/allbinary/game/sc
 pub const HighScoresCanvasChangeLevelInputProcessorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoresCanvasChangeLevelInputProcessorFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ HighScoresCanvasInputProcessorFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements HighScoresCanvasInputProcessorFactoryInterface
 
     pub fn create() *Self {

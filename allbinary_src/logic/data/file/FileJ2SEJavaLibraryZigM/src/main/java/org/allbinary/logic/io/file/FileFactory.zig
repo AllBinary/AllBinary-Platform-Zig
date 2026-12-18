@@ -24,6 +24,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const FileFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.file.FileFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*FileFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -85,7 +87,7 @@ pub const FileFactory = struct {
     pub fn isFile(self: *Self, path: ?*String) bool {
         _ = &self;
         const file: ?*AbFile = Inheritance.upcast(?*AbFile, Inheritance.callStatic(AbFile, "createAbFile", .{ path }));
-        if (file.?.exists()) {
+        if (Inheritance.call(file.?, "exists", .{  })) {
             return true;
         } else {
             return false;

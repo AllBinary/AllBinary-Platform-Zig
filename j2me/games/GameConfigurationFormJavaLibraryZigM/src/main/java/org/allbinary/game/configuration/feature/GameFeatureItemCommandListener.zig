@@ -34,7 +34,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameFeatureItemCommandListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureItemCommandListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ItemCommandListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     gameOptionsForm: ?*GameOptionsForm = null,
     // Implements ItemCommandListener
@@ -63,7 +65,7 @@ pub const GameFeatureItemCommandListener = struct {
     pub fn commandAction(self: *Self, command: ?*Command, item: ?*Item) void {
         _ = command;
         { // try
-            const itemLabel: ?*String = Inheritance.upcast(?*String, item.?.getLabel());
+            const itemLabel: ?*String = Inheritance.upcast(?*String, Inheritance.call(item.?, "getLabel", .{  }));
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "ITEM_LABEL").* }).?, "append", .{ itemLabel }))), self, Inheritance.fieldPointer(MidletStrings.getInstance().?, "COMMAND_ACTION").* });
             if (Object.instanceOf(Object.of(item), GameConfigurationGauge)) {
                 _ = Inheritance.call(GameConfigurationUtil.getInstance().?, "change", .{ self.gameOptionsForm, Inheritance.cast(?*GameConfigurationGauge, item) });

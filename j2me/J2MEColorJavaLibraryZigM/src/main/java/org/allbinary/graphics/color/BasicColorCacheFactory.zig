@@ -27,6 +27,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const BasicColorCacheFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.BasicColorCacheFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     hashtable: ?*ABHashtable = null,
     var instance: ?*BasicColorCacheFactory = null;
 
@@ -52,7 +54,7 @@ pub const BasicColorCacheFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
     
 
@@ -78,7 +80,7 @@ pub const BasicColorCacheFactory = struct {
     
 
     pub fn add(self: *Self, basicDefaultColor: ?*BasicColor) void {
-        _ = Inheritance.call(self.hashtable.?, "put", .{ Inheritance.callStatic(Integer, "create1", .{ basicDefaultColor.?.intValue() }), basicDefaultColor });
+        _ = Inheritance.call(self.hashtable.?, "put", .{ Inheritance.callStatic(Integer, "create1", .{ Inheritance.call(basicDefaultColor.?, "intValue", .{  }) }), basicDefaultColor });
     }
     
 
@@ -88,7 +90,7 @@ pub const BasicColorCacheFactory = struct {
         defer javaMonitor.exit();
         var basicColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.cast(?*BasicColor, Inheritance.call(self.hashtable.?, "get", .{ integer })));
         if (Object.isNull(basicColor)) {
-            basicColor = Inheritance.upcast(@TypeOf(basicColor), Inheritance.call(BasicColorFactory.getInstance().?, "createInstance", .{ integer.?.intValue() }));
+            basicColor = Inheritance.upcast(@TypeOf(basicColor), Inheritance.call(BasicColorFactory.getInstance().?, "createInstance", .{ Inheritance.call(integer.?, "intValue", .{  }) }));
             _ = Inheritance.call(self.hashtable.?, "put", .{ integer, basicColor });
         }
         return Inheritance.upcast(?*BasicColor, basicColor);

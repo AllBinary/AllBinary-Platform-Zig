@@ -45,11 +45,11 @@ pub const OpenGLESGL11VBOImage = struct {
 
     fn initFields(this: *Self) void {
         this.glUtil = Inheritance.upcast(?*GLUtil, GLUtil.getInstance());
-        this.textureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer").asFloatBuffer());
-        this.regionRectangleFloatArray = @constCast(&[_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 })[0..];
-        this.regionRectangleVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 3 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer").asFloatBuffer());
-        this.regionTextureRectangleFloatArray = array_N67119: { const array_N67119_array = allocator.alloc(f32, @intCast(8)) catch unreachable; @memset(array_N67119_array, 0.0); break :array_N67119 array_N67119_array; };
-        this.regionTextureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer").asFloatBuffer());
+        this.textureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer", .{  }));
+        this.regionRectangleFloatArray = (allocator.dupe(f32, &[_]f32{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 }) catch unreachable);
+        this.regionRectangleVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 3 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer", .{  }));
+        this.regionTextureRectangleFloatArray = array_N67119: { const array_N67119_array = Inheritance.allocateArray(f32, @intCast(8)) catch unreachable; @memset(array_N67119_array, 0.0); break :array_N67119 array_N67119_array; };
+        this.regionTextureVertexFloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * 4 * 2 }).?, "order", .{ ByteOrder.nativeOrder() }).?, "asFloatBuffer", .{  }));
     }
     
 
@@ -65,7 +65,7 @@ pub const OpenGLESGL11VBOImage = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ image, bitmapFactory, textureFactory });
         this.initFields();
-        _ = this.initVertices();
+        _ = Inheritance.call(this, "initVertices", .{  });
         _ = Inheritance.call(this.regionRectangleVertexFloatBuffer.?, "put", .{ Inheritance.callStatic(FloatBuffer, "wrap", .{ this.regionRectangleFloatArray }) });
         _ = Inheritance.call(this.regionTextureVertexFloatBuffer.?, "put", .{ Inheritance.callStatic(FloatBuffer, "wrap", .{ this.regionTextureRectangleFloatArray }) });
         Inheritance.bindOverrides(this);
@@ -81,7 +81,7 @@ pub const OpenGLESGL11VBOImage = struct {
         _ = Inheritance.call(self.textureVertexFloatBuffer.?, "put", .{ 0.0 });
         _ = Inheritance.call(self.textureVertexFloatBuffer.?, "put", .{ 1.0 });
         _ = Inheritance.call(self.textureVertexFloatBuffer.?, "put", .{ 0.0 });
-        _ = self.textureVertexFloatBuffer.?.rewind();
+        _ = Inheritance.call(self.textureVertexFloatBuffer.?, "rewind", .{  });
     }
     
 
@@ -105,12 +105,12 @@ pub const OpenGLESGL11VBOImage = struct {
         self.regionRectangleFloatArray[@intCast(6)] = @as(f32, @floatFromInt(x));
         self.regionRectangleFloatArray[@intCast(9)] = self.regionRectangleFloatArray[@intCast(3)];
         self.regionRectangleFloatArray[@intCast(10)] = self.regionRectangleFloatArray[@intCast(7)];
-        self.regionTextureRectangleFloatArray[@intCast(0)] = x_src / Inheritance.number(f32, Inheritance.receiver(self, "getWidth").getWidth());
-        self.regionTextureRectangleFloatArray[@intCast(1)] = (y_src + height) / Inheritance.number(f32, Inheritance.receiver(self, "getHeight").getHeight());
-        self.regionTextureRectangleFloatArray[@intCast(2)] = (x_src + width) / Inheritance.number(f32, Inheritance.receiver(self, "getWidth").getWidth());
+        self.regionTextureRectangleFloatArray[@intCast(0)] = x_src / Inheritance.number(f32, Inheritance.call(self, "getWidth", .{  }));
+        self.regionTextureRectangleFloatArray[@intCast(1)] = (y_src + height) / Inheritance.number(f32, Inheritance.call(self, "getHeight", .{  }));
+        self.regionTextureRectangleFloatArray[@intCast(2)] = (x_src + width) / Inheritance.number(f32, Inheritance.call(self, "getWidth", .{  }));
         self.regionTextureRectangleFloatArray[@intCast(3)] = self.regionTextureRectangleFloatArray[@intCast(1)];
         self.regionTextureRectangleFloatArray[@intCast(4)] = self.regionTextureRectangleFloatArray[@intCast(0)];
-        self.regionTextureRectangleFloatArray[@intCast(5)] = y_src / Inheritance.number(f32, Inheritance.receiver(self, "getHeight").getHeight());
+        self.regionTextureRectangleFloatArray[@intCast(5)] = y_src / Inheritance.number(f32, Inheritance.call(self, "getHeight", .{  }));
         self.regionTextureRectangleFloatArray[@intCast(6)] = self.regionTextureRectangleFloatArray[@intCast(2)];
         self.regionTextureRectangleFloatArray[@intCast(7)] = self.regionTextureRectangleFloatArray[@intCast(5)];
         _ = Inheritance.call(self.glUtil.?, "position", .{ self.regionRectangleVertexFloatBuffer, 0 });
@@ -131,9 +131,9 @@ pub const OpenGLESGL11VBOImage = struct {
     pub fn draw(self: *Self, gl: ?*GL10, x: i32, y: i32, z: i32) void {
         _ = z;
         self.regionRectangleFloatArray[@intCast(0)] = @as(f32, @floatFromInt(x));
-        self.regionRectangleFloatArray[@intCast(7)] = Inheritance.number(f32, (Inheritance.arithmetic(.subtract, Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastHeight").getLastHeight(), y)));
-        self.regionRectangleFloatArray[@intCast(1)] = self.regionRectangleFloatArray[@intCast(7)] - Inheritance.number(f32, Inheritance.receiver(self, "getHeight").getHeight());
-        self.regionRectangleFloatArray[@intCast(3)] = Inheritance.number(f32, (x + Inheritance.receiver(self, "getWidth").getWidth()));
+        self.regionRectangleFloatArray[@intCast(7)] = Inheritance.number(f32, (Inheritance.arithmetic(.subtract, Inheritance.call(DisplayInfoSingleton.getInstance().?, "getLastHeight", .{  }), y)));
+        self.regionRectangleFloatArray[@intCast(1)] = self.regionRectangleFloatArray[@intCast(7)] - Inheritance.number(f32, Inheritance.call(self, "getHeight", .{  }));
+        self.regionRectangleFloatArray[@intCast(3)] = Inheritance.number(f32, (x + Inheritance.call(self, "getWidth", .{  })));
         self.regionRectangleFloatArray[@intCast(4)] = self.regionRectangleFloatArray[@intCast(1)];
         self.regionRectangleFloatArray[@intCast(6)] = @as(f32, @floatFromInt(x));
         self.regionRectangleFloatArray[@intCast(9)] = self.regionRectangleFloatArray[@intCast(3)];

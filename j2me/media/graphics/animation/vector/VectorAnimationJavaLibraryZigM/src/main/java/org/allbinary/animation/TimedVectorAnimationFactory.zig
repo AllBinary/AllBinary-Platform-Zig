@@ -27,7 +27,9 @@ const VectorAnimationFactoryInterface = @import("org/allbinary/animation/VectorA
 pub const TimedVectorAnimationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.TimedVectorAnimationFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ VectorAnimationFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements VectorAnimationFactoryInterface
 
     pub fn create() *Self {

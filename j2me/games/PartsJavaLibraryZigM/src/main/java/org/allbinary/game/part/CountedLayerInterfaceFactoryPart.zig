@@ -120,7 +120,7 @@ pub const CountedLayerInterfaceFactoryPart = struct {
             _ = Inheritance.call(self, "setTotal", .{ self.total - 1 });
             return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(Inheritance.call(self, "getCountedPickedUpLayerInterfaceFactory", .{  }).?, "getNextInstance", .{ hashtable, x, y, z }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No more left. Could use a listener to automatically remove") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("No more left. Could use a listener to automatically remove"))});
         }
     }
     

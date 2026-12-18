@@ -99,7 +99,7 @@ pub const AllMotionRecognizer = struct {
             self.touchButtonProcessing = true;
         }
         if (!self.touchButtonProcessing) {
-            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(AllMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(AllMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
             _ = Inheritance.call(point.?, "setX", .{ x });
             _ = Inheritance.call(point.?, "setY", .{ y });
             _ = Inheritance.call(self.motionGestureRecognizer.?, "processPressedMotionEvent", .{ point, deviceId, modifiers });
@@ -112,7 +112,7 @@ pub const AllMotionRecognizer = struct {
         if (Inheritance.call(self.touchButtonRecognizer.?, "releaseTouchButtonInput", .{ x, y, deviceId })) {
         }
         if (!self.touchButtonProcessing) {
-            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(AllMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(AllMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
             _ = Inheritance.call(point.?, "setX", .{ x });
             _ = Inheritance.call(point.?, "setY", .{ y });
             _ = Inheritance.call(self.motionGestureRecognizer.?, "processReleasedMotionEvent", .{ point, deviceId, modifiers });
@@ -129,7 +129,7 @@ pub const AllMotionRecognizer = struct {
             _ = Inheritance.call(self.touchButtonRecognizer.?, "pressTouchButtonInput", .{ x, y, deviceId });
         }
         if (!self.touchButtonProcessing) {
-            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(AllMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(AllMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
             _ = Inheritance.call(point.?, "setX", .{ x });
             _ = Inheritance.call(point.?, "setY", .{ y });
             _ = Inheritance.call(self.motionGestureRecognizer.?, "processDraggedMotionEvent", .{ point, deviceId, modifiers });
@@ -142,7 +142,7 @@ pub const AllMotionRecognizer = struct {
         if (x != self.lastX or y != self.lastY) {
             self.lastX = x;
             self.lastY = y;
-            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(AllMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+            const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(AllMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
             _ = Inheritance.call(point.?, "setX", .{ x });
             _ = Inheritance.call(point.?, "setY", .{ y });
             _ = Inheritance.call(self.motionGestureRecognizer.?, "processMovedMotionEvent", .{ point, deviceId, modifiers });
@@ -152,7 +152,7 @@ pub const AllMotionRecognizer = struct {
 
     // throws Exception
     pub fn processScrolledMotionEvent(self: *Self, x: i32, y: i32, deviceId: i32, modifiers: i32) void {
-        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.receiverOf(AllMotionRecognizer.pointCircularPool.?, "getNextInstance").getNextInstance()));
+        const point: ?*CustomGPoint = Inheritance.upcast(?*CustomGPoint, Inheritance.cast(?*CustomGPoint, Inheritance.call(AllMotionRecognizer.pointCircularPool.?, "getNextInstance", .{  })));
         _ = Inheritance.call(point.?, "setX", .{ x });
         _ = Inheritance.call(point.?, "setY", .{ y });
         _ = Inheritance.call(self.motionGestureRecognizer.?, "processScrolledMotionEvent", .{ point, deviceId, modifiers });

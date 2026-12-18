@@ -64,11 +64,11 @@ pub const IntermissionInterface = struct {
             }
             fn getTimeDelayHelper(interface_pointer: *anyopaque) ?*TimeDelayHelper {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*TimeDelayHelper, Inheritance.receiver(implementation, "getTimeDelayHelper").getTimeDelayHelper());
+                return Inheritance.upcast(?*TimeDelayHelper, Inheritance.call(implementation, "getTimeDelayHelper", .{  }));
             }
             fn isEnabled(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isEnabled").isEnabled();
+                return Inheritance.call(implementation, "isEnabled", .{  });
             }
             fn setEnabled(interface_pointer: *anyopaque, value: bool) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -80,7 +80,7 @@ pub const IntermissionInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getTimeDelayHelperFn = Methods.getTimeDelayHelper, .isEnabledFn = Methods.isEnabled, .setEnabledFn = Methods.setEnabled, .setListenerFn = Methods.setListener };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getTimeDelayHelperFn = Methods.getTimeDelayHelper, .isEnabledFn = Methods.isEnabled, .setEnabledFn = Methods.setEnabled, .setListenerFn = Methods.setListener };
         return this;
     }
 };

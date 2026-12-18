@@ -23,6 +23,8 @@ const ThrustAIVisitor = @import("org/allbinary/game/ag/ai/ThrustAIVisitor.zig").
 pub const ThrustAIVisitorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.ThrustAIVisitorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ThrustAIVisitor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

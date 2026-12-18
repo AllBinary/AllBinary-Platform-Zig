@@ -31,6 +31,7 @@ const SelectionHudPaintable = @import("org/allbinary/game/layer/SelectionHudPain
 pub const RTSLayerHudPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.RTSLayerHudPaintable";
+    pub const java_interfaces = .{ UpdateMyFontInterface };
     base: SelectionHudPaintable = undefined,
     weaponProperties: []?*String = &.{},
     rtsLayer: ?*CollidableDestroyableDamageableLayer = null,
@@ -45,16 +46,25 @@ pub const RTSLayerHudPaintable = struct {
         instance = RTSLayerHudPaintable.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(SelectionHudPaintable);
         staticInit();
     }
 
     fn initFields(this: *Self) void {
-        this.weaponProperties = Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance();
+        this.weaponProperties = Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  });
         this.rtsLayer = Inheritance.upcast(?*CollidableDestroyableDamageableLayer, CollidableDestroyableDamageableLayer.getNullInstance());
         this.costY = 0;
         this.costY1 = 0;
@@ -87,8 +97,8 @@ pub const RTSLayerHudPaintable = struct {
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.costY1 = (Inheritance.plus(Inheritance.fieldPointer(self, "y").*, ((@as(i32, @intCast(self.weaponProperties.len)) + 1) * self.fontHeight)));
         if (!AndroidUtil.isAndroid()) {
             self.costY = self.costY1;
@@ -99,9 +109,9 @@ pub const RTSLayerHudPaintable = struct {
     
 
     pub fn updateSelectionInfo(self: *Self) void {
-        _ = Inheritance.call(self, "setName", .{ Inheritance.receiverOf(self.getRtsLayer().?, "getName").getName() });
-        const partInterface: ?*BasicWeaponPart = Inheritance.upcast(?*BasicWeaponPart, Inheritance.cast(?*BasicWeaponPart, Inheritance.receiverOf(self.getRtsLayer().?, "getPartInterfaceArray").getPartInterfaceArray()[@intCast(0)]));
-        self.weaponProperties = Inheritance.upcast(@TypeOf(self.weaponProperties), Inheritance.receiverOf(partInterface.?.getWeaponProperties().?, "toStringArray").toStringArray());
+        _ = Inheritance.call(self, "setName", .{ Inheritance.call(Inheritance.call(self, "getRtsLayer", .{  }).?, "getName", .{  }) });
+        const partInterface: ?*BasicWeaponPart = Inheritance.upcast(?*BasicWeaponPart, Inheritance.cast(?*BasicWeaponPart, Inheritance.call(Inheritance.call(self, "getRtsLayer", .{  }).?, "getPartInterfaceArray", .{  })[@intCast(0)]));
+        self.weaponProperties = Inheritance.upcast(@TypeOf(self.weaponProperties), Inheritance.call(Inheritance.call(partInterface.?, "getWeaponProperties", .{  }).?, "toStringArray", .{  }));
         Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), Inheritance.fieldPointer(self, "updateMyFontProcessor").*);
     }
     

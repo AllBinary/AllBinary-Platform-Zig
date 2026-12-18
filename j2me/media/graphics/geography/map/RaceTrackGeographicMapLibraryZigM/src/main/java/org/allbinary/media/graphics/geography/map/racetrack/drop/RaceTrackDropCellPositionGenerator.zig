@@ -78,7 +78,7 @@ pub const RaceTrackDropCellPositionGenerator = struct {
     
 
     pub fn init(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 
@@ -95,14 +95,14 @@ pub const RaceTrackDropCellPositionGenerator = struct {
 
     // throws Exception
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
-        _ = self.init();
+        _ = Inheritance.call(self, "init", .{  });
         const baseRaceTrackGeographicMap: ?*BaseRaceTrackGeographicMap = Inheritance.upcast(?*BaseRaceTrackGeographicMap, Inheritance.cast(?*BaseRaceTrackGeographicMap, geographicMapInterface));
         self.raceTrackGeographicMap = Inheritance.upcast(@TypeOf(self.raceTrackGeographicMap), baseRaceTrackGeographicMap);
-        self.raceTrackGeographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(self.raceTrackGeographicMapCellTypeFactory), Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(baseRaceTrackGeographicMap.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
+        self.raceTrackGeographicMapCellTypeFactory = Inheritance.upcast(@TypeOf(self.raceTrackGeographicMapCellTypeFactory), Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.call(baseRaceTrackGeographicMap.?, "getGeographicMapCellTypeFactory", .{  })));
         const roadGeographicMapCellHistory: ?*GeographicMapCellHistory = Inheritance.upcast(?*GeographicMapCellHistory, RaceTrackRoadsGeographicMapCellHistoryFactory.getInstance());
-        const trackedList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, roadGeographicMapCellHistory.?.getTracked());
+        const trackedList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(roadGeographicMapCellHistory.?, "getTracked", .{  }));
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
-        const lastIndex: i32 = trackedList.?.size() - 1;
+        const lastIndex: i32 = Inheritance.call(trackedList.?, "size", .{  }) - 1;
         var total: i32 = 0;
         var ahead: i32 = 0;
         {
@@ -124,7 +124,7 @@ pub const RaceTrackDropCellPositionGenerator = struct {
             }
             }
         }
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {

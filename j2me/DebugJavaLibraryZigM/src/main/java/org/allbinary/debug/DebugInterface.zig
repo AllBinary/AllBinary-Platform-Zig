@@ -67,27 +67,27 @@ pub const DebugInterface = struct {
             }
             fn start(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "start").start();
+                return Inheritance.call(implementation, "start", .{  });
             }
             fn stop(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "stop").stop();
+                return Inheritance.call(implementation, "stop", .{  });
             }
             fn getStartTime(interface_pointer: *anyopaque) i64 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getStartTime").getStartTime();
+                return Inheritance.call(implementation, "getStartTime", .{  });
             }
             fn getMaxTime(interface_pointer: *anyopaque) i64 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getMaxTime").getMaxTime();
+                return Inheritance.call(implementation, "getMaxTime", .{  });
             }
             fn isRunning(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isRunning").isRunning();
+                return Inheritance.call(implementation, "isRunning", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .startFn = Methods.start, .stopFn = Methods.stop, .getStartTimeFn = Methods.getStartTime, .getMaxTimeFn = Methods.getMaxTime, .isRunningFn = Methods.isRunning };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .startFn = Methods.start, .stopFn = Methods.stop, .getStartTimeFn = Methods.getStartTime, .getMaxTimeFn = Methods.getMaxTime, .isRunningFn = Methods.isRunning };
         return this;
     }
 };

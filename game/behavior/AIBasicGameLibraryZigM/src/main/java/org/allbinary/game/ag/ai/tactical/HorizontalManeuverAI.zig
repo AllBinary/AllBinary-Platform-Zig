@@ -59,23 +59,23 @@ pub const HorizontalManeuverAI = struct {
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-        var x: i32 = Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP();
-        if (Inheritance.arithmetic(.less_equal, Inheritance.arithmetic(.subtract, Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP(), self.currentSpeed), 0)) {
-            _ = self.reverse();
-            _ = self.drop();
+        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
+        var x: i32 = Inheritance.call(ownerLayerInterface.?, "getXP", .{  });
+        if (Inheritance.arithmetic(.less_equal, Inheritance.arithmetic(.subtract, Inheritance.call(ownerLayerInterface.?, "getXP", .{  }), self.currentSpeed), 0)) {
+            _ = Inheritance.call(self, "reverse", .{  });
+            _ = Inheritance.call(self, "drop", .{  });
         }
-        if (Inheritance.arithmetic(.greater, Inheritance.receiver(ownerLayerInterface.?, "getX2").getX2() + self.currentSpeed, Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastWidth").getLastWidth())) {
-            _ = self.reverse();
-            _ = self.accelerate();
-            _ = self.drop();
+        if (Inheritance.arithmetic(.greater, Inheritance.call(ownerLayerInterface.?, "getX2", .{  }) + self.currentSpeed, Inheritance.call(DisplayInfoSingleton.getInstance().?, "getLastWidth", .{  }))) {
+            _ = Inheritance.call(self, "reverse", .{  });
+            _ = Inheritance.call(self, "accelerate", .{  });
+            _ = Inheritance.call(self, "drop", .{  });
         }
         if (self.currentRelativeAngle == 0) {
             x += self.currentSpeed;
         } else if (self.currentRelativeAngle == 180) {
             x -= self.currentSpeed;
         }
-        _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP(), Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
+        _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ x, Inheritance.call(ownerLayerInterface.?, "getYP", .{  }), Inheritance.call(ownerLayerInterface.?, "getZP", .{  }) });
         if (self.currentRelativeAngle == 0) {
             _ = Inheritance.callSuper(&self.base, "processKeyAI", .{ (jclinit_N66517: { Inheritance.clinit(Canvas); break :jclinit_N66517 Inheritance.Declaring(Canvas, "KEY_NUM0").KEY_NUM0; }) });
         } else if (self.currentRelativeAngle == 180) {
@@ -101,14 +101,14 @@ pub const HorizontalManeuverAI = struct {
     
 
     pub fn drop(self: *Self) void {
-        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
-        var y: i32 = Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP();
-        if (Inheritance.arithmetic(.greater, Inheritance.plus(Inheritance.receiver(ownerLayerInterface.?, "getY2").getY2(), Inheritance.receiver(ownerLayerInterface.?, "getHeight").getHeight()), Inheritance.receiverOf(DisplayInfoSingleton.getInstance().?, "getLastHeight").getLastHeight())) {
+        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
+        var y: i32 = Inheritance.call(ownerLayerInterface.?, "getYP", .{  });
+        if (Inheritance.arithmetic(.greater, Inheritance.plus(Inheritance.call(ownerLayerInterface.?, "getY2", .{  }), Inheritance.call(ownerLayerInterface.?, "getHeight", .{  })), Inheritance.call(DisplayInfoSingleton.getInstance().?, "getLastHeight", .{  }))) {
             y = 0;
         } else {
-            y += Inheritance.receiver(ownerLayerInterface.?, "getHeight").getHeight() + 1;
+            y += Inheritance.call(ownerLayerInterface.?, "getHeight", .{  }) + 1;
         }
-        _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP(), y, Inheritance.receiver(ownerLayerInterface.?, "getZP").getZP() });
+        _ = Inheritance.call(ownerLayerInterface.?, "setPosition", .{ Inheritance.call(ownerLayerInterface.?, "getXP", .{  }), y, Inheritance.call(ownerLayerInterface.?, "getZP", .{  }) });
     }
 };
 

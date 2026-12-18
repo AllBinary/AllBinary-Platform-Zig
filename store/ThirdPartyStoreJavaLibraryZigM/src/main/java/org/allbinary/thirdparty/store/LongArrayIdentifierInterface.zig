@@ -47,11 +47,11 @@ pub const LongArrayIdentifierInterface = struct {
             }
             fn getLongArrayIdentifier(interface_pointer: *anyopaque) []i64 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getLongArrayIdentifier").getLongArrayIdentifier();
+                return Inheritance.call(implementation, "getLongArrayIdentifier", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getLongArrayIdentifierFn = Methods.getLongArrayIdentifier };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getLongArrayIdentifierFn = Methods.getLongArrayIdentifier };
         return this;
     }
 };

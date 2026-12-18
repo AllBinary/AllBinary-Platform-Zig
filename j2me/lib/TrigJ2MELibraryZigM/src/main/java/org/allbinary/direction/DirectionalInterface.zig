@@ -80,7 +80,7 @@ pub const DirectionalInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setFrameByDirectionFn = Methods.setFrameByDirection, .setFrameToAngleFn = Methods.setFrameToAngle, .adjustFrameToAngleFn = Methods.adjustFrameToAngle, .adjustFrameFn = Methods.adjustFrame };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setFrameByDirectionFn = Methods.setFrameByDirection, .setFrameToAngleFn = Methods.setFrameToAngle, .adjustFrameToAngleFn = Methods.adjustFrameToAngle, .adjustFrameFn = Methods.adjustFrame };
         return this;
     }
 };

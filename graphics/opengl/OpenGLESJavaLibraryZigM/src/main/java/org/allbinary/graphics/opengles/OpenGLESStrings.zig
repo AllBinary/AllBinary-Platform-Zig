@@ -27,6 +27,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const OpenGLESStrings = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLESStrings";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

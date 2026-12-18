@@ -72,7 +72,7 @@ pub const UpTouchInputToGameKeyEventAction = struct {
 
     pub fn jinit(this: *Self) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ String.literal("Up Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "UP").*, Inheritance.receiverOf(Inheritance.receiverOf(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance").getPersistentInputMappingInstance().?, "getInputMapping").getInputMapping() });
+        Inheritance.construct(&this.base, "create3", .{ String.literal("Up Action"), Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "UP").*, Inheritance.call(Inheritance.call(PlatformInputMappingFactory.getInstance().?, "getPersistentInputMappingInstance", .{  }).?, "getInputMapping", .{  }) });
         Inheritance.bindOverrides(this);
     }
 };

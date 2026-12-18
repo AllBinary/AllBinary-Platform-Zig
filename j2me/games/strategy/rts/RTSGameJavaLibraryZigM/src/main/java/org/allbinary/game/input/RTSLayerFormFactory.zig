@@ -26,7 +26,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const RTSLayerFormFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.RTSLayerFormFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ RTSLayerFormFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements RTSLayerFormFactoryInterface
 
     pub fn create() *Self {

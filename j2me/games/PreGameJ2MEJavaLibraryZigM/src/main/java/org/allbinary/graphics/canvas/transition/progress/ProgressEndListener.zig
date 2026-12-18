@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const ProgressEndListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.canvas.transition.progress.ProgressEndListener";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var instance: ?*ProgressEndListener = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

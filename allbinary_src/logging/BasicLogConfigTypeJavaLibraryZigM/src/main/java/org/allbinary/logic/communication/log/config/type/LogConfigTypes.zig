@@ -24,6 +24,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const LogConfigTypes = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.config.type.LogConfigTypes";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var LOGGING: ?*BasicArrayList = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

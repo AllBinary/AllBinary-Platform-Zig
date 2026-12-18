@@ -23,6 +23,8 @@ const SWTProcessor = @import("org/allbinary/emulator/swt/SWTProcessor.zig").SWTP
 pub const SWTProcessorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.emulator.swt.SWTProcessorUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     swtProcessor: ?*SWTProcessor = null,
     var instance: ?*SWTProcessorUtil = null;
 

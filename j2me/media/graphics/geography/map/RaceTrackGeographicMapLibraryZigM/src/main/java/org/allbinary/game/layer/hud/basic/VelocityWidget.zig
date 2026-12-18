@@ -45,7 +45,7 @@ pub const VelocityWidget = struct {
     offset2: i32 = 0,
 
     fn initFields(this: *Self) void {
-        this.KILOMETERS_PER_HOUR_STR = @constCast(&[_]u16{ ' ', 'k', 'm', '/', 'h' })[0..];
+        this.KILOMETERS_PER_HOUR_STR = (allocator.dupe(u16, &[_]u16{ ' ', 'k', 'm', '/', 'h' }) catch unreachable);
         this.totalChars = @as(i32, @intCast(this.KILOMETERS_PER_HOUR_STR.len));
         
         
@@ -80,10 +80,10 @@ pub const VelocityWidget = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, font.?.getSize(), (5 + Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ self.powerOfTenVelocity }) + 1)));
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        Inheritance.fieldPointer(self, "updateMaxWidth").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "updateMaxWidth").*), Inheritance.arithmetic(.multiply, Inheritance.call(font.?, "getSize", .{  }), (5 + Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ self.powerOfTenVelocity }) + 1)));
         _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
-        self.offset = Inheritance.plus(Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, self.primitiveLongUtil.?.getMaxDigits() }), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 }));
+        self.offset = Inheritance.plus(Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, Inheritance.call(self.primitiveLongUtil.?, "getMaxDigits", .{  }) }), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 }));
         self.offset2 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, self.offset, Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, self.totalDigits })), Inheritance.callStatic(MyFontProcessor, "defaultStringWidth", .{ font, 2 }));
     }
     
@@ -106,10 +106,10 @@ pub const VelocityWidget = struct {
         }
         if (lastVelocity != self.velocity) {
             self.string = Inheritance.upcast(@TypeOf(self.string), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ self.velocity * 18 }));
-            if (Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed()) {
-                self.totalDigits = self.primitiveLongUtil.?.getCurrentTotalDigits() + 1;
+            if (Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  })) {
+                self.totalDigits = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  }) + 1;
             } else {
-                self.totalDigits = self.primitiveLongUtil.?.getCurrentTotalDigits();
+                self.totalDigits = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  });
             }
             Inheritance.fieldPointer(self, "myFontProcessor").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "myFontProcessor").*), Inheritance.fieldPointer(self, "updateMyFontProcessor").*);
         }

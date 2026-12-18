@@ -96,8 +96,8 @@ pub const WeaponProperties = struct {
         _ = Inheritance.call(this, "setDissipation", .{ dissipation });
         _ = Inheritance.call(this, "setSpeed", .{ Inheritance.callStatic(BasicDecimal, "create1", .{ speed }) });
         if (dissipation != this.ZERO) {
-            const unscaledDamage: i64 = Inheritance.arithmetic(.multiply, this.speed.?.getUnscaled(), damage);
-            const scaledDissipation: i32 = Inheritance.arithmetic(.multiply, dissipation, this.speed.?.getScaledFactorValue());
+            const unscaledDamage: i64 = Inheritance.arithmetic(.multiply, Inheritance.call(this.speed.?, "getUnscaled", .{  }), damage);
+            const scaledDissipation: i32 = Inheritance.arithmetic(.multiply, dissipation, Inheritance.call(this.speed.?, "getScaledFactorValue", .{  }));
             const value: i64 = (@divTrunc(unscaledDamage, Inheritance.number(i64, scaledDissipation)));
             _ = Inheritance.call(this, "setRange", .{ @divTrunc(Inheritance.number(i32, (value * 9)), 10) });
         }
@@ -136,30 +136,30 @@ pub const WeaponProperties = struct {
     
 
     pub fn getDamageI(self: *Self, range: i32) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(self, "getDamage").getDamage(), (Inheritance.divide((Inheritance.arithmetic(.multiply, Inheritance.receiver(self, "getDissipation").getDissipation(), range)), self.speed.?.getScaled())));
+        return Inheritance.arithmetic(.subtract, Inheritance.call(self, "getDamage", .{  }), (Inheritance.divide((Inheritance.arithmetic(.multiply, Inheritance.call(self, "getDissipation", .{  }), range)), Inheritance.call(self.speed.?, "getScaled", .{  }))));
     }
     
 
     pub fn toStringArray(self: *Self) []?*String {
         var index: i32 = 0;
-        const stringArray: []?*String = array_N67485: { const array_N67485_array = allocator.alloc(?*String, @intCast(3)) catch unreachable; @memset(array_N67485_array, null); break :array_N67485 array_N67485_array; };
+        const stringArray: []?*String = array_N67485: { const array_N67485_array = Inheritance.allocateArray(?*String, @intCast(3)) catch unreachable; @memset(array_N67485_array, null); break :array_N67485 array_N67485_array; };
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        stringArray[@intCast(value_N67585: { const value_N67585_value = index; index += 1; break :value_N67585 value_N67585_value; })] = Inheritance.upcast(@TypeOf(stringArray[@intCast(value_N67585: { const value_N67585_value = index; index += 1; break :value_N67585 value_N67585_value; })]), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.DAMAGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(self, "getDamage").getDamage()) }))));
-        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-        stringArray[@intCast(value_N67727: { const value_N67727_value = index; index += 1; break :value_N67727 value_N67727_value; })] = Inheritance.upcast(@TypeOf(stringArray[@intCast(value_N67727: { const value_N67727_value = index; index += 1; break :value_N67727 value_N67727_value; })]), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RANGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(self, "getRange").getRange()) }))));
-        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
-        stringArray[@intCast(value_N67873: { const value_N67873_value = index; index += 1; break :value_N67873 value_N67873_value; })] = Inheritance.upcast(@TypeOf(stringArray[@intCast(value_N67873: { const value_N67873_value = index; index += 1; break :value_N67873 value_N67873_value; })]), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RELOAD }).?, "appendlong", .{ self.getReloadTime() }))));
+        stringArray[@intCast(value_N67585: { const value_N67585_value = index; index += 1; break :value_N67585 value_N67585_value; })] = Inheritance.upcast(@TypeOf(stringArray[@intCast(value_N67585: { const value_N67585_value = index; index += 1; break :value_N67585 value_N67585_value; })]), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.DAMAGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(self, "getDamage", .{  })) }))));
+        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
+        stringArray[@intCast(value_N67727: { const value_N67727_value = index; index += 1; break :value_N67727 value_N67727_value; })] = Inheritance.upcast(@TypeOf(stringArray[@intCast(value_N67727: { const value_N67727_value = index; index += 1; break :value_N67727 value_N67727_value; })]), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RANGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(self, "getRange", .{  })) }))));
+        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
+        stringArray[@intCast(value_N67873: { const value_N67873_value = index; index += 1; break :value_N67873 value_N67873_value; })] = Inheritance.upcast(@TypeOf(stringArray[@intCast(value_N67873: { const value_N67873_value = index; index += 1; break :value_N67873 value_N67873_value; })]), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RELOAD }).?, "appendlong", .{ Inheritance.call(self, "getReloadTime", .{  }) }))));
         return stringArray;
     }
     
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.DAMAGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(self, "getDamage").getDamage()) });
+        _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.DAMAGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(self, "getDamage", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
-        _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RANGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(self, "getRange").getRange()) });
+        _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RANGE }).?, "appendint", .{ Inheritance.number(i32, Inheritance.call(self, "getRange", .{  })) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
-        _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RELOAD }).?, "appendlong", .{ self.getReloadTime() });
+        _ = Inheritance.call(Inheritance.call(stringBuffer.?, "append", .{ WeaponProperties.RELOAD }).?, "appendlong", .{ Inheritance.call(self, "getReloadTime", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

@@ -24,6 +24,8 @@ const RaceTrackData = @import("org/allbinary/media/graphics/geography/map/racetr
 pub const TiledLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.TiledLayerFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -40,15 +42,15 @@ pub const TiledLayerFactory = struct {
 
     pub fn getInstance(self: *Self, raceTrackData: ?*RaceTrackData) ?*TiledLayer {
         _ = &self;
-        const mapArray: [][]i32 = raceTrackData.?.getMapArray();
-        return Inheritance.callStatic(TiledLayer, "create5", .{ @as(i32, @intCast(mapArray[@intCast(0)].len)), @as(i32, @intCast(mapArray.len)), raceTrackData.?.getTileSetImage(), raceTrackData.?.getCellWidth(), raceTrackData.?.getCellHeight() });
+        const mapArray: [][]i32 = Inheritance.call(raceTrackData.?, "getMapArray", .{  });
+        return Inheritance.callStatic(TiledLayer, "create5", .{ @as(i32, @intCast(mapArray[@intCast(0)].len)), @as(i32, @intCast(mapArray.len)), Inheritance.call(raceTrackData.?, "getTileSetImage", .{  }), Inheritance.call(raceTrackData.?, "getCellWidth", .{  }), Inheritance.call(raceTrackData.?, "getCellHeight", .{  }) });
     }
     
 
     pub fn getMiniInstance(self: *Self, raceTrackData: ?*RaceTrackData) ?*TiledLayer {
         _ = &self;
-        const mapArray: [][]i32 = raceTrackData.?.getMapArray();
-        return Inheritance.callStatic(TiledLayer, "create5", .{ @as(i32, @intCast(mapArray[@intCast(0)].len)), @as(i32, @intCast(mapArray.len)), raceTrackData.?.getMiniTileSetImage(), raceTrackData.?.getMiniCellWidth(), raceTrackData.?.getMiniCellHeight() });
+        const mapArray: [][]i32 = Inheritance.call(raceTrackData.?, "getMapArray", .{  });
+        return Inheritance.callStatic(TiledLayer, "create5", .{ @as(i32, @intCast(mapArray[@intCast(0)].len)), @as(i32, @intCast(mapArray.len)), Inheritance.call(raceTrackData.?, "getMiniTileSetImage", .{  }), Inheritance.call(raceTrackData.?, "getMiniCellWidth", .{  }), Inheritance.call(raceTrackData.?, "getMiniCellHeight", .{  }) });
     }
 };
 

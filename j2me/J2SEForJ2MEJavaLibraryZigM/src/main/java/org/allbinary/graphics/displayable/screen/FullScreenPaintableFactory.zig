@@ -24,6 +24,8 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const FullScreenPaintableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.FullScreenPaintableFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     paintable: ?*Paintable = null,
     var instance: ?*FullScreenPaintableFactory = null;
 

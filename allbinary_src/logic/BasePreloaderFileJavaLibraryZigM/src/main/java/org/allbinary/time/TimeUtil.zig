@@ -24,6 +24,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const TimeUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*TimeUtil = null;
     var calendar: ?*Calendar = null;
 
@@ -104,9 +106,9 @@ pub const TimeUtil = struct {
     
 
     pub fn getTotalTime(self: *Self, yearString: ?*String, monthString: ?*String, dayString: ?*String, hourString: ?*String, minuteString: ?*String, secondString: ?*String) i64 {
-        const time: i64 = Inheritance.receiverOf(TimeUtil.calendar.?, "getTimeInMillis").getTimeInMillis();
+        const time: i64 = Inheritance.call(TimeUtil.calendar.?, "getTimeInMillis", .{  });
         _ = Inheritance.call(self, "setExpirationCalendar", .{ TimeUtil.calendar, yearString, monthString, dayString, hourString, minuteString, secondString });
-        const timeDelta: i64 = Inheritance.receiverOf(TimeUtil.calendar.?, "getTimeInMillis").getTimeInMillis();
+        const timeDelta: i64 = Inheritance.call(TimeUtil.calendar.?, "getTimeInMillis", .{  });
         return timeDelta - time;
     }
 };

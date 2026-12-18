@@ -28,6 +28,8 @@ const Group = @import("org/allbinary/game/identification/Group.zig").Group;
 pub const GroupFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.identification.GroupFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     NULL_GROUP_ARRAY: []?*Group = &.{},
     list: ?*BasicArrayList = null,
@@ -57,7 +59,7 @@ pub const GroupFactory = struct {
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.NULL_GROUP_ARRAY = array_N65901: { const array_N65901_array = allocator.alloc(?*Group, @intCast(0)) catch unreachable; @memset(array_N65901_array, null); break :array_N65901 array_N65901_array; };
+        this.NULL_GROUP_ARRAY = array_N65901: { const array_N65901_array = Inheritance.allocateArray(?*Group, @intCast(0)) catch unreachable; @memset(array_N65901_array, null); break :array_N65901 array_N65901_array; };
         this.list = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         this.index = 0;
     }
@@ -91,7 +93,7 @@ pub const GroupFactory = struct {
     
 
     pub fn getNextGroupByName(self: *Self, name: ?*String) ?*Group {
-        const group: ?*Group = Inheritance.upcast(?*Group, self.getNextGroup());
+        const group: ?*Group = Inheritance.upcast(?*Group, Inheritance.call(self, "getNextGroup", .{  }));
         _ = Inheritance.call(group.?, "setName", .{ name });
         return Inheritance.upcast(?*Group, group);
     }
@@ -101,16 +103,16 @@ pub const GroupFactory = struct {
         const stringMaker: ?*StringMaker = StringMaker.create();
         const stringUtil: ?*StringUtil = Inheritance.upcast(?*StringUtil, StringUtil.getInstance());
         const TEAM: ?*String = String.literal("Team ");
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
         self.index = 0;
-        var size: i32 = self.list.?.size();
+        var size: i32 = Inheritance.call(self.list.?, "size", .{  });
         var name: ?*String = null;
         while (size < Inheritance.number(i32, groups)) {
             name = Inheritance.upcast(@TypeOf(name), Inheritance.fieldPointer(stringUtil.?, "EMPTY_STRING").*);
             if (size < @as(i32, @intCast(nameArray.len))) {
                 name = Inheritance.upcast(@TypeOf(name), nameArray[@intCast(size)]);
             } else {
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                 name = Inheritance.upcast(@TypeOf(name), Object.toString(Object.of(Inheritance.call(Inheritance.call(stringMaker.?, "append", .{ TEAM }).?, "appendint", .{ size }))));
             }
             _ = Inheritance.call(self.list.?, "add", .{ Inheritance.callStatic(Group, "create2", .{ name, Inheritance.number(i16, (size + 3)) }) });

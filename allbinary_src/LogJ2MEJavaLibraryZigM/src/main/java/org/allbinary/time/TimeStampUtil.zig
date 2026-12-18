@@ -25,6 +25,8 @@ const Date = @import("java/util/Date.zig").Date;
 pub const TimeStampUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeStampUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*TimeStampUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -72,7 +74,7 @@ pub const TimeStampUtil = struct {
     pub fn getAsString(self: *Self) ?*String {
         _ = &self;
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const date: ?*Date = Inheritance.upcast(?*Date, calendar.?.getTime());
+        const date: ?*Date = Inheritance.upcast(?*Date, Inheritance.call(calendar.?, "getTime", .{  }));
         return Inheritance.upcast(?*String, Object.toString(Object.of(date)));
     }
 };

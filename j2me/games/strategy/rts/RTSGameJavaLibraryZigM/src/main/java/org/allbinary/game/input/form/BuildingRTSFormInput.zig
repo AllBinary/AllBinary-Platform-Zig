@@ -119,16 +119,16 @@ pub const BuildingRTSFormInput = struct {
     pub fn setAllBinaryGameLayerManager(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager) void {
         _ = Inheritance.callSuper(&self.base, "setAllBinaryGameLayerManager", .{ allBinaryGameLayerManager });
         const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, allBinaryGameLayerManager));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        _ = Inheritance.call(self.buildOnPathGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.spotTakenGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.selectBuildSpotGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.roadCollisionGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.noMoneyGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.buildingCollisionGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.structureToCloseCollisionGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.buildingGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
-        _ = Inheritance.call(self.mapEdgeGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+        _ = Inheritance.call(self.buildOnPathGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.spotTakenGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.selectBuildSpotGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.roadCollisionGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.noMoneyGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.buildingCollisionGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.structureToCloseCollisionGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.buildingGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
+        _ = Inheritance.call(self.mapEdgeGameNotificationEvent.?, "setBasicColorP", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
     }
     
 
@@ -141,15 +141,15 @@ pub const BuildingRTSFormInput = struct {
     
 
     pub fn isPositionBlocked(self: *Self) bool {
-        return Inheritance.call(self.dropCellPositionHistory.?, "isCellPositionWithDrop", .{ Inheritance.receiver(self, "getSelectedGeographicCellPosition").getSelectedGeographicCellPosition() });
+        return Inheritance.call(self.dropCellPositionHistory.?, "isCellPositionWithDrop", .{ Inheritance.call(self, "getSelectedGeographicCellPosition", .{  }) });
     }
     
 
     pub fn isDemoLocked(self: *Self, item: ?*ABCustomItem) bool {
         _ = &self;
         const factoryItem: ?*LayerInterfaceFactoryImageItem = Inheritance.upcast(?*LayerInterfaceFactoryImageItem, Inheritance.cast(?*LayerInterfaceFactoryImageItem, item));
-        const layerInterfaceFactoryInterface: ?*DemoLockedWithCostLayerInterfaceFactoryInterface = Inheritance.upcast(?*DemoLockedWithCostLayerInterfaceFactoryInterface, Inheritance.cast(?*DemoLockedWithCostLayerInterfaceFactoryInterface, Inheritance.receiver(factoryItem.?, "getLayerInterfaceFactoryInterface").getLayerInterfaceFactoryInterface()));
-        if (Inheritance.receiverOf(LockedUtil.getInstance().?, "isLocked").isLocked() and Inheritance.receiver(layerInterfaceFactoryInterface.?, "isDemoLocked").isDemoLocked()) {
+        const layerInterfaceFactoryInterface: ?*DemoLockedWithCostLayerInterfaceFactoryInterface = Inheritance.upcast(?*DemoLockedWithCostLayerInterfaceFactoryInterface, Inheritance.cast(?*DemoLockedWithCostLayerInterfaceFactoryInterface, Inheritance.call(factoryItem.?, "getLayerInterfaceFactoryInterface", .{  })));
+        if (Inheritance.call(LockedUtil.getInstance().?, "isLocked", .{  }) and Inheritance.call(layerInterfaceFactoryInterface.?, "isDemoLocked", .{  })) {
             return true;
         } else {
             return false;
@@ -165,43 +165,43 @@ pub const BuildingRTSFormInput = struct {
             std.debug.panic("{any}", .{error.RuntimeException});
         }
         const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, layerManager));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
         if (Inheritance.call(self, "isDemoLocked", .{ item })) {
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-            _ = Inheritance.call(LockedFeatureNotificationUtil.getInstance().?, "fireWithColor", .{ Inheritance.receiver(geographicMapInterface.?, "getForegroundBasicColor").getForegroundBasicColor() });
+            _ = Inheritance.call(LockedFeatureNotificationUtil.getInstance().?, "fireWithColor", .{ Inheritance.call(geographicMapInterface.?, "getForegroundBasicColor", .{  }) });
             return;
         }
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(self, "getSelectedGeographicCellPosition").getSelectedGeographicCellPosition());
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self, "getSelectedGeographicCellPosition", .{  }));
         if (!Object.same(geographicMapCellPosition, (jclinit_N70075: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N70075 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
-            if (!self.isPositionBlocked()) {
+            if (!Inheritance.call(self, "isPositionBlocked", .{  })) {
                 const geographicMapCellType: ?*GeographicMapCellType = Inheritance.upcast(?*GeographicMapCellType, Inheritance.call(geographicMapInterface.?, "getCellTypeAt", .{ geographicMapCellPosition }));
-                const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
+                const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.call(geographicMapInterface.?, "getGeographicMapCellTypeFactory", .{  })));
                 if (!Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "isPath", .{ geographicMapCellType })) {
                     if (Object.same(Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)], CollidableDestroyableDamageableLayer.getNullInstance())) {
                         Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]), Inheritance.call(self, "getInstance", .{ layerManager, item, geographicMapCellPosition }));
                     } else {
                         const positionedLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]));
-                        const cellPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
-                        _ = Inheritance.call(positionedLayer.?, "setPosition", .{ cellPoint.?.getX(), cellPoint.?.getY(), cellPoint.?.getZ() });
+                        const cellPoint: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(geographicMapCellPosition.?, "getPoint", .{  }));
+                        _ = Inheritance.call(positionedLayer.?, "setPosition", .{ Inheritance.call(cellPoint.?, "getX", .{  }), Inheritance.call(cellPoint.?, "getY", .{  }), Inheritance.call(cellPoint.?, "getZ", .{  }) });
                         _ = Inheritance.call(Inheritance.fieldPointer(positionedLayer.?, "geographicMapCellPositionAreaBase").*.?, "update", .{ geographicMapInterface });
                     }
                     const rtsLayer: ?*RTSLayer = Inheritance.upcast(?*RTSLayer, Inheritance.cast(?*RTSLayer, Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]));
                     _ = Inheritance.call(self, "attemptBuild", .{ rtsPlayerLayerInterface, layerManager, rtsLayer, itemIndex });
                 } else {
                     _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-                    if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                    if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                         _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.buildOnPathGameNotificationEvent });
                     }
                 }
             } else {
                 _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-                if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                     _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.spotTakenGameNotificationEvent });
                 }
             }
         } else {
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-            if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+            if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                 _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.selectBuildSpotGameNotificationEvent });
             }
         }
@@ -212,38 +212,38 @@ pub const BuildingRTSFormInput = struct {
     pub fn attemptBuild(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerManager: ?*AllBinaryLayerManager, layerInterface: ?*RTSLayer, itemIndex: i32) bool {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Layer: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ layerInterface }) }))), self, String.literal("attemptBuild") });
         const geographicMapCellPositionArea: ?*GeographicMapCellPositionAreaBase = Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.fieldPointer(layerInterface.?, "geographicMapCellPositionAreaBase").*);
-        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellPositionArea.?.getOccupyingGeographicMapCellPositionList());
+        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(geographicMapCellPositionArea.?, "getOccupyingGeographicMapCellPositionList", .{  }));
         if (!Inheritance.call(self, "isBuildAttemptValid", .{ rtsPlayerLayerInterface, layerInterface })) {
             return false;
         }
         var geographicMapCellType: ?*GeographicMapCellType = null;
         {
-            var index: i32 = occupyList.?.size() - 1;
+            var index: i32 = Inheritance.call(occupyList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, layerManager));
-            const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
+            const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
             geographicMapCellType = Inheritance.upcast(@TypeOf(geographicMapCellType), Inheritance.call(geographicMapInterface.?, "getCellTypeAt", .{ Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(occupyList.?, "get", .{ index })) }));
-            const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory()));
+            const raceTrackGeographicMapCellTypeFactory: ?*RaceTrackGeographicMapCellTypeFactory = Inheritance.upcast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.cast(?*RaceTrackGeographicMapCellTypeFactory, Inheritance.call(geographicMapInterface.?, "getGeographicMapCellTypeFactory", .{  })));
             if (Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "isPath", .{ geographicMapCellType })) {
                 _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-                if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                     _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.roadCollisionGameNotificationEvent });
                 }
                 return false;
             }
             }
         }
-        const cost: i32 = Inheritance.receiver(layerInterface.?, "getCost").getCost();
-        const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.receiver(rtsPlayerLayerInterface.?, "getCapital").getCapital());
+        const cost: i32 = Inheritance.call(layerInterface.?, "getCost", .{  });
+        const capital: ?*Capital = Inheritance.upcast(?*Capital, Inheritance.call(rtsPlayerLayerInterface.?, "getCapital", .{  }));
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Trying to Build: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiver(layerInterface.?, "getName").getName() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(layerInterface.?, "getName", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" for: $") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ cost });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" with ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, capital.?.getTotalMoney()) });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(capital.?, "getTotalMoney", .{  })) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("attemptBuild") });
-        if (Inheritance.arithmetic(.less_equal, cost, capital.?.getTotalMoney())) {
+        if (Inheritance.arithmetic(.less_equal, cost, Inheritance.call(capital.?, "getTotalMoney", .{  }))) {
             _ = Inheritance.call(layerInterface.?, "construct", .{ rtsPlayerLayerInterface });
             Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "newUnconstructedRTSLayerInterfaceArray").*[@intCast(itemIndex)]), CollidableDestroyableDamageableLayer.getNullInstance());
             _ = Inheritance.call(capital.?, "removeMoney", .{ cost });
@@ -251,7 +251,7 @@ pub const BuildingRTSFormInput = struct {
             return true;
         } else {
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-            if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+            if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                 _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.noMoneyGameNotificationEvent });
             }
             return false;
@@ -262,24 +262,24 @@ pub const BuildingRTSFormInput = struct {
     // throws Exception
     pub fn isBuildAttemptValid(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerInterface: ?*RTSLayer) bool {
         const geographicMapCellPositionArea: ?*GeographicMapCellPositionAreaBase = Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.fieldPointer(layerInterface.?, "geographicMapCellPositionAreaBase").*);
-        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellPositionArea.?.getOccupyingGeographicMapCellPositionList());
+        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(geographicMapCellPositionArea.?, "getOccupyingGeographicMapCellPositionList", .{  }));
         if (Inheritance.call(self.dropCellPositionHistory.?, "anyCellPositionWithDrop", .{ occupyList })) {
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-            if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+            if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                 _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.buildingCollisionGameNotificationEvent });
             }
             return false;
         }
-        if (self.isUnitProducer and Inheritance.call(self.dropCellPositionHistory.?, "anyCellPositionWithDrop", .{ geographicMapCellPositionArea.?.getSurroundingGeographicMapCellPositionList() })) {
+        if (self.isUnitProducer and Inheritance.call(self.dropCellPositionHistory.?, "anyCellPositionWithDrop", .{ Inheritance.call(geographicMapCellPositionArea.?, "getSurroundingGeographicMapCellPositionList", .{  }) })) {
             _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-            if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+            if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                 _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.structureToCloseCollisionGameNotificationEvent });
             }
             return false;
         } else {
             if (Inheritance.call(self, "isSurroundingCellsOffMap", .{ layerInterface })) {
                 _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ ErrorSound.getInstance() });
-                if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+                if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
                     _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.mapEdgeGameNotificationEvent });
                 }
                 return false;
@@ -292,13 +292,13 @@ pub const BuildingRTSFormInput = struct {
     // throws Exception
     pub fn add(self: *Self, rtsPlayerLayerInterface: ?*RTSPlayerLayerInterface, layerManager: ?*AllBinaryLayerManager, layerInterface: ?*RTSLayer) void {
         const geographicMapCellPositionArea: ?*GeographicMapCellPositionAreaBase = Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.fieldPointer(layerInterface.?, "geographicMapCellPositionAreaBase").*);
-        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellPositionArea.?.getOccupyingGeographicMapCellPositionList());
+        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(geographicMapCellPositionArea.?, "getOccupyingGeographicMapCellPositionList", .{  }));
         _ = Inheritance.call(self.dropCellPositionHistory.?, "addAll", .{ occupyList, layerInterface });
-        const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, Inheritance.cast(?*RTSPlayerGameInput, Inheritance.receiver(rtsPlayerLayerInterface.?, "getPlayerGameInput").getPlayerGameInput()));
-        _ = Inheritance.call(rtsPlayerGameInput.?, "setSelectedRTSLayer", .{ layerInterface, Inheritance.receiver(self, "getSelectedGeographicCellPosition").getSelectedGeographicCellPosition() });
+        const rtsPlayerGameInput: ?*RTSPlayerGameInput = Inheritance.upcast(?*RTSPlayerGameInput, Inheritance.cast(?*RTSPlayerGameInput, Inheritance.call(rtsPlayerLayerInterface.?, "getPlayerGameInput", .{  })));
+        _ = Inheritance.call(rtsPlayerGameInput.?, "setSelectedRTSLayer", .{ layerInterface, Inheritance.call(self, "getSelectedGeographicCellPosition", .{  }) });
         _ = Inheritance.call(layerManager.?, "append", .{ layerInterface });
         _ = Inheritance.call(rtsPlayerLayerInterface.?, "add", .{ BuildingSound.getInstance() });
-        if (!Inheritance.receiver(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface").implmentsArtificialIntelligenceCompositeInterface()) {
+        if (!Inheritance.call(rtsPlayerLayerInterface.?, "implmentsArtificialIntelligenceCompositeInterface", .{  })) {
             _ = Inheritance.call(GameNotificationEventHandler.getInstance().?, "fireEvent", .{ self.buildingGameNotificationEvent });
         }
     }
@@ -306,10 +306,10 @@ pub const BuildingRTSFormInput = struct {
 
     pub fn isSurroundingCellsOffMap(self: *Self, layerInterface: ?*RTSLayer) bool {
         const geographicMapCellPositionArea: ?*GeographicMapCellPositionAreaBase = Inheritance.upcast(?*GeographicMapCellPositionAreaBase, Inheritance.fieldPointer(layerInterface.?, "geographicMapCellPositionAreaBase").*);
-        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellPositionArea.?.getOccupyingGeographicMapCellPositionList());
-        const surroundList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, geographicMapCellPositionArea.?.getSurroundingGeographicMapCellPositionList());
-        const occupySize: i32 = occupyList.?.size();
-        const surroundSize: i32 = surroundList.?.size();
+        const occupyList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(geographicMapCellPositionArea.?, "getOccupyingGeographicMapCellPositionList", .{  }));
+        const surroundList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(geographicMapCellPositionArea.?, "getSurroundingGeographicMapCellPositionList", .{  }));
+        const occupySize: i32 = Inheritance.call(occupyList.?, "size", .{  });
+        const surroundSize: i32 = Inheritance.call(surroundList.?, "size", .{  });
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("occupySize: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ occupySize });

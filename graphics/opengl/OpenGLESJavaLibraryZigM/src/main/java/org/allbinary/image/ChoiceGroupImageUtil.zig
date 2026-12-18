@@ -29,6 +29,8 @@ const PreResourceImageUtil = @import("org/allbinary/image/PreResourceImageUtil.z
 pub const ChoiceGroupImageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.image.ChoiceGroupImageUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ChoiceGroupImageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -76,7 +78,7 @@ pub const ChoiceGroupImageUtil = struct {
         _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const choiceGroupFactory: ?*ChoiceGroupImageFactory = Inheritance.upcast(?*ChoiceGroupImageFactory, ChoiceGroupImageFactory.getInstance());
-        const imageArray: []?*Image = choiceGroupFactory.?.getImageArray();
+        const imageArray: []?*Image = Inheritance.call(choiceGroupFactory.?, "getImageArray", .{  });
         if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
             const size: i32 = @as(i32, @intCast(imageArray.len));
@@ -95,7 +97,7 @@ pub const ChoiceGroupImageUtil = struct {
         _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const choiceGroupFactory: ?*ChoiceGroupImageFactory = Inheritance.upcast(?*ChoiceGroupImageFactory, ChoiceGroupImageFactory.getInstance());
-        const imageArray: []?*Image = choiceGroupFactory.?.getImageArray();
+        const imageArray: []?*Image = Inheritance.call(choiceGroupFactory.?, "getImageArray", .{  });
         if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
             const size: i32 = @as(i32, @intCast(imageArray.len));
@@ -115,7 +117,7 @@ pub const ChoiceGroupImageUtil = struct {
         _ = &self;
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const choiceGroupFactory: ?*ChoiceGroupImageFactory = Inheritance.upcast(?*ChoiceGroupImageFactory, ChoiceGroupImageFactory.getInstance());
-        const imageArray: []?*Image = choiceGroupFactory.?.getImageArray();
+        const imageArray: []?*Image = Inheritance.call(choiceGroupFactory.?, "getImageArray", .{  });
         if (Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL").* })) {
             const preResourceImageUtil: ?*PreResourceImageUtil = Inheritance.upcast(?*PreResourceImageUtil, PreResourceImageUtil.getInstance());
             const size: i32 = @as(i32, @intCast(imageArray.len));

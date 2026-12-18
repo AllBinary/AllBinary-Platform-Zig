@@ -123,27 +123,27 @@ pub const GameCanvasRunnableInterface = struct {
             }
             fn getTitle(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getTitle").getTitle());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getTitle", .{  }));
             }
             fn isInitialized(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isInitialized").isInitialized();
+                return Inheritance.call(implementation, "isInitialized", .{  });
             }
             fn isPaused(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isPaused").isPaused();
+                return Inheritance.call(implementation, "isPaused", .{  });
             }
             fn unPause(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "unPause").unPause();
+                return Inheritance.call(implementation, "unPause", .{  });
             }
             fn pause(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "pause").pause();
+                return Inheritance.call(implementation, "pause", .{  });
             }
             fn isHighScoreSubmitted(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isHighScoreSubmitted").isHighScoreSubmitted();
+                return Inheritance.call(implementation, "isHighScoreSubmitted", .{  });
             }
             fn setHighScoreSubmitted(interface_pointer: *anyopaque, highScoreSubmitted: bool) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -151,11 +151,11 @@ pub const GameCanvasRunnableInterface = struct {
             }
             fn processGameOver(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "processGameOver").processGameOver();
+                return Inheritance.call(implementation, "processGameOver", .{  });
             }
             fn isGameOver(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isGameOver").isGameOver();
+                return Inheritance.call(implementation, "isGameOver", .{  });
             }
             fn initCommands(interface_pointer: *anyopaque, cmdListener: ?*CommandListener) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -163,11 +163,11 @@ pub const GameCanvasRunnableInterface = struct {
             }
             fn getCurrentStateHashtable(interface_pointer: *anyopaque) ?*ABHashtable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ABHashtable, Inheritance.receiver(implementation, "getCurrentStateHashtable").getCurrentStateHashtable());
+                return Inheritance.upcast(?*ABHashtable, Inheritance.call(implementation, "getCurrentStateHashtable", .{  }));
             }
             fn getLoadStateHashtable(interface_pointer: *anyopaque) ?*ABHashtable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ABHashtable, Inheritance.receiver(implementation, "getLoadStateHashtable").getLoadStateHashtable());
+                return Inheritance.upcast(?*ABHashtable, Inheritance.call(implementation, "getLoadStateHashtable", .{  }));
             }
             fn setLoadStateHashtable(interface_pointer: *anyopaque, hashtable: ?*ABHashtable) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -175,11 +175,11 @@ pub const GameCanvasRunnableInterface = struct {
             }
             fn getType(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getType").getType();
+                return Inheritance.call(implementation, "getType", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = RunnableInterface.of(object).?.*, .base2 = PaintableInterface.of(object).?.*, .base3 = ItemStateListener.of(object).?.*, .base4 = GameStateCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getTitleFn = Methods.getTitle, .isInitializedFn = Methods.isInitialized, .isPausedFn = Methods.isPaused, .unPauseFn = Methods.unPause, .pauseFn = Methods.pause, .isHighScoreSubmittedFn = Methods.isHighScoreSubmitted, .setHighScoreSubmittedFn = Methods.setHighScoreSubmitted, .processGameOverFn = Methods.processGameOver, .isGameOverFn = Methods.isGameOver, .initCommandsFn = Methods.initCommands, .getCurrentStateHashtableFn = Methods.getCurrentStateHashtable, .getLoadStateHashtableFn = Methods.getLoadStateHashtable, .setLoadStateHashtableFn = Methods.setLoadStateHashtable, .getTypeFn = Methods.getType };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = RunnableInterface.of(object).?.*, .base2 = PaintableInterface.of(object).?.*, .base3 = ItemStateListener.of(object).?.*, .base4 = GameStateCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getTitleFn = Methods.getTitle, .isInitializedFn = Methods.isInitialized, .isPausedFn = Methods.isPaused, .unPauseFn = Methods.unPause, .pauseFn = Methods.pause, .isHighScoreSubmittedFn = Methods.isHighScoreSubmitted, .setHighScoreSubmittedFn = Methods.setHighScoreSubmitted, .processGameOverFn = Methods.processGameOver, .isGameOverFn = Methods.isGameOver, .initCommandsFn = Methods.initCommands, .getCurrentStateHashtableFn = Methods.getCurrentStateHashtable, .getLoadStateHashtableFn = Methods.getLoadStateHashtable, .setLoadStateHashtableFn = Methods.setLoadStateHashtable, .getTypeFn = Methods.getType };
         return this;
     }
 };

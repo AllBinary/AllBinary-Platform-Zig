@@ -16,6 +16,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ThreadObjectUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.ThreadObjectUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NULL_PRIORITY_RUNNABLE: ?*PriorityRunnable = null,
     var instance: ?*ThreadObjectUtil = null;
 
@@ -88,7 +90,7 @@ pub const ThreadObjectUtil = struct {
     pub fn processThread(self: *Self, runnable: ?*Runnable) void {
         _ = &self;
         const thread: ?*Thread = Inheritance.callStatic(Thread, "create1", .{ runnable });
-        _ = thread.?.start();
+        _ = Inheritance.call(thread.?, "start", .{  });
     }
 };
 

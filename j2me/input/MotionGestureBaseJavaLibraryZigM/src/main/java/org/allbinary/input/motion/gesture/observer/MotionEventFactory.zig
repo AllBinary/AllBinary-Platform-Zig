@@ -29,7 +29,9 @@ const MotionGestureEvent = @import("org/allbinary/input/motion/gesture/observer/
 pub const MotionEventFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.MotionEventFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinaryEventObjectFactoryInterface };
+    jdynamic: ?Object = null,
     source: ?Object = null,
     id: i32 = 0,
     // Implements AllBinaryEventObjectFactoryInterface
@@ -55,7 +57,7 @@ pub const MotionEventFactory = struct {
         this.initFields();
         this.source = source;
         this.id = id;
-        MotionEventFactory.index = Inheritance.upcast(@TypeOf(MotionEventFactory.index), Inheritance.receiverOf(Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "LAST_MOTION").*.?, "getId").getId());
+        MotionEventFactory.index = Inheritance.upcast(@TypeOf(MotionEventFactory.index), Inheritance.call(Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "LAST_MOTION").*.?, "getId", .{  }));
     }
     
 

@@ -23,6 +23,8 @@ const OpenGLESGraphicsFactory = @import("org/allbinary/device/OpenGLESGraphicsFa
 pub const OpenGLESGraphicsCompositeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.OpenGLESGraphicsCompositeFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     openGLESGraphicsFactory: ?*OpenGLESGraphicsFactory = null,
     var instance: ?*OpenGLESGraphicsCompositeFactory = null;
 

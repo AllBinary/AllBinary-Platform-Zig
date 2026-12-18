@@ -42,6 +42,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const OpenGLCapabilities = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLCapabilities";
+    pub const java_numeric_methods = .{ .{ "isGlExtensionGPUShader100", "isGlExtensionGPUShader100" }, .{ "isGlExtensionGPUShader4", "isGlExtensionGPUShader4" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     CUSTOM_GL_SURFACE_VIEW: bool = false,
     stringUtil: ?*StringUtil = null,
@@ -201,7 +204,7 @@ pub const OpenGLCapabilities = struct {
             if (Object.isNull(self.glRenderer)) {
                 self.glRenderer = Inheritance.upcast(@TypeOf(self.glRenderer), Inheritance.fieldPointer(self.stringUtil.?, "EMPTY_STRING").*);
             }
-            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(self.glRenderer.?.toLowerCase().?, "indexOf", .{ String.literal("pixelflinger") }), 0)) {
+            if (Inheritance.arithmetic(.greater_equal, Inheritance.call(Inheritance.call(self.glRenderer.?, "toLowerCase", .{  }).?, "indexOf", .{ String.literal("pixelflinger") }), 0)) {
                 self.acceleratedString = Inheritance.upcast(@TypeOf(self.acceleratedString), String.plus(String.literal("Probably Not for "), self.glRenderer));
                 self.possiblyAccelerated = false;
             } else {
@@ -257,7 +260,7 @@ pub const OpenGLCapabilities = struct {
                 _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(stringBuffer)), self, METHOD_NAME });
                 _ = Inheritance.call(openGLImageSpecificFactory.?, "setImageFactory", .{ OpenGLESGL10ImageFactory.create() });
             }
-            const maxTextureSizeArray: []i32 = array_N70471: { const array_N70471_array = allocator.alloc(i32, @intCast(1)) catch unreachable; @memset(array_N70471_array, 0); break :array_N70471 array_N70471_array; };
+            const maxTextureSizeArray: []i32 = array_N70471: { const array_N70471_array = Inheritance.allocateArray(i32, @intCast(1)) catch unreachable; @memset(array_N70471_array, 0); break :array_N70471 array_N70471_array; };
             _ = Inheritance.call(gl.?, "glGetIntegerv", .{ (jclinit_N70531: { Inheritance.clinit(GL10); break :jclinit_N70531 Inheritance.Declaring(GL10, "GL_MAX_TEXTURE_SIZE").GL_MAX_TEXTURE_SIZE; }), maxTextureSizeArray, 0 });
             self.maxTextureSize = maxTextureSizeArray[@intCast(0)];
             self.initialized = true;
@@ -269,7 +272,7 @@ pub const OpenGLCapabilities = struct {
     
 
     pub fn isExtension(self: *Self, gameFeature: ?*OpenGLFeature) bool {
-        const index: i32 = Inheritance.call(self.glExtensions.?, "indexOf", .{ Inheritance.receiver(gameFeature.?, "getName").getName() });
+        const index: i32 = Inheritance.call(self.glExtensions.?, "indexOf", .{ Inheritance.call(gameFeature.?, "getName", .{  }) });
         if (index >= 0) {
             return true;
         } else {
@@ -279,7 +282,7 @@ pub const OpenGLCapabilities = struct {
     
 
     pub fn isGlExtensionDrawTexture(self: *Self) bool {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return self.glExtensionDrawTexture;
     }
     
@@ -290,49 +293,49 @@ pub const OpenGLCapabilities = struct {
     
 
     pub fn isGlExtensionGPUShader4(self: *Self) bool {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return self.glExtensionGPUShader4;
     }
     
 
     pub fn getGlVersion(self: *Self) ?*String {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return Inheritance.upcast(?*String, self.glVersion);
     }
     
 
     pub fn getGlVersionString(self: *Self) ?*String {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return Inheritance.upcast(?*String, self.glVersionString);
     }
     
 
     pub fn getGlShaderVersion(self: *Self) ?*String {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return Inheritance.upcast(?*String, self.glShaderVersionString);
     }
     
 
     pub fn isGlThreedDrawTexture(self: *Self) bool {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return self.glThreedDrawTexture;
     }
     
 
     pub fn getGlRenderer(self: *Self) ?*String {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return Inheritance.upcast(?*String, self.glRenderer);
     }
     
 
     pub fn isVertexBufferObjectSupport(self: *Self) bool {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         return self.vertexBufferObjectSupport;
     }
     
 
     pub fn isTextureSizeValid(self: *Self, widthAndHeight: i32) bool {
-        _ = self.requireInitialization();
+        _ = Inheritance.call(self, "requireInitialization", .{  });
         if (self.maxTextureSize >= widthAndHeight) {
             return true;
         }
@@ -356,7 +359,7 @@ pub const OpenGLCapabilities = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.acceleratedString });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" VBO Support: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ self.isVertexBufferObjectSupport() });
+        _ = Inheritance.call(stringBuffer.?, "appendboolean", .{ Inheritance.call(self, "isVertexBufferObjectSupport", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "NEW_LINE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Max Texture Size: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.maxTextureSize });
@@ -365,7 +368,7 @@ pub const OpenGLCapabilities = struct {
         { // try
             const tokenizer: ?*Tokenizer = Inheritance.callStatic(Tokenizer, "create1", .{ Inheritance.fieldPointer(commonSeps.?, "SPACE").* });
             const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(tokenizer.?, "getTokensFromString", .{ self.glExtensions, BasicArrayListD.create() }));
-            const size: i32 = list.?.size();
+            const size: i32 = Inheritance.call(list.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {

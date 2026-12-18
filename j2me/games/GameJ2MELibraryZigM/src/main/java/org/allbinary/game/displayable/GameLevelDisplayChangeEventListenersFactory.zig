@@ -27,6 +27,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const GameLevelDisplayChangeEventListenersFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.GameLevelDisplayChangeEventListenersFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var instance: ?*GameLevelDisplayChangeEventListenersFactory = null;
 
@@ -86,13 +88,13 @@ pub const GameLevelDisplayChangeEventListenersFactory = struct {
         const displayChangeEventHandler: ?*BasicEventHandler = Inheritance.upcast(?*BasicEventHandler, DisplayChangeEventHandler.getInstance());
         var displayChangeEventListener: ?*DisplayChangeEventListener = null;
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66206: { index -= 1; break :value_N66206 index; } >= 0) {
             displayChangeEventListener = Inheritance.upcast(@TypeOf(displayChangeEventListener), Inheritance.cast(?*DisplayChangeEventListener, Inheritance.fieldPointer(self.list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(displayChangeEventHandler.?, "removeListener", .{ displayChangeEventListener });
             }
         }
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
 };
 

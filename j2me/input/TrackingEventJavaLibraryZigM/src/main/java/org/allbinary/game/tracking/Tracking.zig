@@ -23,6 +23,8 @@ const Graphics = @import("javax/microedition/lcdui/Graphics.zig").Graphics;
 pub const Tracking = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.tracking.Tracking";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

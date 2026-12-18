@@ -156,71 +156,71 @@ pub const AbFileInterface = struct {
         const Methods = struct {
             fn canRead(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "canRead").canRead();
+                return Inheritance.call(implementation, "canRead", .{  });
             }
             fn canWrite(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "canWrite").canWrite();
+                return Inheritance.call(implementation, "canWrite", .{  });
             }
             fn createNewFile(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "createNewFile").createNewFile();
+                return Inheritance.call(implementation, "createNewFile", .{  });
             }
             fn delete(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "delete").delete();
+                return Inheritance.call(implementation, "delete", .{  });
             }
             fn deleteOnExit(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "deleteOnExit").deleteOnExit();
+                return Inheritance.call(implementation, "deleteOnExit", .{  });
             }
             fn exists(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "exists").exists();
+                return Inheritance.call(implementation, "exists", .{  });
             }
             fn getAbsolutePath(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getAbsolutePath").getAbsolutePath());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getAbsolutePath", .{  }));
             }
             fn getCanonicalPath(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getCanonicalPath").getCanonicalPath());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getCanonicalPath", .{  }));
             }
             fn getParent(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getParent").getParent());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getParent", .{  }));
             }
             fn getPath(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getPath").getPath());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getPath", .{  }));
             }
             fn isAbsolute(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isAbsolute").isAbsolute();
+                return Inheritance.call(implementation, "isAbsolute", .{  });
             }
             fn isDirectory(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isDirectory").isDirectory();
+                return Inheritance.call(implementation, "isDirectory", .{  });
             }
             fn isFile(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isFile").isFile();
+                return Inheritance.call(implementation, "isFile", .{  });
             }
             fn isHidden(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isHidden").isHidden();
+                return Inheritance.call(implementation, "isHidden", .{  });
             }
             fn lastModified(interface_pointer: *anyopaque) i64 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "lastModified").lastModified();
+                return Inheritance.call(implementation, "lastModified", .{  });
             }
             fn length(interface_pointer: *anyopaque) i64 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "length").length();
+                return Inheritance.call(implementation, "length", .{  });
             }
             fn list(interface_pointer: *anyopaque) []?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "list").list();
+                return Inheritance.call(implementation, "list", .{  });
             }
             fn listWithFilter(interface_pointer: *anyopaque, filter: ?*FilenameFilter) []?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -228,11 +228,11 @@ pub const AbFileInterface = struct {
             }
             fn mkdir(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "mkdir").mkdir();
+                return Inheritance.call(implementation, "mkdir", .{  });
             }
             fn mkdirs(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "mkdirs").mkdirs();
+                return Inheritance.call(implementation, "mkdirs", .{  });
             }
             fn setLastModified(interface_pointer: *anyopaque, time: i64) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -240,19 +240,19 @@ pub const AbFileInterface = struct {
             }
             fn setReadOnly(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "setReadOnly").setReadOnly();
+                return Inheritance.call(implementation, "setReadOnly", .{  });
             }
             fn toString(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "toString").toString());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "toString", .{  }));
             }
             fn toURI(interface_pointer: *anyopaque) ?*URI {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*URI, Inheritance.receiver(implementation, "toURI").toURI());
+                return Inheritance.upcast(?*URI, Inheritance.call(implementation, "toURI", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .canReadFn = Methods.canRead, .canWriteFn = Methods.canWrite, .createNewFileFn = Methods.createNewFile, .deleteFn = Methods.delete, .deleteOnExitFn = Methods.deleteOnExit, .existsFn = Methods.exists, .getAbsolutePathFn = Methods.getAbsolutePath, .getCanonicalPathFn = Methods.getCanonicalPath, .getParentFn = Methods.getParent, .getPathFn = Methods.getPath, .isAbsoluteFn = Methods.isAbsolute, .isDirectoryFn = Methods.isDirectory, .isFileFn = Methods.isFile, .isHiddenFn = Methods.isHidden, .lastModifiedFn = Methods.lastModified, .lengthFn = Methods.length, .listFn = Methods.list, .listWithFilterFn = Methods.listWithFilter, .mkdirFn = Methods.mkdir, .mkdirsFn = Methods.mkdirs, .setLastModifiedFn = Methods.setLastModified, .setReadOnlyFn = Methods.setReadOnly, .toStringFn = Methods.toString, .toURIFn = Methods.toURI };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .canReadFn = Methods.canRead, .canWriteFn = Methods.canWrite, .createNewFileFn = Methods.createNewFile, .deleteFn = Methods.delete, .deleteOnExitFn = Methods.deleteOnExit, .existsFn = Methods.exists, .getAbsolutePathFn = Methods.getAbsolutePath, .getCanonicalPathFn = Methods.getCanonicalPath, .getParentFn = Methods.getParent, .getPathFn = Methods.getPath, .isAbsoluteFn = Methods.isAbsolute, .isDirectoryFn = Methods.isDirectory, .isFileFn = Methods.isFile, .isHiddenFn = Methods.isHidden, .lastModifiedFn = Methods.lastModified, .lengthFn = Methods.length, .listFn = Methods.list, .listWithFilterFn = Methods.listWithFilter, .mkdirFn = Methods.mkdir, .mkdirsFn = Methods.mkdirs, .setLastModifiedFn = Methods.setLastModified, .setReadOnlyFn = Methods.setReadOnly, .toStringFn = Methods.toString, .toURIFn = Methods.toURI };
         return this;
     }
 };

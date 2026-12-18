@@ -28,6 +28,8 @@ const GameStatisticsFactory = @import("org/allbinary/canvas/GameStatisticsFactor
 pub const SpecialMessageUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.canvas.SpecialMessageUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: ?*SpecialMessageUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -80,9 +82,9 @@ pub const SpecialMessageUtil = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Option: ") });
         if (Inheritance.call(Features.getInstance().?, "isDefault", .{ Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_AUTO_SELECT").* })) {
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_AUTO_SELECT").*.?, "getName").getName() });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_AUTO_SELECT").*.?, "getName", .{  }) });
         } else {
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.receiverOf(Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_MINIMUM").*.?, "getName").getName() });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(Inheritance.fieldPointer(OpenGLFeatureFactory.getInstance().?, "OPENGL_MINIMUM").*.?, "getName", .{  }) });
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }

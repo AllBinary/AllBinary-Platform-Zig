@@ -76,7 +76,7 @@ pub const IndexedBasicArrayListCache = struct {
             {
                 var index: i32 = size - 1;
                 while (index >= self.size) : (index -= 1) {
-                _ = self.addDefault();
+                _ = Inheritance.call(self, "addDefault", .{  });
                 }
             }
             self.size = size;
@@ -111,7 +111,7 @@ pub const IndexedBasicArrayListCache = struct {
     pub fn addArray(self: *Self, cacheableInterfaces: []?*CacheableInterface) void {
         _ = cacheableInterfaces;
         _ = &self;
-        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Imple") }; break :exception error.Exception; }});
+        { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("No Imple"))}); return; }
     }
     
 

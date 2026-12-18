@@ -42,7 +42,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const StaticPathGenerator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.pathfinding.StaticPathGenerator";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ PathGeneratorInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
     // Implements PathGeneratorInterface
@@ -80,14 +82,14 @@ pub const StaticPathGenerator = struct {
     pub fn getGeographicMapCellPositionListFromBasicGeographicMapCellPositionList(self: *Self, geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory, pathList: ?*BasicArrayList) ?*BasicArrayList {
         _ = &self;
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        const size: i32 = pathList.?.size();
+        const size: i32 = Inheritance.call(pathList.?, "size", .{  });
         var basicGeographicMapCellPosition: ?*CellPosition = null;
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             basicGeographicMapCellPosition = Inheritance.upcast(@TypeOf(basicGeographicMapCellPosition), Inheritance.cast(?*CellPosition, Inheritance.call(pathList.?, "get", .{ index })));
-            geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ Inheritance.receiver(basicGeographicMapCellPosition.?, "getColumn").getColumn(), Inheritance.receiver(basicGeographicMapCellPosition.?, "getRow").getRow() }));
+            geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.call(geographicMapCellPositionFactory.?, "getAt", .{ Inheritance.call(basicGeographicMapCellPosition.?, "getColumn", .{  }), Inheritance.call(basicGeographicMapCellPosition.?, "getRow", .{  }) }));
             _ = Inheritance.call(list.?, "add", .{ geographicMapCellPosition });
             }
         }
@@ -103,15 +105,15 @@ pub const StaticPathGenerator = struct {
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         { // try
             const pathCacheFactory: ?*PathCacheFactory = Inheritance.upcast(?*PathCacheFactory, PathCacheFactory.getInstance());
-            const mapIdInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getDataId").getDataId());
+            const mapIdInteger: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getDataId", .{  }));
             var list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(pathCacheFactory.?, "getOrCreate", .{ mapIdInteger }));
-            if (Object.same(list, self.basicArrayListUtil.?.getImmutableInstance())) {
+            if (Object.same(list, Inheritance.call(self.basicArrayListUtil.?, "getImmutableInstance", .{  }))) {
                 list = Inheritance.upcast(@TypeOf(list), BasicArrayListD.create());
                 const smallIntegerSingletonFactory: ?*SmallIntegerSingletonFactory = Inheritance.upcast(?*SmallIntegerSingletonFactory, SmallIntegerSingletonFactory.getInstance());
-                const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
-                const id: i32 = Inheritance.plus(Inheritance.fieldPointer(PathData.getInstance().?, "OFFSET").*, mapIdInteger.?.intValue());
+                const geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.call(geographicMapInterface.?, "getGeographicMapCellPositionFactory", .{  }));
+                const id: i32 = Inheritance.plus(Inheritance.fieldPointer(PathData.getInstance().?, "OFFSET").*, Inheritance.call(mapIdInteger.?, "intValue", .{  }));
                 const basicList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(pathCacheFactory.?, "getOrCreate", .{ Inheritance.call(smallIntegerSingletonFactory.?, "getAt", .{ id }) }));
-                const size: i32 = basicList.?.size();
+                const size: i32 = Inheritance.call(basicList.?, "size", .{  });
                 var pathList: ?*BasicArrayList = null;
                 {
                     var index: i32 = 0;

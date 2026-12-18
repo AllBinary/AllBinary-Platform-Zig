@@ -26,6 +26,8 @@ const ScreenRepaintProcessor = @import("org/allbinary/graphics/displayable/scree
 pub const ScreenRepaintProcessorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.ScreenRepaintProcessorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ScreenRepaintProcessorFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

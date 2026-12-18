@@ -24,6 +24,8 @@ const HighScores = @import("org/allbinary/game/score/HighScores.zig").HighScores
 pub const NullHighScoresSingletonFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.NullHighScoresSingletonFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: ?*HighScores = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

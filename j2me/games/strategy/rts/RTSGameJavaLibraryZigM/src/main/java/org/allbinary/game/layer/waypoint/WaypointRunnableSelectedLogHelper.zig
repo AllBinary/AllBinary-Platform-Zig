@@ -37,10 +37,19 @@ pub const WaypointRunnableSelectedLogHelper = struct {
         instanceC = WaypointRunnableSelectedLogHelper.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(WaypointRunnableLogHelper);
         staticInit();
     }
@@ -74,12 +83,12 @@ pub const WaypointRunnableSelectedLogHelper = struct {
     
 
     pub fn start(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "START_RUNNABLE").* }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "START_RUNNABLE").* }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
     }
     
 
     pub fn end(self: *Self, pathFindingLayerInterface: ?*PathFindingLayerInterface) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(pathFindingLayerInterface.?, "getName").getName() }).?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "END_RUNNABLE").* }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(pathFindingLayerInterface.?, "getName", .{  }) }).?, "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "END_RUNNABLE").* }))), self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
     }
 };
 

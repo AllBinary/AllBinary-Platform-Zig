@@ -24,6 +24,8 @@ const UpGameKeyEventHandler = @import("org/allbinary/game/input/event/UpGameKeyE
 pub const GameEventHandlerUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.GameEventHandlerUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -39,8 +41,8 @@ pub const GameEventHandlerUtil = struct {
     
 
     pub fn removeAllListeners() void {
-        _ = Inheritance.receiverOf(UpGameKeyEventHandler.getInstance().?, "removeAllListeners").removeAllListeners();
-        _ = Inheritance.receiverOf(DownGameKeyEventHandler.getInstance().?, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(UpGameKeyEventHandler.getInstance().?, "removeAllListeners", .{  });
+        _ = Inheritance.call(DownGameKeyEventHandler.getInstance().?, "removeAllListeners", .{  });
     }
 };
 

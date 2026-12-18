@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PrimitiveLongUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.PrimitiveLongUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     powerOfTen: i32 = 0,
     maxValue: i32 = 0,
@@ -73,7 +75,7 @@ pub const PrimitiveLongUtil = struct {
         this.maxDigits = Inheritance.call(MathUtil.getInstance().?, "getTotalDigits", .{ powerOfTen });
         this.powerOfTen = powerOfTen;
         this.maxValue = (powerOfTen * 10) - 1;
-        this.charArray = Inheritance.upcast(@TypeOf(this.charArray), array_N66432: { const array_N66432_array = allocator.alloc(u16, @intCast(this.maxDigits)) catch unreachable; @memset(array_N66432_array, 0); break :array_N66432 array_N66432_array; });
+        this.charArray = Inheritance.upcast(@TypeOf(this.charArray), array_N66432: { const array_N66432_array = Inheritance.allocateArray(u16, @intCast(this.maxDigits)) catch unreachable; @memset(array_N66432_array, 0); break :array_N66432 array_N66432_array; });
     }
     
 

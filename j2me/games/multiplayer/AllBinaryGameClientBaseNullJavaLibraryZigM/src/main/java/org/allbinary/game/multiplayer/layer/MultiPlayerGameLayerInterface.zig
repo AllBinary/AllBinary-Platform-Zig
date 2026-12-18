@@ -48,11 +48,11 @@ pub const MultiPlayerGameLayerInterface = struct {
             }
             fn getMultiplayerBehavior(interface_pointer: *anyopaque) ?*MultiplayerBehavior {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*MultiplayerBehavior, Inheritance.receiver(implementation, "getMultiplayerBehavior").getMultiplayerBehavior());
+                return Inheritance.upcast(?*MultiplayerBehavior, Inheritance.call(implementation, "getMultiplayerBehavior", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getMultiplayerBehaviorFn = Methods.getMultiplayerBehavior };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getMultiplayerBehaviorFn = Methods.getMultiplayerBehavior };
         return this;
     }
 };

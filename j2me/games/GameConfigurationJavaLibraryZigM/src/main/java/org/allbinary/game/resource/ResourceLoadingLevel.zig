@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const ResourceLoadingLevel = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.resource.ResourceLoadingLevel";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     level: i32 = 0,
 

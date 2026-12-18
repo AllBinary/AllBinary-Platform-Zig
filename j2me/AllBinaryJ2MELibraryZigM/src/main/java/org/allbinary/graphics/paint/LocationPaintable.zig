@@ -24,7 +24,9 @@ const LocationPaintableInterface = @import("org/allbinary/graphics/paint/Locatio
 pub const LocationPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.paint.LocationPaintable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ LocationPaintableInterface };
+    jdynamic: ?Object = null,
     // Implements LocationPaintableInterface
     var instance: ?*LocationPaintable = null;
 

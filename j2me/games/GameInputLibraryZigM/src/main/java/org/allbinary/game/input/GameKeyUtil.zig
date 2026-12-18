@@ -23,6 +23,8 @@ const Canvas = @import("javax/microedition/lcdui/Canvas.zig").Canvas;
 pub const GameKeyUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.GameKeyUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*GameKeyUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

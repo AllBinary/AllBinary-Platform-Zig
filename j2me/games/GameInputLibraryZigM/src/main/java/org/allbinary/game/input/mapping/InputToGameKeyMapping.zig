@@ -70,8 +70,8 @@ pub const InputToGameKeyMapping = struct {
     fn initFields(this: *Self) void {
         this.gameKeyFactory = Inheritance.upcast(?*GameKeyFactory, GameKeyFactory.getInstance());
         this.mappedGameKeys = (allocator.dupe(?*GameKey, &[_]?*GameKey{ Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "UP").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "DOWN").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "LEFT").*), Inheritance.upcast(?*GameKey, Inheritance.fieldPointer(this.gameKeyFactory.?, "RIGHT").*) }) catch unreachable);
-        this.platformToGameKeyMapping = array_N66372: { const array_N66372_array = allocator.alloc(?*GameKey, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66372_array, null); break :array_N66372 array_N66372_array; };
-        this.negativePlatformToGameKeyMapping = array_N66454: { const array_N66454_array = allocator.alloc(?*GameKey, @intCast(0)) catch unreachable; @memset(array_N66454_array, null); break :array_N66454 array_N66454_array; };
+        this.platformToGameKeyMapping = array_N66372: { const array_N66372_array = Inheritance.allocateArray(?*GameKey, @intCast(Inheritance.fieldPointer(InputFactory.getInstance().?, "MAX").*)) catch unreachable; @memset(array_N66372_array, null); break :array_N66372 array_N66372_array; };
+        this.negativePlatformToGameKeyMapping = array_N66454: { const array_N66454_array = Inheritance.allocateArray(?*GameKey, @intCast(0)) catch unreachable; @memset(array_N66454_array, null); break :array_N66454 array_N66454_array; };
     }
     
 
@@ -221,14 +221,14 @@ pub const InputToGameKeyMapping = struct {
 
     pub fn init(self: *Self, canvas: ?*Canvas) void {
         { // try
-            var negativePlatformToGameKeyMapping: []?*GameKey = array_N69473: { const array_N69473_array = allocator.alloc(?*GameKey, @intCast(0)) catch unreachable; @memset(array_N69473_array, null); break :array_N69473 array_N69473_array; };
+            var negativePlatformToGameKeyMapping: []?*GameKey = array_N69473: { const array_N69473_array = Inheritance.allocateArray(?*GameKey, @intCast(0)) catch unreachable; @memset(array_N69473_array, null); break :array_N69473 array_N69473_array; };
             var smallestKey: i32 = Inheritance.call(self, "getSmallestCanvasGameKeyCode", .{ canvas });
             if (smallestKey < 0) {
                 smallestKey -= 1;
                 if (smallestKey < -256) {
                     smallestKey = -256;
                 }
-                negativePlatformToGameKeyMapping = Inheritance.upcast(@TypeOf(negativePlatformToGameKeyMapping), array_N69678: { const array_N69678_array = allocator.alloc(?*GameKey, @intCast(-smallestKey)) catch unreachable; @memset(array_N69678_array, null); break :array_N69678 array_N69678_array; });
+                negativePlatformToGameKeyMapping = Inheritance.upcast(@TypeOf(negativePlatformToGameKeyMapping), array_N69678: { const array_N69678_array = Inheritance.allocateArray(?*GameKey, @intCast(-smallestKey)) catch unreachable; @memset(array_N69678_array, null); break :array_N69678 array_N69678_array; });
                 {
                     var index: i32 = @as(i32, @intCast(negativePlatformToGameKeyMapping.len));
                     while (value_N69774: { index -= 1; break :value_N69774 index; } >= 0) {

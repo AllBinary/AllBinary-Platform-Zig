@@ -26,6 +26,8 @@ const DirectionFactory = @import("org/allbinary/direction/DirectionFactory.zig")
 pub const DirectionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.direction.DirectionUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     directionArray: []?*Angle = &.{},
     directionArray2: []?*Angle = &.{},
     var instance: ?*DirectionUtil = null;
@@ -52,8 +54,8 @@ pub const DirectionUtil = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.directionArray = array_N65747: { const array_N65747_array = allocator.alloc(?*Angle, @intCast(10)) catch unreachable; @memset(array_N65747_array, null); break :array_N65747 array_N65747_array; };
-        this.directionArray2 = array_N65805: { const array_N65805_array = allocator.alloc(?*Angle, @intCast(10)) catch unreachable; @memset(array_N65805_array, null); break :array_N65805 array_N65805_array; };
+        this.directionArray = array_N65747: { const array_N65747_array = Inheritance.allocateArray(?*Angle, @intCast(10)) catch unreachable; @memset(array_N65747_array, null); break :array_N65747 array_N65747_array; };
+        this.directionArray2 = array_N65805: { const array_N65805_array = Inheritance.allocateArray(?*Angle, @intCast(10)) catch unreachable; @memset(array_N65805_array, null); break :array_N65805 array_N65805_array; };
     }
     
 
@@ -77,24 +79,24 @@ pub const DirectionUtil = struct {
         this.initFields();
         const angleFactory: ?*AngleFactory = Inheritance.upcast(?*AngleFactory, AngleFactory.getInstance());
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
-        this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "LEFT").*);
-        this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "RIGHT").*);
-        this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "UP").*);
-        this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "DOWN").*);
-        this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "LEFT").*);
-        this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "RIGHT").*);
-        this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "UP").*);
-        this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue").getValue())] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.receiverOf(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue").getValue())]), Inheritance.fieldPointer(angleFactory.?, "DOWN").*);
+        this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "LEFT").*);
+        this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "RIGHT").*);
+        this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "UP").*);
+        this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "DOWN").*);
+        this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "LEFT").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "LEFT").*);
+        this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "RIGHT").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "RIGHT").*);
+        this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "UP").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "UP").*);
+        this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue", .{  }))] = Inheritance.upcast(@TypeOf(this.directionArray2[@intCast(Inheritance.call(Inheritance.fieldPointer(directionFactory.?, "DOWN").*.?, "getValue", .{  }))]), Inheritance.fieldPointer(angleFactory.?, "DOWN").*);
     }
     
 
     pub fn getAngle(self: *Self, direction: ?*Direction) ?*Angle {
-        return Inheritance.upcast(?*Angle, self.directionArray2[@intCast(direction.?.getValue())]);
+        return Inheritance.upcast(?*Angle, self.directionArray2[@intCast(Inheritance.call(direction.?, "getValue", .{  }))]);
     }
     
 
     pub fn getFrameAngle(self: *Self, direction: ?*Direction) ?*Angle {
-        return Inheritance.upcast(?*Angle, self.directionArray[@intCast(direction.?.getValue())]);
+        return Inheritance.upcast(?*Angle, self.directionArray[@intCast(Inheritance.call(direction.?, "getValue", .{  }))]);
     }
 };
 

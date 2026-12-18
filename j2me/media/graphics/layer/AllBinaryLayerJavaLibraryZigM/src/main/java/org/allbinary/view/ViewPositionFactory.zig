@@ -25,7 +25,9 @@ const ViewPositionFactoryInterface = @import("org/allbinary/view/ViewPositionFac
 pub const ViewPositionFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.view.ViewPositionFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ViewPositionFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ViewPositionFactoryInterface
 
     pub fn create() *Self {

@@ -24,6 +24,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ResizableListenerHandler = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.ResizableListenerHandler";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ResizableListenerHandler = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

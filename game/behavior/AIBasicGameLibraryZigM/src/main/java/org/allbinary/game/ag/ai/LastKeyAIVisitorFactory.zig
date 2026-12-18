@@ -23,6 +23,8 @@ const LastKeyAIVisitor = @import("org/allbinary/game/ag/ai/LastKeyAIVisitor.zig"
 pub const LastKeyAIVisitorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.LastKeyAIVisitorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*LastKeyAIVisitor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

@@ -37,7 +37,7 @@ pub const GameConfigurationGauge = struct {
 
     pub fn jinit1(this: *Self, gameConfiguration: ?*GameConfiguration) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create4", .{ gameConfiguration.?.getName(), Inheritance.receiverOf(gameConfiguration.?.isModifiable().?, "booleanValue").booleanValue(), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getMaxValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()), Inheritance.arithmetic(.subtract, Inheritance.receiverOf(gameConfiguration.?.getValue().?, "intValue").intValue(), Inheritance.receiverOf(gameConfiguration.?.getMinValue().?, "intValue").intValue()) });
+        Inheritance.construct(&this.base, "create4", .{ Inheritance.call(gameConfiguration.?, "getName", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "isModifiable", .{  }).?, "booleanValue", .{  }), Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(gameConfiguration.?, "getMaxValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })), Inheritance.arithmetic(.subtract, Inheritance.call(Inheritance.call(gameConfiguration.?, "getValue", .{  }).?, "intValue", .{  }), Inheritance.call(Inheritance.call(gameConfiguration.?, "getMinValue", .{  }).?, "intValue", .{  })) });
         Inheritance.bindOverrides(this);
     }
 };

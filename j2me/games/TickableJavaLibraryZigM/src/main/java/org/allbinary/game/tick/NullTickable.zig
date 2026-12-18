@@ -25,7 +25,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullTickable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.tick.NullTickable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ TickableInterface };
+    jdynamic: ?Object = null,
     NAME: ?*String = null,
     // Implements TickableInterface
     var SINGLETON: ?*NullTickable = null;

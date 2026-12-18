@@ -23,6 +23,8 @@ const GameInfo = @import("org/allbinary/game/GameInfo.zig").GameInfo;
 pub const GameInfoCopyFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.GameInfoCopyFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -38,12 +40,12 @@ pub const GameInfoCopyFactory = struct {
     
 
     pub fn getInstanceMaxLevel(gameInfo: ?*GameInfo, maxLevel: i32) ?*GameInfo {
-        return Inheritance.callStatic(GameInfo, "create5", .{ gameInfo.?.getGameType(), gameInfo.?.getGameMode(), gameInfo.?.getPlayerType(), maxLevel, gameInfo.?.getCurrentLevel() });
+        return Inheritance.callStatic(GameInfo, "create5", .{ Inheritance.call(gameInfo.?, "getGameType", .{  }), Inheritance.call(gameInfo.?, "getGameMode", .{  }), Inheritance.call(gameInfo.?, "getPlayerType", .{  }), maxLevel, Inheritance.call(gameInfo.?, "getCurrentLevel", .{  }) });
     }
     
 
     pub fn getInstance(gameInfo: ?*GameInfo) ?*GameInfo {
-        return Inheritance.callStatic(GameInfo, "create5", .{ gameInfo.?.getGameType(), gameInfo.?.getGameMode(), gameInfo.?.getPlayerType(), gameInfo.?.getHighestLevel(), gameInfo.?.getCurrentLevel() });
+        return Inheritance.callStatic(GameInfo, "create5", .{ Inheritance.call(gameInfo.?, "getGameType", .{  }), Inheritance.call(gameInfo.?, "getGameMode", .{  }), Inheritance.call(gameInfo.?, "getPlayerType", .{  }), Inheritance.call(gameInfo.?, "getHighestLevel", .{  }), Inheritance.call(gameInfo.?, "getCurrentLevel", .{  }) });
     }
 };
 

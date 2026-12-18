@@ -52,7 +52,7 @@ pub const HighScoresResultsListener = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setHighScoresArrayFn = Methods.setHighScoresArray };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setHighScoresArrayFn = Methods.setHighScoresArray };
         return this;
     }
 };

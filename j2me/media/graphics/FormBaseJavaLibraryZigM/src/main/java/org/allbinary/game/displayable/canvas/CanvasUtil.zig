@@ -24,6 +24,8 @@ const CommonPhoneStrings = @import("org/allbinary/string/CommonPhoneStrings.zig"
 pub const CanvasUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.CanvasUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

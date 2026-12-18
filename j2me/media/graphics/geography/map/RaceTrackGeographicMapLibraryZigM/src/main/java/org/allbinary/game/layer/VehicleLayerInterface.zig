@@ -112,19 +112,19 @@ pub const VehicleLayerInterface = struct {
             }
             fn getGameKeyEventList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getGameKeyEventList").getGameKeyEventList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getGameKeyEventList", .{  }));
             }
             fn getSpeedBasicDecimal(interface_pointer: *anyopaque) ?*BasicDecimal {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicDecimal, Inheritance.receiver(implementation, "getSpeedBasicDecimal").getSpeedBasicDecimal());
+                return Inheritance.upcast(?*BasicDecimal, Inheritance.call(implementation, "getSpeedBasicDecimal", .{  }));
             }
             fn isReadyForExplosion(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isReadyForExplosion").isReadyForExplosion();
+                return Inheritance.call(implementation, "isReadyForExplosion", .{  });
             }
             fn getRotationAnimationInterface(interface_pointer: *anyopaque) ?*RotationAnimation {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*RotationAnimation, Inheritance.receiver(implementation, "getRotationAnimationInterface").getRotationAnimationInterface());
+                return Inheritance.upcast(?*RotationAnimation, Inheritance.call(implementation, "getRotationAnimationInterface", .{  }));
             }
             fn setRotationAnimationInterface(interface_pointer: *anyopaque, animationInterface: ?*RotationAnimation) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -132,27 +132,27 @@ pub const VehicleLayerInterface = struct {
             }
             fn isDestroyed(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isDestroyed").isDestroyed();
+                return Inheritance.call(implementation, "isDestroyed", .{  });
             }
             fn isFinish(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isFinish").isFinish();
+                return Inheritance.call(implementation, "isFinish", .{  });
             }
             fn getFinalPosition(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getFinalPosition").getFinalPosition();
+                return Inheritance.call(implementation, "getFinalPosition", .{  });
             }
             fn handleFinish(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "handleFinish").handleFinish();
+                return Inheritance.call(implementation, "handleFinish", .{  });
             }
             fn getGeographicMapCellPositionTracking(interface_pointer: *anyopaque) ?*GeographicMapCellPositionTracking {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicMapCellPositionTracking, Inheritance.receiver(implementation, "getGeographicMapCellPositionTracking").getGeographicMapCellPositionTracking());
+                return Inheritance.upcast(?*GeographicMapCellPositionTracking, Inheritance.call(implementation, "getGeographicMapCellPositionTracking", .{  }));
             }
             fn getGeographicMapCellHistoryArray(interface_pointer: *anyopaque) []?*GeographicMapCellHistory {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getGeographicMapCellHistoryArray").getGeographicMapCellHistoryArray();
+                return Inheritance.call(implementation, "getGeographicMapCellHistoryArray", .{  });
             }
             fn setGeographicMapCellHistoryArray(interface_pointer: *anyopaque, geographicMapCellHistory: []?*GeographicMapCellHistory) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -160,7 +160,7 @@ pub const VehicleLayerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LayerInterface.of(object).?.*, .base2 = VehiclePropertiesCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getGameKeyEventListFn = Methods.getGameKeyEventList, .getSpeedBasicDecimalFn = Methods.getSpeedBasicDecimal, .isReadyForExplosionFn = Methods.isReadyForExplosion, .getRotationAnimationInterfaceFn = Methods.getRotationAnimationInterface, .setRotationAnimationInterfaceFn = Methods.setRotationAnimationInterface, .isDestroyedFn = Methods.isDestroyed, .isFinishFn = Methods.isFinish, .getFinalPositionFn = Methods.getFinalPosition, .handleFinishFn = Methods.handleFinish, .getGeographicMapCellPositionTrackingFn = Methods.getGeographicMapCellPositionTracking, .getGeographicMapCellHistoryArrayFn = Methods.getGeographicMapCellHistoryArray, .setGeographicMapCellHistoryArrayFn = Methods.setGeographicMapCellHistoryArray };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = LayerInterface.of(object).?.*, .base2 = VehiclePropertiesCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getGameKeyEventListFn = Methods.getGameKeyEventList, .getSpeedBasicDecimalFn = Methods.getSpeedBasicDecimal, .isReadyForExplosionFn = Methods.isReadyForExplosion, .getRotationAnimationInterfaceFn = Methods.getRotationAnimationInterface, .setRotationAnimationInterfaceFn = Methods.setRotationAnimationInterface, .isDestroyedFn = Methods.isDestroyed, .isFinishFn = Methods.isFinish, .getFinalPositionFn = Methods.getFinalPosition, .handleFinishFn = Methods.handleFinish, .getGeographicMapCellPositionTrackingFn = Methods.getGeographicMapCellPositionTracking, .getGeographicMapCellHistoryArrayFn = Methods.getGeographicMapCellHistoryArray, .setGeographicMapCellHistoryArrayFn = Methods.setGeographicMapCellHistoryArray };
         return this;
     }
 };

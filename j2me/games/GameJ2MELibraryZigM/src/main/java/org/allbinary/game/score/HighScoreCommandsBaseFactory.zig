@@ -26,6 +26,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const HighScoreCommandsBaseFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.score.HighScoreCommandsBaseFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     HIGH_SCORE_COMMANDS: []?*Command = &.{},
 
@@ -73,7 +75,7 @@ pub const HighScoreCommandsBaseFactory = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Such Command") }; break :exception error.Exception; }});
+        std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("No Such Command"))});
     }
 };
 

@@ -13,6 +13,8 @@ const StringMaker = @import("org/allbinary/logic/string/StringMaker.zig").String
 pub const FontDebugBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.font.FontDebugBase";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     SET_FONT: ?*String = null,
     var instanceBase: ?*FontDebugBase = null;
 
@@ -21,10 +23,19 @@ pub const FontDebugBase = struct {
         instanceBase = FontDebugBase.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

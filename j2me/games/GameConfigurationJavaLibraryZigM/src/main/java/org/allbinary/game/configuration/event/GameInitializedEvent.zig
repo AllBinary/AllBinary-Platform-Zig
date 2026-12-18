@@ -64,7 +64,7 @@ pub const GameInitializedEvent = struct {
 
     pub fn setResourceLoadingLevel(self: *Self, resourceLoadingLevel: ?*ResourceLoadingLevel) void {
         self.resourceLoadingLevel = resourceLoadingLevel;
-        self.level = self.resourceLoadingLevel.?.getLevel();
+        self.level = Inheritance.call(self.resourceLoadingLevel.?, "getLevel", .{  });
     }
     
 

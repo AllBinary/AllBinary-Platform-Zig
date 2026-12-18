@@ -58,7 +58,7 @@ pub const BuildMenuCompositeInterface = struct {
             }
             fn getCurrentScrollSelectionForm(interface_pointer: *anyopaque) ?*ScrollSelectionForm {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(implementation, "getCurrentScrollSelectionForm").getCurrentScrollSelectionForm());
+                return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(implementation, "getCurrentScrollSelectionForm", .{  }));
             }
             fn setCurrentScrollSelectionForm(interface_pointer: *anyopaque, currentScrollSelectionForm: ?*ScrollSelectionForm) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -66,11 +66,11 @@ pub const BuildMenuCompositeInterface = struct {
             }
             fn getBuildingScrollSelectionForm(interface_pointer: *anyopaque) ?*ScrollSelectionForm {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.receiver(implementation, "getBuildingScrollSelectionForm").getBuildingScrollSelectionForm());
+                return Inheritance.upcast(?*ScrollSelectionForm, Inheritance.call(implementation, "getBuildingScrollSelectionForm", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getCurrentScrollSelectionFormFn = Methods.getCurrentScrollSelectionForm, .setCurrentScrollSelectionFormFn = Methods.setCurrentScrollSelectionForm, .getBuildingScrollSelectionFormFn = Methods.getBuildingScrollSelectionForm };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getCurrentScrollSelectionFormFn = Methods.getCurrentScrollSelectionForm, .setCurrentScrollSelectionFormFn = Methods.setCurrentScrollSelectionForm, .getBuildingScrollSelectionFormFn = Methods.getBuildingScrollSelectionForm };
         return this;
     }
 };

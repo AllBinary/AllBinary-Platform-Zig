@@ -84,10 +84,10 @@ pub const GameNotificationEventHandler = struct {
         defer javaMonitor.exit();
         var eventListenerInterface: ?*EventListenerInterface = Inheritance.upcast(?*EventListenerInterface, (jclinit_N65899: { Inheritance.clinit(NullEventListener); break :jclinit_N65899 Inheritance.Declaring(NullEventListener, "NULL_EVENT_LISTENER").NULL_EVENT_LISTENER; }));
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.fieldPointer(self, "eventListenerInterfaceList").*);
-        if (list.?.size() > 0) {
+        if (Inheritance.call(list.?, "size", .{  }) > 0) {
             eventListenerInterface = Inheritance.upcast(@TypeOf(eventListenerInterface), Inheritance.cast(?*EventListenerInterface, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(0)]));
         }
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
         if (!Object.same(eventListenerInterface, (jclinit_N66092: { Inheritance.clinit(NullEventListener); break :jclinit_N66092 Inheritance.Declaring(NullEventListener, "NULL_EVENT_LISTENER").NULL_EVENT_LISTENER; }))) {
             _ = Inheritance.call(self, "addListenerInterface", .{ eventListenerInterface });
         }

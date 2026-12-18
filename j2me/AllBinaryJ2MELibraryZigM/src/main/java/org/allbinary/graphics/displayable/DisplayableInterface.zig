@@ -73,11 +73,11 @@ pub const DisplayableInterface = struct {
             }
             fn getHeight(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHeight").getHeight();
+                return Inheritance.call(implementation, "getHeight", .{  });
             }
             fn getWidth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getWidth").getWidth();
+                return Inheritance.call(implementation, "getWidth", .{  });
             }
             fn removeCommand(interface_pointer: *anyopaque, cmd: ?*Command) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -89,7 +89,7 @@ pub const DisplayableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .addCommandFn = Methods.addCommand, .getHeightFn = Methods.getHeight, .getWidthFn = Methods.getWidth, .removeCommandFn = Methods.removeCommand, .setCommandListenerFn = Methods.setCommandListener };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .addCommandFn = Methods.addCommand, .getHeightFn = Methods.getHeight, .getWidthFn = Methods.getWidth, .removeCommandFn = Methods.removeCommand, .setCommandListenerFn = Methods.setCommandListener };
         return this;
     }
 };

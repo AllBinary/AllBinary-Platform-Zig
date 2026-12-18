@@ -24,6 +24,8 @@ const GameState = @import("org/allbinary/game/state/GameState.zig").GameState;
 pub const AdConfiguration = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.advertisement.AdConfiguration";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     INNERACTIVE: ?*String = null,
     LEADBOLT: ?*String = null,
     ADMOB: ?*String = null,
@@ -55,7 +57,7 @@ pub const AdConfiguration = struct {
 
     pub fn getValidAdSpots(self: *Self) []?*Direction {
         _ = &self;
-        return array_N65949: { const array_N65949_array = allocator.alloc(?*Direction, @intCast(0)) catch unreachable; @memset(array_N65949_array, null); break :array_N65949 array_N65949_array; };
+        return array_N65949: { const array_N65949_array = Inheritance.allocateArray(?*Direction, @intCast(0)) catch unreachable; @memset(array_N65949_array, null); break :array_N65949 array_N65949_array; };
     }
     
 

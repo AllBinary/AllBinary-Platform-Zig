@@ -55,7 +55,7 @@ pub const VectorAnimationInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = IndexedAnimationInterface.of(object).?.*, .base2 = ColorCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getPointsFn = Methods.getPoints };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = IndexedAnimationInterface.of(object).?.*, .base2 = ColorCompositeInterface.of(object).?.*, .toStringFn = Methods.toString, .getPointsFn = Methods.getPoints };
         return this;
     }
 };

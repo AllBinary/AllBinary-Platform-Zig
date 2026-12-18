@@ -27,6 +27,8 @@ const ResolveCompleteMotionGestureListener = @import("org/allbinary/input/motion
 pub const MotionGestureReceiveInterfaceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.MotionGestureReceiveInterfaceFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -43,7 +45,7 @@ pub const MotionGestureReceiveInterfaceFactory = struct {
 
     pub fn getInstance() ?*CompleteMotionGestureListenerInterface {
         const configuration: ?*MotionGestureConfiguration = Inheritance.upcast(?*MotionGestureConfiguration, MotionGestureConfigurationFactory.getInstance());
-        if (!configuration.?.isExecutingActionsAllowed()) {
+        if (!Inheritance.call(configuration.?, "isExecutingActionsAllowed", .{  })) {
             return Inheritance.upcast(?*CompleteMotionGestureListenerInterface, NullCompleteMotionGestureReceiver.create());
         } else {
             return Inheritance.upcast(?*CompleteMotionGestureListenerInterface, ResolveCompleteMotionGestureListener.create());

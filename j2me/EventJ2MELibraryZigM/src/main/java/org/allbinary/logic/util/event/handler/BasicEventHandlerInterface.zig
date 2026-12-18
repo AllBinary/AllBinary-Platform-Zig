@@ -85,7 +85,7 @@ pub const BasicEventHandlerInterface = struct {
             }
             fn removeAllListeners(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "removeAllListeners").removeAllListeners();
+                return Inheritance.call(implementation, "removeAllListeners", .{  });
             }
             fn removeListener(interface_pointer: *anyopaque, eventListenerInterface: ?*EventListenerInterface) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -93,7 +93,7 @@ pub const BasicEventHandlerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .addListenerInterfaceFn = Methods.addListenerInterface, .addListenersFn = Methods.addListeners, .fireEventFn = Methods.fireEvent, .removeAllListenersFn = Methods.removeAllListeners, .removeListenerFn = Methods.removeListener };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .addListenerInterfaceFn = Methods.addListenerInterface, .addListenersFn = Methods.addListeners, .fireEventFn = Methods.fireEvent, .removeAllListenersFn = Methods.removeAllListeners, .removeListenerFn = Methods.removeListener };
         return this;
     }
 };

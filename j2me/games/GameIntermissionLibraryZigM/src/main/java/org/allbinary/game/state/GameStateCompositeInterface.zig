@@ -58,11 +58,11 @@ pub const GameStateCompositeInterface = struct {
             }
             fn getGameState(interface_pointer: *anyopaque) ?*GameState {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GameState, Inheritance.receiver(implementation, "getGameState").getGameState());
+                return Inheritance.upcast(?*GameState, Inheritance.call(implementation, "getGameState", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setGameStateFn = Methods.setGameState, .getGameStateFn = Methods.getGameState };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setGameStateFn = Methods.setGameState, .getGameStateFn = Methods.getGameState };
         return this;
     }
 };

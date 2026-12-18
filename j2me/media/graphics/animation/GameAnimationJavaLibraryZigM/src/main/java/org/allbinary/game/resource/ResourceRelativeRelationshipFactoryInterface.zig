@@ -65,7 +65,7 @@ pub const ResourceRelativeRelationshipFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = GameFeatureControlledInterface.of(object).?.*, .toStringFn = Methods.toString, .getResourceRelativeRelationshipListFn = Methods.getResourceRelativeRelationshipList, .addResourceRelativeRelationshipFn = Methods.addResourceRelativeRelationship };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = GameFeatureControlledInterface.of(object).?.*, .toStringFn = Methods.toString, .getResourceRelativeRelationshipListFn = Methods.getResourceRelativeRelationshipList, .addResourceRelativeRelationshipFn = Methods.addResourceRelativeRelationship };
         return this;
     }
 };

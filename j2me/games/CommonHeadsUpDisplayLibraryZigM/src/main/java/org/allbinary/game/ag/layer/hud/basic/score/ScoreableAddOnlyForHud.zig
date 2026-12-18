@@ -46,7 +46,7 @@ pub const ScoreableAddOnlyForHud = struct {
         Inheritance.construct(&this.base, "create1", .{ 0 });
         this.initFields();
         this.scoreHudWidget = scoreVectorGraphic;
-        _ = Inheritance.call(this.getScoreHudWidget().?, "set", .{ 0 });
+        _ = Inheritance.call(Inheritance.call(this, "getScoreHudWidget", .{  }).?, "set", .{ 0 });
         Inheritance.bindOverrides(this);
     }
     
@@ -59,7 +59,7 @@ pub const ScoreableAddOnlyForHud = struct {
 
     pub fn addPoints(self: *Self, points: i32) void {
         _ = Inheritance.callSuper(&self.base, "addPoints", .{ points });
-        _ = Inheritance.call(self.getScoreHudWidget().?, "add", .{ points });
+        _ = Inheritance.call(Inheritance.call(self, "getScoreHudWidget", .{  }).?, "add", .{ points });
     }
     
 

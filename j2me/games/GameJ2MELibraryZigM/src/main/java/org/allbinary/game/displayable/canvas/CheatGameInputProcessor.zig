@@ -92,43 +92,43 @@ pub const CheatGameInputProcessor = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         { // try
-            const gameLayerManager: ?*AllBinaryGameLayerManager = Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.receiver(self.gameCanvas.?, "getLayerManager").getLayerManager());
-            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList());
-            const size: i32 = list.?.size();
+            const gameLayerManager: ?*AllBinaryGameLayerManager = Inheritance.upcast(?*AllBinaryGameLayerManager, Inheritance.call(self.gameCanvas.?, "getLayerManager", .{  }));
+            const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getGameKeyEventList", .{  }));
+            const size: i32 = Inheritance.call(list.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {
                 const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
                 const key: i32 = Inheritance.callStatic(GameKeyEventUtil, "getKey", .{ anyType });
-                if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "LEVEL_DOWN").*.?, "getId").getId()) {
-                    _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "strafeLeft").strafeLeft();
+                if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "LEVEL_DOWN").*.?, "getId", .{  })) {
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "strafeLeft", .{  });
                     break;
-                } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "LEVEL_UP").*.?, "getId").getId()) {
-                    _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "strafeRight").strafeRight();
+                } else if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "LEVEL_UP").*.?, "getId", .{  })) {
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "strafeRight", .{  });
                     break;
                 }
-                if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "LEFT").*.?, "getId").getId()) {
-                    _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "left").left();
+                if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "LEFT").*.?, "getId", .{  })) {
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "left", .{  });
                     break;
-                } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "RIGHT").*.?, "getId").getId()) {
-                    _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "right").right();
+                } else if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "RIGHT").*.?, "getId", .{  })) {
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "right", .{  });
                     break;
-                } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "UP").*.?, "getId").getId()) {
-                    _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "up").up();
+                } else if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "UP").*.?, "getId", .{  })) {
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "up", .{  });
                     break;
-                } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "DOWN").*.?, "getId").getId()) {
-                    _ = Inheritance.receiverOf(CheatGameInputProcessor.inputProcessor.?, "down").down();
+                } else if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "DOWN").*.?, "getId", .{  })) {
+                    _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "down", .{  });
                     break;
-                } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "KEY_NUM1").*.?, "getId").getId()) {
+                } else if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "KEY_NUM1").*.?, "getId", .{  })) {
                     _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "special1", .{ gameLayerManager, (jclinit_N67027: { Inheritance.clinit(GameKeyEvent); break :jclinit_N67027 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
                     break;
-                } else if (key == Inheritance.receiverOf(Inheritance.fieldPointer(self.gameKeyFactory.?, "KEY_NUM3").*.?, "getId").getId()) {
+                } else if (key == Inheritance.call(Inheritance.fieldPointer(self.gameKeyFactory.?, "KEY_NUM3").*.?, "getId", .{  })) {
                     _ = Inheritance.call(CheatGameInputProcessor.inputProcessor.?, "special2", .{ gameLayerManager, (jclinit_N66952: { Inheritance.clinit(GameKeyEvent); break :jclinit_N66952 Inheritance.Declaring(GameKeyEvent, "NONE").NONE; }) });
                     break;
                 }
                 }
             }
-            _ = list.?.clear();
+            _ = Inheritance.call(list.?, "clear", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "UPDATE").*, e });

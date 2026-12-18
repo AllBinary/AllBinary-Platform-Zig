@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const SimpleWeaponProperties = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.weapon.SimpleWeaponProperties";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     damage: i32 = 0,
     dissipation: i16 = 0,
     range: i32 = 0,
@@ -47,9 +49,9 @@ pub const SimpleWeaponProperties = struct {
     
 
     pub fn set(self: *Self, simpleWeaponProperties: ?*SimpleWeaponProperties) void {
-        _ = Inheritance.call(self, "setDamage", .{ simpleWeaponProperties.?.getDamage() });
-        _ = Inheritance.call(self, "setDissipation", .{ simpleWeaponProperties.?.getDissipation() });
-        _ = Inheritance.call(self, "setRange", .{ simpleWeaponProperties.?.getRange() });
+        _ = Inheritance.call(self, "setDamage", .{ Inheritance.call(simpleWeaponProperties.?, "getDamage", .{  }) });
+        _ = Inheritance.call(self, "setDissipation", .{ Inheritance.call(simpleWeaponProperties.?, "getDissipation", .{  }) });
+        _ = Inheritance.call(self, "setRange", .{ Inheritance.call(simpleWeaponProperties.?, "getRange", .{  }) });
     }
     
 

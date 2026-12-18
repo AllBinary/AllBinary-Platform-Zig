@@ -60,19 +60,19 @@ pub const PickedUpLayerInterfaceFactoryInterface = struct {
             }
             fn getPickedUpLayerType(interface_pointer: *anyopaque) ?*PickedUpLayerType {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PickedUpLayerType, Inheritance.receiver(implementation, "getPickedUpLayerType").getPickedUpLayerType());
+                return Inheritance.upcast(?*PickedUpLayerType, Inheritance.call(implementation, "getPickedUpLayerType", .{  }));
             }
             fn getIconLayer(interface_pointer: *anyopaque) ?*AllBinaryLayer {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(implementation, "getIconLayer").getIconLayer());
+                return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(implementation, "getIconLayer", .{  }));
             }
             fn getAnimationInterface(interface_pointer: *anyopaque) ?*Animation {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Animation, Inheritance.receiver(implementation, "getAnimationInterface").getAnimationInterface());
+                return Inheritance.upcast(?*Animation, Inheritance.call(implementation, "getAnimationInterface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getPickedUpLayerTypeFn = Methods.getPickedUpLayerType, .getIconLayerFn = Methods.getIconLayer, .getAnimationInterfaceFn = Methods.getAnimationInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getPickedUpLayerTypeFn = Methods.getPickedUpLayerType, .getIconLayerFn = Methods.getIconLayer, .getAnimationInterfaceFn = Methods.getAnimationInterface };
         return this;
     }
 };

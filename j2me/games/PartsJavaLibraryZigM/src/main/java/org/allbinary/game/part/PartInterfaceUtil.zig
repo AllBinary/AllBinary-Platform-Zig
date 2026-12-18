@@ -23,11 +23,13 @@ const PartInterface = @import("org/allbinary/game/part/PartInterface.zig").PartI
 pub const PartInterfaceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.PartInterfaceUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: []?*PartInterface = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        SINGLETON = array_N65603: { const array_N65603_array = allocator.alloc(?*PartInterface, @intCast(0)) catch unreachable; @memset(array_N65603_array, null); break :array_N65603 array_N65603_array; };
+        SINGLETON = array_N65603: { const array_N65603_array = Inheritance.allocateArray(?*PartInterface, @intCast(0)) catch unreachable; @memset(array_N65603_array, null); break :array_N65603 array_N65603_array; };
     }
 
     var jclinit_state: u8 = 0;

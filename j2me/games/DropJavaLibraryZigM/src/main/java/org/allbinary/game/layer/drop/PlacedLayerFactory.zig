@@ -14,6 +14,8 @@ const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").
 pub const PlacedLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.drop.PlacedLayerFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     basicArrayListUtil: ?*BasicArrayListUtil = null,
     var instance: ?*PlacedLayerFactory = null;
@@ -61,7 +63,7 @@ pub const PlacedLayerFactory = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
     }
     
 
@@ -72,7 +74,7 @@ pub const PlacedLayerFactory = struct {
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.list.?.size();
+        return Inheritance.call(self.list.?, "size", .{  });
     }
     
 

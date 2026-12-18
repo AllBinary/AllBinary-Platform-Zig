@@ -55,12 +55,12 @@ pub const UpgradableWideRTSLayerPaintable = struct {
 
     pub fn update(self: *Self, rtsLayer: ?*RTSLayer) void {
         _ = Inheritance.callSuper(&self.base, "update", .{ rtsLayer });
-        _ = Inheritance.call(self, "setCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.receiver(self, "getUpgradeCost").getUpgradeCost() }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ Inheritance.receiver(self, "getDownGradeCost").getDownGradeCost() }))) });
+        _ = Inheritance.call(self, "setCost", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.call(self, "getUpgradeCost", .{  }) }).?, "append", .{ Inheritance.fieldPointer(CommonSeps.getInstance().?, "SPACE").* }).?, "append", .{ Inheritance.call(self, "getDownGradeCost", .{  }) }))) });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        _ = Inheritance.call(graphics.?, "drawString", .{ self.getCost(), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?, "textX").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?, "costY").*, 0 });
+        _ = Inheritance.call(graphics.?, "drawString", .{ Inheritance.call(self, "getCost", .{  }), Inheritance.fieldPointer(Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?, "textX").*, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "upgradableRTSLayerHudPaintable").*.?, "costY").*, 0 });
     }
     
 

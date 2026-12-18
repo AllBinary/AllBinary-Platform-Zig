@@ -51,7 +51,7 @@ pub const GeographicMapCellPositionArea = struct {
         this.reusableSurroundingGeographicMapCellPositionList = Inheritance.upcast(?*BasicArrayList, Inheritance.callStatic(BasicArrayListS, "create1", .{ 12 }));
         this.surroundingCircularIndexUtil = Inheritance.upcast(?*CircularIndexUtil, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 0 }));
         
-        this.LIST = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.LIST = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         this.occupyingGeographicMapCellPositionList = this.LIST;
         this.surroundingGeographicMapCellPositionList = this.LIST;
     }
@@ -76,9 +76,9 @@ pub const GeographicMapCellPositionArea = struct {
 
     // throws Exception
     pub fn update(self: *Self, geographicMapInterface: ?*BasicGeographicMap) void {
-        self.occupyingGeographicMapCellPositionList = Inheritance.upcast(@TypeOf(self.occupyingGeographicMapCellPositionList), Inheritance.call(self.layerCoveringCellPositionsUtil.?, "getAllXY", .{ geographicMapInterface, self.layerInterface, Inheritance.receiver(self.layerInterface.?, "getXP").getXP(), Inheritance.receiver(self.layerInterface.?, "getYP").getYP(), self.reusableOccupyingGeographicMapCellPositionList }));
+        self.occupyingGeographicMapCellPositionList = Inheritance.upcast(@TypeOf(self.occupyingGeographicMapCellPositionList), Inheritance.call(self.layerCoveringCellPositionsUtil.?, "getAllXY", .{ geographicMapInterface, self.layerInterface, Inheritance.call(self.layerInterface.?, "getXP", .{  }), Inheritance.call(self.layerInterface.?, "getYP", .{  }), self.reusableOccupyingGeographicMapCellPositionList }));
         self.surroundingGeographicMapCellPositionList = Inheritance.upcast(@TypeOf(self.surroundingGeographicMapCellPositionList), Inheritance.call(self.cellPositionsUtil.?, "getAllSurrounding", .{ geographicMapInterface, self.occupyingGeographicMapCellPositionList, self.reusableSurroundingGeographicMapCellPositionList }));
-        _ = Inheritance.call(self.surroundingCircularIndexUtil.?, "setSize", .{ self.surroundingGeographicMapCellPositionList.?.size() });
+        _ = Inheritance.call(self.surroundingCircularIndexUtil.?, "setSize", .{ Inheritance.call(self.surroundingGeographicMapCellPositionList.?, "size", .{  }) });
     }
     
 
@@ -93,8 +93,8 @@ pub const GeographicMapCellPositionArea = struct {
     
 
     pub fn getNextSurroundingGeographicMapCellPosition(self: *Self) ?*GeographicMapCellPosition {
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.surroundingGeographicMapCellPositionList.?, "get", .{ self.surroundingCircularIndexUtil.?.getIndex() })));
-        _ = self.surroundingCircularIndexUtil.?.next();
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.surroundingGeographicMapCellPositionList.?, "get", .{ Inheritance.call(self.surroundingCircularIndexUtil.?, "getIndex", .{  }) })));
+        _ = Inheritance.call(self.surroundingCircularIndexUtil.?, "next", .{  });
         return Inheritance.upcast(?*GeographicMapCellPosition, geographicMapCellPosition);
     }
 };

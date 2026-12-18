@@ -39,6 +39,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const OperatingSystemFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.os.OperatingSystemFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     genericOperatingSystem: ?*GenericOperatingSystem = null,
@@ -102,9 +104,9 @@ pub const OperatingSystemFactory = struct {
         { // try
             const operatingSystems: ?*OperatingSystems = Inheritance.upcast(?*OperatingSystems, OperatingSystems.getInstance());
             const systemProperties: ?*SystemProperties = Inheritance.upcast(?*SystemProperties, SystemProperties.getInstance());
-            const osName: ?*String = Inheritance.upcast(?*String, systemProperties.?.getName());
-            const osArch: ?*String = Inheritance.upcast(?*String, systemProperties.?.getArch()); _ = osArch;
-            const osVersion: ?*String = Inheritance.upcast(?*String, systemProperties.?.getVersion()); _ = osVersion;
+            const osName: ?*String = Inheritance.upcast(?*String, Inheritance.call(systemProperties.?, "getName", .{  }));
+            const osArch: ?*String = Inheritance.upcast(?*String, Inheritance.call(systemProperties.?, "getArch", .{  })); _ = osArch;
+            const osVersion: ?*String = Inheritance.upcast(?*String, Inheritance.call(systemProperties.?, "getVersion", .{  })); _ = osVersion;
             if (!self.hasDetected) {
                 _ = Inheritance.call(self.logUtil.?, "putF", .{ String.plus(String.literal("osName: "), osName), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
                 self.hasDetected = true;
@@ -112,19 +114,19 @@ pub const OperatingSystemFactory = struct {
                     if (Inheritance.call((jclinit_N67237: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67237 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Found a Linux OS"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
                     }
-                    self.genericOperatingSystem = Inheritance.upcast(@TypeOf(self.genericOperatingSystem), Inheritance.receiverOf(LinuxOperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
+                    self.genericOperatingSystem = Inheritance.upcast(@TypeOf(self.genericOperatingSystem), Inheritance.call(LinuxOperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
                 } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(osName.?, "indexOf", .{ Inheritance.fieldPointer(operatingSystems.?, "WINDOWS").* }), 0)) {
                     if (Inheritance.call((jclinit_N67071: { Inheritance.clinit(LogConfigTypes); break :jclinit_N67071 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Found a Windows OS"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
                     }
-                    self.genericOperatingSystem = Inheritance.upcast(@TypeOf(self.genericOperatingSystem), Inheritance.receiverOf(WindowsOperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
+                    self.genericOperatingSystem = Inheritance.upcast(@TypeOf(self.genericOperatingSystem), Inheritance.call(WindowsOperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
                 } else if (Inheritance.arithmetic(.greater_equal, Inheritance.call(osName.?, "indexOf", .{ Inheritance.fieldPointer(operatingSystems.?, "SOLARIS").* }), 0)) {
                     if (Inheritance.call((jclinit_N66905: { Inheritance.clinit(LogConfigTypes); break :jclinit_N66905 Inheritance.Declaring(LogConfigTypes, "LOGGING").LOGGING; }).?, "contains", .{ Inheritance.fieldPointer(LogConfigTypeFactory.getInstance().?, "FACTORYERROR").* })) {
                         _ = Inheritance.call(self.logUtil.?, "putF", .{ String.literal("Found a Solaris OS"), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* });
                     }
-                    self.genericOperatingSystem = Inheritance.upcast(@TypeOf(self.genericOperatingSystem), Inheritance.receiverOf(SolarisOperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance());
+                    self.genericOperatingSystem = Inheritance.upcast(@TypeOf(self.genericOperatingSystem), Inheritance.call(SolarisOperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }));
                 } else {
-                    std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("OS Not Supported: ") }).?, "append", .{ osName }))) }; break :exception error.Exception; }});
+                    std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("OS Not Supported: ") }).?, "append", .{ osName }))))});
                 }
                 const log: ?*Log = Inheritance.upcast(?*Log, Inheritance.callStatic(LogFactory, "getInstanceF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("OperatingSystem Info: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.genericOperatingSystem }) }))), self, Inheritance.fieldPointer(self.commonStrings.?, "GET_INSTANCE").* }));
                 _ = std.debug.print("{s}\n", .{String.text(Object.toString(Object.of(log)))});

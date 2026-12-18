@@ -51,7 +51,7 @@ pub const XYOscillateVelocityMovement = struct {
 
     pub fn jinit3(this: *Self, speedBasicDecimal: ?*BasicDecimal, oscillateMin: i32, oscillateMax: i32) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) });
+        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, Inheritance.call(speedBasicDecimal.?, "getUnscaled", .{  })), Inheritance.number(i32, Inheritance.call(speedBasicDecimal.?, "getUnscaled", .{  })) }) });
         this.initFields();
         this.oscillateMin = oscillateMin;
         this.oscillateMax = oscillateMax;
@@ -64,17 +64,17 @@ pub const XYOscillateVelocityMovement = struct {
         _ = Inheritance.callSuper(&self.base, "process", .{ layer });
         if (self.oscillate < self.oscillateMin) {
             self.oscillatePositive = true;
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "addint", .{ 3000 });
+            _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getVelocityProperties", .{  }).?, "getVelocityYBasicDecimalP", .{  }).?, "addint", .{ 3000 });
         } else if (self.oscillate > self.oscillateMax) {
             self.oscillatePositive = false;
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityYBasicDecimalP").getVelocityYBasicDecimalP().?, "subtractint", .{ 3000 });
+            _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getVelocityProperties", .{  }).?, "getVelocityYBasicDecimalP", .{  }).?, "subtractint", .{ 3000 });
         }
         if (self.oscillatePositive) {
             self.oscillate += 1;
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "addint", .{ 5000 });
+            _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getVelocityProperties", .{  }).?, "getVelocityXBasicDecimalP", .{  }).?, "addint", .{ 5000 });
         } else {
             self.oscillate -= 1;
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "subtractint", .{ 5000 });
+            _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getVelocityProperties", .{  }).?, "getVelocityXBasicDecimalP", .{  }).?, "subtractint", .{ 5000 });
         }
     }
 };

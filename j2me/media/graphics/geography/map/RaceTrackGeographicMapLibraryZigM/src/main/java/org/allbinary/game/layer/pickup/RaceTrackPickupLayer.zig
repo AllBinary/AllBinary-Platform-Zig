@@ -61,7 +61,7 @@ pub const RaceTrackPickupLayer = struct {
     
 
     pub fn setTiledLayer(self: *Self, tiledLayer: ?*AllBinaryTiledLayer) void {
-        const viewPosition: ?*TileLayerPositionIntoViewPosition = Inheritance.upcast(?*TileLayerPositionIntoViewPosition, Inheritance.cast(?*TileLayerPositionIntoViewPosition, Inheritance.receiver(self, "getViewPosition").getViewPosition()));
+        const viewPosition: ?*TileLayerPositionIntoViewPosition = Inheritance.upcast(?*TileLayerPositionIntoViewPosition, Inheritance.cast(?*TileLayerPositionIntoViewPosition, Inheritance.call(self, "getViewPosition", .{  })));
         _ = Inheritance.call(viewPosition.?, "setTiledLayer", .{ tiledLayer });
         _ = Inheritance.call(self.viewPositionEventHandler.?, "addListener", .{ Inheritance.cast(?*AllBinaryLayer, self) });
     }
@@ -69,7 +69,7 @@ pub const RaceTrackPickupLayer = struct {
 
     pub fn setDestroyed(self: *Self, destroyed: bool) void {
         _ = Inheritance.callSuper(&self.base, "setDestroyed", .{ destroyed });
-        if (Inheritance.receiver(self, "isDestroyed").isDestroyed()) {
+        if (Inheritance.call(self, "isDestroyed", .{  })) {
             _ = Inheritance.call(self.viewPositionEventHandler.?, "removeListener", .{ self });
         }
     }

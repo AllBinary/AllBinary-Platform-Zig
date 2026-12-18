@@ -24,6 +24,8 @@ const Paintable = @import("org/allbinary/graphics/paint/Paintable.zig").Paintabl
 pub const FullScreenPaintableFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.displayable.screen.FullScreenPaintableFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     paintable: ?*Paintable = null,
     var instance: ?*FullScreenPaintableFactory = null;
 
@@ -32,10 +34,19 @@ pub const FullScreenPaintableFactory = struct {
         instance = FullScreenPaintableFactory.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 

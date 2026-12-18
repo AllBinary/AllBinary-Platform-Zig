@@ -63,7 +63,7 @@ pub const FullScreenInterface = struct {
             }
             fn isFullScreenMode(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isFullScreenMode").isFullScreenMode();
+                return Inheritance.call(implementation, "isFullScreenMode", .{  });
             }
             fn setFullScreenMode(interface_pointer: *anyopaque, mode: bool) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -71,7 +71,7 @@ pub const FullScreenInterface = struct {
             }
             fn stopWaiting(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "stopWaiting").stopWaiting();
+                return Inheritance.call(implementation, "stopWaiting", .{  });
             }
             fn waitOnNotify(interface_pointer: *anyopaque, wait: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -79,7 +79,7 @@ pub const FullScreenInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .isFullScreenModeFn = Methods.isFullScreenMode, .setFullScreenModeFn = Methods.setFullScreenMode, .stopWaitingFn = Methods.stopWaiting, .waitOnNotifyFn = Methods.waitOnNotify };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .isFullScreenModeFn = Methods.isFullScreenMode, .setFullScreenModeFn = Methods.setFullScreenMode, .stopWaitingFn = Methods.stopWaiting, .waitOnNotifyFn = Methods.waitOnNotify };
         return this;
     }
 };

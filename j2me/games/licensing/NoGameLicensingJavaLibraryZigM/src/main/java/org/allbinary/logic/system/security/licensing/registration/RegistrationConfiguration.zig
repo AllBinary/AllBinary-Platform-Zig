@@ -24,6 +24,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RegistrationConfiguration = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     registrationCode: ?*String = null,
     NAME: ?*String = null,
     var SINGLETON: ?*RegistrationConfiguration = null;
@@ -89,7 +91,7 @@ pub const RegistrationConfiguration = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Registration Code: ") }).?, "append", .{ self.getRegistrationCode() }))));
+        return Inheritance.upcast(?*String, Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Registration Code: ") }).?, "append", .{ Inheritance.call(self, "getRegistrationCode", .{  }) }))));
     }
     
 

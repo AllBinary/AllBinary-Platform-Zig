@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SolarisOperatingSystemFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.os.solaris.SolarisOperatingSystemFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*SolarisOperatingSystemFactory = null;
 
@@ -86,12 +88,12 @@ pub const SolarisOperatingSystemFactory = struct {
         _ = &self;
         { // try
             const operatingSystems: ?*OperatingSystems = Inheritance.upcast(?*OperatingSystems, OperatingSystems.getInstance());
-            const osName: ?*String = Inheritance.upcast(?*String, Inheritance.receiverOf(SystemProperties.getInstance().?, "getName").getName());
+            const osName: ?*String = Inheritance.upcast(?*String, Inheritance.call(SystemProperties.getInstance().?, "getName", .{  }));
             var operatingSystemInterface: ?*GenericOperatingSystem = null;
             if (Inheritance.call(osName.?, "compareTo", .{ Inheritance.fieldPointer(operatingSystems.?, "SOLARIS").* }) == 0) {
                 operatingSystemInterface = Inheritance.upcast(@TypeOf(operatingSystemInterface), SolarisOS.create());
             } else {
-                if (operatingSystems.?.isUnknownSpecificOSAllowed()) {
+                if (Inheritance.call(operatingSystems.?, "isUnknownSpecificOSAllowed", .{  })) {
                     operatingSystemInterface = Inheritance.upcast(@TypeOf(operatingSystemInterface), SolarisOS.create());
                 } else {
                     std.debug.panic("{any}", .{exception: { _ = .{ String.plus(String.literal("Specific Solaris OS Not Supported: "), osName) }; break :exception error.Exception; }});

@@ -46,7 +46,7 @@ pub const CompositeSound = struct {
 
     // throws Exception
     pub fn init(self: *Self) void {
-        _ = Inheritance.call(self, "setPlayerP", .{ Inheritance.callStatic(PlayerComposite, "create2", .{ Inheritance.callStatic(AllBinaryMediaManager, "createPlayer", .{ Inheritance.receiver(self, "getResource").getResource() }), 570 }) });
+        _ = Inheritance.call(self, "setPlayerP", .{ Inheritance.callStatic(PlayerComposite, "create2", .{ Inheritance.callStatic(AllBinaryMediaManager, "createPlayer", .{ Inheritance.call(self, "getResource", .{  }) }), 570 }) });
     }
 };
 

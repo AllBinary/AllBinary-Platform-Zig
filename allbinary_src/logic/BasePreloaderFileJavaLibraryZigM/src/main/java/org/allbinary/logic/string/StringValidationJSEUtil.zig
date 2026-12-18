@@ -23,6 +23,8 @@ const Character = @import("java/lang/Character.zig").Character;
 pub const StringValidationJSEUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.string.StringValidationJSEUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -39,7 +41,7 @@ pub const StringValidationJSEUtil = struct {
     
 
     pub fn isBlank(string: ?*String) bool {
-        const len: i32 = string.?.length();
+        const len: i32 = Inheritance.call(string.?, "length", .{  });
         {
             var i: i32 = 0;
             while (i < len) : (i += 1) {

@@ -50,11 +50,11 @@ pub const CostLayerInterfaceFactoryInterface = struct {
             }
             fn getCost(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getCost").getCost();
+                return Inheritance.call(implementation, "getCost", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LayerInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getCostFn = Methods.getCost };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = LayerInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .getCostFn = Methods.getCost };
         return this;
     }
 };

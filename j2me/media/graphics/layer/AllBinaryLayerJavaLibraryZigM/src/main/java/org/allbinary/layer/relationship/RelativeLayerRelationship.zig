@@ -52,17 +52,17 @@ pub const RelativeLayerRelationship = struct {
     
 
     pub fn getX(self: *Self) i32 {
-        return Inheritance.plus(Inheritance.receiver(self.layer.?, "getXP").getXP(), Inheritance.receiver(&self.base, "getX").getX());
+        return Inheritance.plus(Inheritance.call(self.layer.?, "getXP", .{  }), Inheritance.callSuper(&self.base, "getX", .{  }));
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return Inheritance.plus(Inheritance.receiver(self.layer.?, "getYP").getYP(), Inheritance.receiver(&self.base, "getY").getY());
+        return Inheritance.plus(Inheritance.call(self.layer.?, "getYP", .{  }), Inheritance.callSuper(&self.base, "getY", .{  }));
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return Inheritance.plus(Inheritance.receiver(self.layer.?, "getZP").getZP(), Inheritance.receiver(&self.base, "getZ").getZ());
+        return Inheritance.plus(Inheritance.call(self.layer.?, "getZP", .{  }), Inheritance.callSuper(&self.base, "getZ", .{  }));
     }
 };
 

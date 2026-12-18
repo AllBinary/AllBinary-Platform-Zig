@@ -43,10 +43,19 @@ pub const TerrainEventHandler = struct {
         hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.fieldPointer(StdUtil.getInstance().?, "NULL_TABLE").*);
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(BasicEventHandler);
         staticInit();
     }
@@ -58,7 +67,7 @@ pub const TerrainEventHandler = struct {
 
     pub fn init() void {
         Self.jclinit();
-        TerrainEventHandler.hashtable = Inheritance.upcast(@TypeOf(TerrainEventHandler.hashtable), Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        TerrainEventHandler.hashtable = Inheritance.upcast(@TypeOf(TerrainEventHandler.hashtable), Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
     
 
@@ -98,8 +107,8 @@ pub const TerrainEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -112,7 +121,7 @@ pub const TerrainEventHandler = struct {
     // throws Exception
     pub fn fireEvent(self: *Self, eventObject: ?*AllBinaryEventObject) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66900: { index -= 1; break :value_N66900 index; } >= 0) {
             { // try
                 const terrainEventListener: ?*TerrainEventListener = Inheritance.upcast(?*TerrainEventListener, Inheritance.cast(?*TerrainEventListener, Inheritance.call(self.list.?, "get", .{ index })));

@@ -76,15 +76,15 @@ pub const InGameOptionsForm = struct {
         Inheritance.construct(&this.base, "create4", .{ commandListener, title, backgrounBasicColor, foregroundBasicColor });
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         const gameFeatureFormUtil: ?*GameFeatureFormUtil = Inheritance.upcast(?*GameFeatureFormUtil, GameFeatureFormUtil.getInstance());
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(InGameFeatureChoiceGroups.getExclusiveInstance().?, "get").get(), (jclinit_N66379: { Inheritance.clinit(Choice); break :jclinit_N66379 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
-        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.receiverOf(InGameFeatureChoiceGroups.getMultipleInstance().?, "get").get(), (jclinit_N66445: { Inheritance.clinit(Choice); break :jclinit_N66445 Inheritance.Declaring(Choice, "MULTIPLE").MULTIPLE; }) });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.call(InGameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }), (jclinit_N66379: { Inheritance.clinit(Choice); break :jclinit_N66379 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
+        _ = Inheritance.call(gameFeatureFormUtil.?, "addChoiceGroup", .{ this, Inheritance.call(InGameFeatureChoiceGroups.getMultipleInstance().?, "get", .{  }), (jclinit_N66445: { Inheritance.clinit(Choice); break :jclinit_N66445 Inheritance.Declaring(Choice, "MULTIPLE").MULTIPLE; }) });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "addCommand", .{ InGameOptionsForm.DEFAULT });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });

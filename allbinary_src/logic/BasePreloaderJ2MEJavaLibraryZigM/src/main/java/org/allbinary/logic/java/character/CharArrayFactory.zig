@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const CharArrayFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.java.character.CharArrayFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     zeroCharArray: []u16 = &.{},
     var instance: ?*CharArrayFactory = null;
 
@@ -47,7 +49,7 @@ pub const CharArrayFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.zeroCharArray = array_N65708: { const array_N65708_array = allocator.alloc(u16, @intCast(0)) catch unreachable; @memset(array_N65708_array, 0); break :array_N65708 array_N65708_array; };
+        this.zeroCharArray = array_N65708: { const array_N65708_array = Inheritance.allocateArray(u16, @intCast(0)) catch unreachable; @memset(array_N65708_array, 0); break :array_N65708 array_N65708_array; };
     }
 
     pub fn create() *Self {

@@ -24,6 +24,8 @@ const AllBinaryMidlet = @import("org/allbinary/midlet/AllBinaryMidlet.zig").AllB
 pub const MidletFactoryInterface = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.midlet.MidletFactoryInterface";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

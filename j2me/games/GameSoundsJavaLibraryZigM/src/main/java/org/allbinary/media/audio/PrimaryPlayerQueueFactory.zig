@@ -23,6 +23,8 @@ const PlayerQueue = @import("org/allbinary/media/audio/PlayerQueue.zig").PlayerQ
 pub const PrimaryPlayerQueueFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.PrimaryPlayerQueueFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var SINGLETON: ?*PlayerQueue = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

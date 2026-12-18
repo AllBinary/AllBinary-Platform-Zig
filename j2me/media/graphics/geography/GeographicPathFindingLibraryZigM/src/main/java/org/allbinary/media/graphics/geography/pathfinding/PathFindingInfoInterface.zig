@@ -59,19 +59,19 @@ pub const PathFindingInfoInterface = struct {
             }
             fn getStartPathFindingNodeList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getStartPathFindingNodeList").getStartPathFindingNodeList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getStartPathFindingNodeList", .{  }));
             }
             fn getEndPathFindingNodeList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "getEndPathFindingNodeList").getEndPathFindingNodeList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "getEndPathFindingNodeList", .{  }));
             }
             fn getPathFinder(interface_pointer: *anyopaque) ?*GeographicPathFinderBase {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicPathFinderBase, Inheritance.receiver(implementation, "getPathFinder").getPathFinder());
+                return Inheritance.upcast(?*GeographicPathFinderBase, Inheritance.call(implementation, "getPathFinder", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getStartPathFindingNodeListFn = Methods.getStartPathFindingNodeList, .getEndPathFindingNodeListFn = Methods.getEndPathFindingNodeList, .getPathFinderFn = Methods.getPathFinder };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getStartPathFindingNodeListFn = Methods.getStartPathFindingNodeList, .getEndPathFindingNodeListFn = Methods.getEndPathFindingNodeList, .getPathFinderFn = Methods.getPathFinder };
         return this;
     }
 };

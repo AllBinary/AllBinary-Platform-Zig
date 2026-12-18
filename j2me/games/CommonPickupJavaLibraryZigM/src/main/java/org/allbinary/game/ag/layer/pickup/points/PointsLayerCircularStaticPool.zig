@@ -49,7 +49,7 @@ pub const PointsLayerCircularStaticPool = struct {
 
     // throws Exception
     pub fn visit(self: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
-        const pointsLayer: ?*PointsLayer = Inheritance.upcast(?*PointsLayer, Inheritance.cast(?*PointsLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const pointsLayer: ?*PointsLayer = Inheritance.upcast(?*PointsLayer, Inheritance.cast(?*PointsLayer, Inheritance.call(self, "getNextInstance", .{  })));
         const scoreableInterface: ?*ScoreableInterface = Inheritance.upcast(?*ScoreableInterface, Inheritance.cast(?*ScoreableInterface, sourceLayerInterface));
         _ = Inheritance.call(pointsLayer.?, "visit", .{ scoreableInterface });
     }

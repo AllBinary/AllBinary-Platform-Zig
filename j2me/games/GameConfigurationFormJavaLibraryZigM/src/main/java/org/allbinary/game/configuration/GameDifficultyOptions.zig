@@ -60,36 +60,36 @@ pub const GameDifficultyOptions = struct {
         this.initFields();
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "START").*, this, Inheritance.fieldPointer(Inheritance.fieldPointer(this, "commonStrings").*.?, "CONSTRUCTOR").* });
         this.list = list;
-        _ = this.update();
+        _ = Inheritance.call(this, "update", .{  });
         _ = Inheritance.call(this, "initCommands", .{ commandListener });
         const gameDifficultyFactory: ?*GameDifficultyFactory = Inheritance.upcast(?*GameDifficultyFactory, GameDifficultyFactory.getInstance());
-        _ = Inheritance.call(this, "setSelectedId", .{ gameDifficultyFactory.?.getLevel() });
+        _ = Inheritance.call(this, "setSelectedId", .{ Inheritance.call(gameDifficultyFactory.?, "getLevel", .{  }) });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn open(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "open").open();
+        _ = Inheritance.callSuper(&self.base, "open", .{  });
     }
     
 
     // throws Exception
     pub fn close(self: *Self) void {
-        _ = Inheritance.receiver(&self.base, "close").close();
-        _ = self.save();
+        _ = Inheritance.callSuper(&self.base, "close", .{  });
+        _ = Inheritance.call(self, "save", .{  });
     }
     
 
     // throws Exception
     pub fn save(self: *Self) void {
         const gameDifficultyFactory: ?*GameDifficultyFactory = Inheritance.upcast(?*GameDifficultyFactory, GameDifficultyFactory.getInstance());
-        _ = Inheritance.call(gameDifficultyFactory.?, "setLevel", .{ self.getSelectedId() });
+        _ = Inheritance.call(gameDifficultyFactory.?, "setLevel", .{ Inheritance.call(self, "getSelectedId", .{  }) });
     }
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
         const gameCommandsFactory: ?*GameCommandsFactory = Inheritance.upcast(?*GameCommandsFactory, GameCommandsFactory.getInstance());
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "addCommand", .{ Inheritance.fieldPointer(gameCommandsFactory.?, "CLOSE_AND_SHOW_GAME_CANVAS").* });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
     }
@@ -97,15 +97,15 @@ pub const GameDifficultyOptions = struct {
 
     // throws Exception
     pub fn update(self: *Self) void {
-        _ = Inheritance.receiver(self, "deleteAll").deleteAll();
+        _ = Inheritance.call(self, "deleteAll", .{  });
         _ = Inheritance.call(self, "add", .{ self.list, String.literal("Difficulty"), (jclinit_N66918: { Inheritance.clinit(Choice); break :jclinit_N66918 Inheritance.Declaring(Choice, "EXCLUSIVE").EXCLUSIVE; }) });
-        _ = Inheritance.receiver(&self.base, "update").update();
+        _ = Inheritance.callSuper(&self.base, "update", .{  });
     }
     
 
     pub fn add(self: *Self, list: ?*BasicArrayList, name: ?*String, option: i32) void {
         const choiceGroup: ?*ChoiceGroup = Inheritance.upcast(?*ChoiceGroup, Inheritance.call(self, "getChoiceGroup", .{ list, name, option }));
-        if (list.?.size() > 0) {
+        if (Inheritance.call(list.?, "size", .{  }) > 0) {
             _ = Inheritance.call(choiceGroup.?, "setSelectedIndex", .{ 0, true });
         }
         _ = Inheritance.call(self.meUtil.?, "appendItem", .{ self, choiceGroup });
@@ -115,8 +115,8 @@ pub const GameDifficultyOptions = struct {
     pub fn getChoiceGroup(self: *Self, list: ?*BasicArrayList, name: ?*String, option: i32) ?*ChoiceGroup {
         const METHOD_NAME: ?*String = String.literal("addChoiceGroup");
         const NAME: ?*String = String.literal("Adding Choice: ");
-        const choiceGroup: ?*ChoiceGroup = Inheritance.callStatic(ChoiceGroup, "create4", .{ name, option, Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), (jclinit_N67418: { Inheritance.clinit(NullImage); break :jclinit_N67418 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; }) });
-        const size: i32 = list.?.size();
+        const choiceGroup: ?*ChoiceGroup = Inheritance.callStatic(ChoiceGroup, "create4", .{ name, option, Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), (jclinit_N67418: { Inheritance.clinit(NullImage); break :jclinit_N67418 Inheritance.Declaring(NullImage, "NULL_IMAGE_ARRAY").NULL_IMAGE_ARRAY; }) });
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var anyType: ?Object = null;
         {
             var index: i32 = 0;
@@ -138,13 +138,13 @@ pub const GameDifficultyOptions = struct {
 
     pub fn getSelectedId(self: *Self) i32 {
         const choiceGroup: ?*ChoiceGroup = Inheritance.upcast(?*ChoiceGroup, Inheritance.cast(?*ChoiceGroup, Inheritance.call(self, "get", .{ 0 })));
-        return Inheritance.receiver(choiceGroup.?, "getSelectedIndex").getSelectedIndex();
+        return Inheritance.call(choiceGroup.?, "getSelectedIndex", .{  });
     }
     
 
     pub fn getSelectedText(self: *Self) i32 {
         const choiceGroup: ?*ChoiceGroup = Inheritance.upcast(?*ChoiceGroup, Inheritance.cast(?*ChoiceGroup, Inheritance.call(self, "get", .{ 0 })));
-        const value: i32 = Inheritance.receiverOf(Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.call(choiceGroup.?, "getString", .{ Inheritance.receiver(choiceGroup.?, "getSelectedIndex").getSelectedIndex() }) }).?, "intValue").intValue();
+        const value: i32 = Inheritance.call(Inheritance.callStatic(Integer, "valueOf", .{ Inheritance.call(choiceGroup.?, "getString", .{ Inheritance.call(choiceGroup.?, "getSelectedIndex", .{  }) }) }).?, "intValue", .{  });
         return value;
     }
 };

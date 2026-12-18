@@ -23,6 +23,8 @@ const ThreadPool = @import("org/allbinary/thread/ThreadPool.zig").ThreadPool;
 pub const SoundThreadPool = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.thread.SoundThreadPool";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ThreadPool = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

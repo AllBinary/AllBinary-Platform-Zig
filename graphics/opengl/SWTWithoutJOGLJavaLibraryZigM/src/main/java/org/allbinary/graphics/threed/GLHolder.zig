@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const GLHolder = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.threed.GLHolder";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     isCreated: bool = false,
 
     fn initFields(this: *Self) void {

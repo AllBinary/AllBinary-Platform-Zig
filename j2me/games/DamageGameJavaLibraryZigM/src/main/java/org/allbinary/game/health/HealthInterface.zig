@@ -83,7 +83,7 @@ pub const HealthInterface = struct {
             }
             fn isAlive(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isAlive").isAlive();
+                return Inheritance.call(implementation, "isAlive", .{  });
             }
             fn damage(interface_pointer: *anyopaque, ahealth: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -95,11 +95,11 @@ pub const HealthInterface = struct {
             }
             fn healMax(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "healMax").healMax();
+                return Inheritance.call(implementation, "healMax", .{  });
             }
             fn getMaxHealth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getMaxHealth").getMaxHealth();
+                return Inheritance.call(implementation, "getMaxHealth", .{  });
             }
             fn setMaxHealth(interface_pointer: *anyopaque, maxHealth: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -107,7 +107,7 @@ pub const HealthInterface = struct {
             }
             fn getHealth(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getHealth").getHealth();
+                return Inheritance.call(implementation, "getHealth", .{  });
             }
             fn addListener(interface_pointer: *anyopaque, healthListenerInterface: ?*HealthListenerInterface) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -115,7 +115,7 @@ pub const HealthInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .isAliveFn = Methods.isAlive, .damageFn = Methods.damage, .healFn = Methods.heal, .healMaxFn = Methods.healMax, .getMaxHealthFn = Methods.getMaxHealth, .setMaxHealthFn = Methods.setMaxHealth, .getHealthFn = Methods.getHealth, .addListenerFn = Methods.addListener };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .isAliveFn = Methods.isAlive, .damageFn = Methods.damage, .healFn = Methods.heal, .healMaxFn = Methods.healMax, .getMaxHealthFn = Methods.getMaxHealth, .setMaxHealthFn = Methods.setMaxHealth, .getHealthFn = Methods.getHealth, .addListenerFn = Methods.addListener };
         return this;
     }
 };

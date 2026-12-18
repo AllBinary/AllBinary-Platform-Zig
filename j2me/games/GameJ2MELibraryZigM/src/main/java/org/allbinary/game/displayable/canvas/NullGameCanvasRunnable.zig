@@ -33,7 +33,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullGameCanvasRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.NullGameCanvasRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ GameCanvasRunnableInterface };
+    jdynamic: ?Object = null,
     gameStateFactory: ?*GameStateFactory = null,
     // Implements GameCanvasRunnableInterface
     pub var NULL_GAME_CANVAS_RUNNABLE: ?*NullGameCanvasRunnable = null;

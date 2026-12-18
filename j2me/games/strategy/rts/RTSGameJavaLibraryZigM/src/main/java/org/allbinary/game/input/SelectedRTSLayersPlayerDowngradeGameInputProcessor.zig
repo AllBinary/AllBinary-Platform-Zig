@@ -49,7 +49,7 @@ pub const SelectedRTSLayersPlayerDowngradeGameInputProcessor = struct {
     pub fn processEvent(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, gameKeyEvent: ?*GameKeyEvent) void {
         _ = allbinaryLayerManager;
         _ = gameKeyEvent;
-        _ = Inheritance.receiver(Inheritance.fieldPointer(self, "selectedRTSLayersPlayerGameInput").*.?, "downgrade").downgrade();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "selectedRTSLayersPlayerGameInput").*.?, "downgrade", .{  });
     }
 };
 

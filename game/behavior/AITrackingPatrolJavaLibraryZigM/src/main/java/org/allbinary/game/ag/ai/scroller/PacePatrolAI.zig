@@ -41,6 +41,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const PacePatrolAI = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.scroller.PacePatrolAI";
+    pub const java_interfaces = .{ TrackingEventListenerInterface };
     base: BasePatrolAI = undefined,
     trackingList: ?*BasicArrayList = null,
     firingDistance: i32 = 0,
@@ -75,8 +76,8 @@ pub const PacePatrolAI = struct {
     // throws Exception
     pub fn processAI(self: *Self, allBinaryLayerManager: ?*AllBinaryLayerManager) void {
         _ = allBinaryLayerManager;
-        _ = Inheritance.receiver(self, "update").update();
-        const direction: ?*Direction = Inheritance.upcast(?*Direction, self.setFiringDirectionForTargetIfInRange());
+        _ = Inheritance.call(self, "update", .{  });
+        const direction: ?*Direction = Inheritance.upcast(?*Direction, Inheritance.call(self, "setFiringDirectionForTargetIfInRange", .{  }));
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (Object.same(direction, Inheritance.fieldPointer(directionFactory.?, "LEFT").*)) {
             if (!Object.same(Inheritance.fieldPointer(self, "lastKeyDirection").*, Inheritance.fieldPointer(self, "keyDirection").*) or !self.isFollowLimitedByTerrain) {
@@ -102,29 +103,29 @@ pub const PacePatrolAI = struct {
 
     pub fn setFiringDirectionForTargetIfInRange(self: *Self) ?*Direction {
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
-        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface());
+        const ownerLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self, "getOwnerLayerInterface", .{  }));
         var direction: ?*Direction = Inheritance.upcast(?*Direction, Inheritance.fieldPointer(directionFactory.?, "NOT_BORDERED_WITH").*);
         var lastTrackingEvent: ?*TrackingEvent = null;
         var lastTrackingLayerInterface: ?*LayerInterface = null;
         var directionCompositeInterface: ?*DirectionCompositeInterface = null;
-        const size: i32 = self.trackingList.?.size();
+        const size: i32 = Inheritance.call(self.trackingList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             lastTrackingEvent = Inheritance.upcast(@TypeOf(lastTrackingEvent), Inheritance.cast(?*TrackingEvent, Inheritance.call(self.trackingList.?, "get", .{ 0 })));
-            lastTrackingLayerInterface = Inheritance.upcast(@TypeOf(lastTrackingLayerInterface), Inheritance.receiver(lastTrackingEvent.?, "getLayerInterface").getLayerInterface());
-            const x: i32 = Inheritance.receiver(lastTrackingLayerInterface.?, "getXP").getXP();
-            const y: i32 = Inheritance.receiver(lastTrackingLayerInterface.?, "getYP").getYP();
-            const yDistance: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.receiver(ownerLayerInterface.?, "getYP").getYP(), y), Inheritance.receiver(ownerLayerInterface.?, "getHeight").getHeight());
-            const xDistance: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.receiver(ownerLayerInterface.?, "getXP").getXP(), x), Inheritance.receiver(ownerLayerInterface.?, "getWidth").getWidth());
+            lastTrackingLayerInterface = Inheritance.upcast(@TypeOf(lastTrackingLayerInterface), Inheritance.call(lastTrackingEvent.?, "getLayerInterface", .{  }));
+            const x: i32 = Inheritance.call(lastTrackingLayerInterface.?, "getXP", .{  });
+            const y: i32 = Inheritance.call(lastTrackingLayerInterface.?, "getYP", .{  });
+            const yDistance: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.call(ownerLayerInterface.?, "getYP", .{  }), y), Inheritance.call(ownerLayerInterface.?, "getHeight", .{  }));
+            const xDistance: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.call(ownerLayerInterface.?, "getXP", .{  }), x), Inheritance.call(ownerLayerInterface.?, "getWidth", .{  }));
             const absXDistance: i32 = Inheritance.abs(xDistance);
             const absYDistance: i32 = Inheritance.abs(yDistance);
             if (absYDistance <= 100) {
-                if (absXDistance < @divTrunc(self.getFiringDistance(), 2)) {
-                    directionCompositeInterface = Inheritance.upcast(@TypeOf(directionCompositeInterface), Inheritance.cast(?*DirectionCompositeInterface, Inheritance.receiver(self, "getOwnerLayerInterface").getOwnerLayerInterface()));
-                    if (xDistance < 0 and Object.same(directionCompositeInterface.?.getDirection(), Inheritance.fieldPointer(directionFactory.?, "RIGHT").*)) {
+                if (absXDistance < @divTrunc(Inheritance.call(self, "getFiringDistance", .{  }), 2)) {
+                    directionCompositeInterface = Inheritance.upcast(@TypeOf(directionCompositeInterface), Inheritance.cast(?*DirectionCompositeInterface, Inheritance.call(self, "getOwnerLayerInterface", .{  })));
+                    if (xDistance < 0 and Object.same(Inheritance.call(directionCompositeInterface.?, "getDirection", .{  }), Inheritance.fieldPointer(directionFactory.?, "RIGHT").*)) {
                         direction = Inheritance.upcast(@TypeOf(direction), Inheritance.fieldPointer(directionFactory.?, "RIGHT").*);
-                    } else if (xDistance > 0 and Object.same(directionCompositeInterface.?.getDirection(), Inheritance.fieldPointer(directionFactory.?, "LEFT").*)) {
+                    } else if (xDistance > 0 and Object.same(Inheritance.call(directionCompositeInterface.?, "getDirection", .{  }), Inheritance.fieldPointer(directionFactory.?, "LEFT").*)) {
                         direction = Inheritance.upcast(@TypeOf(direction), Inheritance.fieldPointer(directionFactory.?, "LEFT").*);
                     }
                 }
@@ -147,7 +148,7 @@ pub const PacePatrolAI = struct {
     
 
     pub fn onMovement(self: *Self, trackingEvent: ?*TrackingEvent) void {
-        _ = self.trackingList.?.clear();
+        _ = Inheritance.call(self.trackingList.?, "clear", .{  });
         _ = Inheritance.call(self.trackingList.?, "add", .{ trackingEvent });
     }
     

@@ -63,26 +63,26 @@ pub const CompoundIndexedAnimation = struct {
     
 
     pub fn setFrame(self: *Self, index: i32) void {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]));
         _ = Inheritance.call(indexedAnimation.?, "setFrame", .{ index });
     }
     
 
     pub fn getFrame(self: *Self) i32 {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
-        return Inheritance.receiver(indexedAnimation.?, "getFrame").getFrame();
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]));
+        return Inheritance.call(indexedAnimation.?, "getFrame", .{  });
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
-        return Inheritance.receiver(indexedAnimation.?, "getSize").getSize();
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]));
+        return Inheritance.call(indexedAnimation.?, "getSize", .{  });
     }
     
 
     pub fn previousFrame(self: *Self) void {
-        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())]));
-        _ = Inheritance.receiver(indexedAnimation.?, "previousFrame").previousFrame();
+        const indexedAnimation: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))]));
+        _ = Inheritance.call(indexedAnimation.?, "previousFrame", .{  });
     }
     
 
@@ -100,41 +100,41 @@ pub const CompoundIndexedAnimation = struct {
 
     // throws Exception
     pub fn nextFrame(self: *Self) void {
-        _ = self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())].?.nextFrame();
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))].?, "nextFrame", .{  });
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())].?, "paintXY", .{ graphics, x, y });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))].?, "paintXY", .{ graphics, x, y });
     }
     
 
     pub fn paintThreedXYZ(self: *Self, graphics: ?*Graphics, x: i32, y: i32, z: i32) void {
-        _ = Inheritance.call(self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())].?, "paintThreedXYZ", .{ graphics, x, y, z });
+        _ = Inheritance.call(self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))].?, "paintThreedXYZ", .{ graphics, x, y, z });
     }
     
 
     pub fn getCurrentAnimation(self: *Self) ?*IndexedAnimation {
-        return Inheritance.upcast(?*IndexedAnimation, Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(self.circularIndexUtil.?.getIndex())])));
+        return Inheritance.upcast(?*IndexedAnimation, Inheritance.upcast(?*IndexedAnimation, Inheritance.cast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  }))])));
     }
     
 
     pub fn nextAnimation(self: *Self) void {
-        const frame: i32 = self.getFrame();
-        _ = self.circularIndexUtil.?.next();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
         _ = Inheritance.call(self, "setFrame", .{ frame });
     }
     
 
     pub fn previousAnimation(self: *Self) void {
-        const frame: i32 = self.getFrame();
-        _ = self.circularIndexUtil.?.previous();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
+        _ = Inheritance.call(self.circularIndexUtil.?, "previous", .{  });
         _ = Inheritance.call(self, "setFrame", .{ frame });
     }
     
 
     pub fn setAnimation(self: *Self, index: i32) void {
-        const frame: i32 = self.getFrame();
+        const frame: i32 = Inheritance.call(self, "getFrame", .{  });
         _ = Inheritance.call(self.circularIndexUtil.?, "setIndex", .{ index });
         _ = Inheritance.call(self, "setFrame", .{ frame });
     }

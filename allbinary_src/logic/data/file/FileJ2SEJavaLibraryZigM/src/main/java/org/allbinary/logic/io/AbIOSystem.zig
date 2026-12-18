@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const AbIOSystem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.AbIOSystem";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     @"type": ?*String = null,
     var instance: ?*AbIOSystem = null;
 

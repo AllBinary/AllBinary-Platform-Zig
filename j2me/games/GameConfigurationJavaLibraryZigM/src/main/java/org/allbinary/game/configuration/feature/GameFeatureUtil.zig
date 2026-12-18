@@ -36,6 +36,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameFeatureUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     tsUtil: ?*TsUtil = null,
     enumerationUtil: ?*EnumerationUtil = null,
@@ -99,7 +101,7 @@ pub const GameFeatureUtil = struct {
         const METHOD_NAME: ?*String = String.literal("setDefault");
         const SELECTED_ARRAY_RETURN: ?*String = String.literal("selectedArray_return[");
         const SELECTED_SEP: ?*String = String.literal("] = ");
-        const selectedArray_return: []bool = array_N66345: { const array_N66345_array = allocator.alloc(bool, @intCast(Inheritance.receiver(choiceGroup.?, "size").size())) catch unreachable; @memset(array_N66345_array, false); break :array_N66345 array_N66345_array; };
+        const selectedArray_return: []bool = array_N66345: { const array_N66345_array = Inheritance.allocateArray(bool, @intCast(Inheritance.call(choiceGroup.?, "size", .{  }))) catch unreachable; @memset(array_N66345_array, false); break :array_N66345 array_N66345_array; };
         const total: i32 = Inheritance.call(choiceGroup.?, "getSelectedFlags", .{ selectedArray_return });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Multiple Total Choices: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ total });
@@ -109,7 +111,7 @@ pub const GameFeatureUtil = struct {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(selectedArray_return.len))) : (index += 1) {
             const isSelected: bool = selectedArray_return[@intCast(index)];
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SELECTED_ARRAY_RETURN });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SELECTED_SEP });
@@ -135,7 +137,7 @@ pub const GameFeatureUtil = struct {
         const METHOD_NAME: ?*String = String.literal("updateMultiple");
         const SELECTED_ARRAY_RETURN: ?*String = String.literal("selectedArray_return[");
         const SELECTED_SEP: ?*String = String.literal("] = ");
-        const selectedArray_return: []bool = array_N67447: { const array_N67447_array = allocator.alloc(bool, @intCast(Inheritance.receiver(choiceGroup.?, "size").size())) catch unreachable; @memset(array_N67447_array, false); break :array_N67447 array_N67447_array; };
+        const selectedArray_return: []bool = array_N67447: { const array_N67447_array = Inheritance.allocateArray(bool, @intCast(Inheritance.call(choiceGroup.?, "size", .{  }))) catch unreachable; @memset(array_N67447_array, false); break :array_N67447 array_N67447_array; };
         const total: i32 = Inheritance.call(choiceGroup.?, "getSelectedFlags", .{ selectedArray_return });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Multiple Total Choices: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ total });
@@ -145,7 +147,7 @@ pub const GameFeatureUtil = struct {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(selectedArray_return.len))) : (index += 1) {
             const isSelected: bool = selectedArray_return[@intCast(index)];
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SELECTED_ARRAY_RETURN });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SELECTED_SEP });
@@ -169,7 +171,7 @@ pub const GameFeatureUtil = struct {
         const METHOD_NAME: ?*String = String.literal("updateExclusive");
         const SELECTED_ARRAY_RETURN: ?*String = String.literal("selectedArray_return[");
         const SELECTED_SEP: ?*String = String.literal("] = ");
-        const selectedArray_return: []bool = array_N68546: { const array_N68546_array = allocator.alloc(bool, @intCast(Inheritance.receiver(choiceGroup.?, "size").size())) catch unreachable; @memset(array_N68546_array, false); break :array_N68546 array_N68546_array; };
+        const selectedArray_return: []bool = array_N68546: { const array_N68546_array = Inheritance.allocateArray(bool, @intCast(Inheritance.call(choiceGroup.?, "size", .{  }))) catch unreachable; @memset(array_N68546_array, false); break :array_N68546 array_N68546_array; };
         const total: i32 = Inheritance.call(choiceGroup.?, "getSelectedFlags", .{ selectedArray_return });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Exclusive Total Choices: 1==") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ total });
@@ -178,7 +180,7 @@ pub const GameFeatureUtil = struct {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(selectedArray_return.len))) : (index += 1) {
             const isSelected: bool = selectedArray_return[@intCast(index)];
-            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+            _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SELECTED_ARRAY_RETURN });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ index });
             _ = Inheritance.call(stringBuffer.?, "append", .{ SELECTED_SEP });
@@ -194,7 +196,7 @@ pub const GameFeatureUtil = struct {
     
 
     pub fn isExclusive(self: *Self, itemLabel: ?*String) bool {
-        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.receiverOf(Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get().?, "keys").keys());
+        const enumeration: ?*Enumeration = Inheritance.upcast(?*Enumeration, Inheritance.call(Inheritance.call(GameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }).?, "keys", .{  }));
         var name: ?*String = null;
         while (Inheritance.call(self.enumerationUtil.?, "hasMoreElements", .{ enumeration })) {
             name = Inheritance.upcast(@TypeOf(name), Inheritance.cast(?*String, Inheritance.call(self.enumerationUtil.?, "nextElement", .{ enumeration })));
@@ -210,7 +212,7 @@ pub const GameFeatureUtil = struct {
     pub fn updateExclusive(self: *Self, selectedChoiceLabel: ?*String) void {
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "ITEM_LABEL").* }).?, "append", .{ selectedChoiceLabel }))), self, String.literal("updateExclusive") });
         const gameFeature: ?*Feature = Inheritance.upcast(?*Feature, Inheritance.callStatic(Feature, "getInstance", .{ selectedChoiceLabel }));
-        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(GameFeatureChoiceGroups.getExclusiveInstance().?, "get").get());
+        const hashtable: ?*ABHashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(GameFeatureChoiceGroups.getExclusiveInstance().?, "get", .{  }));
         const objectArray: []?Object = Inheritance.call(HashtableUtil.getInstance().?, "getKeysAsArray", .{ hashtable });
         var basicArrayList: ?*BasicArrayList = null;
         var anyType: ?Object = null;
@@ -232,7 +234,7 @@ pub const GameFeatureUtil = struct {
         if (Inheritance.call(list.?, "contains", .{ gameFeature })) {
             const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
             const addIndex: i32 = Inheritance.call(list.?, "indexOf", .{ gameFeature });
-            const size: i32 = list.?.size();
+            const size: i32 = Inheritance.call(list.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {

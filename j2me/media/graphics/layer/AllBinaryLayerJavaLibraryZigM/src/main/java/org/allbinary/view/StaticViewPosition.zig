@@ -42,17 +42,17 @@ pub const StaticViewPosition = struct {
     
 
     pub fn getX(self: *Self) i32 {
-        return Inheritance.receiver(self, "getRawX").getRawX();
+        return Inheritance.call(self, "getRawX", .{  });
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return Inheritance.receiver(self, "getRawY").getRawY();
+        return Inheritance.call(self, "getRawY", .{  });
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return Inheritance.receiver(self, "getRawZ").getRawZ();
+        return Inheritance.call(self, "getRawZ", .{  });
     }
 };
 

@@ -774,15 +774,21 @@ pub const DemoCanvas = struct {
                 _ = Inheritance.call(currentDisplayableFactory.?, "setRunnable", .{ demoGameRunnable });
                 _ = Inheritance.call(currentDisplayableFactory.?, "setMyCanvas", .{ self });
             } else {
-                while (Inheritance.call(self, "isRunning", .{  })) {
-                    _ = Inheritance.call(self, "run3", .{  });
-                }
-                _ = Inheritance.call(self, "end", .{  });
+                _ = Inheritance.call(self, "runCanvasLoop", .{  });
             }
         }
         // catch (Exception e):
 //             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "RUN").*, e });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "END_RUNNABLE").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "RUN").* });
+    }
+    
+
+    // throws Exception
+    pub fn runCanvasLoop(self: *Self) void {
+        while (Inheritance.call(self, "isRunning", .{  })) {
+            _ = Inheritance.call(self, "run3", .{  });
+        }
+        _ = Inheritance.call(self, "end", .{  });
     }
     
 
@@ -801,7 +807,7 @@ pub const DemoCanvas = struct {
             const openGLFeatureFactory: ?*OpenGLFeatureFactory = Inheritance.upcast(?*OpenGLFeatureFactory, OpenGLFeatureFactory.getInstance());
             if (running) {
             } else {
-                if ((Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) or J2MEUtil.isHTML()) or (jclinit_N83834: { Inheritance.clinit(SWTUtil); break :jclinit_N83834 SWTUtil.isSWT; })) {
+                if ((Inheritance.call(features.?, "isDefault", .{ Inheritance.fieldPointer(openGLFeatureFactory.?, "OPENGL").* }) or J2MEUtil.isHTML()) or (jclinit_N83885: { Inheritance.clinit(SWTUtil); break :jclinit_N83885 SWTUtil.isSWT; })) {
                     const currentDisplayableFactory: ?*CurrentDisplayableFactory = Inheritance.upcast(?*CurrentDisplayableFactory, CurrentDisplayableFactory.getInstance());
                     _ = Inheritance.call(currentDisplayableFactory.?, "clearRunnable", .{  });
                     _ = Inheritance.call(self, "end", .{  });
@@ -965,7 +971,7 @@ pub const DemoCanvas = struct {
 
     pub fn isSingleThread(self: *Self) bool {
         _ = &self;
-        return Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  }) or (jclinit_N86281: { Inheritance.clinit(SWTUtil); break :jclinit_N86281 SWTUtil.isSWT; });
+        return Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  }) or (jclinit_N86332: { Inheritance.clinit(SWTUtil); break :jclinit_N86332 SWTUtil.isSWT; });
     }
     
 

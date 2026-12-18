@@ -36,7 +36,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const ReleaseControlledMotionGestureListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.observer.ReleaseControlledMotionGestureListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ MotionGestureEventListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     currentMotionGesture: ?*MotionGestureInput = null,
@@ -131,17 +133,17 @@ pub const ReleaseControlledMotionGestureListener = struct {
     
 
     pub fn released(self: *Self, ev: ?*MotionGestureEvent) void {
-        _ = ev;
+        _ = &ev;
         { // try
             if (self.isMouseGestureOccurring == false) {
                 return;
             }
             self.isMouseGestureOccurring = false;
             _ = Inheritance.call(self.signed.?, "onMotionGestureCompleted", .{ self.motionGestureCollection });
-            _ = self.motionGestureCollection.?.clear();
+            _ = Inheritance.call(self.motionGestureCollection.?, "clear", .{  });
         }
         // catch (Exception e):
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture() }) }))), self, String.literal("release"), e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION_LABEL").* }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(ev.?, "getMotionGesture", .{  }) }) }))), self, String.literal("release"), e });
     }
     
 
@@ -149,7 +151,7 @@ pub const ReleaseControlledMotionGestureListener = struct {
         if (self.isMouseGestureOccurring == false) {
             return;
         }
-        const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture());
+        const motionGestureInput: ?*MotionGestureInput = Inheritance.upcast(?*MotionGestureInput, Inheritance.call(ev.?, "getMotionGesture", .{  }));
         if (Object.same(motionGestureInput, Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "PRESSED").*)) {
             _ = Inheritance.call(self, "onPressedMotionGestureEvent", .{ ev });
         } else if (Object.same(motionGestureInput, Inheritance.fieldPointer(TouchMotionGestureFactory.getInstance().?, "RELEASED").*)) {
@@ -157,7 +159,7 @@ pub const ReleaseControlledMotionGestureListener = struct {
         } else {
             if (!Object.same(self.currentMotionGesture, motionGestureInput)) {
                 self.currentMotionGesture = motionGestureInput;
-                _ = Inheritance.call(self.motionGestureCollection.?, "add", .{ Inheritance.receiver(ev.?, "getMotionGesture").getMotionGesture() });
+                _ = Inheritance.call(self.motionGestureCollection.?, "add", .{ Inheritance.call(ev.?, "getMotionGesture", .{  }) });
             }
         }
     }

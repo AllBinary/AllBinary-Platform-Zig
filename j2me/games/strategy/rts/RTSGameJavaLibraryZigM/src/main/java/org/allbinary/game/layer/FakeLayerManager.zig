@@ -27,6 +27,7 @@ const AllBinaryGameLayerManager = @import("org/allbinary/game/layer/AllBinaryGam
 pub const FakeLayerManager = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.FakeLayerManager";
+    pub const java_interfaces = .{ GeographicMapCompositeInterface };
     base: AllBinaryGameLayerManager = undefined,
     geographicMapInterfaceArray: []?*BasicGeographicMap = &.{},
     cachedGeographicMapCellTypes: []?*GeographicMapCellType = &.{},
@@ -61,7 +62,7 @@ pub const FakeLayerManager = struct {
 
     pub fn setGeographicMapInterface(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap) void {
         self.geographicMapInterfaceArray = geographicMapInterfaceArray;
-        self.cachedGeographicMapCellTypes = Inheritance.upcast(@TypeOf(self.cachedGeographicMapCellTypes), array_N66103: { const array_N66103_array = allocator.alloc(?*GeographicMapCellType, @intCast(@as(i32, @intCast(self.geographicMapInterfaceArray.len)))) catch unreachable; @memset(array_N66103_array, null); break :array_N66103 array_N66103_array; });
+        self.cachedGeographicMapCellTypes = Inheritance.upcast(@TypeOf(self.cachedGeographicMapCellTypes), array_N66103: { const array_N66103_array = Inheritance.allocateArray(?*GeographicMapCellType, @intCast(@as(i32, @intCast(self.geographicMapInterfaceArray.len)))) catch unreachable; @memset(array_N66103_array, null); break :array_N66103 array_N66103_array; });
     }
     
 

@@ -27,6 +27,8 @@ const JsProperty = @import("jsinterop/annotations/JsProperty.zig").JsProperty;
 pub const AllBinaryEventObject = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.event.AllBinaryEventObject";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     source: ?Object = null,
     pub var NULL_EVENT: ?*AllBinaryEventObject = null;
 

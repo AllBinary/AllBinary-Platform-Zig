@@ -28,7 +28,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const SWTJOGLProcessor = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.threed.SWTJOGLProcessor";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Runnable };
+    jdynamic: ?Object = null,
     // Implements Runnable
     var instance: ?*SWTJOGLProcessor = null;
 

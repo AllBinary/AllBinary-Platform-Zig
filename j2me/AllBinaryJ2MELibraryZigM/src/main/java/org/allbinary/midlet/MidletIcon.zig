@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const MidletIcon = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.midlet.MidletIcon";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var RESOURCE: ?*String = String.literal("icon");
 
     pub fn create() *Self {

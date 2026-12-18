@@ -11,6 +11,8 @@ const JsType = @import("jsinterop/annotations/JsType.zig").JsType;
 pub const MathUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.MathUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     ACCURACY: i32 = 0,
     var instance: ?*MathUtil = null;
 

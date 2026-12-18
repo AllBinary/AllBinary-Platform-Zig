@@ -49,11 +49,11 @@ pub const DemoLockedWithCostLayerInterfaceFactoryInterface = struct {
             }
             fn isDemoLocked(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isDemoLocked").isDemoLocked();
+                return Inheritance.call(implementation, "isDemoLocked", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = CostLayerInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .isDemoLockedFn = Methods.isDemoLocked };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = CostLayerInterfaceFactoryInterface.of(object).?.*, .toStringFn = Methods.toString, .isDemoLockedFn = Methods.isDemoLocked };
         return this;
     }
 };

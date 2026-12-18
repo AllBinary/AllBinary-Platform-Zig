@@ -25,6 +25,8 @@ const JsConstructor = @import("jsinterop/annotations/JsConstructor.zig").JsConst
 pub const RectangleCollisionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.RectangleCollisionUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*RectangleCollisionUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

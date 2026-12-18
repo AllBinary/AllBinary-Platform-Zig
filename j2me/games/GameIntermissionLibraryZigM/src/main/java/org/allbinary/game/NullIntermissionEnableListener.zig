@@ -23,7 +23,9 @@ const IntermissionEnableListenerInterface = @import("org/allbinary/game/Intermis
 pub const NullIntermissionEnableListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.NullIntermissionEnableListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ IntermissionEnableListenerInterface };
+    jdynamic: ?Object = null,
     // Implements IntermissionEnableListenerInterface
     var SINGLETON: ?*IntermissionEnableListenerInterface = null;
 

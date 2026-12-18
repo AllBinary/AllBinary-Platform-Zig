@@ -23,7 +23,9 @@ const DemoPaintableInterface = @import("org/allbinary/game/displayable/canvas/De
 pub const NullDemoPaintable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.NullDemoPaintable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ DemoPaintableInterface };
+    jdynamic: ?Object = null,
     // Implements DemoPaintableInterface
     pub var NULL_DEMO_PAINTABLE: ?*NullDemoPaintable = null;
 

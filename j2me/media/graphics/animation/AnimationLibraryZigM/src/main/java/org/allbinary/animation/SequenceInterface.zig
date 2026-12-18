@@ -56,11 +56,11 @@ pub const SequenceInterface = struct {
             }
             fn getSequence(interface_pointer: *anyopaque) []i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getSequence").getSequence();
+                return Inheritance.call(implementation, "getSequence", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .setSequenceFn = Methods.setSequence, .getSequenceFn = Methods.getSequence };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .setSequenceFn = Methods.setSequence, .getSequenceFn = Methods.getSequence };
         return this;
     }
 };

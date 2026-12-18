@@ -65,23 +65,23 @@ pub const ValidatorBaseInterface = struct {
             }
             fn isValid(interface_pointer: *anyopaque) ?*Boolean {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Boolean, Inheritance.receiver(implementation, "isValid").isValid());
+                return Inheritance.upcast(?*Boolean, Inheritance.call(implementation, "isValid", .{  }));
             }
             fn validationInfo(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "validationInfo").validationInfo());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "validationInfo", .{  }));
             }
             fn toHashtable(interface_pointer: *anyopaque) ?*ABHashtable {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*ABHashtable, Inheritance.receiver(implementation, "toHashtable").toHashtable());
+                return Inheritance.upcast(?*ABHashtable, Inheritance.call(implementation, "toHashtable", .{  }));
             }
             fn toList(interface_pointer: *anyopaque) ?*BasicArrayList {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(implementation, "toList").toList());
+                return Inheritance.upcast(?*BasicArrayList, Inheritance.call(implementation, "toList", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .isValidFn = Methods.isValid, .validationInfoFn = Methods.validationInfo, .toHashtableFn = Methods.toHashtable, .toListFn = Methods.toList };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .isValidFn = Methods.isValid, .validationInfoFn = Methods.validationInfo, .toHashtableFn = Methods.toHashtable, .toListFn = Methods.toList };
         return this;
     }
 };

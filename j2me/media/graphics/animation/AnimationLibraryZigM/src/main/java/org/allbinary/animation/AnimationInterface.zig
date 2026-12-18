@@ -56,7 +56,7 @@ pub const AnimationInterface = struct {
             }
             fn nextFrame(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "nextFrame").nextFrame();
+                return Inheritance.call(implementation, "nextFrame", .{  });
             }
             fn paintThreedXYZ(interface_pointer: *anyopaque, graphics: ?*Graphics, x: i32, y: i32, z: i32) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -64,7 +64,7 @@ pub const AnimationInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LocationPaintableInterface.of(object).?.*, .toStringFn = Methods.toString, .nextFrameFn = Methods.nextFrame, .paintThreedXYZFn = Methods.paintThreedXYZ };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = LocationPaintableInterface.of(object).?.*, .toStringFn = Methods.toString, .nextFrameFn = Methods.nextFrame, .paintThreedXYZFn = Methods.paintThreedXYZ };
         return this;
     }
 };

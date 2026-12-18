@@ -26,7 +26,9 @@ const TrackingEventHandler = @import("org/allbinary/game/tracking/TrackingEventH
 pub const TrackingEventFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.tracking.TrackingEventFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinaryEventObjectFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements AllBinaryEventObjectFactoryInterface
     
 

@@ -31,6 +31,8 @@ const TouchButtonInput = @import("org/allbinary/input/motion/button/TouchButtonI
 pub const BasicTouchInputFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.button.BasicTouchInputFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     SPECIAL_BUTTON_SEVEN_TESTING_ONLY: ?*TouchButtonInput = null,
     SPECIAL_BUTTON_EIGHT_TESTING_ONLY: ?*TouchButtonInput = null,
@@ -158,10 +160,10 @@ pub const BasicTouchInputFactory = struct {
     
 
     pub fn updateAllFromList(self: *Self, list: ?*BasicArrayList, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
-        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "appendint", .{ list.?.size() }))), self, String.literal("updateAll") });
+        _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ Inheritance.fieldPointer(CommonLabels.getInstance().?, "START_LABEL").* }).?, "appendint", .{ Inheritance.call(list.?, "size", .{  }) }))), self, String.literal("updateAll") });
         var touchButtonInput: ?*TouchButtonInput = null;
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             touchButtonInput = Inheritance.upcast(@TypeOf(touchButtonInput), Inheritance.cast(?*TouchButtonInput, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]));
             _ = Inheritance.call(touchButtonInput.?, "update", .{ inputToGameKeyMapping });

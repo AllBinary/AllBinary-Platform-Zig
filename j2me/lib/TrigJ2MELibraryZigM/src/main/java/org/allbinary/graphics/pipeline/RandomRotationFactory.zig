@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RandomRotationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.pipeline.RandomRotationFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     myRandomFactory: ?*MyRandomFactory = null,
     angleFactory: ?*AngleFactory = null,
     var instance: ?*RandomRotationFactory = null;
@@ -81,9 +83,9 @@ pub const RandomRotationFactory = struct {
     // throws Exception
     pub fn getInstanceList(self: *Self, vector: ?*BasicArrayList, howMuch: i32) ?*BasicArrayList {
         const graphicsPipe: ?*BasicGraphicsPipeline = Inheritance.callStatic(BasicGraphicsPipeline, "create1", .{ vector });
-        _ = graphicsPipe.?.createMatrix();
+        _ = Inheritance.call(graphicsPipe.?, "createMatrix", .{  });
         _ = Inheritance.call(graphicsPipe.?, "rotateToAngle", .{ Inheritance.call(self.angleFactory.?, "getAt", .{ Inheritance.call(self, "getNextRandomAngle", .{ howMuch }) }) });
-        return Inheritance.upcast(?*BasicArrayList, graphicsPipe.?.getMatrix());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(graphicsPipe.?, "getMatrix", .{  }));
     }
     
 

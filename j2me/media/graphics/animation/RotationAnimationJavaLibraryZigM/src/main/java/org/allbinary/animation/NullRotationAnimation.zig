@@ -20,7 +20,7 @@ pub const NullRotationAnimation = struct {
     
 
     pub fn createTotalAngle(angleInfo: ?*AngleInfo, totalAngle: i16, animationBehavior: ?*AnimationBehavior) ?*NullRotationAnimation {
-        return Inheritance.callStatic(NullRotationAnimation, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(totalAngle, Inheritance.receiverOf(angleInfo.?.getAngleIncrementInfo().?, "getAngleIncrement").getAngleIncrement()) }), animationBehavior });
+        return Inheritance.callStatic(NullRotationAnimation, "create3", .{ angleInfo, Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ @divTrunc(totalAngle, Inheritance.call(Inheritance.call(angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getAngleIncrement", .{  })) }), animationBehavior });
     }
     
 

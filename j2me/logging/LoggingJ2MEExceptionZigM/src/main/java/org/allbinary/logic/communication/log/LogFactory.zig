@@ -26,6 +26,8 @@ const Log = @import("org/allbinary/logic/communication/log/Log.zig").Log;
 pub const LogFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var LOG: ?*Log = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

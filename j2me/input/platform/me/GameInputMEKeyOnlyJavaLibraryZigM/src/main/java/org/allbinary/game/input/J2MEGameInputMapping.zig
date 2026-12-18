@@ -50,10 +50,10 @@ pub const J2MEGameInputMapping = struct {
     // throws Exception
     pub fn init(self: *Self, abeClientInformation: ?*AbeClientInformationInterface) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "START").*, self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "INIT").* });
-        _ = Inheritance.receiverOf(J2MEKeyFactory.getInstance().?, "init").init();
+        _ = Inheritance.call(J2MEKeyFactory.getInstance().?, "init", .{  });
         _ = Inheritance.callSuper(&self.base, "init", .{ abeClientInformation });
-        if (Inheritance.receiver(self, "getTotalMapped").getTotalMapped() == 0 or Inheritance.receiver(self, "isDefaultNew").isDefaultNew()) {
-            _ = Inheritance.call(Inheritance.receiver(self, "getInputMapping").getInputMapping().?, "addMapping", .{ Inheritance.receiver(self, "getDefault").getDefault() });
+        if (Inheritance.call(self, "getTotalMapped", .{  }) == 0 or Inheritance.call(self, "isDefaultNew", .{  })) {
+            _ = Inheritance.call(Inheritance.call(self, "getInputMapping", .{  }).?, "addMapping", .{ Inheritance.call(self, "getDefault", .{  }) });
             _ = Inheritance.call(self, "save", .{ abeClientInformation });
         }
     }

@@ -47,11 +47,11 @@ pub const IdentifierInterface = struct {
             }
             fn getId(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getId").getId();
+                return Inheritance.call(implementation, "getId", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getIdFn = Methods.getId };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getIdFn = Methods.getId };
         return this;
     }
 };

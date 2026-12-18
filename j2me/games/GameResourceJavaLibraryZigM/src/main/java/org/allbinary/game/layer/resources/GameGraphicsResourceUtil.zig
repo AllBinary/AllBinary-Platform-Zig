@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GameGraphicsResourceUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.resources.GameGraphicsResourceUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     SPRITE: ?*String = null,
     QUARTER: ?*String = null,
@@ -90,7 +92,7 @@ pub const GameGraphicsResourceUtil = struct {
         _ = &this;
         this.initFields();
         { // try
-            this.name = Inheritance.upcast(@TypeOf(this.name), this.getString());
+            this.name = Inheritance.upcast(@TypeOf(this.name), Inheritance.call(this, "getString", .{  }));
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -120,7 +122,7 @@ pub const GameGraphicsResourceUtil = struct {
     pub fn getStringForFeature(self: *Self, graphicsFeature: ?*GraphicsFeature) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         const graphicsFeatureFactory: ?*GraphicsFeatureFactory = Inheritance.upcast(?*GraphicsFeatureFactory, GraphicsFeatureFactory.getInstance());
-        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, stringBuffer.?.length() });
+        _ = Inheritance.call(stringBuffer.?, "delete", .{ 0, Inheritance.call(stringBuffer.?, "length", .{  }) });
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(graphicsFeatureFactory.?, "VECTOR_GRAPHICS").* })) {
         } else if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(graphicsFeatureFactory.?, "IMAGE_GRAPHICS").* })) {
@@ -131,12 +133,12 @@ pub const GameGraphicsResourceUtil = struct {
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.QUARTER });
                 _ = Inheritance.call(stringBuffer.?, "append", .{ self.SPRITE });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("None/Unknown Sub Image Resource Type Specified") }; break :exception error.Exception; }});
+                std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("None/Unknown Sub Image Resource Type Specified"))});
             }
-        } else if (Inheritance.receiverOf(OpenGLFeatureUtil.getInstance().?, "isAnyThreed").isAnyThreed()) {
+        } else if (Inheritance.call(OpenGLFeatureUtil.getInstance().?, "isAnyThreed", .{  })) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(CanvasStrings.getInstance().?, "OBJ_MODEL").* });
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("None/Unknown Main Image Resource Type Specified") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("None/Unknown Main Image Resource Type Specified"))});
         }
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }

@@ -54,7 +54,7 @@ pub const LayerInterfaceFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getNextInstanceFn = Methods.getNextInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getNextInstanceFn = Methods.getNextInstance };
         return this;
     }
 };

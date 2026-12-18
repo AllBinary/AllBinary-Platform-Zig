@@ -32,6 +32,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LockedFeatureNotificationUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockedFeatureNotificationUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     gameNotificationEvent: ?*GameNotificationEvent = null,
     var instance: ?*LockedFeatureNotificationUtil = null;
 

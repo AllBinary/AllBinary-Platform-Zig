@@ -25,6 +25,8 @@ const Shader = @import("org/allbinary/graphics/opengles/shader/Shader.zig").Shad
 pub const ShaderInitializer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.ShaderInitializer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     var instance: ?*ShaderInitializer = null;
 

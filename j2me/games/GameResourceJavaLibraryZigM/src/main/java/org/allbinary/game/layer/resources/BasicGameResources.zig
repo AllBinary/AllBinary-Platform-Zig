@@ -85,7 +85,7 @@ pub const BasicGameResources = struct {
             if (scale > 1 and scale - 1 < @as(i32, @intCast(SIZE.len))) {
                 _ = Inheritance.call(self, "append", .{ ROOT, SIZE[@intCast(scale - 1)] });
             } else {
-                std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Invalid Value: ") }).?, "appendint", .{ scale }))) }; break :exception error.Exception; }});
+                { std.debug.print("java.lang.Exception: {s}\n", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Invalid Value: ") }).?, "appendint", .{ scale }))))}); return; }
             }
         }
         // catch (Exception e):

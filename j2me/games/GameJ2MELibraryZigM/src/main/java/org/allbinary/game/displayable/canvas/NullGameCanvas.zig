@@ -153,7 +153,7 @@ pub const NullGameCanvas = struct {
     
 
     pub fn initCommands(self: *Self, cmdListener: ?*CommandListener) void {
-        _ = Inheritance.receiver(self, "removeAllCommands").removeAllCommands();
+        _ = Inheritance.call(self, "removeAllCommands", .{  });
         _ = Inheritance.call(self, "setCommandListener", .{ cmdListener });
     }
     

@@ -17,7 +17,9 @@ const TerrainEventListenerInterface = @import("org/allbinary/game/terrain/Terrai
 pub const TerrainEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.terrain.TerrainEventListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ TerrainEventListenerInterface };
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     // Implements TerrainEventListenerInterface
 
@@ -46,7 +48,7 @@ pub const TerrainEventListener = struct {
     
 
     pub fn onTerrainEvent(self: *Self, terrainEvent: ?*TerrainEvent) void {
-        _ = self.list.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
         _ = Inheritance.call(self.list.?, "add", .{ terrainEvent });
     }
     

@@ -41,7 +41,7 @@ pub const CustomTextBox2 = struct {
     pub fn jinit8(this: *Self, cmdListener: ?*CommandListener, label: ?*String, text: ?*String, maxSize: i32, constraints: i32, font: ?*Font, backgroundBasicColor: ?*BasicColor, foregroundBasicColor: ?*BasicColor) void {
         _ = &this;
         Inheritance.construct(&this.base, "create8", .{ cmdListener, label, text, maxSize, constraints, font, backgroundBasicColor, foregroundBasicColor });
-        _ = Inheritance.call(Inheritance.receiver(this, "getTextFieldItem").getTextFieldItem().?, "setFocus", .{ true });
+        _ = Inheritance.call(Inheritance.call(this, "getTextFieldItem", .{  }).?, "setFocus", .{ true });
         Inheritance.bindOverrides(this);
     }
 };

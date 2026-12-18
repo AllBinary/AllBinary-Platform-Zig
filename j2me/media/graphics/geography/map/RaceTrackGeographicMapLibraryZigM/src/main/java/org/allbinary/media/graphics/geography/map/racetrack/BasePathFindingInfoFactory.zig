@@ -36,6 +36,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const BasePathFindingInfoFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.BasePathFindingInfoFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
 
     fn initFields(this: *Self) void {
@@ -59,7 +61,7 @@ pub const BasePathFindingInfoFactory = struct {
     // throws Exception
     pub fn init(self: *Self, geographicMapInterface: ?*BasicGeographicMap, pathFindingInfo: ?*PathFindingInfo, mapArray: [][]i32) void {
         // Java local class RaceTrackGeographicMapCellPositionFactoryInitVisitor is declared with the class
-        _ = Inheritance.call(Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory().?, "visit", .{ Inheritance.withOuter(Inheritance.callStatic(RaceTrackGeographicMapCellPositionFactoryInitVisitor, "create4", .{ self, geographicMapInterface, pathFindingInfo, mapArray }), self) });
+        _ = Inheritance.call(Inheritance.call(geographicMapInterface.?, "getGeographicMapCellPositionFactory", .{  }).?, "visit", .{ Inheritance.createInner(RaceTrackGeographicMapCellPositionFactoryInitVisitor, "create4", .{ self, geographicMapInterface, pathFindingInfo, mapArray }, self) });
     }
     
 
@@ -88,6 +90,9 @@ pub const BasePathFindingInfoFactory = struct {
             const RaceTrackGeographicMapCellPositionFactoryInitVisitor = struct {
             const Self1 = @This();
             pub const java_name = "org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellPositionFactoryInitVisitor";
+            pub const java_virtual = true;
+            pub const java_interfaces = .{ GeographicMapCellPositionFactoryInitVisitorInterface };
+            jdynamic: ?Object = null,
             jouter: ?*Self = null,
             startLineId: i32 = 0,
             finishLineId: i32 = 0,
@@ -123,16 +128,16 @@ pub const BasePathFindingInfoFactory = struct {
                 this.geographicMapInterface = geographicMapInterface;
                 this.pathFindingInfo = pathFindingInfo;
                 this.mapArray = mapArray;
-                const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
-                this.startLineId = raceTrackGeographicMapCellTypeFactory.?.getStartType();
-                this.finishLineId = raceTrackGeographicMapCellTypeFactory.?.getEndType();
+                const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.call(geographicMapInterface.?, "getGeographicMapCellTypeFactory", .{  }));
+                this.startLineId = Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "getStartType", .{  });
+                this.finishLineId = Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "getEndType", .{  });
             }
             
 
             // throws Exception
             pub fn visit(self: *Self1, tiledLayer: ?*AllBinaryTiledLayer, cellPosition: ?*GeographicMapCellPosition) void {
-                const row: i32 = Inheritance.receiver(cellPosition.?, "getRow").getRow();
-                const column: i32 = Inheritance.receiver(cellPosition.?, "getColumn").getColumn();
+                const row: i32 = Inheritance.call(cellPosition.?, "getRow", .{  });
+                const column: i32 = Inheritance.call(cellPosition.?, "getColumn", .{  });
                 { // try
                     const cellTypeId: i32 = self.mapArray[@intCast(row)][@intCast(column)];
                     const geographicCellType: i32 = Inheritance.call(self.geographicMapInterface.?, "getCellTypeFromMapCellTypeInt", .{ cellTypeId });
@@ -141,12 +146,12 @@ pub const BasePathFindingInfoFactory = struct {
                     }
                     if (geographicCellType == self.finishLineId) {
                         if (geographicCellType == self.startLineId) {
-                            _ = Inheritance.call(self.pathFindingInfoFactory.?, "addEndPathFindingNode", .{ self.pathFindingInfo, Inheritance.call(Inheritance.receiver(self.geographicMapInterface.?, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface().?, "getInstance", .{ self.geographicMapInterface, Inheritance.receiver(cellPosition.?, "getColumn").getColumn(), Inheritance.receiver(cellPosition.?, "getRow").getRow(), Inheritance.receiver(tiledLayer.?, "getColumns").getColumns(), Inheritance.receiver(tiledLayer.?, "getRows").getRows(), Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth(), Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight() }) });
+                            _ = Inheritance.call(self.pathFindingInfoFactory.?, "addEndPathFindingNode", .{ self.pathFindingInfo, Inheritance.call(Inheritance.call(self.geographicMapInterface.?, "getGeographicMapCellPositionFactoryInterface", .{  }).?, "getInstance", .{ self.geographicMapInterface, Inheritance.call(cellPosition.?, "getColumn", .{  }), Inheritance.call(cellPosition.?, "getRow", .{  }), Inheritance.call(tiledLayer.?, "getColumns", .{  }), Inheritance.call(tiledLayer.?, "getRows", .{  }), Inheritance.call(tiledLayer.?, "getCellWidth", .{  }), Inheritance.call(tiledLayer.?, "getCellHeight", .{  }) }) });
                         } else {
                             _ = Inheritance.call(self.pathFindingInfoFactory.?, "addEndPathFindingNode", .{ self.pathFindingInfo, cellPosition });
                         }
                     }
-                    const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.receiver(self.geographicMapInterface.?, "getGeographicMapCellTypeFactory").getGeographicMapCellTypeFactory());
+                    const raceTrackGeographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, Inheritance.call(self.geographicMapInterface.?, "getGeographicMapCellTypeFactory", .{  }));
                     const geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
                     if (Inheritance.call(raceTrackGeographicMapCellTypeFactory.?, "isPath", .{ Inheritance.call(geographicMapCellTypeFactory.?, "get", .{ geographicCellType }) })) {
                         _ = Inheritance.call(RaceTrackRoadsGeographicMapCellHistoryFactory.getInstance().?, "track", .{ cellPosition });

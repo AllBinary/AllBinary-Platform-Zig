@@ -50,11 +50,11 @@ pub const DestroyableInterface = struct {
             }
             fn isDestroyed(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isDestroyed").isDestroyed();
+                return Inheritance.call(implementation, "isDestroyed", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = NamedInterface.of(object).?.*, .toStringFn = Methods.toString, .isDestroyedFn = Methods.isDestroyed };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = NamedInterface.of(object).?.*, .toStringFn = Methods.toString, .isDestroyedFn = Methods.isDestroyed };
         return this;
     }
 };

@@ -98,8 +98,8 @@ pub const AllBinaryGameLayerManager = struct {
         this.backgroundBasicColor = backgroundBasicColor;
         this.foregroundBasicColor = foregroundBasicColor;
         const itemColorFactory: ?*ItemColorFactory = Inheritance.upcast(?*ItemColorFactory, ItemColorFactory.getInstance());
-        Inheritance.fieldPointer(itemColorFactory.?, "INVERT_PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(itemColorFactory.?, "INVERT_PAINT").*), this.backgroundBasicColor.?.intValue());
-        Inheritance.fieldPointer(itemColorFactory.?, "PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(itemColorFactory.?, "PAINT").*), this.foregroundBasicColor.?.intValue());
+        Inheritance.fieldPointer(itemColorFactory.?, "INVERT_PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(itemColorFactory.?, "INVERT_PAINT").*), Inheritance.call(this.backgroundBasicColor.?, "intValue", .{  }));
+        Inheritance.fieldPointer(itemColorFactory.?, "PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(itemColorFactory.?, "PAINT").*), Inheritance.call(this.foregroundBasicColor.?, "intValue", .{  }));
         this.gameInfo = gameInfo;
         Inheritance.bindOverrides(this);
     }
@@ -122,7 +122,7 @@ pub const AllBinaryGameLayerManager = struct {
 
     pub fn setBackgroundBasicColor(self: *Self, backgroundBasicColor: ?*BasicColor) void {
         self.backgroundBasicColor = backgroundBasicColor;
-        Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "INVERT_PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "INVERT_PAINT").*), self.backgroundBasicColor.?.intValue());
+        Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "INVERT_PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "INVERT_PAINT").*), Inheritance.call(self.backgroundBasicColor.?, "intValue", .{  }));
     }
     
 
@@ -133,7 +133,7 @@ pub const AllBinaryGameLayerManager = struct {
 
     pub fn setForegroundBasicColor(self: *Self, foregroundBasicColor: ?*BasicColor) void {
         self.foregroundBasicColor = foregroundBasicColor;
-        Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "PAINT").*), self.foregroundBasicColor.?.intValue());
+        Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "PAINT").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(ItemColorFactory.getInstance().?, "PAINT").*), Inheritance.call(self.foregroundBasicColor.?, "intValue", .{  }));
     }
     
 
@@ -148,7 +148,7 @@ pub const AllBinaryGameLayerManager = struct {
     
 
     pub fn setLayerProcessorList(self: *Self, list: ?*BasicArrayList) void {
-        const layerProcessorInterfaceArray: []?*LayerProcessor = array_N67262: { const array_N67262_array = allocator.alloc(?*LayerProcessor, @intCast(list.?.size())) catch unreachable; @memset(array_N67262_array, null); break :array_N67262 array_N67262_array; };
+        const layerProcessorInterfaceArray: []?*LayerProcessor = array_N67262: { const array_N67262_array = Inheritance.allocateArray(?*LayerProcessor, @intCast(Inheritance.call(list.?, "size", .{  }))) catch unreachable; @memset(array_N67262_array, null); break :array_N67262 array_N67262_array; };
         const size: i32 = @as(i32, @intCast(layerProcessorInterfaceArray.len));
         {
             var index: i32 = 0;

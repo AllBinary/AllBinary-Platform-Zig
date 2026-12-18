@@ -33,6 +33,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MakeCountedPartsSingletonArrayFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.part.MakeCountedPartsSingletonArrayFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     list: ?*BasicArrayList = null,
     var instance: ?*MakeCountedPartsSingletonArrayFactory = null;
@@ -60,7 +62,7 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.list = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
     }
 
     pub fn create() *Self {
@@ -93,9 +95,9 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
             _ = Inheritance.call(self.list.?, "add", .{ partInterfaceArray[@intCast(index)] });
             }
         }
-        const countedBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(CountedPickedUpLayerInterfaceFactoryPool.getInstance().?, "getList").getList());
+        const countedBasicArrayList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(CountedPickedUpLayerInterfaceFactoryPool.getInstance().?, "getList", .{  }));
         var layerInterfaceFactoryInterface: ?*CountedPickedUpLayerInterfaceFactory = null;
-        const size: i32 = countedBasicArrayList.?.size();
+        const size: i32 = Inheritance.call(countedBasicArrayList.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
@@ -105,12 +107,12 @@ pub const MakeCountedPartsSingletonArrayFactory = struct {
         }
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Total Parts: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.list.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.list.?, "size", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" Counted: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ countedBasicArrayList.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(countedBasicArrayList.?, "size", .{  }) });
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
-        const newPartInterfaceArray: []?*PartInterface = array_N66812: { const array_N66812_array = allocator.alloc(?*PartInterface, @intCast(self.list.?.size())) catch unreachable; @memset(array_N66812_array, null); break :array_N66812 array_N66812_array; };
+        const newPartInterfaceArray: []?*PartInterface = array_N66812: { const array_N66812_array = Inheritance.allocateArray(?*PartInterface, @intCast(Inheritance.call(self.list.?, "size", .{  }))) catch unreachable; @memset(array_N66812_array, null); break :array_N66812 array_N66812_array; };
         const newSize: i32 = @as(i32, @intCast(newPartInterfaceArray.len));
         {
             var index: i32 = 0;

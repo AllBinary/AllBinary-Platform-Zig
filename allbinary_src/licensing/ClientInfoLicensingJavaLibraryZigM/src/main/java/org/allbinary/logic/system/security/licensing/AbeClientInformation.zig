@@ -59,17 +59,17 @@ pub const AbeClientInformation = struct {
 
     pub fn init(self: *Self) void {
         { // try
-            _ = Inheritance.call(self, "setOperatingSystemInterface", .{ Inheritance.receiverOf(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance").getOperatingSystemInstance() });
-            const licenseInitInfo: ?*LicenseInitInfo = Inheritance.upcast(?*LicenseInitInfo, Inheritance.receiverOf(LicenseInitInfoUtil.getInstance().?, "read").read());
-            _ = Inheritance.call(self, "setLicenseId", .{ licenseInitInfo.?.getLicenseId() });
-            _ = Inheritance.call(self, "setLicenseServers", .{ licenseInitInfo.?.getServerList() });
+            _ = Inheritance.call(self, "setOperatingSystemInterface", .{ Inheritance.call(OperatingSystemFactory.getInstance().?, "getOperatingSystemInstance", .{  }) });
+            const licenseInitInfo: ?*LicenseInitInfo = Inheritance.upcast(?*LicenseInitInfo, Inheritance.call(LicenseInitInfoUtil.getInstance().?, "read", .{  }));
+            _ = Inheritance.call(self, "setLicenseId", .{ Inheritance.call(licenseInitInfo.?, "getLicenseId", .{  }) });
+            _ = Inheritance.call(self, "setLicenseServers", .{ Inheritance.call(licenseInitInfo.?, "getServerList", .{  }) });
             const stringValidationUtil: ?*StringValidationUtil = Inheritance.upcast(?*StringValidationUtil, StringValidationUtil.getInstance());
-            if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.receiver(self, "getLicenseId").getLicenseId() })) {
+            if (Inheritance.call(stringValidationUtil.?, "isEmpty", .{ Inheritance.call(self, "getLicenseId", .{  }) })) {
                 const NONE: ?*String = String.literal("No License Id");
                 _ = Inheritance.call(self, "setLicenseId", .{ NONE });
             }
             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
-            _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Special Name: ") }).?, "append", .{ Inheritance.receiver(self, "getSpecialName").getSpecialName() }))), self, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
+            _ = Inheritance.callStatic(PreLogUtil, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Special Name: ") }).?, "append", .{ Inheritance.call(self, "getSpecialName", .{  }) }))), self, Inheritance.fieldPointer(commonStrings.?, "CONSTRUCTOR").* });
         }
         // catch (Exception e):
 //             const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;

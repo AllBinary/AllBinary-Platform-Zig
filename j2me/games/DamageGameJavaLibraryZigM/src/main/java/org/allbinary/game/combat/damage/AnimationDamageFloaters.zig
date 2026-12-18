@@ -67,7 +67,7 @@ pub const AnimationDamageFloaters = struct {
         {
             var index: i32 = @as(i32, @intCast(this.animationInterfaceArray.len)) - 1;
             while (index >= 0) : (index -= 1) {
-            _ = Inheritance.call(this.animationInterfaceArray[@intCast(index)].?, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.receiver(this.animationInterfaceArray[@intCast(index)].?, "getSize").getSize(), 1) });
+            _ = Inheritance.call(this.animationInterfaceArray[@intCast(index)].?, "setFrame", .{ Inheritance.arithmetic(.subtract, Inheritance.call(this.animationInterfaceArray[@intCast(index)].?, "getSize", .{  }), 1) });
             }
         }
         this.layerInterface = layerInterface;
@@ -80,25 +80,25 @@ pub const AnimationDamageFloaters = struct {
 
     pub fn add(self: *Self, damage: i32) void {
         _ = damage;
-        const i: i32 = self.circularIndexUtil.?.getIndex();
+        const i: i32 = Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
         _ = Inheritance.call(self.animationInterfaceArray[@intCast(i)].?, "setFrame", .{ 0 });
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         { // try
-            const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.receiver(self.layerInterface.?, "getViewPosition").getViewPosition());
-            const x: i32 = Inheritance.receiver(viewPosition.?, "getX").getX();
-            const y: i32 = Inheritance.receiver(viewPosition.?, "getY").getY();
+            const viewPosition: ?*ViewPositionBase = Inheritance.upcast(?*ViewPositionBase, Inheritance.call(self.layerInterface.?, "getViewPosition", .{  }));
+            const x: i32 = Inheritance.call(viewPosition.?, "getX", .{  });
+            const y: i32 = Inheritance.call(viewPosition.?, "getY", .{  });
             {
                 var index: i32 = 0;
                 while (index < @as(i32, @intCast(self.animationInterfaceArray.len))) : (index += 1) {
                 const animationInterface: ?*IndexedAnimation = Inheritance.upcast(?*IndexedAnimation, self.animationInterfaceArray[@intCast(index)]);
-                if (Inheritance.arithmetic(.less, Inheritance.receiver(animationInterface.?, "getFrame").getFrame(), Inheritance.arithmetic(.subtract, Inheritance.receiver(animationInterface.?, "getAnimationSize").getAnimationSize(), 1))) {
-                    const delta: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(animationInterface.?, "getFrame").getFrame(), 20);
+                if (Inheritance.arithmetic(.less, Inheritance.call(animationInterface.?, "getFrame", .{  }), Inheritance.arithmetic(.subtract, Inheritance.call(animationInterface.?, "getAnimationSize", .{  }), 1))) {
+                    const delta: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(animationInterface.?, "getFrame", .{  }), 20);
                     _ = Inheritance.call(animationInterface.?, "paintXY", .{ graphics, x + self.dx, y - delta + self.dy });
-                    _ = Inheritance.receiver(animationInterface.?, "nextFrame").nextFrame();
+                    _ = Inheritance.call(animationInterface.?, "nextFrame", .{  });
                 }
                 }
             }

@@ -44,7 +44,7 @@ pub const SequentialAnimationInterfaceCompositeInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = IndexedAnimationInterfaceCompositeInterface.of(object).?.*, .toStringFn = Methods.toString };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = IndexedAnimationInterfaceCompositeInterface.of(object).?.*, .toStringFn = Methods.toString };
         return this;
     }
 };

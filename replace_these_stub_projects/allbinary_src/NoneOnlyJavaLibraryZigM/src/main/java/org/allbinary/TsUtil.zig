@@ -24,6 +24,8 @@ const System = @import("java/lang/System.zig").System;
 pub const TsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.TsUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*TsUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -85,7 +87,7 @@ pub const TsUtil = struct {
         _ = anyType;
         _ = recordId;
         _ = &self;
-        return array_N65920: { const array_N65920_array = allocator.alloc(i8, @intCast(0)) catch unreachable; @memset(array_N65920_array, 0); break :array_N65920 array_N65920_array; };
+        return array_N65920: { const array_N65920_array = Inheritance.allocateArray(i8, @intCast(0)) catch unreachable; @memset(array_N65920_array, 0); break :array_N65920 array_N65920_array; };
     }
     
 
@@ -121,7 +123,7 @@ pub const TsUtil = struct {
 
     pub fn getByteArray(self: *Self, string: ?*String) []i8 {
         _ = &self;
-        return string.?.getBytes();
+        return Inheritance.call(string.?, "getBytes", .{  });
     }
     
 

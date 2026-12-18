@@ -29,7 +29,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const UpDownVectorAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.UpDownVectorAIFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {

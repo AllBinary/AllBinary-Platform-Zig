@@ -25,6 +25,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PreLogUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.PreLogUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

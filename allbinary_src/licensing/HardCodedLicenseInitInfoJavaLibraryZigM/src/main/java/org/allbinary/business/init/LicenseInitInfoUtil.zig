@@ -24,6 +24,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LicenseInitInfoUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.init.LicenseInitInfoUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     INITFILENAME: ?*String = null,
     ABOUT: ?*String = null,
     PRIVACY_POLICY: ?*String = null,
@@ -113,7 +115,7 @@ pub const LicenseInitInfoUtil = struct {
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
         const licenseInitInfo: ?*LicenseInitInfo = LicenseInitInfo.create();
-        _ = licenseInitInfo.?.clearServers();
+        _ = Inheritance.call(licenseInitInfo.?, "clearServers", .{  });
         _ = Inheritance.call(licenseInitInfo.?, "addServer", .{ self.OFFICIAL_ALLBINARY_SERVICES_SERVER });
         return Inheritance.upcast(?*LicenseInitInfo, licenseInitInfo);
     }

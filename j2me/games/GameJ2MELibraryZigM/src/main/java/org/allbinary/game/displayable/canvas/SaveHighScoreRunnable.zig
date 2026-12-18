@@ -29,7 +29,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SaveHighScoreRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.SaveHighScoreRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Runnable };
+    jdynamic: ?Object = null,
     progressCanvas: ?*ProgressCanvas = null,
     isLast: bool = false,
     textBox: ?*HighScoreTextBox = null,
@@ -62,15 +64,15 @@ pub const SaveHighScoreRunnable = struct {
         const logUtil: ?*LogUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance()); _ = logUtil;
         { // try
             if (self.isLast) {
-                _ = Inheritance.receiver(self.textBox.?, "submit").submit();
+                _ = Inheritance.call(self.textBox.?, "submit", .{  });
             } else {
-                _ = Inheritance.receiver(self.textBox.?, "saveHighScore").saveHighScore();
+                _ = Inheritance.call(self.textBox.?, "saveHighScore", .{  });
             }
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
 //             _ = Inheritance.call(logUtil.?, "put", .{ Inheritance.fieldPointer(commonStrings.?, "EXCEPTION").*, self, String.literal("run"), e });
-//             _ = Inheritance.receiver(self.progressCanvas.?, "end").end();
+//             _ = Inheritance.call(self.progressCanvas.?, "end", .{  });
     }
 };
 

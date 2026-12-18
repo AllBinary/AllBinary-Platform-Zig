@@ -19,7 +19,9 @@ const XmlRpcHandler = @import("org/apache/xmlrpc/XmlRpcHandler.zig").XmlRpcHandl
 pub const XmlRpcClient = struct {
     const Self = @This();
     pub const java_name = "org.apache.xmlrpc.XmlRpcClient";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ XmlRpcHandler };
+    jdynamic: ?Object = null,
     url: ?*URL = null,
     // Implements XmlRpcHandler
 

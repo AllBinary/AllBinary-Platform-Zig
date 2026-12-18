@@ -111,11 +111,11 @@ pub const ThirdPartyInApplicationPurchaseInterface = struct {
             }
             fn onDestroy(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onDestroy").onDestroy();
+                return Inheritance.call(implementation, "onDestroy", .{  });
             }
             fn onStart(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onStart").onStart();
+                return Inheritance.call(implementation, "onStart", .{  });
             }
             fn onActivityResult(interface_pointer: *anyopaque, requestCode: i32, resultCode: i32, dataObject: ?Object) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -127,7 +127,7 @@ pub const ThirdPartyInApplicationPurchaseInterface = struct {
             }
             fn onStop(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onStop").onStop();
+                return Inheritance.call(implementation, "onStop", .{  });
             }
             fn requestPurchase(interface_pointer: *anyopaque, lockableFeature: ?*LockableFeature) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -135,7 +135,7 @@ pub const ThirdPartyInApplicationPurchaseInterface = struct {
             }
             fn requestReceipts(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "requestReceipts").requestReceipts();
+                return Inheritance.call(implementation, "requestReceipts", .{  });
             }
             fn add(interface_pointer: *anyopaque, lockableFeature: ?*LockableFeature) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -143,15 +143,15 @@ pub const ThirdPartyInApplicationPurchaseInterface = struct {
             }
             fn getUserName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getUserName").getUserName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getUserName", .{  }));
             }
             fn isEnabled(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isEnabled").isEnabled();
+                return Inheritance.call(implementation, "isEnabled", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .isPurchasedFn = Methods.isPurchased, .onCreateFn = Methods.onCreate, .onDestroyFn = Methods.onDestroy, .onStartFn = Methods.onStart, .onActivityResultFn = Methods.onActivityResult, .onSaveInstanceStateFn = Methods.onSaveInstanceState, .onStopFn = Methods.onStop, .requestPurchaseFn = Methods.requestPurchase, .requestReceiptsFn = Methods.requestReceipts, .addFn = Methods.add, .getUserNameFn = Methods.getUserName, .isEnabledFn = Methods.isEnabled };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .isPurchasedFn = Methods.isPurchased, .onCreateFn = Methods.onCreate, .onDestroyFn = Methods.onDestroy, .onStartFn = Methods.onStart, .onActivityResultFn = Methods.onActivityResult, .onSaveInstanceStateFn = Methods.onSaveInstanceState, .onStopFn = Methods.onStop, .requestPurchaseFn = Methods.requestPurchase, .requestReceiptsFn = Methods.requestReceipts, .addFn = Methods.add, .getUserNameFn = Methods.getUserName, .isEnabledFn = Methods.isEnabled };
         return this;
     }
 };

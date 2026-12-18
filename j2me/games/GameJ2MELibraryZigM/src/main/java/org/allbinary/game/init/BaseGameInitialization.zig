@@ -59,7 +59,7 @@ pub const BaseGameInitialization = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_BASE_GAME_INITIALIZATION = Inheritance.callStatic(BaseGameInitialization, "create2", .{ array_N66215: { const array_N66215_array = allocator.alloc(?*ResourceInitialization, @intCast(0)) catch unreachable; @memset(array_N66215_array, null); break :array_N66215 array_N66215_array; }, 0 });
+        NULL_BASE_GAME_INITIALIZATION = Inheritance.callStatic(BaseGameInitialization, "create2", .{ array_N66215: { const array_N66215_array = Inheritance.allocateArray(?*ResourceInitialization, @intCast(0)) catch unreachable; @memset(array_N66215_array, null); break :array_N66215 array_N66215_array; }, 0 });
     }
 
     var jclinit_state: u8 = 0;

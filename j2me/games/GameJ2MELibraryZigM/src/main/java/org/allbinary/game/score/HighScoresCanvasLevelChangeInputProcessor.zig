@@ -70,8 +70,8 @@ pub const HighScoresCanvasLevelChangeInputProcessor = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -90,29 +90,29 @@ pub const HighScoresCanvasLevelChangeInputProcessor = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList());
-        const size: i32 = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getGameKeyEventList", .{  }));
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
             const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.fieldPointer(list.?, "objectArray").*[@intCast(index)]);
             const key: i32 = Inheritance.callStatic(GameKeyEventUtil, "getKey", .{ anyType });
             if (key == (jclinit_N66814: { Inheritance.clinit(Canvas); break :jclinit_N66814 Inheritance.Declaring(Canvas, "RIGHT").RIGHT; })) {
-                _ = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getHighScoresCanvas").getHighScoresCanvas().?, "getGameInfo").getGameInfo().?, "nextGameLevel").nextGameLevel();
+                _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getHighScoresCanvas", .{  }).?, "getGameInfo", .{  }).?, "nextGameLevel", .{  });
             } else if (key == (jclinit_N66846: { Inheritance.clinit(Canvas); break :jclinit_N66846 Inheritance.Declaring(Canvas, "LEFT").LEFT; })) {
-                _ = Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.receiver(self, "getHighScoresCanvas").getHighScoresCanvas().?, "getGameInfo").getGameInfo().?, "previousGameLevel").previousGameLevel();
+                _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getHighScoresCanvas", .{  }).?, "getGameInfo", .{  }).?, "previousGameLevel", .{  });
             }
-            _ = Inheritance.receiverOf(Inheritance.receiver(self, "getHighScoresCanvas").getHighScoresCanvas().?, "executeUpdate").executeUpdate();
+            _ = Inheritance.call(Inheritance.call(self, "getHighScoresCanvas", .{  }).?, "executeUpdate", .{  });
             }
         }
-        _ = list.?.clear();
+        _ = Inheritance.call(list.?, "clear", .{  });
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        const width: i32 = self.displayInfoSingleton.?.getLastWidth();
-        const topScoresWidth: i32 = (Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ self.INSTRUCTIONS }) >> @intCast(1));
+        const width: i32 = Inheritance.call(self.displayInfoSingleton.?, "getLastWidth", .{  });
+        const topScoresWidth: i32 = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ self.INSTRUCTIONS }) >> @intCast(1));
         _ = Inheritance.call(graphics.?, "drawString", .{ self.INSTRUCTIONS, (width >> @intCast(1)) - topScoresWidth, self.fontHeight * 2, self.anchor });
     }
 };

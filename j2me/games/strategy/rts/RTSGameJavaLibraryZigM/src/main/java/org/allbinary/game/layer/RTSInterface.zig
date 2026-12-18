@@ -102,55 +102,55 @@ pub const RTSInterface = struct {
             }
             fn isSelfUpgradeable(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isSelfUpgradeable").isSelfUpgradeable();
+                return Inheritance.call(implementation, "isSelfUpgradeable", .{  });
             }
             fn isCompleted(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isCompleted").isCompleted();
+                return Inheritance.call(implementation, "isCompleted", .{  });
             }
             fn getPercentComplete(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getPercentComplete").getPercentComplete();
+                return Inheritance.call(implementation, "getPercentComplete", .{  });
             }
             fn getLevel(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getLevel").getLevel();
+                return Inheritance.call(implementation, "getLevel", .{  });
             }
             fn getMaxLevel(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getMaxLevel").getMaxLevel();
+                return Inheritance.call(implementation, "getMaxLevel", .{  });
             }
             fn getCost(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getCost").getCost();
+                return Inheritance.call(implementation, "getCost", .{  });
             }
             fn downgrade(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "downgrade").downgrade();
+                return Inheritance.call(implementation, "downgrade", .{  });
             }
             fn getDowngradeCost(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getDowngradeCost").getDowngradeCost();
+                return Inheritance.call(implementation, "getDowngradeCost", .{  });
             }
             fn isDowngradeable(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isDowngradeable").isDowngradeable();
+                return Inheritance.call(implementation, "isDowngradeable", .{  });
             }
             fn getUpgradeCost(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getUpgradeCost").getUpgradeCost();
+                return Inheritance.call(implementation, "getUpgradeCost", .{  });
             }
             fn isUpgradeable(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isUpgradeable").isUpgradeable();
+                return Inheritance.call(implementation, "isUpgradeable", .{  });
             }
             fn upgrade(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "upgrade").upgrade();
+                return Inheritance.call(implementation, "upgrade", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .isSelfUpgradeableFn = Methods.isSelfUpgradeable, .isCompletedFn = Methods.isCompleted, .getPercentCompleteFn = Methods.getPercentComplete, .getLevelFn = Methods.getLevel, .getMaxLevelFn = Methods.getMaxLevel, .getCostFn = Methods.getCost, .downgradeFn = Methods.downgrade, .getDowngradeCostFn = Methods.getDowngradeCost, .isDowngradeableFn = Methods.isDowngradeable, .getUpgradeCostFn = Methods.getUpgradeCost, .isUpgradeableFn = Methods.isUpgradeable, .upgradeFn = Methods.upgrade };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .isSelfUpgradeableFn = Methods.isSelfUpgradeable, .isCompletedFn = Methods.isCompleted, .getPercentCompleteFn = Methods.getPercentComplete, .getLevelFn = Methods.getLevel, .getMaxLevelFn = Methods.getMaxLevel, .getCostFn = Methods.getCost, .downgradeFn = Methods.downgrade, .getDowngradeCostFn = Methods.getDowngradeCost, .isDowngradeableFn = Methods.isDowngradeable, .getUpgradeCostFn = Methods.getUpgradeCost, .isUpgradeableFn = Methods.isUpgradeable, .upgradeFn = Methods.upgrade };
         return this;
     }
 };

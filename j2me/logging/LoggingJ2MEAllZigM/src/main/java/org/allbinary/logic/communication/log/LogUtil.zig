@@ -31,6 +31,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const LogUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.communication.log.LogUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logFormatUtil: ?*LogFormatUtil = null,
     LOG_SUCCESS: ?*String = null,
     var instance: ?*LogUtil = null;
@@ -84,10 +86,10 @@ pub const LogUtil = struct {
     
 
     pub fn putL(self: *Self, log: ?*Log) void {
-        const specialMessage: ?*String = Inheritance.upcast(?*String, log.?.getSpecialMessage());
-        const anyType: ?Object = Inheritance.upcast(?Object, log.?.getObject());
-        const functionName: ?*String = Inheritance.upcast(?*String, log.?.getFunctionName());
-        const exception: ?Object = Inheritance.upcast(?Object, log.?.getThrowable());
+        const specialMessage: ?*String = Inheritance.upcast(?*String, Inheritance.call(log.?, "getSpecialMessage", .{  }));
+        const anyType: ?Object = Inheritance.upcast(?Object, Inheritance.call(log.?, "getObject", .{  }));
+        const functionName: ?*String = Inheritance.upcast(?*String, Inheritance.call(log.?, "getFunctionName", .{  }));
+        const exception: ?Object = Inheritance.upcast(?Object, Inheritance.call(log.?, "getThrowable", .{  }));
         _ = Inheritance.call(self, "put", .{ specialMessage, anyType, functionName, exception });
     }
     

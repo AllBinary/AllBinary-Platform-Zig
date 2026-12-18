@@ -24,7 +24,9 @@ const BasicUserRoles = @import("org/allbinary/business/user/role/BasicUserRoles.
 pub const BasicUserRole = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.business.user.role.BasicUserRole";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Serializable };
+    jdynamic: ?Object = null,
     m_int_RoleId: i32 = 0,
     role: ?*String = null,
     displayValue: ?*String = null,
@@ -97,7 +99,7 @@ pub const BasicUserRole = struct {
     
 
     pub fn equals(self: *Self, basicUserRole: ?*BasicUserRole) bool {
-        if (self.getRoleId() == basicUserRole.?.getRoleId()) {
+        if (Inheritance.call(self, "getRoleId", .{  }) == Inheritance.call(basicUserRole.?, "getRoleId", .{  })) {
             return true;
         }
         return false;
@@ -105,7 +107,7 @@ pub const BasicUserRole = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, self.getRole());
+        return Inheritance.upcast(?*String, Inheritance.call(self, "getRole", .{  }));
     }
 };
 

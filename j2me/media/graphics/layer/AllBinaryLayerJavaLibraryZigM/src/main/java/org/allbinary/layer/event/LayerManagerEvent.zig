@@ -67,7 +67,7 @@ pub const LayerManagerEvent = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("LayerManagerEvent: \n") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("LayerInterface: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(self.getLayerInterface())) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Object.toString(Object.of(Inheritance.call(self, "getLayerInterface", .{  }))) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nCRUD: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.crud });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));

@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const TextChangeListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.text.TextChangeListener";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*TextChangeListener = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

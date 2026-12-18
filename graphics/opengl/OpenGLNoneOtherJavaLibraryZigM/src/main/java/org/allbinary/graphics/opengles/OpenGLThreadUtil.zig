@@ -10,6 +10,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const OpenGLThreadUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.OpenGLThreadUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLThreadUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

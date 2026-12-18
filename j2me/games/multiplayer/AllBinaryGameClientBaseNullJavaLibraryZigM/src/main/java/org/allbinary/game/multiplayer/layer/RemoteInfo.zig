@@ -15,6 +15,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const RemoteInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.multiplayer.layer.RemoteInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub const NEW_PLAYER_ID: i32 = 0;
     pub var REMOTE_INFO: ?*RemoteInfo = null;
 

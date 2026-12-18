@@ -27,6 +27,8 @@ const DemoCanvas = @import("org/allbinary/game/displayable/canvas/DemoCanvas.zig
 pub const DemoCanvasProgressUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.DemoCanvasProgressUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -49,11 +51,11 @@ pub const DemoCanvasProgressUtil = struct {
     pub fn showProgressOptionallyInTheBackground(demoCanvas: ?*DemoCanvas, background: bool) void {
         const progressCanvas: ?*ProgressCanvas = Inheritance.upcast(?*ProgressCanvas, ProgressCanvasFactory.getInstance());
         _ = Inheritance.call(progressCanvas.?, "startBackground", .{ background });
-        const paintableArray: []?*PaintableInterface = array_N65912: { const array_N65912_array = allocator.alloc(?*PaintableInterface, @intCast(2)) catch unreachable; @memset(array_N65912_array, null); break :array_N65912 array_N65912_array; };
+        const paintableArray: []?*PaintableInterface = array_N65912: { const array_N65912_array = Inheritance.allocateArray(?*PaintableInterface, @intCast(2)) catch unreachable; @memset(array_N65912_array, null); break :array_N65912 array_N65912_array; };
         paintableArray[@intCast(0)] = Inheritance.upcast(@TypeOf(paintableArray[@intCast(0)]), progressCanvas);
-        paintableArray[@intCast(1)] = Inheritance.upcast(@TypeOf(paintableArray[@intCast(1)]), Inheritance.receiver(demoCanvas.?, "getDefaultPaintableInterface").getDefaultPaintableInterface());
+        paintableArray[@intCast(1)] = Inheritance.upcast(@TypeOf(paintableArray[@intCast(1)]), Inheritance.call(demoCanvas.?, "getDefaultPaintableInterface", .{  }));
         _ = Inheritance.call(demoCanvas.?, "setDefaultPaintableInterface", .{ Inheritance.callStatic(PaintableComposite, "create1", .{ paintableArray }) });
-        _ = Inheritance.call(demoCanvas.?, "setPaintableInterface", .{ Inheritance.receiver(demoCanvas.?, "getDefaultPaintableInterface").getDefaultPaintableInterface() });
+        _ = Inheritance.call(demoCanvas.?, "setPaintableInterface", .{ Inheritance.call(demoCanvas.?, "getDefaultPaintableInterface", .{  }) });
     }
 };
 

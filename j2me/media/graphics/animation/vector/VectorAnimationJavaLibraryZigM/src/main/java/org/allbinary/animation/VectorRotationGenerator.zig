@@ -34,6 +34,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const VectorRotationGenerator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.VectorRotationGenerator";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     vectorAnimationUtil: ?*VectorAnimationUtil = null,
     angleFactory: ?*AngleFactory = null,
@@ -89,7 +91,7 @@ pub const VectorRotationGenerator = struct {
     
 
     pub fn getInstance1(self: *Self, vectorRotationInfo: ?*VectorInfo) [][][]i32 {
-        return Inheritance.call(self, "getInstanceFrames", .{ vectorRotationInfo.?.getWidth(), vectorRotationInfo.?.getHeight(), vectorRotationInfo.?.getPoints(), vectorRotationInfo.?.getTotalFrames() });
+        return Inheritance.call(self, "getInstanceFrames", .{ Inheritance.call(vectorRotationInfo.?, "getWidth", .{  }), Inheritance.call(vectorRotationInfo.?, "getHeight", .{  }), Inheritance.call(vectorRotationInfo.?, "getPoints", .{  }), Inheritance.call(vectorRotationInfo.?, "getTotalFrames", .{  }) });
     }
     
 
@@ -112,7 +114,7 @@ pub const VectorRotationGenerator = struct {
                 _ = Inheritance.call(pointsBasicArrayList.?, "add", .{ Inheritance.call(self, "getListAtAngle", .{ width, height, pointBasicArrayList, Inheritance.call(self.angleFactory.?, "getAt", .{ index }) }) });
                 index += angleIncrement;
             }
-            const newPoints: [][][]i32 = Inheritance.call(self.vectorAnimationUtil.?, "toAnimationArrayFromListOfPointListWithPointsPerFrame", .{ pointsBasicArrayList, pointBasicArrayList.?.size() });
+            const newPoints: [][][]i32 = Inheritance.call(self.vectorAnimationUtil.?, "toAnimationArrayFromListOfPointListWithPointsPerFrame", .{ pointsBasicArrayList, Inheritance.call(pointBasicArrayList.?, "size", .{  }) });
             return newPoints;
         }
         // catch (Exception e):
@@ -126,11 +128,11 @@ pub const VectorRotationGenerator = struct {
     pub fn getListAtAngle(self: *Self, width: i32, height: i32, pointBasicArrayList: ?*BasicArrayList, angle: ?*Angle) ?*BasicArrayList {
         _ = &self;
         const graphicsPipe: ?*BasicGraphicsPipeline = Inheritance.callStatic(BasicGraphicsPipeline, "create1", .{ pointBasicArrayList });
-        _ = graphicsPipe.?.createMatrix();
+        _ = Inheritance.call(graphicsPipe.?, "createMatrix", .{  });
         _ = Inheritance.call(graphicsPipe.?, "translate", .{ -(width >> @intCast(1)), -(height >> @intCast(1)) });
         _ = Inheritance.call(graphicsPipe.?, "rotateToAngle", .{ angle });
         _ = Inheritance.call(graphicsPipe.?, "translate", .{ (width >> @intCast(1)), (height >> @intCast(1)) });
-        return Inheritance.upcast(?*BasicArrayList, graphicsPipe.?.getMatrix());
+        return Inheritance.upcast(?*BasicArrayList, Inheritance.call(graphicsPipe.?, "getMatrix", .{  }));
     }
 };
 

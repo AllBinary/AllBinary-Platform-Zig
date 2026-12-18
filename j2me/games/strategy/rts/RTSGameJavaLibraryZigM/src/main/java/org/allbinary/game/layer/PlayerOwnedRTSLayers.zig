@@ -25,6 +25,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const PlayerOwnedRTSLayers = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.PlayerOwnedRTSLayers";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     rtsLayerList: ?*BasicArrayList = null,
 
     fn initFields(this: *Self) void {
@@ -48,7 +50,7 @@ pub const PlayerOwnedRTSLayers = struct {
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("All: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.rtsLayerList.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self.rtsLayerList.?, "size", .{  }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

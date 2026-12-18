@@ -49,11 +49,11 @@ pub const CacheableInterface = struct {
             }
             fn getKey(interface_pointer: *anyopaque) ?Object {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?Object, Inheritance.receiver(implementation, "getKey").getKey());
+                return Inheritance.upcast(?Object, Inheritance.call(implementation, "getKey", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getKeyFn = Methods.getKey };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getKeyFn = Methods.getKey };
         return this;
     }
 };

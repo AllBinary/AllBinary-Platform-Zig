@@ -45,7 +45,7 @@ pub const TextItemVisitor = struct {
     pub fn visit(self: *Self, anyType: ?Object) ?Object {
         _ = &self;
         const value: ?*String = Inheritance.upcast(?*String, Inheritance.cast(?*String, anyType));
-        if (value.?.length() < 2) {
+        if (Inheritance.call(value.?, "length", .{  }) < 2) {
             return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "TRUE").*));
         } else {
             return Inheritance.upcast(?Object, Inheritance.upcast(?Object, Inheritance.fieldPointer(BooleanFactory.getInstance().?, "FALSE").*));

@@ -74,7 +74,7 @@ pub const SWTRunnableProcessor = struct {
 
     pub fn process(self: *Self, display: ?*Display) void {
         _ = display;
-        _ = Inheritance.receiverOf(Inheritance.fieldPointer(self, "runnable").*.?, "run").run();
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "runnable").*.?, "run", .{  });
     }
 };
 

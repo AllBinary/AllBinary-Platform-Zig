@@ -35,6 +35,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NumberOnOwnGroupSequenceAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.NumberOnOwnGroupSequenceAIFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
 
     fn initFields(this: *Self) void {
@@ -71,19 +73,19 @@ pub const NumberOnOwnGroupSequenceAIFactory = struct {
         }
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Total AI Properties: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ list.?.size() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(list.?, "size", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" == Total AI: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(artificialIntelligenceInterface.len)) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" + 1") });
         const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance());
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").* });
-        if (@as(i32, @intCast(artificialIntelligenceInterface.len)) - 1 > list.?.size()) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not enough AI properties.") }; break :exception error.Exception; }});
+        if (@as(i32, @intCast(artificialIntelligenceInterface.len)) - 1 > Inheritance.call(list.?, "size", .{  })) {
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Not enough AI properties."))});
         }
-        if (@as(i32, @intCast(artificialIntelligenceInterface.len)) - 1 < list.?.size()) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Too Many AI properties.") }; break :exception error.Exception; }});
+        if (@as(i32, @intCast(artificialIntelligenceInterface.len)) - 1 < Inheritance.call(list.?, "size", .{  })) {
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Too Many AI properties."))});
         }
-        const numberOnSameTeam: []?*Integer = array_N66708: { const array_N66708_array = allocator.alloc(?*Integer, @intCast(list.?.size())) catch unreachable; @memset(array_N66708_array, null); break :array_N66708 array_N66708_array; };
+        const numberOnSameTeam: []?*Integer = array_N66708: { const array_N66708_array = Inheritance.allocateArray(?*Integer, @intCast(Inheritance.call(list.?, "size", .{  }))) catch unreachable; @memset(array_N66708_array, null); break :array_N66708 array_N66708_array; };
         {
             var index: i32 = 0;
             while (index < @as(i32, @intCast(numberOnSameTeam.len))) : (index += 1) {

@@ -69,12 +69,12 @@ pub const CellPosition = struct {
     
 
     pub fn toString(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.callStatic(CellPosition, "toStringColRow", .{ self.getColumn(), self.getRow() }));
+        return Inheritance.upcast(?*String, Inheritance.callStatic(CellPosition, "toStringColRow", .{ Inheritance.call(self, "getColumn", .{  }), Inheritance.call(self, "getRow", .{  }) }));
     }
     
 
     pub fn toStringCellPosition(basicGeographicMapCellPosition: ?*CellPosition) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.callStatic(CellPosition, "toStringColRow", .{ Inheritance.receiver(basicGeographicMapCellPosition.?, "getColumn").getColumn(), Inheritance.receiver(basicGeographicMapCellPosition.?, "getRow").getRow() }));
+        return Inheritance.upcast(?*String, Inheritance.callStatic(CellPosition, "toStringColRow", .{ Inheritance.call(basicGeographicMapCellPosition.?, "getColumn", .{  }), Inheritance.call(basicGeographicMapCellPosition.?, "getRow", .{  }) }));
     }
     
 

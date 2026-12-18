@@ -47,10 +47,10 @@ pub const AllAnalogControllerVisitor = struct {
 
     pub fn process(self: *Self, allbinaryLayerManager: ?*AllBinaryLayerManager, analogLocationInputProcessor: ?*AnalogLocationInputProcessor) void {
         _ = &self;
-        const analogLocationInputList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(AnalogLocationInputFactory.getInstance().?, "getList").getList());
+        const analogLocationInputList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(AnalogLocationInputFactory.getInstance().?, "getList", .{  }));
         var analogLocationInput: ?*AnalogLocationInput = null;
         {
-            var index: i32 = analogLocationInputList.?.size() - 1;
+            var index: i32 = Inheritance.call(analogLocationInputList.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             analogLocationInput = Inheritance.upcast(@TypeOf(analogLocationInput), Inheritance.cast(?*AnalogLocationInput, Inheritance.call(analogLocationInputList.?, "get", .{ index })));
             _ = Inheritance.call(analogLocationInputProcessor.?, "process", .{ allbinaryLayerManager, analogLocationInput });

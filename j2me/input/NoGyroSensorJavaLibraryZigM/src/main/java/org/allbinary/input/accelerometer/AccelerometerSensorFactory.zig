@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AccelerometerSensorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.accelerometer.AccelerometerSensorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var allBinaryAccelerometerSensor: ?*AllBinaryOrientationSensor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

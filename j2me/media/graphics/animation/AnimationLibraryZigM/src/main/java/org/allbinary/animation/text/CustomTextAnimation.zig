@@ -71,7 +71,7 @@ pub const CustomTextAnimation = struct {
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(Inheritance.fieldPointer(self, "myFontProcessor").*.?, "process", .{ graphics });
-        const existingFont: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const existingFont: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         _ = Inheritance.call(self.fontDebugFactory.?, "setFont", .{ self.font, graphics });
         _ = Inheritance.callSuper(&self.base, "paintXYNoUpdate", .{ graphics, x, y });
         _ = Inheritance.call(self.fontDebugFactory.?, "setFont", .{ existingFont, graphics });
@@ -116,7 +116,7 @@ pub const CustomTextAnimation = struct {
     
 
     pub fn getFontHeight(self: *Self) i32 {
-        return self.font.?.getHeight();
+        return Inheritance.call(self.font.?, "getHeight", .{  });
     }
 };
 

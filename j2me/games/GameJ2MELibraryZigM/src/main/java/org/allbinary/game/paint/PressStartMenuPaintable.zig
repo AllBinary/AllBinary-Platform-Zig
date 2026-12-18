@@ -76,7 +76,7 @@ pub const PressStartMenuPaintable = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
-        if (Inheritance.receiverOf(TouchScreenFactory.getInstance().?, "isTouch").isTouch()) {
+        if (Inheritance.call(TouchScreenFactory.getInstance().?, "isTouch", .{  })) {
             this.startString = this.PRESS_START;
         } else if (Inheritance.callStatic(AppletUtil, "isAppletLoader", .{ this })) {
             this.startString = this.KEY_START;
@@ -88,24 +88,24 @@ pub const PressStartMenuPaintable = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.beginWidth = (Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ self.startString }) >> @intCast(1));
-        self.line = Inheritance.plus((Inheritance.arithmetic(.multiply, 4, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }))), (font.?.getHeight() >> @intCast(1)));
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.beginWidth = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ self.startString }) >> @intCast(1));
+        self.line = Inheritance.plus((Inheritance.arithmetic(.multiply, 4, Inheritance.callStatic(MyFontProcessor, "defaultCharWidth", .{ font }))), (Inheritance.call(font.?, "getHeight", .{  }) >> @intCast(1)));
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics) void {
-        if (self.timeDelayHelper.?.isTimeTNT()) {
-            if (self.isFlash()) {
+        if (Inheritance.call(self.timeDelayHelper.?, "isTimeTNT", .{  })) {
+            if (Inheritance.call(self, "isFlash", .{  })) {
                 _ = Inheritance.call(self, "setFlash", .{ false });
             } else {
                 _ = Inheritance.call(self, "setFlash", .{ true });
             }
         }
-        if (self.isFlash()) {
+        if (Inheritance.call(self, "isFlash", .{  })) {
             _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-            _ = Inheritance.call(graphics.?, "drawString", .{ self.startString, Inheritance.arithmetic(.subtract, self.displayInfo.?.getLastHalfWidth(), self.beginWidth), Inheritance.arithmetic(.subtract, self.displayInfo.?.getLastHeight(), self.line), self.anchor });
+            _ = Inheritance.call(graphics.?, "drawString", .{ self.startString, Inheritance.arithmetic(.subtract, Inheritance.call(self.displayInfo.?, "getLastHalfWidth", .{  }), self.beginWidth), Inheritance.arithmetic(.subtract, Inheritance.call(self.displayInfo.?, "getLastHeight", .{  }), self.line), self.anchor });
         }
     }
     

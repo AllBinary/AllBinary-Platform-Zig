@@ -26,6 +26,8 @@ const LogUtil = @import("org/allbinary/logic/communication/log/LogUtil.zig").Log
 pub const FormUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.FormUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*FormUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -73,7 +75,7 @@ pub const FormUtil = struct {
         _ = &self;
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
-        const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 30, 10 }), Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), 30), Inheritance.arithmetic(.subtract, displayInfo.?.getLastHeight(), 35) });
+        const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(pointFactory.?, "createXY", .{ 30, 10 }), Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), 30), Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), 35) });
         return Inheritance.upcast(?*Rectangle, rectangle);
     }
 };

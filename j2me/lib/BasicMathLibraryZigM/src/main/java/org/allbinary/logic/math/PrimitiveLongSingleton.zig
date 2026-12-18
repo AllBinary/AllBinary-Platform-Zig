@@ -94,7 +94,7 @@ pub const PrimitiveLongSingleton = struct {
             }
             }
         }
-        std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("numberAsChar was not in array: ") }).?, "appendchar", .{ numberAsChar }))) }; break :exception error.Exception; }});
+        std.debug.panic("java.lang.Exception: {s}", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("numberAsChar was not in array: ") }).?, "appendchar", .{ numberAsChar }))))});
     }
 };
 

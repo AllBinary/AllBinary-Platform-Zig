@@ -55,15 +55,15 @@ pub const MenuListener = struct {
             }
             fn open(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "open").open();
+                return Inheritance.call(implementation, "open", .{  });
             }
             fn close(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "close").close();
+                return Inheritance.call(implementation, "close", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = GameKeyEventSourceInterface.of(object).?.*, .toStringFn = Methods.toString, .openFn = Methods.open, .closeFn = Methods.close };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = GameKeyEventSourceInterface.of(object).?.*, .toStringFn = Methods.toString, .openFn = Methods.open, .closeFn = Methods.close };
         return this;
     }
 };

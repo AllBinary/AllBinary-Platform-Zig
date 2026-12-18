@@ -48,11 +48,11 @@ pub const CollidableInterfaceCompositeInterface = struct {
             }
             fn getCollidableInferface(interface_pointer: *anyopaque) ?*CollidableBaseBehavior {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.receiver(implementation, "getCollidableInferface").getCollidableInferface());
+                return Inheritance.upcast(?*CollidableBaseBehavior, Inheritance.call(implementation, "getCollidableInferface", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getCollidableInferfaceFn = Methods.getCollidableInferface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getCollidableInferfaceFn = Methods.getCollidableInferface };
         return this;
     }
 };

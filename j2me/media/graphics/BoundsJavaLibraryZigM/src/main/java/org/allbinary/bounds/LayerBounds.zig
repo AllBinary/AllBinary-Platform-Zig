@@ -30,6 +30,9 @@ const BoundsVisitorInterface = @import("org/allbinary/bounds/BoundsVisitorInterf
 pub const LayerBounds = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.bounds.LayerBounds";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ BoundsChangeEventListener };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     rectangle: ?*Rectangle = null,
     // Implements BoundsChangeEventListener
@@ -73,7 +76,7 @@ pub const LayerBounds = struct {
     
 
     pub fn onBoundsChangeEvent(self: *Self, boundsChangeEvent: ?*BoundsChangeEvent) void {
-        self.rectangle = Inheritance.upcast(@TypeOf(self.rectangle), Inheritance.receiver(boundsChangeEvent.?, "getRectangle").getRectangle());
+        self.rectangle = Inheritance.upcast(@TypeOf(self.rectangle), Inheritance.call(boundsChangeEvent.?, "getRectangle", .{  }));
     }
 };
 

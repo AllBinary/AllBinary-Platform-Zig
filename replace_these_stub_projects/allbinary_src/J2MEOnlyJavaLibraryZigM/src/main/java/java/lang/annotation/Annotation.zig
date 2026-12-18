@@ -36,11 +36,11 @@ pub const Annotation = struct {
             }
             fn annotationType(interface_pointer: *anyopaque) ?*anyopaque {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*anyopaque, Inheritance.receiver(implementation, "annotationType").annotationType());
+                return Inheritance.upcast(?*anyopaque, Inheritance.call(implementation, "annotationType", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .annotationTypeFn = Methods.annotationType };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .annotationTypeFn = Methods.annotationType };
         return this;
     }
 };

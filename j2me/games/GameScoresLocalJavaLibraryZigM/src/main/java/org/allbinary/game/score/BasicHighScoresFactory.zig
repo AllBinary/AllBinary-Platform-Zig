@@ -34,7 +34,7 @@ pub const BasicHighScoresFactory = struct {
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         
-        this.highScoresArray = array_N65924: { const array_N65924_array = allocator.alloc(?*HighScores, @intCast(1)) catch unreachable; @memset(array_N65924_array, null); break :array_N65924 array_N65924_array; };
+        this.highScoresArray = array_N65924: { const array_N65924_array = Inheritance.allocateArray(?*HighScores, @intCast(1)) catch unreachable; @memset(array_N65924_array, null); break :array_N65924 array_N65924_array; };
         this.TOP = String.literal("Top");
         this.SCORES = String.literal("Scores");
         this.PERSONAL_HIGH_SCORES = String.literal("Personal Top Scores");

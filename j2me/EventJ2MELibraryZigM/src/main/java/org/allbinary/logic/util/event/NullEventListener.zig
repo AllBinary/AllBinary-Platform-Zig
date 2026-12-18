@@ -24,7 +24,9 @@ const EventListenerInterface = @import("org/allbinary/logic/util/event/EventList
 pub const NullEventListener = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.util.event.NullEventListener";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ EventListenerInterface };
+    jdynamic: ?Object = null,
     // Implements EventListenerInterface
     pub var NULL_EVENT_LISTENER: ?*NullEventListener = null;
 

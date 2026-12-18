@@ -55,15 +55,15 @@ pub const PickedUpLayerInterface = struct {
             }
             fn getPickedUpLayerInterfaceFactoryInterface(interface_pointer: *anyopaque) ?*PickedUpLayerInterfaceFactoryInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.receiver(implementation, "getPickedUpLayerInterfaceFactoryInterface").getPickedUpLayerInterfaceFactoryInterface());
+                return Inheritance.upcast(?*PickedUpLayerInterfaceFactoryInterface, Inheritance.call(implementation, "getPickedUpLayerInterfaceFactoryInterface", .{  }));
             }
             fn setPickedUp(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "setPickedUp").setPickedUp();
+                return Inheritance.call(implementation, "setPickedUp", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = LayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getPickedUpLayerInterfaceFactoryInterfaceFn = Methods.getPickedUpLayerInterfaceFactoryInterface, .setPickedUpFn = Methods.setPickedUp };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = LayerInterface.of(object).?.*, .toStringFn = Methods.toString, .getPickedUpLayerInterfaceFactoryInterfaceFn = Methods.getPickedUpLayerInterfaceFactoryInterface, .setPickedUpFn = Methods.setPickedUp };
         return this;
     }
 };

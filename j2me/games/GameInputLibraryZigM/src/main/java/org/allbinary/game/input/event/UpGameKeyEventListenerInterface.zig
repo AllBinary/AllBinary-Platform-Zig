@@ -55,7 +55,7 @@ pub const UpGameKeyEventListenerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onUpGameKeyEventFn = Methods.onUpGameKeyEvent };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onUpGameKeyEventFn = Methods.onUpGameKeyEvent };
         return this;
     }
 };

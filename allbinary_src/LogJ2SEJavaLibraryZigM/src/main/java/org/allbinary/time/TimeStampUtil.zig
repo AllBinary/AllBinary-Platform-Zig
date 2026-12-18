@@ -26,6 +26,8 @@ const Date = @import("java/util/Date.zig").Date;
 pub const TimeStampUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.time.TimeStampUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     simpleDataFormat: ?*SimpleDateFormat = null,
     var instance: ?*TimeStampUtil = null;
 
@@ -78,7 +80,7 @@ pub const TimeStampUtil = struct {
 
     pub fn getAsString(self: *Self) ?*String {
         const calendar: ?*Calendar = Inheritance.upcast(?*Calendar, Calendar.getInstance());
-        const date: ?*Date = Inheritance.upcast(?*Date, calendar.?.getTime());
+        const date: ?*Date = Inheritance.upcast(?*Date, Inheritance.call(calendar.?, "getTime", .{  }));
         return Inheritance.upcast(?*String, Inheritance.call(self.simpleDataFormat.?, "format", .{ date }));
     }
 };

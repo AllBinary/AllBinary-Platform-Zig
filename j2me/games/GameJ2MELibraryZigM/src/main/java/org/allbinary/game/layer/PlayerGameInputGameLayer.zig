@@ -57,7 +57,7 @@ pub const PlayerGameInputGameLayer = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.fieldPointer(PointFactory.getInstance().?, "ZERO_ZERO").*, 0, 0 }), Inheritance.callStatic(StaticViewPosition, "create3", .{ 0, 0, 0 }) });
         this.initFields();
-        this.playerGameInput = Inheritance.callStatic(PlayerGameInput, "create3", .{ Inheritance.receiver(this, "getGameKeyEventList").getGameKeyEventList(), BasicArrayListD.create(), playerInputId });
+        this.playerGameInput = Inheritance.callStatic(PlayerGameInput, "create3", .{ Inheritance.call(this, "getGameKeyEventList", .{  }), BasicArrayListD.create(), playerInputId });
         const canvasStrings: ?*CanvasStrings = Inheritance.upcast(?*CanvasStrings, CanvasStrings.getInstance());
         _ = Inheritance.call(Inheritance.fieldPointer(this, "logUtil").*.?, "putF", .{ String.literal("Danger Danger Danger: Should Not Be Called Except For Testing Input"), this, Inheritance.fieldPointer(canvasStrings.?, "PAINT").* });
         Inheritance.bindOverrides(this);

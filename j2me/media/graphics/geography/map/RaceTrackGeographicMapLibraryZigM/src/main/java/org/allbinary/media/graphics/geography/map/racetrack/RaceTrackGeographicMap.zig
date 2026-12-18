@@ -68,27 +68,27 @@ pub const RaceTrackGeographicMap = struct {
 
     // throws Exception
     pub fn isValid(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) bool {
-        const customMapArray: [][]i32 = self.customMapGenerator.?.getCustomMapArray();
-        if (Inheritance.arithmetic(.greater_equal, Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn(), @as(i32, @intCast(customMapArray[@intCast(0)].len)))) {
+        const customMapArray: [][]i32 = Inheritance.call(self.customMapGenerator.?, "getCustomMapArray", .{  });
+        if (Inheritance.arithmetic(.greater_equal, Inheritance.call(geographicMapCellPosition.?, "getColumn", .{  }), @as(i32, @intCast(customMapArray[@intCast(0)].len)))) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Column: ") });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn()) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(geographicMapCellPosition.?, "getColumn", .{  })) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" not in: ") });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(customMapArray[@intCast(0)].len)) });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
-            if (Inheritance.receiver(geographicMapCellPosition.?, "getColumn").getColumn() == @as(i32, @intCast(customMapArray[@intCast(0)].len))) {
+            if (Inheritance.call(geographicMapCellPosition.?, "getColumn", .{  }) == @as(i32, @intCast(customMapArray[@intCast(0)].len))) {
                 return true;
             } else {
                 return false;
             }
-        } else if (Inheritance.arithmetic(.greater, Inheritance.receiver(geographicMapCellPosition.?, "getRow").getRow(), @as(i32, @intCast(customMapArray.len)))) {
+        } else if (Inheritance.arithmetic(.greater, Inheritance.call(geographicMapCellPosition.?, "getRow", .{  }), @as(i32, @intCast(customMapArray.len)))) {
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("Row: ") });
-            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.receiver(geographicMapCellPosition.?, "getRow").getRow()) });
+            _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.number(i32, Inheritance.call(geographicMapCellPosition.?, "getRow", .{  })) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" not in: ") });
             _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(customMapArray.len)) });
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "IS_VALID").* });
-            if (Inheritance.receiver(geographicMapCellPosition.?, "getRow").getRow() == @as(i32, @intCast(customMapArray.len))) {
+            if (Inheritance.call(geographicMapCellPosition.?, "getRow", .{  }) == @as(i32, @intCast(customMapArray.len))) {
                 return true;
             } else {
                 return false;

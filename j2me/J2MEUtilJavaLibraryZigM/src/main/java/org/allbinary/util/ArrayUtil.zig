@@ -18,6 +18,8 @@ const Class = @import("java/lang/Class.zig").Class;
 pub const ArrayUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.util.ArrayUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     mathUtil: ?*MathUtil = null,
     var instance: ?*ArrayUtil = null;
 
@@ -74,64 +76,64 @@ pub const ArrayUtil = struct {
 
     pub fn copyOfType(self: *Self, original: []?Object, newLength: i32, newType: ?*anyopaque) []?Object {
         _ = newType;
-        const copy: []?Object = array_N66068: { const array_N66068_array = allocator.alloc(?Object, @intCast(newLength)) catch unreachable; @memset(array_N66068_array, null); break :array_N66068 array_N66068_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []?Object = array_N66068: { const array_N66068_array = Inheritance.allocateArray(?Object, @intCast(newLength)) catch unreachable; @memset(array_N66068_array, null); break :array_N66068 array_N66068_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOfbyte(self: *Self, original: []i8, newLength: i32) []i8 {
-        const copy: []i8 = array_N66361: { const array_N66361_array = allocator.alloc(i8, @intCast(newLength)) catch unreachable; @memset(array_N66361_array, 0); break :array_N66361 array_N66361_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []i8 = array_N66361: { const array_N66361_array = Inheritance.allocateArray(i8, @intCast(newLength)) catch unreachable; @memset(array_N66361_array, 0); break :array_N66361 array_N66361_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOfshort(self: *Self, original: []i16, newLength: i32) []i16 {
-        const copy: []i16 = array_N66614: { const array_N66614_array = allocator.alloc(i16, @intCast(newLength)) catch unreachable; @memset(array_N66614_array, 0); break :array_N66614 array_N66614_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []i16 = array_N66614: { const array_N66614_array = Inheritance.allocateArray(i16, @intCast(newLength)) catch unreachable; @memset(array_N66614_array, 0); break :array_N66614 array_N66614_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOfint(self: *Self, original: []i32, newLength: i32) []i32 {
-        const copy: []i32 = array_N66853: { const array_N66853_array = allocator.alloc(i32, @intCast(newLength)) catch unreachable; @memset(array_N66853_array, 0); break :array_N66853 array_N66853_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []i32 = array_N66853: { const array_N66853_array = Inheritance.allocateArray(i32, @intCast(newLength)) catch unreachable; @memset(array_N66853_array, 0); break :array_N66853 array_N66853_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOflong(self: *Self, original: []i64, newLength: i32) []i64 {
-        const copy: []i64 = array_N67106: { const array_N67106_array = allocator.alloc(i64, @intCast(newLength)) catch unreachable; @memset(array_N67106_array, 0); break :array_N67106 array_N67106_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []i64 = array_N67106: { const array_N67106_array = Inheritance.allocateArray(i64, @intCast(newLength)) catch unreachable; @memset(array_N67106_array, 0); break :array_N67106 array_N67106_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOfchar(self: *Self, original: []u16, newLength: i32) []u16 {
-        const copy: []u16 = array_N67359: { const array_N67359_array = allocator.alloc(u16, @intCast(newLength)) catch unreachable; @memset(array_N67359_array, 0); break :array_N67359 array_N67359_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []u16 = array_N67359: { const array_N67359_array = Inheritance.allocateArray(u16, @intCast(newLength)) catch unreachable; @memset(array_N67359_array, 0); break :array_N67359 array_N67359_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOffloat(self: *Self, original: []f32, newLength: i32) []f32 {
-        const copy: []f32 = array_N67612: { const array_N67612_array = allocator.alloc(f32, @intCast(newLength)) catch unreachable; @memset(array_N67612_array, 0.0); break :array_N67612 array_N67612_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []f32 = array_N67612: { const array_N67612_array = Inheritance.allocateArray(f32, @intCast(newLength)) catch unreachable; @memset(array_N67612_array, 0.0); break :array_N67612 array_N67612_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOfdouble(self: *Self, original: []f64, newLength: i32) []f64 {
-        const copy: []f64 = array_N67865: { const array_N67865_array = allocator.alloc(f64, @intCast(newLength)) catch unreachable; @memset(array_N67865_array, 0.0); break :array_N67865 array_N67865_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []f64 = array_N67865: { const array_N67865_array = Inheritance.allocateArray(f64, @intCast(newLength)) catch unreachable; @memset(array_N67865_array, 0.0); break :array_N67865 array_N67865_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     
 
     pub fn copyOfboolean(self: *Self, original: []bool, newLength: i32) []bool {
-        const copy: []bool = array_N68118: { const array_N68118_array = allocator.alloc(bool, @intCast(newLength)) catch unreachable; @memset(array_N68118_array, false); break :array_N68118 array_N68118_array; };
-        _ = @memmove(copy[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))], original[@intCast(0)..@intCast(0 + Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }))]);
+        const copy: []bool = array_N68118: { const array_N68118_array = Inheritance.allocateArray(bool, @intCast(newLength)) catch unreachable; @memset(array_N68118_array, false); break :array_N68118 array_N68118_array; };
+        _ = Inheritance.arraycopy(original, 0, copy, 0, Inheritance.call(self.mathUtil.?, "min", .{ @as(i32, @intCast(original.len)), newLength }));
         return copy;
     }
     

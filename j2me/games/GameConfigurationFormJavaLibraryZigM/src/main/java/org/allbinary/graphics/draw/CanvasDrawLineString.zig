@@ -28,7 +28,9 @@ const DrawStringUtil = @import("org/allbinary/graphics/draw/DrawStringUtil.zig")
 pub const CanvasDrawLineString = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.draw.CanvasDrawLineString";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ UpdateMyFontInterface };
+    jdynamic: ?Object = null,
     drawStringUtil: ?*DrawStringUtil = null,
     myFontProcessor: ?*MyFontProcessor = null,
     x: i32 = 0,
@@ -85,15 +87,15 @@ pub const CanvasDrawLineString = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics, string: ?*String, line: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
-        _ = Inheritance.call(self.drawStringUtil.?, "drawCenterString", .{ graphics, string, 0, string.?.length(), self.x, self.y + (line * self.fontHeight) });
+        _ = Inheritance.call(self.drawStringUtil.?, "drawCenterString", .{ graphics, string, 0, Inheritance.call(string.?, "length", .{  }), self.x, self.y + (line * self.fontHeight) });
     }
 };
 

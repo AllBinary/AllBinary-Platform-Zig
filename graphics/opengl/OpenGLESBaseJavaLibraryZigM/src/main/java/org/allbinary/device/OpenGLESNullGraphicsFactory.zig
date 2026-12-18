@@ -11,6 +11,8 @@ const OpenGLESGraphics = @import("org/allbinary/device/OpenGLESGraphics.zig").Op
 pub const OpenGLESNullGraphicsFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.device.OpenGLESNullGraphicsFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLESGraphics = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

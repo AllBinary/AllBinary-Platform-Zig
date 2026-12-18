@@ -22,11 +22,13 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const HealthVectorData = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.ag.game.vector.HealthVectorData";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var points: [][][]i32 = &.{};
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        points = @constCast(&[_][][]i32{ @constCast(&[_][]i32{ @constCast(&[_]i32{ 2, 1 })[0..], @constCast(&[_]i32{ 3, 2 })[0..], @constCast(&[_]i32{ 3, 2 })[0..], @constCast(&[_]i32{ 4, 1 })[0..], @constCast(&[_]i32{ 4, 1 })[0..], @constCast(&[_]i32{ 5, 1 })[0..], @constCast(&[_]i32{ 5, 1 })[0..], @constCast(&[_]i32{ 6, 2 })[0..], @constCast(&[_]i32{ 6, 2 })[0..], @constCast(&[_]i32{ 6, 3 })[0..], @constCast(&[_]i32{ 6, 3 })[0..], @constCast(&[_]i32{ 3, 6 })[0..], @constCast(&[_]i32{ 3, 6 })[0..], @constCast(&[_]i32{ 0, 3 })[0..], @constCast(&[_]i32{ 0, 3 })[0..], @constCast(&[_]i32{ 0, 2 })[0..], @constCast(&[_]i32{ 0, 2 })[0..], @constCast(&[_]i32{ 1, 1 })[0..], @constCast(&[_]i32{ 1, 1 })[0..], @constCast(&[_]i32{ 2, 1 })[0..], @constCast(&[_]i32{ 1000, 1000 })[0..] })[0..] })[0..];
+        points = (allocator.dupe([][]i32, &[_][][]i32{ (allocator.dupe([]i32, &[_][]i32{ (allocator.dupe(i32, &[_]i32{ 2, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 3, 2 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 3, 2 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 4, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 4, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 5, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 5, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 6, 2 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 6, 2 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 6, 3 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 6, 3 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 3, 6 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 3, 6 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 0, 3 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 0, 3 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 0, 2 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 0, 2 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 1, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 1, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 2, 1 }) catch unreachable), (allocator.dupe(i32, &[_]i32{ 1000, 1000 }) catch unreachable) }) catch unreachable) }) catch unreachable);
     }
 
     var jclinit_state: u8 = 0;

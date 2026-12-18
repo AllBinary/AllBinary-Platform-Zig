@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const AvianUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.AvianUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

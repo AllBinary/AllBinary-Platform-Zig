@@ -27,7 +27,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const NullAllBinaryGameCanvas = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.NullAllBinaryGameCanvas";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ AllBinaryGameCanvasInterface };
+    jdynamic: ?Object = null,
     // Implements AllBinaryGameCanvasInterface
     pub var NULL_ALLBINARY_GAME_CANVAS: ?*NullAllBinaryGameCanvas = null;
 

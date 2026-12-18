@@ -28,6 +28,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const BasicDirectionAIHelper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ai.path.BasicDirectionAIHelper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     angleInfo: ?*AngleInfo = null,
 
@@ -56,8 +58,8 @@ pub const BasicDirectionAIHelper = struct {
 
     pub fn turnAI(self: *Self, frame: i32) i32 {
         var keyDirection: i32 = -1;
-        const directionAngle: i32 = Inheritance.call(self.angleInfo.?.getAngleIncrementInfo().?, "getFrameAngle", .{ frame });
-        const angle: i16 = self.angleInfo.?.getAngle();
+        const directionAngle: i32 = Inheritance.call(Inheritance.call(self.angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getFrameAngle", .{ frame });
+        const angle: i16 = Inheritance.call(self.angleInfo.?, "getAngle", .{  });
         const degrees: i32 = Inheritance.abs(directionAngle - Inheritance.number(i32, angle));
         if (degrees < 180) {
             if (Inheritance.number(i32, angle) > directionAngle) {
@@ -77,9 +79,9 @@ pub const BasicDirectionAIHelper = struct {
     
 
     pub fn getAIKeyPressed(self: *Self, frame: ?*Integer) i32 {
-        const angle: i16 = Inheritance.number(i16, Inheritance.call(self.angleInfo.?.getAngleIncrementInfo().?, "getFrameAngle", .{ frame.?.intValue() }));
-        if (self.angleInfo.?.getAngle() != angle) {
-            return Inheritance.call(self, "turnAI", .{ frame.?.intValue() });
+        const angle: i16 = Inheritance.number(i16, Inheritance.call(Inheritance.call(self.angleInfo.?, "getAngleIncrementInfo", .{  }).?, "getFrameAngle", .{ Inheritance.call(frame.?, "intValue", .{  }) }));
+        if (Inheritance.call(self.angleInfo.?, "getAngle", .{  }) != angle) {
+            return Inheritance.call(self, "turnAI", .{ Inheritance.call(frame.?, "intValue", .{  }) });
         } else {
             return (jclinit_N66617: { Inheritance.clinit(Canvas); break :jclinit_N66617 Inheritance.Declaring(Canvas, "UP").UP; });
         }
@@ -88,7 +90,7 @@ pub const BasicDirectionAIHelper = struct {
 
     pub fn getAIKeyPressedFromDirection(self: *Self, geographicMapDirectionData: ?*Direction) i32 {
         var keyDirection: i32 = -1;
-        const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, self.angleInfo.?.getAngleIncrementInfo());
+        const angleIncrementInfo: ?*AngleIncrementInfo = Inheritance.upcast(?*AngleIncrementInfo, Inheritance.call(self.angleInfo.?, "getAngleIncrementInfo", .{  }));
         const directionFactory: ?*DirectionFactory = Inheritance.upcast(?*DirectionFactory, DirectionFactory.getInstance());
         if (Object.same(geographicMapDirectionData, Inheritance.fieldPointer(directionFactory.?, "DOWN").*)) {
             keyDirection = Inheritance.call(self, "getAIKeyPressed", .{ Inheritance.fieldPointer(angleIncrementInfo.?, "DOWN_FRAME").* });

@@ -84,7 +84,7 @@ pub const CaptionAnimationHelper = struct {
         _ = Inheritance.call(self.textAnimation.?, "setBasicColorP", .{ basicColor });
         _ = Inheritance.call(self.textAnimation.?, "setText", .{ message });
         self.animation = self.captionAnimation;
-        _ = self.timeHelper.?.setStartTimeTNT();
+        _ = Inheritance.call(self.timeHelper.?, "setStartTimeTNT", .{  });
     }
     
 

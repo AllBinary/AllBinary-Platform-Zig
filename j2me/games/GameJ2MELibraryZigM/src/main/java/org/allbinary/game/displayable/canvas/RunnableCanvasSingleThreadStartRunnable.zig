@@ -56,7 +56,7 @@ pub const RunnableCanvasSingleThreadStartRunnable = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.receiver(self.runnableCanvas.?, "run").run();
+            _ = Inheritance.call(self.runnableCanvas.?, "run", .{  });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -66,7 +66,7 @@ pub const RunnableCanvasSingleThreadStartRunnable = struct {
 
     // throws Exception
     pub fn processLoopSleep(self: *Self) void {
-        _ = Inheritance.receiver(self.runnableCanvas.?, "processLoopSleep").processLoopSleep();
+        _ = Inheritance.call(self.runnableCanvas.?, "processLoopSleep", .{  });
     }
 };
 

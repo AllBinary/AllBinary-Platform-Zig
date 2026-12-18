@@ -23,6 +23,8 @@ const MotionGestureConfiguration = @import("org/allbinary/input/motion/gesture/c
 pub const MotionGestureConfigurationFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.gesture.configuration.MotionGestureConfigurationFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var config: ?*MotionGestureConfiguration = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

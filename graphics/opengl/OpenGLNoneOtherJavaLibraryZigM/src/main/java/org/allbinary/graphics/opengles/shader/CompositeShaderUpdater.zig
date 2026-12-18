@@ -34,7 +34,7 @@ pub const CompositeShaderUpdater = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.receiverOf(StringUtil.getInstance().?, "getArrayInstance").getArrayInstance(), Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").* });
+        instanceC = Inheritance.callStatic(CompositeShaderUpdater, "create4", .{ Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), Inheritance.call(StringUtil.getInstance().?, "getArrayInstance", .{  }), Inheritance.fieldPointer(NullUtil.getInstance().?, "NULL_INT_ARRAY").* });
     }
 
     var jclinit_state: u8 = 0;

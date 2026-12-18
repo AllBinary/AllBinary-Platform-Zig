@@ -57,8 +57,8 @@ pub const LockablePaintable = struct {
     
 
     pub fn paint(self: *Self, graphics: ?*Graphics, currentIndex: i32, x: i32, y: i32) void {
-        if (Inheritance.receiverOf(LockedUtil.getInstance().?, "isLocked").isLocked() and currentIndex >= self.getLockedIndex()) {
-            _ = Inheritance.call(self.getAnimation().?, "paintXY", .{ graphics, x, y });
+        if (Inheritance.call(LockedUtil.getInstance().?, "isLocked", .{  }) and currentIndex >= Inheritance.call(self, "getLockedIndex", .{  })) {
+            _ = Inheritance.call(Inheritance.call(self, "getAnimation", .{  }).?, "paintXY", .{ graphics, x, y });
         }
     }
     

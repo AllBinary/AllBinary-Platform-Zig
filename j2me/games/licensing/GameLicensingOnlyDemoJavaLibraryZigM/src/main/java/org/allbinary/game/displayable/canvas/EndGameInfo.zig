@@ -25,6 +25,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const EndGameInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.EndGameInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NORMAL_GAME_OVER_WIN: ?*String = null,
     TEASER_DEMO_GAME_END_LAST_LEVEL: ?*String = null,
     TEASER_DEMO_GAME_END: ?*String = null,
@@ -55,7 +57,7 @@ pub const EndGameInfo = struct {
 
     pub fn update(self: *Self, gameInfo: ?*GameInfo, myCanvas: ?*MyCanvas) void {
         _ = myCanvas;
-        if (gameInfo.?.isLastLevel()) {
+        if (Inheritance.call(gameInfo.?, "isLastLevel", .{  })) {
             _ = Inheritance.call(self, "setWinStr", .{ self.TEASER_DEMO_GAME_END_LAST_LEVEL });
             _ = Inheritance.call(self, "setGameOverStr", .{ self.TEASER_DEMO_GAME_END_LAST_LEVEL });
         } else {

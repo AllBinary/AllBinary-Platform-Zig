@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const PrimitiveFloatUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.math.PrimitiveFloatUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {
@@ -38,7 +40,7 @@ pub const PrimitiveFloatUtil = struct {
     
 
     pub fn getArrayInstance() []f32 {
-        return array_N65609: { const array_N65609_array = allocator.alloc(f32, @intCast(0)) catch unreachable; @memset(array_N65609_array, 0.0); break :array_N65609 array_N65609_array; };
+        return array_N65609: { const array_N65609_array = Inheritance.allocateArray(f32, @intCast(0)) catch unreachable; @memset(array_N65609_array, 0.0); break :array_N65609 array_N65609_array; };
     }
 };
 

@@ -23,12 +23,14 @@ const Image = @import("javax/microedition/lcdui/Image.zig").Image;
 pub const NullImage = struct {
     const Self = @This();
     pub const java_name = "javax.microedition.lcdui.NullImage";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var NULL_IMAGE_ARRAY: []?*Image = &.{};
     pub var NULL_IMAGE: ?*Image = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_IMAGE_ARRAY = array_N65602: { const array_N65602_array = allocator.alloc(?*Image, @intCast(0)) catch unreachable; @memset(array_N65602_array, null); break :array_N65602 array_N65602_array; };
+        NULL_IMAGE_ARRAY = array_N65602: { const array_N65602_array = Inheritance.allocateArray(?*Image, @intCast(0)) catch unreachable; @memset(array_N65602_array, null); break :array_N65602 array_N65602_array; };
         NULL_IMAGE = Image.create();
     }
 

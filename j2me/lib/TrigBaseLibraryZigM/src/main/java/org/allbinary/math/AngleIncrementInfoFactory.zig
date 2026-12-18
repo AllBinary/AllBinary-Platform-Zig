@@ -24,6 +24,8 @@ const AngleIncrementInfo = @import("org/allbinary/math/AngleIncrementInfo.zig").
 pub const AngleIncrementInfoFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.math.AngleIncrementInfoFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     angleIncrementInfo: []?*AngleIncrementInfo = &.{},
     var instance: ?*AngleIncrementInfoFactory = null;
 
@@ -49,7 +51,7 @@ pub const AngleIncrementInfoFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.angleIncrementInfo = array_N65698: { const array_N65698_array = allocator.alloc(?*AngleIncrementInfo, @intCast(Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*))) catch unreachable; @memset(array_N65698_array, null); break :array_N65698 array_N65698_array; };
+        this.angleIncrementInfo = array_N65698: { const array_N65698_array = Inheritance.allocateArray(?*AngleIncrementInfo, @intCast(Inheritance.number(i32, Inheritance.fieldPointer(AngleFactory.getInstance().?, "TOTAL_ANGLE").*))) catch unreachable; @memset(array_N65698_array, null); break :array_N65698 array_N65698_array; };
     }
 
     pub fn create() *Self {

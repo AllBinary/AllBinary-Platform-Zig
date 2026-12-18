@@ -53,7 +53,7 @@ pub const SpriteFactoryInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .createSpriteFn = Methods.createSprite };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .createSpriteFn = Methods.createSprite };
         return this;
     }
 };

@@ -52,8 +52,8 @@ pub const DemoCanvasBasicStartInputProcessor = struct {
 
     // throws Exception
     pub fn processInputList(self: *Self) i32 {
-        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiver(self, "getGameKeyEventList").getGameKeyEventList());
-        const size: i32 = list.?.size();
+        const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(self, "getGameKeyEventList", .{  }));
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         var gameKeyEvent: ?*GameKeyEvent = null;
         {
             var index: i32 = 0;
@@ -62,7 +62,7 @@ pub const DemoCanvasBasicStartInputProcessor = struct {
             _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Start GameKey: ") }).?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ gameKeyEvent }) }))), self, Inheritance.fieldPointer(GameInputStrings.getInstance().?, "PROCESS_INPUT").* });
             }
         }
-        _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getCanvas").getCanvas().?, "getCustomCommandListener").getCustomCommandListener().?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "START_COMMAND").*, (jclinit_N66353: { Inheritance.clinit(NullCanvas); break :jclinit_N66353 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
+        _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getCanvas", .{  }).?, "getCustomCommandListener", .{  }).?, "commandAction", .{ Inheritance.fieldPointer(GameCommandsFactory.getInstance().?, "START_COMMAND").*, (jclinit_N66353: { Inheritance.clinit(NullCanvas); break :jclinit_N66353 Inheritance.Declaring(NullCanvas, "NULL_CANVAS").NULL_CANVAS; }) });
         return size;
     }
 };

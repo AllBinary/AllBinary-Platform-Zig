@@ -56,11 +56,11 @@ pub const ScreenListenerInterface = struct {
             }
             fn onFullScreenDisplay(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "onFullScreenDisplay").onFullScreenDisplay();
+                return Inheritance.call(implementation, "onFullScreenDisplay", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .onFullScreenFn = Methods.onFullScreen, .onFullScreenDisplayFn = Methods.onFullScreenDisplay };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .onFullScreenFn = Methods.onFullScreen, .onFullScreenDisplayFn = Methods.onFullScreenDisplay };
         return this;
     }
 };

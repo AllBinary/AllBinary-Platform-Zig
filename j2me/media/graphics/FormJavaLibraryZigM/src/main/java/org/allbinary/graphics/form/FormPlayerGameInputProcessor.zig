@@ -53,7 +53,7 @@ pub const FormPlayerGameInputProcessor = struct {
 
     // throws Exception
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiverOf(Inheritance.receiver(self.playerGameInputCompositeInterface.?, "getPlayerGameInput").getPlayerGameInput().?, "update").update();
+        _ = Inheritance.call(Inheritance.call(self.playerGameInputCompositeInterface.?, "getPlayerGameInput", .{  }).?, "update", .{  });
     }
 };
 

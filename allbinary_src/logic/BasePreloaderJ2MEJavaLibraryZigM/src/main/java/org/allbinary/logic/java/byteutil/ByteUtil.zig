@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const ByteUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.java.byteutil.ByteUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ByteUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -68,7 +70,7 @@ pub const ByteUtil = struct {
 
     pub fn xor(self: *Self, array: []i8, mask: i8) []i8 {
         _ = &self;
-        const bytes: []i8 = array_N65737: { const array_N65737_array = allocator.alloc(i8, @intCast(@as(i32, @intCast(array.len)))) catch unreachable; @memset(array_N65737_array, 0); break :array_N65737 array_N65737_array; };
+        const bytes: []i8 = array_N65737: { const array_N65737_array = Inheritance.allocateArray(i8, @intCast(@as(i32, @intCast(array.len)))) catch unreachable; @memset(array_N65737_array, 0); break :array_N65737 array_N65737_array; };
         const size: i32 = @as(i32, @intCast(array.len));
         var index: i32 = 0;
         var currentByte: i8 = 0;
@@ -83,7 +85,7 @@ pub const ByteUtil = struct {
 
     pub fn not(self: *Self, array: []i8) []i8 {
         _ = &self;
-        const bytes: []i8 = array_N66146: { const array_N66146_array = allocator.alloc(i8, @intCast(@as(i32, @intCast(array.len)))) catch unreachable; @memset(array_N66146_array, 0); break :array_N66146 array_N66146_array; };
+        const bytes: []i8 = array_N66146: { const array_N66146_array = Inheritance.allocateArray(i8, @intCast(@as(i32, @intCast(array.len)))) catch unreachable; @memset(array_N66146_array, 0); break :array_N66146 array_N66146_array; };
         const size: i32 = @as(i32, @intCast(array.len));
         var index: i32 = 0;
         while (index < size) {

@@ -26,7 +26,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const ArtificialIntelligenceFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.ai.ArtificialIntelligenceFactory";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ ArtificialIntelligenceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceFactoryInterface
 
     pub fn create() *Self {

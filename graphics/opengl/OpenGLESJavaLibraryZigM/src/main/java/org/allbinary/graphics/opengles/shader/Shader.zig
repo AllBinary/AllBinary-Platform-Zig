@@ -25,6 +25,8 @@ const BasicArrayListUtil = @import("org/allbinary/util/BasicArrayListUtil.zig").
 pub const Shader = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.shader.Shader";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     shaderName: ?*String = null,
     shaderStringList: ?*BasicArrayList = null,
     shaderAsString: ?*String = null,
@@ -32,7 +34,7 @@ pub const Shader = struct {
 
     fn initFields(this: *Self) void {
         this.shaderName = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
-        this.shaderStringList = Inheritance.upcast(?*BasicArrayList, Inheritance.receiverOf(BasicArrayListUtil.getInstance().?, "getImmutableInstance").getImmutableInstance());
+        this.shaderStringList = Inheritance.upcast(?*BasicArrayList, Inheritance.call(BasicArrayListUtil.getInstance().?, "getImmutableInstance", .{  }));
         this.shaderAsString = Inheritance.upcast(?*String, Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*);
         this.shaderHandle = 0;
     }

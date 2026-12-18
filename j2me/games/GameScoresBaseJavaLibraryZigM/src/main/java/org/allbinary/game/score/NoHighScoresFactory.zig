@@ -58,7 +58,7 @@ pub const NoHighScoresFactory = struct {
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.NO_HIGH_SCORES = array_N65827: { const array_N65827_array = allocator.alloc(?*HighScores, @intCast(0)) catch unreachable; @memset(array_N65827_array, null); break :array_N65827 array_N65827_array; };
+        this.NO_HIGH_SCORES = array_N65827: { const array_N65827_array = Inheritance.allocateArray(?*HighScores, @intCast(0)) catch unreachable; @memset(array_N65827_array, null); break :array_N65827 array_N65827_array; };
     }
     
 

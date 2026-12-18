@@ -39,6 +39,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RTSLayerCostAnimation = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.item.RTSLayerCostAnimation";
+    pub const java_interfaces = .{ TechEventListenerInterface, UpdateMyFontInterface };
     base: Animation = undefined,
     logUtil: ?*LogUtil = null,
     primitiveLongUtil: ?*PrimitiveLongUtil = null,
@@ -81,14 +82,14 @@ pub const RTSLayerCostAnimation = struct {
         this.initFields();
         this.image = image;
         this.layerInterfaceFactoryInterface = layerInterfaceFactoryInterface;
-        _ = this.update();
+        _ = Inheritance.call(this, "update", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.adjustedCostX = Inheritance.call(font.?, "stringWidth", .{ self.DOLLAR });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
@@ -103,7 +104,7 @@ pub const RTSLayerCostAnimation = struct {
     pub fn onTechEvent(self: *Self, event: ?*AllBinaryEventObject) void {
         _ = event;
         { // try
-            _ = self.update();
+            _ = Inheritance.call(self, "update", .{  });
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
@@ -114,15 +115,15 @@ pub const RTSLayerCostAnimation = struct {
     // throws Exception
     pub fn update(self: *Self) void {
         self.len = 0;
-        self.costString = Inheritance.upcast(@TypeOf(self.costString), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ Inheritance.receiver(self.layerInterfaceFactoryInterface.?, "getCost").getCost() }));
-        self.len = self.primitiveLongUtil.?.getCurrentTotalDigits();
+        self.costString = Inheritance.upcast(@TypeOf(self.costString), Inheritance.call(self.primitiveLongUtil.?, "getCharArray", .{ Inheritance.call(self.layerInterfaceFactoryInterface.?, "getCost", .{  }) }));
+        self.len = Inheritance.call(self.primitiveLongUtil.?, "getCurrentTotalDigits", .{  });
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
         _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
         _ = Inheritance.callSuper(&self.base, "paintXY", .{ graphics, x, y });
-        const adjustedCostY: i32 = Inheritance.arithmetic(.subtract, self.image.?.getHeight(), self.fontHeight);
+        const adjustedCostY: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(self.image.?, "getHeight", .{  }), self.fontHeight);
         const xa: i32 = x + 2;
         _ = Inheritance.call(graphics.?, "drawString", .{ self.DOLLAR, xa, y + adjustedCostY, 0 });
         _ = Inheritance.call(graphics.?, "drawChars", .{ self.costString, 0, self.len, x + self.adjustedCostX, y + adjustedCostY, 0 });

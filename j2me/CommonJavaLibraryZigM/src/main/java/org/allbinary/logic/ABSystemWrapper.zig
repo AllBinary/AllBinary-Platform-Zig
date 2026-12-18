@@ -24,6 +24,8 @@ const System = @import("java/lang/System.zig").System;
 pub const ABSystemWrapper = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.ABSystemWrapper";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*ABSystemWrapper = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -69,7 +71,7 @@ pub const ABSystemWrapper = struct {
 
     pub fn arraycopy(self: *Self, src: anytype, srcPos: i32, dest: anytype, destPos: i32, length: i32) void {
         _ = &self;
-        _ = @memmove(dest[@intCast(destPos)..@intCast(destPos + length)], src[@intCast(srcPos)..@intCast(srcPos + length)]);
+        _ = Inheritance.arraycopy(src, srcPos, dest, destPos, length);
     }
     
 

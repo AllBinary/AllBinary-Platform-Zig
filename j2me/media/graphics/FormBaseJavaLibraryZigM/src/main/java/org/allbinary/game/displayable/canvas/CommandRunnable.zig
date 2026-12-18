@@ -30,7 +30,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CommandRunnable = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.CommandRunnable";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Runnable };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     commandFormInputProcessor: ?*CommandFormInputProcessor = null,
@@ -64,8 +66,8 @@ pub const CommandRunnable = struct {
     pub fn run(self: *Self) void {
         { // try
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "START_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
-            const canvas: ?*MyCanvas = Inheritance.upcast(?*MyCanvas, Inheritance.receiver(self.commandFormInputProcessor.?, "getCanvas").getCanvas());
-            const commandListener: ?*CommandListener = Inheritance.upcast(?*CommandListener, Inheritance.receiver(canvas.?, "getCustomCommandListener").getCustomCommandListener());
+            const canvas: ?*MyCanvas = Inheritance.upcast(?*MyCanvas, Inheritance.call(self.commandFormInputProcessor.?, "getCanvas", .{  }));
+            const commandListener: ?*CommandListener = Inheritance.upcast(?*CommandListener, Inheritance.call(canvas.?, "getCustomCommandListener", .{  }));
             _ = Inheritance.call(commandListener.?, "commandAction", .{ self.command, canvas });
             _ = Inheritance.call(self.logUtil.?, "putF", .{ Inheritance.fieldPointer(self.commonStrings.?, "END_RUNNABLE").*, self, Inheritance.fieldPointer(self.commonStrings.?, "RUN").* });
         }

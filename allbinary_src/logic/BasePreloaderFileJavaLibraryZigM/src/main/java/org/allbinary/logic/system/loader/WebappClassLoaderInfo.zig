@@ -24,6 +24,8 @@ const ClassLoader = @import("java/lang/ClassLoader.zig").ClassLoader;
 pub const WebappClassLoaderInfo = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.loader.WebappClassLoaderInfo";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var classLoader: ?Object = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

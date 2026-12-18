@@ -23,6 +23,8 @@ const BasicVelocityProperties = @import("org/allbinary/game/physics/velocity/Bas
 pub const VelocityBehaviorBase = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.physics.velocity.VelocityBehaviorBase";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

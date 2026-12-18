@@ -16,6 +16,8 @@ const LockableFeature = @import("org/allbinary/logic/system/security/licensing/L
 pub const InApplicationPurchaseFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*InApplicationPurchaseFactory = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

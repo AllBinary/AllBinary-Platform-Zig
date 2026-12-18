@@ -119,7 +119,7 @@ pub const LayerPlacer = struct {
             const y: i32 = -height;
             return Inheritance.upcast(?*GPoint, Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("PlacementType Not Recognized") }; break :exception error.Exception; }});
+            std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("PlacementType Not Recognized"))});
         }
     }
 };

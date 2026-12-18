@@ -26,6 +26,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const RaceTrackPickupLayerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.pickup.RaceTrackPickupLayerFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ AllBinaryLayerFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements AllBinaryLayerFactoryInterface
 
     pub fn create() *Self {

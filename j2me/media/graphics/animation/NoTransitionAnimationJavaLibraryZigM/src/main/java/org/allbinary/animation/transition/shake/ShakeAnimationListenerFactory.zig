@@ -24,6 +24,8 @@ const ShakeAnimationListener = @import("org/allbinary/animation/transition/shake
 pub const ShakeAnimationListenerFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.animation.transition.shake.ShakeAnimationListenerFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;

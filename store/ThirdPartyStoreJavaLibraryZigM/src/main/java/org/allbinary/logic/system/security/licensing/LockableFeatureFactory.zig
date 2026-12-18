@@ -24,6 +24,8 @@ const BasicArrayListD = @import("org/allbinary/util/BasicArrayListD.zig").BasicA
 pub const LockableFeatureFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.system.security.licensing.LockableFeatureFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     list: ?*BasicArrayList = null,
     var instance: ?*LockableFeatureFactory = null;
 

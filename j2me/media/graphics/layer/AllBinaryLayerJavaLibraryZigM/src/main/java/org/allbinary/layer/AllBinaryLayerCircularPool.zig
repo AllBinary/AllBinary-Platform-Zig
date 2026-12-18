@@ -47,11 +47,11 @@ pub const AllBinaryLayerCircularPool = struct {
     // throws Exception
     pub fn initAllBinaryLayerCircularPool(self: *Self, allbinaryLayerFactoryInterface: ?*AllBinaryLayerFactoryInterface, total: i32) void {
         Inheritance.fieldPointer(self, "circularIndexUtil").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "circularIndexUtil").*), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ total }));
-        Inheritance.fieldPointer(self, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "OBJECT_ARRAY").*), array_N65740: { const array_N65740_array = allocator.alloc(?Object, @intCast(total)) catch unreachable; @memset(array_N65740_array, null); break :array_N65740 array_N65740_array; });
+        Inheritance.fieldPointer(self, "OBJECT_ARRAY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "OBJECT_ARRAY").*), array_N65740: { const array_N65740_array = Inheritance.allocateArray(?Object, @intCast(total)) catch unreachable; @memset(array_N65740_array, null); break :array_N65740 array_N65740_array; });
         {
             var localIndex: i32 = 0;
             while (localIndex < total) : (localIndex += 1) {
-            Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(localIndex)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(localIndex)]), allbinaryLayerFactoryInterface.?.getInstance());
+            Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(localIndex)] = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "OBJECT_ARRAY").*[@intCast(localIndex)]), Inheritance.call(allbinaryLayerFactoryInterface.?, "getInstance", .{  }));
             }
         }
     }

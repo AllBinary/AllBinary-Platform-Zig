@@ -59,19 +59,19 @@ pub const PriorityRunnable = struct {
             }
             fn getPriority(interface_pointer: *anyopaque) i32 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getPriority").getPriority();
+                return Inheritance.call(implementation, "getPriority", .{  });
             }
             fn isDone(interface_pointer: *anyopaque) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "isDone").isDone();
+                return Inheritance.call(implementation, "isDone", .{  });
             }
             fn reset(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "reset").reset();
+                return Inheritance.call(implementation, "reset", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = Runnable.of(object).?.*, .toStringFn = Methods.toString, .getPriorityFn = Methods.getPriority, .isDoneFn = Methods.isDone, .resetFn = Methods.reset };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = Runnable.of(object).?.*, .toStringFn = Methods.toString, .getPriorityFn = Methods.getPriority, .isDoneFn = Methods.isDone, .resetFn = Methods.reset };
         return this;
     }
 };

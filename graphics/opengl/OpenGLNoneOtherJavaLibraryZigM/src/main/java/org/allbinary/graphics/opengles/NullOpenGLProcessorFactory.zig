@@ -11,6 +11,8 @@ const OpenGLProcessor = @import("org/allbinary/graphics/opengles/OpenGLProcessor
 pub const NullOpenGLProcessorFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.opengles.NullOpenGLProcessorFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*OpenGLProcessor = null;
 
     // Static fields with runtime initializers: call staticInit once at startup

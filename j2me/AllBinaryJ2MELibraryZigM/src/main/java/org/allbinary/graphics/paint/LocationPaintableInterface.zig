@@ -52,7 +52,7 @@ pub const LocationPaintableInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .paintXYFn = Methods.paintXY };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .paintXYFn = Methods.paintXY };
         return this;
     }
 };

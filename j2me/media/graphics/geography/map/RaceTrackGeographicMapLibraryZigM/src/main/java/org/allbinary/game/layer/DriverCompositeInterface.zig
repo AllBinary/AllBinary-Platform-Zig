@@ -48,11 +48,11 @@ pub const DriverCompositeInterface = struct {
             }
             fn getDriver(interface_pointer: *anyopaque) ?*Driver {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Driver, Inheritance.receiver(implementation, "getDriver").getDriver());
+                return Inheritance.upcast(?*Driver, Inheritance.call(implementation, "getDriver", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getDriverFn = Methods.getDriver };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getDriverFn = Methods.getDriver };
         return this;
     }
 };

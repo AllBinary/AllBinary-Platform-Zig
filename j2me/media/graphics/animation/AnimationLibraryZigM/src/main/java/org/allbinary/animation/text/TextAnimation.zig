@@ -77,11 +77,11 @@ pub const TextAnimation = struct {
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         const adjustedFontHeight: i32 = @as(i32, @intFromFloat(-(Inheritance.number(f64, @as(f64, @floatFromInt(self.fontHeight))) * 2.00)));
-        self.offsetY = (if (Inheritance.receiverOf(SWTJOGLProcessor.getInstance().?, "isJOGL").isJOGL()) adjustedFontHeight else 0);
-        _ = self.textChangeListener.?.onMeasure();
+        self.offsetY = (if (Inheritance.call(SWTJOGLProcessor.getInstance().?, "isJOGL", .{  })) adjustedFontHeight else 0);
+        _ = Inheritance.call(self.textChangeListener.?, "onMeasure", .{  });
         self.textChangeListener = Inheritance.upcast(@TypeOf(self.textChangeListener), TextChangeListener.getInstance());
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
@@ -100,7 +100,7 @@ pub const TextAnimation = struct {
     
 
     pub fn paintXYNoUpdate(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.receiver(self, "getBasicColorP").getBasicColorP(), Inheritance.receiver(self, "getColor").getColor() });
+        _ = Inheritance.call(Inheritance.fieldPointer(self, "basicSetColorUtil").*.?, "setBasicColorP3", .{ graphics, Inheritance.call(self, "getBasicColorP", .{  }), Inheritance.call(self, "getColor", .{  }) });
         const size: i32 = @as(i32, @intCast(self.textArrayP.len));
         {
             var index: i32 = 0;
@@ -119,7 +119,7 @@ pub const TextAnimation = struct {
 
     pub fn setText(self: *Self, text: ?*String) void {
         const list: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
-        if (text.?.length() > 0) {
+        if (Inheritance.call(text.?, "length", .{  }) > 0) {
             var index: i32 = 0;
             var startIndex: i32 = 0;
             var endIndex: i32 = 0;
@@ -128,7 +128,7 @@ pub const TextAnimation = struct {
                 index = text.?.indexOf2('\n', startIndex);
                 endIndex = index;
                 if (index < 0) {
-                    endIndex = text.?.length();
+                    endIndex = Inheritance.call(text.?, "length", .{  });
                 }
                 _ = Inheritance.call(list.?, "add", .{ text.?.substring2(startIndex, endIndex) });
                 if (index < 0) {
@@ -137,9 +137,9 @@ pub const TextAnimation = struct {
                 index += 1;
             }
         }
-        if (list.?.size() > 0) {
-            const textArray: []?*String = array_N68039: { const array_N68039_array = allocator.alloc(?*String, @intCast(list.?.size())) catch unreachable; @memset(array_N68039_array, null); break :array_N68039 array_N68039_array; };
-            const size: i32 = list.?.size();
+        if (Inheritance.call(list.?, "size", .{  }) > 0) {
+            const textArray: []?*String = array_N68039: { const array_N68039_array = Inheritance.allocateArray(?*String, @intCast(Inheritance.call(list.?, "size", .{  }))) catch unreachable; @memset(array_N68039_array, null); break :array_N68039 array_N68039_array; };
+            const size: i32 = Inheritance.call(list.?, "size", .{  });
             {
                 var index: i32 = 0;
                 while (index < size) : (index += 1) {

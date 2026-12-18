@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const AppletUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.AppletUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

@@ -27,7 +27,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const NullXmlRpcHandler = struct {
     const Self = @This();
     pub const java_name = "org.apache.xmlrpc.NullXmlRpcHandler";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ XmlRpcHandler };
+    jdynamic: ?Object = null,
     // Implements XmlRpcHandler
     pub var NULL_XML_RPC_HANDLER: ?*NullXmlRpcHandler = null;
 

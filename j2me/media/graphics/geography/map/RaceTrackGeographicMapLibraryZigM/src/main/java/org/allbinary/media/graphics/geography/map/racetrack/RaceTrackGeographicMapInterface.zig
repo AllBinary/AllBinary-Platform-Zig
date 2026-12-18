@@ -66,7 +66,7 @@ pub const RaceTrackGeographicMapInterface = struct {
             }
             fn getRaceTrackInfo(interface_pointer: *anyopaque) ?*RaceTrackInfo {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*RaceTrackInfo, Inheritance.receiver(implementation, "getRaceTrackInfo").getRaceTrackInfo());
+                return Inheritance.upcast(?*RaceTrackInfo, Inheritance.call(implementation, "getRaceTrackInfo", .{  }));
             }
             fn setRaceTrackInfo(interface_pointer: *anyopaque, aRaceTrackInfo: ?*RaceTrackInfo) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -74,7 +74,7 @@ pub const RaceTrackGeographicMapInterface = struct {
             }
             fn getRaceTrackData(interface_pointer: *anyopaque) ?*RaceTrackData {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*RaceTrackData, Inheritance.receiver(implementation, "getRaceTrackData").getRaceTrackData());
+                return Inheritance.upcast(?*RaceTrackData, Inheritance.call(implementation, "getRaceTrackData", .{  }));
             }
             fn setRaceTrackData(interface_pointer: *anyopaque, raceTrackData: ?*RaceTrackData) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -82,7 +82,7 @@ pub const RaceTrackGeographicMapInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = GeographicMapInterface.of(object).?.*, .toStringFn = Methods.toString, .getRaceTrackInfoFn = Methods.getRaceTrackInfo, .setRaceTrackInfoFn = Methods.setRaceTrackInfo, .getRaceTrackDataFn = Methods.getRaceTrackData, .setRaceTrackDataFn = Methods.setRaceTrackData };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = GeographicMapInterface.of(object).?.*, .toStringFn = Methods.toString, .getRaceTrackInfoFn = Methods.getRaceTrackInfo, .setRaceTrackInfoFn = Methods.setRaceTrackInfo, .getRaceTrackDataFn = Methods.getRaceTrackData, .setRaceTrackDataFn = Methods.setRaceTrackData };
         return this;
     }
 };

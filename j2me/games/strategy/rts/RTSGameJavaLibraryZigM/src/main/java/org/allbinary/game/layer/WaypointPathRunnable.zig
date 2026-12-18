@@ -55,14 +55,14 @@ pub const WaypointPathRunnable = struct {
 
     pub fn run(self: *Self) void {
         { // try
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper").getWaypointRunnableLogHelper().?, "start", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
-            const waypointBehavior: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointBehavior").getWaypointBehavior());
-            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getCurrentGeographicMapCellPosition").getCurrentGeographicMapCellPosition());
+            _ = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper", .{  }).?, "start", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
+            const waypointBehavior: ?*WaypointBehaviorBase = Inheritance.upcast(?*WaypointBehaviorBase, Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointBehavior", .{  }));
+            const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getCurrentGeographicMapCellPosition", .{  }));
             if (Object.isNull(geographicMapCellPosition)) {
-                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Should never be running here") }; break :exception error.Exception; }});
+                { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("Should never be running here"))}); return; }
             }
-            _ = Inheritance.call(waypointBehavior.?, "setWaypointPathsList", .{ Inheritance.call(Inheritance.receiverOf(Inheritance.receiverOf(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior").getWaypointBehavior().?, "getWaypoint").getWaypoint().?, "getPathsListRunnable", .{ geographicMapCellPosition }) });
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper").getWaypointRunnableLogHelper().?, "end", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
+            _ = Inheritance.call(waypointBehavior.?, "setWaypointPathsList", .{ Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "targetPathFindingLayer").*.?, "getWaypointBehavior", .{  }).?, "getWaypoint", .{  }).?, "getPathsListRunnable", .{ geographicMapCellPosition }) });
+            _ = Inheritance.call(Inheritance.call(Inheritance.fieldPointer(self, "pathFindingLayer").*.?, "getWaypointRunnableLogHelper", .{  }).?, "end", .{ Inheritance.fieldPointer(self, "pathFindingLayer").* });
             _ = (std.Io.sleep(std.Io.Threaded.global_single_threaded.io(), std.Io.Duration.fromMilliseconds(15 + (Inheritance.arithmetic(.multiply, Inheritance.fieldPointer(self, "priorityP").*, 2))), .awake) catch {});
         }
         // catch (Exception e):

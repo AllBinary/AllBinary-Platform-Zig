@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const CellPositionFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.CellPositionFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     NONE: ?*CellPosition = null,
     cellPositionArray: [][]?*CellPosition = &.{},
@@ -58,7 +60,7 @@ pub const CellPositionFactory = struct {
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
         this.NONE = Inheritance.callStatic(CellPosition, "create4", .{ -1, -1, -1, -1 });
-        this.cellPositionArray = array_N65864: { const array_N65864_array = allocator.alloc([]?*CellPosition, @intCast(0)) catch unreachable; for (array_N65864_array) |*array_N65864_row| { array_N65864_row.* = allocator.alloc(?*CellPosition, @intCast(0)) catch unreachable; @memset(array_N65864_row.*, null); } break :array_N65864 array_N65864_array; };
+        this.cellPositionArray = array_N65864: { const array_N65864_array = Inheritance.allocateArray([]?*CellPosition, @intCast(0)) catch unreachable; for (array_N65864_array) |*array_N65864_row| { array_N65864_row.* = Inheritance.allocateArray(?*CellPosition, @intCast(0)) catch unreachable; @memset(array_N65864_row.*, null); } break :array_N65864 array_N65864_array; };
         this.columns = 0;
         this.rows = 0;
     }
@@ -93,7 +95,7 @@ pub const CellPositionFactory = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" rows: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ rows });
         _ = Inheritance.call(self.logUtil.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, Inheritance.fieldPointer(commonStrings.?, "INIT").* });
-        self.cellPositionArray = Inheritance.upcast(@TypeOf(self.cellPositionArray), array_N66343: { const array_N66343_array = allocator.alloc([]?*CellPosition, @intCast(columns)) catch unreachable; for (array_N66343_array) |*array_N66343_row| { array_N66343_row.* = allocator.alloc(?*CellPosition, @intCast(rows)) catch unreachable; @memset(array_N66343_row.*, null); } break :array_N66343 array_N66343_array; });
+        self.cellPositionArray = Inheritance.upcast(@TypeOf(self.cellPositionArray), array_N66343: { const array_N66343_array = Inheritance.allocateArray([]?*CellPosition, @intCast(columns)) catch unreachable; for (array_N66343_array) |*array_N66343_row| { array_N66343_row.* = Inheritance.allocateArray(?*CellPosition, @intCast(rows)) catch unreachable; @memset(array_N66343_row.*, null); } break :array_N66343 array_N66343_array; });
         self.columns = columns;
         self.rows = rows;
         {
@@ -116,7 +118,7 @@ pub const CellPositionFactory = struct {
         }
         // catch (Exception e):
 //             const commonStrings: ?*CommonStrings = Inheritance.upcast(?*CommonStrings, CommonStrings.getInstance()); _ = commonStrings;
-//             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("columns: ") }).?, "appendint", .{ self.getColumns() }).?, "append", .{ String.literal(" rows: ") }).?, "appendint", .{ self.getRows() }).?, "append", .{ String.literal(" col: ") }).?, "appendint", .{ i_column }).?, "append", .{ String.literal(" row: ") }).?, "appendint", .{ i_row }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
+//             _ = Inheritance.call(self.logUtil.?, "put", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("columns: ") }).?, "appendint", .{ Inheritance.call(self, "getColumns", .{  }) }).?, "append", .{ String.literal(" rows: ") }).?, "appendint", .{ Inheritance.call(self, "getRows", .{  }) }).?, "append", .{ String.literal(" col: ") }).?, "appendint", .{ i_column }).?, "append", .{ String.literal(" row: ") }).?, "appendint", .{ i_row }))), self, Inheritance.fieldPointer(commonStrings.?, "GET_INSTANCE").*, e });
 //             return Inheritance.upcast(?*CellPosition, self.NONE);
     }
     

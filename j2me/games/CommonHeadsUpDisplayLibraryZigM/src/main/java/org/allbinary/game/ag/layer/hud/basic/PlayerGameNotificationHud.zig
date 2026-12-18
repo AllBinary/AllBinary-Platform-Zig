@@ -100,7 +100,7 @@ pub const PlayerGameNotificationHud = struct {
         this.initFields();
         this.circularIndexUtil = Inheritance.upcast(@TypeOf(this.circularIndexUtil), Inheritance.callStatic(CircularIndexUtil, "createInstance", .{ 0 }));
         const gameNotificationEventHandler: ?*GameNotificationEventHandler = Inheritance.upcast(?*GameNotificationEventHandler, GameNotificationEventHandler.getInstance());
-        _ = Inheritance.receiver(gameNotificationEventHandler.?, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(gameNotificationEventHandler.?, "removeAllListeners", .{  });
         _ = Inheritance.call(gameNotificationEventHandler.?, "addListenerInterface", .{ this });
         Inheritance.bindOverrides(this);
     }
@@ -109,9 +109,9 @@ pub const PlayerGameNotificationHud = struct {
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
         { // try
             _ = Inheritance.callSuper(&self.base, "updateMeasurement", .{ graphics });
-            const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+            const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
             self.width = Inheritance.call(font.?, "stringWidth", .{ self.string });
-            _ = self.processor.?.process();
+            _ = Inheritance.call(self.processor.?, "process", .{  });
             self.processor = Inheritance.upcast(@TypeOf(self.processor), Processor.getInstance());
         }
         // catch (Exception e):
@@ -130,13 +130,13 @@ pub const PlayerGameNotificationHud = struct {
     
 
     pub fn add(self: *Self, string: ?*String, seconds: ?*Integer, basicColor: ?*BasicColor, permanent: ?*Boolean) void {
-        if (permanent.?.booleanValue()) {
+        if (Inheritance.call(permanent.?, "booleanValue", .{  })) {
             if (!Object.same(self.lastString, string)) {
                 self.lastString = string;
                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ self.PERMANENT_GAME_NOTIFICATION }).?, "append", .{ string }))), self, Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "ADD").* });
             }
             _ = Inheritance.call(self.permanentGameNotification.?, "add", .{ string, seconds, basicColor });
-            _ = Inheritance.call(self.circularIndexUtil.?, "setSize", .{ self.permanentGameNotification.?.getSize() });
+            _ = Inheritance.call(self.circularIndexUtil.?, "setSize", .{ Inheritance.call(self.permanentGameNotification.?, "getSize", .{  }) });
         } else {
             _ = Inheritance.call(self.gameNotification.?, "add", .{ string, seconds, basicColor });
         }
@@ -146,16 +146,16 @@ pub const PlayerGameNotificationHud = struct {
     // throws Exception
     pub fn processTick(self: *Self) void {
         if (Inheritance.call(self.timeDelayHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-            const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.receiverOf(GameAdStateFactory.getInstance().?, "getCurrentInstance").getCurrentInstance());
-            if (Inheritance.call(gameAdState.?, "isShowingAtLocation", .{ Inheritance.receiver(self, "getLocation").getLocation() })) {
+            const gameAdState: ?*GameAdState = Inheritance.upcast(?*GameAdState, Inheritance.call(GameAdStateFactory.getInstance().?, "getCurrentInstance", .{  }));
+            if (Inheritance.call(gameAdState.?, "isShowingAtLocation", .{ Inheritance.call(self, "getLocation", .{  }) })) {
                 Inheritance.fieldPointer(self, "offsetY").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self, "offsetY").*), -54);
             } else {
                 Inheritance.fieldPointer(self, "offsetY").* = 0;
             }
-            if (Inheritance.arithmetic(.greater, self.gameNotification.?.getSize(), 0)) {
-                _ = self.setAndRemove();
-            } else if (Inheritance.arithmetic(.greater, self.permanentGameNotification.?.getSize(), 0)) {
-                _ = self.setNextUnremoveable();
+            if (Inheritance.arithmetic(.greater, Inheritance.call(self.gameNotification.?, "getSize", .{  }), 0)) {
+                _ = Inheritance.call(self, "setAndRemove", .{  });
+            } else if (Inheritance.arithmetic(.greater, Inheritance.call(self.permanentGameNotification.?, "getSize", .{  }), 0)) {
+                _ = Inheritance.call(self, "setNextUnremoveable", .{  });
             } else {
                 self.string = self.EMPTY_STRING;
             }
@@ -172,11 +172,11 @@ pub const PlayerGameNotificationHud = struct {
 
     // throws Exception
     pub fn setAndRemoveProcess(self: *Self) void {
-        _ = Inheritance.call(self, "setX", .{ (Inheritance.arithmetic(.subtract, self.displayInfo.?.getLastWidth(), self.width)) >> @intCast(1) });
-        _ = Inheritance.call(self.point.?, "setX", .{ Inheritance.receiver(self, "getX").getX() });
-        _ = Inheritance.call(self.point.?, "setY", .{ Inheritance.receiver(self, "getY").getY() });
+        _ = Inheritance.call(self, "setX", .{ (Inheritance.arithmetic(.subtract, Inheritance.call(self.displayInfo.?, "getLastWidth", .{  }), self.width)) >> @intCast(1) });
+        _ = Inheritance.call(self.point.?, "setX", .{ Inheritance.call(self, "getX", .{  }) });
+        _ = Inheritance.call(self.point.?, "setY", .{ Inheritance.call(self, "getY", .{  }) });
         const time: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(Inheritance.fieldPointer(self.gameNotification.?, "timeList").*.?, "removeAt", .{ 0 })));
-        var iTime: i32 = Inheritance.arithmetic(.multiply, time.?.intValue(), 1000);
+        var iTime: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(time.?, "intValue", .{  }), 1000);
         if (iTime == 0) {
             iTime = 500;
         }
@@ -187,7 +187,7 @@ pub const PlayerGameNotificationHud = struct {
 
     // throws Exception
     pub fn setNextUnremoveable(self: *Self) void {
-        const index: i32 = self.circularIndexUtil.?.getIndex();
+        const index: i32 = Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
         self.string = Inheritance.upcast(@TypeOf(self.string), Inheritance.cast(?*String, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "stringList").*.?, "objectArray").*[@intCast(index)]));
         self.processor = self.nextUnremoveableProcessor;
     }
@@ -195,20 +195,20 @@ pub const PlayerGameNotificationHud = struct {
 
     // throws Exception
     pub fn setNextUnremoveableProcess(self: *Self) void {
-        const index: i32 = self.circularIndexUtil.?.getIndex();
-        _ = Inheritance.call(self, "setX", .{ (Inheritance.arithmetic(.subtract, self.displayInfo.?.getLastWidth(), self.width)) >> @intCast(1) });
-        _ = Inheritance.call(self.point.?, "setX", .{ Inheritance.receiver(self, "getX").getX() });
-        _ = Inheritance.call(self.point.?, "setY", .{ Inheritance.receiver(self, "getY").getY() });
+        const index: i32 = Inheritance.call(self.circularIndexUtil.?, "getIndex", .{  });
+        _ = Inheritance.call(self, "setX", .{ (Inheritance.arithmetic(.subtract, Inheritance.call(self.displayInfo.?, "getLastWidth", .{  }), self.width)) >> @intCast(1) });
+        _ = Inheritance.call(self.point.?, "setX", .{ Inheritance.call(self, "getX", .{  }) });
+        _ = Inheritance.call(self.point.?, "setY", .{ Inheritance.call(self, "getY", .{  }) });
         const time: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "timeList").*.?, "objectArray").*[@intCast(index)]));
-        Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").*), Inheritance.arithmetic(.multiply, time.?.intValue(), 1000));
+        Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").* = Inheritance.upcast(@TypeOf(Inheritance.fieldPointer(self.timeDelayHelper.?, "delay").*), Inheritance.arithmetic(.multiply, Inheritance.call(time.?, "intValue", .{  }), 1000));
         _ = Inheritance.call(self, "setBasicColorP", .{ Inheritance.cast(?*BasicColor, Inheritance.fieldPointer(Inheritance.fieldPointer(self.permanentGameNotification.?, "colorList").*.?, "objectArray").*[@intCast(index)]) });
-        _ = self.circularIndexUtil.?.next();
+        _ = Inheritance.call(self.circularIndexUtil.?, "next", .{  });
     }
     
 
     pub fn clear(self: *Self) void {
-        _ = self.gameNotification.?.clear();
-        _ = self.permanentGameNotification.?.clear();
+        _ = Inheritance.call(self.gameNotification.?, "clear", .{  });
+        _ = Inheritance.call(self.permanentGameNotification.?, "clear", .{  });
     }
     
 

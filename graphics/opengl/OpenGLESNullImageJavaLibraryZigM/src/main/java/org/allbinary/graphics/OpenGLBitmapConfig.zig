@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const OpenGLBitmapConfig = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.OpenGLBitmapConfig";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     bitmapConfig: ?Object = null,
 
     fn initFields(this: *Self) void {

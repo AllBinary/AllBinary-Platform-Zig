@@ -37,6 +37,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const TopUBoundBounceAIFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.ai.TopUBoundBounceAIFactory";
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ ArtificialIntelligenceInterfaceFactoryInterface };
+    jdynamic: ?Object = null,
     // Implements ArtificialIntelligenceInterfaceFactoryInterface
 
     pub fn create() *Self {
@@ -57,13 +60,13 @@ pub const TopUBoundBounceAIFactory = struct {
         _ = hashtable;
         _ = &self;
         const velocityInterfaceCompositeInterface: ?*VelocityInterfaceCompositeInterface = Inheritance.upcast(?*VelocityInterfaceCompositeInterface, Inheritance.cast(?*VelocityInterfaceCompositeInterface, ownerLayerInterface));
-        const velocityInterface: ?*VelocityInterface = Inheritance.upcast(?*VelocityInterface, Inheritance.cast(?*VelocityInterface, velocityInterfaceCompositeInterface.?.getVelocityProperties()));
-        const maxDistancePerTick: i32 = (Inheritance.receiver(velocityInterface.?, "getMaxForwardVelocity").getMaxForwardVelocity() >> @intCast(Inheritance.receiverOf(Inheritance.receiver(velocityInterface.?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "getScaledFactor").getScaledFactor()));
-        const halfWidth: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(ownerLayerInterface.?, "getWidth").getWidth(), 2) + maxDistancePerTick + 1;
-        const halfHeight: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(ownerLayerInterface.?, "getHeight").getHeight(), 2) + maxDistancePerTick + 1;
+        const velocityInterface: ?*VelocityInterface = Inheritance.upcast(?*VelocityInterface, Inheritance.cast(?*VelocityInterface, Inheritance.call(velocityInterfaceCompositeInterface.?, "getVelocityProperties", .{  })));
+        const maxDistancePerTick: i32 = (Inheritance.call(velocityInterface.?, "getMaxForwardVelocity", .{  }) >> @intCast(Inheritance.call(Inheritance.call(velocityInterface.?, "getVelocityXBasicDecimalP", .{  }).?, "getScaledFactor", .{  })));
+        const halfWidth: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(ownerLayerInterface.?, "getWidth", .{  }), 2) + maxDistancePerTick + 1;
+        const halfHeight: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(ownerLayerInterface.?, "getHeight", .{  }), 2) + maxDistancePerTick + 1;
         const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(PointFactory.getInstance().?, "createXY", .{ halfWidth, halfHeight + 60 }));
         const displayInfo: ?*DisplayInfoSingleton = Inheritance.upcast(?*DisplayInfoSingleton, DisplayInfoSingleton.getInstance());
-        const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ point, (Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, displayInfo.?.getLastWidth(), halfWidth), point.?.getX())), (Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, displayInfo.?.getLastHeight(), halfHeight), point.?.getY())) });
+        const rectangle: ?*Rectangle = Inheritance.callStatic(Rectangle, "create3", .{ point, (Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastWidth", .{  }), halfWidth), Inheritance.call(point.?, "getX", .{  }))), (Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.call(displayInfo.?, "getLastHeight", .{  }), halfHeight), Inheritance.call(point.?, "getY", .{  }))) });
         return Inheritance.upcast(?*ArtificialIntelligenceInterface, Inheritance.callStatic(BoundBounceAI, "create4", .{ ownerLayerInterface, gameInput, Inheritance.callStatic(TopULayerBounds, "create1", .{ rectangle }), Inheritance.callStatic(ReverseVelocityBoundsVisitor, "create1", .{ ownerLayerInterface }) }));
     }
 };

@@ -51,7 +51,7 @@ pub const RunnableCanvasRefreshHelper = struct {
     
 
     pub fn process(self: *Self) void {
-        _ = Inheritance.receiver(self.runnableCanvas.?, "repaint").repaint();
+        _ = Inheritance.call(self.runnableCanvas.?, "repaint", .{  });
     }
 };
 

@@ -62,19 +62,19 @@ pub const RotationAnimationInterface = struct {
             }
             fn getAngleInfoP(interface_pointer: *anyopaque) ?*AngleInfo {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*AngleInfo, Inheritance.receiver(implementation, "getAngleInfoP").getAngleInfoP());
+                return Inheritance.upcast(?*AngleInfo, Inheritance.call(implementation, "getAngleInfoP", .{  }));
             }
             fn nextRotation(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "nextRotation").nextRotation();
+                return Inheritance.call(implementation, "nextRotation", .{  });
             }
             fn previousRotation(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "previousRotation").previousRotation();
+                return Inheritance.call(implementation, "previousRotation", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = IndexedAnimationInterface.of(object).?.*, .base2 = DirectionalInterface.of(object).?.*, .toStringFn = Methods.toString, .getAngleInfoPFn = Methods.getAngleInfoP, .nextRotationFn = Methods.nextRotation, .previousRotationFn = Methods.previousRotation };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = IndexedAnimationInterface.of(object).?.*, .base2 = DirectionalInterface.of(object).?.*, .toStringFn = Methods.toString, .getAngleInfoPFn = Methods.getAngleInfoP, .nextRotationFn = Methods.nextRotation, .previousRotationFn = Methods.previousRotation };
         return this;
     }
 };

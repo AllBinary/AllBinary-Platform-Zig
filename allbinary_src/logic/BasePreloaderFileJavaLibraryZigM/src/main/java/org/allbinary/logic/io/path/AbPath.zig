@@ -32,6 +32,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const AbPath = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.logic.io.path.AbPath";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonSeps: ?*CommonSeps = null,
     abPathData: ?*AbPathData = null,
     abPathUtil: ?*PathUtil = null,
@@ -83,7 +85,7 @@ pub const AbPath = struct {
             this.nameP = name;
             this.path = Inheritance.upcast(@TypeOf(this.path), Inheritance.call(this.abPathUtil.?, "adjustEnd", .{ Inheritance.call(this.abPathUtil.?, "adjust", .{ Inheritance.call(this, "getPathFromPath", .{ aPath }) }) }));
         } else {
-            _ = this.init();
+            _ = Inheritance.call(this, "init", .{  });
             if (!Inheritance.call(stringValidationUtil.?, "isEmpty", .{ name })) {
                 this.nameP = name;
             }
@@ -118,7 +120,7 @@ pub const AbPath = struct {
     pub fn getPathFromPath(self: *Self, aPath: ?*String) ?*String {
         const filePathData: ?*FilePathData = Inheritance.upcast(?*FilePathData, FilePathData.getInstance());
         var tempPath: ?*String = aPath;
-        if (!self.hasSchema()) {
+        if (!Inheritance.call(self, "hasSchema", .{  })) {
             tempPath = Inheritance.upcast(@TypeOf(tempPath), Inheritance.call(self.abPathUtil.?, "adjustStart", .{ tempPath }));
         } else {
             var beginIndex: i32 = Inheritance.call(tempPath.?, "indexOf", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON").* });
@@ -128,10 +130,10 @@ pub const AbPath = struct {
                     beginIndex += 1;
                     self.numberOfSeps += 1;
                     if (self.numberOfSeps > 2) {
-                        std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Should Not Have More Than Two Seps") }; break :exception error.Exception; }});
+                        std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Should Not Have More Than Two Seps"))});
                     }
                 }
-                tempPath = Inheritance.upcast(@TypeOf(tempPath), tempPath.?.substring2(beginIndex, tempPath.?.length()));
+                tempPath = Inheritance.upcast(@TypeOf(tempPath), tempPath.?.substring2(beginIndex, Inheritance.call(tempPath.?, "length", .{  })));
             }
         }
         return Inheritance.upcast(?*String, tempPath);
@@ -150,28 +152,28 @@ pub const AbPath = struct {
 
     pub fn toString(self: *Self) ?*String {
         const stringBuffer: ?*StringMaker = StringMaker.create();
-        if (self.hasSchema()) {
+        if (Inheritance.call(self, "hasSchema", .{  })) {
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.schema });
             _ = Inheritance.call(stringBuffer.?, "append", .{ AbPath.NETWORK_SEP });
         }
-        _ = Inheritance.call(stringBuffer.?, "append", .{ self.getPath() });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(self, "getPath", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ self.nameP });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
     
 
     pub fn toFileSystemString(self: *Self) ?*String {
-        if (self.hasSchema()) {
+        if (Inheritance.call(self, "hasSchema", .{  })) {
             const filePathData: ?*FilePathData = Inheritance.upcast(?*FilePathData, FilePathData.getInstance());
             const stringBuffer: ?*StringMaker = StringMaker.create();
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.schema });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(self.commonSeps.?, "COLON").* });
             _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.fieldPointer(filePathData.?, "PATH_START").* });
-            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.callStatic(FilePathUtil, "adjust", .{ self.getPath() }) });
+            _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.callStatic(FilePathUtil, "adjust", .{ Inheritance.call(self, "getPath", .{  }) }) });
             _ = Inheritance.call(stringBuffer.?, "append", .{ self.nameP });
             return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
         } else {
-            return Inheritance.upcast(?*String, String.plus(Inheritance.callStatic(FilePathUtil, "adjust", .{ self.getPath() }), self.nameP));
+            return Inheritance.upcast(?*String, String.plus(Inheritance.callStatic(FilePathUtil, "adjust", .{ Inheritance.call(self, "getPath", .{  }) }), self.nameP));
         }
     }
     

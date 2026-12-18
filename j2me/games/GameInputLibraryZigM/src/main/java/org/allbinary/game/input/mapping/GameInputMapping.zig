@@ -24,6 +24,8 @@ const StringUtil = @import("org/allbinary/logic/string/StringUtil.zig").StringUt
 pub const GameInputMapping = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.input.mapping.GameInputMapping";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     name: ?*String = null,
     gameKey: ?*GameKey = null,
 

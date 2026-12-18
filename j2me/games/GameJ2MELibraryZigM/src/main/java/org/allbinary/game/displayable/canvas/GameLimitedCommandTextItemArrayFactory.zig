@@ -24,6 +24,8 @@ const LimitCommandsVisitor = @import("org/allbinary/graphics/form/item/LimitComm
 pub const GameLimitedCommandTextItemArrayFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.displayable.canvas.GameLimitedCommandTextItemArrayFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commandTextItemArrayFactory: ?*CommandTextItemArrayFactory = null,
     var instance: ?*GameLimitedCommandTextItemArrayFactory = null;
 

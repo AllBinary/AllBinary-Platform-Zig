@@ -23,6 +23,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const AllMotionRecognizer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.input.motion.AllMotionRecognizer";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     id: i32 = 0,
     var index: i32 = 0;
 

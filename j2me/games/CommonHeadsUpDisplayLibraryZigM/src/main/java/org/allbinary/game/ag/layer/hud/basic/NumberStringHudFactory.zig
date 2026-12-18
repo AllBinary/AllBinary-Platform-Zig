@@ -31,6 +31,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const NumberStringHudFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     NULL_NUMBER_STRING_HUD: ?*NumberStringHud = null,
     var instance: ?Object = null;
 
@@ -56,7 +58,7 @@ pub const NumberStringHudFactory = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.NULL_NUMBER_STRING_HUD = Inheritance.upcast(?*NumberStringHud, this.createHud());
+        this.NULL_NUMBER_STRING_HUD = Inheritance.upcast(?*NumberStringHud, Inheritance.call(this, "createHud", .{  }));
     }
 
     pub fn create() *Self {

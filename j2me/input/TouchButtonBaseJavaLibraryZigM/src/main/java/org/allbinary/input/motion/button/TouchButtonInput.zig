@@ -61,14 +61,14 @@ pub const TouchButtonInput = struct {
         Inheritance.construct(&this.base, "create2", .{ id, name });
         this.initFields();
         const inputFactory: ?*InputFactory = Inheritance.upcast(?*InputFactory, InputFactory.getInstance());
-        _ = Inheritance.call(inputFactory.?, "add", .{ Inheritance.receiver(this, "getId").getId(), this });
+        _ = Inheritance.call(inputFactory.?, "add", .{ Inheritance.call(this, "getId", .{  }), this });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn update(self: *Self, inputToGameKeyMapping: ?*InputToGameKeyMapping) void {
         { // try
-            const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.call(inputToGameKeyMapping.?, "getInstance", .{ Inheritance.receiver(self, "getId").getId() }));
+            const gameKey: ?*GameKey = Inheritance.upcast(?*GameKey, Inheritance.call(inputToGameKeyMapping.?, "getInstance", .{ Inheritance.call(self, "getId", .{  }) }));
             self.gameKeyEvent = Inheritance.upcast(@TypeOf(self.gameKeyEvent), Inheritance.call(self.gameKeyEventFactory.?, "getInstanceForInput", .{ self, gameKey }));
         }
         // catch (Exception e):

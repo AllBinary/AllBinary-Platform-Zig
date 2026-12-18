@@ -49,11 +49,11 @@ pub const BasicWeaponPartFactoryInterface = struct {
             }
             fn getInstance(interface_pointer: *anyopaque) ?*BasicWeaponPart {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicWeaponPart, Inheritance.receiver(implementation, "getInstance").getInstance());
+                return Inheritance.upcast(?*BasicWeaponPart, Inheritance.call(implementation, "getInstance", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getInstanceFn = Methods.getInstance };
         return this;
     }
 };

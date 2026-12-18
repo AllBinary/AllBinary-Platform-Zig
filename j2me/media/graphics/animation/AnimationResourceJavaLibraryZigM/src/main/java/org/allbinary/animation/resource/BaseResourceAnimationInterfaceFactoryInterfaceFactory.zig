@@ -101,7 +101,7 @@ pub const BaseResourceAnimationInterfaceFactoryInterfaceFactory = struct {
     // throws Exception
     pub fn add(self: *Self, resource: ?*String, animationInterfaceFactoryInterface: ?*BasicAnimationInterfaceFactoryInterface) void {
         if (Inheritance.call(self.hashtable.?, "containsKey", .{ Inheritance.cast(?Object, resource) })) {
-            std.debug.panic("{any}", .{exception: { _ = .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Resource Already Created: ") }).?, "append", .{ resource }))) }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(Object.toString(Object.of(Inheritance.call(Inheritance.call(StringMaker.create(), "append", .{ String.literal("Resource Already Created: ") }).?, "append", .{ resource }))))}); return; }
         }
         _ = Inheritance.call(self.hashtable.?, "put", .{ resource, animationInterfaceFactoryInterface });
     }

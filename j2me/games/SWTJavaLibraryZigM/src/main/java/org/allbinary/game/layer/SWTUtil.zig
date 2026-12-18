@@ -22,6 +22,8 @@ const Inheritance = @import("zig/Inheritance.zig");
 pub const SWTUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.SWTUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     pub var isSWT: bool = true;
     pub var SWT: ?*String = String.literal("SWT");
 

@@ -113,7 +113,7 @@ pub const MineCountedPickedUpLayerInterfaceFactory = struct {
         const sourceLayerInterface: ?*AllBinaryLayer = Inheritance.upcast(?*AllBinaryLayer, Inheritance.cast(?*AllBinaryLayer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.smallIntegerSingletonFactory.?, "getAt", .{ 0 })) })));
         const angle: ?*Integer = Inheritance.upcast(?*Integer, Inheritance.cast(?*Integer, Inheritance.call(hashtable.?, "get", .{ Inheritance.cast(?Object, Inheritance.call(self.smallIntegerSingletonFactory.?, "getAt", .{ 1 })) })));
         const scoreableInterface: ?*ScoreableInterface = Inheritance.upcast(?*ScoreableInterface, Inheritance.cast(?*ScoreableInterface, sourceLayerInterface));
-        return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ sourceLayerInterface, x, y, z, Inheritance.number(i32, angle.?.intValue()), 0, self.weaponProperties, scoreableInterface }));
+        return Inheritance.upcast(?*AllBinaryLayer, Inheritance.call(self.weaponLayerCircularStaticPool.?, "getInstanceWeaponLayer", .{ sourceLayerInterface, x, y, z, Inheritance.number(i32, Inheritance.call(angle.?, "intValue", .{  })), 0, self.weaponProperties, scoreableInterface }));
     }
 };
 

@@ -35,7 +35,9 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const PlayerComposite = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.audio.PlayerComposite";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ Controllable, Player };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     commonStrings: ?*CommonStrings = null,
     player: ?*Player = null,
@@ -83,33 +85,33 @@ pub const PlayerComposite = struct {
     
 
     pub fn close(self: *Self) void {
-        _ = Inheritance.receiver(self.player.?, "close").close();
+        _ = Inheritance.call(self.player.?, "close", .{  });
     }
     
 
     pub fn deallocate(self: *Self) void {
-        _ = Inheritance.receiver(self.player.?, "deallocate").deallocate();
+        _ = Inheritance.call(self.player.?, "deallocate", .{  });
     }
     
 
     pub fn getContentType(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.receiver(self.player.?, "getContentType").getContentType());
+        return Inheritance.upcast(?*String, Inheritance.call(self.player.?, "getContentType", .{  }));
     }
     
 
     pub fn getDuration(self: *Self) i64 {
-        return Inheritance.receiver(self.player.?, "getDuration").getDuration();
+        return Inheritance.call(self.player.?, "getDuration", .{  });
     }
     
 
     pub fn getMediaTime(self: *Self) i64 {
-        return Inheritance.receiver(self.player.?, "getMediaTime").getMediaTime();
+        return Inheritance.call(self.player.?, "getMediaTime", .{  });
     }
     
 
     pub fn prefetch(self: *Self) void {
         { // try
-            _ = Inheritance.receiver(self.player.?, "prefetch").prefetch();
+            _ = Inheritance.call(self.player.?, "prefetch", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("prefetch"), e });
@@ -118,7 +120,7 @@ pub const PlayerComposite = struct {
 
     pub fn realize(self: *Self) void {
         { // try
-            _ = Inheritance.receiver(self.player.?, "realize").realize();
+            _ = Inheritance.call(self.player.?, "realize", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("realize"), e });
@@ -126,7 +128,7 @@ pub const PlayerComposite = struct {
     
 
     pub fn getState(self: *Self) i32 {
-        return Inheritance.receiver(self.player.?, "getState").getState();
+        return Inheritance.call(self.player.?, "getState", .{  });
     }
     
 
@@ -148,7 +150,7 @@ pub const PlayerComposite = struct {
     pub fn start(self: *Self) void {
         { // try
             if (Inheritance.call(self.timeElapsedHelper.?, "isTime", .{ Inheritance.fieldPointer(self.gameTickTimeDelayHelper.?, "startTime").* })) {
-                _ = Inheritance.receiver(self.player.?, "start").start();
+                _ = Inheritance.call(self.player.?, "start", .{  });
             }
         }
         // catch (Exception e):
@@ -158,7 +160,7 @@ pub const PlayerComposite = struct {
 
     pub fn stop(self: *Self) void {
         { // try
-            _ = Inheritance.receiver(self.player.?, "stop").stop();
+            _ = Inheritance.call(self.player.?, "stop", .{  });
         }
         // catch (Exception e):
 //             _ = Inheritance.call(self.logUtil.?, "put", .{ Inheritance.fieldPointer(self.commonStrings.?, "EXCEPTION").*, self, String.literal("stop"), e });

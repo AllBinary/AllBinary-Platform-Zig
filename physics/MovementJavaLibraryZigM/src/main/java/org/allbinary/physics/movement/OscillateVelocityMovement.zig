@@ -51,7 +51,7 @@ pub const OscillateVelocityMovement = struct {
 
     pub fn jinit3(this: *Self, speedBasicDecimal: ?*BasicDecimal, oscillateMin: i32, oscillateMax: i32) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()), Inheritance.number(i32, speedBasicDecimal.?.getUnscaled()) }) });
+        Inheritance.construct(&this.base, "create2", .{ speedBasicDecimal, Inheritance.callStatic(VelocityProperties, "create2", .{ Inheritance.number(i32, Inheritance.call(speedBasicDecimal.?, "getUnscaled", .{  })), Inheritance.number(i32, Inheritance.call(speedBasicDecimal.?, "getUnscaled", .{  })) }) });
         this.initFields();
         this.oscillateMin = oscillateMin;
         this.oscillateMax = oscillateMax;
@@ -69,10 +69,10 @@ pub const OscillateVelocityMovement = struct {
         }
         if (self.oscillatePositive) {
             self.oscillate += 1;
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "addint", .{ 2000 });
+            _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getVelocityProperties", .{  }).?, "getVelocityXBasicDecimalP", .{  }).?, "addint", .{ 2000 });
         } else {
             self.oscillate -= 1;
-            _ = Inheritance.call(Inheritance.receiverOf(Inheritance.receiver(self, "getVelocityProperties").getVelocityProperties().?, "getVelocityXBasicDecimalP").getVelocityXBasicDecimalP().?, "subtractint", .{ 2000 });
+            _ = Inheritance.call(Inheritance.call(Inheritance.call(self, "getVelocityProperties", .{  }).?, "getVelocityXBasicDecimalP", .{  }).?, "subtractint", .{ 2000 });
         }
     }
 };

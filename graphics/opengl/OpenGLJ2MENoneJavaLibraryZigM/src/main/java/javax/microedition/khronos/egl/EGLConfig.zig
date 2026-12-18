@@ -11,6 +11,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const EGLConfig = struct {
     const Self = @This();
     pub const java_name = "javax.microedition.khronos.egl.EGLConfig";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     
 
     pub fn create() *Self {

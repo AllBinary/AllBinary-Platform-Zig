@@ -50,9 +50,9 @@ pub const HealLayerCircularStaticPool = struct {
 
     // throws Exception
     pub fn visit(self: *Self, sourceLayerInterface: ?*AllBinaryLayer) void {
-        const healLayer: ?*HealLayer = Inheritance.upcast(?*HealLayer, Inheritance.cast(?*HealLayer, Inheritance.receiver(self, "getNextInstance").getNextInstance()));
+        const healLayer: ?*HealLayer = Inheritance.upcast(?*HealLayer, Inheritance.cast(?*HealLayer, Inheritance.call(self, "getNextInstance", .{  })));
         const healthInterfaceCompositeInterface: ?*HealthInterfaceCompositeInterface = Inheritance.upcast(?*HealthInterfaceCompositeInterface, Inheritance.cast(?*HealthInterfaceCompositeInterface, sourceLayerInterface));
-        const healthInterface: ?*HealthInterface = Inheritance.upcast(?*HealthInterface, healthInterfaceCompositeInterface.?.getHealthInterface());
+        const healthInterface: ?*HealthInterface = Inheritance.upcast(?*HealthInterface, Inheritance.call(healthInterfaceCompositeInterface.?, "getHealthInterface", .{  }));
         _ = Inheritance.call(healLayer.?, "visit", .{ healthInterface });
     }
 };

@@ -25,6 +25,8 @@ const BasicArrayList = @import("org/allbinary/util/BasicArrayList.zig").BasicArr
 pub const GameFeatureChoiceGroups = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.configuration.feature.GameFeatureChoiceGroups";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     hashtable: ?*ABHashtable = null,
     var gameFeatureChoiceGroupsExclusive: ?*GameFeatureChoiceGroups = null;
     var gameFeatureChoiceGroupsMultiple: ?*GameFeatureChoiceGroups = null;
@@ -52,7 +54,7 @@ pub const GameFeatureChoiceGroups = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.receiverOf(StdUtil.getInstance().?, "createHashtable").createHashtable());
+        this.hashtable = Inheritance.upcast(?*ABHashtable, Inheritance.call(StdUtil.getInstance().?, "createHashtable", .{  }));
     }
     
 

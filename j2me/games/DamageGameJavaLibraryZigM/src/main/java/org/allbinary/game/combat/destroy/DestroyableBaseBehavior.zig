@@ -25,7 +25,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const DestroyableBaseBehavior = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.combat.destroy.DestroyableBaseBehavior";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ DestroyableInterface };
+    jdynamic: ?Object = null,
     // Implements DestroyableInterface
     var instance: ?*DestroyableBaseBehavior = null;
 

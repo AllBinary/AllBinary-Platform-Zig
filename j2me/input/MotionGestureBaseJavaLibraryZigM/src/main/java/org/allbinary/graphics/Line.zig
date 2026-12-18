@@ -24,6 +24,9 @@ const PointFactory = @import("org/allbinary/graphics/PointFactory.zig").PointFac
 pub const Line = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.Line";
+    pub const java_numeric_methods = .{ .{ "getP1", "getP1" }, .{ "getP2", "getP2" }, .{ "setP1", "setP1" }, .{ "setP2", "setP2" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     p1: ?*GPoint = null,
     p2: ?*GPoint = null,
     deltaX: f64 = 0.0,
@@ -56,13 +59,13 @@ pub const Line = struct {
     
 
     pub fn getGradient(self: *Self) f64 {
-        return self.getDeltaY() / self.getDeltaX();
+        return Inheritance.call(self, "getDeltaY", .{  }) / Inheritance.call(self, "getDeltaX", .{  });
     }
     
 
     pub fn update(self: *Self) void {
-        self.deltaX = Inheritance.number(f64, Inheritance.receiverOf(self.getP1().?, "getX").getX()) - Inheritance.number(f64, Inheritance.receiverOf(self.getP2().?, "getX").getX());
-        self.deltaY = Inheritance.number(f64, Inheritance.receiverOf(self.getP1().?, "getY").getY()) - Inheritance.number(f64, Inheritance.receiverOf(self.getP2().?, "getY").getY());
+        self.deltaX = Inheritance.number(f64, Inheritance.call(Inheritance.call(self, "getP1", .{  }).?, "getX", .{  })) - Inheritance.number(f64, Inheritance.call(Inheritance.call(self, "getP2", .{  }).?, "getX", .{  }));
+        self.deltaY = Inheritance.number(f64, Inheritance.call(Inheritance.call(self, "getP1", .{  }).?, "getY", .{  })) - Inheritance.number(f64, Inheritance.call(Inheritance.call(self, "getP2", .{  }).?, "getY", .{  }));
     }
     
 
@@ -88,13 +91,13 @@ pub const Line = struct {
 
     pub fn setP1(self: *Self, p1: ?*GPoint) void {
         self.p1 = p1;
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
     
 
     pub fn setP2(self: *Self, p2: ?*GPoint) void {
         self.p2 = p2;
-        _ = self.update();
+        _ = Inheritance.call(self, "update", .{  });
     }
 };
 

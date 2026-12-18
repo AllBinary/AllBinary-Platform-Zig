@@ -57,7 +57,7 @@ pub const HudCapital = struct {
     
 
     pub fn getTotalMoney(self: *Self) i32 {
-        return Inheritance.receiver(self.capitalGraphic.?, "get").get();
+        return Inheritance.call(self.capitalGraphic.?, "get", .{  });
     }
     
 

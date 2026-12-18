@@ -23,6 +23,8 @@ const BasicColor = @import("org/allbinary/graphics/color/BasicColor.zig").BasicC
 pub const BasicColorUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.graphics.color.BasicColorUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     ZERO_ARRAY: []?*BasicColor = &.{},
     ALPHA: i32 = 0,
     isAlpha: bool = false,
@@ -51,7 +53,7 @@ pub const BasicColorUtil = struct {
     }
 
     fn initFields(this: *Self) void {
-        this.ZERO_ARRAY = array_N65703: { const array_N65703_array = allocator.alloc(?*BasicColor, @intCast(0)) catch unreachable; @memset(array_N65703_array, null); break :array_N65703 array_N65703_array; };
+        this.ZERO_ARRAY = array_N65703: { const array_N65703_array = Inheritance.allocateArray(?*BasicColor, @intCast(0)) catch unreachable; @memset(array_N65703_array, null); break :array_N65703 array_N65703_array; };
         this.ALPHA = @as(i32, @bitCast(@as(u32, 0xFF000000)));
         this.isAlpha = true;
         this.ffOpaque = true;

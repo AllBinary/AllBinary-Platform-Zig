@@ -47,11 +47,11 @@ pub const TimeFiredInterface = struct {
             }
             fn getLastFireTime(interface_pointer: *anyopaque) i64 {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getLastFireTime").getLastFireTime();
+                return Inheritance.call(implementation, "getLastFireTime", .{  });
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getLastFireTimeFn = Methods.getLastFireTime };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getLastFireTimeFn = Methods.getLastFireTime };
         return this;
     }
 };

@@ -26,6 +26,9 @@ const FloatBuffer = @import("java/nio/FloatBuffer.zig").FloatBuffer;
 pub const GLUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.opengles.GLUtil";
+    pub const java_numeric_methods = .{ .{ "makeFloatBuffer3", "makeFloatBuffer3" }, .{ "makeFloatBuffer4", "makeFloatBuffer4" }, };
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     BYTES_PER_FLOAT: i32 = 0,
     NULL_FLOAT_BUFFER: ?*FloatBuffer = null,
     var instance: ?*GLUtil = null;
@@ -53,7 +56,7 @@ pub const GLUtil = struct {
 
     fn initFields(this: *Self) void {
         this.BYTES_PER_FLOAT = 4;
-        this.NULL_FLOAT_BUFFER = Inheritance.upcast(?*FloatBuffer, Inheritance.receiverOf(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 0 }).?, "asFloatBuffer").asFloatBuffer());
+        this.NULL_FLOAT_BUFFER = Inheritance.upcast(?*FloatBuffer, Inheritance.call(Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 0 }).?, "asFloatBuffer", .{  }));
     }
 
     pub fn create() *Self {
@@ -80,7 +83,7 @@ pub const GLUtil = struct {
     pub fn makeFloatBuffer3(self: *Self, p_a: f32, p_b: f32, p_c: f32) ?*FloatBuffer {
         const b: ?*ByteBuffer = Inheritance.upcast(?*ByteBuffer, Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 3 * self.BYTES_PER_FLOAT }));
         _ = Inheritance.call(b.?, "order", .{ ByteOrder.nativeOrder() });
-        const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, b.?.asFloatBuffer());
+        const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(b.?, "asFloatBuffer", .{  }));
         _ = Inheritance.call(buffer.?, "put", .{ p_a });
         _ = Inheritance.call(buffer.?, "put", .{ p_b });
         _ = Inheritance.call(buffer.?, "put", .{ p_c });
@@ -92,7 +95,7 @@ pub const GLUtil = struct {
     pub fn makeFloatBuffer4(self: *Self, p_a: f32, p_b: f32, p_c: f32, p_d: f32) ?*FloatBuffer {
         const b: ?*ByteBuffer = Inheritance.upcast(?*ByteBuffer, Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ 4 * self.BYTES_PER_FLOAT }));
         _ = Inheritance.call(b.?, "order", .{ ByteOrder.nativeOrder() });
-        const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, b.?.asFloatBuffer());
+        const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(b.?, "asFloatBuffer", .{  }));
         _ = Inheritance.call(buffer.?, "put", .{ p_a });
         _ = Inheritance.call(buffer.?, "put", .{ p_b });
         _ = Inheritance.call(buffer.?, "put", .{ p_c });
@@ -103,13 +106,13 @@ pub const GLUtil = struct {
     
 
     pub fn makeFloatBuffer(self: *Self, byteBuffer: ?*ByteBuffer) ?*FloatBuffer {
-        const b: ?*ByteBuffer = Inheritance.upcast(?*ByteBuffer, Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ Inheritance.arithmetic(.multiply, byteBuffer.?.limit(), self.BYTES_PER_FLOAT) }));
+        const b: ?*ByteBuffer = Inheritance.upcast(?*ByteBuffer, Inheritance.callStatic(ByteBuffer, "allocateDirect", .{ Inheritance.arithmetic(.multiply, Inheritance.call(byteBuffer.?, "limit", .{  }), self.BYTES_PER_FLOAT) }));
         _ = Inheritance.call(b.?, "order", .{ ByteOrder.nativeOrder() });
-        const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, b.?.asFloatBuffer());
+        const buffer: ?*FloatBuffer = Inheritance.upcast(?*FloatBuffer, Inheritance.call(b.?, "asFloatBuffer", .{  }));
         var unsigned: i32 = 0;
         var v: f32 = 0.0;
-        while (byteBuffer.?.hasRemaining()) {
-            unsigned = (Inheritance.number(i32, byteBuffer.?.get())) & 0xFF;
+        while (Inheritance.call(byteBuffer.?, "hasRemaining", .{  })) {
+            unsigned = (Inheritance.number(i32, Inheritance.call(byteBuffer.?, "get", .{  }))) & 0xFF;
             v = (@as(f32, @floatFromInt(unsigned))) / 255.0;
             _ = Inheritance.call(buffer.?, "put", .{ v });
         }
