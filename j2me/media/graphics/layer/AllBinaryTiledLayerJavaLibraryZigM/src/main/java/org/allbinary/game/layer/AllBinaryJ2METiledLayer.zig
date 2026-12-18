@@ -51,7 +51,7 @@ pub const AllBinaryJ2METiledLayer = struct {
 
     pub fn jinit4(this: *Self, dataId: ?*Integer, tiledLayer: ?*TiledLayer, mapTwoDArray: [][]i32, debugColor: i32) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create5", .{ dataId, Inheritance.receiver(tiledLayer.?, "getWidth").getWidth(), Inheritance.receiver(tiledLayer.?, "getHeight").getHeight(), Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth(), Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight() });
+        Inheritance.construct(&this.base, "create5", .{ dataId, Inheritance.call(tiledLayer.?, "getWidth", .{  }), Inheritance.call(tiledLayer.?, "getHeight", .{  }), Inheritance.call(tiledLayer.?, "getCellWidth", .{  }), Inheritance.call(tiledLayer.?, "getCellHeight", .{  }) });
         this.initFields();
         this.tiledLayerP = tiledLayer;
         this.debugColor = debugColor;
@@ -66,19 +66,19 @@ pub const AllBinaryJ2METiledLayer = struct {
     
 
     pub fn paintDebug(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
         _ = Inheritance.call(graphics.?, "setFont", .{ self.font2 });
         _ = Inheritance.call(graphics.?, "setColor", .{ self.debugColor });
-        var x: i32 = Inheritance.receiver(self.tiledLayerP.?, "getX").getX();
-        var y: i32 = Inheritance.receiver(self.tiledLayerP.?, "getY").getY();
+        var x: i32 = Inheritance.call(self.tiledLayerP.?, "getX", .{  });
+        var y: i32 = Inheritance.call(self.tiledLayerP.?, "getY", .{  });
         const firstColumn: i32 = 0;
         const firstRow: i32 = 0;
-        const totalColumns: i32 = Inheritance.receiver(self.tiledLayerP.?, "getColumns").getColumns();
-        const totalRows: i32 = Inheritance.receiver(self.tiledLayerP.?, "getRows").getRows();
+        const totalColumns: i32 = Inheritance.call(self.tiledLayerP.?, "getColumns", .{  });
+        const totalRows: i32 = Inheritance.call(self.tiledLayerP.?, "getRows", .{  });
         const x0: i32 = x;
         var tile: i32 = 0;
-        const tileHeight: i32 = Inheritance.receiver(self.tiledLayerP.?, "getCellHeight").getCellHeight();
-        const tileWidth: i32 = Inheritance.receiver(self.tiledLayerP.?, "getCellWidth").getCellWidth();
+        const tileHeight: i32 = Inheritance.call(self.tiledLayerP.?, "getCellHeight", .{  });
+        const tileWidth: i32 = Inheritance.call(self.tiledLayerP.?, "getCellWidth", .{  });
         const commonSeps: ?*CommonSeps = Inheritance.upcast(?*CommonSeps, CommonSeps.getInstance());
         const stringMaker: ?*StringMaker = StringMaker.create();
         {
@@ -96,7 +96,7 @@ pub const AllBinaryJ2METiledLayer = struct {
                     continue;
                 }
                 tile -= 1;
-                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, stringMaker.?.length() });
+                _ = Inheritance.call(stringMaker.?, "delete", .{ 0, Inheritance.call(stringMaker.?, "length", .{  }) });
                 _ = Inheritance.call(graphics.?, "drawString", .{ Object.toString(Object.of(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(Inheritance.call(stringMaker.?, "appendint", .{ columnIndex }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COMMA").* }).?, "appendint", .{ rowIndex }).?, "append", .{ Inheritance.fieldPointer(commonSeps.?, "COLON").* }).?, "appendint", .{ tile }))), x + 5, y + 10, 0 });
                 }
             }
@@ -124,12 +124,12 @@ pub const AllBinaryJ2METiledLayer = struct {
     
 
     pub fn getCellWidth(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayerP.?, "getCellWidth").getCellWidth();
+        return Inheritance.call(self.tiledLayerP.?, "getCellWidth", .{  });
     }
     
 
     pub fn getCellHeight(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayerP.?, "getCellHeight").getCellHeight();
+        return Inheritance.call(self.tiledLayerP.?, "getCellHeight", .{  });
     }
     
 
@@ -139,12 +139,12 @@ pub const AllBinaryJ2METiledLayer = struct {
     
 
     pub fn getColumns(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayerP.?, "getColumns").getColumns();
+        return Inheritance.call(self.tiledLayerP.?, "getColumns", .{  });
     }
     
 
     pub fn getRows(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayerP.?, "getRows").getRows();
+        return Inheritance.call(self.tiledLayerP.?, "getRows", .{  });
     }
     
 

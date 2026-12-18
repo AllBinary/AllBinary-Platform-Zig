@@ -59,11 +59,11 @@ pub const GeographicMapCompositeInterface = struct {
             }
             fn geographicMapCellTypeArray(interface_pointer: *anyopaque) []?*GeographicMapCellType {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "geographicMapCellTypeArray").geographicMapCellTypeArray();
+                return Inheritance.call(implementation, "geographicMapCellTypeArray", .{  });
             }
             fn getGeographicMapInterface(interface_pointer: *anyopaque) []?*BasicGeographicMap {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "getGeographicMapInterface").getGeographicMapInterface();
+                return Inheritance.call(implementation, "getGeographicMapInterface", .{  });
             }
             fn setGeographicMapInterface(interface_pointer: *anyopaque, geographicMapInterface: []?*BasicGeographicMap) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -71,7 +71,7 @@ pub const GeographicMapCompositeInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .geographicMapCellTypeArrayFn = Methods.geographicMapCellTypeArray, .getGeographicMapInterfaceFn = Methods.getGeographicMapInterface, .setGeographicMapInterfaceFn = Methods.setGeographicMapInterface };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .geographicMapCellTypeArrayFn = Methods.geographicMapCellTypeArray, .getGeographicMapInterfaceFn = Methods.getGeographicMapInterface, .setGeographicMapInterfaceFn = Methods.setGeographicMapInterface };
         return this;
     }
 };

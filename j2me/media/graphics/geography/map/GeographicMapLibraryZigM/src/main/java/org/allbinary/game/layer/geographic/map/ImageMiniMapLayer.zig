@@ -59,8 +59,8 @@ pub const ImageMiniMapLayer = struct {
 
     // throws Exception
     pub fn init(self: *Self) void {
-        const aWidth: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "allBinaryTiledLayer").*.?, "getWidth").getWidth();
-        const aHeight: i32 = Inheritance.receiverOf(Inheritance.fieldPointer(self, "allBinaryTiledLayer").*.?, "getHeight").getHeight();
+        const aWidth: i32 = Inheritance.call(Inheritance.fieldPointer(self, "allBinaryTiledLayer").*.?, "getWidth", .{  });
+        const aHeight: i32 = Inheritance.call(Inheritance.fieldPointer(self, "allBinaryTiledLayer").*.?, "getHeight", .{  });
         self.image = Inheritance.upcast(@TypeOf(self.image), Inheritance.callStatic(PaintableToImageUtil, "getImage", .{ Inheritance.fieldPointer(self, "allBinaryTiledLayer").*, aWidth, aHeight }));
     }
     

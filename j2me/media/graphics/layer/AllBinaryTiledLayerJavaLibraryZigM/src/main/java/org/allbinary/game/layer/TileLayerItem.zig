@@ -28,6 +28,7 @@ const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLaye
 pub const TileLayerItem = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.TileLayerItem";
+    pub const java_interfaces = .{ ABCustomItemInterface };
     base: ABCustomItem = undefined,
     tiledLayer: ?*AllBinaryTiledLayer = null,
     // Implements ABCustomItemInterface
@@ -64,39 +65,39 @@ pub const TileLayerItem = struct {
     
 
     pub fn getMinimumWidth(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayer.?, "getWidth").getWidth();
+        return Inheritance.call(self.tiledLayer.?, "getWidth", .{  });
     }
     
 
     pub fn getMinimumHeight(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayer.?, "getHeight").getHeight();
+        return Inheritance.call(self.tiledLayer.?, "getHeight", .{  });
     }
     
 
     pub fn getMinContentHeight(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayer.?, "getHeight").getHeight();
+        return Inheritance.call(self.tiledLayer.?, "getHeight", .{  });
     }
     
 
     pub fn getMinContentWidth(self: *Self) i32 {
-        return Inheritance.receiver(self.tiledLayer.?, "getWidth").getWidth();
+        return Inheritance.call(self.tiledLayer.?, "getWidth", .{  });
     }
     
 
     pub fn getPrefContentHeight(self: *Self, width: i32) i32 {
         _ = width;
-        return Inheritance.receiver(self.tiledLayer.?, "getHeight").getHeight();
+        return Inheritance.call(self.tiledLayer.?, "getHeight", .{  });
     }
     
 
     pub fn getPrefContentWidth(self: *Self, height: i32) i32 {
         _ = height;
-        return Inheritance.receiver(self.tiledLayer.?, "getWidth").getWidth();
+        return Inheritance.call(self.tiledLayer.?, "getWidth", .{  });
     }
     
 
     pub fn paintXY(self: *Self, graphics: ?*Graphics, x: i32, y: i32) void {
-        _ = Inheritance.call(self.tiledLayer.?, "setPosition", .{ x, y, Inheritance.receiver(self.tiledLayer.?, "getZP").getZP() });
+        _ = Inheritance.call(self.tiledLayer.?, "setPosition", .{ x, y, Inheritance.call(self.tiledLayer.?, "getZP", .{  }) });
         _ = Inheritance.call(self.tiledLayer.?, "paint", .{ graphics });
     }
     
@@ -110,7 +111,7 @@ pub const TileLayerItem = struct {
     
 
     pub fn getLabel(self: *Self) ?*String {
-        return Inheritance.upcast(?*String, Inheritance.receiver(&self.base, "getLabel").getLabel());
+        return Inheritance.upcast(?*String, Inheritance.callSuper(&self.base, "getLabel", .{  }));
     }
 };
 

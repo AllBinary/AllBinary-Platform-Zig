@@ -36,11 +36,11 @@ pub const GeographicMapCellPositionTrackingCompositeInterface = struct {
             }
             fn getGeographicMapCellPositionTracking(interface_pointer: *anyopaque) ?*GeographicMapCellPositionTracking {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicMapCellPositionTracking, Inheritance.receiver(implementation, "getGeographicMapCellPositionTracking").getGeographicMapCellPositionTracking());
+                return Inheritance.upcast(?*GeographicMapCellPositionTracking, Inheritance.call(implementation, "getGeographicMapCellPositionTracking", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getGeographicMapCellPositionTrackingFn = Methods.getGeographicMapCellPositionTracking };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getGeographicMapCellPositionTrackingFn = Methods.getGeographicMapCellPositionTracking };
         return this;
     }
 };

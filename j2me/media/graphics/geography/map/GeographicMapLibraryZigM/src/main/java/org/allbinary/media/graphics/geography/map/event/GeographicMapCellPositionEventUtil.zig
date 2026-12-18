@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GeographicMapCellPositionEventUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     geographicMapCellPositionEvent: ?*GeographicMapCellPositionEvent = null,
     geographicMapCellPositionEventHandler: ?*GeographicMapCellPositionEventHandler = null,
 
@@ -53,14 +55,14 @@ pub const GeographicMapCellPositionEventUtil = struct {
 
     // throws Exception
     pub fn update(self: *Self, geographicMapCellPositionTracking: ?*GeographicMapCellPositionTracking) void {
-        _ = Inheritance.call(self.geographicMapCellPositionEvent.?, "setGeographicMapCellPosition", .{ geographicMapCellPositionTracking.?.getCurrentGeographicMapCellPosition() });
+        _ = Inheritance.call(self.geographicMapCellPositionEvent.?, "setGeographicMapCellPosition", .{ Inheritance.call(geographicMapCellPositionTracking.?, "getCurrentGeographicMapCellPosition", .{  }) });
         _ = Inheritance.call(self.geographicMapCellPositionEventHandler.?, "fireEvent", .{ self.geographicMapCellPositionEvent });
     }
     
 
     // throws Exception
     pub fn remove(self: *Self, geographicMapCellPositionTracking: ?*GeographicMapCellPositionTracking) void {
-        _ = Inheritance.call(self.geographicMapCellPositionEvent.?, "setGeographicMapCellPosition", .{ geographicMapCellPositionTracking.?.getCurrentGeographicMapCellPosition() });
+        _ = Inheritance.call(self.geographicMapCellPositionEvent.?, "setGeographicMapCellPosition", .{ Inheritance.call(geographicMapCellPositionTracking.?, "getCurrentGeographicMapCellPosition", .{  }) });
         _ = Inheritance.call(self.geographicMapCellPositionEventHandler.?, "fireRemoveEvent", .{ self.geographicMapCellPositionEvent });
     }
 };

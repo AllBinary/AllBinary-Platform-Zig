@@ -51,17 +51,17 @@ pub const TileLayerPositionIntoViewPosition = struct {
     
 
     pub fn getX(self: *Self) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getX").getX(), self.tiledLayer.?.getXP());
+        return Inheritance.arithmetic(.subtract, Inheritance.callSuper(&self.base, "getX", .{  }), Inheritance.call(self.tiledLayer.?, "getXP", .{  }));
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getY").getY(), self.tiledLayer.?.getYP());
+        return Inheritance.arithmetic(.subtract, Inheritance.callSuper(&self.base, "getY", .{  }), Inheritance.call(self.tiledLayer.?, "getYP", .{  }));
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getZ").getZ(), self.tiledLayer.?.getZP());
+        return Inheritance.arithmetic(.subtract, Inheritance.callSuper(&self.base, "getZ", .{  }), Inheritance.call(self.tiledLayer.?, "getZP", .{  }));
     }
     
 

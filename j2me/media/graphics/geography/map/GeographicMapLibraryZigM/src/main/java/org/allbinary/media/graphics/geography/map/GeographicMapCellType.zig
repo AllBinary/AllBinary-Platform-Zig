@@ -27,6 +27,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const GeographicMapCellType = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.GeographicMapCellType";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     @"type": i32 = 0,
     pub var NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY: []?*GeographicMapCellType = &.{};
@@ -34,14 +36,23 @@ pub const GeographicMapCellType = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY = array_N65681: { const array_N65681_array = allocator.alloc(?*GeographicMapCellType, @intCast(0)) catch unreachable; @memset(array_N65681_array, null); break :array_N65681 array_N65681_array; };
+        NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY = array_N65681: { const array_N65681_array = Inheritance.allocateArray(?*GeographicMapCellType, @intCast(0)) catch unreachable; @memset(array_N65681_array, null); break :array_N65681 array_N65681_array; };
         NULL_GEOGRAPHIC_MAP_CELL_TYPE = Inheritance.callStatic(GeographicMapCellType, "create2", .{ @as(i32, std.math.minInt(i32)), 0 });
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -66,7 +77,7 @@ pub const GeographicMapCellType = struct {
         this.@"type" = @"type";
         if (@"type" != @as(i32, std.math.minInt(i32))) {
             const geographicMapCellTypeFactory: ?*GeographicMapCellTypeFactory = Inheritance.upcast(?*GeographicMapCellTypeFactory, GeographicMapCellTypeFactory.getInstance());
-            const geographicMapCellTypeArray: []?*GeographicMapCellType = geographicMapCellTypeFactory.?.getGeographicMapCellTypeArray();
+            const geographicMapCellTypeArray: []?*GeographicMapCellType = Inheritance.call(geographicMapCellTypeFactory.?, "getGeographicMapCellTypeArray", .{  });
             if (Object.isNull(geographicMapCellTypeArray[@intCast(@"type")]) or reset == 1) {
                 geographicMapCellTypeArray[@intCast(@"type")] = Inheritance.upcast(@TypeOf(geographicMapCellTypeArray[@intCast(@"type")]), this);
             } else {

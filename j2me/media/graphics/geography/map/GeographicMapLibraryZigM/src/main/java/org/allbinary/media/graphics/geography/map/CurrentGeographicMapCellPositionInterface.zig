@@ -48,11 +48,11 @@ pub const CurrentGeographicMapCellPositionInterface = struct {
             }
             fn getCurrentGeographicMapCellPosition(interface_pointer: *anyopaque) ?*GeographicMapCellPosition {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.receiver(implementation, "getCurrentGeographicMapCellPosition").getCurrentGeographicMapCellPosition());
+                return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(implementation, "getCurrentGeographicMapCellPosition", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getCurrentGeographicMapCellPositionFn = Methods.getCurrentGeographicMapCellPosition };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getCurrentGeographicMapCellPositionFn = Methods.getCurrentGeographicMapCellPosition };
         return this;
     }
 };

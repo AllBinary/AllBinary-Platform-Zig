@@ -64,7 +64,7 @@ pub const GeographicMapCellPositionEventListenerInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onGeographicMapCellPositionEventFn = Methods.onGeographicMapCellPositionEvent, .onRemoveGeographicMapCellPositionEventFn = Methods.onRemoveGeographicMapCellPositionEvent };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .base = EventListenerInterface.of(object).?.*, .toStringFn = Methods.toString, .onGeographicMapCellPositionEventFn = Methods.onGeographicMapCellPositionEvent, .onRemoveGeographicMapCellPositionEventFn = Methods.onRemoveGeographicMapCellPositionEvent };
         return this;
     }
 };

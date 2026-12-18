@@ -121,19 +121,19 @@ pub const GeographicMapInterface = struct {
             }
             fn getId(interface_pointer: *anyopaque) ?*Integer {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*Integer, Inheritance.receiver(implementation, "getId").getId());
+                return Inheritance.upcast(?*Integer, Inheritance.call(implementation, "getId", .{  }));
             }
             fn getName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getName", .{  }));
             }
             fn reset(interface_pointer: *anyopaque) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.receiver(implementation, "reset").reset();
+                return Inheritance.call(implementation, "reset", .{  });
             }
             fn getAllBinaryTiledLayer(interface_pointer: *anyopaque) ?*AllBinaryTiledLayer {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(implementation, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+                return Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(implementation, "getAllBinaryTiledLayer", .{  }));
             }
             fn getCellPositionsAt(interface_pointer: *anyopaque, layer: ?*Layer, currentCellPositionArray: [][]?*GeographicMapCellPosition, cellPositionArray: [][]?*GeographicMapCellPosition) bool {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -161,23 +161,23 @@ pub const GeographicMapInterface = struct {
             }
             fn getGeographicMapCellPositionFactory(interface_pointer: *anyopaque) ?*BasicGeographicMapCellPositionFactory {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(implementation, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
+                return Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.call(implementation, "getGeographicMapCellPositionFactory", .{  }));
             }
             fn getGeographicMapCellPositionFactoryInterface(interface_pointer: *anyopaque) ?*GeographicMapCellPositionFactoryInterface {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*GeographicMapCellPositionFactoryInterface, Inheritance.receiver(implementation, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface());
+                return Inheritance.upcast(?*GeographicMapCellPositionFactoryInterface, Inheritance.call(implementation, "getGeographicMapCellPositionFactoryInterface", .{  }));
             }
             fn getForegroundBasicColor(interface_pointer: *anyopaque) ?*BasicColor {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicColor, Inheritance.receiver(implementation, "getForegroundBasicColor").getForegroundBasicColor());
+                return Inheritance.upcast(?*BasicColor, Inheritance.call(implementation, "getForegroundBasicColor", .{  }));
             }
             fn getBackgroundBasicColor(interface_pointer: *anyopaque) ?*BasicColor {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*BasicColor, Inheritance.receiver(implementation, "getBackgroundBasicColor").getBackgroundBasicColor());
+                return Inheritance.upcast(?*BasicColor, Inheritance.call(implementation, "getBackgroundBasicColor", .{  }));
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getIdFn = Methods.getId, .getNameFn = Methods.getName, .resetFn = Methods.reset, .getAllBinaryTiledLayerFn = Methods.getAllBinaryTiledLayer, .getCellPositionsAtFn = Methods.getCellPositionsAt, .getCellPositionAtXYFn = Methods.getCellPositionAtXY, .getCellPositionAtXYNoThrowFn = Methods.getCellPositionAtXYNoThrow, .getCellTypeFromMapCellTypeIntFn = Methods.getCellTypeFromMapCellTypeInt, .getCellTypeAtXYFn = Methods.getCellTypeAtXY, .getCellTypeAtFn = Methods.getCellTypeAt, .getGeographicMapCellPositionFactoryFn = Methods.getGeographicMapCellPositionFactory, .getGeographicMapCellPositionFactoryInterfaceFn = Methods.getGeographicMapCellPositionFactoryInterface, .getForegroundBasicColorFn = Methods.getForegroundBasicColor, .getBackgroundBasicColorFn = Methods.getBackgroundBasicColor };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getIdFn = Methods.getId, .getNameFn = Methods.getName, .resetFn = Methods.reset, .getAllBinaryTiledLayerFn = Methods.getAllBinaryTiledLayer, .getCellPositionsAtFn = Methods.getCellPositionsAt, .getCellPositionAtXYFn = Methods.getCellPositionAtXY, .getCellPositionAtXYNoThrowFn = Methods.getCellPositionAtXYNoThrow, .getCellTypeFromMapCellTypeIntFn = Methods.getCellTypeFromMapCellTypeInt, .getCellTypeAtXYFn = Methods.getCellTypeAtXY, .getCellTypeAtFn = Methods.getCellTypeAt, .getGeographicMapCellPositionFactoryFn = Methods.getGeographicMapCellPositionFactory, .getGeographicMapCellPositionFactoryInterfaceFn = Methods.getGeographicMapCellPositionFactoryInterface, .getForegroundBasicColorFn = Methods.getForegroundBasicColor, .getBackgroundBasicColorFn = Methods.getBackgroundBasicColor };
         return this;
     }
 };

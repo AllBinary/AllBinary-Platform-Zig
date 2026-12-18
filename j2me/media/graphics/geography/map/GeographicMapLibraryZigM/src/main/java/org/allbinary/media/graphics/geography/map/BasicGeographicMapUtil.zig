@@ -27,6 +27,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicGeographicMapUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.BasicGeographicMapUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     var instance: ?*BasicGeographicMapUtil = null;
 
@@ -35,10 +37,19 @@ pub const BasicGeographicMapUtil = struct {
         instance = BasicGeographicMapUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -73,19 +84,19 @@ pub const BasicGeographicMapUtil = struct {
         const LOCATION_CHANGE: i32 = 1;
         switch (direction) {
             0 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow();
+                return Inheritance.call(oldGeographicMapCellPosition.?, "getRow", .{  });
             },
             1 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow();
+                return Inheritance.call(oldGeographicMapCellPosition.?, "getRow", .{  });
             },
             2 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow() + LOCATION_CHANGE;
+                return Inheritance.call(oldGeographicMapCellPosition.?, "getRow", .{  }) + LOCATION_CHANGE;
             },
             3 => {
-                return Inheritance.arithmetic(.subtract, Inheritance.receiver(oldGeographicMapCellPosition.?, "getRow").getRow(), LOCATION_CHANGE);
+                return Inheritance.arithmetic(.subtract, Inheritance.call(oldGeographicMapCellPosition.?, "getRow", .{  }), LOCATION_CHANGE);
             },
             else => {
-                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Only Four Directions") }; break :exception error.Exception; }});
+                std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Only Four Directions"))});
             },
         }
     }
@@ -97,19 +108,19 @@ pub const BasicGeographicMapUtil = struct {
         const LOCATION_CHANGE: i32 = 1;
         switch (direction) {
             0 => {
-                return Inheritance.arithmetic(.subtract, Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn(), LOCATION_CHANGE);
+                return Inheritance.arithmetic(.subtract, Inheritance.call(oldGeographicMapCellPosition.?, "getColumn", .{  }), LOCATION_CHANGE);
             },
             1 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn() + LOCATION_CHANGE;
+                return Inheritance.call(oldGeographicMapCellPosition.?, "getColumn", .{  }) + LOCATION_CHANGE;
             },
             2 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn();
+                return Inheritance.call(oldGeographicMapCellPosition.?, "getColumn", .{  });
             },
             3 => {
-                return Inheritance.receiver(oldGeographicMapCellPosition.?, "getColumn").getColumn();
+                return Inheritance.call(oldGeographicMapCellPosition.?, "getColumn", .{  });
             },
             else => {
-                std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Only Four Directions") }; break :exception error.Exception; }});
+                std.debug.panic("java.lang.Exception: {s}", .{String.text(String.literal("Only Four Directions"))});
             },
         }
     }
@@ -118,10 +129,10 @@ pub const BasicGeographicMapUtil = struct {
     // throws Exception
     pub fn isSameCellPosition(self: *Self, fromGeographicMapCellPosition: ?*GeographicMapCellPosition, toGeographicMapCellPosition: ?*GeographicMapCellPosition) bool {
         _ = &self;
-        const fromColumn: i32 = Inheritance.receiver(fromGeographicMapCellPosition.?, "getColumn").getColumn();
-        const fromRow: i32 = Inheritance.receiver(fromGeographicMapCellPosition.?, "getRow").getRow();
-        const goColumn: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getColumn").getColumn();
-        const goRow: i32 = Inheritance.receiver(toGeographicMapCellPosition.?, "getRow").getRow();
+        const fromColumn: i32 = Inheritance.call(fromGeographicMapCellPosition.?, "getColumn", .{  });
+        const fromRow: i32 = Inheritance.call(fromGeographicMapCellPosition.?, "getRow", .{  });
+        const goColumn: i32 = Inheritance.call(toGeographicMapCellPosition.?, "getColumn", .{  });
+        const goRow: i32 = Inheritance.call(toGeographicMapCellPosition.?, "getRow", .{  });
         if (fromColumn == goColumn and fromRow == goRow) {
             return true;
         } else {
@@ -131,7 +142,7 @@ pub const BasicGeographicMapUtil = struct {
     
 
     pub fn createAllBinaryTiledLayerArray(self: *Self, geographicMapInterfaceArray: []?*BasicGeographicMap) []?*Layer {
-        const tiledLayerArray: []?*Layer = array_N66856: { const array_N66856_array = allocator.alloc(?*Layer, @intCast(@as(i32, @intCast(geographicMapInterfaceArray.len)))) catch unreachable; @memset(array_N66856_array, null); break :array_N66856 array_N66856_array; };
+        const tiledLayerArray: []?*Layer = array_N66856: { const array_N66856_array = Inheritance.allocateArray(?*Layer, @intCast(@as(i32, @intCast(geographicMapInterfaceArray.len)))) catch unreachable; @memset(array_N66856_array, null); break :array_N66856 array_N66856_array; };
         return Inheritance.call(self, "getAllBinaryTiledLayerArray", .{ geographicMapInterfaceArray, tiledLayerArray, 0 });
     }
     
@@ -145,7 +156,7 @@ pub const BasicGeographicMapUtil = struct {
             var index: i32 = size + startIndex;
             while (value_N67218: { index -= 1; break :value_N67218 index; } >= startIndex) {
             geographicMapInterface = Inheritance.upcast(@TypeOf(geographicMapInterface), geographicMapInterfaceArray[@intCast(index)]);
-            tiledLayerArray[@intCast(value_N67172: { const value_N67172_value = count; count += 1; break :value_N67172 value_N67172_value; })] = Inheritance.upcast(@TypeOf(tiledLayerArray[@intCast(value_N67172: { const value_N67172_value = count; count += 1; break :value_N67172 value_N67172_value; })]), Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+            tiledLayerArray[@intCast(value_N67172: { const value_N67172_value = count; count += 1; break :value_N67172 value_N67172_value; })] = Inheritance.upcast(@TypeOf(tiledLayerArray[@intCast(value_N67172: { const value_N67172_value = count; count += 1; break :value_N67172 value_N67172_value; })]), Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
             }
         }
         return tiledLayerArray;
@@ -160,7 +171,7 @@ pub const BasicGeographicMapUtil = struct {
             var index: i32 = size;
             while (value_N67583: { index -= 1; break :value_N67583 index; } >= 0) {
             geographicMapInterface = Inheritance.upcast(@TypeOf(geographicMapInterface), geographicMapInterfaceArray[@intCast(index)]);
-            _ = Inheritance.call(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "moveDXY", .{ dx, dy });
+            _ = Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "moveDXY", .{ dx, dy });
             }
         }
     }
@@ -174,7 +185,7 @@ pub const BasicGeographicMapUtil = struct {
             var index: i32 = size;
             while (value_N67928: { index -= 1; break :value_N67928 index; } >= 0) {
             geographicMapInterface = Inheritance.upcast(@TypeOf(geographicMapInterface), geographicMapInterfaceArray[@intCast(index)]);
-            _ = Inheritance.call(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "setPosition", .{ x, y, Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getZP").getZP() });
+            _ = Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "setPosition", .{ x, y, Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getZP", .{  }) });
             }
         }
     }

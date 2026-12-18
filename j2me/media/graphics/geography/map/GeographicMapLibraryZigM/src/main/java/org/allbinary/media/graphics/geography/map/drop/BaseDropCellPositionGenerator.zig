@@ -28,7 +28,9 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BaseDropCellPositionGenerator = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.drop.BaseDropCellPositionGenerator";
+    pub const java_virtual = true;
     pub const java_interfaces = .{ DropCellPositionGeneratorInterface };
+    jdynamic: ?Object = null,
     // Implements DropCellPositionGeneratorInterface
 
     pub fn create() *Self {

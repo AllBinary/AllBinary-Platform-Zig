@@ -38,10 +38,19 @@ pub const GeographicMapEventHandler = struct {
         instance = GeographicMapEventHandler.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(BasicEventHandler);
         staticInit();
     }
@@ -82,8 +91,8 @@ pub const GeographicMapEventHandler = struct {
     
 
     pub fn removeAllListeners(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = Inheritance.receiver(&self.base, "removeAllListeners").removeAllListeners();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.callSuper(&self.base, "removeAllListeners", .{  });
     }
     
 
@@ -95,11 +104,11 @@ pub const GeographicMapEventHandler = struct {
 
     pub fn fireEvent(self: *Self) void {
         {
-            var index: i32 = self.list.?.size();
+            var index: i32 = Inheritance.call(self.list.?, "size", .{  });
             while (value_N66510: { index -= 1; break :value_N66510 index; } >= 0) {
             { // try
                 const gameLayer: ?*AllBinaryGameLayer = Inheritance.upcast(?*AllBinaryGameLayer, Inheritance.cast(?*AllBinaryGameLayer, Inheritance.call(self.list.?, "get", .{ index })));
-                _ = Inheritance.receiver(gameLayer.?, "move").move();
+                _ = Inheritance.call(gameLayer.?, "move", .{  });
             }
             // catch (Exception e):
 //                 _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "put", .{ Inheritance.fieldPointer(Inheritance.fieldPointer(self, "commonStrings").*.?, "EXCEPTION").*, self, Inheritance.fieldPointer(EventStrings.getInstance().?, "FIRE_EVENT").*, e });

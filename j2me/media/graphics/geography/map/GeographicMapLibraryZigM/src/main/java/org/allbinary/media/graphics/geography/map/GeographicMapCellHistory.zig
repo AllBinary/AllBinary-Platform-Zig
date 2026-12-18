@@ -43,6 +43,10 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GeographicMapCellHistory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.GeographicMapCellHistory";
+    pub const java_numeric_methods = .{ .{ "isAllVisited2", "isAllVisited2" }, };
+    pub const java_virtual = true;
+    pub const java_interfaces = .{ UpdateMyFontInterface };
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     booleanFactory: ?*BooleanFactory = null,
     list: ?*BasicArrayList = null,
@@ -59,13 +63,22 @@ pub const GeographicMapCellHistory = struct {
 
     // Static fields with runtime initializers: call staticInit once at startup
     pub fn staticInit() void {
-        NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY = array_N66107: { const array_N66107_array = allocator.alloc(?*GeographicMapCellHistory, @intCast(0)) catch unreachable; @memset(array_N66107_array, null); break :array_N66107 array_N66107_array; };
+        NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY = array_N66107: { const array_N66107_array = Inheritance.allocateArray(?*GeographicMapCellHistory, @intCast(0)) catch unreachable; @memset(array_N66107_array, null); break :array_N66107 array_N66107_array; };
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -80,7 +93,7 @@ pub const GeographicMapCellHistory = struct {
         this.totalVisited = 0;
         this.halfWidth = 0;
         this.fontHeight = 0;
-        this.RED = Inheritance.receiverOf(BasicColorFactory.getInstance().?.RED.?, "intValue").intValue();
+        this.RED = Inheritance.call(BasicColorFactory.getInstance().?.RED.?, "intValue", .{  });
     }
     
 
@@ -98,13 +111,13 @@ pub const GeographicMapCellHistory = struct {
         this.initFields();
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
         this.visitedList = Inheritance.upcast(@TypeOf(this.visitedList), BasicArrayListD.create());
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
     }
     
 
     pub fn updateMeasurement(self: *Self, graphics: ?*Graphics) void {
-        const font: ?*Font = Inheritance.upcast(?*Font, graphics.?.getFont());
-        self.fontHeight = font.?.getHeight();
+        const font: ?*Font = Inheritance.upcast(?*Font, Inheritance.call(graphics.?, "getFont", .{  }));
+        self.fontHeight = Inheritance.call(font.?, "getHeight", .{  });
         self.myFontProcessor = Inheritance.upcast(@TypeOf(self.myFontProcessor), MyFontProcessor.getInstance());
     }
     
@@ -115,17 +128,17 @@ pub const GeographicMapCellHistory = struct {
     
 
     pub fn getTotalNotVisited(self: *Self) i32 {
-        return self.getSize() - self.totalVisited;
+        return Inheritance.call(self, "getSize", .{  }) - self.totalVisited;
     }
     
 
     pub fn getSize(self: *Self) i32 {
-        return self.list.?.size();
+        return Inheritance.call(self.list.?, "size", .{  });
     }
     
 
     pub fn trackAll(self: *Self, list: ?*BasicArrayList) void {
-        const size: i32 = list.?.size();
+        const size: i32 = Inheritance.call(list.?, "size", .{  });
         _ = Inheritance.call(self.list.?, "ensureCapacity", .{ size });
         _ = Inheritance.call(self.visitedList.?, "ensureCapacity", .{ size });
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
@@ -160,7 +173,7 @@ pub const GeographicMapCellHistory = struct {
     pub fn getAfterIfNotLast(self: *Self, geographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellPosition {
         const localList: ?*BasicArrayList = self.list;
         const index: i32 = Inheritance.call(localList.?, "indexOf", .{ geographicMapCellPosition });
-        if (localList.?.size() > index + 1) {
+        if (Inheritance.call(localList.?, "size", .{  }) > index + 1) {
             return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(localList.?, "get", .{ index + 1 }))));
         }
         return Inheritance.upcast(?*GeographicMapCellPosition, geographicMapCellPosition);
@@ -170,7 +183,7 @@ pub const GeographicMapCellHistory = struct {
     pub fn getFirstUnvisited(self: *Self) ?*GeographicMapCellPosition {
         const localList: ?*BasicArrayList = self.list;
         const localVisitedList: ?*BasicArrayList = self.visitedList;
-        const size: i32 = localVisitedList.?.size();
+        const size: i32 = Inheritance.call(localVisitedList.?, "size", .{  });
         var value: ?*Boolean = null;
         {
             var index: i32 = 0;
@@ -187,7 +200,7 @@ pub const GeographicMapCellHistory = struct {
 
     pub fn getFirstUnvisitedIndex(self: *Self) i32 {
         const localVisitedList: ?*BasicArrayList = self.visitedList;
-        const size: i32 = localVisitedList.?.size();
+        const size: i32 = Inheritance.call(localVisitedList.?, "size", .{  });
         var value: ?*Boolean = null;
         {
             var index: i32 = 0;
@@ -205,7 +218,7 @@ pub const GeographicMapCellHistory = struct {
     pub fn getInPathButNotTracked(self: *Self, pathList: ?*BasicArrayList) ?*BasicArrayList {
         const inPathButNotTrackedList: ?*BasicArrayList = Inheritance.upcast(?*BasicArrayList, BasicArrayListD.create());
         const localList: ?*BasicArrayList = self.list;
-        const size: i32 = pathList.?.size();
+        const size: i32 = Inheritance.call(pathList.?, "size", .{  });
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
         {
             var index: i32 = 0;
@@ -252,7 +265,7 @@ pub const GeographicMapCellHistory = struct {
 
     // throws Exception
     pub fn isAllVisited(self: *Self) bool {
-        if (self.totalVisited == self.getSize() - 1) {
+        if (self.totalVisited == Inheritance.call(self, "getSize", .{  }) - 1) {
             return true;
         } else {
             return false;
@@ -262,7 +275,7 @@ pub const GeographicMapCellHistory = struct {
 
     // throws Exception
     pub fn isAllVisited2(self: *Self) bool {
-        if (self.totalVisited == self.getSize()) {
+        if (self.totalVisited == Inheritance.call(self, "getSize", .{  })) {
             return true;
         } else {
             return false;
@@ -272,9 +285,9 @@ pub const GeographicMapCellHistory = struct {
 
     // throws Exception
     pub fn isPortionVisited(self: *Self, basicDecimal: ?*BasicDecimal) bool {
-        const size: i32 = self.getSize();
-        const numberRequired: i32 = @divTrunc((size << @intCast(basicDecimal.?.getScaledFactor())), Inheritance.number(i32, basicDecimal.?.getUnscaled()));
-        const numberNotVisited: i32 = self.getSize() - 1 - self.totalVisited;
+        const size: i32 = Inheritance.call(self, "getSize", .{  });
+        const numberRequired: i32 = @divTrunc((size << @intCast(Inheritance.call(basicDecimal.?, "getScaledFactor", .{  }))), Inheritance.number(i32, Inheritance.call(basicDecimal.?, "getUnscaled", .{  })));
+        const numberNotVisited: i32 = Inheritance.call(self, "getSize", .{  }) - 1 - self.totalVisited;
         if (size - numberNotVisited > numberRequired) {
             return true;
         } else {
@@ -287,7 +300,7 @@ pub const GeographicMapCellHistory = struct {
     pub fn reset(self: *Self) void {
         const localVisitedList: ?*BasicArrayList = self.visitedList;
         const localFalseBoolean: ?*Boolean = Inheritance.upcast(?*Boolean, Inheritance.fieldPointer(self.booleanFactory.?, "FALSE").*);
-        const size: i32 = localVisitedList.?.size();
+        const size: i32 = Inheritance.call(localVisitedList.?, "size", .{  });
         {
             var index: i32 = size - 1;
             while (index >= 0) : (index -= 1) {
@@ -299,10 +312,10 @@ pub const GeographicMapCellHistory = struct {
     
 
     pub fn paintNotVisitedRelativeToPoint(self: *Self, graphics: ?*Graphics, tiledLayer: ?*AllBinaryTiledLayer, point: ?*GPoint) void {
-        const x: i32 = Inheritance.arithmetic(.subtract, point.?.getX(), Inheritance.receiver(tiledLayer.?, "getXP").getXP());
-        const y: i32 = Inheritance.arithmetic(.subtract, point.?.getY(), Inheritance.receiver(tiledLayer.?, "getYP").getYP());
+        const x: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(point.?, "getX", .{  }), Inheritance.call(tiledLayer.?, "getXP", .{  }));
+        const y: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(point.?, "getY", .{  }), Inheritance.call(tiledLayer.?, "getYP", .{  }));
         if (self.halfWidth == 0) {
-            self.halfWidth = (Inheritance.call(graphics.?.getFont().?, "stringWidth", .{ self.MISSED_INFO }) >> @intCast(1));
+            self.halfWidth = (Inheritance.call(Inheritance.call(graphics.?, "getFont", .{  }).?, "stringWidth", .{ self.MISSED_INFO }) >> @intCast(1));
         }
         const height: i32 = 2 * self.fontHeight;
         _ = Inheritance.call(self.animation.?, "paintXY", .{ graphics, x + self.halfWidth, y + (height) });
@@ -314,7 +327,7 @@ pub const GeographicMapCellHistory = struct {
             _ = Inheritance.call(self.myFontProcessor.?, "process", .{ graphics });
             _ = Inheritance.call(graphics.?, "setColor", .{ self.RED });
             const localVisitedList: ?*BasicArrayList = self.visitedList;
-            const size: i32 = localVisitedList.?.size();
+            const size: i32 = Inheritance.call(localVisitedList.?, "size", .{  });
             var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
             var isCellVisitedBoolean: ?*Boolean = null;
             {
@@ -322,8 +335,8 @@ pub const GeographicMapCellHistory = struct {
                 while (value_N71618: { index -= 1; break :value_N71618 index; } >= 0) {
                 geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.cast(?*GeographicMapCellPosition, Inheritance.call(self.list.?, "get", .{ index })));
                 isCellVisitedBoolean = Inheritance.upcast(@TypeOf(isCellVisitedBoolean), Inheritance.cast(?*Boolean, Inheritance.call(localVisitedList.?, "get", .{ index })));
-                if (!isCellVisitedBoolean.?.booleanValue()) {
-                    _ = Inheritance.call(self, "paintNotVisitedRelativeToPoint", .{ graphics, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer(), Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint() });
+                if (!Inheritance.call(isCellVisitedBoolean.?, "booleanValue", .{  })) {
+                    _ = Inheritance.call(self, "paintNotVisitedRelativeToPoint", .{ graphics, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }), Inheritance.call(geographicMapCellPosition.?, "getPoint", .{  }) });
                 }
                 }
             }
@@ -335,8 +348,8 @@ pub const GeographicMapCellHistory = struct {
     
 
     pub fn init(self: *Self) void {
-        _ = self.list.?.clear();
-        _ = self.visitedList.?.clear();
+        _ = Inheritance.call(self.list.?, "clear", .{  });
+        _ = Inheritance.call(self.visitedList.?, "clear", .{  });
         self.totalVisited = 0;
     }
 };

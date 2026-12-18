@@ -28,6 +28,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const LayerCoveringCellPositionsUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.geographic.map.LayerCoveringCellPositionsUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     cellPositionsUtil: ?*CellPositionsUtil = null,
     var instance: ?*LayerCoveringCellPositionsUtil = null;
 
@@ -36,10 +38,19 @@ pub const LayerCoveringCellPositionsUtil = struct {
         instance = LayerCoveringCellPositionsUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -77,9 +88,9 @@ pub const LayerCoveringCellPositionsUtil = struct {
 
     // throws Exception
     pub fn getAll(self: *Self, geographicMapInterface: ?*BasicGeographicMap, topLeftGeographicMapCellPosition: ?*GeographicMapCellPosition, layerInterface: ?*AllBinaryLayer, reusableList: ?*BasicArrayList) ?*BasicArrayList {
-        _ = reusableList.?.clear();
-        var columns: i32 = Inheritance.divide(Inheritance.receiver(layerInterface.?, "getWidth").getWidth(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getCellWidth").getCellWidth());
-        var rows: i32 = Inheritance.divide(Inheritance.receiver(layerInterface.?, "getHeight").getHeight(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getCellHeight").getCellHeight());
+        _ = Inheritance.call(reusableList.?, "clear", .{  });
+        var columns: i32 = Inheritance.divide(Inheritance.call(layerInterface.?, "getWidth", .{  }), Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getCellWidth", .{  }));
+        var rows: i32 = Inheritance.divide(Inheritance.call(layerInterface.?, "getHeight", .{  }), Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getCellHeight", .{  }));
         if (columns == 0) {
             columns = 1;
         }

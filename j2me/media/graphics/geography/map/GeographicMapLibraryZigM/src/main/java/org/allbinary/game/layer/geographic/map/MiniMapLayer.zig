@@ -46,6 +46,7 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const MiniMapLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.geographic.map.MiniMapLayer";
+    pub const java_interfaces = .{ GeographicMapCellPositionEventListenerInterface };
     base: AllBinaryLayer = undefined,
     allBinaryTiledLayer: ?*AllBinaryTiledLayer = null,
     geographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = null,
@@ -76,16 +77,16 @@ pub const MiniMapLayer = struct {
 
     pub fn jinit2(this: *Self, geographicMapInterface: ?*BasicGeographicMap, viewPosition: ?*ViewPositionBase) void {
         _ = &this;
-        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(PointFactory.getInstance().?, "createXY", .{ 0, Inheritance.receiver(viewPosition.?, "getY").getY() }), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getWidth").getWidth(), Inheritance.receiverOf(Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer().?, "getHeight").getHeight() }), viewPosition });
+        Inheritance.construct(&this.base, "create3", .{ Inheritance.fieldPointer(StringUtil.getInstance().?, "EMPTY_STRING").*, Inheritance.callStatic(Rectangle, "create3", .{ Inheritance.call(PointFactory.getInstance().?, "createXY", .{ 0, Inheritance.call(viewPosition.?, "getY", .{  }) }), Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getWidth", .{  }), Inheritance.call(Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }).?, "getHeight", .{  }) }), viewPosition });
         this.initFields();
-        this.allBinaryTiledLayer = Inheritance.upcast(@TypeOf(this.allBinaryTiledLayer), Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        this.geographicMapCellPositionFactory = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionFactory), Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
-        this.animationInterface = Inheritance.callStatic(CircleFilledAnimation, "create3", .{ Inheritance.receiver(this.allBinaryTiledLayer.?, "getCellWidth").getCellWidth(), Inheritance.receiver(this.allBinaryTiledLayer.?, "getCellHeight").getCellHeight(), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* });
+        this.allBinaryTiledLayer = Inheritance.upcast(@TypeOf(this.allBinaryTiledLayer), Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        this.geographicMapCellPositionFactory = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionFactory), Inheritance.call(geographicMapInterface.?, "getGeographicMapCellPositionFactory", .{  }));
+        this.animationInterface = Inheritance.callStatic(CircleFilledAnimation, "create3", .{ Inheritance.call(this.allBinaryTiledLayer.?, "getCellWidth", .{  }), Inheritance.call(this.allBinaryTiledLayer.?, "getCellHeight", .{  }), Inheritance.fieldPointer(BasicColorFactory.getInstance().?, "WHITE").* });
         this.list = Inheritance.upcast(@TypeOf(this.list), BasicArrayListD.create());
         this.basicColorList = Inheritance.upcast(@TypeOf(this.basicColorList), BasicArrayListD.create());
         this.positionList = Inheritance.upcast(@TypeOf(this.positionList), BasicArrayListD.create());
         _ = Inheritance.call(GeographicMapCellPositionEventHandler.getInstance().?, "addListener", .{ this });
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
         Inheritance.bindOverrides(this);
     }
     
@@ -107,7 +108,7 @@ pub const MiniMapLayer = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const colorCompositeInterface: ?*ColorCompositeInterface = Inheritance.upcast(?*ColorCompositeInterface, Inheritance.cast(?*ColorCompositeInterface, Inheritance.receiver(geographicMapCellPositionEvent.?, "getSource").getSource()));
+        const colorCompositeInterface: ?*ColorCompositeInterface = Inheritance.upcast(?*ColorCompositeInterface, Inheritance.cast(?*ColorCompositeInterface, Inheritance.call(geographicMapCellPositionEvent.?, "getSource", .{  })));
         const index: i32 = Inheritance.call(self.list.?, "indexOf", .{ colorCompositeInterface });
         if (index >= 0) {
             _ = Inheritance.call(self.list.?, "removeAt", .{ index });
@@ -122,9 +123,9 @@ pub const MiniMapLayer = struct {
         // Java synchronized method
         const javaMonitor = Object.monitor(self).enter();
         defer javaMonitor.exit();
-        const colorCompositeInterface: ?*ColorCompositeInterface = Inheritance.upcast(?*ColorCompositeInterface, Inheritance.cast(?*ColorCompositeInterface, Inheritance.receiver(geographicMapCellPositionEvent.?, "getSource").getSource()));
+        const colorCompositeInterface: ?*ColorCompositeInterface = Inheritance.upcast(?*ColorCompositeInterface, Inheritance.cast(?*ColorCompositeInterface, Inheritance.call(geographicMapCellPositionEvent.?, "getSource", .{  })));
         var layerIndex: i32 = -1;
-        const size: i32 = self.list.?.size();
+        const size: i32 = Inheritance.call(self.list.?, "size", .{  });
         var nextColorCompositeInterface: ?*ColorCompositeInterface = null;
         {
             var index: i32 = 0;
@@ -136,14 +137,14 @@ pub const MiniMapLayer = struct {
             }
             }
         }
-        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPositionFactory.?, "getInstance", .{ Inheritance.receiver(geographicMapCellPositionEvent.?, "getGeographicMapCellPosition").getGeographicMapCellPosition() }));
-        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.receiver(geographicMapCellPosition.?, "getPoint").getPoint());
+        const geographicMapCellPosition: ?*GeographicMapCellPosition = Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self.geographicMapCellPositionFactory.?, "getInstance", .{ Inheritance.call(geographicMapCellPositionEvent.?, "getGeographicMapCellPosition", .{  }) }));
+        const point: ?*GPoint = Inheritance.upcast(?*GPoint, Inheritance.call(geographicMapCellPosition.?, "getPoint", .{  }));
         if (layerIndex == -1) {
             _ = Inheritance.call(self.list.?, "add", .{ colorCompositeInterface });
-            const basicColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.receiver(colorCompositeInterface.?, "getBasicColorP").getBasicColorP());
+            const basicColor: ?*BasicColor = Inheritance.upcast(?*BasicColor, Inheritance.call(colorCompositeInterface.?, "getBasicColorP", .{  }));
             _ = Inheritance.call(self.basicColorList.?, "add", .{ basicColor });
             _ = Inheritance.call(self.positionList.?, "add", .{ point });
-            layerIndex = self.basicColorList.?.size() - 1;
+            layerIndex = Inheritance.call(self.basicColorList.?, "size", .{  }) - 1;
         } else {
             _ = Inheritance.call(self.positionList.?, "set", .{ layerIndex, point });
         }
@@ -153,7 +154,7 @@ pub const MiniMapLayer = struct {
     pub fn paintDots(self: *Self, graphics: ?*Graphics) void {
         const localPositionList: ?*BasicArrayList = self.positionList;
         const localBasicColorList: ?*BasicArrayList = self.basicColorList;
-        const length: i32 = localPositionList.?.size();
+        const length: i32 = Inheritance.call(localPositionList.?, "size", .{  });
         var point: ?*GPoint = null;
         var basicColor: ?*BasicColor = null;
         {
@@ -161,9 +162,9 @@ pub const MiniMapLayer = struct {
             while (value_N68987: { index -= 1; break :value_N68987 index; } >= 0) {
             point = Inheritance.upcast(@TypeOf(point), Inheritance.cast(?*GPoint, Inheritance.call(localPositionList.?, "get", .{ index })));
             basicColor = Inheritance.upcast(@TypeOf(basicColor), Inheritance.cast(?*BasicColor, Inheritance.call(localBasicColorList.?, "get", .{ index })));
-            _ = Inheritance.call(graphics.?, "setColor", .{ basicColor.?.intValue() });
+            _ = Inheritance.call(graphics.?, "setColor", .{ Inheritance.call(basicColor.?, "intValue", .{  }) });
             _ = Inheritance.call(self.animationInterface.?, "setBasicColorP", .{ basicColor });
-            _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, Inheritance.plus(point.?.getX(), Inheritance.fieldPointer(self, "x").*), Inheritance.plus(point.?.getY(), Inheritance.fieldPointer(self, "y").*) });
+            _ = Inheritance.call(self.animationInterface.?, "paintXY", .{ graphics, Inheritance.plus(Inheritance.call(point.?, "getX", .{  }), Inheritance.fieldPointer(self, "x").*), Inheritance.plus(Inheritance.call(point.?, "getY", .{  }), Inheritance.fieldPointer(self, "y").*) });
             }
         }
     }

@@ -54,7 +54,7 @@ pub const GeographicMapCellPositionFactoryInitVisitorInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .visitFn = Methods.visit };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .visitFn = Methods.visit };
         return this;
     }
 };

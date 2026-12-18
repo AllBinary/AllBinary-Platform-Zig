@@ -23,6 +23,8 @@ const AllBinaryTiledLayer = @import("org/allbinary/game/layer/AllBinaryTiledLaye
 pub const TiledLayerUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.TiledLayerUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     var instance: ?*TiledLayerUtil = null;
 
     // Static fields with runtime initializers: call staticInit once at startup
@@ -30,10 +32,19 @@ pub const TiledLayerUtil = struct {
         instance = TiledLayerUtil.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -60,7 +71,7 @@ pub const TiledLayerUtil = struct {
     pub fn keepOnBorderdMapX(self: *Self, terrainTiledLayer: ?*AllBinaryTiledLayer, x: i32, width: i32, mapBorderBufferWidth: i32) i32 {
         _ = &self;
         var newX: i32 = x;
-        const maxRight: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth(), width), mapBorderBufferWidth);
+        const maxRight: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }), width), mapBorderBufferWidth);
         if (x + width > maxRight) {
             newX = maxRight;
         }
@@ -74,7 +85,7 @@ pub const TiledLayerUtil = struct {
     pub fn keepOnBorderdMapY(self: *Self, terrainTiledLayer: ?*AllBinaryTiledLayer, y: i32, height: i32, mapBorderBufferHeight: i32) i32 {
         _ = &self;
         var newY: i32 = y;
-        const maxBottom: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight(), height), mapBorderBufferHeight);
+        const maxBottom: i32 = Inheritance.arithmetic(.subtract, Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getHeight", .{  }), height), mapBorderBufferHeight);
         if (y + height > maxBottom) {
             newY = maxBottom;
         }
@@ -88,7 +99,7 @@ pub const TiledLayerUtil = struct {
     pub fn keepOnMapX(self: *Self, terrainTiledLayer: ?*AllBinaryTiledLayer, x: i32, width: i32) i32 {
         _ = &self;
         var newX: i32 = x;
-        const maxRight: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getWidth").getWidth(), width);
+        const maxRight: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getWidth", .{  }), width);
         if (x >= maxRight) {
             newX = maxRight;
         }
@@ -102,7 +113,7 @@ pub const TiledLayerUtil = struct {
     pub fn keepOnMapY(self: *Self, terrainTiledLayer: ?*AllBinaryTiledLayer, y: i32, height: i32) i32 {
         _ = &self;
         var newY: i32 = y;
-        const maxBottom: i32 = Inheritance.arithmetic(.subtract, Inheritance.receiver(terrainTiledLayer.?, "getHeight").getHeight(), height);
+        const maxBottom: i32 = Inheritance.arithmetic(.subtract, Inheritance.call(terrainTiledLayer.?, "getHeight", .{  }), height);
         if (y >= maxBottom) {
             newY = maxBottom;
         }

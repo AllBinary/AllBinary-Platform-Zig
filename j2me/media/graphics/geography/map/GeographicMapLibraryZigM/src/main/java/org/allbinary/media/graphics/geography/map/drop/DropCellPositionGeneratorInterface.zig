@@ -67,7 +67,7 @@ pub const DropCellPositionGeneratorInterface = struct {
             }
             fn getName(interface_pointer: *anyopaque) ?*String {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
-                return Inheritance.upcast(?*String, Inheritance.receiver(implementation, "getName").getName());
+                return Inheritance.upcast(?*String, Inheritance.call(implementation, "getName", .{  }));
             }
             fn update(interface_pointer: *anyopaque, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
                 const implementation: ImplementationType = @ptrCast(@alignCast(interface_pointer));
@@ -83,7 +83,7 @@ pub const DropCellPositionGeneratorInterface = struct {
             }
         };
         const this = allocator.create(Self) catch unreachable;
-        this.* = .{ .pointer = object, .object = Object.of(object).?, .toStringFn = Methods.toString, .getNameFn = Methods.getName, .updateFn = Methods.update, .processTickFn = Methods.processTick, .isDropAllowedAtFn = Methods.isDropAllowedAt };
+        this.* = .{ .pointer = object, .object = Inheritance.thisObject(object).?, .toStringFn = Methods.toString, .getNameFn = Methods.getName, .updateFn = Methods.update, .processTickFn = Methods.processTick, .isDropAllowedAtFn = Methods.isDropAllowedAt };
         return this;
     }
 };

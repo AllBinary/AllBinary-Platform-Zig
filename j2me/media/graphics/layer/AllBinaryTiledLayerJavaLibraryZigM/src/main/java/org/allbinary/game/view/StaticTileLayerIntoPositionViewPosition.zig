@@ -37,10 +37,19 @@ pub const StaticTileLayerIntoPositionViewPosition = struct {
         layer = Inheritance.upcast(?*AllBinaryLayer, (jclinit_N65801: { Inheritance.clinit(AllBinaryLayer); break :jclinit_N65801 Inheritance.Declaring(AllBinaryLayer, "NULL_ALLBINARY_LAYER").NULL_ALLBINARY_LAYER; }));
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         Inheritance.clinit(ViewPosition);
         staticInit();
     }
@@ -63,17 +72,17 @@ pub const StaticTileLayerIntoPositionViewPosition = struct {
     
 
     pub fn getX(self: *Self) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getX").getX(), Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getXP").getXP());
+        return Inheritance.arithmetic(.subtract, Inheritance.callSuper(&self.base, "getX", .{  }), Inheritance.call(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getXP", .{  }));
     }
     
 
     pub fn getY(self: *Self) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getY").getY(), Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getYP").getYP());
+        return Inheritance.arithmetic(.subtract, Inheritance.callSuper(&self.base, "getY", .{  }), Inheritance.call(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getYP", .{  }));
     }
     
 
     pub fn getZ(self: *Self) i32 {
-        return Inheritance.arithmetic(.subtract, Inheritance.receiver(&self.base, "getZ").getZ(), Inheritance.receiverOf(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getZP").getZP());
+        return Inheritance.arithmetic(.subtract, Inheritance.callSuper(&self.base, "getZ", .{  }), Inheritance.call(StaticTileLayerIntoPositionViewPosition.tiledLayer.?, "getZP", .{  }));
     }
     
 

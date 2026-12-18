@@ -70,13 +70,13 @@ pub const AccelerometerSensorFactory = struct {
         const features: ?*Features = Inheritance.upcast(?*Features, Features.getInstance());
         const sensorFeatureFactory: ?*SensorFeatureFactory = Inheritance.upcast(?*SensorFeatureFactory, SensorFeatureFactory.getInstance());
         if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "ORIENTATION_SENSORS").* })) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Orientation Sensors") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("No Orientation Sensors"))}); return; }
         } else if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "SIMULATED_ORIENTATION_SENSORS").* })) {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("No Simulation Sensors") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("No Simulation Sensors"))}); return; }
         } else if (Inheritance.call(features.?, "isFeature", .{ Inheritance.fieldPointer(sensorFeatureFactory.?, "NO_ORIENTATION").* })) {
             AccelerometerSensorFactory.allBinaryAccelerometerSensor = Inheritance.upcast(@TypeOf(AccelerometerSensorFactory.allBinaryAccelerometerSensor), NoAccelerometerSensor.create());
         } else {
-            std.debug.panic("{any}", .{exception: { _ = .{ String.literal("Not Such SensorFeature") }; break :exception error.Exception; }});
+            { std.debug.print("java.lang.Exception: {s}\n", .{String.text(String.literal("Not Such SensorFeature"))}); return; }
         }
     }
     

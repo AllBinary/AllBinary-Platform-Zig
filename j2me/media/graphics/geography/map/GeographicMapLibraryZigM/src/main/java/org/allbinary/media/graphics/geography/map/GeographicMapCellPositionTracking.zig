@@ -30,6 +30,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const GeographicMapCellPositionTracking = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTracking";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     currentGeographicMapCellPosition: ?*GeographicMapCellPosition = null,
     previousGeographicMapCellPosition: ?*GeographicMapCellPosition = null,
     newGeographicMapCellPosition: ?*GeographicMapCellPosition = null,
@@ -70,9 +72,9 @@ pub const GeographicMapCellPositionTracking = struct {
     // throws Exception
     pub fn updateStart(self: *Self, gameCanvasInterface: ?*AllBinaryGameCanvasInterface, layer: ?*AllBinaryLayer) bool {
         if (!Object.same(gameCanvasInterface, (jclinit_N66100: { Inheritance.clinit(SimpleGeographicMapCellPositionFactory); break :jclinit_N66100 Inheritance.Declaring(SimpleGeographicMapCellPositionFactory, "NULL_GEOGRAPHIC_MAP_CELL_POSITION").NULL_GEOGRAPHIC_MAP_CELL_POSITION; }))) {
-            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(gameCanvasInterface.?, "getLayerManager").getLayerManager()));
-            const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-            self.newGeographicMapCellPosition = Inheritance.upcast(@TypeOf(self.newGeographicMapCellPosition), Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.plus(Inheritance.receiver(layer.?, "getXP").getXP(), Inheritance.receiver(layer.?, "getHalfWidth").getHalfWidth()), Inheritance.plus(Inheritance.receiver(layer.?, "getYP").getYP(), Inheritance.receiver(layer.?, "getHalfHeight").getHalfHeight()) }));
+            const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.call(gameCanvasInterface.?, "getLayerManager", .{  })));
+            const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+            self.newGeographicMapCellPosition = Inheritance.upcast(@TypeOf(self.newGeographicMapCellPosition), Inheritance.call(geographicMapInterface.?, "getCellPositionAtXY", .{ Inheritance.plus(Inheritance.call(layer.?, "getXP", .{  }), Inheritance.call(layer.?, "getHalfWidth", .{  })), Inheritance.plus(Inheritance.call(layer.?, "getYP", .{  }), Inheritance.call(layer.?, "getHalfHeight", .{  })) }));
             if (!Object.same(self.newGeographicMapCellPosition, self.currentGeographicMapCellPosition)) {
                 self.currentGeographicMapCellPosition = self.newGeographicMapCellPosition;
                 return true;

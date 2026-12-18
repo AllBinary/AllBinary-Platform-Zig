@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const SimpleGeographicMap = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.SimpleGeographicMap";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     commonStrings: ?*CommonStrings = null,
     id: ?*Integer = null,
     name: ?*String = null,
@@ -94,8 +96,8 @@ pub const SimpleGeographicMap = struct {
 
     // throws Exception
     pub fn getCellTypeAt(self: *Self, cellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellType {
-        const i_column: i32 = Inheritance.receiver(cellPosition.?, "getColumn").getColumn();
-        const i_row: i32 = Inheritance.receiver(cellPosition.?, "getRow").getRow();
+        const i_column: i32 = Inheritance.call(cellPosition.?, "getColumn", .{  });
+        const i_row: i32 = Inheritance.call(cellPosition.?, "getRow", .{  });
         var cellTypeId: i32 = Inheritance.call(self.tiledLayer.?, "getCell", .{ i_column, i_row });
         if (cellTypeId < 0) {
             cellTypeId = Inheritance.call(self.tiledLayer.?, "getAnimatedTile", .{ cellTypeId });

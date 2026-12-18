@@ -48,13 +48,13 @@ pub const GeographicMapCellHistoryProgress = struct {
         Inheritance.construct(&this.base, "create", .{});
         this.initFields();
         this.geographicMapCellHistoryArray = geographicMapCellHistoryArray;
-        _ = this.init();
+        _ = Inheritance.call(this, "init", .{  });
         Inheritance.bindOverrides(this);
     }
     
 
     pub fn init(self: *Self) void {
-        self.totalVisitedArray = Inheritance.upcast(@TypeOf(self.totalVisitedArray), array_N65862: { const array_N65862_array = allocator.alloc(i32, @intCast(@as(i32, @intCast(self.geographicMapCellHistoryArray.len)))) catch unreachable; @memset(array_N65862_array, 0); break :array_N65862 array_N65862_array; });
+        self.totalVisitedArray = Inheritance.upcast(@TypeOf(self.totalVisitedArray), array_N65862: { const array_N65862_array = Inheritance.allocateArray(i32, @intCast(@as(i32, @intCast(self.geographicMapCellHistoryArray.len)))) catch unreachable; @memset(array_N65862_array, 0); break :array_N65862 array_N65862_array; });
     }
     
 
@@ -66,7 +66,7 @@ pub const GeographicMapCellHistoryProgress = struct {
         {
             var index: i32 = 0;
             while (index < size) : (index += 1) {
-            totalVisited = self.geographicMapCellHistoryArray[@intCast(index)].?.getTotalVisited();
+            totalVisited = Inheritance.call(self.geographicMapCellHistoryArray[@intCast(index)].?, "getTotalVisited", .{  });
             currentTotalVisited = self.totalVisitedArray[@intCast(index)];
             if (currentTotalVisited < totalVisited) {
                 isProgressing = true;

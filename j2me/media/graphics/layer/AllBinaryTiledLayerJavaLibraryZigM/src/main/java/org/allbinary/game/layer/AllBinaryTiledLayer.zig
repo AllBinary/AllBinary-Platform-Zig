@@ -30,6 +30,8 @@ const Integer = @import("java/lang/Integer.zig").Integer;
 pub const AllBinaryTiledLayer = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.layer.AllBinaryTiledLayer";
+    pub const java_numeric_methods = .{ .{ "getX2", "getX2" }, .{ "getY2", "getY2" }, .{ "getZ2", "getZ2" }, };
+    pub const java_interfaces = .{ NamedInterface, PaintableInterface };
     base: Layer = undefined,
     cellWidth: i32 = 0,
     cellHeight: i32 = 0,
@@ -71,8 +73,8 @@ pub const AllBinaryTiledLayer = struct {
         _ = Inheritance.callSuper(&this.base, "setPosition", .{ 0, 0, 0 });
         this.cellWidth = cellWidth;
         this.cellHeight = cellHeight;
-        this.halfWidth = (Inheritance.receiver(this, "getWidth").getWidth() >> @intCast(1));
-        this.halfHeight = (Inheritance.receiver(this, "getHeight").getHeight() >> @intCast(1));
+        this.halfWidth = (Inheritance.call(this, "getWidth", .{  }) >> @intCast(1));
+        this.halfHeight = (Inheritance.call(this, "getHeight", .{  }) >> @intCast(1));
         this.halfCellWidth = (cellWidth >> @intCast(1));
         this.halfCellHeight = (cellHeight >> @intCast(1));
         Inheritance.bindOverrides(this);
@@ -86,12 +88,12 @@ pub const AllBinaryTiledLayer = struct {
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" c: ") });
         _ = Inheritance.call(stringBuffer.?, "appendint", .{ @as(i32, @intCast(mapTwoDArray[@intCast(0)].len)) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" rows: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getRows() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getRows", .{  }) });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal(" columns: ") });
-        _ = Inheritance.call(stringBuffer.?, "appendint", .{ self.getColumns() });
+        _ = Inheritance.call(stringBuffer.?, "appendint", .{ Inheritance.call(self, "getColumns", .{  }) });
         _ = Inheritance.call(Inheritance.fieldPointer(self, "logUtil").*.?, "putF", .{ Object.toString(Object.of(stringBuffer)), self, String.literal("setCells") });
-        const rows: i32 = self.getRows();
-        const columns: i32 = self.getColumns();
+        const rows: i32 = Inheritance.call(self, "getRows", .{  });
+        const columns: i32 = Inheritance.call(self, "getColumns", .{  });
         {
             var col: i32 = 0;
             while (col < columns) : (col += 1) {
@@ -107,8 +109,8 @@ pub const AllBinaryTiledLayer = struct {
     
 
     pub fn updateCells(self: *Self, mapTwoDArray: [][]i32, fromTileId: i32, toTileId: i32) void {
-        const rows: i32 = self.getRows();
-        const columns: i32 = self.getColumns();
+        const rows: i32 = Inheritance.call(self, "getRows", .{  });
+        const columns: i32 = Inheritance.call(self, "getColumns", .{  });
         {
             var col: i32 = 0;
             while (col < columns) : (col += 1) {
@@ -144,17 +146,17 @@ pub const AllBinaryTiledLayer = struct {
     
 
     pub fn getX2(self: *Self) i32 {
-        return Inheritance.plus(Inheritance.fieldPointer(self, "x").*, Inheritance.receiver(self, "getWidth").getWidth());
+        return Inheritance.plus(Inheritance.fieldPointer(self, "x").*, Inheritance.call(self, "getWidth", .{  }));
     }
     
 
     pub fn getY2(self: *Self) i32 {
-        return Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.receiver(self, "getHeight").getHeight());
+        return Inheritance.plus(Inheritance.fieldPointer(self, "y").*, Inheritance.call(self, "getHeight", .{  }));
     }
     
 
     pub fn getZ2(self: *Self) i32 {
-        return Inheritance.number(i32, (Inheritance.plus(Inheritance.fieldPointer(self, "z").*, Inheritance.receiver(self, "getDepth").getDepth())));
+        return Inheritance.number(i32, (Inheritance.plus(Inheritance.fieldPointer(self, "z").*, Inheritance.call(self, "getDepth", .{  }))));
     }
     
 
@@ -222,7 +224,7 @@ pub const AllBinaryTiledLayer = struct {
     
 
     pub fn isOnTileLayer(self: *Self, column: i32, row: i32) bool {
-        if (self.getColumns() > column and self.getRows() > row and row >= 0 and column >= 0) {
+        if (Inheritance.call(self, "getColumns", .{  }) > column and Inheritance.call(self, "getRows", .{  }) > row and row >= 0 and column >= 0) {
             return true;
         } else {
             return false;

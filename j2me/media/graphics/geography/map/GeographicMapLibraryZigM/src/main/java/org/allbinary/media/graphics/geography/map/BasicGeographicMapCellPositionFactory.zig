@@ -31,6 +31,8 @@ const Exception = @import("java/lang/Exception.zig").Exception;
 pub const BasicGeographicMapCellPositionFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.BasicGeographicMapCellPositionFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     geographicMapCellPositionArray: [][]?*GeographicMapCellPosition = &.{},
     geographicMapInterface: ?*BasicGeographicMap = null,
@@ -62,22 +64,22 @@ pub const BasicGeographicMapCellPositionFactory = struct {
         _ = &this;
         this.initFields();
         this.geographicMapInterface = geographicMapInterface;
-        this.geographicMapCellPositionFactoryInterface = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionFactoryInterface), Inheritance.receiver(this.geographicMapInterface.?, "getGeographicMapCellPositionFactoryInterface").getGeographicMapCellPositionFactoryInterface());
-        this.tiledLayer = Inheritance.upcast(@TypeOf(this.tiledLayer), Inheritance.receiver(this.geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        this.columns = Inheritance.receiver(this.tiledLayer.?, "getColumns").getColumns();
-        this.rows = Inheritance.receiver(this.tiledLayer.?, "getRows").getRows();
-        this.geographicMapCellPositionArray = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionArray), array_N66179: { const array_N66179_array = allocator.alloc([]?*GeographicMapCellPosition, @intCast(this.rows)) catch unreachable; for (array_N66179_array) |*array_N66179_row| { array_N66179_row.* = allocator.alloc(?*GeographicMapCellPosition, @intCast(this.columns)) catch unreachable; @memset(array_N66179_row.*, null); } break :array_N66179 array_N66179_array; });
-        _ = this.init();
+        this.geographicMapCellPositionFactoryInterface = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionFactoryInterface), Inheritance.call(this.geographicMapInterface.?, "getGeographicMapCellPositionFactoryInterface", .{  }));
+        this.tiledLayer = Inheritance.upcast(@TypeOf(this.tiledLayer), Inheritance.call(this.geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        this.columns = Inheritance.call(this.tiledLayer.?, "getColumns", .{  });
+        this.rows = Inheritance.call(this.tiledLayer.?, "getRows", .{  });
+        this.geographicMapCellPositionArray = Inheritance.upcast(@TypeOf(this.geographicMapCellPositionArray), array_N66179: { const array_N66179_array = Inheritance.allocateArray([]?*GeographicMapCellPosition, @intCast(this.rows)) catch unreachable; for (array_N66179_array) |*array_N66179_row| { array_N66179_row.* = Inheritance.allocateArray(?*GeographicMapCellPosition, @intCast(this.columns)) catch unreachable; @memset(array_N66179_row.*, null); } break :array_N66179 array_N66179_array; });
+        _ = Inheritance.call(this, "init", .{  });
     }
     
 
     // throws Exception
     pub fn init(self: *Self) void {
         const tiledLayer: ?*AllBinaryTiledLayer = self.tiledLayer;
-        const columns: i32 = self.getColumns();
-        const rows: i32 = self.getRows();
-        const width: i32 = Inheritance.receiver(tiledLayer.?, "getCellWidth").getCellWidth();
-        const height: i32 = Inheritance.receiver(tiledLayer.?, "getCellHeight").getCellHeight();
+        const columns: i32 = Inheritance.call(self, "getColumns", .{  });
+        const rows: i32 = Inheritance.call(self, "getRows", .{  });
+        const width: i32 = Inheritance.call(tiledLayer.?, "getCellWidth", .{  });
+        const height: i32 = Inheritance.call(tiledLayer.?, "getCellHeight", .{  });
         {
             var column: i32 = 0;
             while (column < columns) : (column += 1) {
@@ -95,8 +97,8 @@ pub const BasicGeographicMapCellPositionFactory = struct {
     // throws Exception
     pub fn visit(self: *Self, geographicMapCelPositionFactoryInitVisitorInterface: ?*GeographicMapCellPositionFactoryInitVisitorInterface) void {
         const tiledLayer: ?*AllBinaryTiledLayer = self.tiledLayer;
-        const columns: i32 = self.getColumns();
-        const rows: i32 = self.getRows();
+        const columns: i32 = Inheritance.call(self, "getColumns", .{  });
+        const rows: i32 = Inheritance.call(self, "getRows", .{  });
         { // try
             var cellPosition: ?*GeographicMapCellPosition = null;
             {
@@ -127,7 +129,7 @@ pub const BasicGeographicMapCellPositionFactory = struct {
 
     // throws Exception
     pub fn getInstance(self: *Self, anotherMapGeographicMapCellPosition: ?*GeographicMapCellPosition) ?*GeographicMapCellPosition {
-        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self, "getAt", .{ Inheritance.receiver(anotherMapGeographicMapCellPosition.?, "getColumn").getColumn(), Inheritance.receiver(anotherMapGeographicMapCellPosition.?, "getRow").getRow() }));
+        return Inheritance.upcast(?*GeographicMapCellPosition, Inheritance.call(self, "getAt", .{ Inheritance.call(anotherMapGeographicMapCellPosition.?, "getColumn", .{  }), Inheritance.call(anotherMapGeographicMapCellPosition.?, "getRow", .{  }) }));
     }
     
 

@@ -48,8 +48,8 @@ pub const GeographicMapCellPosition = struct {
         _ = &this;
         Inheritance.construct(&this.base, "create4", .{ column, row, columns, rows });
         this.initFields();
-        const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(this, "getColumn").getColumn(), width);
-        const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(this, "getRow").getRow(), height);
+        const x: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(this, "getColumn", .{  }), width);
+        const y: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(this, "getRow", .{  }), height);
         const pointFactory: ?*PointFactory = Inheritance.upcast(?*PointFactory, PointFactory.getInstance());
         this.point = Inheritance.upcast(@TypeOf(this.point), Inheritance.call(pointFactory.?, "createXY", .{ x, y }));
         this.midPoint = Inheritance.upcast(@TypeOf(this.midPoint), Inheritance.call(pointFactory.?, "createXY", .{ x + (width >> @intCast(1)), y + (height >> @intCast(1)) }));

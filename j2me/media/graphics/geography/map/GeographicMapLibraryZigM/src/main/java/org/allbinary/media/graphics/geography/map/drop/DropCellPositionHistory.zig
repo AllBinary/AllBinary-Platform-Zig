@@ -27,6 +27,8 @@ const AllBinaryLayer = @import("org/allbinary/layer/AllBinaryLayer.zig").AllBina
 pub const DropCellPositionHistory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.drop.DropCellPositionHistory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     cellPositionFactory: ?*CellPositionFactory = null,
     positionList: ?*BasicArrayList = null,
     layerList: ?*BasicArrayList = null,
@@ -37,10 +39,19 @@ pub const DropCellPositionHistory = struct {
         SINGLETON = DropCellPositionHistory.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
@@ -79,7 +90,7 @@ pub const DropCellPositionHistory = struct {
 
     pub fn addAll(self: *Self, list: ?*BasicArrayList, layerInterface: ?*AllBinaryLayer) void {
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             _ = Inheritance.call(self, "add", .{ Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })), layerInterface });
             }
@@ -109,8 +120,8 @@ pub const DropCellPositionHistory = struct {
     
 
     pub fn clear(self: *Self) void {
-        _ = self.positionList.?.clear();
-        _ = self.layerList.?.clear();
+        _ = Inheritance.call(self.positionList.?, "clear", .{  });
+        _ = Inheritance.call(self.layerList.?, "clear", .{  });
     }
     
 
@@ -121,7 +132,7 @@ pub const DropCellPositionHistory = struct {
 
     pub fn anyCellPositionWithDrop(self: *Self, list: ?*BasicArrayList) bool {
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             if (Inheritance.call(self, "isCellPositionWithDrop", .{ Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })) })) {
                 return true;
@@ -135,7 +146,7 @@ pub const DropCellPositionHistory = struct {
     pub fn getCellPositionWithDrop(self: *Self, list: ?*BasicArrayList) ?*CellPosition {
         var cellPosition: ?*CellPosition = null;
         {
-            var index: i32 = list.?.size() - 1;
+            var index: i32 = Inheritance.call(list.?, "size", .{  }) - 1;
             while (index >= 0) : (index -= 1) {
             cellPosition = Inheritance.upcast(@TypeOf(cellPosition), Inheritance.cast(?*CellPosition, Inheritance.call(list.?, "get", .{ index })));
             if (Inheritance.call(self, "isCellPositionWithDrop", .{ cellPosition })) {

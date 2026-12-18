@@ -63,18 +63,18 @@ pub const AnyRandomDropCellPositionGenerator = struct {
     pub fn update(self: *Self, allBinaryGameLayerManager: ?*AllBinaryGameLayerManager, geographicMapInterface: ?*BasicGeographicMap) void {
         _ = allBinaryGameLayerManager;
         self.geographicMapInterface = Inheritance.upcast(@TypeOf(self.geographicMapInterface), geographicMapInterface);
-        const basicGeographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.receiver(geographicMapInterface.?, "getGeographicMapCellPositionFactory").getGeographicMapCellPositionFactory());
+        const basicGeographicMapCellPositionFactory: ?*BasicGeographicMapCellPositionFactory = Inheritance.upcast(?*BasicGeographicMapCellPositionFactory, Inheritance.call(geographicMapInterface.?, "getGeographicMapCellPositionFactory", .{  }));
         const randomFactory: ?*MyRandomFactory = Inheritance.upcast(?*MyRandomFactory, MyRandomFactory.getInstance());
-        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
-        const total: i32 = Inheritance.arithmetic(.multiply, Inheritance.receiver(tiledLayer.?, "getColumns").getColumns(), Inheritance.receiver(tiledLayer.?, "getRows").getRows());
+        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
+        const total: i32 = Inheritance.arithmetic(.multiply, Inheritance.call(tiledLayer.?, "getColumns", .{  }), Inheritance.call(tiledLayer.?, "getRows", .{  }));
         var randomColumn: i32 = 0;
         var randomRow: i32 = 0;
         var geographicMapCellPosition: ?*GeographicMapCellPosition = null;
         {
             var index: i32 = total;
             while (value_N66586: { index -= 1; break :value_N66586 index; } >= 0) {
-            randomColumn = Inheritance.call(randomFactory.?, "getAbsoluteNextInt", .{ Inheritance.receiver(tiledLayer.?, "getColumns").getColumns() });
-            randomRow = Inheritance.call(randomFactory.?, "getAbsoluteNextInt", .{ Inheritance.receiver(tiledLayer.?, "getRows").getRows() });
+            randomColumn = Inheritance.call(randomFactory.?, "getAbsoluteNextInt", .{ Inheritance.call(tiledLayer.?, "getColumns", .{  }) });
+            randomRow = Inheritance.call(randomFactory.?, "getAbsoluteNextInt", .{ Inheritance.call(tiledLayer.?, "getRows", .{  }) });
             geographicMapCellPosition = Inheritance.upcast(@TypeOf(geographicMapCellPosition), Inheritance.call(basicGeographicMapCellPositionFactory.?, "getAt", .{ randomColumn, randomRow }));
             if (Inheritance.call(self, "isDropAllowedAt", .{ geographicMapCellPosition })) {
                 _ = Inheritance.call(self.list.?, "add", .{ geographicMapCellPosition });

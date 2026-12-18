@@ -27,6 +27,8 @@ const GeographicMapCompositeInterface = @import("org/allbinary/media/graphics/ge
 pub const TileLayerPositionIntoViewPositionUtil = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.game.view.TileLayerPositionIntoViewPositionUtil";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
 
     pub fn create() *Self {
         const this = allocator.create(Self) catch unreachable;
@@ -42,9 +44,9 @@ pub const TileLayerPositionIntoViewPositionUtil = struct {
     
 
     pub fn init(gameCanvasInterface: ?*AllBinaryGameCanvas, viewPosition: ?*TileLayerPositionIntoViewPosition) void {
-        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.receiver(gameCanvasInterface.?, "getLayerManager").getLayerManager()));
-        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, geographicMapCompositeInterface.?.getGeographicMapInterface()[@intCast(0)]);
-        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.receiver(geographicMapInterface.?, "getAllBinaryTiledLayer").getAllBinaryTiledLayer());
+        const geographicMapCompositeInterface: ?*GeographicMapCompositeInterface = Inheritance.upcast(?*GeographicMapCompositeInterface, Inheritance.cast(?*GeographicMapCompositeInterface, Inheritance.call(gameCanvasInterface.?, "getLayerManager", .{  })));
+        const geographicMapInterface: ?*BasicGeographicMap = Inheritance.upcast(?*BasicGeographicMap, Inheritance.call(geographicMapCompositeInterface.?, "getGeographicMapInterface", .{  })[@intCast(0)]);
+        const tiledLayer: ?*AllBinaryTiledLayer = Inheritance.upcast(?*AllBinaryTiledLayer, Inheritance.call(geographicMapInterface.?, "getAllBinaryTiledLayer", .{  }));
         _ = Inheritance.call(viewPosition.?, "setTiledLayer", .{ tiledLayer });
     }
 };

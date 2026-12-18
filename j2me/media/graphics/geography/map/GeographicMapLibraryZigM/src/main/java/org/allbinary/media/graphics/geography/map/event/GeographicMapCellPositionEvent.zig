@@ -72,7 +72,7 @@ pub const GeographicMapCellPositionEvent = struct {
         const stringBuffer: ?*StringMaker = StringMaker.create();
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("CellPositionEvent: ") });
         _ = Inheritance.call(stringBuffer.?, "append", .{ String.literal("\nGeographicMapCellPosition: ") });
-        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ self.getGeographicMapCellPosition() }) });
+        _ = Inheritance.call(stringBuffer.?, "append", .{ Inheritance.call(StringUtil.getInstance().?, "toString", .{ Inheritance.call(self, "getGeographicMapCellPosition", .{  }) }) });
         return Inheritance.upcast(?*String, Object.toString(Object.of(stringBuffer)));
     }
 };

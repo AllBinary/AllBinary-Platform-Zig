@@ -25,6 +25,8 @@ const RuntimeException = @import("java/lang/RuntimeException.zig").RuntimeExcept
 pub const GeographicMapCellTypeFactory = struct {
     const Self = @This();
     pub const java_name = "org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory";
+    pub const java_virtual = true;
+    jdynamic: ?Object = null,
     logUtil: ?*LogUtil = null,
     geographicMapCellTypeArray: []?*GeographicMapCellType = &.{},
     var instance: ?*GeographicMapCellTypeFactory = null;
@@ -34,16 +36,25 @@ pub const GeographicMapCellTypeFactory = struct {
         instance = GeographicMapCellTypeFactory.create();
     }
 
-    var jclinit_done: bool = false;
+    var jclinit_state: u8 = 0;
     pub fn jclinit() void {
-        if (jclinit_done) return;
-        jclinit_done = true;
+        if (@atomicLoad(u8, &jclinit_state, .acquire) == 2) return;
+        Inheritance.classInitEnter();
+        if (jclinit_state != 0) {
+            Inheritance.classInitExit();
+            return;
+        }
+        jclinit_state = 1;
+        defer {
+            @atomicStore(u8, &jclinit_state, 2, .release);
+            Inheritance.classInitExit();
+        }
         staticInit();
     }
 
     fn initFields(this: *Self) void {
         this.logUtil = Inheritance.upcast(?*LogUtil, LogUtil.getInstance());
-        this.geographicMapCellTypeArray = array_N65805: { const array_N65805_array = allocator.alloc(?*GeographicMapCellType, @intCast(512)) catch unreachable; @memset(array_N65805_array, null); break :array_N65805 array_N65805_array; };
+        this.geographicMapCellTypeArray = array_N65805: { const array_N65805_array = Inheritance.allocateArray(?*GeographicMapCellType, @intCast(512)) catch unreachable; @memset(array_N65805_array, null); break :array_N65805 array_N65805_array; };
     }
 
     pub fn create() *Self {
